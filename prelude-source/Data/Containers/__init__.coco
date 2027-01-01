@@ -1,3 +1,493 @@
 """
-Data.Containers
+Data.Containers: sets and maps of any kind, by the same functions (the
+mono-traversable package). Maps are dicts, frozendicts, or other mappings, and
+also lists of pairs, whose keys needn't be hashable and keep their order; sets
+are frozensets, sets, or other ones.
+
+    insertMap("b", 2, [("a", 1)]) == [("b", 2), ("a", 1)]
+    insertMap("b", 2, {"a": 1}) == frozendict(a=1, b=2)
+    unionWith((+), {"a": 1}, {"a": 2, "b": 3}) == frozendict(a=3, b=3)
+
+Where Haskell knows from the context what to make, the type is the first
+argument: mapFromList(dict, pairs), singletonSet(frozenset, x).
 """
+
+from collections.abc import Mapping as _Mapping, Set as _Set
+import typing as T
+
+from prelude.base.classes import rebuild
+from prelude.base.types import Just, Maybe, Nothing, nothing
+import prelude.Data.List as _L
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.MonoTraversable import _like, otoList
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+def _again(like: T.Any, pairs: (T.Any; T.Any)$[]) -> T.Any =
+    """A map like another one from pairs, whose keys are all different."""
+    (
+        frozendict(pairs) if like `isinstance` (dict, frozendict)
+        else rebuild(like, pairs) if like `isinstance` _Mapping
+        else [*pairs]
+    )
+
+
+# What sets and maps have in common:
+
+
+case def member:
+    """
+    member :: SetContainer set => ContainerKey set -> set -> Bool
+    """
+    type(k: T.Any, xs: T.Any) -> bool
+    case(k, xs `isinstance` (_Mapping, _Set)) = k in xs
+    case(k, pairs) = k in map(.[0], pairs)
+
+
+def notMember(k: T.Any, xs: T.Any) -> bool =
+    """
+    notMember :: SetContainer set => ContainerKey set -> set -> Bool
+    """
+    not member(k, xs)
+
+
+case def union:
+    """
+    union :: SetContainer set => set -> set -> set
+    -- with the values of the first, where both have some
+    """
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(xs `isinstance` _Set, ys) = xs | ys
+    case(xs `isinstance` _Mapping, ys) = _again(
+        xs, [*xs.items(), *((k, v) for k, v in ys.items() if k not in xs)]
+    )
+    case(xs, ys) = _L.unionBy((x, y) => x[0] == y[0], xs, ys) |> list
+
+
+def unions[M](tp: TypeForm[M], xss: T.Any) -> M =
+    """
+    unions :: (SetContainer set, MonoFoldable mono, Element mono ~ set) => mono -> set
+    -- sets or maps of the type tp, which is what comes of none
+    """
+    reduce(union, found) if found else _empty(tp) where:
+        found = otoList(xss)
+
+
+def _empty(tp: T.Any) -> T.Any = (
+    frozendict() if origin is _Mapping or origin `issubclass` (dict, frozendict)
+    else _like(origin, [])
+) where:
+    origin = type_parts(tp)[0]
+
+
+case def difference:
+    """
+    difference :: SetContainer set => set -> set -> set
+    """
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(xs `isinstance` _Set, ys) = xs - ys
+    case(xs, ys) = _again(xs, ((k, v) for k, v in mapToList(xs) if notMember(k, ys)))
+
+
+case def intersection:
+    """
+    intersection :: SetContainer set => set -> set -> set
+    """
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(xs `isinstance` _Set, ys) = xs & ys
+    case(xs, ys) = _again(xs, ((k, v) for k, v in mapToList(xs) if member(k, ys)))
+
+
+case def keys:
+    """
+    keys :: SetContainer set => set -> [ContainerKey set]
+    """
+    type(xs: T.Any) -> T.List[T.Any]
+    case(xs `isinstance` _Set) = setToList(xs)
+    case(xs) = [k for k, _ in mapToList(xs)]
+
+
+# Maps:
+
+
+case def \lookup:
+    """
+    lookup :: IsMap map => ContainerKey map -> map -> Maybe (MapValue map)
+    """
+    type(k: T.Any, m: T.Any) -> Maybe[T.Any]
+    case(k, m `isinstance` _Mapping) = Just(m[k]) if k in m else nothing
+    case(k, pairs) = _L.\lookup(k, pairs)
+
+
+case def insertMap:
+    """
+    insertMap :: IsMap map => ContainerKey map -> MapValue map -> map -> map
+    """
+    type(k: T.Any, v: T.Any, m: T.Any) -> T.Any
+    case(k, v, m `isinstance` _Mapping) = _again(m, {**m, k: v}.items())
+    case(k, v, pairs) = [(k, v), *deleteMap(k, pairs)]
+
+
+case def deleteMap:
+    """
+    deleteMap :: IsMap map => ContainerKey map -> map -> map
+    """
+    type(k: T.Any, m: T.Any) -> T.Any
+    case(k, m) = _again(m, (pair for pair in mapToList(m) if pair[0] != k))
+
+
+def singletonMap[M](tp: TypeForm[M], k: T.Any, v: T.Any) -> M =
+    """
+    singletonMap :: IsMap map => ContainerKey map -> MapValue map -> map
+    """
+    mapFromList(tp, [(k, v)])
+
+
+def mapFromList[M](tp: TypeForm[M], pairs: (T.Any; T.Any)$[]) -> M =
+    """
+    mapFromList :: IsMap map => [(ContainerKey map, MapValue map)] -> map
+    """
+    T.cast(T.Any, _again(_empty(tp), pairs))
+
+
+case def mapToList:
+    """
+    mapToList :: IsMap map => map -> [(ContainerKey map, MapValue map)]
+    """
+    type(m: T.Any) -> T.List[(T.Any; T.Any)]
+    case(m `isinstance` _Mapping) = [*m.items()]
+    case(pairs) = [*pairs]
+
+
+def findWithDefault(default: T.Any, k: T.Any, m: T.Any) -> T.Any =
+    """
+    findWithDefault :: IsMap map => MapValue map -> ContainerKey map -> map -> MapValue map
+    """
+    fromMaybe(default, lookup(k, m))
+
+
+def insertWith[M](func: (T.Any, T.Any) -> T.Any, k: T.Any, v: T.Any, m: M) -> M =
+    """
+    insertWith :: IsMap map => (MapValue map -> MapValue map -> MapValue map) -> ContainerKey map -> MapValue map -> map -> map
+    """
+    insertWithKey((_, new, old) => func(new, old), k, v, m)
+
+
+def insertWithKey[M](
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    k: T.Any,
+    v: T.Any,
+    m: M,
+) -> M =
+    """
+    insertWithKey :: IsMap map => (ContainerKey map -> MapValue map -> MapValue map -> MapValue map) -> ContainerKey map -> MapValue map -> map -> map
+    """
+    insertLookupWithKey(func, k, v, m)[1]
+
+
+def insertLookupWithKey[M](
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    k: T.Any,
+    v: T.Any,
+    m: M,
+) -> (Maybe[T.Any]; M) =
+    """
+    insertLookupWithKey :: IsMap map => (ContainerKey map -> MapValue map -> MapValue map -> MapValue map) -> ContainerKey map -> MapValue map -> map -> (Maybe (MapValue map), map)
+    """
+    (old, insertMap(k, func(k, v, old.x) if old `isinstance` Just else v, m)) where:
+        old = lookup(k, m)
+
+
+def adjustMap[M](func: T.Any -> T.Any, k: T.Any, m: M) -> M =
+    """
+    adjustMap :: IsMap map => (MapValue map -> MapValue map) -> ContainerKey map -> map -> map
+    """
+    adjustWithKey((_, v) => func(v), k, m)
+
+
+def adjustWithKey[M](func: (T.Any, T.Any) -> T.Any, k: T.Any, m: M) -> M =
+    """
+    adjustWithKey :: IsMap map => (ContainerKey map -> MapValue map -> MapValue map) -> ContainerKey map -> map -> map
+    """
+    updateWithKey((key, v) => Just(func(key, v)), k, m)
+
+
+def updateMap[M](func: T.Any -> Maybe[T.Any], k: T.Any, m: M) -> M =
+    """
+    updateMap :: IsMap map => (MapValue map -> Maybe (MapValue map)) -> ContainerKey map -> map -> map
+    """
+    updateWithKey((_, v) => func(v), k, m)
+
+
+def updateWithKey[M](func: (T.Any, T.Any) -> Maybe[T.Any], k: T.Any, m: M) -> M =
+    """
+    updateWithKey :: IsMap map => (ContainerKey map -> MapValue map -> Maybe (MapValue map)) -> ContainerKey map -> map -> map
+    """
+    updateLookupWithKey(func, k, m)[1]
+
+
+def updateLookupWithKey[M](
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+    k: T.Any,
+    m: M,
+) -> (Maybe[T.Any]; M):
+    """
+    updateLookupWithKey :: IsMap map => (ContainerKey map -> MapValue map -> Maybe (MapValue map)) -> ContainerKey map -> map -> (Maybe (MapValue map), map)
+    -- the new value, or the old one if it's deleted, and the map
+    """
+    match lookup(k, m):
+        case Nothing():
+            return nothing, m
+        case Just(old):
+            match func(k, old):
+                case Nothing():
+                    return Just(old), deleteMap(k, m)
+                case Just(new):
+                    return Just(new), insertMap(k, new, m)
+
+
+def alterMap[M](func: Maybe[T.Any] -> Maybe[T.Any], k: T.Any, m: M) -> M:
+    """
+    alterMap :: IsMap map => (Maybe (MapValue map) -> Maybe (MapValue map)) -> ContainerKey map -> map -> map
+    """
+    match func(lookup(k, m)):
+        case Just(new):
+            return insertMap(k, new, m)
+        case Nothing():
+            return deleteMap(k, m) if member(k, m) else m
+
+
+def unionWith[M](func: (T.Any, T.Any) -> T.Any, m1: M, m2: M) -> M =
+    """
+    unionWith :: IsMap map => (MapValue map -> MapValue map -> MapValue map) -> map -> map -> map
+    """
+    unionWithKey((_, x, y) => func(x, y), m1, m2)
+
+
+def unionWithKey[M](func: (T.Any, T.Any, T.Any) -> T.Any, m1: M, m2: M) -> M =
+    """
+    unionWithKey :: IsMap map => (ContainerKey map -> MapValue map -> MapValue map -> MapValue map) -> map -> map -> map
+    """
+    _again(m1, [
+        *(
+            (k, func(k, v, other.x) if other `isinstance` Just else v)
+            for k, v in mapToList(m1) for other in [lookup(k, m2)]
+        ),
+        *((k, v) for k, v in mapToList(m2) if notMember(k, m1)),
+    ])
+
+
+def unionsWith[M](tp: TypeForm[M], func: (T.Any, T.Any) -> T.Any, ms: M$[]) -> M =
+    """
+    unionsWith :: IsMap map => (MapValue map -> MapValue map -> MapValue map) -> [map] -> map
+    -- maps of the type tp, which is what comes of none
+    """
+    reduce(unionWith$(func), found) if found else _empty(tp) where:
+        found = [*ms]
+
+
+def mapWithKey(func: (T.Any, T.Any) -> T.Any, m: T.Any) -> T.Any =
+    """
+    mapWithKey :: IsMap map => (ContainerKey map -> MapValue map -> MapValue map) -> map -> map
+    """
+    _again(m, ((k, func(k, v)) for k, v in mapToList(m)))
+
+
+def omapKeysWith[M](
+    join: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    m: M,
+) -> M =
+    """
+    omapKeysWith :: IsMap map => (MapValue map -> MapValue map -> MapValue map) -> (ContainerKey map -> ContainerKey map) -> map -> map
+    -- join puts the values of keys that become the same together
+    """
+    reduce(
+        (acc, pair) => unionWith(join, acc, _again(m, [(func(pair[0]), pair[1])])),
+        mapToList(m),
+        _again(m, []),
+    )
+
+
+mapKeysWith = omapKeysWith
+
+
+def filterMap[M](pred: T.Any -> bool, m: M) -> M =
+    """
+    filterMap :: IsMap map => (MapValue map -> Bool) -> map -> map
+    """
+    filterWithKey((_, v) => pred(v), m)
+
+
+def filterWithKey[M](pred: (T.Any, T.Any) -> bool, m: M) -> M =
+    """
+    filterWithKey :: IsMap map => (ContainerKey map -> MapValue map -> Bool) -> map -> map
+    """
+    _again(m, ((k, v) for k, v in mapToList(m) if pred(k, v)))
+
+
+# Two maps whose values have different types:
+
+
+def differenceMap(m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    differenceMap :: PolyMap map => map value1 -> map value2 -> map value1
+    """
+    difference(m1, m2)
+
+
+def differenceWithMap(
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+    m1: T.Any,
+    m2: T.Any,
+) -> T.Any =
+    """
+    differenceWithMap :: PolyMap map => (value1 -> value2 -> Maybe value1) -> map value1 -> map value2 -> map value1
+    """
+    _again(m1, (
+        (k, kept.x)
+        for k, v in mapToList(m1)
+        for other in [lookup(k, m2)]
+        for kept in [func(v, other.x) if other `isinstance` Just else Just(v)]
+        if kept `isinstance` Just
+    ))
+
+
+def intersectionMap(m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    intersectionMap :: PolyMap map => map value1 -> map value2 -> map value1
+    """
+    intersection(m1, m2)
+
+
+def intersectionWithMap(func: (T.Any, T.Any) -> T.Any, m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    intersectionWithMap :: PolyMap map => (value1 -> value2 -> value3) -> map value1 -> map value2 -> map value3
+    """
+    _again(m1, (
+        (k, func(v, other.x))
+        for k, v in mapToList(m1)
+        for other in [lookup(k, m2)]
+        if other `isinstance` Just
+    ))
+
+
+# Sets:
+
+
+def insertSet[M](x: T.Any, xs: M) -> M =
+    """
+    insertSet :: IsSet set => Element set -> set -> set
+    """
+    T.cast(T.Any, xs) | frozenset([x])
+
+
+def deleteSet[M](x: T.Any, xs: M) -> M =
+    """
+    deleteSet :: IsSet set => Element set -> set -> set
+    """
+    T.cast(T.Any, xs) - frozenset([x])
+
+
+def singletonSet[M](tp: TypeForm[M], x: T.Any) -> M =
+    """
+    singletonSet :: IsSet set => Element set -> set
+    """
+    setFromList(tp, [x])
+
+
+def setFromList[M](tp: TypeForm[M], xs: T.Any$[]) -> M =
+    """
+    setFromList :: IsSet set => [Element set] -> set
+    """
+    _like(type_parts(tp)[0], xs)
+
+
+def setToList(xs: T.Any) -> T.List[T.Any] =
+    """
+    setToList :: IsSet set => set -> [Element set]
+    """
+    otoList(xs)
+
+
+def filterSet[M](pred: T.Any -> bool, xs: M) -> M =
+    """
+    filterSet :: IsSet set => (Element set -> Bool) -> set -> set
+    """
+    _like(xs, filter(pred, otoList(xs)))
+
+
+# Zips of containers with one type of element:
+
+
+def ozipWith[M](func: (T.Any, T.Any) -> T.Any, xs: M, ys: M) -> M =
+    """
+    ozipWith :: MonoZip mono => (Element mono -> Element mono -> Element mono) -> mono -> mono -> mono
+    """
+    _like(xs, map(func, otoList(xs), otoList(ys)))
+
+
+def ozip(xs: T.Any, ys: T.Any) -> T.List[(T.Any; T.Any)] =
+    """
+    ozip :: MonoZip mono => mono -> mono -> [(Element mono, Element mono)]
+    """
+    [*zip(otoList(xs), otoList(ys))]
+
+
+def ounzip[M](tp: TypeForm[M], pairs: (T.Any; T.Any)$[]) -> (M; M) =
+    """
+    ounzip :: MonoZip mono => [(Element mono, Element mono)] -> (mono, mono)
+    """
+    _like(origin, map(.[0], found)), _like(origin, map(.[1], found)) where:
+        origin = type_parts(tp)[0]
+        found = [*pairs]
+
+
+__all__ = [
+    "adjustMap",
+    "adjustWithKey",
+    "alterMap",
+    "deleteMap",
+    "deleteSet",
+    "difference",
+    "differenceMap",
+    "differenceWithMap",
+    "filterMap",
+    "filterSet",
+    "filterWithKey",
+    "findWithDefault",
+    "insertLookupWithKey",
+    "insertMap",
+    "insertSet",
+    "insertWith",
+    "insertWithKey",
+    "intersection",
+    "intersectionMap",
+    "intersectionWithMap",
+    "keys",
+    "lookup",
+    "mapFromList",
+    "mapKeysWith",
+    "mapToList",
+    "mapWithKey",
+    "member",
+    "notMember",
+    "omapKeysWith",
+    "ounzip",
+    "ozip",
+    "ozipWith",
+    "setFromList",
+    "setToList",
+    "singletonMap",
+    "singletonSet",
+    "union",
+    "unions",
+    "unionsWith",
+    "unionWith",
+    "unionWithKey",
+    "updateLookupWithKey",
+    "updateMap",
+    "updateWithKey",
+]

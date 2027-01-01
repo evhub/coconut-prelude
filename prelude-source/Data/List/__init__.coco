@@ -160,7 +160,7 @@ def unsnoc[A](xs: A$[]) -> Maybe[(A[]; A)] =
     """
     unsnoc :: [a] -> Maybe ([a], a)
     """
-    items = list(xs)
+    items: T.Any = xs if xs `isinstance` str else list(xs)
     Just((items[:-1], items[-1])) if items else nothing
 
 

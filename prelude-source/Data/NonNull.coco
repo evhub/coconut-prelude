@@ -1,0 +1,284 @@
+"""
+Data.NonNull: containers that are known to have something in them (the
+mono-traversable package), so that head, maximum, and the like always have an
+answer.
+
+    match fromNullable("hello"):
+        case Just(s):
+            head(s), tail(s)       # "h", "ello"
+        case Nothing():
+            ...
+
+The functions of Data.MonoTraversable and Data.Sequences take them too. Import
+this module qualified, since its names are those of other functions. Haskell's
+x <| xs is ncons(x, toNullable(xs)) here, since <| is one of Coconut's pipes.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.foldable import toList, traverse
+from prelude.base.types import Just, Maybe, Ordering, nothing
+from prelude.Data.List.NonEmpty import NonEmpty
+import prelude.Data.MonoTraversable as _O
+import prelude.Data.Sequences as _S
+from prelude.Data.MonoTraversable import _append, _like, onull, opoint, otoList
+from prelude.typevars import TypeForm
+
+
+class NullError(Exception):
+    """
+    data NullError = NullError String
+    """
+
+
+@deriving(Ord, Read)
+data NonNull[A](toNullable: A):
+    """
+    newtype NonNull mono = NonNull {toNullable :: mono}
+    -- use fromNullable to make one
+    """
+    __record_syntax__ = True
+
+    def __toList__(self) -> T.Any = toList(T.cast(T.Any, self.toNullable))
+
+    def __fmap__(self, func: T.Any -> T.Any, /) -> T.Any =
+        NonNull(fmap(func, self.toNullable))
+
+    def __traverse__(self, func: T.Any -> T.Any, /) -> T.Any =
+        traverse(func, self.toNullable) |> fmap$(NonNull)
+
+    def __mappend__[B](self, other: NonNull[B]) -> NonNull[A | B] =
+        NonNull(T.cast(T.Any, _append(self.toNullable, other.toNullable)))
+
+    def __fromElements__(self, xs: T.Any$[]) -> T.Any =
+        """The same kind of container with other elements."""
+        NonNull(_like(self.toNullable, xs))
+
+    def __extract__(self) -> T.Any = head(self)
+
+    def __extend__(self, func: T.Any -> T.Any, /) -> T.Any =
+        """Something for each element, from it and what comes after it."""
+        self.__fromElements__(
+            func(NonNull(rest)) for rest in _S.tails(self.toNullable)[:-1]
+        )
+
+    @staticmethod
+    def __opoint__(args: T.Any[], x: T.Any) -> T.Any = NonNull(opoint(args[0], x))
+
+
+def fromNullable[M](xs: M) -> Maybe[NonNull[M]] =
+    """
+    fromNullable :: MonoFoldable mono => mono -> Maybe (NonNull mono)
+    """
+    nothing if onull(xs) else Just(NonNull(xs))
+
+
+def impureNonNull[M](xs: M) -> NonNull[M]:
+    """
+    impureNonNull :: MonoFoldable mono => mono -> NonNull mono
+    -- raises a NullError if there's nothing in it
+    """
+    if onull(xs):
+        raise NullError("Data.NonNull.impureNonNull: expected non-null")
+    return NonNull(xs)
+
+
+nonNull = impureNonNull
+
+
+def toNullable[M](xs: NonNull[M]) -> M =
+    """
+    toNullable :: NonNull mono -> mono
+    """
+    xs.toNullable
+
+
+def fromNonEmpty[M](tp: TypeForm[M], xs: NonEmpty[T.Any]) -> NonNull[M] =
+    """
+    fromNonEmpty :: IsSequence seq => NonEmpty (Element seq) -> NonNull seq
+    -- a sequence of the type tp
+    """
+    NonNull(_S.fromList(tp, otoList(xs)))
+
+
+def toNonEmpty(xs: NonNull[T.Any]) -> NonEmpty[T.Any] =
+    """
+    toNonEmpty :: MonoFoldable mono => NonNull mono -> NonEmpty (Element mono)
+    """
+    NonEmpty(items[0], items[1:]) where:
+        items = otoList(xs)
+
+
+def toMinList[A](xs: NonEmpty[A]) -> NonNull[A[]] =
+    """
+    toMinList :: NonEmpty a -> NonNull [a]
+    """
+    NonNull(otoList(xs))
+
+
+def ncons[M](x: T.Any, xs: M) -> NonNull[M] =
+    """
+    ncons :: SemiSequence seq => Element seq -> seq -> NonNull seq
+    """
+    NonNull(_S.cons(x, xs))
+
+
+def nuncons[M](xs: NonNull[M]) -> (T.Any; Maybe[NonNull[M]]) =
+    """
+    nuncons :: IsSequence seq => NonNull seq -> (Element seq, Maybe (NonNull seq))
+    """
+    head(xs), fromNullable(tail(xs))
+
+
+def splitFirst[M](xs: NonNull[M]) -> (T.Any; M) =
+    """
+    splitFirst :: IsSequence seq => NonNull seq -> (Element seq, seq)
+    """
+    head(xs), tail(xs)
+
+
+def nfilter[M](pred: T.Any -> bool, xs: NonNull[M]) -> M =
+    """
+    nfilter :: IsSequence seq => (Element seq -> Bool) -> NonNull seq -> seq
+    """
+    _S.\filter(pred, xs.toNullable)
+
+
+def nfilterM(pred: T.Any -> T.Any, xs: NonNull[T.Any]) -> T.Any =
+    """
+    nfilterM :: (Monad m, IsSequence seq) => (Element seq -> m Bool) -> NonNull seq -> m seq
+    """
+    _S.filterM(pred, xs.toNullable)
+
+
+def nReplicate[M](tp: TypeForm[M], n: int, x: T.Any) -> NonNull[M] =
+    """
+    nReplicate :: IsSequence seq => Index seq -> Element seq -> NonNull seq
+    -- at least one x, in a sequence of the type tp
+    """
+    NonNull(_S.replicate(tp, max(1, n), x))
+
+
+def head(xs: NonNull[T.Any]) -> T.Any =
+    """
+    head :: MonoFoldable mono => NonNull mono -> Element mono
+    """
+    _O.headEx(xs.toNullable)
+
+
+def last(xs: NonNull[T.Any]) -> T.Any =
+    """
+    last :: MonoFoldable mono => NonNull mono -> Element mono
+    """
+    _O.lastEx(xs.toNullable)
+
+
+def tail[M](xs: NonNull[M]) -> M =
+    """
+    tail :: IsSequence seq => NonNull seq -> seq
+    """
+    _S.tailEx(xs.toNullable)
+
+
+def init[M](xs: NonNull[M]) -> M =
+    """
+    init :: IsSequence seq => NonNull seq -> seq
+    """
+    _S.initEx(xs.toNullable)
+
+
+def ofoldMap1(func: T.Any -> T.Any, xs: NonNull[T.Any]) -> T.Any =
+    """
+    ofoldMap1 :: (MonoFoldable mono, Semigroup m) => (Element mono -> m) -> NonNull mono -> m
+    """
+    _O.ofoldMap1Ex(func, xs)
+
+
+def ofold1(xs: NonNull[T.Any]) -> T.Any =
+    """
+    ofold1 :: (MonoFoldable mono, Semigroup (Element mono)) => NonNull mono -> Element mono
+    """
+    ofoldMap1(x => x, xs)
+
+
+def ofoldr1(func: (T.Any, T.Any) -> T.Any, xs: NonNull[T.Any]) -> T.Any =
+    """
+    ofoldr1 :: MonoFoldable mono => (Element mono -> Element mono -> Element mono) -> NonNull mono -> Element mono
+    """
+    _O.ofoldr1Ex(func, xs)
+
+
+def ofoldl1_(func: (T.Any, T.Any) -> T.Any, xs: NonNull[T.Any]) -> T.Any =
+    """
+    ofoldl1' :: MonoFoldable mono => (Element mono -> Element mono -> Element mono) -> NonNull mono -> Element mono
+    """
+    _O.ofoldl1Ex_(func, xs)
+
+
+def maximum(xs: NonNull[T.Any]) -> T.Any =
+    """
+    maximum :: (MonoFoldable mono, Ord (Element mono)) => NonNull mono -> Element mono
+    """
+    _O.maximumEx(xs)
+
+
+def minimum(xs: NonNull[T.Any]) -> T.Any =
+    """
+    minimum :: (MonoFoldable mono, Ord (Element mono)) => NonNull mono -> Element mono
+    """
+    _O.minimumEx(xs)
+
+
+def maximumBy(comp: (T.Any, T.Any) -> Ordering, xs: NonNull[T.Any]) -> T.Any =
+    """
+    maximumBy :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> NonNull mono -> Element mono
+    """
+    _O.maximumByEx(comp, xs)
+
+
+def minimumBy(comp: (T.Any, T.Any) -> Ordering, xs: NonNull[T.Any]) -> T.Any =
+    """
+    minimumBy :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> NonNull mono -> Element mono
+    """
+    _O.minimumByEx(comp, xs)
+
+
+def mapNonNull(func: T.Any -> T.Any, xs: NonNull[T.Any]) -> NonNull[T.Any] =
+    """
+    mapNonNull :: (Functor f, MonoFoldable (f b)) => (a -> b) -> NonNull (f a) -> NonNull (f b)
+    """
+    xs.__fmap__(func)
+
+
+__all__ = [
+    "fromNonEmpty",
+    "fromNullable",
+    "head",
+    "impureNonNull",
+    "init",
+    "last",
+    "mapNonNull",
+    "maximum",
+    "maximumBy",
+    "minimum",
+    "minimumBy",
+    "ncons",
+    "nfilter",
+    "nfilterM",
+    "nonNull",
+    "NonNull",
+    "nReplicate",
+    "NullError",
+    "nuncons",
+    "ofold1",
+    "ofoldl1_",
+    "ofoldMap1",
+    "ofoldr1",
+    "splitFirst",
+    "tail",
+    "toMinList",
+    "toNonEmpty",
+    "toNullable",
+]

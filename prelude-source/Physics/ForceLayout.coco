@@ -1,0 +1,241 @@
+"""
+Physics.ForceLayout (the force-layout package): a simulation of particles that
+pull on each other and push each other away, which finds places for the
+vertices of a graph (or for anything else).
+
+    e = Ensemble(
+        [
+            ([(1, 2), (2, 3)], hookeForce$(0.05, 4)),   # springs of length 4
+            ([(1, 2), (1, 3), (2, 3)], coulombForce$(1)),
+        ],
+        {1: initParticle(P(V2(2, 3))), 2: …, 3: …},
+    )
+    places = {i: p.pos for i, p in forceLayout(FLOpts(), e).particles.items()}
+
+The points and vectors can be Linear's of any dimension.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Linear.Affine import P
+from prelude.Linear.Metric import norm, quadrance
+
+
+def _field(name: str) -> Lens = lens(
+    x => getattr(x, name), (x, value) => x._replace(**{name: value})
+)
+
+
+#: type PID = Int
+#: -- what particles are called (here, it can be anything that a dictionary's key can)
+type PID = T.Any
+
+#: type Edge = (PID, PID)
+type Edge = (PID; PID)
+
+#: -- the force on the first of two points by the second
+type _Force = (T.Any, T.Any) -> T.Any
+
+
+data Particle(pos: T.Any, vel: T.Any, force: T.Any):
+    """
+    data Particle v n = Particle {_pos :: Point v n, _vel :: v n, _force :: v n}
+    """
+
+
+def initParticle(p: T.Any) -> Particle =
+    """
+    initParticle :: Point v n -> Particle v n
+    -- a particle that isn't moving
+    """
+    Particle(p, nowhere, nowhere) where:
+        nowhere = p.unP - p.unP
+
+
+data Ensemble(forces: (Edge[]; _Force)[], particles: T.Mapping[PID, Particle]):
+    """
+    data Ensemble v n = Ensemble {_forces :: [([Edge], Point v n -> Point v n -> v n)], _particles :: Map PID (Particle v n)}
+    -- particles, and which pairs of them each kind of force is between
+    """
+
+
+#: pos :: Lens' (Particle v n) (Point v n)
+pos = _field("pos")
+
+#: vel :: Lens' (Particle v n) (v n)
+vel = _field("vel")
+
+#: force :: Lens' (Particle v n) (v n)
+force = _field("force")
+
+#: forces :: Lens' (Ensemble v n) [([Edge], Point v n -> Point v n -> v n)]
+forces = _field("forces")
+
+#: particles :: Lens' (Ensemble v n) (Map PID (Particle v n))
+particles = _field("particles")
+
+
+def particleStep(d: float, p: Particle) -> Particle =
+    """
+    particleStep :: n -> Particle v n -> Particle v n
+    -- moves a particle by what its velocity is after the force, where d is the damping
+    """
+    Particle(P(p.pos.unP + velocity), velocity, p.force) where:
+        velocity = (p.vel + p.force) * d
+
+
+def recalcForces(e: Ensemble) -> Ensemble:
+    """
+    recalcForces :: Ensemble v n -> Ensemble v n
+    """
+    between = [
+        (i, j, func(e.particles[i].pos, e.particles[j].pos))
+        for pairs, func in e.forces
+        for i, j in pairs
+        if i in e.particles and j in e.particles
+    ]
+    pulls = collectby(
+        .[0],
+        ((k, v) for i, j, f in between for k, v in ((i, f), (j, -f))),
+        .[1],
+        reduce_func=(+),
+    )
+    return e._replace(
+        particles=frozendict({
+            i: p._replace(force=pulls[i] if i in pulls else p.force - p.force)
+            for i, p in e.particles.items()
+        })
+    )
+
+
+def ensembleStep(d: float, e: Ensemble) -> Ensemble =
+    """
+    ensembleStep :: n -> Ensemble v n -> Ensemble v n
+    -- one step of the simulation
+    """
+    pulled._replace(
+        particles=frozendict({
+            i: particleStep(d, p) for i, p in pulled.particles.items()
+        })
+    ) where:
+        pulled = recalcForces(e)
+
+
+def kineticEnergy(e: Ensemble) -> float =
+    """
+    kineticEnergy :: Ensemble v n -> n
+    """
+    sum(quadrance(p.vel) for p in e.particles.values())
+
+
+data FLOpts(
+    damping: float = 0.8,
+    energyLimit: Maybe[float] = Just(0.001),
+    stepLimit: Maybe[int] = Just(1000),
+):
+    """
+    data ForceLayoutOpts n = FLOpts {_damping :: n, _energyLimit :: Maybe n, _stepLimit :: Maybe Int}
+    -- how much of its speed a particle keeps at each step, the energy that the
+    --  simulation stops below, and how many steps it takes at most
+    """
+
+    @staticmethod
+    def __def__() -> FLOpts = FLOpts()
+
+
+type ForceLayoutOpts = FLOpts
+
+#: damping :: Lens' (ForceLayoutOpts n) n
+damping = _field("damping")
+
+#: energyLimit :: Lens' (ForceLayoutOpts n) (Maybe n)
+energyLimit = _field("energyLimit")
+
+#: stepLimit :: Lens' (ForceLayoutOpts n) (Maybe Int)
+stepLimit = _field("stepLimit")
+
+
+def simulate(opts: ForceLayoutOpts, e: Ensemble) -> Ensemble$[]:
+    """
+    simulate :: ForceLayoutOpts n -> Ensemble v n -> [Ensemble v n]
+    -- all of the steps until a limit is reached, starting with e
+    """
+    steps = iterate(ensembleStep$(opts.damping), e)$[1:]
+    limited = match opts.stepLimit:
+        case Just(n) = steps$[:n]
+        case Nothing() = steps
+    return (e,) :: takewhile(_moves$(opts.energyLimit), limited)
+
+
+case def _moves:
+    type(limit: Maybe[float], e: Ensemble) -> bool
+    case(Just(least), e) = least < kineticEnergy(e)
+    case(Nothing(), _) = True
+
+
+def forceLayout(opts: ForceLayoutOpts, e: Ensemble) -> Ensemble =
+    """
+    forceLayout :: ForceLayoutOpts n -> Ensemble v n -> Ensemble v n
+    -- the last step of simulate
+    """
+    reduce((_, later) => later, simulate(opts, e))
+
+
+def distForce(func: float -> float, p: T.Any, q: T.Any) -> T.Any:
+    """
+    distForce :: (n -> n) -> Point v n -> Point v n -> v n
+    -- a force that only depends on how far apart two points are, which
+    --  attracts them if it's positive. Points at the same place have no
+    --  direction to go in, so there's no force between them here (in Haskell
+    --  it isn't a number)
+    """
+    between = q.unP - p.unP
+    d = norm(between)
+    return between * (func(d) / d) if d else between
+
+
+def hookeForce(k: float, l: float, p: T.Any, q: T.Any) -> T.Any =
+    """
+    hookeForce :: n -> n -> Point v n -> Point v n -> v n
+    -- a spring, with its constant and the length that it wants to have
+    """
+    distForce(d => k * (d - l), p, q)
+
+
+def coulombForce(k: float, p: T.Any, q: T.Any) -> T.Any =
+    """
+    coulombForce :: n -> Point v n -> Point v n -> v n
+    -- what pushes things with the same charge apart
+    """
+    distForce(d => -k / (d * d), p, q)
+
+
+__all__ = [
+    "coulombForce",
+    "damping",
+    "distForce",
+    "Edge",
+    "energyLimit",
+    "Ensemble",
+    "ensembleStep",
+    "FLOpts",
+    "force",
+    "forceLayout",
+    "ForceLayoutOpts",
+    "forces",
+    "hookeForce",
+    "initParticle",
+    "kineticEnergy",
+    "Particle",
+    "particles",
+    "particleStep",
+    "PID",
+    "pos",
+    "recalcForces",
+    "simulate",
+    "stepLimit",
+    "vel",
+]

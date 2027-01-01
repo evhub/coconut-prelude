@@ -1,0 +1,340 @@
+"""
+Diagrams.TwoD.Path.Metafont.Internal (the diagrams-contrib package): John
+Hobby's algorithm, from "Smooth, Easy to Compute Interpolating Splines", as The
+METAFONTbook has it. It finds the directions of a path at its points, such that
+its curvature hardly changes there, by solving linear equations for how far
+each segment starts from the straight line to its end.
+
+Angles in the equations are parts of a whole turn.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.Diagrams.Angle import Angle, rotate
+from prelude.Diagrams.Direction import Direction, direction, fromDirection
+from prelude.Diagrams.Located import at, Located
+from prelude.Diagrams.Segment import bezier3
+from prelude.Diagrams.Solve.Tridiagonal import solveCyclicTriDiagonal, solveTriDiagonal
+from prelude.Diagrams.Trail import glueTrail, Trail, trailFromSegments
+from prelude.Diagrams.TwoD.Path.Metafont.Types import (
+    BasicJoin,
+    CJ,
+    MetafontSegment,
+    MFPath,
+    MFPathData,
+    MFS,
+    PathDir,
+    PathDirCurl,
+    PathDirDir,
+    PJ,
+    plainJoin,
+    Tension,
+    TensionAtLeast,
+    TJ,
+)
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+def _offset(s: MetafontSegment) -> V2[float] = s.x2.unP - s.x1.unP
+
+
+def _turn_to(u: V2[float], v: V2[float]) -> float =
+    """How far v is turned left from u, as a part of a turn from -1/2 to 1/2."""
+    _math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y) / _math.tau
+
+
+# directions that follow from those that are there:
+
+
+def _fill_dirs(path: MFPath) -> MetafontSegment[]:
+    """Copies directions from one side of each point to the other."""
+    ends = list(map(_control_dirs, path.segs))
+    befores = [ends[-1].pj.d2 if path.loop else PathDirCurl(1), *(s.pj.d2 for s in ends)]
+    afters = [*(s.pj.d1 for s in ends), ends[0].pj.d1 if path.loop else PathDirCurl(1)]
+    return [
+        s._replace(
+            pj=PJ(
+                befores[i] if s.pj.d1 is None else s.pj.d1,
+                s.pj.j,
+                afters[i + 1] if s.pj.d2 is None else s.pj.d2,
+            )
+        )
+        for i, s in enumerate(ends)
+    ]
+
+
+case def _control_dirs:
+    """The directions of segments whose control points are known."""
+    type(s: MetafontSegment) -> MetafontSegment
+    case(MFS(p, PJ(_, CJ(u, v) as join, _), q)) = MFS(
+        p, PJ(_between(p, u), join, _between(v, q)), q
+    )
+    case(s) = s
+
+
+def _between(p: Point, q: Point) -> PathDir =
+    PathDirCurl(1) if p == q else PathDirDir(direction(q.unP - p.unP))
+
+
+# solving for the others:
+
+
+def solve(path: MFPath) -> MFPath:
+    """
+    solve :: MFP n -> MFPath (Dir n) (BasicJoin n) n
+    -- finds out all of the directions
+    """
+    segs = _fill_dirs(path)
+    starts = [i for i, s in enumerate(segs) if s.pj.d1 is not None]
+    if not path.loop:
+        return MFPath(False, _solve_from(starts, segs))
+    if starts:
+        # (going around from a point whose direction is known)
+        k, n = starts[0], len(segs)
+        solved = _solve_from([i - k for i in starts], [*segs[k:], *segs[:k]])
+        return MFPath(True, [*solved[n - k :], *solved[: n - k]])
+    # the equations need three segments, so shorter paths go around twice
+    often = 1 if len(segs) > 2 else 3
+    return MFPath(True, _solve_loop(list(segs) * often)[: len(segs)])
+
+
+def _solve_from(
+    starts: T.List[int],
+    segs: MetafontSegment[],
+) -> T.List[MetafontSegment] = [
+    s
+    for i, k in windowsof(2, [*starts, len(segs)])
+    for s in _solve_line(segs[i:k])
+]
+
+
+def _solve_loop(segs: MetafontSegment[]) -> T.List[MetafontSegment]:
+    befores = [segs[-1], *segs[:-1]]
+    psis = [_turn_to(_offset(r), _offset(s)) for r, s in zip(befores, segs)]
+    right = [
+        -_b(r) * psi - _d(s) * following
+        for r, s, psi, following in zip(befores, segs, psis, [*psis[1:], psis[0]])
+    ]
+    thetas = solveCyclicTriDiagonal(
+        [_a(s) for s in segs[:-1]],
+        [_b(r) + _c(s) for r, s in zip(befores, segs)],
+        [_d(s) for s in segs[:-1]],
+        right,
+        _d(segs[-1]),
+        _a(segs[-1]),
+    )
+    phis = [-(psi + theta) for psi, theta in zip(psis, thetas)]
+    return [
+        _with_dirs(s, theta, phi)
+        for s, theta, phi in zip(segs, thetas, [*phis[1:], phis[0]])
+    ]
+
+
+case def _solve_line:
+    """Solves for segments where only the first and the last directions are known."""
+    type(segs: MetafontSegment[]) -> T.List[MetafontSegment]
+    case([MFS(p, PJ(PathDirDir(d1), join, PathDirDir(d2)), q)]) = [
+        MFS(p, PJ(d1, join, d2), q)
+    ]
+    case([MFS(_, PJ(_, CJ(_, _), _), _) as s]) = [_with_dirs(s, 0, 0)]
+    case([MFS(_, PJ(PathDirCurl(_), _, PathDirCurl(_)), _) as s]) = [_with_dirs(s, 0, 0)]
+    case(segs):
+        psis = [_turn_to(_offset(r), _offset(s)) for r, s in windowsof(2, segs)]
+        d0, c0, r0 = _first_row(segs[0], psis[0] if psis else 0)
+        an, cn, rn = _last_row(segs[-1])
+        thetas = solveTriDiagonal(
+            [*(_a(s) for s in segs[:-1]), an],
+            [c0, *(_b(r) + _c(s) for r, s in windowsof(2, segs)), cn],
+            [d0, *(_d(s) for s in segs[1:])],
+            [
+                r0,
+                *(
+                    -_b(r) * psi - _d(s) * following
+                    for (r, s), psi, following in zip(
+                        windowsof(2, segs), psis, [*psis[1:], 0]
+                    )
+                ),
+                rn,
+            ],
+        )
+        phis = [-(psi + theta) for psi, theta in zip([*psis, 0], thetas[1:])]
+        return [_with_dirs(s, theta, phi) for s, theta, phi in zip(segs, thetas, phis)]
+
+
+def _with_dirs(s: MetafontSegment, theta: float, phi: float) -> MetafontSegment =
+    """Turns what's been solved for into directions, where there weren't any."""
+    s._replace(
+        pj=PJ(_toward(s.pj.d1, along, theta), s.pj.j, _toward(s.pj.d2, along, -phi))
+    ) where:
+        along = _offset(s)
+
+
+case def _toward:
+    type(d: PathDir?, along: V2[float], turns: float) -> Direction
+    case(PathDirDir(d), _, _) = d
+    case(_, along, turns) = direction(rotate(Angle(turns * _math.tau), along))
+
+
+# the coefficients of the equations, which have one of these for each of a
+#  segment's sides (alpha is for its start, and beta for its end):
+
+
+case def _tensions:
+    type(join: BasicJoin) -> (float; float)
+    case(TJ(t1, t2)) = (1 / t1.amount, 1 / t2.amount)
+    case(_) = (1, 1)
+
+
+def _a(s: MetafontSegment) -> float =
+    alpha / (beta**2 * _length(s)) where:
+        alpha, beta = _tensions(s.pj.j)
+
+
+def _b(s: MetafontSegment) -> float =
+    (3 - alpha) / (beta**2 * _length(s)) where:
+        alpha, beta = _tensions(s.pj.j)
+
+
+def _c(s: MetafontSegment) -> float =
+    (3 - beta) / (alpha**2 * _length(s)) where:
+        alpha, beta = _tensions(s.pj.j)
+
+
+def _d(s: MetafontSegment) -> float =
+    beta / (alpha**2 * _length(s)) where:
+        alpha, beta = _tensions(s.pj.j)
+
+
+def _length(s: MetafontSegment) -> float =
+    _math.hypot(along.x, along.y) where:
+        along = _offset(s)
+
+
+def _last_row(s: MetafontSegment) -> (float; float; float) =
+    _end_row(s.pj.d2, _offset(s), *_tensions(s.pj.j))
+
+
+def _first_row(s: MetafontSegment, psi: float) -> (float; float; float) =
+    (d, c, r if s.pj.d1 `isinstance` PathDirDir else -d * psi) where:
+        alpha, beta = _tensions(s.pj.j)
+        d, c, r = _end_row(s.pj.d1, _offset(s), beta, alpha)
+
+
+case def _end_row:
+    """The equation for a path's end, which is this side of the segment from alpha to beta."""
+    type(
+        end: PathDir?,
+        along: V2[float],
+        alpha: float,
+        beta: float,
+    ) -> (float; float; float)
+    case(PathDirDir(d), along, _, _) = (0, 1, _turn_to(along, fromDirection(d)))
+    case(PathDirCurl(g), _, alpha, beta) = (
+        (3 - beta) * beta**2 * g / alpha**2 + alpha,
+        beta**3 * g / alpha**2 + 3 - alpha,
+        0,
+    )
+    case(None, along, alpha, beta) = _end_row(PathDirCurl(1), along, alpha, beta)
+
+
+# control points:
+
+
+def computeControls(s: MetafontSegment) -> MetafontSegment:
+    """
+    computeControls
+        :: MetafontSegment (Dir n) (BasicJoin n) n -> MetafontSegment () (ControlJoin n) n
+    """
+    match s.pj.j:
+        case TJ(t1, t2):
+            along = _offset(s)
+            theta = _turn_to(fromDirection(s.pj.d1), along) * _math.tau
+            phi = _turn_to(along, fromDirection(s.pj.d2)) * _math.tau
+            va = _velocity(t1, theta, phi)
+            vb = _velocity(t2, phi, theta)
+            return MFS(
+                s.x1,
+                PJ(
+                    None,
+                    CJ(
+                        P(s.x1.unP + rotate(Angle(-theta), along) * va),
+                        P(s.x2.unP - rotate(Angle(phi), along) * vb),
+                    ),
+                    None,
+                ),
+                s.x2,
+            )
+        case _:
+            return MFS(s.x1, PJ(None, s.pj.j, None), s.x2)
+
+
+case def _velocity:
+    """
+    How far a control point is from its end, with the angle of the curve to the
+    straight line there, and at the other end.
+    """
+    type(t: Tension, theta: float, phi: float) -> float
+    case(TensionAtLeast(amount), theta, phi):
+        # a curve that stays inside of the triangle of its tangents has no inflections
+        bounded = (
+            _math.sin(theta) * _math.sin(phi) > 0
+            and _math.sin(theta) * _math.sin(theta + phi) > 0
+        )
+        v = _hobby(theta, phi) / amount
+        return min(v, _math.sin(phi) / _math.sin(theta + phi)) if bounded else v
+    case(t, theta, phi) = _hobby(theta, phi) / t.amount
+
+
+def _hobby(theta: float, phi: float) -> float = (
+    2
+    + _math.sqrt(2)
+    * (_math.sin(theta) - _math.sin(phi) / 16)
+    * (_math.sin(phi) - _math.sin(theta) / 16)
+    * (_math.cos(theta) - _math.cos(phi))
+) / (
+    3
+    * (
+        1
+        + (_math.sqrt(5) - 1) / 2 * _math.cos(theta)
+        + (3 - _math.sqrt(5)) / 2 * _math.cos(phi)
+    )
+)
+
+
+def locatedTrail(path: MFPath) -> Located[Trail]:
+    """
+    locatedTrail :: MFPath () (ControlJoin n) n -> Located (Trail V2 n)
+    """
+    line = trailFromSegments(
+        bezier3(s.pj.j.c1.unP - s.x1.unP, s.pj.j.c2.unP - s.x1.unP, _offset(s))
+        for s in path.segs
+    )
+    return at(glueTrail(line) if path.loop else line, path.segs[0].x1)
+
+
+def mfPathToSegments(path: MFPathData) -> MFPath:
+    """
+    mfPathToSegments :: MFPathData P n -> MFP n
+    """
+    parts = T.cast(type T.Any[], path.parts)
+    points, joins = parts[::2], parts[1::2]
+    loop = points[-1] is None
+    return MFPath(
+        loop,
+        [
+            MFS(p, pj._replace(j=plainJoin if pj.j is None else pj.j), q)
+            for p, pj, q in zip(
+                points, joins, (*points[1:-1], points[0 if loop else -1])
+            )
+        ],
+    )
+
+
+__all__ = [
+    "computeControls",
+    "locatedTrail",
+    "mfPathToSegments",
+    "solve",
+]

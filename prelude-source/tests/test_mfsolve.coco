@@ -1,0 +1,186 @@
+"""Tests of Math.MFSolve, most of which are the mfsolve package's own."""
+
+import itertools
+import math
+import typing as T
+
+import pytest
+
+from prelude import show
+from prelude.base.classes import asActionOf, pure, seqM
+from prelude.Control.Monad.Identity import runIdentity
+from prelude.base.io import unIO
+from prelude.base.do_notation import do
+from prelude.base.num import cos, sin, sqrt
+from prelude.base.types import Left, Right
+from prelude.Control.Monad import sequence_
+from prelude.Math.MFSolve import *  # NOQA (all of it is tested)
+from prelude.Math.MFSolve import operator ===, operator =&=
+from prelude.tests.helpers import raised
+
+
+a, b, c, d, x, y = map(makeVariable, "abcdxy")
+
+#: -- what variables are that no equation says anything about
+_else = fd{"a": 0.897, "b": 0.905, "c": -0.585, "d": 0.018, "x": -0.3628, "y": 0.887}
+
+_systems: T.Mapping[str, (T.Any; T.Any)[]] = fd{
+    "linear": [
+        (3 * a + 2 * b - c, 1),
+        (2 * a - 2 * b + 4, -2),
+        (-a + b / 2 - c, 0),
+    ],
+    "sine": [
+        (2 * sin(0.3 * a - 2 * b + math.pi / 8), -1.42),
+        (3 * a + 2 * b, 7),
+    ],
+    "same period": [
+        (a, 2 * b),
+        (2 * sin(a + 0.1) + 3 * cos(2 * b + 0.1), -0.524),
+    ],
+    "substitution": [
+        (2 * x + 3 * y, -0.524),
+        (a, 2 * b),
+        (x, sin(a + 0.1)),
+        (y, cos(2 * b + 0.1)),
+    ],
+    "angle and amplitude": [
+        (a * sin(b + c + 0.1), 5),
+        (a * cos(b + c + 0.2), 6),
+        (b + 2 * c, 3),
+    ],
+    "nonlinear": [
+        (sqrt(a) * (b + sin(2 * c)), 0.243),
+        (a - b, 1),
+        (a + b, 3),
+    ],
+    "nonlinear to trigonometric": [
+        (2 * sin(2 * c * sqrt(b)), a),
+        (a - b, 1),
+        (a + b, 3),
+    ],
+    "trigonometric to linear": [
+        (sin(a + b * 2), c),
+        (2 * a + 4 * b, math.pi / 8),
+        (b, 2 * c),
+    ],
+    "rotation": [
+        (cos(a) * x - sin(a) * y, 10),
+        (sin(a) * x + cos(a) * y, 13),
+        (x, d * sin(b)),
+        (y, d * cos(b)),
+        (b, math.pi / 3),
+    ],
+}
+
+
+def solved(equations: (T.Any; T.Any)$[]) -> T.Any =
+    execSolver(sequence_([p === q for p, q in equations]), noDeps)
+
+
+def deps_after(m: T.Any, deps: Dependencies) -> Dependencies =
+    T.cast(T.Any, execSolver(m, deps)).x
+
+
+def value(e: T.Any, known: T.Mapping[str, float]) -> float =
+    evalExpr(known.__getitem__, toSimple(e + makeConstant(0)))
+
+
+@pytest.mark.parametrize("name", _systems)
+def test_systems(name: str) -> None:
+    """Any order of the equations solves them."""
+
+    def wrong(equations: (T.Any; T.Any)[]) -> T.Any:
+        result = solved(equations)
+        if not result `isinstance` Right:
+            return show(result)
+        deps = result.x
+        if nonlinearEqs(deps) or dependendVars(deps):
+            return show(deps)
+        known = {**_else, **dict(knownVars(deps))}
+        off = [abs(value(p, known) - value(q, known)) for p, q in equations]
+        return show(deps) if max(off) > 1e-9 else None
+
+    assert (
+        [wrong(es) for es in itertools.permutations(_systems[name]) if wrong(es)] == []
+    )
+
+
+def test_errors() -> None:
+    twice = solved([(a + b, 1), (2 * a + 2 * b, 2)])
+    assert twice `isinstance` Left and twice.x `isinstance` RedundantEq
+    wrong = solved([(a + b, 1), (2 * a + 2 * b, 4)])
+    assert show(wrong.x).startswith("Inconsistent equations, off by -2.0.")
+    assert solved([(a, 1), (b, 2)]) `isinstance` Right
+    assert "off by" in str(raised(() => unsafeSolve(noDeps, (a === 1) `seqM` (a === 2))))
+    assert show(UndefinedVar("a")) == "Variable is undefined: a"
+    assert show(UnknownVar("a", 2)) == "Value of variable not known: a = 2"
+
+
+@do
+async def equations() -> MFSolver[str, T.Any]:
+    await (2 * x + y === 5)
+    before = await getKnownM("x")
+    there = await varDefinedM("x")
+    await (x - y === 1)
+    await ignore(x + y === 3)
+    await ((x, a) =&= (2, 7))
+    known = await getValue("y")
+    missing = await getKnownM("c")
+    return pure((before, there, known, missing, await getValue("a")))
+
+
+def test_solver(capsys: T.Any) -> None:
+    before, there, known, missing, last = unsafeSolve(noDeps, equations())
+    assert before == Left(["y"]) and there and missing == Left([])
+    assert (known, last) == (1, 7)
+    assert evalSolver(getValue("x"), noDeps) == Left(UndefinedVar("x"))
+    unIO(showVars(solved([(a, 2), (sin(b), c * c)])))
+    assert capsys.readouterr().out.splitlines()[0] == "a = 2.0"
+    assert runSolver(dependencies, noDeps) == Right((noDeps, noDeps))
+    assert runIdentity(unsafeSolveT(noDeps, pure(3) `asActionOf` equations())) == 3
+
+
+def test_eliminate() -> None:
+    deps = solved([(a, b + c), (d, 2 * b)]).x
+    rest, gone = eliminate(deps, "b")
+    known = solved([(d, 4), (c, 1)]).x
+    assert len(gone) == 1
+    assert not any(hasVar("b", makeVariable(v)) for v, _ in dependendVars(rest))
+    both = [
+        e - makeVariable(v) for v, e in ((v, Expr(e)) for v, e in dependendVars(rest))
+    ]
+    values = dict(
+        knownVars(
+            deps_after(sequence_([e === 0 for e in both] + [d === 4, c === 1]), noDeps)
+        )
+    )
+    assert values["a"] == 3 and len(known.linear) == 2
+    sines = solved([(a, sin(b)), (c, sin(b) + 1), (x * y, 3)]).x
+    assert [len(eliminate(sines, v)[1]) for v in "abcx"] == [1, 2, 1, 1]
+    left, gone2 = (
+        deps_after(eliminateM("a"), sines),
+        T.cast(T.Any, runSolver(eliminateM("a"), sines)).x[0],
+    )
+    assert len(nonlinearEqs(left)) == 2 and len(gone2) == 1
+    assert not any(hasVar("a", e) for e in nonlinearEqs(left))
+    assert varDefined("a", deps) and not varDefined("z", deps)
+    assert getKnown("a", solved([(a, 3)]).x) == Right(3)
+
+
+def test_expressions() -> None:
+    assert [show(e) for e in (2 * a + 1, a - 3 * b, sin(a + 1) * 2, a / b, a**b, a * (b + 1))] == [
+        "1 + 2*a",
+        "a - 3*b",
+        "2*sin(1 + a)",
+        "a/b",
+        "a**b",
+        "a*(1 + b)",
+    ]
+    assert show(makeVariable(SimpleVar("v")) + 1) == "1 + v"
+    e = a * b + sin(a) + abs(a) - 2
+    values = {"a": -3, "b": 4}
+    assert value(e, values) == pytest.approx(-12 + math.sin(-3) + 3 - 2)
+    assert mapExpr((.*2), (+)$("v"), a + 1) == makeVariable("va") + 2
+    assert mapSimple(ident, const("z"), toSimple(a)) == toSimple(makeVariable("z"))
+    assert fromSimple(toSimple(a + 2 * b + 1)) == a + 2 * b + 1

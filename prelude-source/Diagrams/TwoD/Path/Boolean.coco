@@ -1,0 +1,440 @@
+"""
+Diagrams.TwoD.Path.Boolean (the diagrams-contrib package): paths around what's
+inside of one path or another, or both.
+
+    union(Winding(), circle(1) <> square(1.5))
+    difference(Winding(), circle(1), square(1))
+
+The first argument says what's inside of a path (see fillRule). Only loops have
+an inside, so lines don't matter, and the results are made of loops. Functions
+that end with an underscore take how close two points have to be to be the
+same first; the others take a ten millionth of the paths' size.
+
+Haskell's sweeps over the paths with the cubicbezier package. These cut every
+segment wherever it meets another, keep the pieces that have the inside of the
+result on only one side, and join them.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.Diagrams.Located import Located, mapLoc
+from prelude.Diagrams.Parametric import section
+from prelude.Diagrams.Path import Path, pathTrails, toPath
+from prelude.Diagrams.Segment import FixedSegment, FCubic, FLinear
+from prelude.Diagrams.Tangent import tangentAtEnd, tangentAtParam, tangentAtStart
+from prelude.Diagrams.Trail import fixTrail, glueTrail, isLoop, Trail, unfixTrail
+from prelude.Diagrams.TwoD.Path import _windings, EvenOdd, FillRule, Winding
+from prelude.Diagrams.TwoD.Segment import closestParam, segmentSegment
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+type _Loops = Located[Trail][]
+
+#: -- whether a point is inside of the result, from whether it's inside of each operand
+type _Op = (bool, bool) -> bool
+
+
+def \union(rule: FillRule, path: T.Any) -> Path =
+    """
+    union :: FillRule -> Path V2 Double -> Path V2 Double
+    -- around everything that's inside of a path, without the loops in it that cross
+    """
+    union_(_tolerance(path), rule, path)
+
+
+def intersection(rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    intersection :: FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    """
+    intersection_(_tolerance(x, y), rule, x, y)
+
+
+def difference(rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    difference :: FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    -- what's inside of x and not of y
+    """
+    difference_(_tolerance(x, y), rule, x, y)
+
+
+def exclusion(rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    exclusion :: FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    -- what's inside of only one of them
+    """
+    exclusion_(_tolerance(x, y), rule, x, y)
+
+
+def union_(tol: float, rule: FillRule, path: T.Any) -> Path =
+    """
+    union' :: Double -> FillRule -> Path V2 Double -> Path V2 Double
+    """
+    Path(tuple(loopUnion(tol, rule, pathTrails(toPath(path)))))
+
+
+def intersection_(tol: float, rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    intersection' :: Double -> FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    """
+    _of_paths(loopIntersection, tol, rule, x, y)
+
+
+def difference_(tol: float, rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    difference' :: Double -> FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    """
+    _of_paths(loopDifference, tol, rule, x, y)
+
+
+def exclusion_(tol: float, rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    """
+    exclusion' :: Double -> FillRule -> Path V2 Double -> Path V2 Double -> Path V2 Double
+    """
+    _of_paths(loopExclusion, tol, rule, x, y)
+
+
+def _of_paths(func: T.Any, tol: float, rule: FillRule, x: T.Any, y: T.Any) -> Path =
+    Path(tuple(func(tol, rule, pathTrails(toPath(x)), pathTrails(toPath(y)))))
+
+
+def loopUnion(tol: float, rule: FillRule, loops: _Loops) -> T.List[Located[Trail]] =
+    """
+    loopUnion
+        :: Double -> FillRule -> [Located (Trail' Loop V2 Double)] -> [Located (Trail' Loop V2 Double)]
+    """
+    _combined((x, _) => x, tol, rule, loops, [])
+
+
+def loopDifference(
+    tol: float,
+    rule: FillRule,
+    xs: _Loops,
+    ys: _Loops,
+) -> T.List[Located[Trail]] =
+    """
+    loopDifference
+        :: Double -> FillRule -> [Located (Trail' Loop V2 Double)]
+        -> [Located (Trail' Loop V2 Double)] -> [Located (Trail' Loop V2 Double)]
+    """
+    _combined((x, y) => x and not y, tol, rule, xs, ys)
+
+
+def loopIntersection(
+    tol: float,
+    rule: FillRule,
+    xs: _Loops,
+    ys: _Loops,
+) -> T.List[Located[Trail]] =
+    """
+    loopIntersection
+        :: Double -> FillRule -> [Located (Trail' Loop V2 Double)]
+        -> [Located (Trail' Loop V2 Double)] -> [Located (Trail' Loop V2 Double)]
+    """
+    _combined((and), tol, rule, xs, ys)
+
+
+def loopExclusion(
+    tol: float,
+    rule: FillRule,
+    xs: _Loops,
+    ys: _Loops,
+) -> T.List[Located[Trail]] =
+    """
+    loopExclusion
+        :: Double -> FillRule -> [Located (Trail' Loop V2 Double)]
+        -> [Located (Trail' Loop V2 Double)] -> [Located (Trail' Loop V2 Double)]
+    """
+    _combined((!=), tol, rule, xs, ys)
+
+
+def _tolerance(*paths: T.Any) -> float = 1e-7 * max(
+    (
+        max(abs(s.p1.unP.x - s.p0.unP.x), abs(s.p1.unP.y - s.p0.unP.y))
+        for path in paths
+        for t in pathTrails(toPath(path))
+        for s in fixTrail(t)
+    ),
+    default=1,
+)
+
+
+# pieces of segments:
+
+
+#: -- a part of a segment, from one parameter to another (backwards, if the first is greater)
+data _Piece(source: FixedSegment, start: float, end: float):
+    def segment(self) -> FixedSegment = section(self.source, self.start, self.end)
+
+    def reversed(self) -> _Piece = _Piece(self.source, self.end, self.start)
+
+
+def _combined(
+    op: _Op,
+    tol: float,
+    rule: FillRule,
+    xs: _Loops,
+    ys: _Loops,
+) -> T.List[Located[Trail]]:
+    x_loops, y_loops = [t for t in xs if isLoop(t)], [t for t in ys if isLoop(t)]
+    inside = _inside(op, rule, x_loops, y_loops)
+    segments = [
+        s
+        for t in (*x_loops, *y_loops)
+        for segment in fixTrail(t)
+        for s in _halves(segment)
+        if _size(s) > tol
+    ]
+    pieces = [
+        kept
+        for piece in _cut(tol, segments)
+        for kept in _boundary(20 * tol, inside, piece)
+    ]
+    return [
+        mapLoc(glueTrail, unfixTrail([p.segment() for p in joined]))
+        for loop in _loops(_named_ends(10 * tol, pieces))
+        for joined in [_merged(tol, loop)]
+        if joined
+    ]
+
+
+case def _halves:
+    """A curve in two parts, since it could cross itself."""
+    type(s: FixedSegment) -> T.List[FixedSegment]
+    case(FLinear(_, _) as s) = [s]
+    case(s) = [section(s, 0, 0.5), section(s, 0.5, 1)]
+
+
+case def _points:
+    type(s: FixedSegment) -> Point[]
+    case(FLinear(p, q)) = (p, q)
+    case(FCubic(p, c1, c2, q)) = (p, c1, c2, q)
+
+
+def _box(s: FixedSegment) -> (float; float; float; float):
+    xs, ys = zip(*(p.unP for p in _points(s)))
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _size(s: FixedSegment) -> float:
+    x0, y0, x1, y1 = _box(s)
+    return max(x1 - x0, y1 - y0)
+
+
+def _cut(tol: float, segments: T.List[FixedSegment]) -> T.List[_Piece]:
+    """Cuts segments wherever they cross others, or one of them ends on another."""
+    boxes = list(map(_box, segments))
+
+    def near(i: int, k: int) -> bool:
+        (x0, y0, x1, y1), (u0, v0, u1, v1) = boxes[i], boxes[k]
+        return (
+            x0 <= u1 + tol and u0 <= x1 + tol and y0 <= v1 + tol and v0 <= y1 + tol
+        )
+
+    def places(i: int) -> T.List[float]:
+        s = segments[i]
+        others = [segments[k] for k in range(len(segments)) if k != i and near(i, k)]
+        return [
+            *(p for other in others for p, _, _ in segmentSegment(tol, s, other)),
+            *(
+                p
+                for other in others
+                for end in (other.p0, other.p1)
+                for p in closestParam(s, end)
+                if _distance(s.__atParam__(p), end) < 10 * tol
+            ),
+        ]
+
+    return [
+        _Piece(s, p, q)
+        for i, s in enumerate(segments)
+        for p, q in windowsof(2, _apart(10 * tol / _size(s), places(i)))
+    ]
+
+
+def _apart(eps: float, ps: T.List[float]) -> T.List[float]:
+    """Parameters in order from 0 to 1, without any that are almost the same."""
+    inside = sorted(p for p in ps if eps < p < 1 - eps)
+    return [0, *(p for before, p in windowsof(2, [0, *inside]) if p - before > eps), 1]
+
+
+def _distance(p: Point, q: Point) -> float = _math.hypot(
+    p.unP.x - q.unP.x, p.unP.y - q.unP.y
+)
+
+
+def _inside(op: _Op, rule: FillRule, xs: _Loops, ys: _Loops) -> Point -> bool:
+    of_x, of_y = _windings(xs), _windings(ys)
+    return p => op(_fills(rule, of_x(p)), _fills(rule, of_y(p)))
+
+
+case def _fills:
+    type(rule: FillRule, winding: int) -> bool
+    case(Winding(), n) = n != 0
+    case(EvenOdd(), n) = n % 2 == 1
+
+
+def _boundary(
+    eps: float,
+    inside: Point -> bool,
+    piece: _Piece,
+) -> T.List[_Piece]:
+    """A piece if it's around the result, such that the inside is on its left."""
+    # where a line from a point goes through the end of a segment, rounding can
+    #  be wrong about whether it's crossed, so this asks at three places
+    left, right = (
+        _mostly(
+            [inside(_beside(piece, part, side)) for part in (0.31, 0.47, 0.74)]
+        )
+        for side in (eps, -eps)
+    )
+    return [] if left == right else [piece if left else piece.reversed()]
+
+
+def _mostly(votes: bool[]) -> bool = sum(votes) > len(votes) / 2
+
+
+def _beside(piece: _Piece, part: float, left: float) -> Point:
+    """A point at some part of a piece, and some distance to the left of it."""
+    t = piece.start + (piece.end - piece.start) * part
+    p, v = piece.source.__atParam__(t).unP, tangentAtParam(piece.source, t)
+    size = left / _math.hypot(v.x, v.y)
+    return P(V2(p.x - v.y * size, p.y + v.x * size))
+
+
+# joining them:
+
+
+def _groups(eps: float, xs: T.List[float]) -> T.Mapping[float, int]:
+    """Numbers for xs, which are the same for those that are close."""
+    there = sorted(set(xs))
+    gaps = [int(y - x > eps) for x, y in windowsof(2, there)]
+    return frozendict(zip(there, scan((+), gaps, 0)))
+
+
+def _named_ends(eps: float, pieces: T.List[_Piece]) -> T.List[(_Piece; T.Any; T.Any)]:
+    """Pieces with names for their ends, which are only there once if they're on each other."""
+    places = [
+        tuple(piece.source.__atParam__(t).unP for t in (piece.start, piece.end))
+        for piece in pieces
+    ]
+    middles = [
+        piece.source.__atParam__((piece.start + piece.end) / 2).unP for piece in pieces
+    ]
+    every = [*middles, *(v for pair in places for v in pair)]
+    xs, ys = _groups(eps, [v.x for v in every]), _groups(eps, [v.y for v in every])
+    name = v => (xs[v.x], ys[v.y])
+    once = {
+        (name(p), name(q), name(m)): piece
+        for piece, (p, q), m in zip(pieces, places, middles)
+    }
+    return [(piece, p, q) for (p, q, _), piece in once.items() if p != q]
+
+
+def _loops(pieces: T.List[(_Piece; T.Any; T.Any)]) -> T.List[T.List[_Piece]]:
+    """
+    Goes from each piece to another that starts where it ends: of those, the one
+    that has only the inside between them, so that loops touch, but don't cross.
+    """
+    starting = collectby(.[1], range(len(pieces)) |> map$(i => (i, pieces[i][1])), .[0])
+
+    def after(i: int) -> int?:
+        piece, _, end = pieces[i]
+        back = -tangentAtEnd(piece.segment())
+        return min(
+            starting[end] if end in starting else (),
+            key=(k) => _clockwise(back, tangentAtStart(pieces[k][0].segment())),
+            default=None,
+        )
+
+    nexts = list(map(after, range(len(pieces))))
+    return [
+        [pieces[i][0] for i in loop] for loop in _cycles(nexts, 0, frozenset(), [])
+    ]
+
+
+def _clockwise(u: T.Any, v: T.Any) -> float:
+    """How far to turn right from u to v, where it's a whole turn rather than nothing."""
+    turn = _math.atan2(u.y * v.x - u.x * v.y, u.x * v.x + u.y * v.y) % _math.tau
+    return turn if turn > 1e-9 else _math.tau
+
+
+def _cycles(
+    nexts: T.List[int?],
+    i: int,
+    done: T.FrozenSet[int],
+    found: T.List[T.List[int]],
+) -> T.List[T.List[int]]:
+    """The loops in a mapping from places to the next ones."""
+    if i >= len(nexts):
+        return found
+    if i in done:
+        return _cycles(nexts, i + 1, done, found)
+    loop, closed = _walk(nexts, i, i, done, [])
+    return _cycles(nexts, i + 1, done | fs{*loop}, [*found, loop] if closed else found)
+
+
+def _walk(
+    nexts: T.List[int?],
+    first: int,
+    i: int?,
+    done: T.FrozenSet[int],
+    loop: T.List[int],
+) -> (T.List[int]; bool):
+    if i is None or i in done:
+        return (loop, False)
+    onward = nexts[i]
+    return (
+        ([*loop, i], True)
+        if onward == first
+        else _walk(nexts, first, onward, done | fs{i}, [*loop, i])
+    )
+
+
+def _merged(tol: float, loop: T.List[_Piece]) -> T.List[_Piece]:
+    """Joins pieces again that were cut for nothing."""
+    joined = reduce(
+        (done, piece) => _add_piece(tol, done, piece), loop, []
+    )
+    if len(joined) < 3:
+        return joined
+    around = _joined(tol, joined[-1], joined[0])
+    return joined if around is None else [around, *joined[1:-1]]
+
+
+def _add_piece(tol: float, done: T.List[_Piece], piece: _Piece) -> T.List[_Piece]:
+    both = _joined(tol, done[-1], piece) if done else None
+    return [*done, piece] if both is None else [*done[:-1], both]
+
+
+case def _joined:
+    type(tol: float, x: _Piece, y: _Piece) -> _Piece?
+    case(tol, x, y if x.source == y.source and abs(x.end - y.start) < 1e-6) = _Piece(
+        x.source, x.start, y.end
+    )
+    case(tol, _Piece(FLinear(_, _), _, _) as x, _Piece(FLinear(_, _), _, _) as y):
+        start, middle, end = x.segment().p0, x.segment().p1, y.segment().p1
+        u, v = middle.unP - start.unP, end.unP - middle.unP
+        straight = (
+            abs(u.x * v.y - u.y * v.x) < tol * _math.hypot(*(u + v))
+            and u.x * v.x + u.y * v.y > 0
+        )
+        return _Piece(FLinear(start, end), 0, 1) if straight else None
+    case(_, _, _) = None
+
+
+__all__ = [
+    "difference",
+    "difference_",
+    "exclusion",
+    "exclusion_",
+    "intersection",
+    "intersection_",
+    "loopDifference",
+    "loopExclusion",
+    "loopIntersection",
+    "loopUnion",
+    "union",
+    "union_",
+]

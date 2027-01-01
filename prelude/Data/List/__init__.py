@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5dc371f9
+# __coconut_hash__ = 0xd1adc1f2
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -334,7 +334,7 @@ def unsnoc(xs: _coconut.typing.Iterable[_coconut_typevar_A_8]) -> Maybe[(_coconu
     """
     unsnoc :: [a] -> Maybe ([a], a)
     """  #162 (line in Coconut source)
-    items = list(xs)  #163 (line in Coconut source)
+    items: T.Any = xs if (_coconut.isinstance)(xs, str) else list(xs)  #163 (line in Coconut source)
     if items:  #164 (line in Coconut source)
         return _coconut_tail_call_of(Just)((items[:-1], items[-1]))  #164 (line in Coconut source)
     return nothing  #164 (line in Coconut source)

@@ -1,0 +1,358 @@
+"""
+Diagrams.TwoD.Layout.Constrained (the diagrams-contrib package): diagrams laid
+out by saying what has to be true of their places and sizes, in linear
+equations, and in any order.
+
+    @do
+    async def picture() -> Constrained[Unit]:
+        c, s, t = await newDias([circle(1), square(1), triangle(1)])
+        await constrainWith(hcat_$(CatOpts(sep=0.5)), [c, s])
+        await sameX(s, t)
+        return yOf(t) ==== yOf(c) + 2
+
+    layout(picture())
+
+Whatever the equations don't say is chosen: scales are 1 if they can be, and
+then coordinates 0.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mconcat, pure, seqM
+from prelude.base.deriving import deriving, Ord
+from prelude.base.do_notation import do
+from prelude.base.types import Either, error, Left, Right, Unit
+from prelude.Control.Monad import mapM, sequence_
+from prelude.Control.Monad.State import gets, modify, runState, State, state
+from prelude.Diagrams.Core.Envelope import envelopeP, getEnvelope
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import scale, translate
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import Direction, fromDirection
+from prelude.Diagrams.Located import at
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+from prelude.Math.MFSolve import (
+    addEquation,
+    Dependencies,
+    DepError,
+    Expr,
+    getKnown,
+    makeConstant,
+    makeVariable,
+    noDeps,
+    RedundantEq,
+)
+
+
+@deriving(Ord)
+data DiaID(number: int):
+    """
+    newtype DiaID s = DiaID Int
+    -- a diagram that's in the layout
+    """
+
+
+#: -- a variable: the diagram that it's about (or -1), its name, and S, X, or Y for its type
+type _Var = (int; str; str)
+
+
+#: mkExpr :: n -> Expr s n
+mkExpr = makeConstant
+
+
+data ConstrainedState(
+    equations: Expr[] = (),
+    varCounter: int = 0,
+    diagrams: QDiagram[] = (),
+):
+    """
+    data ConstrainedState s b n m
+    """
+
+
+#: type Constrained s b n m a = State (ConstrainedState s b n m) a
+type Constrained[A] = State[ConstrainedState, A]
+
+
+operator ====
+operator =.=
+operator =^=
+
+
+def (x: T.Any) ==== (y: T.Any) -> Constrained[Unit] =
+    """
+    (====) :: Expr s n -> Expr s n -> Constrained s b n m ()
+    -- that two expressions, or numbers, are equal
+    """
+    _constrain([x - y])
+
+
+def (p: Point) =.= (q: Point) -> Constrained[Unit] =
+    """
+    (=.=) :: P2 (Expr s n) -> P2 (Expr s n) -> Constrained s b n m ()
+    -- that two points are the same
+    """
+    p.unP =^= q.unP
+
+
+def (u: V2) =^= (v: V2) -> Constrained[Unit] =
+    """
+    (=^=) :: V2 (Expr s n) -> V2 (Expr s n) -> Constrained s b n m ()
+    -- that two vectors are the same
+    """
+    _constrain([u.x - v.x, u.y - v.y])
+
+
+def _constrain(es: T.Any[]) -> Constrained[Unit] = modify(
+    s => s._replace(
+        equations=(*s.equations, *(e + mkExpr(0) for e in es))
+    )
+)
+
+
+def newDia(dia: QDiagram) -> Constrained[DiaID] =
+    """
+    newDia :: QDiagram b V2 n m -> Constrained s b n m (DiaID s)
+    -- adds a diagram, which can move, but keeps its size
+    """
+    newScalableDia(dia) `bind` (d => (scaleOf(d) ==== 1) `seqM` pure(d))
+
+
+def newScalableDia(dia: QDiagram) -> Constrained[DiaID] =
+    """
+    newScalableDia :: QDiagram b V2 n m -> Constrained s b n m (DiaID s)
+    """
+    state(
+        s => (DiaID(len(s.diagrams)), s._replace(diagrams=(*s.diagrams, dia)))
+    )
+
+
+def newDias(dias: QDiagram$[]) -> Constrained[T.List[DiaID]] =
+    """
+    newDias :: [QDiagram b V2 n m] -> Constrained s b n m [DiaID s]
+    """
+    mapM(newDia, list(dias))
+
+
+def _variable(d: int, name: str, kind: str) -> Expr = makeVariable((d, name, kind))
+
+
+def centerOf(d: DiaID) -> Point =
+    """
+    centerOf :: DiaID s -> P2 (Expr s n)
+    -- where a diagram's origin is, which doesn't have to be in its middle
+    """
+    P(V2(xOf(d), yOf(d)))
+
+
+def xOf(d: DiaID) -> Expr =
+    """
+    xOf :: DiaID s -> Expr s n
+    """
+    _variable(d.number, "center", "X")
+
+
+def yOf(d: DiaID) -> Expr =
+    """
+    yOf :: DiaID s -> Expr s n
+    """
+    _variable(d.number, "center", "Y")
+
+
+def scaleOf(d: DiaID) -> Expr =
+    """
+    scaleOf :: DiaID s -> Expr s n
+    """
+    _variable(d.number, "scale", "S")
+
+
+def newPointOn(d: DiaID, getP: QDiagram -> Point) -> Constrained[Point] =
+    """
+    newPointOn :: DiaID s -> (QDiagram b V2 n m -> P2 n) -> Constrained s b n m (P2 (Expr s n))
+    -- a point that goes where the diagram does, such as its corner
+    """
+    gets(s => _on(d, getP(s.diagrams[d.number])))
+
+
+def _on(d: DiaID, p: Point) -> Point = P(
+    V2(xOf(d) + scaleOf(d) * p.unP.x, yOf(d) + scaleOf(d) * p.unP.y)
+)
+
+
+def _count(s: ConstrainedState) -> (int; ConstrainedState) =
+    (s.varCounter, s._replace(varCounter=s.varCounter + 1))
+
+
+def newPoint() -> Constrained[Point] =
+    """
+    newPoint :: Constrained s b n m (P2 (Expr s n))
+    -- one that could be anywhere
+    """
+    state(_count).__fmap__(
+        n => P(V2(_variable(-1, f"a{n}", "X"), _variable(-1, f"a{n}", "Y")))
+    )
+
+
+def newScalar() -> Constrained[Expr] =
+    """
+    newScalar :: Constrained s b n m (Expr s n)
+    """
+    state(_count).__fmap__(n => _variable(-1, f"s{n}", "S"))
+
+
+@do
+async def constrainWith(f: T.Any -> T.Any, hs: DiaID[]) -> Constrained[Unit]:
+    """
+    constrainWith
+        :: ([[Located (Envelope V2 n)]] -> [Located (Envelope V2 n)]) -> [DiaID s] -> Constrained s b n m ()
+    -- puts diagrams beside each other as some function of a list would, such
+    --  as hcat, or vcat_$(opts)
+    """
+    dias = await gets(_diagrams_of$(hs))
+    placed = f([[at(getEnvelope(dia), origin)] for dia in dias])
+    return sequence_([
+        _touching(h1, h2, x, y)
+        for (h1, h2), (x, y) in zip(windowsof(2, hs), windowsof(2, placed))
+    ])
+
+
+def _diagrams_of(hs: DiaID[], s: ConstrainedState) -> T.List[QDiagram] =
+    [s.diagrams[h.number] for h in hs]
+
+
+def _touching(h1: DiaID, h2: DiaID, x: T.Any, y: T.Any) -> Constrained[Unit]:
+    """Keeps what's between two located envelopes, on the line between their origins."""
+    offset = y.loc.unP - x.loc.unP
+    right, left = envelopeP(offset, x), envelopeP(-offset, y)
+    gap = left.unP - right.unP
+    there = _on(h1, P(right.unP - x.loc.unP)).unP
+    return P(V2(there.x + gap.x, there.y + gap.y)) =.= _on(h2, P(left.unP - y.loc.unP))
+
+
+def sameX(h1: DiaID, h2: DiaID) -> Constrained[Unit] =
+    """
+    sameX :: DiaID s -> DiaID s -> Constrained s b n m ()
+    """
+    xOf(h1) ==== xOf(h2)
+
+
+def sameY(h1: DiaID, h2: DiaID) -> Constrained[Unit] =
+    """
+    sameY :: DiaID s -> DiaID s -> Constrained s b n m ()
+    """
+    yOf(h1) ==== yOf(h2)
+
+
+def allSame(xs: Expr[]) -> Constrained[Unit] =
+    """
+    allSame :: [Expr s n] -> Constrained s b n m ()
+    """
+    sequence_([x ==== y for x, y in windowsof(2, xs)])
+
+
+def constrainDir(d: Direction, p: Point, q: Point) -> Constrained[Unit] =
+    """
+    constrainDir :: Direction V2 (Expr s n) -> P2 (Expr s n) -> P2 (Expr s n) -> Constrained s b n m ()
+    -- that q is somewhere on the line through p in a direction
+    """
+    newScalar() `bind` (
+        s => P(V2(p.unP.x + s * v.x, p.unP.y + s * v.y)) =.= q
+    ) where:
+        v = fromDirection(d)
+
+
+def along(d: Direction, ps: Point[]) -> Constrained[Unit] =
+    """
+    along :: Direction V2 (Expr s n) -> [P2 (Expr s n)] -> Constrained s b n m ()
+    -- that points are all on one line in a direction
+    """
+    sequence_([constrainDir(d, p, q) for p, q in windowsof(2, ps)])
+
+
+def layout(m: Constrained[T.Any]) -> QDiagram =
+    """
+    layout :: (forall s. Constrained s b n m a) -> QDiagram b V2 n m
+    """
+    runLayout(m)[1]
+
+
+def runLayout[A](m: Constrained[A]) -> (A; QDiagram):
+    """
+    runLayout :: (forall s. Constrained s b n m a) -> (a, QDiagram b V2 n m)
+    """
+    x, s = runState(m, ConstrainedState())
+    solved = reduce(_solve, s.equations, noDeps)
+    ids = [DiaID(i) for i in range(len(s.diagrams))]
+    known = reduce(
+        _choose,
+        [
+            *((_only_var(scaleOf(d)), 1) for d in ids),
+            *((_only_var(xOf(d)), 0) for d in ids),
+            *((_only_var(yOf(d)), 0) for d in ids),
+        ],
+        solved,
+    )
+
+    def value(e: Expr) -> float = known.linear[_only_var(e)].constant
+
+    return (
+        x,
+        mconcat([
+            translate(V2(value(xOf(d)), value(yOf(d))), scale(value(scaleOf(d)), dia))
+            for d, dia in zip(ids, s.diagrams)
+        ]),
+    )
+
+
+def _only_var(e: Expr) -> _Var = e.linear.terms[0][0]
+
+
+def _solve(deps: Dependencies, e: Expr) -> Dependencies =
+    _if_consistent(deps, addEquation(deps, e))
+
+
+case def _if_consistent:
+    type(deps: Dependencies, x: Either[DepError, Dependencies]) -> Dependencies
+    case(_, Right(solved)) = solved
+    case(deps, Left(RedundantEq(_))) = deps
+    case(_, Left(_)) = error("overconstrained")
+
+
+def _choose(deps: Dependencies, choice: (_Var; float)) -> Dependencies:
+    """Says what a variable is if nothing else does."""
+    v, value = choice
+    return (
+        deps
+        if getKnown(v, deps) `isinstance` Right
+        else _solve(deps, makeVariable(v) - value)
+    )
+
+
+__all__ = [
+    "allSame",
+    "along",
+    "centerOf",
+    "constrainDir",
+    "Constrained",
+    "ConstrainedState",
+    "constrainWith",
+    "DiaID",
+    "layout",
+    "mkExpr",
+    "newDia",
+    "newDias",
+    "newPoint",
+    "newPointOn",
+    "newScalableDia",
+    "newScalar",
+    "runLayout",
+    "sameX",
+    "sameY",
+    "scaleOf",
+    "xOf",
+    "yOf",
+    (====).__name__,
+    (=.=).__name__,
+    (=^=).__name__,
+]

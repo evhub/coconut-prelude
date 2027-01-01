@@ -1,0 +1,280 @@
+"""
+Diagrams.TwoD.Path.LSystem (the diagrams-contrib package): Lindenmayer
+systems, which rewrite symbols by rules, and tell a turtle what to do with
+what comes out.
+
+    getTurtleDiagram(dragon(10))
+
+    bush = lSystem(4, 1/14 @@ turn, symbols("F"), {**rule("F", "F[+F]F[-F]F")})
+
+The characters that symbols knows are
+
+    F       draws a line                       f, G    moves without drawing
+    +, -    turns left, or right               !       turns around
+    [, ]    remembers a place, or goes back    ~       swaps left and right
+    <, >    a wider pen, or a thinner one      (, )    larger angles, or smaller ones
+    X, Y, Z, A, B, C                           nothing, for rules to replace
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error
+from prelude.Control.Monad.Reader import asks, Reader, runReader
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Attributes import lineWidth, ultraThick
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.TwoD.Combinators import vsep
+from prelude.Diagrams.TwoD.Path.Turtle.Internal import (
+    forward,
+    getTurtleDiagram,
+    getTurtlePath,
+    penDown,
+    penUp,
+    setPenWidth,
+    startTurtle,
+    TurtleState,
+)
+from prelude.Diagrams.TwoD.Transform import scaleToX
+
+
+@deriving(Ord)
+union Symbol:
+    """
+    data Symbol n = F | G | Plus | Minus | Reverse | Flip | Push | Pop | X Int | Width n | Delta n
+    """
+    data F()
+    data G()
+    data Plus()
+    data Minus()
+    data Reverse()
+    data Flip()
+    data Push()
+    data Pop()
+    data X(number: int)
+    data Width(by: float)
+    data Delta(by: float)
+
+
+#: type Rules n = Map (Symbol n) [Symbol n]
+type Rules = T.Mapping[Symbol, Symbol[]]
+
+
+data Environment(angleInc: Angle, turtleStack: TurtleState[] = ()):
+    """
+    data Environment n = Environment {angleInc :: Angle n, turtleStack :: [TurtleState n]}
+    """
+
+
+def generations(rules: Rules, axiom: Symbol[]) -> Symbol[]$[] =
+    """
+    generations :: Rules n -> [Symbol n] -> [[Symbol n]]
+    -- what the rules make from some symbols, over and over again
+    """
+    iterate(
+        xs => [y for x in xs for y in (rules[x] if x in rules else (x,))], list(axiom)
+    )
+
+
+def lSystemR(xs: Symbol$[]) -> Reader[Environment, TurtleState] =
+    """
+    lSystemR :: [Symbol n] -> Reader (Environment n) (TurtleState n)
+    -- what a turtle does for some symbols
+    """
+    asks(env => reduce(_follow, xs, (startTurtle, env))[0])
+
+
+case def _follow:
+    type(at: (TurtleState; Environment), x: Symbol) -> (TurtleState; Environment)
+    case((t, env), F()) = (forward(1, penDown(t)), env)
+    case((t, env), G()) = (forward(1, penUp(t)), env)
+    case((t, env), Plus()) = (t._replace(heading=t.heading + env.angleInc), env)
+    case((t, env), Minus()) = (t._replace(heading=t.heading - env.angleInc), env)
+    case((t, env), Reverse()) = (t._replace(heading=t.heading + Angle(_math.pi)), env)
+    case((t, env), Flip()) = (t, _with_angle(-1, env))
+    case((t, env), Push()) = (t, env._replace(turtleStack=(penUp(t), *env.turtleStack)))
+    case((t, Environment(angle, (old, *rest))), Pop()) = (
+        old._replace(currTrail=t.currTrail, paths=t.paths),
+        Environment(angle, tuple(rest)),
+    )
+    case(_, Pop()) = error("Nothing to pop")
+    case((t, env), Width(w)) = (setPenWidth(t.currPenStyle.penWidth * (1 + w), t), env)
+    case((t, env), Delta(d)) = (t, _with_angle(1 + d, env))
+    case(at, X(_)) = at
+
+
+def _with_angle(by: float, env: Environment) -> Environment =
+    env._replace(angleInc=env.angleInc * by)
+
+
+def lSystem(n: int, delta: Angle, axiom: Symbol[], rules: Rules) -> TurtleState =
+    """
+    lSystem :: Int -> Angle n -> [Symbol n] -> Rules n -> TurtleState n
+    -- the n-th generation, where the angle is how far the turtle turns
+    """
+    runReader(lSystemR(generations(rules, axiom)$[n]), Environment(delta))
+
+
+def lSystemPath(n: int, delta: Angle, axiom: Symbol[], rules: Rules) -> Path =
+    """
+    lSystemPath :: Int -> Angle n -> [Symbol n] -> Rules n -> Path V2 n
+    """
+    getTurtlePath(lSystem(n, delta, axiom, rules))
+
+
+def lSystemDiagram(n: int, delta: Angle, axiom: Symbol[], rules: Rules) -> QDiagram =
+    """
+    lSystemDiagram :: Int -> Angle n -> [Symbol n] -> Rules n -> QDiagram b V2 n Any
+    """
+    getTurtleDiagram(lSystem(n, delta, axiom, rules))
+
+
+_SYMBOLS: T.Mapping[str, Symbol] = frozendict({
+    "F": F(),
+    "G": G(),
+    "f": G(),
+    "+": Plus(),
+    "-": Minus(),
+    "!": Reverse(),
+    "~": Flip(),
+    "[": Push(),
+    "]": Pop(),
+    "X": X(0),
+    "Y": X(1),
+    "Z": X(2),
+    "A": X(3),
+    "B": X(4),
+    "C": X(5),
+    "<": Width(0.1),
+    ">": Width(-0.1),
+    "(": Delta(0.1),
+    ")": Delta(-0.1),
+})
+
+
+def symbol(c: str) -> Symbol =
+    """
+    symbol :: Char -> Symbol n
+    """
+    _SYMBOLS[c] if c in _SYMBOLS else error(f"Invalid character {c}")
+
+
+def symbols(s: str) -> T.List[Symbol] =
+    """
+    symbols :: String -> [Symbol n]
+    """
+    map(symbol, s) |> list
+
+
+def rule(c: str, s: str) -> (Symbol; T.List[Symbol]) =
+    """
+    rule :: Char -> String -> (Symbol n, [Symbol n])
+    -- dict makes Rules from some of these
+    """
+    (symbol(c), symbols(s))
+
+
+# some of them, each a function of how many generations there are:
+
+
+def _system(degrees: float, axiom: str, **rules: str) -> int -> TurtleState =
+    lSystem$(
+        ?,
+        Angle(_math.radians(degrees)),
+        symbols(axiom),
+        dict(rule(c, s) for c, s in rules.items()),
+    )
+
+
+#: sierpinski, dragon, hexGosper, kochIsland, kochLake :: Int -> TurtleState n
+sierpinski = _system(60, "FX", F="Z", X="+FY-FX-FY+", Y="-FX+FY+FX-")
+dragon = _system(90, "FX", F="Z", X="FX+FY+", Y="-FX-FY")
+hexGosper = _system(
+    60, "FX", F="Z", X="FX+FY++FY-FX--FXFX-FY+", Y="-FX+FYFY++FY+FX--FX-FY"
+)
+kochIsland = _system(90, "F-F-F-F", F="F-F+F+FF-F-F+F")
+kochLake = _system(
+    90, "F+F+F+F", F="F+f-FF+F+FF+Ff+FF-f+FF-F-FF-Ff-FFF", f="ffffff"
+)
+
+#: koch1, koch2, koch3, koch4, koch5, koch6 :: Int -> TurtleState n
+koch1 = _system(90, "F-F-F-F", F="FF-F-F-F-F-F+F")
+koch2 = _system(90, "F-F-F-F", F="FF-F-F-F-FF")
+koch3 = _system(90, "F-F-F-F", F="FF-F+F-F-FF")
+koch4 = _system(90, "F-F-F-F", F="FF-F--F-F")
+koch5 = _system(90, "F-F-F-F", F="F-FF--F-F")
+koch6 = _system(90, "F-F-F-F", F="F-F+F-F-F")
+
+#: tree1, tree2, tree3, tree4, tree5, tree6 :: Int -> TurtleState n
+tree1 = _system(360 / 14, "F", F="F[+F]F[-F]F")
+tree2 = _system(360 / 18, "F", F="F[+>>>F]F[->>>F][>>>F]")
+tree3 = _system(360 / 16, "F", F="FF-[->F+>F+>F]+[+>F->F->F]")
+tree4 = _system(360 / 18, "X", X="F>>[+X]F>>[-X]+X", F="FF")
+tree5 = _system(360 / 14, "X", X="F[+>>X][->>X]F>X", F="FF")
+tree6 = _system(360 / 16, "X", X="F-[[>>X]+X]+F[+F>>X]-X", F="FF")
+
+
+def cantor(n: int) -> QDiagram =
+    """
+    cantor :: Int -> QDiagram b V2 n Any
+    -- the first n steps to Cantor's set, below each other
+    """
+    vsep(
+        0.05,
+        [
+            getTurtleDiagram(_dust(i)) |> lineWidth$(ultraThick) |> scaleToX$(1)
+            for i in range(n + 1)
+        ],
+    )
+
+
+_dust = _system(0, "F", F="FfF", f="fff")
+
+
+__all__ = [
+    "cantor",
+    "Delta",
+    "dragon",
+    "Environment",
+    "F",
+    "Flip",
+    "G",
+    "generations",
+    "getTurtleDiagram",
+    "getTurtlePath",
+    "hexGosper",
+    "koch1",
+    "koch2",
+    "koch3",
+    "koch4",
+    "koch5",
+    "koch6",
+    "kochIsland",
+    "kochLake",
+    "lSystem",
+    "lSystemDiagram",
+    "lSystemPath",
+    "lSystemR",
+    "Minus",
+    "Plus",
+    "Pop",
+    "Push",
+    "Reverse",
+    "rule",
+    "Rules",
+    "sierpinski",
+    "symbol",
+    "Symbol",
+    "symbols",
+    "tree1",
+    "tree2",
+    "tree3",
+    "tree4",
+    "tree5",
+    "tree6",
+    "TurtleState",
+    "Width",
+    "X",
+]

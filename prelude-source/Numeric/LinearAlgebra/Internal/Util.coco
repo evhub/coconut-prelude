@@ -1,0 +1,269 @@
+"""
+What's left of hmatrix: correlation and convolution, statistics, and random matrices.
+"""
+
+import typing as T
+from math import cos, log, pi, sin, sqrt
+
+from prelude.base.io import IO
+from prelude.base.types import error
+from prelude.Numeric.LinearAlgebra.Internal.Algorithms import chol, Herm, mTm
+from prelude.Numeric.LinearAlgebra.Internal.Element import (
+    cols,
+    flatten_,
+    fliprl,
+    flipud,
+    fromColumns,
+    fromList,
+    fromRows,
+    konst,
+    Matrix,
+    mXm,
+    reshape,
+    rows,
+    shSize,
+    toColumns,
+    toRows,
+    tr_,
+    Vector,
+    zero_like,
+)
+from prelude.System.Random import mkStdGen, randomIO, randoms
+
+#: The imaginary unit.
+iC: complex = 1j
+
+
+# Correlation and convolution:
+
+
+def corr(ker: Vector[T.Any], v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    corr :: (Container Vector t, Product t) => Vector t -> Vector t -> Vector t
+    -- the dot product of a kernel with each part of v that's as long
+    """
+    (
+        konst(0.0, len(v))
+        if not ker
+        else Vector(sum(map((*), ker, part)) for part in windowsof(len(ker), v))
+        if len(ker) <= len(v)
+        else error(f"corr: dim kernel ({len(ker)}) > dim vector ({len(v)})")
+    )
+
+
+def conv(ker: Vector[T.Any], v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    conv :: (Container Vector t, Product t, Num t) => Vector t -> Vector t -> Vector t
+    -- convolution, where conv(p, q) has the coefficients of the product of two polynomials
+    """
+    (
+        corr(Vector(ker[::-1]), Vector((*ends, *v, *ends)))
+        if ker
+        else konst(0.0, len(v))
+    ) where:
+        ends = (zero_like(v),) * (len(ker) - 1)
+
+
+def corrMin(ker: Vector[T.Any], v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    corrMin :: (Container Vector t, RealElement t, Product t) => Vector t -> Vector t -> Vector t
+    -- corr, with the lesser of two elements in place of their product
+    """
+    (
+        Vector(sum(map(min, part, ker)) for part in windowsof(len(ker), v))
+        if ker
+        else error("corrMin: empty kernel")
+    )
+
+
+def corr2(ker: Matrix[T.Any], m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    corr2 :: Product a => Matrix a -> Matrix a -> Matrix a
+    -- corr, in two dimensions
+    """
+    (
+        fromRows([
+            [
+                sum(
+                    sum(map((*), ks, xs[j : j + c]))
+                    for ks, xs in zip(ker.elements, m.elements[i : i + r])
+                )
+                for j in range(cols(m) - c + 1)
+            ]
+            for i in range(rows(m) - r + 1)
+        ])
+        if r <= rows(m) and c <= cols(m)
+        else error(f"corr2: dim kernel ({shSize(ker)}) > dim matrix ({shSize(m)})")
+    ) where:
+        r, c = rows(ker), cols(ker)
+
+
+def conv2(ker: Matrix[T.Any], m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    conv2 :: (Num (Matrix a), Product a, Container Vector a) => Matrix a -> Matrix a -> Matrix a
+    -- conv, in two dimensions
+    """
+    corr2(fliprl(flipud(ker)), Matrix(padded, width)) where:
+        zero = zero_like(flatten_(m))
+        width = cols(m) + 2 * (cols(ker) - 1)
+        sides = (zero,) * (cols(ker) - 1)
+        ends = ((zero,) * width,) * (rows(ker) - 1)
+        padded = (*ends, *((*sides, *xs, *sides) for xs in m.elements), *ends)
+
+
+def separable(func: Vector[T.Any] -> Vector[T.Any], m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    separable :: Element t => (Vector t -> Vector t) -> Matrix t -> Matrix t
+    -- a function of vectors, for the rows and then the columns
+    """
+    (
+        m
+        |> toRows
+        |> map$(func)
+        |> fromRows
+        |> toColumns
+        |> map$(func)
+        |> fromColumns
+    )
+
+
+# Statistics:
+
+
+def meanCov(m: Matrix[float]) -> (Vector[float]; Herm[float]):
+    """
+    meanCov :: Matrix Double -> (Vector Double, Herm Double)
+    -- the mean and the covariance matrix of observations, which are m's rows
+    """
+    n = rows(m)
+    mean = Vector(sum(xs) / n for xs in zip(*m.elements))
+    return (mean, mTm(m - fromRows([mean])) * (1 / (n - 1)))
+
+
+def rowOuters(a: Matrix[float], b: Matrix[float]) -> Matrix[float] =
+    """
+    rowOuters :: Matrix Double -> Matrix Double -> Matrix Double
+    -- the outer product of each row of a with b's, as a row
+    """
+    Matrix(
+        tuple(
+            tuple(x * y for x in xs for y in ys)
+            for xs, ys in zip(a.elements, b.elements)
+        ),
+        cols(a) * cols(b),
+    )
+
+
+def pairwiseD2(x: Matrix[float], y: Matrix[float]) -> Matrix[float] =
+    """
+    pairwiseD2 :: Matrix Double -> Matrix Double -> Matrix Double
+    -- the squares of the distances from each row of x to each row of y
+    """
+    (
+        fromRows([[squares(xs) + squares(ys) for ys in y.elements] for xs in x.elements])
+        - mXm(x, tr_(y)) * 2
+        if cols(x) == cols(y)
+        else error(
+            f"pairwiseD2 with different number of columns: {shSize(x)}, {shSize(y)}"
+        )
+    ) where:
+        def squares(xs: float[]) -> float = sum(z * z for z in xs)
+
+
+# Random matrices:
+
+
+union RandDist:
+    """
+    data RandDist = Uniform | Gaussian
+    -- numbers from 0 to 1, or from the standard normal distribution
+    """
+    data Uniform()
+    data Gaussian()
+
+
+case def randomVector:
+    """
+    randomVector :: Seed -> RandDist -> Int -> Vector Double
+    -- the same seed always gives the same numbers, but not the ones that it does in Haskell
+    """
+    type(seed: int, dist: RandDist, n: int) -> Vector[float]
+    case(seed, Uniform(), n) = Vector(randoms(float, mkStdGen(seed))$[:n])
+    case(seed, Gaussian(), n) =
+        found = randomVector(seed, Uniform(), n + n % 2)
+        pairs = (
+            (r * cos(t), r * sin(t))
+            for u, v in groupsof(2, found)
+            for r, t in [(sqrt(-2 * log(1 - u)), 2 * pi * v)]
+        )
+        Vector(tuple(flatten(pairs))[:n])
+
+
+def _random(dist: RandDist, r: int, c: int) -> IO[Matrix[float]] =
+    """A matrix from a random seed."""
+    randomIO(int).__fmap__(seed => reshape(c, randomVector(seed, dist, r * c)))
+
+
+def rand(r: int, c: int) -> IO[Matrix[float]] =
+    """
+    rand :: Int -> Int -> IO (Matrix Double)
+    -- an (r >< c) matrix of random numbers from 0 to 1
+    """
+    _random(Uniform(), r, c)
+
+
+def randn(r: int, c: int) -> IO[Matrix[float]] =
+    """
+    randn :: Int -> Int -> IO (Matrix Double)
+    -- an (r >< c) matrix of random numbers from the standard normal distribution
+    """
+    _random(Gaussian(), r, c)
+
+
+def gaussianSample(
+    seed: int,
+    n: int,
+    mean: Vector[float],
+    cov: Herm[float],
+) -> Matrix[float] =
+    """
+    gaussianSample :: Seed -> Int -> Vector Double -> Herm Double -> Matrix Double
+    -- n rows from a multivariate normal distribution
+    """
+    mXm(
+        reshape(len(mean), randomVector(seed, Gaussian(), n * len(mean))), chol(cov)
+    ) + fromRows([mean])
+
+
+def uniformSample(seed: int, n: int, bounds: (float; float)[]) -> Matrix[float] =
+    """
+    uniformSample :: Seed -> Int -> [(Double, Double)] -> Matrix Double
+    -- n rows, whose elements are between each column's bounds
+    """
+    (
+        reshape(len(bounds), randomVector(seed, Uniform(), n * len(bounds)))
+        * fromRows([fromList([b - a for a, b in bounds])])
+        + fromRows([fromList([a for a, _ in bounds])])
+    )
+
+
+__all__ = [
+    "conv",
+    "conv2",
+    "corr",
+    "corr2",
+    "corrMin",
+    "Gaussian",
+    "gaussianSample",
+    "iC",
+    "meanCov",
+    "pairwiseD2",
+    "rand",
+    "RandDist",
+    "randn",
+    "randomVector",
+    "rowOuters",
+    "separable",
+    "Uniform",
+    "uniformSample",
+]

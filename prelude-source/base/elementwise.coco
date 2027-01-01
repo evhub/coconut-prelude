@@ -1,0 +1,115 @@
+"""
+Numbers that hold other numbers, whose arithmetic is done to each of them: what the
+vectors of prelude.Linear and prelude.Numeric.LinearAlgebra have in common.
+"""
+
+import typing as T
+
+from prelude.base.num import (
+    FloatingNumber,
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    expm1,
+    log,
+    log1p,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.base.types import error
+
+
+class Elementwise(FloatingNumber):
+    """
+    The base class of types whose elements are numbers, that are numbers themselves.
+
+    A type defines _arithmetic, for functions of two numbers, and _over, for functions of one.
+    """
+    __slots__ = ()
+
+    def _arithmetic(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any = error(
+        "_arithmetic isn't defined"
+    )
+
+    def _over(self, func: T.Any -> T.Any) -> T.Any = error("_over isn't defined")
+
+    def __add__(self, other: T.Any) -> T.Self = self._arithmetic((+), other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> T.Self = self._arithmetic((+), other)
+
+    def __sub__(self, other: T.Any) -> T.Self = self._arithmetic((-), other)
+
+    def __rsub__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y - x), other
+    )
+
+    def __mul__(self, other: T.Any) -> T.Self = self._arithmetic((*), other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y * x), other)  # type: ignore[override]
+
+    def __truediv__(self, other: T.Any) -> T.Self = self._arithmetic((/), other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y / x), other
+    )
+
+    def __pow__(self, other: T.Any) -> T.Self = self._arithmetic((**), other)
+
+    def __rpow__(self, other: T.Any) -> T.Self = self._arithmetic(
+        ((x, y) => y**x), other
+    )
+
+    def __neg__(self) -> T.Self = self._over((-))
+
+    def __pos__(self) -> T.Self = self
+
+    def __abs__(self) -> T.Self = self._over(abs)
+
+    def __signum__(self) -> T.Self = self._over(signum)
+
+    def __exp__(self) -> T.Self = self._over(exp)
+
+    def __expm1__(self) -> T.Self = self._over(expm1)
+
+    def __log__(self) -> T.Self = self._over(log)
+
+    def __log1p__(self) -> T.Self = self._over(log1p)
+
+    def __sqrt__(self) -> T.Self = self._over(sqrt)
+
+    def __sin__(self) -> T.Self = self._over(sin)
+
+    def __cos__(self) -> T.Self = self._over(cos)
+
+    def __tan__(self) -> T.Self = self._over(tan)
+
+    def __asin__(self) -> T.Self = self._over(asin)
+
+    def __acos__(self) -> T.Self = self._over(acos)
+
+    def __atan__(self) -> T.Self = self._over(atan)
+
+    def __sinh__(self) -> T.Self = self._over(sinh)
+
+    def __cosh__(self) -> T.Self = self._over(cosh)
+
+    def __tanh__(self) -> T.Self = self._over(tanh)
+
+    def __asinh__(self) -> T.Self = self._over(asinh)
+
+    def __acosh__(self) -> T.Self = self._over(acosh)
+
+    def __atanh__(self) -> T.Self = self._over(atanh)
+
+
+__all__ = ["Elementwise"]

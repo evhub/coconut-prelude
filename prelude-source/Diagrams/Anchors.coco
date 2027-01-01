@@ -1,0 +1,276 @@
+"""
+Diagrams.Anchors (the diagrams-contrib package): things with named points,
+which are put together so that an anchor of one is on an anchor of the other.
+
+    house = withAnchors([("door", V2(0, -1))], square(2))
+    tree = withAnchors([("roots", V2(0, -2))], triangle(1))
+
+    alignAnchor("door", house) <> alignAnchor("roots", tree)
+    anchorMany_(house, [("door", "roots", tree)])   # without its anchors
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.deriving import deriving, Enum, Ord
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Diagrams.Core.HasOrigin import moveOriginBy, moveOriginTo
+from prelude.Diagrams.Core.Names import Name, toName, operator .>, operator .>>
+from prelude.Diagrams.Core.Transform import apply, transform, Transformation, Vector
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Model import showOrigin
+from prelude.Linear.Affine import Point
+from prelude.Linear.V2 import V2
+
+
+#: type Anchor = Name
+type Anchor = Name
+
+
+data Anchored[A](
+    currentAnchor: Maybe[Anchor],
+    anchors: T.Mapping[Anchor, Vector],
+    anchoredObj: A,
+):
+    """
+    data Anchored t = Anchored {_currentAnchor :: Maybe Anchor, _anchors :: Map Anchor (V t (N t)), _anchoredObj :: t}
+    -- where currentAnchor is what it's going to be put together at, if it's not the origin
+    """
+
+    def _at(
+        self,
+        func: T.Any -> T.Any,
+        moved: Vector -> Vector,
+    ) -> Anchored[A] = Anchored(
+        self.currentAnchor,
+        frozendict({k: moved(v) for k, v in self.anchors.items()}),
+        func(self.anchoredObj),
+    )
+
+    def __moveOriginTo__(self, p: Point) -> Anchored[A] = self._at(
+        moveOriginTo$(p), (.-p.unP)
+    )
+
+    def __transform__(self, t: Transformation) -> Anchored[A] = self._at(
+        transform$(t), apply$(t)
+    )
+
+    def __mappend__[B](self, other: Anchored[B]) -> Anchored[A | B]:
+        x, y = _aligned(self), _aligned(other)
+        return Anchored(
+            Nothing(),
+            frozendict({**y.anchors, **x.anchors}),
+            mappend(x.anchoredObj, y.anchoredObj),
+        )
+
+    @staticmethod
+    def __mempty__() -> Anchored[T.Any] = noAnchors(mempty)
+
+    def __qualify__(self, name: Name) -> Anchored[A] = Anchored(
+        self.currentAnchor.__fmap__(x => name .> x),
+        frozendict({name .> k: v for k, v in self.anchors.items()}),
+        name .>> self.anchoredObj,
+    )
+
+
+case def _aligned[A]:
+    """Moves something's origin to its current anchor, which is used up."""
+    type(x: Anchored[A]) -> Anchored[A]
+    case(Anchored(Just(name), _, _) as x) = (
+        deleteAnchor(name, x) |> moveOriginBy$(getAnchorOffset(name, x))
+    )
+    case(x) = x
+
+
+def noAnchors[A](x: A) -> Anchored[A] =
+    """
+    noAnchors :: t -> Anchored t
+    """
+    Anchored(Nothing(), frozendict(), x)
+
+
+def withAnchors[A](anchors: (T.Any; Vector)$[], x: A) -> Anchored[A] =
+    """
+    withAnchors :: IsName anchor => [(anchor, V t (N t))] -> t -> Anchored t
+    """
+    Anchored(Nothing(), frozendict({toName(name): v for name, v in anchors}), x)
+
+
+def addAnchor[A](anchor: T.Any, v: Vector, x: Anchored[A]) -> Anchored[A] =
+    """
+    addAnchor :: IsName anchor => anchor -> V t (N t) -> Anchored t -> Anchored t
+    """
+    x._replace(anchors=frozendict({**x.anchors, toName(anchor): v}))
+
+
+def deleteAnchor[A](anchor: T.Any, x: Anchored[A]) -> Anchored[A] =
+    """
+    deleteAnchor :: IsName anchor => anchor -> Anchored t -> Anchored t
+    """
+    x._replace(
+        anchors=frozendict({k: v for k, v in x.anchors.items() if k != toName(anchor)})
+    )
+
+
+def getAnchorOffset(anchor: T.Any, x: Anchored[T.Any]) -> Vector =
+    """
+    getAnchorOffset :: IsName a => a -> Anchored t -> V t (N t)
+    -- where an anchor is from the origin, or nowhere else if there isn't one
+    """
+    x.anchors.get(toName(anchor), V2(0, 0))
+
+
+def alignAnchor[A](anchor: T.Any, x: Anchored[A]) -> Anchored[A] =
+    """
+    alignAnchor :: IsName a => a -> Anchored t -> Anchored t
+    -- what to put it together at next
+    """
+    x._replace(currentAnchor=Just(toName(anchor)))
+
+
+def hasAnchor(anchor: T.Any, x: Anchored[T.Any]) -> bool =
+    """
+    hasAnchor :: IsName a => a -> Anchored t -> Bool
+    """
+    toName(anchor) in x.anchors
+
+
+def unanchor[A](x: Anchored[A]) -> A =
+    """
+    unanchor :: Anchored t -> t
+    """
+    x.anchoredObj
+
+
+@deriving(Ord, Enum)
+union PositionalAnchor:
+    """
+    data PositionalAnchor = AnchorL | AnchorTL | AnchorT | AnchorTR | AnchorR | AnchorBR | AnchorB | AnchorBL
+    -- names for anchors on each side of something
+    """
+    data AnchorL()
+    data AnchorTL()
+    data AnchorT()
+    data AnchorTR()
+    data AnchorR()
+    data AnchorBR()
+    data AnchorB()
+    data AnchorBL()
+
+
+def rotateAnchors[A](order: T.Any$[], n: int, x: Anchored[A]) -> Anchored[A]:
+    """
+    rotateAnchors :: IsName anchor => [anchor] -> Int -> Anchored t -> Anchored t
+    -- gives each anchor the place of the one that's n before it, among those of
+    --  order that there are
+    """
+    there = [name for name in map(toName, order) if name in x.anchors]
+    k = -n % len(there) if there else 0
+    return x._replace(
+        anchors=frozendict({
+            **x.anchors,
+            **{
+                name: x.anchors[old] for name, old in zip(there[k:] + there[:k], there)
+            },
+        })
+    )
+
+
+def rotatePosAnchors[A](n: int, x: Anchored[A]) -> Anchored[A] =
+    """
+    rotatePosAnchors :: Int -> Anchored t -> Anchored t
+    -- turns something's PositionalAnchors, for when it's been turned itself
+    """
+    rotateAnchors(
+        [
+            AnchorL(),
+            AnchorTL(),
+            AnchorT(),
+            AnchorTR(),
+            AnchorR(),
+            AnchorBR(),
+            AnchorB(),
+            AnchorBL(),
+        ],
+        n,
+        x,
+    )
+
+
+def anchorMany[A](
+    base: Anchored[A],
+    others: (T.Any; T.Any; Anchored[A])$[],
+) -> Anchored[A] =
+    """
+    anchorMany :: (IsName anchor) => Anchored t -> [(anchor, anchor, Anchored t)] -> Anchored t
+    -- puts things on base one after the other, given an anchor of what's there
+    --  by then, and one of the next
+    """
+    reduce(
+        (
+            def (done, (there, here, x)) => alignAnchor(there, done).__mappend__(
+                alignAnchor(here, x)
+            )
+        ),
+        others,
+        base,
+    )
+
+
+def anchorMany_[A](base: Anchored[A], others: (T.Any; T.Any; Anchored[A])$[]) -> A =
+    """
+    anchorMany_ :: (IsName anchor) => Anchored c -> [(anchor, anchor, Anchored c)] -> c
+    """
+    unanchor(anchorMany(base, others))
+
+
+def showAnchor(anchor: T.Any, x: Anchored[QDiagram]) -> Anchored[QDiagram] =
+    """
+    showAnchor
+        :: IsName a
+        => a -> Anchored (QDiagram b V2 n m) -> Anchored (QDiagram b V2 n m)
+    -- draws a dot where an anchor is
+    """
+    x._replace(
+        anchoredObj=x.anchoredObj
+        |> moveOriginBy$(v)
+        |> showOrigin
+        |> moveOriginBy$(-v)
+    ) where:
+        v = getAnchorOffset(anchor, x)
+
+
+def showAnchor_(anchor: T.Any, x: Anchored[QDiagram]) -> QDiagram =
+    """
+    showAnchor_ :: IsName a => a -> Anchored (QDiagram b V2 n m) -> QDiagram b V2 n m
+    """
+    unanchor(showAnchor(anchor, x))
+
+
+__all__ = [
+    "addAnchor",
+    "alignAnchor",
+    "Anchor",
+    "AnchorB",
+    "AnchorBL",
+    "AnchorBR",
+    "Anchored",
+    "AnchorL",
+    "anchorMany",
+    "anchorMany_",
+    "AnchorR",
+    "AnchorT",
+    "AnchorTL",
+    "AnchorTR",
+    "deleteAnchor",
+    "getAnchorOffset",
+    "hasAnchor",
+    "noAnchors",
+    "PositionalAnchor",
+    "rotateAnchors",
+    "rotatePosAnchors",
+    "showAnchor",
+    "showAnchor_",
+    "unanchor",
+    "withAnchors",
+]

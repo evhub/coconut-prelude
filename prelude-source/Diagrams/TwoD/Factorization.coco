@@ -1,0 +1,173 @@
+"""
+Diagrams.TwoD.Factorization (the diagrams-contrib package): pictures of
+numbers, as dots arranged by their prime factors
+(https://mathlesstraveled.com/2012/10/05/factorization-diagrams/).
+
+    factorDiagram(3 * 5 * 7)
+    fdGridList(6)   # all of those from 1 to 36
+"""
+
+import typing as T
+import math as _math
+
+from prelude.Data.Colour import blend, Colour
+from prelude.Data.Colour.Names import (
+    black,
+    blue,
+    brown,
+    gray,
+    green,
+    orange,
+    purple,
+    red,
+    white,
+    yellow,
+)
+from prelude.base.classes import mconcat
+from prelude.Diagrams.Attributes import lineWidth, none
+from prelude.Diagrams.Core.Types import atop, QDiagram
+from prelude.Diagrams.Path import toPath
+from prelude.Diagrams.Size import sized
+from prelude.Diagrams.TwoD.Align import centerX, centerXY, centerY
+from prelude.Diagrams.TwoD.Attributes import fillColor, lineColor
+from prelude.Diagrams.TwoD.Combinators import hcat, strutX, strutY, vcat
+from prelude.Diagrams.TwoD.Ellipse import circle
+from prelude.Diagrams.TwoD.Path import clipBy, stroke
+from prelude.Diagrams.TwoD.Polygons import polygon, PolygonOpts, PolyRegular
+from prelude.Diagrams.TwoD.Shapes import rect, square
+from prelude.Diagrams.TwoD.Size import dims2D, height, width
+from prelude.Diagrams.TwoD.Transform import reflectY, rotateBy, translateY
+
+
+def primeLayout(colors: Colour[], p: int, d: QDiagram) -> QDiagram:
+    """
+    primeLayout :: [Colour Double] -> Integer -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- p copies of d: two beside each other, or any other number around a
+    --  polygon, whose color shows the number
+    """
+    w, h = width(d), height(d)
+    if p == 2:
+        return (
+            centerY(vcat([d, strutY(h / 3), reflectY(d)]))
+            if w >= h
+            else centerX(hcat([d, strutX(w / 3), d]))
+        )
+    r = max(w, h) * 0.75 / _math.sin(_math.pi / p)
+    moved = translateY(r, d)
+    return atop(
+        mconcat([rotateBy(n / p, moved) for n in range(p)]),
+        colorBars(colors, p, polygon(PolygonOpts(PolyRegular(p, r)))),
+    )
+
+
+def colorBars(colors: Colour[], p: int, poly: T.Any) -> QDiagram:
+    """
+    colorBars :: [Colour Double] -> Integer -> Path V2 n -> QDiagram b V2 n Any
+    -- a polygon with the color of a prime up to 11, or with a bar for each digit
+    --  of a larger one
+    """
+    path = toPath(poly)
+    if p <= 11:
+        return (
+            stroke(path)
+            |> fillColor$(colors[p % 10])
+            |> lineWidth$(none)
+        )
+    digits = [colors[int(digit)] for digit in str(p)]
+    w, h = width(path) / len(digits), height(path)
+    return (
+        hcat([rect(w, h) |> fillColor$(c) |> lineColor$(c) for c in digits])
+        |> centerX
+        |> clipBy$(path)
+    )
+
+
+#: defaultColors :: [Colour Double]
+#: -- one for each digit
+defaultColors: T.List[Colour] = [
+    blend(0.1, white, c)
+    for c in (black, red, orange, yellow, green, blue, gray, purple, white, brown)
+]
+
+
+def factorDiagram_(ps: int$[]) -> QDiagram =
+    """
+    factorDiagram' :: [Integer] -> QDiagram b V2 n Any
+    -- for factors in some order, where the first is how many groups there are
+    --  on the outside
+    """
+    centerXY(
+        reduce(
+            (d, p) => primeLayout(defaultColors, p, d),
+            reversed(list(ps)),
+            circle(1) |> fillColor$(black) |> lineWidth$(none),
+        )
+    )
+
+
+def factorDiagram(n: int) -> QDiagram =
+    """
+    factorDiagram :: Integer -> QDiagram b V2 n Any
+    """
+    factorDiagram_(factors(n))
+
+
+def factors(n: int) -> T.List[int] =
+    """
+    factors :: Integer -> [Integer]
+    """
+    _factors(n, 2, [])
+
+
+def _factors(n: int, p: int, found: T.List[int]) -> T.List[int]:
+    if n == 1:
+        return found
+    if p * p > n:
+        return [*found, n]
+    return (
+        _factors(n, p + 1, found) if n % p else _factors(n // p, p, [*found, p])
+    )
+
+
+def ensquare(n: float, d: QDiagram) -> QDiagram =
+    """
+    ensquare :: n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- puts a diagram into a square with side n
+    """
+    atop(sized(dims2D(0.8 * n, 0.8 * n), centerXY(d)), square(n))
+
+
+def fdGrid(rows: int$[]$[]) -> QDiagram =
+    """
+    fdGrid :: [[Integer]] -> QDiagram b V2 n Any
+    """
+    vcat([hcat([ensquare(1, factorDiagram(n)) for n in row]) for row in rows])
+
+
+def fdGridList(n: int) -> QDiagram =
+    """
+    fdGridList :: Integer -> QDiagram b V2 n Any
+    -- the numbers from 1 to the square of n
+    """
+    fdGrid(groupsof(n, range(1, n * n + 1)))
+
+
+def fdMultTable(n: int) -> QDiagram =
+    """
+    fdMultTable :: Integer -> QDiagram b V2 n Any
+    """
+    fdGrid([[r * c for c in range(1, n + 1)] for r in range(1, n + 1)])
+
+
+__all__ = [
+    "colorBars",
+    "defaultColors",
+    "ensquare",
+    "factorDiagram",
+    "factorDiagram_",
+    "factors",
+    "fdGrid",
+    "fdGridList",
+    "fdMultTable",
+    "primeLayout",
+]

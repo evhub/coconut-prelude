@@ -1,0 +1,4 @@
+"""
+Diagrams.Layout (the diagrams-contrib package): ways to lay diagrams out in
+any kind of space (Wrap). Those for the plane are in Diagrams.TwoD.Layout.
+"""

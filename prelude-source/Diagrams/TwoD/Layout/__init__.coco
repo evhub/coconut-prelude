@@ -1,0 +1,5 @@
+"""
+Diagrams.TwoD.Layout (the diagrams-contrib package): laying diagrams out as
+trees (Tree), in grids (Grid), as tightly packed circles (CirclePacking), or
+by equations between their places (Constrained).
+"""

@@ -1,0 +1,221 @@
+"""
+Diagrams.TwoD.Grid (the diagrams-contrib package): grids to draw on, whose
+points have names.
+
+    grid = gridWithHalves(4, 4)
+    gridLine((2, 2), (5, 7), grid)
+    placeDiagramOnGrid(circle(0.1), [(3, 3)], grid)
+
+The names are (column, row), where every other one is in the middle between
+two lines. They start half a line left of and above the grid, with (0, 0), and
+the rows go down.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.Names import black, blue, red
+from prelude.Diagrams.Attributes import dashing, lineWidth, medium, thin
+from prelude.Diagrams.Core.HasOrigin import place
+from prelude.Diagrams.Core.Measure import Measure, normalized, output
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import translate, Vector
+from prelude.Diagrams.Core.Types import (
+    atop,
+    location,
+    pointDiagram,
+    QDiagram,
+    Subdiagram,
+    withName,
+)
+from prelude.Diagrams.Names import named
+from prelude.Diagrams.TrailLike import fromOffsets, operator ~~
+from prelude.Diagrams.TwoD.Attributes import fillColor, lineColor
+from prelude.Linear.V2 import V2
+
+
+data GridOpts(
+    gridLineWidth: Measure = thin,
+    gridYColour: Colour = blue,
+    gridXColour: Colour = red,
+    gridLL: Vector = V2(1, 1),
+    gridLR: Vector = V2(2, 1),
+    gridUL: Vector = V2(1, 2),
+):
+    """
+    data GridOpts n = GridOpts {_gridLineWidth, _gridYColour, _gridXColour, _gridLL, _gridLR, _gridUL}
+    -- the colors are those of the lines that go up and sideways, and the last
+    --  three the lower left, lower right, and upper left corners
+    """
+
+    @staticmethod
+    def __def__() -> GridOpts = GridOpts()
+
+
+data HighlightLineOpts(
+    highLightLineColour: Colour = black,
+    highLightLineWidth: Measure = medium,
+    highLightLineDashingOnOff: Measure[] = (normalized(0.03), normalized(0.03)),
+    highLightLineDashingOffset: Measure = output(0),
+):
+    """
+    data HighlightLineOpts n = HighlightLineOpts
+        { _highLightLineColour, _highLightLineWidth, _highLightLineDashingOnOff, _highLightLineDashingOffset }
+    """
+
+    @staticmethod
+    def __def__() -> HighlightLineOpts = HighlightLineOpts()
+
+
+def _field(name: str) -> Lens = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
+
+
+gridLineWidth = _field("gridLineWidth")
+gridYColour = _field("gridYColour")
+gridXColour = _field("gridXColour")
+gridLL = _field("gridLL")
+gridLR = _field("gridLR")
+gridUL = _field("gridUL")
+highLightLineColour = _field("highLightLineColour")
+highLightLineWidth = _field("highLightLineWidth")
+highLightLineDashingOnOff = _field("highLightLineDashingOnOff")
+highLightLineDashingOffset = _field("highLightLineDashingOffset")
+
+
+def gridWithHalves(n: int, m: int) -> QDiagram =
+    """
+    gridWithHalves :: Int -> Int -> QDiagram b V2 n Any
+    -- with n columns and m rows
+    """
+    gridWithHalves_(GridOpts(), n, m)
+
+
+def gridWithHalves_(opts: GridOpts, n: int, m: int) -> QDiagram:
+    """
+    gridWithHalves' :: GridOpts n -> Int -> Int -> QDiagram b V2 n Any
+    """
+    left, bottom = opts.gridLL.x, opts.gridLL.y
+    w, h = (opts.gridLR.x - left) / n, (opts.gridUL.y - bottom) / m
+
+    def line(along: Vector, c: Colour, x: float, y: float) -> QDiagram = (
+        fromOffsets([along])
+        |> translate$(V2(left + x, bottom + y))
+        |> lineColor$(c)
+        |> lineWidth$(opts.gridLineWidth)
+    )
+
+    def tick(i: int, j: int) -> QDiagram = (
+        pointDiagram(origin)
+        |> named$((i, j))
+        |> translate$(V2(left + (i - 1) * w / 2, opts.gridUL.y - (j - 1) * h / 2))
+    )
+
+    return mconcat([
+        *(
+            line(opts.gridLR - opts.gridLL, opts.gridXColour, 0, j * h)
+            for j in range(m + 1)
+        ),
+        *(
+            line(opts.gridUL - opts.gridLL, opts.gridYColour, i * w, 0)
+            for i in range(n + 1)
+        ),
+        *(tick(i, j) for i in range(2 * n + 3) for j in range(2 * m + 3)),
+    ])
+
+
+def placeDiagramOnGrid(d: QDiagram, points: T.Any$[], grid: QDiagram) -> QDiagram =
+    """
+    placeDiagramOnGrid :: IsName nm => QDiagram b V2 n Any -> [nm] -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- copies of d at all of the points that have those names
+    """
+    reduce(
+        (done, name) => withName(name, _put$(d), done), reversed(list(points)), grid
+    )
+
+
+def _put(d: QDiagram, at: Subdiagram, done: QDiagram) -> QDiagram =
+    atop(place(d, location(at)), done)
+
+
+def annotate(
+    s: str,
+    txtPt: str -> QDiagram,
+    c: Colour,
+    n: int,
+    m: int,
+    grid: QDiagram,
+) -> QDiagram =
+    """
+    annotate
+        :: String -> (String -> QDiagram b V2 n Any) -> Colour Double -> Int -> Int
+        -> QDiagram b V2 n Any -> QDiagram b V2 n Any
+    -- writes something at (n, m), given a function that makes diagrams from text
+    """
+    withName((n, m), _put$(fillColor(c, txtPt(s))), grid)
+
+
+def gridLine(u: T.Any, v: T.Any, grid: QDiagram) -> QDiagram =
+    """
+    gridLine :: (IsName a, IsName b) => a -> b -> QDiagram c V2 n Any -> QDiagram c V2 n Any
+    """
+    gridLine_(HighlightLineOpts(), u, v, grid)
+
+
+def gridLine_(opts: HighlightLineOpts, u: T.Any, v: T.Any, grid: QDiagram) -> QDiagram =
+    """
+    gridLine'
+        :: (IsName a, IsName b)
+        => HighlightLineOpts n -> a -> b -> QDiagram c V2 n Any -> QDiagram c V2 n Any
+    """
+    withName(
+        u,
+        (x, d) => withName(
+            v,
+            (y, e) => atop(
+                (location(x) ~~ location(y))
+                |> lineColor$(opts.highLightLineColour)
+                |> lineWidth$(opts.highLightLineWidth)
+                |> dashing$(
+                    opts.highLightLineDashingOnOff, opts.highLightLineDashingOffset
+                ),
+                e,
+            ),
+            d,
+        ),
+        grid,
+    )
+
+
+def gridLines(pairs: (T.Any; T.Any)$[], grid: QDiagram) -> QDiagram =
+    """
+    gridLines :: (IsName a, IsName b) => [(a, b)] -> QDiagram c V2 n Any -> QDiagram c V2 n Any
+    """
+    reduce((d, pair) => gridLine(*pair, d), reversed(list(pairs)), grid)
+
+
+__all__ = [
+    "annotate",
+    "gridLine",
+    "gridLine_",
+    "gridLines",
+    "gridLineWidth",
+    "gridLL",
+    "gridLR",
+    "GridOpts",
+    "gridUL",
+    "gridWithHalves",
+    "gridWithHalves_",
+    "gridXColour",
+    "gridYColour",
+    "highLightLineColour",
+    "highLightLineDashingOffset",
+    "highLightLineDashingOnOff",
+    "HighlightLineOpts",
+    "highLightLineWidth",
+    "placeDiagramOnGrid",
+]

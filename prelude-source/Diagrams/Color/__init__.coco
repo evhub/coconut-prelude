@@ -1,0 +1,4 @@
+"""
+Diagrams.Color (the diagrams-contrib package): more colors (XKCD), and
+another way to blend them (HSV).
+"""

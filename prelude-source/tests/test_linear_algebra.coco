@@ -1,0 +1,635 @@
+"""
+Numeric.LinearAlgebra, mostly with the tests of hmatrix-tests, whose tolerances these have too.
+"""
+
+import math
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Nothing
+from prelude.Data.Array import listArray
+from prelude.Data.Mod import Mod
+from prelude.Numeric.LinearAlgebra import *  # NOQA (all of it is tested)
+from prelude.Numeric.LinearAlgebra import operator ><, operator |||, operator ===
+from prelude.Numeric.LinearAlgebra import operator <\>, operator <.>
+from prelude.tests.helpers import raised
+from prelude.Text.Read import readMaybe
+
+
+def distance(a: T.Any, b: T.Any) -> float =
+    """The greatest difference between two matrices, or vectors, which have to be as large."""
+    (
+        max((abs(x - y) for x, y in zip(elements(a), elements(b))), default=0.0)
+        if size(a) == size(b)
+        else float("inf")
+    )
+
+
+def elements(x: T.Any) -> T.Any$[] =
+    flatten_(x) if x `isinstance` Matrix else x
+
+
+def near(a: T.Any, b: T.Any, digits: int = 10) -> bool =
+    """hmatrix-tests' |~|, or :~digits~:."""
+    distance(a, b) <= 10.0**-digits * max([1.0, *map(abs, elements(a))])
+
+
+def is_unitary(m: Matrix[T.Any]) -> bool = near(tr(m) @ m, ident_(cols(m)))
+
+
+def is_upper(m: Matrix[T.Any], below: int = 0) -> bool =
+    """Whether the elements that are more than `below` under the diagonal are zero."""
+    near(
+        fromLists([
+            [x if j < i - below else 0.0 for j, x in enumerate(xs)]
+            for i, xs in enumerate(toLists(m))
+        ]),
+        m * 0.0,
+    )
+
+
+def some(seed: int, r: int, c: int, kind: str) -> Matrix[T.Any]:
+    """A matrix of random numbers."""
+    a = reshape(c, randomVector(seed, Gaussian(), r * c))
+    b = reshape(c, randomVector(seed + 1000, Gaussian(), r * c))
+    return toComplex((a, b)) if kind == "complex" else a
+
+
+KINDS = ["real", "complex"]
+SQUARES = [
+    (seed, n, kind)
+    for kind in KINDS
+    for seed, n in [(1, 1), (2, 2), (3, 3), (4, 4), (5, 7)]
+]
+SIZES = [
+    (seed, r, c, kind)
+    for kind in KINDS
+    for seed, (r, c) in enumerate(
+        [(1, 1), (1, 3), (3, 1), (3, 3), (5, 3), (3, 5), (6, 6)]
+    )
+]
+
+A = (3 >< 3)([1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 2.0, 8.0, 4.0])
+AC = (2 >< 3)([1, 2, 3, 4, 5, 6j])
+
+
+# Matrices and their parts:
+
+
+def test_documentation():
+    a = (3 >< 3)([2, 1, 0, 1, 3, 1, 0, 1, 4])
+    b = vector([1, 2, 3])
+    assert norm_2(a @ (a <\> b) - b) < 1e-12
+    values, vectors = eigSH(sym(a))
+    assert near(a @ vectors, vectors @ diag(values))
+    assert 5 + 2 * ident_(3) == (3 >< 3)([7, 5, 5, 5, 7, 5, 5, 5, 7])
+    assert (4 >< 3)(range(1, 13)) + row([10, 20, 30]) == (4 >< 3)(
+        [11, 22, 33, 14, 25, 36, 17, 28, 39, 20, 31, 42]
+    )
+    assert vector([1, 2, 3]) * vector([3, 0, -2]) == vector([3, 0, -6])
+    assert matrix(3, range(1, 10)) * ident_(3) == diag(vector([1, 5, 9]))
+
+
+def test_products():
+    a = matrix(3, range(1, 7))
+    v = vector([10, 20, 30])
+    assert a @ v == a `app` v == mXv(a, v) == vector([140, 320])
+    assert vector([1, 2]) @ a == vXm(vector([1, 2]), a) == vector([9, 12, 15])
+    assert a @ tr(a) == a `mXm` tr(a) == (2 >< 2)([14, 32, 32, 77])
+    assert v @ v == v <.> v == v `dot` v == udot(v, v) == 1400
+    assert fromList([1, 1j]) <.> fromList([1, 1j]) == 2
+    assert udot(fromList([1, 1j]), fromList([1, 1j])) == 0
+    assert outer(vector([1, 2, 3]), vector([5, 2, 3])) == (3 >< 3)(
+        [5, 2, 3, 10, 4, 6, 15, 6, 9]
+    )
+    assert kronecker(matrix(2, [1, 2, 3, 4]), matrix(1, [0, 1])) == (4 >< 2)(
+        [0, 0, 1, 2, 0, 0, 3, 4]
+    )
+    assert cross(vector([1, 0, 0]), vector([0, 1, 0])) == vector([0, 0, 1])
+    assert "2><3" in str(raised(() => a @ a))
+
+
+def test_slices():
+    m = matrix(4, range(20))
+    assert m[1:3, ::2] == m[Range(1, 1, 2), Range(0, 2, 3)] == (2 >< 2)([4, 6, 8, 10])
+    assert m[All(), Pos([3, 0])] == m[:, [3, 0]] == extractColumns([3, 0], m)
+    assert m[Take(2), TakeLast(1)] == col([3, 7])
+    assert m[Drop(3), DropLast(2)] == (2 >< 2)([12, 13, 16, 17])
+    assert m[PosCyc([-1, 5]), All()] == m[[4, 0]]
+    assert m[1, 2] == 6 and m[1] == vector([4, 5, 6, 7]) and m[-1, -1] == 19
+    assert subMatrix((2, 1), (2, 3), m) == takeRows(2, dropRows(2, dropColumns(1, m)))
+    assert flipud(fliprl(m)) == matrix(4, reversed(range(20)))
+    assert atIndex(m, (4, 3)) == 19 and atIndex(vector([5, 6]), 1) == 6
+    assert raised(() => m[5]) `isinstance` IndexError
+    assert raised(() => m[All(), Pos([4])]) is not None
+
+
+def test_blocks():
+    a, b = ident_(2), konst(7, (2, 3))
+    assert (a ||| b) == fromLists([[1, 0, 7, 7, 7], [0, 1, 7, 7, 7]])
+    assert (a === a * 2) == fromLists([[1, 0], [0, 1], [2, 0], [0, 2]])
+    assert fromBlocks([[ident_(2), 7], [0, ident_(1)]]) == fromLists(
+        [[1, 0, 7], [0, 1, 7], [0, 0, 1]]
+    )
+    assert diagBlock([a, konst(2, (1, 2))]) == fromLists(
+        [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 2, 2]]
+    )
+    assert repmat(row([1, 2]), 2, 2) == fromLists([[1, 2, 1, 2]] * 2)
+    m = matrix(5, range(20))
+    assert fromBlocks(toBlocks([1, 3], [2, 3], m)) == m
+    assert [[size(x) for x in xs] for xs in toBlocksEvery(3, 2, m)] == [
+        [(3, 2), (3, 2), (3, 1)], [(1, 2), (1, 2), (1, 1)]
+    ]
+    assert vjoin([vector([1]), vector([2, 3])]) == vector([1, 2, 3])
+    assert takesV([1, 2], vector([1, 2, 3])) == [vector([1]), vector([2, 3])]
+
+
+def test_conform():
+    assert 1 + row([1, 2, 3]) + col([10, 20, 30, 40]) + (4 >< 3)(range(1, 13)) == (
+        (4 >< 3)([13, 15, 17, 26, 28, 30, 39, 41, 43, 52, 54, 56])
+    )
+    assert "nonconformable" in str(raised(() => ident_(2) + ident_(3)))
+
+
+def test_arithmetic():
+    """hmatrix-tests' arith1, arith2, and arith3."""
+    v = vector(range(1, 11))
+    assert near(
+        scale(5, v**2 - 3 * v + 2) / 2 + 7,
+        vector([7, 7, 12, 22, 37, 57, 82, 112, 147, 187]),
+    )
+    w = fromList([-3, 0, 1j, 2 + 1j])
+    assert near(sum([w, w, w]), w * 3)
+    assert add(w, w) == w * 2
+    from prelude import cos, sin
+
+    x = vector([1.0, 2.0, 3.0])
+    assert near(sin(x) ** 2 + cos(x) ** 2, konst(1.0, 3))
+    assert near(-x + abs(-x), konst(0.0, 3))
+
+
+def test_finding():
+    assert find((.>0), ident_(3)) == [(0, 0), (1, 1), (2, 2)]
+    found = zip(find((.>0), ident_(5)), range(10, 15))
+    assert assoc((6, 6), 7, found) == diagRect(7, vector(range(10, 15)), 6, 6)
+    v = vector(range(-7, 8))
+    assert step(v) * v == cond(v, 0, 0, 0, v)
+    x = ident_(3)
+    assert accum(x, (+), [((1, 2), 7), ((2, 2), 3)]) == (3 >< 3)(
+        [1, 0, 0, 0, 1, 7, 0, 0, 4]
+    )
+    assert maxElement(A) == A[maxIndex(A)] == 8 and minElement(A) == A[minIndex(A)] == 1
+    assert sortVector(vector([3, 1, 2])) == vector([1, 2, 3])
+    assert sortIndex(vector([30, 10, 20])) == vector([1, 2, 0])
+    assert (sumElements(A), prodElements(vector([1, 2, 3]))) == (36, 6)
+
+
+def test_building():
+    assert build((3, 3), (i, j) => (i + 1) ** 2 + j) == fromLists(
+        [[1, 2, 3], [4, 5, 6], [9, 10, 11]]
+    )
+    assert build(3, (.**2)) == vector([0, 1, 4])
+    assert linspace(5, (-3, 7)) == vector([-3, -0.5, 2, 4.5, 7])
+    assert diagl([1, 2]) == diag(vector([1, 2])) and takeDiag(diagl([1, 2])) == vector(
+        [1, 2]
+    )
+    assert asRow(vector([1, 2])) == row([1, 2]) and asColumn(vector([1, 2])) == col(
+        [1, 2]
+    )
+    assert scalar(3) + vector([1, 2]) == vector([4, 5])
+    assert (range_(3), idxs([2, 0])) == (vector([0, 1, 2]), vector([2, 0]))
+    m = matrix(3, range(9))
+    assert remap(asColumn(range_(3)), asRow(range_(3)), m) == m
+    assert remap(asRow(idxs([2, 0, 1])), asRow(range_(3)), m) == row([6, 1, 5])
+
+
+def test_conversions():
+    assert near(roundVector(vector([1.4, 1.6])), vector([1, 2]))
+    assert fromComplex(toComplex((vector([1, 2]), vector([3, 4])))) == (
+        vector([1, 2]), vector([3, 4])
+    )
+    assert tr(AC) == conj(tr_(AC)) and tr(AC)[2, 1] == -6j
+    assert cmap((.*2), AC) == AC * 2 == complex_(AC) + AC
+    assert cmod(3, vector([-1, 4, 7])) == vector([2, 1, 1])
+    assert near(arctan2(vector([1.0]), vector([1.0])), vector([math.pi / 4]))
+
+
+def test_show_and_read():
+    for_ = [A, AC, ident_(1), tr_(vector([1, 2]).__mul__(1) |> asRow), vector([1.5, -2])]
+    assert [readMaybe(show(x), type(x)) for x in for_] == [Just(x) for x in for_]
+    assert show((2 >< 2)([1.0, 2, 3, 4.5])) == "(2><2)\n [ 1.0, 2.0\n , 3.0, 4.5 ]"
+
+
+# Linear systems:
+
+
+@pytest.mark.parametrize("seed, n, kind", SQUARES)
+def test_solving(seed: int, n: int, kind: str):
+    a, b = some(seed, n, n, kind), some(seed + 1, n, 2, kind)
+    h = a @ tr(a) + ident_(n)
+    lower = cond(build((n, n), (i, j) => i - j), 0, 0, a, a) if kind == "real" else a
+    x = linearSolve(a, b)
+    assert x `isinstance` Just and near(a @ x[0], b, 9)
+    assert near(a @ luSolve(luPacked(a), b), b, 9)
+    assert near(a @ inv(a), ident_(n), 9) and near(pinv(a), inv(a), 8)
+    assert near(h @ cholSolve(chol(trustSym(h)), b), b)
+    both = a + tr(a)
+    assert near(both @ ldlSolve(ldlPacked(sym(a) * 2), b), b, 8)
+    assert near(a @ linearSolveLS(a, b), b, 9) and near(a @ linearSolveSVD(a, b), b, 9)
+    assert near(
+        triSolve(Lower(), lower, b),
+        triSolve(Upper(), flipud(fliprl(lower)), flipud(b)) |> flipud,
+        8,
+    )
+    l, u, p, s = lu(a)
+    assert (
+        near(p @ l @ u, a) and abs(det(p) - s) < 1e-9 and is_upper(u) and is_upper(tr(l))
+    )
+    found, (lda, sign) = invlndet(a)
+    assert near(found, inv(a), 9) and abs(sign * math.exp(lda) - det(a)) < 1e-9 * max(
+        1, abs(det(a))
+    )
+
+
+@pytest.mark.parametrize("seed, r, c, kind", SIZES)
+def test_least_squares(seed: int, r: int, c: int, kind: str):
+    a, b = some(seed, r, c, kind), some(seed + 1, r, 2, kind)
+    x = linearSolveLS(a, b)
+    # (the residual is orthogonal to what a can give, and x has nothing that a makes zero)
+    assert near(tr(a) @ (a @ x - b), konst(0.0, (c, 2)))
+    assert near(x, linearSolveSVD(a, b), 9) and near(x, pinv(a) @ b, 9)
+    assert near(a @ pinv(a) @ a, a) and near(tr(a @ pinv(a)), a @ pinv(a))
+
+
+def test_singular():
+    a = matrix(2, [1, 2, 2, 4])
+    assert linearSolve(a, ident_(2)) == Nothing()
+    assert "singular" in str(raised(() => inv(a)))
+    assert "nonsquare" in str(raised(() => det(row([1, 2]))))
+    assert (rank(a), det(a), rcond(ident_(3))) == (1, 0, 1)
+    assert near(a @ (a <\> vector([1, 2])), vector([1, 2]))
+
+
+def test_ldl_pivots():
+    """Zeros on the diagonal need blocks of two rows."""
+    a = fromLists([[0, 1, 2, 0], [1, 0, 3, 1], [2, 3, 0, 5], [0, 1, 5, 0]]) * 1.0
+    b = matrix(1, [1, 2, 3, 4])
+    found = ldlPacked(trustSym(a))
+    assert near(a @ ldlSolve(found, b), b) and any(i < 0 for i in found.swaps)
+
+
+def test_determinants():
+    a = complex_((3 >< 3)([1, 2, 3, 4, 5, 7, 2, 8, 4]))
+    assert near(fromList([det(a)]), vector([26]))
+    assert abs(det((3 >< 3)([1, 2, 3, 4, 5, 7, 2, 8, 1j])) - (38 - 3j)) < 1e-10
+
+
+def test_exact():
+    """Haskell's luPacked', luSolve', and modular ops."""
+    hilbert = build((4, 4), (i, j) => Fraction(1, i + j + 1))
+    assert hilbert @ inv(hilbert) == ident_(4) and 1 / det(hilbert) == 6048000
+    a = (3 >< 3)([Mod(x, 13) for x in [1, 2, 3, 4, 5, 0, 7, 0, 9]])
+    b = col([Mod(x, 13) for x in [1, 2, 3]])
+    assert a @ luSolve(luPacked(a), b) == b == a @ gaussElim(a, b)
+    big = (2 >< 2)([10**20, 1, 1, 10**20])
+    assert (big @ big)[0, 0] == 10**40 + 1
+
+
+def test_triangles():
+    a = (4 >< 4)(
+        [
+            4.30,
+            0,
+            0,
+            0,
+            -3.96,
+            -4.87,
+            0,
+            0,
+            0.40,
+            0.31,
+            -8.02,
+            0,
+            -0.27,
+            0.07,
+            -5.95,
+            0.12,
+        ]
+    )
+    w = (4 >< 2)([-12.90, -21.50, 16.75, 14.93, -17.55, 6.33, -11.04, 8.09])
+    e = (4 >< 2)([-3.0, -5.0, -1.0, 1.0, 2.0, -1.0, 1.0, 6.0])
+    assert distance(triSolve(Lower(), a, w), e) <= 1e-13
+    lower, d, upper = konst(3.0, 8), konst(1.0, 9), konst(4.0, 8)
+    full = diagl([1.0] * 9) + build(
+        (9, 9), (i, j) => 3.0 if i == j + 1 else 4.0 if j == i + 1 else 0.0
+    )
+    b = build((9, 3), (i, j) => [1, 1 - 2 * (i % 2), i + 1][j] * 1.0)
+    assert distance(full @ triDiagSolve(lower, d, upper, b), b) <= 1e-13
+    z = 1 + 1j
+    assert distance(
+        (full * z) @ triDiagSolve(lower * z, d * z, upper * z, b * z), b * z
+    ) <= 1e-13
+
+
+def test_cholesky():
+    assert mbChol(trustSym(matrix(2, [2, 5, 5, 8]))) == Nothing()
+    good = trustSym((2 >< 2)([3, 5, 5, 9 + 0j]))
+    assert mbChol(good) == Just(chol(good))
+    a = (3 >< 3)([2, 1, 0, 1, 3, 1, 0, 1, 4])
+    c = chol(trustSym(a))
+    assert near(tr(c) @ c, a) and is_upper(c)
+    assert "positive definite" in str(raised(() => chol(trustSym(a * -1))))
+
+
+# Decompositions:
+
+
+@pytest.mark.parametrize("seed, n, kind", SQUARES)
+def test_eigenvalues(seed: int, n: int, kind: str):
+    a = some(seed, n, n, kind)
+    values, v = eig(a)
+    assert near(a @ v, v @ diag(values))
+    assert near(eigenvalues(a), values) and abs(sum(values) - sum(takeDiag(a))) < 1e-9
+    assert near(vector([norm_2(x) for x in toColumns(v)]), konst(1.0, n))
+    h = sym(a)
+    s, u = eigSH(h)
+    assert near(unSym(h) @ u, u @ diag(s)) and is_unitary(u)
+    assert near(eigenvaluesSH(h), s) and [*s] == sorted(s, reverse=True)
+    b = trustSym(a @ tr(a) + ident_(n))
+    gs, gv = geigSH(h, b)
+    assert near(unSym(h) @ gv, unSym(b) @ gv @ diag(gs), 9)
+    c = some(seed + 1, n, n, kind)
+    alphas, betas, w = geig(a, c)
+    assert near(a @ w @ diag(betas), c @ w @ diag(alphas), 9)
+    assert near(vjoin(geigenvalues(a, c)), vjoin([alphas, betas]))
+
+
+@pytest.mark.parametrize("seed, n, kind", SQUARES)
+def test_schur_and_hessenberg(seed: int, n: int, kind: str):
+    a = some(seed, n, n, kind)
+    p, h = hess(a)
+    assert near(p @ h @ tr(p), a) and is_unitary(p) and is_upper(h, 1)
+    u, s = schur(a)
+    assert near(u @ s @ tr(u), a) and is_unitary(u)
+    assert is_upper(s, 1 if kind == "real" else 0)
+
+
+@pytest.mark.parametrize("seed, r, c, kind", SIZES)
+def test_singular_values(seed: int, r: int, c: int, kind: str):
+    a = some(seed, r, c, kind)
+    u, s, v = svd(a)
+    assert near(u @ diagRect(0, s, r, c) @ tr(v), a)
+    assert is_unitary(u) and is_unitary(v) and (size(u), size(v)) == ((r, r), (c, c))
+    k = min(r, c)
+    found = [thinSVD(a), compactSVD(a)]
+    assert all(near(u @ diag(s) @ tr(v), a) for u, s, v in found)
+    assert [size(u) for u, _, _ in found] == [(r, k)] * 2
+    assert near(singularValues(a), s) and [*s] == sorted(s, reverse=True)
+    s1, v1 = rightSV(a)
+    u1, s2 = leftSV(a)
+    assert near(s1, s) and near(s2, s)
+    assert is_unitary(v1) and is_unitary(u1) and (cols(v1), cols(u1)) == (c, r)
+
+
+@pytest.mark.parametrize("seed, r, c, kind", SIZES)
+def test_qr(seed: int, r: int, c: int, kind: str):
+    a = some(seed, r, c, kind)
+    q, x = qr(a)
+    assert near(q @ x, a) and is_unitary(q) and is_upper(x)
+    tq, tx = thinQR(a)
+    assert near(tq @ tx, a) and is_unitary(tq) and cols(tq) == rows(tx) == min(r, c)
+    x1, q1 = rq(a)
+    assert near(x1 @ q1, a) and is_unitary(tr(q1))
+    x2, q2 = thinRQ(a)
+    assert near(x2 @ q2, a) and is_unitary(tr(q2))
+    assert near(qrgr(min(r, c), qrRaw(a)), tq)
+    assert "qrgr" in str(raised(() => qrgr(r + 1, qrRaw(a))))
+
+
+def test_hard_eigenvalues():
+    """Blocks that can't be made diagonal, zeros, and rotations."""
+    jordan = (3 >< 3)([2, 1, 0, 0, 2, 1, 0, 0, 2])
+    assert near(eigenvalues(jordan), konst(2, 3))
+    turn = matrix(2, [0, -1, 1, 0])
+    assert near(eigenvalues(turn), fromList([1j, -1j]))
+    ring = (4 >< 4)([0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0])
+    values, v = eig(ring)
+    assert near(ring @ v, v @ diag(values)) and near(cmap(abs, values), konst(1, 4))
+    zeros = konst(0.0, (3, 3))
+    assert eigenvalues(zeros) == konst(0, 3) and singularValues(zeros) == konst(0, 3)
+    assert is_unitary(eig(zeros)[1]) and is_unitary(svd(zeros)[0])
+    alphas, betas = geigenvalues(ident_(2), diagl([1, 0]))
+    assert sorted(betas)[0] == 0 and near(
+        vector(sorted(betas)[1:]), vector([abs(alphas[[*betas].index(max(betas))])])
+    )
+
+
+def test_nullspaces():
+    a = matrix(3, [1, 2, 3, 2, 4, 6])
+    found = nullspace(a)
+    assert (
+        size(found) == (3, 2)
+        and near(a @ found, konst(0.0, (2, 2)))
+        and is_unitary(found)
+    )
+    assert size(nullspace(ident_(3))) == (3, 0) and size(orth(a)) == (2, 1)
+    assert norm_2(a @ null1(a)) < 1e-12
+    assert nullspaceSVD(Left(eps), a, rightSV(a)) == found
+    assert size(orthSVD(Left(eps), a, leftSV(a))) == (2, 1)
+    assert norm_2((tr(a) @ a) @ null1sym(mTm(a))) < 1e-10
+
+
+def test_ranks():
+    assert [rank(a) for a in [
+        (2 >< 3)([1, 0, 0, 1, 5 * peps, 0]),
+        (2 >< 3)([1, 0, 0, 1, 7 * peps, 0]) * 1.0,
+        konst(0, (2, 2)),
+    ]][0::2] == [1, 0]
+    assert ranksv(eps, 3, [2.0, 1.0, 1e-17]) == 2
+
+
+# Functions of matrices:
+
+
+def test_exponentials():
+    nd1 = (3 >< 3)([1 / 2, 1 / 4, 1 / 4, 0, 1 / 2, 1 / 4, 1 / 2, 1 / 4, 1 / 2])
+    assert near(
+        expm(nd1),
+        (3 >< 3)([
+            1.762110887278176,
+            0.478085470590435,
+            0.478085470590435,
+            0.104719410945666,
+            1.709751181805343,
+            0.425725765117601,
+            0.851451530235203,
+            0.530445176063267,
+            1.814470592751009,
+        ]),
+        14,
+    )
+    e = 2.718281828459045
+    assert near(expm((2 >< 2)([1, 0, 1, 1 + 0j])), (2 >< 2)([e, 0, e, e]), 14)
+    turn = expm(matrix(2, [0, -100, 100, 0]))
+    assert near(
+        turn, matrix(2, [math.cos(100), -math.sin(100), math.sin(100), math.cos(100)])
+    )
+    assert expm(konst(0.0, (2, 2))) == ident_(2)
+
+
+def test_roots_and_functions():
+    a = matrix(2, [2, 1, 1, 3])
+    assert near(sqrtm(a) @ sqrtm(a), a)
+    import cmath
+
+    assert near(matFunc(cmath.exp, a), expm(a))
+    assert near(
+        matFunc(cmath.log, expm(matrix(2, [1, 2, 0, 3]))), matrix(2, [1, 2, 0, 3])
+    )
+    assert "diagonalizable" in str(
+        raised(() => matFunc(cmath.exp, matrix(2, [1, 1, 0, 1])))
+    )
+
+
+def test_norms():
+    v, x = fromList([1, -2, 3 + 4j]), vector([1, 2, -3])
+    assert (norm_1(v), norm_1(x), norm_Inf(v), norm_Inf(x), norm_0(x)) == (8, 6, 5, 3, 3)
+    assert abs(norm_2(v) - math.sqrt(30)) < 1e-12
+    m, y = (2 >< 2)([1, -2j, 3 + 4j, 7]), (2 >< 2)([1, 2, -3, 5])
+    assert near(
+        vector([norm_2(m), norm_2(y)]), vector([8.86164970498005, 5.96667765076216])
+    )
+    assert (norm_1(m), norm_1(y), norm_Inf(m), norm_Inf(y)) == (9, 7, 12, 8)
+    assert near(
+        vector([norm_Frob(m), norm_Frob(y)]),
+        vector([8.88819441731559, 6.24499799839840]),
+    )
+    assert abs(norm_nuclear(diagl([1, -2])) - 3) < 1e-12
+    assert near(normalize(vector([3, 4])), vector([0.6, 0.8]))
+    assert magnit(1, 2j) and not magnit(1, 0.5)
+    assert relativeError(norm_1, ident_(2), ident_(2) * 2) == 0.5
+    assert near(haussholder(2.0, vector([1.0, 0])), diagl([-1, 1]))
+
+
+def test_chains():
+    ms = [diagl([1, 2, 3]), konst(3, (3, 5)), (5 >< 10)(range(1, 51)), konst(5, (10, 2))]
+    assert near(reduce((@), ms), optimiseMult(ms))
+
+
+def test_rotations():
+    def rot(a: float) -> Matrix[float]:
+        c, s = math.cos(a), math.sin(a)
+        return (3 >< 3)([c, 0, s, 0, 1, 0, -s, 0, c])
+
+    assert near(reduce((@), map(rot, linspace(1000, (0, 1)))), rot(500), 11)
+
+
+# Convolution, statistics, and sparse matrices:
+
+
+def test_convolution():
+    b, c = vector([1, 2, 3]), (5 >< 7)(range(1, 36))
+    assert separable(corr$(b), c) == corr2(outer(b, b), c)
+    assert separable(conv$(b), c) == conv2(outer(b, b), c)
+    assert corr(b, vector(range(1, 11))) == vector([14, 20, 26, 32, 38, 44, 50, 56])
+    assert conv(vector([-1, 1]), vector([5, 7, 2])) == vector([-5, -2, 5, 2])
+    assert corrMin(vector([1, 2]), vector([5, 1, 0])) == vector([2, 1])
+    assert "dim kernel" in str(raised(() => corr(b, vector([1]))))
+
+
+def test_random():
+    a = (3 >< 3)([1, 2, 3, 2, 4, 0, -2, 2, 1])
+    mean, cov = meanCov(gaussianSample(7, 20000, vector([1, 2, 3]), mTm(a)))
+    assert near(mean, vector([1, 2, 3]), 1) and near(unSym(cov), tr(a) @ a, 1)
+    _, c = meanCov(uniformSample(7, 20000, [(0, 1), (1, 3), (3, 6)]))
+    assert near(unSym(c), diagl([1 / 12, 4 / 12, 9 / 12]), 1)
+    assert randomVector(3, Uniform(), 5) == randomVector(3, Uniform(), 5)
+    assert len(randomVector(3, Gaussian(), 5)) == 5
+    assert size(unIO(rand(2, 3))) == size(unIO(randn(2, 3))) == (2, 3)
+
+
+def test_rows():
+    a, b = matrix(2, [1, 2, 3, 4]), matrix(2, [0, 1, 1, 1])
+    assert rowOuters(a, b) == (2 >< 4)([0, 1, 0, 2, 3, 3, 4, 4])
+    assert near(pairwiseD2(a, b), matrix(2, [2, 1, 18, 13]))
+
+
+def test_sparse():
+    found = [((0, 999), 1.0), ((1, 1999), 2.0)]
+    a = mkSparse(found)
+    assert a @ konst(1.0, 2000) == vector([1, 2])
+    assert size(toDense(found)) == (2, 2000)
+    assert mkDiagR(2, 3, vector([1, 2])) @ vector([4, 5, 6]) == vector([4, 10])
+    assert gmXv(mkDense(A), vector([1, 1, 1])) == A @ vector([1, 1, 1])
+    assert tr(mkDiagR(2, 3, vector([1, 2]))) @ vector([4, 5]) == vector([4, 10, 0])
+    assert "incorrect sizes" in str(raised(() => a @ vector([1])))
+    spd = [
+        ((i, j), 4.0 if i == j else -1.0)
+        for i in range(30)
+        for j in range(30)
+        if abs(i - j) <= 1
+    ]
+    b = vector(range(30)) * 1.0
+    x = cgSolve(True, mkSparse(spd), b)
+    assert norm_2(toDense(spd) @ x - b) < 1e-2 * norm_2(b)
+    steps = cgSolve_(False, 1e-10, 1e-10, 200, mkSparse(spd), b, None)
+    assert norm_2(toDense(spd) @ steps[-1].cgx - b) < 1e-6 * norm_2(b)
+    assert len(cgSolve_(True, 0, 0, 3, mkSparse(spd), b, None)) == 3
+
+
+# Display and files:
+
+
+def test_display(capsys: T.Any):
+    a = build((3, 4), (i, j) => 1 / (i + j + 1))
+    assert dispf(2, a) == (
+        "3x4\n1.00  0.50  0.33  0.25\n0.50  0.33  0.25  0.20\n0.33  0.25  0.20  0.17\n"
+    )
+    assert dispf(2, ident_(2)) == "2x2\n1  0\n0  1\n"
+    assert disps(2, a * 120) == (
+        "3x4  E2\n 1.20  0.60  0.40  0.30\n 0.60  0.40  0.30  0.24\n"
+        + " 0.40  0.30  0.24  0.20\n"
+    )
+    assert dispcf(3, (2 >< 2)([1, 2 - 1j, 1j, 0.5])) == "2x2\n1    2-i\ni  0.500\n"
+    assert latexFormat("bmatrix", dispf(2, ident_(2))) == (
+        "\\begin{bmatrix}\n1 & 0\n\\\\\n0 & 1\n\\end{bmatrix}"
+    )
+    assert vecdisp(dispf$(2), vector([1, 2.5])) == "2 |> 1.00  2.50\n"
+    assert format_(" ", str, (2 >< 2)([1, 2, 3, 40])) == "1  2\n3 40\n"
+    capsys.readouterr()
+    _ = [
+        unIO(io)
+        for io in [
+            disp(1, ident_(1)),
+            dispDots(1, diagl([1, 2.5])),
+            dispBlanks(1, diagl([1, 2])),
+            dispShort(4, 4, 1, ident_(6)),
+        ]
+    ]
+    assert capsys.readouterr().out == (
+        "1x1\n1\n"
+        + "1.    . \n .   2.5\n"
+        + "1   \n   2\n"
+        + "6x6\n1.0  .. 0.0  0.0\n :   ::  :    : \n0.0  .. 1.0  0.0\n0.0  .. 0.0  1.0\n"
+    )
+
+
+def test_files(tmp_path: T.Any):
+    path = str(tmp_path / "m.txt")
+    m = matrix(2, [1, 2.5, -3, 4])
+    unIO(saveMatrix(path, "%g", m))
+    assert unIO(loadMatrix(path)) == m and unIO(loadMatrix_(path)) == Just(m)
+    assert unIO(loadMatrix_(path + "x")) == Nothing()
+    assert fromArray2D(listArray(((0, 0), (1, 1)), [0, 1, 10, 11])) == matrix(
+        2, [0, 1, 10, 11]
+    )
+
+
+def test_empty():
+    a = konst(0.0, (0, 3))
+    assert size(tr(a)) == (3, 0) and size(a @ ident_(3)) == (0, 3)
+    assert tr(a) @ a == konst(0.0, (3, 3))

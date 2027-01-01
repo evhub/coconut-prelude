@@ -1,0 +1,50 @@
+"""
+Diagrams.TwoD.Path.Follow (the diagrams-contrib package): lines as a monoid
+where each goes on in the direction that the one before it ended in.
+
+    corner = follow(trailFromOffsets([V2(1, 0), V2(0, 1)]))
+    unfollow(corner <> corner <> corner <> corner)   # a square, twice around
+"""
+
+import typing as T
+
+from prelude.Diagrams.Angle import Angle, rotate
+from prelude.Diagrams.Tangent import tangentAtEnd, tangentAtStart
+from prelude.Diagrams.Trail import emptyLine, toTrail, Trail
+from prelude.Diagrams.TwoD.Vector import signedAngleBetween, unitX
+
+
+data Following(line: Trail, turned: Angle):
+    """
+    newtype Following n
+    -- a line that starts in the direction of unitX, and how far it turns until its end
+    """
+
+    def __mappend__(self, other: Following) -> Following = Following(
+        self.line.__mappend__(rotate(self.turned, other.line)),
+        self.turned + other.turned,
+    )
+
+    @staticmethod
+    def __mempty__() -> Following = Following(emptyLine, Angle(0))
+
+
+def follow(line: T.Any) -> Following:
+    """
+    follow :: Trail' Line V2 n -> Following n
+    """
+    there = toTrail(line)
+    start, end = tangentAtStart(there), tangentAtEnd(there)
+    return Following(
+        rotate(signedAngleBetween(unitX, start), there), signedAngleBetween(end, start)
+    )
+
+
+def unfollow(x: Following) -> Trail =
+    """
+    unfollow :: Following n -> Trail' Line V2 n
+    """
+    x.line
+
+
+__all__ = ["Following", "follow", "unfollow"]

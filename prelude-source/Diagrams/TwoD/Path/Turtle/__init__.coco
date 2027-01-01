@@ -1,0 +1,202 @@
+"""
+Diagrams.TwoD.Path.Turtle (the diagrams-contrib package): turtle graphics, as
+actions that make a diagram or a path.
+
+    @do
+    async def spiral(n: int) -> Turtle[Unit]:
+        if n == 0:
+            return pure(())
+        await forward(n)
+        await right(91)
+        return spiral(n - 1)
+
+    drawTurtle(spiral(100))
+
+Turtle is a State of Diagrams.TwoD.Path.Turtle.Internal's TurtleState, so that
+its actions also work in a StateT of that over another monad, which
+drawTurtleT and sketchTurtleT run.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.types import Unit
+from prelude.Control.Monad.State import execState, gets, modify, State
+from prelude.Control.Monad.Trans.State import execStateT
+from prelude.Data.Colour import Colour
+from prelude.base.classes import \fmap
+from prelude.Diagrams.Core.Measure import Measure
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.TwoD.Path.Turtle import Internal as _T
+from prelude.Linear.Affine import Point
+
+
+#: type Turtle n = TurtleT n Identity
+type Turtle[A] = State[_T.TurtleState, A]
+
+#: type TurtleT n = StateT (TurtleState n)
+type TurtleT = T.Any
+
+
+def runTurtle(m: Turtle[T.Any]) -> _T.TurtleState =
+    """
+    runTurtle :: Turtle n a -> TurtleState n
+    """
+    execState(m, _T.startTurtle)
+
+
+def runTurtleT(m: TurtleT) -> T.Any =
+    """
+    runTurtleT :: Monad m => TurtleT n m a -> m (TurtleState n)
+    """
+    execStateT(m, _T.startTurtle)
+
+
+def drawTurtle(m: Turtle[T.Any]) -> QDiagram =
+    """
+    drawTurtle :: Turtle n a -> QDiagram b V2 n Any
+    -- what the turtle draws, with its colors and widths
+    """
+    _T.getTurtleDiagram(runTurtle(m))
+
+
+def drawTurtleT(m: TurtleT) -> T.Any =
+    """
+    drawTurtleT :: Monad m => TurtleT n m a -> m (QDiagram b V2 n Any)
+    """
+    \fmap(_T.getTurtleDiagram, runTurtleT(m))
+
+
+def sketchTurtle(m: Turtle[T.Any]) -> Path =
+    """
+    sketchTurtle :: Turtle n a -> Path V2 n
+    -- where the turtle draws
+    """
+    _T.getTurtlePath(runTurtle(m))
+
+
+def sketchTurtleT(m: TurtleT) -> T.Any =
+    """
+    sketchTurtleT :: Monad m => TurtleT n m a -> m (Path V2 n)
+    """
+    \fmap(_T.getTurtlePath, runTurtleT(m))
+
+
+def forward(x: float) -> Turtle[Unit] =
+    """
+    forward :: Monad m => n -> TurtleT n m ()
+    """
+    modify(_T.forward$(x))
+
+
+def backward(x: float) -> Turtle[Unit] =
+    """
+    backward :: Monad m => n -> TurtleT n m ()
+    """
+    modify(_T.backward$(x))
+
+
+def left(d: float) -> Turtle[Unit] =
+    """
+    left :: Monad m => n -> TurtleT n m ()
+    -- turns by some degrees
+    """
+    modify(_T.left$(d))
+
+
+def right(d: float) -> Turtle[Unit] =
+    """
+    right :: Monad m => n -> TurtleT n m ()
+    """
+    modify(_T.right$(d))
+
+
+#: heading :: Monad m => TurtleT n m n
+#: -- in degrees from facing right
+heading: Turtle[float] = gets(t => _math.degrees(t.heading.radians))
+
+
+def setHeading(d: float) -> Turtle[Unit] =
+    """
+    setHeading :: Monad m => n -> TurtleT n m ()
+    """
+    modify(_T.setHeading$(d))
+
+
+def towards(p: Point) -> Turtle[Unit] =
+    """
+    towards :: Monad m => P2 n -> TurtleT n m ()
+    -- turns to face a point
+    """
+    modify(_T.towards$(p))
+
+
+#: pos :: Monad m => TurtleT n m (P2 n)
+pos: Turtle[Point] = gets(.penPos)
+
+
+def setPos(p: Point) -> Turtle[Unit] =
+    """
+    setPos :: Monad m => P2 n -> TurtleT n m ()
+    -- goes there without drawing
+    """
+    modify(_T.setPenPos$(p))
+
+
+#: isDown :: Monad m => TurtleT n m Bool
+isDown: Turtle[bool] = gets(.isPenDown)
+
+#: penUp, penDown :: Monad m => TurtleT n m ()
+penUp: Turtle[Unit] = modify(_T.penUp)
+penDown: Turtle[Unit] = modify(_T.penDown)
+
+#: penHop :: Monad m => TurtleT n m ()
+#: -- starts another trail
+penHop: Turtle[Unit] = modify(_T.penHop)
+
+#: closeCurrent :: Monad m => TurtleT n m ()
+#: -- goes back to where the current trail started, which makes it a loop
+closeCurrent: Turtle[Unit] = modify(_T.closeCurrent)
+
+
+def setPenColor(c: Colour) -> Turtle[Unit] =
+    """
+    setPenColor :: Monad m => Colour Double -> TurtleT n m ()
+    """
+    modify(_T.setPenColor$(c))
+
+
+def setPenWidth(w: Measure) -> Turtle[Unit] =
+    """
+    setPenWidth :: Monad m => Measure n -> TurtleT n m ()
+    """
+    modify(_T.setPenWidth$(w))
+
+
+__all__ = [
+    "backward",
+    "closeCurrent",
+    "drawTurtle",
+    "drawTurtleT",
+    "forward",
+    "heading",
+    "isDown",
+    "left",
+    "penDown",
+    "penHop",
+    "penUp",
+    "pos",
+    "right",
+    "runTurtle",
+    "runTurtleT",
+    "setHeading",
+    "setPenColor",
+    "setPenWidth",
+    "setPos",
+    "sketchTurtle",
+    "sketchTurtleT",
+    "towards",
+    "Turtle",
+    "TurtleT",
+]

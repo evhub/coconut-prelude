@@ -1,0 +1,395 @@
+"""
+Text.Trifecta.Rendering: lines of a text, with carets, spans, and fixes drawn
+below what they're about.
+
+    1 | 1 + x * 2
+      |     ^
+"""
+
+import typing as T
+
+from prelude.Prettyprinter import (
+    AvailablePerLine, Doc, align, annotate, fill, hcat, nesting, pageWidth, pretty, vsep,
+    operator <+>,
+)
+from prelude.Prettyprinter.Render.Terminal import Blue, Green, bold, color, colorDull
+from prelude.Text.Trifecta.Delta import (
+    Columns, Delta, Directed, Lines as _LinesDelta, bytes_, column, delta, near,
+)
+
+
+data Lines(
+    low: int,
+    high: int,
+    top: int,
+    bottom: int,
+    cells: T.Mapping[(int; int), (T.Any; str)],
+):
+    """
+    type Lines = Array (Int, Int64) ([SGR], Char)
+    -- what to draw on: columns low to high of lines top to bottom, with the
+    --  styles and the character of each place that has one
+    """
+
+
+type Drawing = Lines -> Lines
+
+
+data Rendering(
+    place: Delta,
+    lineLength: int,
+    lineBytes: int,
+    line: Drawing,
+    overlays: (Delta, Lines) -> Lines,
+):
+    """
+    data Rendering = Rendering Delta Int64 Int64 (Lines -> Lines) (Delta -> Lines -> Lines)
+    -- a line, and what's drawn on top of it, which <> puts together
+    """
+
+    def __delta__(self) -> Delta = self.place
+
+    def __render__(self) -> Rendering = self
+
+    @staticmethod
+    def __mempty__() -> Rendering = emptyRendering
+
+    def __mappend__(self, other: Rendering) -> Rendering =
+        base._replace(
+            overlays=(d, lines) => self.overlays(d, other.overlays(d, lines))
+        ) where:
+            base = other if _nowhere(self) and self.lineLength == 0 else self
+
+    def __repr__(self) -> str =
+        f"Rendering({self.place!r}, {self.lineLength}, {self.lineBytes}, ...)"
+
+
+def _nowhere(r: Rendering) -> bool =
+    r.place `isinstance` Columns and r.place.columns == 0 == r.place.size
+
+
+emptyRendering = Rendering(Columns(0, 0), 0, 0, ident, (_, lines) => lines)
+
+
+def nullRendering(r: Rendering) -> bool =
+    """
+    nullRendering :: Rendering -> Bool
+    """
+    _nowhere(r) and r.lineLength == 0 == r.lineBytes
+
+
+def draw(styles: T.Any[], y: int, x: int, s: str, lines: Lines) -> Lines =
+    """
+    draw :: [SGR] -> Int -> Int64 -> String -> Lines -> Lines
+    -- a text at a column of a line, with < or > in place of what doesn't fit
+    """
+    lines if not s else Lines(
+        lines.low,
+        lines.high,
+        min(lines.top, y),
+        max(lines.bottom, y),
+        {
+            **lines.cells,
+            **{(y, n): (styles, c) for n, c in enumerate(s, x) if n in inside},
+            **({(y, lines.low): (cut, "<")} if x < lines.low else {}),
+            **({(y, lines.high): (cut, ">")} if x + len(s) - 1 > lines.high else {}),
+        },
+    ) where:
+        inside = range(lines.low, lines.high + 1)
+        cut = [bold, *styles]
+
+
+def rendered(d: Delta, line: str | bytes) -> Rendering =
+    """
+    rendered :: Source s => Delta -> s -> Rendering
+    -- the line of a text that d is in
+    """
+    Rendering(d, length, bytes_(first), drawing, (_, lines) => lines) where:
+        text = line.decode("utf-8", "replace") if line `isinstance` bytes else line
+        first, newline, _ = text.partition("\n")
+        shown = first.expandtabs(8)
+        end = "" if newline else "<EOF>"
+        length = len(shown) + len(end)
+        drawing = def (lines: Lines) -> Lines => (
+            draw([], 0, 0, shown, lines)
+            |> draw$([colorDull(Blue()), bold], 0, len(shown), end)
+        )
+
+
+case def render:
+    """
+    render :: Renderable t => t -> Rendering
+    """
+    type(x: T.Any) -> Rendering
+    case(x) = x.__render__()
+
+
+def over(drawing: (Delta, Lines) -> Lines, r: Rendering) -> Rendering =
+    """
+    (.#) :: (Delta -> Lines -> Lines) -> Rendering -> Rendering
+    -- draws something on top of a rendering
+    """
+    r._replace(overlays=(d, lines) => drawing(d, r.overlays(d, lines)))
+
+
+def ifNear(here: T.Any, drawing: Drawing, there: T.Any, lines: Lines) -> Lines =
+    """
+    ifNear :: Delta -> (Lines -> Lines) -> Delta -> Lines -> Lines
+    -- draws something if two places are in the same line
+    """
+    drawing(lines) if here `near` there else lines
+
+
+def prettyRendering(r: Rendering) -> Doc =
+    """
+    prettyRendering :: Rendering -> Doc AnsiStyle
+    """
+    nesting(k => pageWidth(width => align(_pretty(
+        r, (width.lineLength if width `isinstance` AvailablePerLine else 80) - k
+    ))))
+
+
+def _pretty(r: Rendering, width: int) -> Doc =
+    vsep([
+        (
+            annotate(colorDull(Blue()), number if y == 0 else margin)
+            <+> hcat([
+                _styled(styles, "".join(c for _, c in cells))
+                for styles, cells in _runs(
+                    lines.cells.get((y, x), ([], " ")) for x in range(low, high + 1)
+                )
+            ])
+        )
+        for y in range(lines.top, lines.bottom + 1)
+    ]) where:
+        here = r.place
+        n = str(here.lines + 1 if here `isinstance` (_LinesDelta, Directed) else 1)
+        low, high = _window(
+            column(here), r.lineLength, min(max(width - 5 - len(n), 30), 200)
+        )
+        lines = r.overlays(here, r.line(Lines(low, high, 0, 0, {})))
+        number = pretty(n) <+> pretty("|")
+        margin = fill(len(n), pretty(" ")) <+> pretty("|")
+
+
+def _runs(cells: (T.Any; str)$[]) -> T.List[(T.Any; T.List[(T.Any; str)])] =
+    """Puts cells next to each other that have the same styles together."""
+    reduce(
+        (runs, cell) => (
+            [*runs[:-1], (cell[0], [*runs[-1][1], cell])]
+            if runs and runs[-1][0] == cell[0] else [*runs, (cell[0], [cell])]
+        ),
+        cells,
+        T.cast(T.Any, []),
+    )
+
+
+def _styled(styles: T.Any[], s: str) -> Doc =
+    reduce((doc, style) => annotate(style, doc), styles, pretty(s))
+
+
+def _window(c: int, length: int, width: int) -> (int; int) = (
+    (0, min(width, length)) if c <= width // 2
+    else (max(length - width, 0), max(length, width)) if c + width // 2 >= length
+    else (c - width // 2, c + width // 2)
+)
+
+
+data Caret(place: Delta, line: str):
+    """
+    data Caret = Caret Delta ByteString
+    -- a place in a line
+    """
+
+    def __delta__(self) -> Delta = self.place
+
+    def __render__(self) -> Rendering = renderingCaret(self.place, self.line)
+
+    def __mappend__(self, other: Caret) -> Caret = self
+
+
+def drawCaret(p: Delta, d: Delta, lines: Lines) -> Lines =
+    """
+    drawCaret :: Delta -> Delta -> Lines -> Lines
+    """
+    ifNear(p, draw$([colorDull(Green())], 1, column(p), "^"), d, lines)
+
+
+def addCaret(p: Delta, r: Rendering) -> Rendering =
+    """
+    addCaret :: Delta -> Rendering -> Rendering
+    """
+    drawCaret$(p) `over` r
+
+
+def renderingCaret(d: Delta, line: str) -> Rendering =
+    """
+    renderingCaret :: Delta -> ByteString -> Rendering
+    """
+    addCaret(d, rendered(d, line))
+
+
+data Span(start: Delta, end: Delta, line: str):
+    """
+    data Span = Span Delta Delta ByteString
+    -- what's between two places, and the line that the first one is in
+    """
+
+    def __delta__(self) -> Delta = self.start
+
+    def __render__(self) -> Rendering =
+        addSpan(self.start, self.end, rendered(self.start, self.line))
+
+    def __mappend__(self, other: Span) -> Span = Span(self.start, other.end, self.line)
+
+
+def drawSpan(start: Delta, end: Delta, d: Delta, lines: Lines) -> Lines =
+    """
+    drawSpan :: Delta -> Delta -> Delta -> Lines -> Lines
+    """
+    (
+        _tildes(column(low), column(high) - column(low), lines) if nearLow and nearHigh
+        else _tildes(column(low), lines.high - column(low) + 1, lines) if nearLow
+        else _tildes(-1, column(high) + 1, lines) if nearHigh
+        else lines
+    ) where:
+        low, high = min(start, end), max(start, end)
+        nearLow, nearHigh = low `near` d, high `near` d
+
+
+def _tildes(x: int, n: int, lines: Lines) -> Lines =
+    draw([color(Green())], 1, x, "~" * n, lines)
+
+
+def addSpan(start: Delta, end: Delta, r: Rendering) -> Rendering =
+    """
+    addSpan :: Delta -> Delta -> Rendering -> Rendering
+    """
+    drawSpan$(start, end) `over` r
+
+
+data Fixit(span: Span, replacement: str):
+    """
+    data Fixit = Fixit { _fixitSpan :: Span, _fixitReplacement :: ByteString }
+    -- what to write in place of something
+    """
+
+    def __delta__(self) -> Delta = self.span.start
+
+    def __render__(self) -> Rendering =
+        addFixit(
+            self.span.start,
+            self.span.end,
+            self.replacement,
+            rendered(self.span.start, self.span.line),
+        )
+
+
+def drawFixit(start: Delta, end: Delta, new: str, d: Delta, lines: Lines) -> Lines =
+    """
+    drawFixit :: Delta -> Delta -> String -> Delta -> Lines -> Lines
+    """
+    ifNear(
+        low,
+        draw$([color(Blue())], 2, column(low), new),
+        d,
+        drawSpan(start, end, d, lines),
+    ) where:
+        low = min(start, end)
+
+
+def addFixit(start: Delta, end: Delta, new: str, r: Rendering) -> Rendering =
+    """
+    addFixit :: Delta -> Delta -> String -> Rendering -> Rendering
+    """
+    drawFixit$(start, end, new) `over` r
+
+
+# Values with where they're from:
+
+
+data Rendered[A](x: A, rendering: Rendering):
+    """
+    data Rendered a = a :@ Rendering
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Rendered[B] = Rendered(
+        func(self.x), self.rendering
+    )
+
+    def __delta__(self) -> Delta = delta(self.rendering)
+
+    def __render__(self) -> Rendering = self.rendering
+
+    def __extract__(self) -> A = self.x
+
+    def __extend__[B](self, func: Rendered[A] -> B) -> Rendered[B] =
+        Rendered(func(self), self.rendering)
+
+    def __toList__(self) -> A[] = [self.x]
+
+
+data Careted[A](x: A, caret: Caret):
+    """
+    data Careted a = a :^ Caret
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Careted[B] = Careted(func(self.x), self.caret)
+
+    def __delta__(self) -> Delta = delta(self.caret)
+
+    def __render__(self) -> Rendering = render(self.caret)
+
+    def __extract__(self) -> A = self.x
+
+    def __extend__[B](self, func: Careted[A] -> B) -> Careted[B] =
+        Careted(func(self), self.caret)
+
+    def __toList__(self) -> A[] = [self.x]
+
+
+data Spanned[A](x: A, span: Span):
+    """
+    data Spanned a = a :~ Span
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Spanned[B] = Spanned(func(self.x), self.span)
+
+    def __delta__(self) -> Delta = delta(self.span)
+
+    def __render__(self) -> Rendering = render(self.span)
+
+    def __extract__(self) -> A = self.x
+
+    def __extend__[B](self, func: Spanned[A] -> B) -> Spanned[B] =
+        Spanned(func(self), self.span)
+
+    def __toList__(self) -> A[] = [self.x]
+
+
+__all__ = [
+    "addCaret",
+    "addFixit",
+    "addSpan",
+    "Caret",
+    "Careted",
+    "draw",
+    "drawCaret",
+    "drawFixit",
+    "Drawing",
+    "drawSpan",
+    "emptyRendering",
+    "Fixit",
+    "ifNear",
+    "Lines",
+    "nullRendering",
+    "over",
+    "prettyRendering",
+    "render",
+    "Rendered",
+    "rendered",
+    "Rendering",
+    "renderingCaret",
+    "Span",
+    "Spanned",
+]

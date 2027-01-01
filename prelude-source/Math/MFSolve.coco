@@ -1,0 +1,1140 @@
+"""
+Math.MFSolve (the mfsolve package): solves equations like METAFONT does, one
+after another, whatever order they come in. Equations are linear, or become
+linear once enough is known, and there can be sines and cosines in them, which
+can be solved for both an angle and an amplitude.
+
+    x, y = makeVariable("x"), makeVariable("y")
+
+    @do
+    async def equations() -> MFSolver[str, Unit]:
+        await (2 * x + y === 5)
+        return x - y === 1
+
+    showVars(execSolver(equations(), noDeps))
+    # x = 2.0
+    # y = 1.0
+
+Variables can be anything that can be hashed and compared. Haskell's
+SimpleVar is for strs that are shown without quotes.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import asActionOf, bind, pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    FloatingNumber,
+    log,
+    recip,
+    signum,
+    sin,
+    sinh,
+    tan,
+    tanh,
+)
+from prelude.base.show import show
+from prelude.base.types import Either, error, Left, Right, Unit
+from prelude.Control.Monad.Except import catchError, throwError
+from prelude.Control.Monad.Identity import Identity
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.State import get, gets, put, runStateT, StateT
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT
+
+
+# expressions as trees:
+
+
+data BinaryOp(name: str):
+    """
+    data BinaryOp = Add | Mul
+    """
+
+    def __show__(self) -> str = self.name
+
+
+Add = BinaryOp("+")
+Mul = BinaryOp("*")
+
+
+data UnaryOp(name: str):
+    """
+    data UnaryOp = Sin | Cos | Abs | Recip | Signum | Exp | Log | Cosh | Atanh
+        | Tan | Tanh | Sinh | Asin | Acos | Asinh | Acosh | Atan
+    """
+
+    def __show__(self) -> str = self.name
+
+
+Sin = UnaryOp("sin")
+Cos = UnaryOp("cos")
+Abs = UnaryOp("abs")
+Recip = UnaryOp("1/")
+Signum = UnaryOp("sign")
+Exp = UnaryOp("exp")
+Log = UnaryOp("log")
+Cosh = UnaryOp("cosh")
+Atanh = UnaryOp("atanh")
+Tan = UnaryOp("tan")
+Tanh = UnaryOp("tanh")
+Sinh = UnaryOp("sinh")
+Asin = UnaryOp("asin")
+Acos = UnaryOp("acos")
+Asinh = UnaryOp("asinh")
+Acosh = UnaryOp("acosh")
+Atan = UnaryOp("atan")
+
+_FUNCTIONS: T.Mapping[UnaryOp, T.Any -> T.Any] = fd{
+    Sin: sin,
+    Cos: cos,
+    Abs: abs,
+    Recip: recip,
+    Signum: signum,
+    Exp: exp,
+    Log: log,
+    Cosh: cosh,
+    Atanh: atanh,
+    Tan: tan,
+    Tanh: tanh,
+    Sinh: sinh,
+    Asin: asin,
+    Acos: acos,
+    Asinh: asinh,
+    Acosh: acosh,
+    Atan: atan,
+}
+
+
+@deriving(Ord)
+data SimpleVar(name: str):
+    """
+    newtype SimpleVar = SimpleVar String
+    """
+
+    def __show__(self) -> str = self.name
+
+
+union SimpleExpr:
+    """
+    data SimpleExpr v n = SEBin BinaryOp (SimpleExpr v n) (SimpleExpr v n)
+        | SEUn UnaryOp (SimpleExpr v n) | Var v | Const n
+    """
+    data SEBin(op: BinaryOp, x: SimpleExpr, y: SimpleExpr)
+    data SEUn(op: UnaryOp, x: SimpleExpr)
+    data Var(var: T.Any)
+    data Const(value: float)
+
+    with:
+        def __show__(self) -> str = _shown(self)
+
+
+case def _shown:
+    type(e: SimpleExpr) -> str
+    case(Var(v)) = _var_name(v)
+    case(Const(n)) = show(n)
+    case(SEBin(==Add, x, SEBin(==Mul, Const(n), y)) if n < 0) =
+        f"{_shown(x)} - {_shown(SEBin(Mul, Const(-n), y))}"
+    case(SEBin(==Add, x, y)) = f"{_shown(x)} + {_shown(y)}"
+    case(SEBin(_, Const(1), y)) = _shown(y)
+    case(SEBin(_, x, Const(1))) = _shown(x)
+    case(SEBin(_, x, SEUn(==Recip, y))) = f"{_within(x, Add)}/{_within(y, Add, Mul)}"
+    case(SEBin(_, x, y)) = f"{_within(x, Add)}*{_within(y, Add)}"
+    case(SEUn(==Exp, SEBin(==Mul, SEUn(==Log, x), y))) =
+        f"{_within(x, Add, Mul)}**{_within(y, Add, Mul)}"
+    case(SEUn(op, x)) = f"{op.name}({_shown(x)})"
+
+
+def _var_name(v: T.Any) -> str = v if v `isinstance` str else show(v)
+
+
+case def _within:
+    """An expression in parentheses, if it's one of some operators."""
+    type(e: SimpleExpr, *ops: BinaryOp) -> str
+    case(SEBin(op, _, _) as e, *ops if op in ops) = f"({_shown(e)})"
+    case(e, *_) = _shown(e)
+
+
+def evalSimple(g: float -> T.Any, s: T.Any -> T.Any, e: SimpleExpr) -> T.Any =
+    """
+    evalSimple :: Floating m => (n -> m) -> (v -> m) -> SimpleExpr v n -> m
+    """
+    _evaluated(
+        g,
+        s,
+        (op, x, y) => x + y if op == Add else x * y,
+        (op, x) => _FUNCTIONS[op](x),
+        e,
+    )
+
+
+case def _evaluated:
+    """A fold of an expression."""
+    type(
+        constant: float -> T.Any,
+        variable: T.Any -> T.Any,
+        binary: (BinaryOp, T.Any, T.Any) -> T.Any,
+        unary: (UnaryOp, T.Any) -> T.Any,
+        e: SimpleExpr,
+    ) -> T.Any
+    case(g, _, _, _, Const(n)) = g(n)
+    case(_, s, _, _, Var(v)) = s(v)
+    case(g, s, b, u, SEBin(op, x, y)) = b(
+        op, _evaluated(g, s, b, u, x), _evaluated(g, s, b, u, y)
+    )
+    case(g, s, b, u, SEUn(op, x)) = u(op, _evaluated(g, s, b, u, x))
+
+
+def evalExpr(s: T.Any -> float, e: SimpleExpr) -> float =
+    """
+    evalExpr :: Floating n => (v -> n) -> SimpleExpr v n -> n
+    """
+    evalSimple(ident, s, e)
+
+
+def fromSimple(e: SimpleExpr) -> Expr =
+    """
+    fromSimple :: SimpleExpr v n -> Expr v n
+    """
+    evalSimple(makeConstant, makeVariable, e)
+
+
+def mapSimple(f: float -> float, g: T.Any -> T.Any, e: SimpleExpr) -> SimpleExpr =
+    """
+    mapSimple :: (n -> m) -> (v -> u) -> SimpleExpr v n -> SimpleExpr u m
+    """
+    _evaluated(f ..> Const, g ..> Var, SEBin, SEUn, e)
+
+
+def mapExpr(f: float -> float, g: T.Any -> T.Any, e: Expr) -> Expr =
+    """
+    mapExpr :: (n -> m) -> (v -> u) -> Expr v n -> Expr u m
+    """
+    fromSimple(mapSimple(f, g, toSimple(e)))
+
+
+# expressions that are ready for solving:
+
+
+type _Terms = (T.Any; float)[]
+
+
+data LinExpr(constant: float, terms: _Terms):
+    """
+    data LinExpr v n = LinExpr n [(v, n)]
+    -- a constant and multiples of variables, in the order of the variables
+    """
+
+
+#: -- a_1*sin(theta + alpha_1) + ..., as theta's variables, and each alpha with its amplitude
+type _TrigTerm = (_Terms; (float; LinExpr)[])
+
+
+union NonLinExpr:
+    """
+    data NonLinExpr v n = UnaryApp UnaryOp (Expr v n) | MulExp (Expr v n) (Expr v n) | SinExp (Expr v n)
+    """
+    data UnaryApp(op: UnaryOp, x: Expr)
+    data MulExp(x: Expr, y: Expr)
+    data SinExp(x: Expr)
+
+
+data Expr(
+    linear: LinExpr,
+    trig: _TrigTerm[] = (),
+    nonlinear: NonLinExpr[] = (),
+) from FloatingNumber:
+    """
+    data Expr v n
+    -- the sum of a linear part, sines with variables in their angles, and
+    --  anything else. Numbers can be used as expressions too
+    """
+
+    def __add__(self, other: T.Any) -> Expr:
+        (x, trig1, nl1), (y, trig2, nl2) = self, _expr(other)
+        return Expr(_add_linear(x, y), _merge(_add_sines, trig1, trig2), (*nl1, *nl2))
+
+    def __radd__(self, other: T.Any) -> Expr = _expr(other) + self
+
+    def __mul__(self, other: T.Any) -> Expr = _multiply(self, _expr(other))
+
+    def __rmul__(self, other: T.Any) -> Expr = _multiply(_expr(other), self)
+
+    def __neg__(self) -> Expr = -1 * self
+
+    def __sub__(self, other: T.Any) -> Expr = self + -_expr(other)
+
+    def __rsub__(self, other: T.Any) -> Expr = _expr(other) + -self
+
+    def __truediv__(self, other: T.Any) -> Expr = self * _unary(Recip, _expr(other))
+
+    def __rtruediv__(self, other: T.Any) -> Expr = _expr(other) * _unary(Recip, self)
+
+    def __pow__(self, power: T.Any) -> Expr = _unary(Exp, _unary(Log, self) * power)
+
+    def __rpow__(self, base: T.Any) -> Expr = _unary(
+        Exp, _unary(Log, _expr(base)) * self
+    )
+
+    def __abs__(self) -> Expr = _unary(Abs, self)
+
+    def __signum__(self) -> Expr = _unary(Signum, self)
+
+    def __exp__(self) -> Expr = _unary(Exp, self)
+
+    def __log__(self) -> Expr = _unary(Log, self)
+
+    def __sin__(self) -> Expr = _sine(self)
+
+    def __cos__(self) -> Expr = _sine(self + _math.pi / 2)
+
+    def __tan__(self) -> Expr = _unary(Tan, self)
+
+    def __asin__(self) -> Expr = _unary(Asin, self)
+
+    def __acos__(self) -> Expr = _unary(Acos, self)
+
+    def __atan__(self) -> Expr = _unary(Atan, self)
+
+    def __sinh__(self) -> Expr = _unary(Sinh, self)
+
+    def __cosh__(self) -> Expr = _unary(Cosh, self)
+
+    def __tanh__(self) -> Expr = _unary(Tanh, self)
+
+    def __asinh__(self) -> Expr = _unary(Asinh, self)
+
+    def __acosh__(self) -> Expr = _unary(Acosh, self)
+
+    def __atanh__(self) -> Expr = _unary(Atanh, self)
+
+    def __show__(self) -> str = _shown(toSimple(self))
+
+
+case def _expr:
+    type(x: T.Any) -> Expr
+    case(class Expr() as x) = x
+    case(x) = makeConstant(x)
+
+
+def makeConstant(n: float) -> Expr =
+    """
+    makeConstant :: n -> Expr v n
+    """
+    Expr(LinExpr(n, ()))
+
+
+def makeVariable(v: T.Any) -> Expr =
+    """
+    makeVariable :: Num n => v -> Expr v n
+    """
+    Expr(LinExpr(0, ((v, 1),)))
+
+
+def toSimple(e: Expr) -> SimpleExpr =
+    """
+    toSimple :: Expr v n -> SimpleExpr v n
+    """
+    _simple_sum(
+        [
+            _linear_to_simple(e.linear),
+            _simple_sum([
+                SEBin(
+                    Mul,
+                    _linear_to_simple(amplitude),
+                    SEUn(Sin, _linear_to_simple(LinExpr(alpha, theta))),
+                )
+                for theta, sines in e.trig
+                for alpha, amplitude in sines
+            ]),
+            _simple_sum(map(_nonlinear_to_simple, e.nonlinear)),
+        ]
+    )
+
+
+def _simple_sum(es: SimpleExpr$[]) -> SimpleExpr =
+    """What's zero is left out."""
+    reduce((x, y) => SEBin(Add, x, y), parts) if parts else Const(0) where:
+        parts = [e for e in es if e != Const(0)]
+
+
+def _linear_to_simple(x: LinExpr) -> SimpleExpr = _simple_sum([
+    Const(x.constant),
+    *(Var(v) if c == 1 else SEBin(Mul, Const(c), Var(v)) for v, c in x.terms),
+])
+
+
+case def _nonlinear_to_simple:
+    type(e: NonLinExpr) -> SimpleExpr
+    case(UnaryApp(op, e)) = SEUn(op, toSimple(e))
+    case(MulExp(x, y)) = SEBin(Mul, toSimple(x), toSimple(y))
+    case(SinExp(e)) = SEUn(Sin, toSimple(e))
+
+
+def hasVar(v: T.Any, e: Expr) -> bool =
+    """
+    hasVar :: v -> Expr v t -> Bool
+    """
+    _evaluated(const(False), (.==v), (op, x, y) => x or y, (op, x) => x, toSimple(e))
+
+
+# arithmetic:
+
+
+def _merge(
+    join: (T.Any, T.Any) -> T.Any,
+    xs: (T.Any; T.Any)[],
+    ys: (T.Any; T.Any)[],
+) -> (T.Any; T.Any)[]:
+    """Adds lists that are in the order of their keys."""
+    there, others = dict(xs), dict(ys)
+    return tuple(
+        (
+            k,
+            join(there[k], others[k])
+            if k in there and k in others
+            else there[k] if k in there else others[k],
+        )
+        for k in sorted({**there, **others})
+    )
+
+
+def _add_linear(x: LinExpr, y: LinExpr) -> LinExpr = LinExpr(
+    x.constant + y.constant,
+    tuple((v, c) for v, c in _merge((+), x.terms, y.terms) if c),
+)
+
+
+def _scaled(c: float, x: LinExpr) -> LinExpr = LinExpr(
+    c * x.constant, tuple((v, c * d) for v, d in x.terms)
+)
+
+
+def _add_sines(xs: (float; LinExpr)[], ys: (float; LinExpr)[]) -> (float; LinExpr)[] =
+    reduce((done, x) => _add_sine(x, done), reversed(xs), ys)
+
+
+def _add_sine(x: (float; LinExpr), ys: (float; LinExpr)[]) -> (float; LinExpr)[]:
+    """Adds a sine to others with the same variables in their angles."""
+    if not ys:
+        return (x,)
+    y, *rest = ys
+    both = _one_sine(x, y)
+    if both is None:
+        return (y, *_add_sine(x, tuple(rest)))
+    return (
+        tuple(rest)
+        if both[1] == LinExpr(0, ())
+        else _add_sine(both, tuple(rest))
+    )
+
+
+def _one_sine(x: (float; LinExpr), y: (float; LinExpr)) -> (float; LinExpr)?:
+    """Two sines as one, if their amplitudes are multiples of each other."""
+    (alpha, n), (beta, m) = x, y
+    if alpha == beta:
+        return (alpha, _add_linear(n, m))
+    r = _ratio(n, m)
+    if r is None:
+        return None
+    up = r * _math.sin(alpha) + _math.sin(beta)
+    along = r * _math.cos(alpha) + _math.cos(beta)
+    return (_math.atan2(up, along), _scaled(_math.hypot(up, along), m))
+
+
+def _ratio(x: LinExpr, y: LinExpr) -> float? =
+    """What one is when it's divided by the other, if that's a number."""
+    (
+        r
+        if [v for v, _ in xs] == [v for v, _ in ys]
+        and all(abs(c - d * r) <= abs(c) * 2e-50 for (_, c), (_, d) in zip(xs, ys))
+        else None
+    ) where:
+        xs, ys = [(None, x.constant), *x.terms], [(None, y.constant), *y.terms]
+        r = next((c / d for (_, c), (_, d) in zip(xs, ys) if c and d), 0)
+
+
+case def _multiply:
+    type(x: Expr, y: Expr) -> Expr
+    case(Expr(LinExpr(c, ()), (), ()), Expr(lin, trig, ())) = Expr(
+        _scaled(c, lin),
+        tuple(
+            (theta, tuple((alpha, _scaled(c, n)) for alpha, n in sines))
+            for theta, sines in trig
+        ) if c else (),
+    )
+    case(Expr(_, _, ()) as x, Expr(LinExpr(_, ()), (), ()) as c) = _multiply(c, x)
+    case(Expr(lin, (), ()), Expr(LinExpr(c, ()), trig, ())) = _times_sines(lin, c, trig)
+    case(Expr(LinExpr(c, ()), trig, ()), Expr(lin, (), ())) = _times_sines(lin, c, trig)
+    case(x, y) = Expr(LinExpr(0, ()), (), (MulExp(x, y),))
+
+
+def _times_sines(lin: LinExpr, c: float, trig: _TrigTerm[]) -> Expr = reduce(
+    (+),
+    (
+        _times_sine(lin, theta, alpha, amplitude)
+        for theta, sines in trig
+        for alpha, amplitude in sines
+    ),
+    Expr(_scaled(c, lin)),
+)
+
+
+case def _times_sine:
+    type(lin: LinExpr, theta: _Terms, alpha: float, amplitude: LinExpr) -> Expr
+    case(lin, theta, alpha, LinExpr(c, ())) = _one_term(theta, alpha, _scaled(c, lin))
+    case(lin, theta, alpha, amplitude) = Expr(
+        LinExpr(0, ()), (), (MulExp(_one_term(theta, alpha, amplitude), Expr(lin)),)
+    )
+
+
+def _one_term(theta: _Terms, alpha: float, amplitude: LinExpr) -> Expr =
+    Expr(LinExpr(0, ()), ((theta, ((alpha, amplitude),)),))
+
+
+case def _sine:
+    type(x: Expr) -> Expr
+    case(Expr(LinExpr(c, ()), (), ())) = makeConstant(_math.sin(c))
+    case(Expr(LinExpr(c, theta), (), ())) = _one_term(theta, c, LinExpr(1, ()))
+    case(x) = Expr(LinExpr(0, ()), (), (SinExp(x),))
+
+
+case def _unary:
+    type(op: UnaryOp, x: Expr) -> Expr
+    case(op, Expr(LinExpr(c, ()), (), ())) = makeConstant(_FUNCTIONS[op](c))
+    case(op, x) = Expr(LinExpr(0, ()), (), (UnaryApp(op, x),))
+
+
+# putting expressions in variables' places:
+
+
+type _Values = T.Mapping[T.Any, LinExpr]
+
+
+def _subst_linear(values: _Values, x: LinExpr) -> LinExpr = reduce(
+    _add_linear,
+    (
+        _scaled(c, values[v]) if v in values else LinExpr(0, ((v, c),))
+        for v, c in x.terms
+    ),
+    LinExpr(x.constant, ()),
+)
+
+
+def _subst(values: _Values, e: Expr) -> Expr = reduce(
+    (+),
+    (
+        *(
+            Expr(_subst_linear(values, amplitude))
+            * _sine(Expr(_subst_linear(values, LinExpr(alpha, theta))))
+            for theta, sines in e.trig
+            for alpha, amplitude in sines
+        ),
+        *(_subst_nonlinear(values, x) for x in e.nonlinear),
+    ),
+    Expr(_subst_linear(values, e.linear)),
+)
+
+
+case def _subst_nonlinear:
+    type(values: _Values, e: NonLinExpr) -> Expr
+    case(values, UnaryApp(op, x)) = _unary(op, _subst(values, x))
+    case(values, MulExp(x, y)) = _subst(values, x) * _subst(values, y)
+    case(values, SinExp(x)) = _sine(_subst(values, x))
+
+
+# what's known from equations:
+
+
+data Dependencies(
+    linear: T.Mapping[T.Any, LinExpr],
+    sines: (_Terms; LinExpr; float; float)[],
+    sums: T.Mapping[_Terms, T.Mapping[T.Any, Expr]],
+    nonlinear: Expr[],
+):
+    """
+    data Dependencies v n
+    -- what variables are in terms of others that don't depend on anything;
+    --  equations with only a sine, as theta, its amplitude, alpha, and the
+    --  constant; others with a sine, as what one of their variables is, by
+    --  the sine's theta; and expressions that are zero, but can't be solved yet
+    """
+
+    def __show__(self) -> str = "".join(
+        line + "\n"
+        for line in (
+            *(f"{_var_name(v)} = {show(Expr(e))}" for v, e in self.linear.items()),
+            *(show(e) + " = 0" for e in nonlinearEqs(self)),
+        )
+    )
+
+
+#: noDeps :: Dependencies v n
+noDeps = Dependencies(fd{}, (), fd{}, ())
+
+
+union DepError:
+    """
+    data DepError v n = UndefinedVar v | UnknownVar v n | InconsistentEq n (Expr v n) | RedundantEq (Expr v n)
+    """
+    data UndefinedVar(var: T.Any)
+    data UnknownVar(var: T.Any, value: float)
+    data InconsistentEq(off: float, expr: Expr)
+    data RedundantEq(expr: Expr)
+
+    with:
+        def __show__(self) -> str = _explained(self)
+
+
+case def _explained:
+    type(e: DepError) -> str
+    case(UndefinedVar(v)) = "Variable is undefined: " + _var_name(v)
+    case(UnknownVar(v, n)) =
+        f"Value of variable not known: {_var_name(v)} = {show(n)}"
+    case(InconsistentEq(off, e)) =
+        f"Inconsistent equations, off by {show(off)}.  original expression: {show(e)}"
+    case(RedundantEq(e)) = "Redundant Equation: " + show(e)
+
+
+def _without(values: T.Mapping[T.Any, T.Any], v: T.Any) -> T.Mapping[T.Any, T.Any] =
+    frozendict((k, x) for k, x in values.items() if k != v)
+
+
+def _others(deps: Dependencies) -> T.List[Expr] = [
+    *(
+        Expr(amplitude) * _sine(Expr(LinExpr(alpha, theta))) + c
+        for theta, amplitude, alpha, c in deps.sines
+    ),
+    *(makeVariable(v) - e for known in deps.sums.values() for v, e in known.items()),
+    *deps.nonlinear,
+]
+
+
+def nonlinearEqs(deps: Dependencies) -> T.List[Expr] =
+    """
+    nonlinearEqs :: Dependencies v n -> [Expr v n]
+    -- what has to be zero, but couldn't be solved
+    """
+    _others(deps)
+
+
+def addEquation(deps: Dependencies, e: Expr) -> Either[DepError, Dependencies] =
+    """
+    addEquation :: Dependencies v n -> Expr v n -> Either (DepError v n) (Dependencies v n)
+    -- that some expression is zero
+    """
+    _add(deps, e, _subst(deps.linear, e))
+
+
+def _add_all(deps: Dependencies, es: Expr$[]) -> Either[DepError, Dependencies] = reduce(
+    (so_far, e) => so_far `bind` (known => addEquation(known, e)), es, Right(deps)
+)
+
+
+case def _add:
+    """Adds an equation, which is shown as the second argument if it's wrong."""
+    type(deps: Dependencies, orig: Expr, e: Expr) -> Either[DepError, Dependencies]
+    case(_, orig, Expr(LinExpr(c, ()), (), ())) = Left(
+        RedundantEq(orig) if abs(c) < 0.0001 else InconsistentEq(c, orig)
+    )
+    case(deps, _, Expr(lin, (), ())):
+        v, _, value = _solved_for_most(lin)
+        known = frozendict(
+            (k, _subst_linear(fd{v: value}, x)) for k, x in deps.linear.items()
+        )
+        return _add_all(
+            Dependencies(known | fd{v: value}, (), fd{}, ()), _others(deps)
+        )
+    case(
+        deps,
+        orig,
+        Expr(LinExpr(c, ()), [(theta, [(alpha, LinExpr(n, ()))])], ()),
+        if abs(c) <= abs(n)
+    ) = _add(deps, orig, Expr(LinExpr(alpha - _math.asin(-c / n), theta)))
+    case(
+        deps,
+        orig,
+        Expr(LinExpr(c, terms) as lin, [(theta, [(alpha, LinExpr(n, ()))])], ()),
+        if terms
+    ):
+        known = deps.sums.get(theta, fd{})
+        replaced = reduce(
+            (+),
+            (c2 * (known[v] if v in known else makeVariable(v)) for v, c2 in terms),
+            c + n * _sine(Expr(LinExpr(alpha, theta))),
+        )
+        again = _sine_and_more(replaced) if known else (lin, alpha, n)
+        return (
+            _add(deps, orig, replaced)
+            if again is None
+            else Right(_with_sum(deps, theta, *again))
+        )
+    case(deps, _, Expr(LinExpr(x, ()), [(theta, [(a, n)])], ())) = _add_sine_equation(
+        deps, theta, n, a, x
+    )
+    case(deps, _, e) = Right(deps._replace(nonlinear=(e, *deps.nonlinear)))
+
+
+case def _sine_and_more:
+    """What's in an expression of the kind that Dependencies has in its sums."""
+    type(e: Expr) -> (LinExpr; float; float)?
+    case(Expr(lin, [(_, [(alpha, LinExpr(n, ()))])], ()) if lin.terms) = (lin, alpha, n)
+    case(_) = None
+
+
+def _with_sum(
+    deps: Dependencies,
+    theta: _Terms,
+    lin: LinExpr,
+    alpha: float,
+    n: float,
+) -> Dependencies:
+    v, c, rest = _solved_for_most(lin)
+    value = Expr(rest, ((theta, ((alpha, LinExpr(-n / c, ())),)),))
+    return deps._replace(
+        sums=frozendict({
+            **deps.sums, theta: frozendict({v: value, **deps.sums.get(theta, fd{})})
+        })
+    )
+
+
+def _add_sine_equation(
+    deps: Dependencies,
+    theta: _Terms,
+    n: LinExpr,
+    a: float,
+    x: float,
+) -> Either[DepError, Dependencies]:
+    """
+    n*sin(theta + a) + x = 0, which can be solved for both the angle and the
+    amplitude with another equation like that, whose alpha is different enough.
+    """
+    similar = [
+        (b, y / r, i)
+        for i, (t, m, b, y) in enumerate(deps.sines)
+        if t == theta
+        for r in (_ratio(m, n),)
+        if r and _apart_mod_pi(b, a) > _math.pi / 8
+    ]
+    if not similar:
+        return Right(deps._replace(sines=((theta, n, a, x), *deps.sines)))
+    b, y, place = max(similar, key=def ((b, _, _)) => _apart_mod_pi(b, a))
+    d = _math.sin(a - b)
+    e = y * _math.cos(a - b) - x
+    angle = (_math.pi / 2 if e == 0 else _math.atan(-y * d / e)) - b + (
+        _math.pi if d * e < 0 else 0
+    )
+    amplitude = _math.sqrt(y * y + e * e / (d * d))
+    rest = (*deps.sines[:place], *deps.sines[place + 1 :])
+    return _add_all(
+        deps._replace(sines=rest),
+        [Expr(LinExpr(-angle, theta)), Expr(n) - amplitude],
+    )
+
+
+def _apart_mod_pi(x: float, y: float) -> float = abs(_math.remainder(x - y, _math.pi))
+
+
+def _solved_for_most(x: LinExpr) -> (T.Any; float; LinExpr):
+    """Solves an equation for the variable with the largest coefficient."""
+    v, c = max(x.terms, key=def ((_, c)) => abs(c))
+    return (
+        v,
+        c,
+        LinExpr(-x.constant / c, tuple((w, -d / c) for w, d in x.terms if w != v)),
+    )
+
+
+def _solved_for(v: T.Any, known: T.Any, x: LinExpr) -> (float; LinExpr):
+    """From known = x, what v is, and what it was multiplied by."""
+    c = dict(x.terms)[v]
+    return (
+        c,
+        _add_linear(
+            LinExpr(-x.constant / c, tuple((w, -d / c) for w, d in x.terms if w != v)),
+            LinExpr(0, ((known, 1 / c),)),
+        ),
+    )
+
+
+def eliminate(deps: Dependencies, v: T.Any) -> (Dependencies; T.List[Expr]):
+    """
+    eliminate :: Dependencies v n -> v -> (Dependencies v n, [Expr v n])
+    -- forgets about a variable. The equations without it are still there, and
+    --  the others are in the list
+    """
+    if v in deps.linear:
+        return (
+            deps._replace(linear=_without(deps.linear, v)),
+            [Expr(deps.linear[v]) - makeVariable(v)],
+        )
+    dependent = next((k for k, x in deps.linear.items() if v in dict(x.terms)), None)
+    if dependent is not None:
+        _, value = _solved_for(v, dependent, deps.linear[dependent])
+        known = frozendict(
+            (k, _subst_linear(fd{v: value}, x))
+            for k, x in _without(deps.linear, dependent).items()
+        )
+        return (
+            _re_added(
+                Dependencies(known, (), fd{}, ()),
+                [_subst(fd{v: value}, e) for e in _others(deps)],
+            ),
+            [Expr(value) - makeVariable(v)],
+        )
+    split = {theta: _eliminate_sum(theta, xs, v) for theta, xs in deps.sums.items()}
+    rest = _others(deps._replace(sums=fd{}))
+    return (
+        _re_added(
+            Dependencies(
+                deps.linear,
+                (),
+                frozendict((theta, xs) for theta, (_, xs) in split.items() if xs),
+                (),
+            ),
+            [e for e in rest if not hasVar(v, e)],
+        ),
+        [
+            *(e for e in rest if hasVar(v, e)),
+            *(e for es, _ in split.values() for e in es),
+        ],
+    )
+
+
+def _re_added(deps: Dependencies, es: Expr[]) -> Dependencies =
+    reduce((so_far, e) => _or_same(_add(so_far, e, e), so_far), es, deps)
+
+
+case def _or_same:
+    type(x: Either[DepError, Dependencies], deps: Dependencies) -> Dependencies
+    case(Right(deps), _) = deps
+    case(Left(_), deps) = deps
+
+
+def _eliminate_sum(
+    theta: _Terms,
+    known: T.Mapping[T.Any, Expr],
+    v: T.Any,
+) -> (T.List[Expr]; T.Mapping[T.Any, Expr]):
+    if v in dict(theta):
+        return ([makeVariable(k) - e for k, e in known.items()], fd{})
+    if v in known:
+        return ([makeVariable(v) - known[v]], _without(known, v))
+    k = next((k for k, e in known.items() if hasVar(v, e)), None)
+    if k is None:
+        return ([], known)
+    c, lin = _solved_for(v, k, known[k].linear)
+    value = Expr(lin) - known[k]._replace(linear=LinExpr(0, ())) * (1 / c)
+    return (
+        [makeVariable(v) - value],
+        frozendict(
+            (
+                w,
+                reduce(
+                    (+),
+                    (
+                        d * (value if u == v else makeVariable(u))
+                        for u, d in e.linear.terms
+                    ),
+                    Expr(LinExpr(e.linear.constant, ()), e.trig),
+                ),
+            )
+            for w, e in _without(known, k).items()
+        ),
+    )
+
+
+def varDefined(v: T.Any, deps: Dependencies) -> bool =
+    """
+    varDefined :: v -> Dependencies v n -> Bool
+    -- whether it's known at least in terms of others
+    """
+    v in deps.linear
+
+
+def dependendVars(deps: Dependencies) -> T.List[(T.Any; LinExpr)] =
+    """
+    dependendVars :: Dependencies v n -> [(v, LinExpr v n)]
+    -- those that are only known in terms of others
+    """
+    [(v, e) for v, e in deps.linear.items() if e.terms]
+
+
+def knownVars(deps: Dependencies) -> T.List[(T.Any; float)] =
+    """
+    knownVars :: Dependencies v n -> [(v, n)]
+    """
+    [(v, e.constant) for v, e in deps.linear.items() if not e.terms]
+
+
+def getKnown(v: T.Any, deps: Dependencies) -> Either[T.List[T.Any], float]:
+    """
+    getKnown :: v -> Dependencies v n -> Either [v] n
+    -- a variable's value, or else what it depends on
+    """
+    value = deps.linear.get(v, LinExpr(0, ((v, 1),)))
+    return (
+        Right(value.constant)
+        if not value.terms
+        else Left([w for w, _ in value.terms if v in deps.linear])
+    )
+
+
+def showVars(x: Either[DepError, Dependencies]) -> IO[Unit] =
+    """
+    showVars :: Either (DepError v n) (Dependencies v n) -> IO ()
+    """
+    putStrLn(show(x.x))
+
+
+# the monad:
+
+
+data MFSolverT[V, M, A](
+    unMFSolverT: StateT[Dependencies, ExceptT[DepError, M, T.Any], A],
+) from MonadNewtype[A]:
+    """
+    newtype MFSolverT v n m a
+    -- with a state of what's known so far, which ends with the first wrong equation
+    """
+
+
+#: type MFSolver v n a = MFSolverT v n Identity a
+type MFSolver[V, A] = MFSolverT[V, Identity, A]
+
+
+#: dependencies :: MonadState (Dependencies v n) m => m (Dependencies v n)
+dependencies: T.Any = get
+
+
+operator ===
+operator =&=
+
+
+def (x: T.Any) === (y: T.Any) -> T.Any =
+    """
+    (===) :: (MonadState (Dependencies v n) m, MonadError (DepError v n) m)
+        => Expr v n -> Expr v n -> m ()
+    """
+    dependencies `bind` (deps => _next(addEquation(deps, _expr(x) - y)))
+
+
+case def _next:
+    type(x: Either[DepError, Dependencies]) -> T.Any
+    case(Left(e)) = throwError(e)
+    case(Right(deps)) = put(deps)
+
+
+def (x: (T.Any; T.Any)) =&= (y: (T.Any; T.Any)) -> T.Any =
+    """
+    (=&=) :: (Expr v n, Expr v n) -> (Expr v n, Expr v n) -> m ()
+    -- for points, where one of both equations can be redundant
+    """
+    _both(x[0] === y[0], x[1] === y[1])
+
+
+@do
+async def _both(first: T.Any, second: T.Any) -> T.Any:
+    redundant = await catchError(
+        first `bind` (_ => pure(False)),
+        e => pure(True) if e `isinstance` RedundantEq else throwError(e),
+    )
+    return second if redundant else ignore(second)
+
+
+def ignore(m: T.Any) -> T.Any =
+    """
+    ignore :: MonadError (DepError v n) m => m () -> m ()
+    -- goes on if an equation is redundant
+    """
+    catchError(m, e => pure(()) if e `isinstance` RedundantEq else throwError(e))
+
+
+@do
+async def getValue(v: T.Any) -> T.Any:
+    """
+    getValue :: v -> m n
+    """
+    known = await getKnownM(v)
+    return pure(known.x) if known `isinstance` Right else throwError(UndefinedVar(v))
+
+
+def varDefinedM(v: T.Any) -> T.Any =
+    """
+    varDefinedM :: v -> m Bool
+    """
+    gets(varDefined$(v))
+
+
+def getKnownM(v: T.Any) -> T.Any =
+    """
+    getKnownM :: v -> m (Either [v] n)
+    """
+    gets(getKnown$(v))
+
+
+@do
+async def eliminateM(v: T.Any) -> T.Any:
+    """
+    eliminateM :: v -> m [Expr v n]
+    """
+    deps = await dependencies
+    rest, gone = eliminate(deps, v)
+    await put(rest)
+    return pure(gone)
+
+
+def runSolverT(m: T.Any, deps: Dependencies) -> T.Any =
+    """
+    runSolverT :: MFSolverT v n m a -> Dependencies v n -> m (Either (DepError v n) (a, Dependencies v n))
+    """
+    runExceptT(runStateT(MFSolverT.resolve(m).unwrap(), deps))
+
+
+def evalSolverT(m: T.Any, deps: Dependencies) -> T.Any =
+    """
+    evalSolverT :: MFSolverT v n m a -> Dependencies v n -> m (Either (DepError v n) a)
+    """
+    runSolverT(m, deps).__fmap__(.__fmap__(.[0]))
+
+
+def execSolverT(m: T.Any, deps: Dependencies) -> T.Any =
+    """
+    execSolverT :: MFSolverT v n m a -> Dependencies v n -> m (Either (DepError v n) (Dependencies v n))
+    """
+    runSolverT(m, deps).__fmap__(.__fmap__(.[1]))
+
+
+def unsafeSolveT(deps: Dependencies, m: T.Any) -> T.Any =
+    """
+    unsafeSolveT :: Dependencies v n -> MFSolverT v n m a -> m a
+    -- with an exception for a wrong equation
+    """
+    evalSolverT(m, deps).__fmap__(_or_raise)
+
+
+case def _or_raise[A]:
+    type(x: Either[DepError, A]) -> A
+    case(Right(x)) = x
+    case(Left(e)) = error(show(e))
+
+
+def runSolver[A](
+    m: MFSolver[T.Any, A],
+    deps: Dependencies,
+) -> Either[DepError, (A; Dependencies)] =
+    """
+    runSolver :: MFSolver v n a -> Dependencies v n -> Either (DepError v n) (a, Dependencies v n)
+    """
+    (runSolverT(m, deps) `asActionOf` Identity(None)).runIdentity
+
+
+def evalSolver[A](m: MFSolver[T.Any, A], deps: Dependencies) -> Either[DepError, A] =
+    """
+    evalSolver :: MFSolver v n a -> Dependencies v n -> Either (DepError v n) a
+    """
+    runSolver(m, deps).__fmap__(.[0])
+
+
+def execSolver(m: T.Any, deps: Dependencies) -> Either[DepError, Dependencies] =
+    """
+    execSolver :: MFSolver v n a -> Dependencies v n -> Either (DepError v n) (Dependencies v n)
+    """
+    runSolver(m, deps).__fmap__(.[1])
+
+
+def unsafeSolve[A](deps: Dependencies, m: MFSolver[T.Any, A]) -> A =
+    """
+    unsafeSolve :: Dependencies v n -> MFSolver v n a -> a
+    """
+    _or_raise(evalSolver(m, deps))
+
+
+__all__ = [
+    "Abs",
+    "Acos",
+    "Acosh",
+    "Add",
+    "addEquation",
+    "Asin",
+    "Asinh",
+    "Atan",
+    "Atanh",
+    "BinaryOp",
+    "Const",
+    "Cos",
+    "Cosh",
+    "dependencies",
+    "Dependencies",
+    "dependendVars",
+    "DepError",
+    "eliminate",
+    "eliminateM",
+    "evalExpr",
+    "evalSimple",
+    "evalSolver",
+    "evalSolverT",
+    "execSolver",
+    "execSolverT",
+    "Exp",
+    "Expr",
+    "fromSimple",
+    "getKnown",
+    "getKnownM",
+    "getValue",
+    "hasVar",
+    "ignore",
+    "InconsistentEq",
+    "knownVars",
+    "LinExpr",
+    "Log",
+    "makeConstant",
+    "makeVariable",
+    "mapExpr",
+    "mapSimple",
+    "MFSolver",
+    "MFSolverT",
+    "Mul",
+    "MulExp",
+    "noDeps",
+    "nonlinearEqs",
+    "NonLinExpr",
+    "Recip",
+    "RedundantEq",
+    "runSolver",
+    "runSolverT",
+    "SEBin",
+    "SEUn",
+    "showVars",
+    "Signum",
+    "SimpleExpr",
+    "SimpleVar",
+    "Sin",
+    "SinExp",
+    "Sinh",
+    "Tan",
+    "Tanh",
+    "toSimple",
+    "UnaryApp",
+    "UnaryOp",
+    "UndefinedVar",
+    "UnknownVar",
+    "unsafeSolve",
+    "unsafeSolveT",
+    "Var",
+    "varDefined",
+    "varDefinedM",
+    (===).__name__,
+    (=&=).__name__,
+]

@@ -1,0 +1,1414 @@
+"""
+hmatrix's vectors and matrices: how they're made, taken apart, and put together,
+and arithmetic with them.
+
+A Vector is a tuple, and a Matrix holds its rows as tuples. Their elements are all
+of one kind, as in Haskell: floats (R), complex numbers (C), ints (I and Z), or
+anything else with arithmetic, such as Fractions and Mods, so a list of ints and
+floats makes a Vector of floats.
+"""
+
+import re
+import typing as T
+from math import atan2 as _atan2
+
+from prelude.base.elementwise import Elementwise
+from prelude.base.instances import defines, method
+from prelude.Text.Read import readMaybe
+from prelude.base.show import show
+from prelude.base.types import error, Just, Nothing
+from prelude.Data.Array import Array, bounds, elems
+
+
+operator ><
+operator <.>
+operator |||
+operator ===
+
+type R = float
+type C = complex
+type I = int
+type Z = int
+
+
+# Kinds of elements:
+
+
+def alike(xs: T.Any$[]) -> T.Tuple[T.Any, ...]:
+    """xs, all of one kind: if there are floats or complex numbers, they all are."""
+    found = tuple(xs)
+    kinds = {*map(type, found)}
+    return (
+        found
+        if len(kinds) < 2
+        else tuple(map(complex, found))
+        if complex in kinds
+        else tuple(map(float, found))
+        if kinds <= {bool, int, float}
+        else found
+    )
+
+
+def zero_like(xs: T.Any[]) -> T.Any =
+    """The zero of elements like xs."""
+    (
+        0.0
+        if not xs or xs[0] `isinstance` float
+        else 0j
+        if xs[0] `isinstance` complex
+        else xs[0] - xs[0]
+    )
+
+
+def one_like(xs: T.Any[]) -> T.Any =
+    """The one of elements like xs."""
+    zero_like(xs) + 1
+
+
+def _product(ys: T.Any[], cols: T.Any[][]) -> T.Tuple[T.Any, ...] =
+    """A row of a product: ys by each column."""
+    tuple(sum(map((*), ys, col)) for col in cols)
+
+
+def _arithmetic_of(other: T.Any) -> bool =
+    """Whether something is a number, to have arithmetic with every element."""
+    not other `isinstance` (tuple, list, str) and other `hasattr` "__add__"
+
+
+# Vectors:
+
+
+class Vector[A](Elementwise, T.Tuple[A, ...]):
+    """
+    data Vector a
+
+    Numbers' functions work on each element, as with Haskell's, and a number by itself (or a
+    Vector of one) is as long as it has to be: 2 * v + 1. v @ w is the dot product.
+    """
+    __slots__ = ()
+
+    def _arithmetic(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any =
+        """func, of both vectors' elements."""
+        match other:
+            case y `isinstance` Vector if len(y) == len(self) = Vector(
+                map(func, self, y)
+            )
+            case y `isinstance` Vector if len(y) == 1 = Vector(
+                [func(x, y[0]) for x in self]
+            )
+            case y `isinstance` Vector if len(self) == 1 = Vector(
+                [func(self[0], z) for z in y]
+            )
+            case y `isinstance` Vector = error(
+                f"different dimensions {len(self)} and {len(y)} in arithmetic with vectors"
+            )
+            case y `isinstance` Matrix if size(y) == (1, 1) = self._arithmetic(
+                func, y.elements[0][0]
+            )
+            case y if _arithmetic_of(y) and not y `isinstance` Matrix = Vector(
+                alike([func(x, y) for x in self])
+            )
+            case _ = NotImplemented
+
+    def __matmul__(self, other: T.Any) -> T.Any =
+        match other:
+            case v `isinstance` Vector = dot(self, v)
+            case m `isinstance` Matrix = vXm(self, m)
+            case _ = NotImplemented
+
+    def _over(self, func: T.Any -> T.Any) -> T.Any = Vector(map(func, self))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> T.Any = Vector(alike(map(func, self)))
+
+    def __toList__(self) -> A[] = self
+
+    def __mappend__[B](self, other: Vector[B]) -> Vector[A | B] = vjoin([self, other])
+
+    def __mempty__(self) -> Vector[A] = Vector()
+
+    def __show__(self) -> str = show([*self])
+
+    def __repr__(self) -> str = f"Vector({[*self]!r})"
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Vector[T.Any]; str)[] = (
+        [
+            (
+                Vector(readElement(x) for x in found[1].split(",") if x.strip()),
+                s[found.end() :],
+            )
+        ]
+        if (found := re.match(r"\s*(?:fromList\s*)?\[([^\[\]]*)\]", s))
+        else []
+    )
+
+
+# Matrices:
+
+
+data Matrix[A](elements: A[][], width: int) from Elementwise:
+    """
+    data Matrix t
+    -- a matrix, as its rows, and how many columns it has
+
+    Numbers' functions work on each element: m * n isn't the product of matrices, which is
+    m <> n, or m @ n. A number by itself, and a matrix with one row or one column, is as big as
+    it has to be.
+
+    m[i] is a row, and m[i, j] an element; m[1:, :2] is a part of m, which an Extractor or a
+    list of indices can say too: m[All(), [0, 2]].
+    """
+    __slots__ = ()
+
+    def _arithmetic(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any =
+        """func, of both matrices' elements."""
+        match other:
+            case n `isinstance` Matrix if size(n) == size(self) = Matrix(
+                tuple(tuple(map(func, x, y)) for x, y in zip(self.elements, n.elements)),
+                self.width,
+            )
+            case n `isinstance` Matrix = _conformed([self, n]) |*> (
+                def (x, y) => x._arithmetic(func, y)
+            )
+            case y if _arithmetic_of(y) and not y `isinstance` Vector = self._arithmetic(
+                func, scalar(y)
+            )
+            case y `isinstance` Vector if size(self) == (1, 1) = Vector([
+                func(self.elements[0][0], x) for x in y
+            ])
+            case _ = NotImplemented
+
+    def __matmul__(self, other: T.Any) -> T.Any =
+        match other:
+            case v `isinstance` Vector = mXv(self, v)
+            case m `isinstance` Matrix = mXm(self, m)
+            case _ = NotImplemented
+
+    case def __getitem__:  # type: ignore[override]
+        type(self, where: (int; int)) -> A
+        type(self, where: (T.Any; T.Any)) -> Matrix[A]
+        type(self, where: int) -> Vector[A]
+        type(self, where: T.Any) -> T.Any
+        case(self, (i `isinstance` int, j `isinstance` int) `isinstance` tuple) = (
+            self.elements[i][j]
+        )
+        case(self, (er, ec) `isinstance` tuple) = extract(
+            self, _extractor(er, rows(self)), _extractor(ec, cols(self))
+        )
+        case(self, i `isinstance` int) = Vector(self.elements[i])
+        case(self, er) = extract(self, _extractor(er, rows(self)), All())
+
+    def __iter__(self) -> T.Iterator[Vector[A]] = iter(toRows(self))
+
+    def __len__(self) -> int = rows(self)
+
+    def __contains__(self, x: object) -> bool = x in toRows(self)
+
+    def count(self, x: T.Any) -> int = toRows(self).count(x)
+
+    def index(self, x: T.Any, *args: int) -> int = toRows(self).index(x, *args)
+
+    def _over(self, func: T.Any -> T.Any) -> T.Any = Matrix(
+        tuple(tuple(map(func, xs)) for xs in self.elements), self.width
+    )
+
+    def __fmap__(self, func: T.Any -> T.Any) -> T.Any = cmap(func, self)
+
+    def __toList__(self) -> A[] = flatten_(self)
+
+    def __mappend__(self, other: T.Any) -> T.Any =
+        """The product of matrices, in which a scalar scales the other one."""
+        (
+            self * other
+            if (1, 1) in (size(self), size(other))
+            else mXm(self, other)
+        )
+
+    def __mempty__(self) -> T.Any = scalar(one_like(flatten_(self)))
+
+    def __show__(self) -> str = (
+        f"({rows(self)}><{cols(self)})\n []"
+        if not self.elements or not self.width
+        else f"({rows(self)}><{cols(self)})\n [ "
+        + "\n , ".join(table(", ", [[show(x) for x in xs] for xs in self.elements]))
+        + " ]"
+    )
+
+    def __repr__(self) -> str = (
+        f"({rows(self)} >< {cols(self)})({[*flatten_(self)]!r})"
+    )
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Matrix[T.Any]; str)[]:
+        found = re.match(r"\s*\(\s*(\d+)\s*><\s*(\d+)\s*\)\s*\[([^\]]*)\]", s)
+        return (
+            [
+                (
+                    (int(found[1]) >< int(found[2]))(
+                        readElement(x) for x in found[3].split(",") if x.strip()
+                    ),
+                    s[found.end() :],
+                )
+            ]
+            if found
+            else []
+        )
+
+
+case def readElement:
+    """An element, as Haskell shows it."""
+    type(s: str) -> T.Any
+    case(s if ":+" in s):
+        re_part, im_part = s.strip().split(":+")
+        return complex(float(readElement(re_part)), float(readElement(im_part)))
+    case(s if "(" in s) = readElement(s.replace("(", "").replace(")", ""))
+    case(s) =
+        found = readMaybe(s, type int)
+        match found:
+            case Just(n) = n
+            case Nothing() = float(s)
+
+
+def table(sep: str, cells: str[][]) -> T.List[str] =
+    """Lines with columns that end at the same place."""
+    [
+        sep.join(cell.rjust(n) for cell, n in zip(line, widths)) for line in cells
+    ] where:
+        widths = [max(map(len, column)) for column in zip(*cells)]
+
+
+# Sizes:
+
+
+def rows(m: Matrix[T.Any]) -> int =
+    """
+    rows :: Matrix t -> Int
+    """
+    len(m.elements)
+
+
+def cols(m: Matrix[T.Any]) -> int =
+    """
+    cols :: Matrix t -> Int
+    """
+    m.width
+
+
+case def size:
+    """
+    size :: Container c t => c t -> IndexOf c
+    -- how many elements a Vector has, or (rows, cols)
+    """
+    type(x: Matrix[T.Any]) -> (int; int)
+    type(x: Vector[T.Any]) -> int
+    case(x `isinstance` Matrix) = (len(x.elements), x.width)
+    case(x) = len(x)
+
+
+def shSize(m: Matrix[T.Any]) -> str = f"({rows(m)}><{cols(m)})"
+
+
+# From and to lists:
+
+
+def fromList[A](xs: A$[]) -> Vector[A] =
+    """
+    fromList :: Storable a => [a] -> Vector a
+    """
+    Vector(alike(xs))
+
+
+def vector(xs: float$[]) -> Vector[float] =
+    """
+    vector :: [R] -> Vector R
+    -- fromList, where ints become floats
+    """
+    fromList(float(x) if x `isinstance` int else x for x in xs)
+
+
+def (r: int) >< (c: int) -> T.Any =
+    """
+    (><) :: Storable a => Int -> Int -> [a] -> Matrix a
+    -- (2 >< 3)([1, 2, 3, 4, 5, 6]), which can also take the elements from an infinite iterator
+    """
+    _filled$(r, c)
+
+
+def _filled(r: int, c: int, xs: T.Any$[]) -> Matrix[T.Any] =
+    """A matrix from its elements, row by row."""
+    (
+        Matrix(_chunks(c, found, r), c)
+        if len(found) == r * c
+        else error(f"inconsistent list size = {len(found)} in ({r}><{c})")
+    ) where:
+        found = alike(iter(xs)$[: r * c])
+
+
+def _chunks[A](c: int, xs: T.Tuple[A, ...], r: int) -> T.Tuple[T.Tuple[A, ...], ...] =
+    """r rows, of c elements each."""
+    tuple(xs[i * c : (i + 1) * c] for i in range(r))
+
+
+def matrix(c: int, xs: float$[]) -> Matrix[float] =
+    """
+    matrix :: Int -> [R] -> Matrix R
+    -- a matrix of floats with c columns
+    """
+    reshape(c, vector(xs))
+
+
+def reshape[A](c: int, v: Vector[A]) -> Matrix[A] =
+    """
+    reshape :: Storable t => Int -> Vector t -> Matrix t
+    -- a matrix with c columns, from its elements, row by row
+    """
+    match c:
+        case ==0 = Matrix((), 0)
+        case _ if len(v) % c == 0 = Matrix(_chunks(c, tuple(v), len(v) // c), c)
+        case _ = error(f"reshape: {len(v)} elements don't fill rows of {c}")
+
+
+def flatten_[A](m: Matrix[A]) -> Vector[A] =
+    """
+    flatten :: Element t => Matrix t -> Vector t
+    -- all of the elements, row by row (flatten is a Coconut built-in)
+    """
+    Vector(flatten(m.elements))
+
+
+def fromLists[A](xss: A$[]$[]) -> Matrix[A] =
+    """
+    fromLists :: Element t => [[t]] -> Matrix t
+    """
+    fromRows([Vector(xs) for xs in xss])
+
+
+def toLists[A](m: Matrix[A]) -> T.List[T.List[A]] =
+    """
+    toLists :: Element t => Matrix t -> [[t]]
+    """
+    [[*xs] for xs in m.elements]
+
+
+def fromRows[A](vs: A[]$[]) -> Matrix[A]:
+    """
+    fromRows :: Element t => [Vector t] -> Matrix t
+    -- rows with one element are as long as they have to be
+    """
+    found = [tuple(v) for v in vs]
+    sizes = {*map(len, found)} - {1}
+    if len(sizes) > 1:
+        raise ValueError("fromRows expects vectors with equal sizes (or singletons)")
+    width = [*sizes, 1 if found else 0][0]
+    elements = alike(flatten(v if len(v) == width else v * width for v in found))
+    return Matrix(_chunks(width, elements, len(found)), width)
+
+
+def toRows[A](m: Matrix[A]) -> T.List[Vector[A]] =
+    """
+    toRows :: Element t => Matrix t -> [Vector t]
+    """
+    [Vector(xs) for xs in m.elements]
+
+
+def fromColumns[A](vs: A[]$[]) -> Matrix[A] =
+    """
+    fromColumns :: Element t => [Vector t] -> Matrix t
+    """
+    tr_(fromRows(vs))
+
+
+def toColumns[A](m: Matrix[A]) -> T.List[Vector[A]] =
+    """
+    toColumns :: Element t => Matrix t -> [Vector t]
+    """
+    toRows(tr_(m))
+
+
+def asRow[A](v: Vector[A]) -> Matrix[A] =
+    """
+    asRow :: Storable a => Vector a -> Matrix a
+    """
+    Matrix((tuple(v),), len(v))
+
+
+def asColumn[A](v: Vector[A]) -> Matrix[A] =
+    """
+    asColumn :: Storable a => Vector a -> Matrix a
+    """
+    Matrix(tuple((x,) for x in v), 1)
+
+
+def row(xs: float$[]) -> Matrix[float] =
+    """
+    row :: [Double] -> Matrix Double
+    """
+    asRow(vector(xs))
+
+
+def col(xs: float$[]) -> Matrix[float] =
+    """
+    col :: [Double] -> Matrix Double
+    """
+    asColumn(vector(xs))
+
+
+def fromArray2D[A](a: Array[A]) -> Matrix[A] =
+    """
+    fromArray2D :: Storable e => Array (Int, Int) e -> Matrix e
+    """
+    (r1 - r0 + 1 >< c1 - c0 + 1)(elems(a)) where:
+        (r0, c0), (r1, c1) = bounds(a)
+
+
+# Transposing:
+
+
+def tr_(x: T.Any) -> T.Any =
+    """
+    tr' :: Transposable m mt => m -> mt
+    -- a matrix's transpose, without taking the conjugates of complex numbers
+    """
+    (
+        method(x, "__transpose__")()
+        if x `defines` "__transpose__"
+        else Matrix(tuple(zip(*x.elements)) if x.elements else ((),) * x.width, rows(x))
+    )
+
+
+def tr(x: T.Any) -> T.Any =
+    """
+    tr :: Transposable m mt => m -> mt
+    -- a matrix's transpose, or a complex one's conjugate transpose
+    """
+    conj(tr_(x)) if x `isinstance` Matrix else tr_(x)
+
+
+def _is_complex(x: T.Any) -> bool =
+    """Whether a Vector or Matrix has complex elements."""
+    any(y `isinstance` complex for y in _first(x))
+
+
+def _first(x: T.Any) -> T.Any[] =
+    """The first element of a Vector or Matrix, if it has any."""
+    (x.elements[0] if x.elements else ())[:1] if x `isinstance` Matrix else x[:1]
+
+
+# What can be done to both vectors and matrices:
+
+
+def conj(x: T.Any) -> T.Any =
+    """
+    conj :: Container c e => c e -> c e
+    """
+    x._over(.conjugate()) if _is_complex(x) else x
+
+
+def cmap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    cmap :: (Element b, Container c e) => (e -> b) -> c e -> c b
+    """
+    (
+        reshape_like(x, alike(map(func, flatten_(x))))
+        if x `isinstance` Matrix
+        else Vector(alike(map(func, x)))
+    )
+
+
+def reshape_like(m: Matrix[T.Any], xs: T.Tuple[T.Any, ...]) -> T.Any =
+    """A matrix of m's size, with other elements."""
+    Matrix(_chunks(m.width, xs, rows(m)), m.width)
+
+
+def _elements(x: T.Any) -> T.Any[] =
+    """A Vector's or a Matrix's elements."""
+    flatten_(x) if x `isinstance` Matrix else x
+
+
+def _place(x: T.Any, i: int) -> T.Any =
+    """Where the ith element of a Vector or Matrix is."""
+    divmod(i, x.width) if x `isinstance` Matrix else i
+
+
+def scalar[A](x: A) -> Matrix[A] =
+    """
+    scalar :: Container c e => e -> c e
+    -- a (1 >< 1) matrix, which a number by itself is turned into in arithmetic
+    """
+    Matrix(((x,),), 1)
+
+
+case def konst:
+    """
+    konst :: Konst e d c => e -> d -> c e
+    -- konst(x, n) is a Vector with n of x, and konst(x, (r, c)) a Matrix
+    """
+    type(x: T.Any, d: (int; int)) -> Matrix[T.Any]
+    type(x: T.Any, d: int) -> Vector[T.Any]
+    case(x, (r, c)) = Matrix(((x,) * c,) * r, c)
+    case(x, n) = Vector([x] * n)
+
+
+case def build:
+    """
+    build :: Build d f c e => d -> f -> c e
+    -- build(n, f) is a Vector of f(0), f(1), …, and build((r, c), f) a Matrix of f(i, j)
+    """
+    type(d: (int; int), func: (int, int) -> T.Any) -> Matrix[T.Any]
+    type(d: int, func: int -> T.Any) -> Vector[T.Any]
+    case((r, c), func) = (r >< c)(func(i, j) for i in range(r) for j in range(c))
+    case(n, func) = fromList(map(func, range(n)))
+
+
+def ident_(n: int) -> Matrix[float] =
+    """
+    ident :: (Num a, Element a) => Int -> Matrix a
+    -- the (n >< n) identity (ident is a Coconut built-in)
+    """
+    diag(konst(1.0, n))
+
+
+def diag[A](v: Vector[A]) -> Matrix[A] =
+    """
+    diag :: (Num a, Element a) => Vector a -> Matrix a
+    """
+    diagRect(zero_like(v), v, len(v), len(v))
+
+
+def diagl(xs: float$[]) -> Matrix[float] =
+    """
+    diagl :: [Double] -> Matrix Double
+    """
+    diag(vector(xs))
+
+
+def diagRect(z: T.Any, v: Vector[T.Any], r: int, c: int) -> Matrix[T.Any] =
+    """
+    diagRect :: Storable t => t -> Vector t -> Int -> Int -> Matrix t
+    -- an (r >< c) matrix with v on its diagonal, and z elsewhere
+    """
+    (r >< c)(
+        v[i] if i == j and i < len(v) else z for i in range(r) for j in range(c)
+    )
+
+
+def takeDiag[A](m: Matrix[A]) -> Vector[A] =
+    """
+    takeDiag :: Element t => Matrix t -> Vector t
+    """
+    Vector(m.elements[i][i] for i in range(min(size(m))))
+
+
+def linspace(n: int, ends: (T.Any; T.Any)) -> Vector[T.Any]:
+    """
+    linspace :: (Fractional e, Container Vector e) => Int -> (e, e) -> Vector e
+    -- n evenly spaced numbers, from one end to the other
+    """
+    a, b = ends
+    return fromList(
+        [(a + b) / 2] if n == 1 else [a + (b - a) / (n - 1) * i for i in range(n)]
+    )
+
+
+def range_(n: int) -> Vector[int] =
+    """
+    range :: Int -> Vector I
+    -- the indices from 0 to n - 1
+    """
+    Vector(range(n))
+
+
+def idxs(xs: int$[]) -> Vector[int] =
+    """
+    idxs :: [Int] -> Vector I
+    """
+    Vector(xs)
+
+
+def assoc(d: T.Any, z: T.Any, found: (T.Any; T.Any)$[]) -> T.Any =
+    """
+    assoc :: Container c e => IndexOf c -> e -> [(IndexOf c, e)] -> c e
+    -- a Vector or Matrix of a size, with the elements at some places, and z everywhere else
+    """
+    accum(konst(z, d), ((x, _old) => x), found)
+
+
+def accum(x: T.Any, func: (T.Any, T.Any) -> T.Any, found: (T.Any; T.Any)$[]) -> T.Any:
+    """
+    accum :: Container c e => c e -> (e -> e -> e) -> [(IndexOf c, e)] -> c e
+    -- with func(new, old) at each place that there's something new for
+    """
+    before = _elements(x)
+    changes = reduce(
+        (def (acc, (k, y)) => {**acc, k: func(y, acc[k] if k in acc else before[k])}),
+        [(k[0] * x.width + k[1] if k `isinstance` tuple else k, y) for k, y in found],
+        {},
+    )
+    elements = alike(changes.get(i, y) for i, y in enumerate(before))
+    return reshape_like(x, elements) if x `isinstance` Matrix else Vector(elements)
+
+
+case def atIndex[A]:
+    """
+    atIndex :: Container c e => c e -> IndexOf c -> e
+    """
+    type(x: Matrix[A], i: (int; int)) -> A
+    type(x: Vector[A], i: int) -> A
+    case(x `isinstance` Matrix, (i, j)) = x.elements[i][j]
+    case(x, i) = tuple(x)[i]
+
+
+def _extreme(name: str, pick: T.Any, x: T.Any) -> T.Any:
+    """Where the first greatest or least element is (by its magnitude, for complex ones)."""
+    found = _elements(x)
+    if not found:
+        raise ValueError(f"{name} of empty {type(x).__name__}")
+    keys = [*map(abs, found)] if _is_complex(x) else found
+    return _place(x, pick(range(len(keys)), key=keys.__getitem__))
+
+
+def maxIndex(x: T.Any) -> T.Any =
+    """
+    maxIndex :: Container c e => c e -> IndexOf c
+    """
+    _extreme("maxIndex", max, x)
+
+
+def minIndex(x: T.Any) -> T.Any =
+    """
+    minIndex :: Container c e => c e -> IndexOf c
+    """
+    _extreme("minIndex", min, x)
+
+
+def maxElement(x: T.Any) -> T.Any =
+    """
+    maxElement :: Container c e => c e -> e
+    """
+    atIndex(x, _extreme("maxElement", max, x))
+
+
+def minElement(x: T.Any) -> T.Any =
+    """
+    minElement :: Container c e => c e -> e
+    """
+    atIndex(x, _extreme("minElement", min, x))
+
+
+def sumElements(x: T.Any) -> T.Any =
+    """
+    sumElements :: Container c e => c e -> e
+    """
+    sum(found, zero_like(found)) where:
+        found = _elements(x)
+
+
+def prodElements(x: T.Any) -> T.Any =
+    """
+    prodElements :: Container c e => c e -> e
+    """
+    reduce((*), found, one_like(found)) where:
+        found = _elements(x)
+
+
+def step(x: T.Any) -> T.Any =
+    """
+    step :: (Ord e, Container c e) => c e -> c e
+    -- 1 where an element is greater than 0, and 0 elsewhere
+    """
+    found = _elements(x)
+    zero = zero_like(found)
+    x._over(y => zero + (y > zero))
+
+
+def cond(a: T.Any, b: T.Any, l: T.Any, e: T.Any, g: T.Any) -> T.Any =
+    """
+    cond :: (Ord e, Container c e, Container c x) => c e -> c e -> c x -> c x -> c x -> c x
+    -- what l has where a is less than b, what e has where they're equal, and g elsewhere
+    """
+    found = [as_matrix(x) for x in (a, b, l, e, g)]
+    chosen = [
+        alike(
+            z if x < y else u if x == y else w for x, y, z, u, w in zip(*line)
+        )
+        for line in zip(*(m.elements for m in _conformed(found)))
+    ]
+    result = fromLists(chosen)
+    (
+        flatten_(result)
+        if any(x `isinstance` Vector for x in (a, b, l, e, g))
+        else result
+    )
+
+
+def as_matrix(x: T.Any) -> T.Any =
+    """A matrix, from one, or a number, or a Vector (as a row)."""
+    x if x `isinstance` Matrix else asRow(x) if x `isinstance` Vector else scalar(x)
+
+
+def find(pred: T.Any -> bool, x: T.Any) -> T.List[T.Any] =
+    """
+    find :: Container c e => (e -> Bool) -> c e -> [IndexOf c]
+    """
+    [_place(x, i) for i, y in enumerate(_elements(x)) if pred(y)]
+
+
+def cmod(m: int, x: T.Any) -> T.Any =
+    """
+    cmod :: (Integral e, Container c e) => e -> c e -> c e
+    """
+    x._over((.%m)) if m else error("cmod 0")
+
+
+def arctan2(y: T.Any, x: T.Any) -> T.Any =
+    """
+    arctan2 :: (Fractional e, Container c e) => c e -> c e -> c e
+    """
+    y._arithmetic(_atan2, x)
+
+
+def toInt(x: T.Any) -> T.Any =
+    """
+    toInt :: Container c e => c e -> c I
+    """
+    x._over(y => int(y.real))
+
+
+def fromInt(x: T.Any) -> T.Any =
+    """
+    fromInt :: Container c e => c I -> c e
+    -- as floats
+    """
+    x._over(float)
+
+
+toZ = toInt  #: toZ :: Container c e => c e -> c Z
+fromZ = fromInt  #: fromZ :: Container c e => c Z -> c e
+
+
+def roundVector(v: T.Any) -> T.Any =
+    """
+    roundVector :: Vector Double -> Vector Double
+    """
+    v._over(x => float(round(x)))
+
+
+def complex_(x: T.Any) -> T.Any =
+    """
+    complex :: Complexable c => c t -> c (ComplexOf t)
+    """
+    x._over(complex)
+
+
+def toComplex(parts: (T.Any; T.Any)) -> T.Any =
+    """
+    toComplex :: (Complexable c, RealElement t) => (c t, c t) -> c (Complex t)
+    """
+    parts[0]._arithmetic(complex, parts[1])
+
+
+def fromComplex(x: T.Any) -> (T.Any; T.Any) =
+    """
+    fromComplex :: (Complexable c, RealElement t) => c (Complex t) -> (c t, c t)
+    """
+    (x._over(.real), x._over(.imag))
+
+
+def sortVector[A](v: Vector[A]) -> Vector[A] =
+    """
+    sortVector :: (Ord t, Element t) => Vector t -> Vector t
+    """
+    Vector(sorted(T.cast(T.Any, v)))
+
+
+def sortIndex(v: Vector[T.Any]) -> Vector[int] =
+    """
+    sortIndex :: (Ord t, Element t) => Vector t -> Vector I
+    -- where each element of the sorted vector is
+    """
+    Vector(sorted(range(len(v)), key=v.__getitem__))
+
+
+def scale(x: T.Any, y: T.Any) -> T.Any =
+    """
+    scale :: Linear t c => t -> c t -> c t
+    """
+    x * y
+
+
+def add(x: T.Any, y: T.Any) -> T.Any =
+    """
+    add :: Additive c => c -> c -> c
+    """
+    x + y
+
+
+# Parts of vectors:
+
+
+def subVector[A](start: int, n: int, v: Vector[A]) -> Vector[A] =
+    """
+    subVector :: Storable t => Int -> Int -> Vector t -> Vector t
+    -- n elements from a start
+    """
+    (
+        Vector(tuple(v)[start : start + n])
+        if 0 <= start and 0 <= n and start + n <= len(v)
+        else error("subVector out of range")
+    )
+
+
+def takesV[A](ns: int[], v: Vector[A]) -> T.List[Vector[A]] =
+    """
+    takesV :: Storable t => [Int] -> Vector t -> [Vector t]
+    -- pieces of some lengths, one after another
+    """
+    [
+        subVector(start, n, v) for start, n in zip(scan((+), ns, 0), ns)
+    ]
+
+
+def vjoin(vs: Vector[T.Any]$[]) -> Vector[T.Any] =
+    """
+    vjoin :: Storable t => [Vector t] -> Vector t
+    """
+    Vector(alike(flatten(vs)))
+
+
+# Parts of matrices:
+
+
+union Extractor:
+    """
+    data Extractor
+    -- which rows or columns to take: All(), Range(from, step, to), whose ends are both in it,
+    --  Pos(indices), PosCyc(indices, which go around), or some at the start or the end
+    """
+    data All()
+    data Range(start: int, step: int, stop: int)
+    data Pos(indices: int[])
+    data PosCyc(indices: int[])
+    data Take(n: int)
+    data TakeLast(n: int)
+    data Drop(n: int)
+    data DropLast(n: int)
+
+
+def _extractor(x: T.Any, n: int) -> Extractor =
+    """What to take from n rows or columns, which a slice or a list of indices can say too."""
+    (
+        x
+        if x `isinstance` Extractor
+        else Pos(range(n)[x])
+        if x `isinstance` slice
+        else Pos([x] if x `isinstance` int else [*x])
+    )
+
+
+case def _indices:
+    """Which of n rows or columns to take, if they're all there."""
+    type(x: Extractor, n: int) -> int[]?
+    case(All(), n) = range(n)
+    case(Range(a, s, b), n) = _indices(
+        Pos(
+            range(a, b + (1 if s > 0 else -1), s)
+            if s
+            else error("Range with a step of 0")
+        ),
+        n,
+    )
+    case(Pos(found), n) =
+        found if not found or (min(found) >= 0 and max(found) < n) else None
+    case(PosCyc(found), n) = [i % n for i in found] if n else []
+    case(Take(k), n) = range(max(0, min(k, n)))
+    case(TakeLast(k), n) = range(max(0, n - k), n)
+    case(Drop(k), n) = range(max(0, min(k, n)), n)
+    case(DropLast(k), n) = range(max(0, n - k))
+
+
+def _picked[A](found: int[], xs: A[]) -> T.Tuple[A, ...] =
+    """The elements at some places."""
+    (
+        tuple(xs[found.start : found.stop])
+        if found `isinstance` range and found.step == 1
+        else tuple(xs[i] for i in found)
+    )
+
+
+def extract[A](m: Matrix[A], er: Extractor, ec: Extractor) -> Matrix[A]:
+    """
+    (??) :: Element t => Matrix t -> (Extractor, Extractor) -> Matrix t
+    -- some of the rows, and of them some of the columns; m[er, ec] does the same
+    """
+    found = (_indices(er, rows(m)), _indices(ec, cols(m)))
+    match found:
+        case (is_, js) if is_ is not None and js is not None:
+            return Matrix(
+                tuple(_picked(js, xs) for xs in _picked(is_, m.elements)), len(js)
+            )
+        case _:
+            raise IndexError(
+                f"can't extract ({er}, {ec}) from matrix {rows(m)}x{cols(m)}"
+            )
+
+
+def extractRows[A](found: int[], m: Matrix[A]) -> Matrix[A] =
+    """
+    extractRows :: Element t => [Int] -> Matrix t -> Matrix t
+    -- m[found], which is Haskell's m ? found
+    """
+    extract(m, Pos(found), All())
+
+
+def extractColumns[A](found: int[], m: Matrix[A]) -> Matrix[A] =
+    """
+    extractColumns :: Element t => [Int] -> Matrix t -> Matrix t
+    -- m[All(), found], which is Haskell's m ¿ found
+    """
+    extract(m, All(), Pos(found))
+
+
+def subMatrix[A](start: (int; int), sizes: (int; int), m: Matrix[A]) -> Matrix[A] =
+    """
+    subMatrix :: Element a => (Int, Int) -> (Int, Int) -> Matrix a -> Matrix a
+    """
+    (
+        Matrix(tuple(xs[c0 : c0 + c] for xs in m.elements[r0 : r0 + r]), c)
+        if 0 <= r0 <= r0 + r <= rows(m) and 0 <= c0 <= c0 + c <= cols(m)
+        else error(f"wrong subMatrix ({start},{sizes}) of ({rows(m)}x{cols(m)})")
+    ) where:
+        r0, c0 = start
+        r, c = sizes
+
+
+def takeRows[A](n: int, m: Matrix[A]) -> Matrix[A] =
+    """
+    takeRows :: Element t => Int -> Matrix t -> Matrix t
+    """
+    subMatrix((0, 0), (n, cols(m)), m)
+
+
+def dropRows[A](n: int, m: Matrix[A]) -> Matrix[A] =
+    """
+    dropRows :: Element t => Int -> Matrix t -> Matrix t
+    """
+    subMatrix((n, 0), (rows(m) - n, cols(m)), m)
+
+
+def takeColumns[A](n: int, m: Matrix[A]) -> Matrix[A] =
+    """
+    takeColumns :: Element t => Int -> Matrix t -> Matrix t
+    """
+    subMatrix((0, 0), (rows(m), n), m)
+
+
+def dropColumns[A](n: int, m: Matrix[A]) -> Matrix[A] =
+    """
+    dropColumns :: Element t => Int -> Matrix t -> Matrix t
+    """
+    subMatrix((0, n), (rows(m), cols(m) - n), m)
+
+
+def flipud[A](m: Matrix[A]) -> Matrix[A] =
+    """
+    flipud :: Element t => Matrix t -> Matrix t
+    """
+    Matrix(m.elements[::-1], m.width)
+
+
+def fliprl[A](m: Matrix[A]) -> Matrix[A] =
+    """
+    fliprl :: Element t => Matrix t -> Matrix t
+    """
+    Matrix(tuple(xs[::-1] for xs in m.elements), m.width)
+
+
+def remap[A](is_: Matrix[int], js: Matrix[int], m: Matrix[A]) -> Matrix[A]:
+    """
+    remap :: Element t => Matrix I -> Matrix I -> Matrix t -> Matrix t
+    -- the element of m at the row that is_ has in each place, and the column that js does
+    """
+    rs, cs = _conformed([is_, js])
+    inside = (minElement(rs), minElement(cs)) |> min >= 0
+    if not inside or maxElement(rs) >= rows(m) or maxElement(cs) >= cols(m):
+        raise IndexError("out of range index in remap")
+    return fromLists([
+        [m.elements[i][j] for i, j in zip(*line)]
+        for line in zip(rs.elements, cs.elements)
+    ])
+
+
+# Blocks:
+
+
+def _common(xs: int[], what: str) -> int =
+    """The size that several blocks have in common, where 1 can be any."""
+    (
+        error(f"{what}: nonconformable sizes {[*xs]}")
+        if len(others) > 1
+        else [*others, 1][0]
+    ) where:
+        others = {*xs} - {1}
+
+
+def _sized(r: int, c: int, m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """A matrix with one row or column, made as big as it has to be."""
+    Matrix(
+        tuple(xs if len(xs) == c else tuple(xs) * c for xs in found) if c else ((),) * r,
+        c,
+    ) where:
+        found = m.elements if rows(m) == r else tuple(m.elements) * r
+
+
+def _conformed(ms: Matrix[T.Any][]) -> T.List[Matrix[T.Any]] =
+    """Matrices of the same size, from some that have one row or column less than the others."""
+    (
+        [_sized(r, c, m) for m in ms]
+        if all(rows(m) in (1, r) and cols(m) in (1, c) for m in ms)
+        else error(
+            "nonconformable matrices: " + ", ".join(shSize(m) for m in ms)
+        )
+    ) where:
+        r = max(map(rows, ms)) if all(rows(m) for m in ms) else 0
+        c = max(map(cols, ms)) if all(cols(m) for m in ms) else 0
+
+
+def fromBlocks(blocks: T.Any[][]) -> Matrix[T.Any]:
+    """
+    fromBlocks :: Element t => [[Matrix t]] -> Matrix t
+    -- where a number, or a matrix with one row or column, is as big as the blocks beside it
+    """
+    found = [[as_matrix(m) for m in line] for line in blocks]
+    if len({*map(len, found)}) > 1:
+        raise ValueError("fromBlocks requires rectangular [[Matrix]]")
+    heights = [_common([*map(rows, line)], "fromBlocks") for line in found]
+    widths = [_common([*map(cols, column)], "fromBlocks") for column in zip(*found)]
+    lines = [
+        tuple(flatten(pieces))
+        for r, line in zip(heights, found)
+        for pieces in zip(*(_sized(r, c, m).elements for c, m in zip(widths, line)))
+    ]
+    return Matrix(
+        _chunks(sum(widths), alike(flatten(lines)), len(lines)), sum(widths)
+    )
+
+
+def (a: T.Any) ||| (b: T.Any) -> T.Any =
+    """
+    (|||) :: Element t => Matrix t -> Matrix t -> Matrix t
+    -- beside each other
+    """
+    fromBlocks([[a, b]])
+
+
+def (a: T.Any) === (b: T.Any) -> T.Any =
+    """
+    (===) :: Element t => Matrix t -> Matrix t -> Matrix t
+    -- above each other
+    """
+    fromBlocks([[a], [b]])
+
+
+def diagBlock(ms: Matrix[T.Any][]) -> Matrix[T.Any] =
+    """
+    diagBlock :: (Element t, Num t) => [Matrix t] -> Matrix t
+    """
+    fromBlocks([
+        [m if i == j else 0 for j in range(len(ms))] for i, m in enumerate(ms)
+    ])
+
+
+def repmat[A](m: Matrix[A], r: int, c: int) -> Matrix[A] =
+    """
+    repmat :: Element t => Matrix t -> Int -> Int -> Matrix t
+    """
+    Matrix(tuple(tuple(xs) * c for xs in m.elements) * r, m.width * c)
+
+
+def toBlocks[A](rs: int[], cs: int[], m: Matrix[A]) -> T.List[T.List[Matrix[A]]] =
+    """
+    toBlocks :: Element t => [Int] -> [Int] -> Matrix t -> [[Matrix t]]
+    """
+    (
+        [
+            [
+                subMatrix((r0, c0), (r, c), m)
+                for c0, c in zip(scan((+), cs, 0), cs)
+            ]
+            for r0, r in zip(scan((+), rs, 0), rs)
+        ]
+        if min([0, *rs, *cs]) >= 0 and sum(rs) <= rows(m) and sum(cs) <= cols(m)
+        else error(f"toBlocks: bad partition: {rs} {cs} {shSize(m)}")
+    )
+
+
+def toBlocksEvery[A](r: int, c: int, m: Matrix[A]) -> T.List[T.List[Matrix[A]]] =
+    """
+    toBlocksEvery :: Element t => Int -> Int -> Matrix t -> [[Matrix t]]
+    -- blocks of a size, where the last ones may be smaller
+    """
+    (
+        toBlocks(pieces(rows(m), r), pieces(cols(m), c), m)
+        if min(r, c) > 0
+        else error(f"toBlocksEvery expects block sizes > 0, given {r} and {c}")
+    ) where:
+        def pieces(n: int, k: int) -> T.List[int] =
+            [k] * (n // k) + ([n % k] if n % k else [])
+
+
+# Products:
+
+
+def mXm(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]:
+    """
+    mXm :: Product t => Matrix t -> Matrix t -> Matrix t
+    -- the product of matrices, which is a <> b or a @ b
+    """
+    if cols(a) != rows(b):
+        raise ValueError(
+            f"inconsistent dimensions in matrix product {shSize(a)} x {shSize(b)}"
+        )
+    columns = [*zip(*b.elements)]
+    return (
+        Matrix(tuple(_product(xs, columns) for xs in a.elements), cols(b))
+        if b.elements
+        else konst(0.0, (rows(a), cols(b)))
+    )
+
+
+def mXv(m: Matrix[T.Any], v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    mXv :: Product t => Matrix t -> Vector t -> Vector t
+    -- a matrix by a vector, which is m @ v
+    """
+    flatten_(mXm(m, asColumn(v)))
+
+
+def app(m: Matrix[T.Any], v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    app :: Numeric t => Matrix t -> Vector t -> Vector t
+    app = (#>)
+    """
+    mXv(m, v)
+
+
+def vXm(v: Vector[T.Any], m: Matrix[T.Any]) -> Vector[T.Any] =
+    """
+    vXm :: Product t => Vector t -> Matrix t -> Vector t
+    -- a vector by a matrix, which is v @ m, and Haskell's v <# m
+    """
+    flatten_(mXm(asRow(v), m))
+
+
+def udot(u: Vector[T.Any], v: Vector[T.Any]) -> T.Any =
+    """
+    udot :: Product e => Vector e -> Vector e -> e
+    -- the dot product, without taking the conjugates of complex numbers
+    """
+    (
+        sum(map((*), u, v), zero_like(u))
+        if len(u) == len(v)
+        else error(f"different dimensions {len(u)} and {len(v)} in dot product")
+    )
+
+
+def dot(u: Vector[T.Any], v: Vector[T.Any]) -> T.Any =
+    """
+    dot :: Numeric t => Vector t -> Vector t -> t
+    -- where a complex u's conjugate is taken
+    """
+    udot(conj(u), v)
+
+
+def (u: Vector[T.Any]) <.> (v: Vector[T.Any]) -> T.Any =
+    """
+    (<.>) :: Numeric t => Vector t -> Vector t -> t
+    (<.>) = dot
+    """
+    dot(u, v)
+
+
+def outer(u: Vector[T.Any], v: Vector[T.Any]) -> Matrix[T.Any] =
+    """
+    outer :: Product t => Vector t -> Vector t -> Matrix t
+    """
+    Matrix(tuple(tuple(x * y for y in v) for x in u), len(v))
+
+
+def kronecker(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    kronecker :: Product t => Matrix t -> Matrix t -> Matrix t
+    """
+    Matrix(
+        tuple(
+            tuple(x * y for x in xs for y in ys)
+            for xs in a.elements
+            for ys in b.elements
+        ),
+        cols(a) * cols(b),
+    )
+
+
+case def cross:
+    """
+    cross :: Product t => Vector t -> Vector t -> Vector t
+    """
+    type(u: Vector[T.Any], v: Vector[T.Any]) -> Vector[T.Any]
+    case((x1, x2, x3), (y1, y2, y3)) = Vector(
+        (x2 * y3 - x3 * y2, x3 * y1 - x1 * y3, x1 * y2 - x2 * y1)
+    )
+    case(u, v) = error(
+        "the cross product requires 3-element vectors (sizes given: "
+        + f"{len(u)} and {len(v)})"
+    )
+
+
+def optimiseMult(ms: Matrix[T.Any][]) -> Matrix[T.Any]:
+    """
+    optimiseMult :: Monoid (Matrix t) => [Matrix t] -> Matrix t
+    -- their product, in the order that multiplies the fewest numbers
+    """
+
+    @memoize()
+    def best(i: int, j: int) -> (int; int) =
+        """The least cost of ms[i:j], and where to part it."""
+        (
+            min(
+                (
+                    best(i, k)[0]
+                    + best(k, j)[0]
+                    + rows(ms[i]) * rows(ms[k]) * cols(ms[j - 1]),
+                    k,
+                )
+                for k in range(i + 1, j)
+            )
+            if j - i > 1
+            else (0, i)
+        )
+
+    def product(i: int, j: int) -> Matrix[T.Any] =
+        """The product of ms[i:j]."""
+        mXm(product(i, k), product(k, j)) if j - i > 1 else ms[i] where:
+            k = best(i, j)[1]
+
+    return product(0, len(ms)) if ms else error("optimiseMult: no matrices")
+
+
+__all__ = [
+    "accum",
+    "add",
+    "alike",
+    "All",
+    "app",
+    "arctan2",
+    "as_matrix",
+    "asColumn",
+    "asRow",
+    "assoc",
+    "atIndex",
+    "build",
+    "C",
+    "cmap",
+    "cmod",
+    "col",
+    "cols",
+    "complex_",
+    "cond",
+    "conj",
+    "cross",
+    "diag",
+    "diagBlock",
+    "diagl",
+    "diagRect",
+    "dot",
+    "Drop",
+    "dropColumns",
+    "DropLast",
+    "dropRows",
+    "extract",
+    "extractColumns",
+    "Extractor",
+    "extractRows",
+    "find",
+    "flatten_",
+    "fliprl",
+    "flipud",
+    "fromArray2D",
+    "fromBlocks",
+    "fromColumns",
+    "fromComplex",
+    "fromInt",
+    "fromList",
+    "fromLists",
+    "fromRows",
+    "fromZ",
+    "I",
+    "ident_",
+    "idxs",
+    "konst",
+    "kronecker",
+    "linspace",
+    "Matrix",
+    "matrix",
+    "maxElement",
+    "maxIndex",
+    "minElement",
+    "minIndex",
+    "mXm",
+    "mXv",
+    "one_like",
+    "optimiseMult",
+    "outer",
+    "Pos",
+    "PosCyc",
+    "prodElements",
+    "R",
+    "Range",
+    "range_",
+    "readElement",
+    "remap",
+    "repmat",
+    "reshape",
+    "reshape_like",
+    "roundVector",
+    "row",
+    "rows",
+    "scalar",
+    "scale",
+    "shSize",
+    "size",
+    "sortIndex",
+    "sortVector",
+    "step",
+    "subMatrix",
+    "subVector",
+    "sumElements",
+    "table",
+    "Take",
+    "takeColumns",
+    "takeDiag",
+    "TakeLast",
+    "takeRows",
+    "takesV",
+    "toBlocks",
+    "toBlocksEvery",
+    "toColumns",
+    "toComplex",
+    "toInt",
+    "toLists",
+    "toRows",
+    "toZ",
+    "tr",
+    "tr_",
+    "udot",
+    "vector",
+    "Vector",
+    "vjoin",
+    "vXm",
+    "Z",
+    "zero_like",
+    (><).__name__,
+    (<.>).__name__,
+    (|||).__name__,
+    (===).__name__,
+]

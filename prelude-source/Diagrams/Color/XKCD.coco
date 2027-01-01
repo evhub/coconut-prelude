@@ -1,0 +1,2876 @@
+"""
+Diagrams.Color.XKCD (the diagrams-contrib package): the 949 most common names
+of colors, as found by xkcd's survey (https://xkcd.com/color/rgb/).
+
+    import prelude.Diagrams.Color.XKCD as XKCD
+
+    circle(1) |> fc$(XKCD.macaroniAndCheese)
+
+Import it qualified: many of its names are in Data.Colour.Names too, where
+they're other colors. A slash in a name is an underscore here, and nobody has
+corrected the spelling.
+"""
+
+from prelude.Data.Colour import AlphaColour, opaque
+from prelude.Data.Colour.SRGB import sRGB24read
+
+
+def _color(code: str) -> AlphaColour = opaque(sRGB24read(code))
+
+
+cloudyBlue = _color("#acc2d9")
+darkPastelGreen = _color("#56ae57")
+dust = _color("#b2996e")
+electricLime = _color("#a8ff04")
+freshGreen = _color("#69d84f")
+lightEggplant = _color("#894585")
+nastyGreen = _color("#70b23f")
+reallyLightBlue = _color("#d4ffff")
+tea = _color("#65ab7c")
+warmPurple = _color("#952e8f")
+yellowishTan = _color("#fcfc81")
+cement = _color("#a5a391")
+darkGrassGreen = _color("#388004")
+dustyTeal = _color("#4c9085")
+greyTeal = _color("#5e9b8a")
+macaroniAndCheese = _color("#efb435")
+pinkishTan = _color("#d99b82")
+spruce = _color("#0a5f38")
+strongBlue = _color("#0c06f7")
+toxicGreen = _color("#61de2a")
+windowsBlue = _color("#3778bf")
+blueBlue = _color("#2242c7")
+blueWithAHintOfPurple = _color("#533cc6")
+booger = _color("#9bb53c")
+brightSeaGreen = _color("#05ffa6")
+darkGreenBlue = _color("#1f6357")
+deepTurquoise = _color("#017374")
+greenTeal = _color("#0cb577")
+strongPink = _color("#ff0789")
+bland = _color("#afa88b")
+deepAqua = _color("#08787f")
+lavenderPink = _color("#dd85d7")
+lightMossGreen = _color("#a6c875")
+lightSeafoamGreen = _color("#a7ffb5")
+oliveYellow = _color("#c2b709")
+pigPink = _color("#e78ea5")
+deepLilac = _color("#966ebd")
+desert = _color("#ccad60")
+dustyLavender = _color("#ac86a8")
+purpleyGrey = _color("#947e94")
+purply = _color("#983fb2")
+candyPink = _color("#ff63e9")
+lightPastelGreen = _color("#b2fba5")
+boringGreen = _color("#63b365")
+kiwiGreen = _color("#8ee53f")
+lightGreyGreen = _color("#b7e1a1")
+orangePink = _color("#ff6f52")
+teaGreen = _color("#bdf8a3")
+veryLightBrown = _color("#d3b683")
+eggShell = _color("#fffcc4")
+eggplantPurple = _color("#430541")
+powderPink = _color("#ffb2d0")
+reddishGrey = _color("#997570")
+babyShitBrown = _color("#ad900d")
+liliac = _color("#c48efd")
+stormyBlue = _color("#507b9c")
+uglyBrown = _color("#7d7103")
+custard = _color("#fffd78")
+darkishPink = _color("#da467d")
+deepBrown = _color("#410200")
+greenishBeige = _color("#c9d179")
+manilla = _color("#fffa86")
+offBlue = _color("#5684ae")
+battleshipGrey = _color("#6b7c85")
+brownyGreen = _color("#6f6c0a")
+bruise = _color("#7e4071")
+kelleyGreen = _color("#009337")
+sicklyYellow = _color("#d0e429")
+sunnyYellow = _color("#fff917")
+azul = _color("#1d5dec")
+darkgreen = _color("#054907")
+green_yellow = _color("#b5ce08")
+lichen = _color("#8fb67b")
+lightLightGreen = _color("#c8ffb0")
+paleGold = _color("#fdde6c")
+sunYellow = _color("#ffdf22")
+tanGreen = _color("#a9be70")
+burple = _color("#6832e3")
+butterscotch = _color("#fdb147")
+toupe = _color("#c7ac7d")
+darkCream = _color("#fff39a")
+indianRed = _color("#850e04")
+lightLavendar = _color("#efc0fe")
+poisonGreen = _color("#40fd14")
+babyPukeGreen = _color("#b6c406")
+brightYellowGreen = _color("#9dff00")
+charcoalGrey = _color("#3c4142")
+squash = _color("#f2ab15")
+cinnamon = _color("#ac4f06")
+lightPeaGreen = _color("#c4fe82")
+radioactiveGreen = _color("#2cfa1f")
+rawSienna = _color("#9a6200")
+babyPurple = _color("#ca9bf7")
+cocoa = _color("#875f42")
+lightRoyalBlue = _color("#3a2efe")
+orangeish = _color("#fd8d49")
+rustBrown = _color("#8b3103")
+sandBrown = _color("#cba560")
+swamp = _color("#698339")
+tealishGreen = _color("#0cdc73")
+burntSiena = _color("#b75203")
+camo = _color("#7f8f4e")
+duskBlue = _color("#26538d")
+fern = _color("#63a950")
+oldRose = _color("#c87f89")
+paleLightGreen = _color("#b1fc99")
+peachyPink = _color("#ff9a8a")
+rosyPink = _color("#f6688e")
+lightBluishGreen = _color("#76fda8")
+lightBrightGreen = _color("#53fe5c")
+lightNeonGreen = _color("#4efd54")
+lightSeafoam = _color("#a0febf")
+tiffanyBlue = _color("#7bf2da")
+washedOutGreen = _color("#bcf5a6")
+brownyOrange = _color("#ca6b02")
+niceBlue = _color("#107ab0")
+sapphire = _color("#2138ab")
+greyishTeal = _color("#719f91")
+orangeyYellow = _color("#fdb915")
+parchment = _color("#fefcaf")
+straw = _color("#fcf679")
+veryDarkBrown = _color("#1d0200")
+terracota = _color("#cb6843")
+uglyBlue = _color("#31668a")
+clearBlue = _color("#247afd")
+creme = _color("#ffffb6")
+foamGreen = _color("#90fda9")
+grey_green = _color("#86a17d")
+lightGold = _color("#fddc5c")
+seafoamBlue = _color("#78d1b6")
+topaz = _color("#13bbaf")
+violetPink = _color("#fb5ffc")
+wintergreen = _color("#20f986")
+yellowTan = _color("#ffe36e")
+darkFuchsia = _color("#9d0759")
+indigoBlue = _color("#3a18b1")
+lightYellowishGreen = _color("#c2ff89")
+paleMagenta = _color("#d767ad")
+richPurple = _color("#720058")
+sunflowerYellow = _color("#ffda03")
+green_blue = _color("#01c08d")
+leather = _color("#ac7434")
+racingGreen = _color("#014600")
+vividPurple = _color("#9900fa")
+darkRoyalBlue = _color("#02066f")
+hazel = _color("#8e7618")
+mutedPink = _color("#d1768f")
+boogerGreen = _color("#96b403")
+canary = _color("#fdff63")
+coolGrey = _color("#95a3a6")
+darkTaupe = _color("#7f684e")
+darkishPurple = _color("#751973")
+trueGreen = _color("#089404")
+coralPink = _color("#ff6163")
+darkSage = _color("#598556")
+darkSlateBlue = _color("#214761")
+flatBlue = _color("#3c73a8")
+mushroom = _color("#ba9e88")
+richBlue = _color("#021bf9")
+dirtyPurple = _color("#734a65")
+greenblue = _color("#23c48b")
+ickyGreen = _color("#8fae22")
+lightKhaki = _color("#e6f2a2")
+warmBlue = _color("#4b57db")
+darkHotPink = _color("#d90166")
+deepSeaBlue = _color("#015482")
+carmine = _color("#9d0216")
+darkYellowGreen = _color("#728f02")
+palePeach = _color("#ffe5ad")
+plumPurple = _color("#4e0550")
+goldenRod = _color("#f9bc08")
+neonRed = _color("#ff073a")
+oldPink = _color("#c77986")
+veryPaleBlue = _color("#d6fffe")
+bloodOrange = _color("#fe4b03")
+grapefruit = _color("#fd5956")
+sandYellow = _color("#fce166")
+clayBrown = _color("#b2713d")
+darkBlueGrey = _color("#1f3b4d")
+flatGreen = _color("#699d4c")
+lightGreenBlue = _color("#56fca2")
+warmPink = _color("#fb5581")
+dodgerBlue = _color("#3e82fc")
+grossGreen = _color("#a0bf16")
+ice = _color("#d6fffa")
+metallicBlue = _color("#4f738e")
+paleSalmon = _color("#ffb19a")
+sapGreen = _color("#5c8b15")
+algae = _color("#54ac68")
+blueyGrey = _color("#89a0b0")
+greenyGrey = _color("#7ea07a")
+highlighterGreen = _color("#1bfc06")
+lightLightBlue = _color("#cafffb")
+lightMint = _color("#b6ffbb")
+rawUmber = _color("#a75e09")
+vividBlue = _color("#152eff")
+deepLavender = _color("#8d5eb7")
+dullTeal = _color("#5f9e8f")
+lightGreenishBlue = _color("#63f7b4")
+mudGreen = _color("#606602")
+pinky = _color("#fc86aa")
+redWine = _color("#8c0034")
+shitGreen = _color("#758000")
+tanBrown = _color("#ab7e4c")
+darkblue = _color("#030764")
+rosa = _color("#fe86a4")
+lipstick = _color("#d5174e")
+paleMauve = _color("#fed0fc")
+claret = _color("#680018")
+dandelion = _color("#fedf08")
+orangered = _color("#fe420f")
+poopGreen = _color("#6f7c00")
+ruby = _color("#ca0147")
+dark = _color("#1b2431")
+greenishTurquoise = _color("#00fbb0")
+pastelRed = _color("#db5856")
+pissYellow = _color("#ddd618")
+brightCyan = _color("#41fdfe")
+darkCoral = _color("#cf524e")
+algaeGreen = _color("#21c36f")
+darkishRed = _color("#a90308")
+reddyBrown = _color("#6e1005")
+blushPink = _color("#fe828c")
+camouflageGreen = _color("#4b6113")
+lawnGreen = _color("#4da409")
+putty = _color("#beae8a")
+vibrantBlue = _color("#0339f8")
+darkSand = _color("#a88f59")
+purple_blue = _color("#5d21d0")
+saffron = _color("#feb209")
+twilight = _color("#4e518b")
+warmBrown = _color("#964e02")
+bluegrey = _color("#85a3b2")
+bubbleGumPink = _color("#ff69af")
+duckEggBlue = _color("#c3fbf4")
+greenishCyan = _color("#2afeb7")
+petrol = _color("#005f6a")
+royal = _color("#0c1793")
+butter = _color("#ffff81")
+dustyOrange = _color("#f0833a")
+offYellow = _color("#f1f33f")
+paleOliveGreen = _color("#b1d27b")
+orangish = _color("#fc824a")
+leaf = _color("#71aa34")
+lightBlueGrey = _color("#b7c9e2")
+driedBlood = _color("#4b0101")
+lightishPurple = _color("#a552e6")
+rustyRed = _color("#af2f0d")
+lavenderBlue = _color("#8b88f8")
+lightGrassGreen = _color("#9af764")
+lightMintGreen = _color("#a6fbb2")
+sunflower = _color("#ffc512")
+velvet = _color("#750851")
+brickOrange = _color("#c14a09")
+lightishRed = _color("#fe2f4a")
+pureBlue = _color("#0203e2")
+twilightBlue = _color("#0a437a")
+violetRed = _color("#a50055")
+yellowyBrown = _color("#ae8b0c")
+carnation = _color("#fd798f")
+muddyYellow = _color("#bfac05")
+darkSeafoamGreen = _color("#3eaf76")
+deepRose = _color("#c74767")
+dustyRed = _color("#b9484e")
+grey_blue = _color("#647d8e")
+lemonLime = _color("#bffe28")
+purple_pink = _color("#d725de")
+brownYellow = _color("#b29705")
+purpleBrown = _color("#673a3f")
+wisteria = _color("#a87dc2")
+bananaYellow = _color("#fafe4b")
+lipstickRed = _color("#c0022f")
+waterBlue = _color("#0e87cc")
+brownGrey = _color("#8d8468")
+vibrantPurple = _color("#ad03de")
+babyGreen = _color("#8cff9e")
+barfGreen = _color("#94ac02")
+eggshellBlue = _color("#c4fff7")
+sandyYellow = _color("#fdee73")
+coolGreen = _color("#33b864")
+pale = _color("#fff9d0")
+blue_grey = _color("#758da3")
+hotMagenta = _color("#f504c9")
+greyblue = _color("#77a1b5")
+purpley = _color("#8756e4")
+babyShitGreen = _color("#889717")
+brownishPink = _color("#c27e79")
+darkAquamarine = _color("#017371")
+diarrhea = _color("#9f8303")
+lightMustard = _color("#f7d560")
+paleSkyBlue = _color("#bdf6fe")
+turtleGreen = _color("#75b84f")
+brightOlive = _color("#9cbb04")
+darkGreyBlue = _color("#29465b")
+greenyBrown = _color("#696006")
+lemonGreen = _color("#adf802")
+lightPeriwinkle = _color("#c1c6fc")
+seaweedGreen = _color("#35ad6b")
+sunshineYellow = _color("#fffd37")
+uglyPurple = _color("#a442a0")
+mediumPink = _color("#f36196")
+pukeBrown = _color("#947706")
+veryLightPink = _color("#fff4f2")
+viridian = _color("#1e9167")
+bile = _color("#b5c306")
+fadedYellow = _color("#feff7f")
+veryPaleGreen = _color("#cffdbc")
+vibrantGreen = _color("#0add08")
+brightLime = _color("#87fd05")
+spearmint = _color("#1ef876")
+lightAquamarine = _color("#7bfdc7")
+lightSage = _color("#bcecac")
+yellowgreen = _color("#bbf90f")
+babyPoo = _color("#ab9004")
+darkSeafoam = _color("#1fb57a")
+deepTeal = _color("#00555a")
+heather = _color("#a484ac")
+rustOrange = _color("#c45508")
+dirtyBlue = _color("#3f829d")
+fernGreen = _color("#548d44")
+brightLilac = _color("#c95efb")
+weirdGreen = _color("#3ae57f")
+peacockBlue = _color("#016795")
+avocadoGreen = _color("#87a922")
+fadedOrange = _color("#f0944d")
+grapePurple = _color("#5d1451")
+hotGreen = _color("#25ff29")
+limeYellow = _color("#d0fe1d")
+mango = _color("#ffa62b")
+shamrock = _color("#01b44c")
+bubblegum = _color("#ff6cb5")
+purplishBrown = _color("#6b4247")
+vomitYellow = _color("#c7c10c")
+paleCyan = _color("#b7fffa")
+keyLime = _color("#aeff6e")
+tomatoRed = _color("#ec2d01")
+lightgreen = _color("#76ff7b")
+merlot = _color("#730039")
+nightBlue = _color("#040348")
+purpleishPink = _color("#df4ec8")
+apple = _color("#6ecb3c")
+babyPoopGreen = _color("#8f9805")
+greenApple = _color("#5edc1f")
+heliotrope = _color("#d94ff5")
+yellow_green = _color("#c8fd3d")
+almostBlack = _color("#070d0d")
+coolBlue = _color("#4984b8")
+leafyGreen = _color("#51b73b")
+mustardBrown = _color("#ac7e04")
+dusk = _color("#4e5481")
+dullBrown = _color("#876e4b")
+frogGreen = _color("#58bc08")
+vividGreen = _color("#2fef10")
+brightLightGreen = _color("#2dfe54")
+fluroGreen = _color("#0aff02")
+kiwi = _color("#9cef43")
+seaweed = _color("#18d17b")
+navyGreen = _color("#35530a")
+ultramarineBlue = _color("#1805db")
+iris = _color("#6258c4")
+pastelOrange = _color("#ff964f")
+yellowishOrange = _color("#ffab0f")
+perrywinkle = _color("#8f8ce7")
+tealish = _color("#24bca8")
+darkPlum = _color("#3f012c")
+pear = _color("#cbf85f")
+pinkishOrange = _color("#ff724c")
+midnightPurple = _color("#280137")
+lightUrple = _color("#b36ff6")
+darkMint = _color("#48c072")
+greenishTan = _color("#bccb7a")
+lightBurgundy = _color("#a8415b")
+turquoiseBlue = _color("#06b1c4")
+uglyPink = _color("#cd7584")
+sandy = _color("#f1da7a")
+electricPink = _color("#ff0490")
+mutedPurple = _color("#805b87")
+midGreen = _color("#50a747")
+greyish = _color("#a8a495")
+neonYellow = _color("#cfff04")
+banana = _color("#ffff7e")
+carnationPink = _color("#ff7fa7")
+tomato = _color("#ef4026")
+sea = _color("#3c9992")
+muddyBrown = _color("#886806")
+turquoiseGreen = _color("#04f489")
+buff = _color("#fef69e")
+fawn = _color("#cfaf7b")
+mutedBlue = _color("#3b719f")
+paleRose = _color("#fdc1c5")
+darkMintGreen = _color("#20c073")
+amethyst = _color("#9b5fc0")
+blue_green = _color("#0f9b8e")
+chestnut = _color("#742802")
+sickGreen = _color("#9db92c")
+pea = _color("#a4bf20")
+rustyOrange = _color("#cd5909")
+stone = _color("#ada587")
+roseRed = _color("#be013c")
+paleAqua = _color("#b8ffeb")
+deepOrange = _color("#dc4d01")
+earth = _color("#a2653e")
+mossyGreen = _color("#638b27")
+grassyGreen = _color("#419c03")
+paleLimeGreen = _color("#b1ff65")
+lightGreyBlue = _color("#9dbcd4")
+paleGrey = _color("#fdfdfe")
+asparagus = _color("#77ab56")
+blueberry = _color("#464196")
+purpleRed = _color("#990147")
+paleLime = _color("#befd73")
+greenishTeal = _color("#32bf84")
+caramel = _color("#af6f09")
+deepMagenta = _color("#a0025c")
+lightPeach = _color("#ffd8b1")
+milkChocolate = _color("#7f4e1e")
+ocher = _color("#bf9b0c")
+offGreen = _color("#6ba353")
+purplyPink = _color("#f075e6")
+lightblue = _color("#7bc8f6")
+duskyBlue = _color("#475f94")
+golden = _color("#f5bf03")
+lightBeige = _color("#fffeb6")
+butterYellow = _color("#fffd74")
+duskyPurple = _color("#895b7b")
+frenchBlue = _color("#436bad")
+uglyYellow = _color("#d0c101")
+greenyYellow = _color("#c6f808")
+orangishRed = _color("#f43605")
+shamrockGreen = _color("#02c14d")
+orangishBrown = _color("#b25f03")
+treeGreen = _color("#2a7e19")
+deepViolet = _color("#490648")
+gunmetal = _color("#536267")
+blue_purple = _color("#5a06ef")
+cherry = _color("#cf0234")
+sandyBrown = _color("#c4a661")
+warmGrey = _color("#978a84")
+darkIndigo = _color("#1f0954")
+midnight = _color("#03012d")
+blueyGreen = _color("#2bb179")
+greyPink = _color("#c3909b")
+softPurple = _color("#a66fb5")
+blood = _color("#770001")
+brownRed = _color("#922b05")
+mediumGrey = _color("#7d7f7c")
+berry = _color("#990f4b")
+poo = _color("#8f7303")
+purpleyPink = _color("#c83cb9")
+lightSalmon = _color("#fea993")
+snot = _color("#acbb0d")
+easterPurple = _color("#c071fe")
+lightYellowGreen = _color("#ccfd7f")
+darkNavyBlue = _color("#00022e")
+drab = _color("#828344")
+lightRose = _color("#ffc5cb")
+rouge = _color("#ab1239")
+purplishRed = _color("#b0054b")
+slimeGreen = _color("#99cc04")
+babyPoop = _color("#937c00")
+irishGreen = _color("#019529")
+pink_purple = _color("#ef1de7")
+darkNavy = _color("#000435")
+greenyBlue = _color("#42b395")
+lightPlum = _color("#9d5783")
+pinkishGrey = _color("#c8aca9")
+dirtyOrange = _color("#c87606")
+rustRed = _color("#aa2704")
+paleLilac = _color("#e4cbff")
+orangeyRed = _color("#fa4224")
+primaryBlue = _color("#0804f9")
+kermitGreen = _color("#5cb200")
+brownishPurple = _color("#76424e")
+murkyGreen = _color("#6c7a0e")
+wheat = _color("#fbdd7e")
+veryDarkPurple = _color("#2a0134")
+bottleGreen = _color("#044a05")
+watermelon = _color("#fd4659")
+deepSkyBlue = _color("#0d75f8")
+fireEngineRed = _color("#fe0002")
+yellowOchre = _color("#cb9d06")
+pumpkinOrange = _color("#fb7d07")
+paleOlive = _color("#b9cc81")
+lightLilac = _color("#edc8ff")
+lightishGreen = _color("#61e160")
+carolinaBlue = _color("#8ab8fe")
+mulberry = _color("#920a4e")
+shockingPink = _color("#fe02a2")
+auburn = _color("#9a3001")
+brightLimeGreen = _color("#65fe08")
+celadon = _color("#befdb7")
+pinkishBrown = _color("#b17261")
+pooBrown = _color("#885f01")
+brightSkyBlue = _color("#02ccfe")
+celery = _color("#c1fd95")
+dirtBrown = _color("#836539")
+strawberry = _color("#fb2943")
+darkLime = _color("#84b701")
+copper = _color("#b66325")
+mediumBrown = _color("#7f5112")
+mutedGreen = _color("#5fa052")
+robin_sEgg = _color("#6dedfd")
+brightAqua = _color("#0bf9ea")
+brightLavender = _color("#c760ff")
+ivory = _color("#ffffcb")
+veryLightPurple = _color("#f6cefc")
+lightNavy = _color("#155084")
+pinkRed = _color("#f5054f")
+oliveBrown = _color("#645403")
+poopBrown = _color("#7a5901")
+mustardGreen = _color("#a8b504")
+oceanGreen = _color("#3d9973")
+veryDarkBlue = _color("#000133")
+dustyGreen = _color("#76a973")
+lightNavyBlue = _color("#2e5a88")
+mintyGreen = _color("#0bf77d")
+adobe = _color("#bd6c48")
+barney = _color("#ac1db8")
+jadeGreen = _color("#2baf6a")
+brightLightBlue = _color("#26f7fd")
+lightLime = _color("#aefd6c")
+darkKhaki = _color("#9b8f55")
+orangeYellow = _color("#ffad01")
+ocre = _color("#c69c04")
+maize = _color("#f4d054")
+fadedPink = _color("#de9dac")
+britishRacingGreen = _color("#05480d")
+sandstone = _color("#c9ae74")
+mudBrown = _color("#60460f")
+lightSeaGreen = _color("#98f6b0")
+robinEggBlue = _color("#8af1fe")
+aquaMarine = _color("#2ee8bb")
+darkSeaGreen = _color("#11875d")
+softPink = _color("#fdb0c0")
+orangeyBrown = _color("#b16002")
+cherryRed = _color("#f7022a")
+burntYellow = _color("#d5ab09")
+brownishGrey = _color("#86775f")
+camel = _color("#c69f59")
+purplishGrey = _color("#7a687f")
+marine = _color("#042e60")
+greyishPink = _color("#c88d94")
+paleTurquoise = _color("#a5fbd5")
+pastelYellow = _color("#fffe71")
+blueyPurple = _color("#6241c7")
+canaryYellow = _color("#fffe40")
+fadedRed = _color("#d3494e")
+sepia = _color("#985e2b")
+coffee = _color("#a6814c")
+brightMagenta = _color("#ff08e8")
+mocha = _color("#9d7651")
+ecru = _color("#feffca")
+purpleish = _color("#98568d")
+cranberry = _color("#9e003a")
+darkishGreen = _color("#287c37")
+brownOrange = _color("#b96902")
+duskyRose = _color("#ba6873")
+melon = _color("#ff7855")
+sicklyGreen = _color("#94b21c")
+silver = _color("#c5c9c7")
+purplyBlue = _color("#661aee")
+purpleishBlue = _color("#6140ef")
+hospitalGreen = _color("#9be5aa")
+shitBrown = _color("#7b5804")
+midBlue = _color("#276ab3")
+amber = _color("#feb308")
+easterGreen = _color("#8cfd7e")
+softBlue = _color("#6488ea")
+ceruleanBlue = _color("#056eee")
+goldenBrown = _color("#b27a01")
+brightTurquoise = _color("#0ffef9")
+redPink = _color("#fa2a55")
+redPurple = _color("#820747")
+greyishBrown = _color("#7a6a4f")
+vermillion = _color("#f4320c")
+russet = _color("#a13905")
+steelGrey = _color("#6f828a")
+lighterPurple = _color("#a55af4")
+brightViolet = _color("#ad0afd")
+prussianBlue = _color("#004577")
+slateGreen = _color("#658d6d")
+dirtyPink = _color("#ca7b80")
+darkBlueGreen = _color("#005249")
+pine = _color("#2b5d34")
+yellowyGreen = _color("#bff128")
+darkGold = _color("#b59410")
+bluish = _color("#2976bb")
+darkishBlue = _color("#014182")
+dullRed = _color("#bb3f3f")
+pinkyRed = _color("#fc2647")
+bronze = _color("#a87900")
+paleTeal = _color("#82cbb2")
+militaryGreen = _color("#667c3e")
+barbiePink = _color("#fe46a5")
+bubblegumPink = _color("#fe83cc")
+peaSoupGreen = _color("#94a617")
+darkMustard = _color("#a88905")
+shit = _color("#7f5f00")
+mediumPurple = _color("#9e43a2")
+veryDarkGreen = _color("#062e03")
+dirt = _color("#8a6e45")
+duskyPink = _color("#cc7a8b")
+redViolet = _color("#9e0168")
+lemonYellow = _color("#fdff38")
+pistachio = _color("#c0fa8b")
+dullYellow = _color("#eedc5b")
+darkLimeGreen = _color("#7ebd01")
+denimBlue = _color("#3b5b92")
+tealBlue = _color("#01889f")
+lightishBlue = _color("#3d7afd")
+purpleyBlue = _color("#5f34e7")
+lightIndigo = _color("#6d5acf")
+swampGreen = _color("#748500")
+brownGreen = _color("#706c11")
+darkMaroon = _color("#3c0008")
+hotPurple = _color("#cb00f5")
+darkForestGreen = _color("#002d04")
+fadedBlue = _color("#658cbb")
+drabGreen = _color("#749551")
+lightLimeGreen = _color("#b9ff66")
+snotGreen = _color("#9dc100")
+yellowish = _color("#faee66")
+lightBlueGreen = _color("#7efbb3")
+bordeaux = _color("#7b002c")
+lightMauve = _color("#c292a1")
+ocean = _color("#017b92")
+marigold = _color("#fcc006")
+muddyGreen = _color("#657432")
+dullOrange = _color("#d8863b")
+steel = _color("#738595")
+electricPurple = _color("#aa23ff")
+fluorescentGreen = _color("#08ff08")
+yellowishBrown = _color("#9b7a01")
+blush = _color("#f29e8e")
+softGreen = _color("#6fc276")
+brightOrange = _color("#ff5b00")
+lemon = _color("#fdff52")
+purpleGrey = _color("#866f85")
+acidGreen = _color("#8ffe09")
+paleLavender = _color("#eecffe")
+violetBlue = _color("#510ac9")
+lightForestGreen = _color("#4f9153")
+burntRed = _color("#9f2305")
+khakiGreen = _color("#728639")
+cerise = _color("#de0c62")
+fadedPurple = _color("#916e99")
+apricot = _color("#ffb16d")
+darkOliveGreen = _color("#3c4d03")
+greyBrown = _color("#7f7053")
+greenGrey = _color("#77926f")
+trueBlue = _color("#010fcc")
+paleViolet = _color("#ceaefa")
+periwinkleBlue = _color("#8f99fb")
+lightSkyBlue = _color("#c6fcff")
+blurple = _color("#5539cc")
+greenBrown = _color("#544e03")
+bluegreen = _color("#017a79")
+brightTeal = _color("#01f9c6")
+brownishYellow = _color("#c9b003")
+peaSoup = _color("#929901")
+forest = _color("#0b5509")
+barneyPurple = _color("#a00498")
+ultramarine = _color("#2000b1")
+purplish = _color("#94568c")
+pukeYellow = _color("#c2be0e")
+bluishGrey = _color("#748b97")
+darkPeriwinkle = _color("#665fd1")
+darkLilac = _color("#9c6da5")
+reddish = _color("#c44240")
+lightMaroon = _color("#a24857")
+dustyPurple = _color("#825f87")
+terraCotta = _color("#c9643b")
+avocado = _color("#90b134")
+marineBlue = _color("#01386a")
+tealGreen = _color("#25a36f")
+slateGrey = _color("#59656d")
+lighterGreen = _color("#75fd63")
+electricGreen = _color("#21fc0d")
+dustyBlue = _color("#5a86ad")
+goldenYellow = _color("#fec615")
+brightYellow = _color("#fffd01")
+lightLavender = _color("#dfc5fe")
+umber = _color("#b26400")
+poop = _color("#7f5e00")
+darkPeach = _color("#de7e5d")
+jungleGreen = _color("#048243")
+eggshell = _color("#ffffd4")
+denim = _color("#3b638c")
+yellowBrown = _color("#b79400")
+dullPurple = _color("#84597e")
+chocolateBrown = _color("#411900")
+wineRed = _color("#7b0323")
+neonBlue = _color("#04d9ff")
+dirtyGreen = _color("#667e2c")
+lightTan = _color("#fbeeac")
+iceBlue = _color("#d7fffe")
+cadetBlue = _color("#4e7496")
+darkMauve = _color("#874c62")
+veryLightBlue = _color("#d5ffff")
+greyPurple = _color("#826d8c")
+pastelPink = _color("#ffbacd")
+veryLightGreen = _color("#d1ffbd")
+darkSkyBlue = _color("#448ee4")
+evergreen = _color("#05472a")
+dullPink = _color("#d5869d")
+aubergine = _color("#3d0734")
+mahogany = _color("#4a0100")
+reddishOrange = _color("#f8481c")
+deepGreen = _color("#02590f")
+vomitGreen = _color("#89a203")
+purplePink = _color("#e03fd8")
+dustyPink = _color("#d58a94")
+fadedGreen = _color("#7bb274")
+camoGreen = _color("#526525")
+pinkyPurple = _color("#c94cbe")
+pinkPurple = _color("#db4bda")
+brownishRed = _color("#9e3623")
+darkRose = _color("#b5485d")
+mud = _color("#735c12")
+brownish = _color("#9c6d57")
+emeraldGreen = _color("#028f1e")
+paleBrown = _color("#b1916e")
+dullBlue = _color("#49759c")
+burntUmber = _color("#a0450e")
+mediumGreen = _color("#39ad48")
+clay = _color("#b66a50")
+lightAqua = _color("#8cffdb")
+lightOliveGreen = _color("#a4be5c")
+brownishOrange = _color("#cb7723")
+darkAqua = _color("#05696b")
+purplishPink = _color("#ce5dae")
+darkSalmon = _color("#c85a53")
+greenishGrey = _color("#96ae8d")
+jade = _color("#1fa774")
+uglyGreen = _color("#7a9703")
+darkBeige = _color("#ac9362")
+emerald = _color("#01a049")
+paleRed = _color("#d9544d")
+lightMagenta = _color("#fa5ff7")
+sky = _color("#82cafc")
+lightCyan = _color("#acfffc")
+yellowOrange = _color("#fcb001")
+reddishPurple = _color("#910951")
+reddishPink = _color("#fe2c54")
+orchid = _color("#c875c4")
+dirtyYellow = _color("#cdc50a")
+orangeRed = _color("#fd411e")
+deepRed = _color("#9a0200")
+orangeBrown = _color("#be6400")
+cobaltBlue = _color("#030aa7")
+neonPink = _color("#fe019a")
+rosePink = _color("#f7879a")
+greyishPurple = _color("#887191")
+raspberry = _color("#b00149")
+aquaGreen = _color("#12e193")
+salmonPink = _color("#fe7b7c")
+tangerine = _color("#ff9408")
+brownishGreen = _color("#6a6e09")
+redBrown = _color("#8b2e16")
+greenishBrown = _color("#696112")
+pumpkin = _color("#e17701")
+pineGreen = _color("#0a481e")
+charcoal = _color("#343837")
+babyPink = _color("#ffb7ce")
+cornflower = _color("#6a79f7")
+blueViolet = _color("#5d06e9")
+chocolate = _color("#3d1c02")
+greyishGreen = _color("#82a67d")
+scarlet = _color("#be0119")
+greenYellow = _color("#c9ff27")
+darkOlive = _color("#373e02")
+sienna = _color("#a9561e")
+pastelPurple = _color("#caa0ff")
+terracotta = _color("#ca6641")
+aquaBlue = _color("#02d8e9")
+sageGreen = _color("#88b378")
+bloodRed = _color("#980002")
+deepPink = _color("#cb0162")
+grass = _color("#5cac2d")
+moss = _color("#769958")
+pastelBlue = _color("#a2bffe")
+bluishGreen = _color("#10a674")
+greenBlue = _color("#06b48b")
+darkTan = _color("#af884a")
+greenishBlue = _color("#0b8b87")
+paleOrange = _color("#ffa756")
+vomit = _color("#a2a415")
+forrestGreen = _color("#154406")
+darkLavender = _color("#856798")
+darkViolet = _color("#34013f")
+purpleBlue = _color("#632de9")
+darkCyan = _color("#0a888a")
+oliveDrab = _color("#6f7632")
+pinkish = _color("#d46a7e")
+cobalt = _color("#1e488f")
+neonPurple = _color("#bc13fe")
+lightTurquoise = _color("#7ef4cc")
+appleGreen = _color("#76cd26")
+dullGreen = _color("#74a662")
+wine = _color("#80013f")
+powderBlue = _color("#b1d1fc")
+offWhite = _color("#ffffe4")
+electricBlue = _color("#0652ff")
+darkTurquoise = _color("#045c5a")
+bluePurple = _color("#5729ce")
+azure = _color("#069af3")
+brightRed = _color("#ff000d")
+pinkishRed = _color("#f10c45")
+cornflowerBlue = _color("#5170d7")
+lightOlive = _color("#acbf69")
+grape = _color("#6c3461")
+greyishBlue = _color("#5e819d")
+purplishBlue = _color("#601ef9")
+yellowishGreen = _color("#b0dd16")
+greenishYellow = _color("#cdfd02")
+mediumBlue = _color("#2c6fbb")
+dustyRose = _color("#c0737a")
+lightViolet = _color("#d6b4fc")
+midnightBlue = _color("#020035")
+bluishPurple = _color("#703be7")
+redOrange = _color("#fd3c06")
+darkMagenta = _color("#960056")
+greenish = _color("#40a368")
+oceanBlue = _color("#03719c")
+coral = _color("#fc5a50")
+cream = _color("#ffffc2")
+reddishBrown = _color("#7f2b0a")
+burntSienna = _color("#b04e0f")
+brick = _color("#a03623")
+sage = _color("#87ae73")
+greyGreen = _color("#789b73")
+white = _color("#ffffff")
+robin_sEggBlue = _color("#98eff9")
+mossGreen = _color("#658b38")
+steelBlue = _color("#5a7d9a")
+eggplant = _color("#380835")
+lightYellow = _color("#fffe7a")
+leafGreen = _color("#5ca904")
+lightGrey = _color("#d8dcd6")
+puke = _color("#a5a502")
+pinkishPurple = _color("#d648d7")
+seaBlue = _color("#047495")
+palePurple = _color("#b790d4")
+slateBlue = _color("#5b7c99")
+blueGrey = _color("#607c8e")
+hunterGreen = _color("#0b4008")
+fuchsia = _color("#ed0dd9")
+crimson = _color("#8c000f")
+paleYellow = _color("#ffff84")
+ochre = _color("#bf9005")
+mustardYellow = _color("#d2bd0a")
+lightRed = _color("#ff474c")
+cerulean = _color("#0485d1")
+palePink = _color("#ffcfdc")
+deepBlue = _color("#040273")
+rust = _color("#a83c09")
+lightTeal = _color("#90e4c1")
+slate = _color("#516572")
+goldenrod = _color("#fac205")
+darkYellow = _color("#d5b60a")
+darkGrey = _color("#363737")
+armyGreen = _color("#4b5d16")
+greyBlue = _color("#6b8ba4")
+seafoam = _color("#80f9ad")
+puce = _color("#a57e52")
+springGreen = _color("#a9f971")
+darkOrange = _color("#c65102")
+sand = _color("#e2ca76")
+pastelGreen = _color("#b0ff9d")
+mint = _color("#9ffeb0")
+lightOrange = _color("#fdaa48")
+brightPink = _color("#fe01b1")
+chartreuse = _color("#c1f80a")
+deepPurple = _color("#36013f")
+darkBrown = _color("#341c02")
+taupe = _color("#b9a281")
+peaGreen = _color("#8eab12")
+pukeGreen = _color("#9aae07")
+kellyGreen = _color("#02ab2e")
+seafoamGreen = _color("#7af9ab")
+blueGreen = _color("#137e6d")
+khaki = _color("#aaa662")
+burgundy = _color("#610023")
+darkTeal = _color("#014d4e")
+brickRed = _color("#8f1402")
+royalPurple = _color("#4b006e")
+plum = _color("#580f41")
+mintGreen = _color("#8fff9f")
+gold = _color("#dbb40c")
+babyBlue = _color("#a2cffe")
+yellowGreen = _color("#c0fb2d")
+brightPurple = _color("#be03fd")
+darkRed = _color("#840000")
+paleBlue = _color("#d0fefe")
+grassGreen = _color("#3f9b0b")
+navy = _color("#01153e")
+aquamarine = _color("#04d8b2")
+burntOrange = _color("#c04e01")
+neonGreen = _color("#0cff0c")
+brightBlue = _color("#0165fc")
+rose = _color("#cf6275")
+lightPink = _color("#ffd1df")
+mustard = _color("#ceb301")
+indigo = _color("#380282")
+lime = _color("#aaff32")
+seaGreen = _color("#53fca1")
+periwinkle = _color("#8e82fe")
+darkPink = _color("#cb416b")
+oliveGreen = _color("#677a04")
+peach = _color("#ffb07c")
+paleGreen = _color("#c7fdb5")
+lightBrown = _color("#ad8150")
+hotPink = _color("#ff028d")
+black = _color("#000000")
+lilac = _color("#cea2fd")
+navyBlue = _color("#001146")
+royalBlue = _color("#0504aa")
+beige = _color("#e6daa6")
+salmon = _color("#ff796c")
+olive = _color("#6e750e")
+maroon = _color("#650021")
+brightGreen = _color("#01ff07")
+darkPurple = _color("#35063e")
+mauve = _color("#ae7181")
+forestGreen = _color("#06470c")
+aqua = _color("#13eac9")
+cyan = _color("#00ffff")
+tan = _color("#d1b26f")
+darkBlue = _color("#00035b")
+lavender = _color("#c79fef")
+turquoise = _color("#06c2ac")
+darkGreen = _color("#033500")
+violet = _color("#9a0eea")
+lightPurple = _color("#bf77f6")
+limeGreen = _color("#89fe05")
+grey = _color("#929591")
+skyBlue = _color("#75bbfd")
+yellow = _color("#ffff14")
+magenta = _color("#c20078")
+lightGreen = _color("#96f97b")
+orange = _color("#f97306")
+teal = _color("#029386")
+lightBlue = _color("#95d0fc")
+red = _color("#e50000")
+brown = _color("#653700")
+pink = _color("#ff81c0")
+blue = _color("#0343df")
+green = _color("#15b01a")
+purple = _color("#7e1e9c")
+
+
+#: xkcdColorMap :: Map String (AlphaColour Double)
+xkcdColorMap = frozendict({
+    "cloudyBlue": cloudyBlue,
+    "darkPastelGreen": darkPastelGreen,
+    "dust": dust,
+    "electricLime": electricLime,
+    "freshGreen": freshGreen,
+    "lightEggplant": lightEggplant,
+    "nastyGreen": nastyGreen,
+    "reallyLightBlue": reallyLightBlue,
+    "tea": tea,
+    "warmPurple": warmPurple,
+    "yellowishTan": yellowishTan,
+    "cement": cement,
+    "darkGrassGreen": darkGrassGreen,
+    "dustyTeal": dustyTeal,
+    "greyTeal": greyTeal,
+    "macaroniAndCheese": macaroniAndCheese,
+    "pinkishTan": pinkishTan,
+    "spruce": spruce,
+    "strongBlue": strongBlue,
+    "toxicGreen": toxicGreen,
+    "windowsBlue": windowsBlue,
+    "blueBlue": blueBlue,
+    "blueWithAHintOfPurple": blueWithAHintOfPurple,
+    "booger": booger,
+    "brightSeaGreen": brightSeaGreen,
+    "darkGreenBlue": darkGreenBlue,
+    "deepTurquoise": deepTurquoise,
+    "greenTeal": greenTeal,
+    "strongPink": strongPink,
+    "bland": bland,
+    "deepAqua": deepAqua,
+    "lavenderPink": lavenderPink,
+    "lightMossGreen": lightMossGreen,
+    "lightSeafoamGreen": lightSeafoamGreen,
+    "oliveYellow": oliveYellow,
+    "pigPink": pigPink,
+    "deepLilac": deepLilac,
+    "desert": desert,
+    "dustyLavender": dustyLavender,
+    "purpleyGrey": purpleyGrey,
+    "purply": purply,
+    "candyPink": candyPink,
+    "lightPastelGreen": lightPastelGreen,
+    "boringGreen": boringGreen,
+    "kiwiGreen": kiwiGreen,
+    "lightGreyGreen": lightGreyGreen,
+    "orangePink": orangePink,
+    "teaGreen": teaGreen,
+    "veryLightBrown": veryLightBrown,
+    "eggShell": eggShell,
+    "eggplantPurple": eggplantPurple,
+    "powderPink": powderPink,
+    "reddishGrey": reddishGrey,
+    "babyShitBrown": babyShitBrown,
+    "liliac": liliac,
+    "stormyBlue": stormyBlue,
+    "uglyBrown": uglyBrown,
+    "custard": custard,
+    "darkishPink": darkishPink,
+    "deepBrown": deepBrown,
+    "greenishBeige": greenishBeige,
+    "manilla": manilla,
+    "offBlue": offBlue,
+    "battleshipGrey": battleshipGrey,
+    "brownyGreen": brownyGreen,
+    "bruise": bruise,
+    "kelleyGreen": kelleyGreen,
+    "sicklyYellow": sicklyYellow,
+    "sunnyYellow": sunnyYellow,
+    "azul": azul,
+    "darkgreen": darkgreen,
+    "green_yellow": green_yellow,
+    "lichen": lichen,
+    "lightLightGreen": lightLightGreen,
+    "paleGold": paleGold,
+    "sunYellow": sunYellow,
+    "tanGreen": tanGreen,
+    "burple": burple,
+    "butterscotch": butterscotch,
+    "toupe": toupe,
+    "darkCream": darkCream,
+    "indianRed": indianRed,
+    "lightLavendar": lightLavendar,
+    "poisonGreen": poisonGreen,
+    "babyPukeGreen": babyPukeGreen,
+    "brightYellowGreen": brightYellowGreen,
+    "charcoalGrey": charcoalGrey,
+    "squash": squash,
+    "cinnamon": cinnamon,
+    "lightPeaGreen": lightPeaGreen,
+    "radioactiveGreen": radioactiveGreen,
+    "rawSienna": rawSienna,
+    "babyPurple": babyPurple,
+    "cocoa": cocoa,
+    "lightRoyalBlue": lightRoyalBlue,
+    "orangeish": orangeish,
+    "rustBrown": rustBrown,
+    "sandBrown": sandBrown,
+    "swamp": swamp,
+    "tealishGreen": tealishGreen,
+    "burntSiena": burntSiena,
+    "camo": camo,
+    "duskBlue": duskBlue,
+    "fern": fern,
+    "oldRose": oldRose,
+    "paleLightGreen": paleLightGreen,
+    "peachyPink": peachyPink,
+    "rosyPink": rosyPink,
+    "lightBluishGreen": lightBluishGreen,
+    "lightBrightGreen": lightBrightGreen,
+    "lightNeonGreen": lightNeonGreen,
+    "lightSeafoam": lightSeafoam,
+    "tiffanyBlue": tiffanyBlue,
+    "washedOutGreen": washedOutGreen,
+    "brownyOrange": brownyOrange,
+    "niceBlue": niceBlue,
+    "sapphire": sapphire,
+    "greyishTeal": greyishTeal,
+    "orangeyYellow": orangeyYellow,
+    "parchment": parchment,
+    "straw": straw,
+    "veryDarkBrown": veryDarkBrown,
+    "terracota": terracota,
+    "uglyBlue": uglyBlue,
+    "clearBlue": clearBlue,
+    "creme": creme,
+    "foamGreen": foamGreen,
+    "grey_green": grey_green,
+    "lightGold": lightGold,
+    "seafoamBlue": seafoamBlue,
+    "topaz": topaz,
+    "violetPink": violetPink,
+    "wintergreen": wintergreen,
+    "yellowTan": yellowTan,
+    "darkFuchsia": darkFuchsia,
+    "indigoBlue": indigoBlue,
+    "lightYellowishGreen": lightYellowishGreen,
+    "paleMagenta": paleMagenta,
+    "richPurple": richPurple,
+    "sunflowerYellow": sunflowerYellow,
+    "green_blue": green_blue,
+    "leather": leather,
+    "racingGreen": racingGreen,
+    "vividPurple": vividPurple,
+    "darkRoyalBlue": darkRoyalBlue,
+    "hazel": hazel,
+    "mutedPink": mutedPink,
+    "boogerGreen": boogerGreen,
+    "canary": canary,
+    "coolGrey": coolGrey,
+    "darkTaupe": darkTaupe,
+    "darkishPurple": darkishPurple,
+    "trueGreen": trueGreen,
+    "coralPink": coralPink,
+    "darkSage": darkSage,
+    "darkSlateBlue": darkSlateBlue,
+    "flatBlue": flatBlue,
+    "mushroom": mushroom,
+    "richBlue": richBlue,
+    "dirtyPurple": dirtyPurple,
+    "greenblue": greenblue,
+    "ickyGreen": ickyGreen,
+    "lightKhaki": lightKhaki,
+    "warmBlue": warmBlue,
+    "darkHotPink": darkHotPink,
+    "deepSeaBlue": deepSeaBlue,
+    "carmine": carmine,
+    "darkYellowGreen": darkYellowGreen,
+    "palePeach": palePeach,
+    "plumPurple": plumPurple,
+    "goldenRod": goldenRod,
+    "neonRed": neonRed,
+    "oldPink": oldPink,
+    "veryPaleBlue": veryPaleBlue,
+    "bloodOrange": bloodOrange,
+    "grapefruit": grapefruit,
+    "sandYellow": sandYellow,
+    "clayBrown": clayBrown,
+    "darkBlueGrey": darkBlueGrey,
+    "flatGreen": flatGreen,
+    "lightGreenBlue": lightGreenBlue,
+    "warmPink": warmPink,
+    "dodgerBlue": dodgerBlue,
+    "grossGreen": grossGreen,
+    "ice": ice,
+    "metallicBlue": metallicBlue,
+    "paleSalmon": paleSalmon,
+    "sapGreen": sapGreen,
+    "algae": algae,
+    "blueyGrey": blueyGrey,
+    "greenyGrey": greenyGrey,
+    "highlighterGreen": highlighterGreen,
+    "lightLightBlue": lightLightBlue,
+    "lightMint": lightMint,
+    "rawUmber": rawUmber,
+    "vividBlue": vividBlue,
+    "deepLavender": deepLavender,
+    "dullTeal": dullTeal,
+    "lightGreenishBlue": lightGreenishBlue,
+    "mudGreen": mudGreen,
+    "pinky": pinky,
+    "redWine": redWine,
+    "shitGreen": shitGreen,
+    "tanBrown": tanBrown,
+    "darkblue": darkblue,
+    "rosa": rosa,
+    "lipstick": lipstick,
+    "paleMauve": paleMauve,
+    "claret": claret,
+    "dandelion": dandelion,
+    "orangered": orangered,
+    "poopGreen": poopGreen,
+    "ruby": ruby,
+    "dark": dark,
+    "greenishTurquoise": greenishTurquoise,
+    "pastelRed": pastelRed,
+    "pissYellow": pissYellow,
+    "brightCyan": brightCyan,
+    "darkCoral": darkCoral,
+    "algaeGreen": algaeGreen,
+    "darkishRed": darkishRed,
+    "reddyBrown": reddyBrown,
+    "blushPink": blushPink,
+    "camouflageGreen": camouflageGreen,
+    "lawnGreen": lawnGreen,
+    "putty": putty,
+    "vibrantBlue": vibrantBlue,
+    "darkSand": darkSand,
+    "purple_blue": purple_blue,
+    "saffron": saffron,
+    "twilight": twilight,
+    "warmBrown": warmBrown,
+    "bluegrey": bluegrey,
+    "bubbleGumPink": bubbleGumPink,
+    "duckEggBlue": duckEggBlue,
+    "greenishCyan": greenishCyan,
+    "petrol": petrol,
+    "royal": royal,
+    "butter": butter,
+    "dustyOrange": dustyOrange,
+    "offYellow": offYellow,
+    "paleOliveGreen": paleOliveGreen,
+    "orangish": orangish,
+    "leaf": leaf,
+    "lightBlueGrey": lightBlueGrey,
+    "driedBlood": driedBlood,
+    "lightishPurple": lightishPurple,
+    "rustyRed": rustyRed,
+    "lavenderBlue": lavenderBlue,
+    "lightGrassGreen": lightGrassGreen,
+    "lightMintGreen": lightMintGreen,
+    "sunflower": sunflower,
+    "velvet": velvet,
+    "brickOrange": brickOrange,
+    "lightishRed": lightishRed,
+    "pureBlue": pureBlue,
+    "twilightBlue": twilightBlue,
+    "violetRed": violetRed,
+    "yellowyBrown": yellowyBrown,
+    "carnation": carnation,
+    "muddyYellow": muddyYellow,
+    "darkSeafoamGreen": darkSeafoamGreen,
+    "deepRose": deepRose,
+    "dustyRed": dustyRed,
+    "grey_blue": grey_blue,
+    "lemonLime": lemonLime,
+    "purple_pink": purple_pink,
+    "brownYellow": brownYellow,
+    "purpleBrown": purpleBrown,
+    "wisteria": wisteria,
+    "bananaYellow": bananaYellow,
+    "lipstickRed": lipstickRed,
+    "waterBlue": waterBlue,
+    "brownGrey": brownGrey,
+    "vibrantPurple": vibrantPurple,
+    "babyGreen": babyGreen,
+    "barfGreen": barfGreen,
+    "eggshellBlue": eggshellBlue,
+    "sandyYellow": sandyYellow,
+    "coolGreen": coolGreen,
+    "pale": pale,
+    "blue_grey": blue_grey,
+    "hotMagenta": hotMagenta,
+    "greyblue": greyblue,
+    "purpley": purpley,
+    "babyShitGreen": babyShitGreen,
+    "brownishPink": brownishPink,
+    "darkAquamarine": darkAquamarine,
+    "diarrhea": diarrhea,
+    "lightMustard": lightMustard,
+    "paleSkyBlue": paleSkyBlue,
+    "turtleGreen": turtleGreen,
+    "brightOlive": brightOlive,
+    "darkGreyBlue": darkGreyBlue,
+    "greenyBrown": greenyBrown,
+    "lemonGreen": lemonGreen,
+    "lightPeriwinkle": lightPeriwinkle,
+    "seaweedGreen": seaweedGreen,
+    "sunshineYellow": sunshineYellow,
+    "uglyPurple": uglyPurple,
+    "mediumPink": mediumPink,
+    "pukeBrown": pukeBrown,
+    "veryLightPink": veryLightPink,
+    "viridian": viridian,
+    "bile": bile,
+    "fadedYellow": fadedYellow,
+    "veryPaleGreen": veryPaleGreen,
+    "vibrantGreen": vibrantGreen,
+    "brightLime": brightLime,
+    "spearmint": spearmint,
+    "lightAquamarine": lightAquamarine,
+    "lightSage": lightSage,
+    "yellowgreen": yellowgreen,
+    "babyPoo": babyPoo,
+    "darkSeafoam": darkSeafoam,
+    "deepTeal": deepTeal,
+    "heather": heather,
+    "rustOrange": rustOrange,
+    "dirtyBlue": dirtyBlue,
+    "fernGreen": fernGreen,
+    "brightLilac": brightLilac,
+    "weirdGreen": weirdGreen,
+    "peacockBlue": peacockBlue,
+    "avocadoGreen": avocadoGreen,
+    "fadedOrange": fadedOrange,
+    "grapePurple": grapePurple,
+    "hotGreen": hotGreen,
+    "limeYellow": limeYellow,
+    "mango": mango,
+    "shamrock": shamrock,
+    "bubblegum": bubblegum,
+    "purplishBrown": purplishBrown,
+    "vomitYellow": vomitYellow,
+    "paleCyan": paleCyan,
+    "keyLime": keyLime,
+    "tomatoRed": tomatoRed,
+    "lightgreen": lightgreen,
+    "merlot": merlot,
+    "nightBlue": nightBlue,
+    "purpleishPink": purpleishPink,
+    "apple": apple,
+    "babyPoopGreen": babyPoopGreen,
+    "greenApple": greenApple,
+    "heliotrope": heliotrope,
+    "yellow_green": yellow_green,
+    "almostBlack": almostBlack,
+    "coolBlue": coolBlue,
+    "leafyGreen": leafyGreen,
+    "mustardBrown": mustardBrown,
+    "dusk": dusk,
+    "dullBrown": dullBrown,
+    "frogGreen": frogGreen,
+    "vividGreen": vividGreen,
+    "brightLightGreen": brightLightGreen,
+    "fluroGreen": fluroGreen,
+    "kiwi": kiwi,
+    "seaweed": seaweed,
+    "navyGreen": navyGreen,
+    "ultramarineBlue": ultramarineBlue,
+    "iris": iris,
+    "pastelOrange": pastelOrange,
+    "yellowishOrange": yellowishOrange,
+    "perrywinkle": perrywinkle,
+    "tealish": tealish,
+    "darkPlum": darkPlum,
+    "pear": pear,
+    "pinkishOrange": pinkishOrange,
+    "midnightPurple": midnightPurple,
+    "lightUrple": lightUrple,
+    "darkMint": darkMint,
+    "greenishTan": greenishTan,
+    "lightBurgundy": lightBurgundy,
+    "turquoiseBlue": turquoiseBlue,
+    "uglyPink": uglyPink,
+    "sandy": sandy,
+    "electricPink": electricPink,
+    "mutedPurple": mutedPurple,
+    "midGreen": midGreen,
+    "greyish": greyish,
+    "neonYellow": neonYellow,
+    "banana": banana,
+    "carnationPink": carnationPink,
+    "tomato": tomato,
+    "sea": sea,
+    "muddyBrown": muddyBrown,
+    "turquoiseGreen": turquoiseGreen,
+    "buff": buff,
+    "fawn": fawn,
+    "mutedBlue": mutedBlue,
+    "paleRose": paleRose,
+    "darkMintGreen": darkMintGreen,
+    "amethyst": amethyst,
+    "blue_green": blue_green,
+    "chestnut": chestnut,
+    "sickGreen": sickGreen,
+    "pea": pea,
+    "rustyOrange": rustyOrange,
+    "stone": stone,
+    "roseRed": roseRed,
+    "paleAqua": paleAqua,
+    "deepOrange": deepOrange,
+    "earth": earth,
+    "mossyGreen": mossyGreen,
+    "grassyGreen": grassyGreen,
+    "paleLimeGreen": paleLimeGreen,
+    "lightGreyBlue": lightGreyBlue,
+    "paleGrey": paleGrey,
+    "asparagus": asparagus,
+    "blueberry": blueberry,
+    "purpleRed": purpleRed,
+    "paleLime": paleLime,
+    "greenishTeal": greenishTeal,
+    "caramel": caramel,
+    "deepMagenta": deepMagenta,
+    "lightPeach": lightPeach,
+    "milkChocolate": milkChocolate,
+    "ocher": ocher,
+    "offGreen": offGreen,
+    "purplyPink": purplyPink,
+    "lightblue": lightblue,
+    "duskyBlue": duskyBlue,
+    "golden": golden,
+    "lightBeige": lightBeige,
+    "butterYellow": butterYellow,
+    "duskyPurple": duskyPurple,
+    "frenchBlue": frenchBlue,
+    "uglyYellow": uglyYellow,
+    "greenyYellow": greenyYellow,
+    "orangishRed": orangishRed,
+    "shamrockGreen": shamrockGreen,
+    "orangishBrown": orangishBrown,
+    "treeGreen": treeGreen,
+    "deepViolet": deepViolet,
+    "gunmetal": gunmetal,
+    "blue_purple": blue_purple,
+    "cherry": cherry,
+    "sandyBrown": sandyBrown,
+    "warmGrey": warmGrey,
+    "darkIndigo": darkIndigo,
+    "midnight": midnight,
+    "blueyGreen": blueyGreen,
+    "greyPink": greyPink,
+    "softPurple": softPurple,
+    "blood": blood,
+    "brownRed": brownRed,
+    "mediumGrey": mediumGrey,
+    "berry": berry,
+    "poo": poo,
+    "purpleyPink": purpleyPink,
+    "lightSalmon": lightSalmon,
+    "snot": snot,
+    "easterPurple": easterPurple,
+    "lightYellowGreen": lightYellowGreen,
+    "darkNavyBlue": darkNavyBlue,
+    "drab": drab,
+    "lightRose": lightRose,
+    "rouge": rouge,
+    "purplishRed": purplishRed,
+    "slimeGreen": slimeGreen,
+    "babyPoop": babyPoop,
+    "irishGreen": irishGreen,
+    "pink_purple": pink_purple,
+    "darkNavy": darkNavy,
+    "greenyBlue": greenyBlue,
+    "lightPlum": lightPlum,
+    "pinkishGrey": pinkishGrey,
+    "dirtyOrange": dirtyOrange,
+    "rustRed": rustRed,
+    "paleLilac": paleLilac,
+    "orangeyRed": orangeyRed,
+    "primaryBlue": primaryBlue,
+    "kermitGreen": kermitGreen,
+    "brownishPurple": brownishPurple,
+    "murkyGreen": murkyGreen,
+    "wheat": wheat,
+    "veryDarkPurple": veryDarkPurple,
+    "bottleGreen": bottleGreen,
+    "watermelon": watermelon,
+    "deepSkyBlue": deepSkyBlue,
+    "fireEngineRed": fireEngineRed,
+    "yellowOchre": yellowOchre,
+    "pumpkinOrange": pumpkinOrange,
+    "paleOlive": paleOlive,
+    "lightLilac": lightLilac,
+    "lightishGreen": lightishGreen,
+    "carolinaBlue": carolinaBlue,
+    "mulberry": mulberry,
+    "shockingPink": shockingPink,
+    "auburn": auburn,
+    "brightLimeGreen": brightLimeGreen,
+    "celadon": celadon,
+    "pinkishBrown": pinkishBrown,
+    "pooBrown": pooBrown,
+    "brightSkyBlue": brightSkyBlue,
+    "celery": celery,
+    "dirtBrown": dirtBrown,
+    "strawberry": strawberry,
+    "darkLime": darkLime,
+    "copper": copper,
+    "mediumBrown": mediumBrown,
+    "mutedGreen": mutedGreen,
+    "robin'sEgg": robin_sEgg,
+    "brightAqua": brightAqua,
+    "brightLavender": brightLavender,
+    "ivory": ivory,
+    "veryLightPurple": veryLightPurple,
+    "lightNavy": lightNavy,
+    "pinkRed": pinkRed,
+    "oliveBrown": oliveBrown,
+    "poopBrown": poopBrown,
+    "mustardGreen": mustardGreen,
+    "oceanGreen": oceanGreen,
+    "veryDarkBlue": veryDarkBlue,
+    "dustyGreen": dustyGreen,
+    "lightNavyBlue": lightNavyBlue,
+    "mintyGreen": mintyGreen,
+    "adobe": adobe,
+    "barney": barney,
+    "jadeGreen": jadeGreen,
+    "brightLightBlue": brightLightBlue,
+    "lightLime": lightLime,
+    "darkKhaki": darkKhaki,
+    "orangeYellow": orangeYellow,
+    "ocre": ocre,
+    "maize": maize,
+    "fadedPink": fadedPink,
+    "britishRacingGreen": britishRacingGreen,
+    "sandstone": sandstone,
+    "mudBrown": mudBrown,
+    "lightSeaGreen": lightSeaGreen,
+    "robinEggBlue": robinEggBlue,
+    "aquaMarine": aquaMarine,
+    "darkSeaGreen": darkSeaGreen,
+    "softPink": softPink,
+    "orangeyBrown": orangeyBrown,
+    "cherryRed": cherryRed,
+    "burntYellow": burntYellow,
+    "brownishGrey": brownishGrey,
+    "camel": camel,
+    "purplishGrey": purplishGrey,
+    "marine": marine,
+    "greyishPink": greyishPink,
+    "paleTurquoise": paleTurquoise,
+    "pastelYellow": pastelYellow,
+    "blueyPurple": blueyPurple,
+    "canaryYellow": canaryYellow,
+    "fadedRed": fadedRed,
+    "sepia": sepia,
+    "coffee": coffee,
+    "brightMagenta": brightMagenta,
+    "mocha": mocha,
+    "ecru": ecru,
+    "purpleish": purpleish,
+    "cranberry": cranberry,
+    "darkishGreen": darkishGreen,
+    "brownOrange": brownOrange,
+    "duskyRose": duskyRose,
+    "melon": melon,
+    "sicklyGreen": sicklyGreen,
+    "silver": silver,
+    "purplyBlue": purplyBlue,
+    "purpleishBlue": purpleishBlue,
+    "hospitalGreen": hospitalGreen,
+    "shitBrown": shitBrown,
+    "midBlue": midBlue,
+    "amber": amber,
+    "easterGreen": easterGreen,
+    "softBlue": softBlue,
+    "ceruleanBlue": ceruleanBlue,
+    "goldenBrown": goldenBrown,
+    "brightTurquoise": brightTurquoise,
+    "redPink": redPink,
+    "redPurple": redPurple,
+    "greyishBrown": greyishBrown,
+    "vermillion": vermillion,
+    "russet": russet,
+    "steelGrey": steelGrey,
+    "lighterPurple": lighterPurple,
+    "brightViolet": brightViolet,
+    "prussianBlue": prussianBlue,
+    "slateGreen": slateGreen,
+    "dirtyPink": dirtyPink,
+    "darkBlueGreen": darkBlueGreen,
+    "pine": pine,
+    "yellowyGreen": yellowyGreen,
+    "darkGold": darkGold,
+    "bluish": bluish,
+    "darkishBlue": darkishBlue,
+    "dullRed": dullRed,
+    "pinkyRed": pinkyRed,
+    "bronze": bronze,
+    "paleTeal": paleTeal,
+    "militaryGreen": militaryGreen,
+    "barbiePink": barbiePink,
+    "bubblegumPink": bubblegumPink,
+    "peaSoupGreen": peaSoupGreen,
+    "darkMustard": darkMustard,
+    "shit": shit,
+    "mediumPurple": mediumPurple,
+    "veryDarkGreen": veryDarkGreen,
+    "dirt": dirt,
+    "duskyPink": duskyPink,
+    "redViolet": redViolet,
+    "lemonYellow": lemonYellow,
+    "pistachio": pistachio,
+    "dullYellow": dullYellow,
+    "darkLimeGreen": darkLimeGreen,
+    "denimBlue": denimBlue,
+    "tealBlue": tealBlue,
+    "lightishBlue": lightishBlue,
+    "purpleyBlue": purpleyBlue,
+    "lightIndigo": lightIndigo,
+    "swampGreen": swampGreen,
+    "brownGreen": brownGreen,
+    "darkMaroon": darkMaroon,
+    "hotPurple": hotPurple,
+    "darkForestGreen": darkForestGreen,
+    "fadedBlue": fadedBlue,
+    "drabGreen": drabGreen,
+    "lightLimeGreen": lightLimeGreen,
+    "snotGreen": snotGreen,
+    "yellowish": yellowish,
+    "lightBlueGreen": lightBlueGreen,
+    "bordeaux": bordeaux,
+    "lightMauve": lightMauve,
+    "ocean": ocean,
+    "marigold": marigold,
+    "muddyGreen": muddyGreen,
+    "dullOrange": dullOrange,
+    "steel": steel,
+    "electricPurple": electricPurple,
+    "fluorescentGreen": fluorescentGreen,
+    "yellowishBrown": yellowishBrown,
+    "blush": blush,
+    "softGreen": softGreen,
+    "brightOrange": brightOrange,
+    "lemon": lemon,
+    "purpleGrey": purpleGrey,
+    "acidGreen": acidGreen,
+    "paleLavender": paleLavender,
+    "violetBlue": violetBlue,
+    "lightForestGreen": lightForestGreen,
+    "burntRed": burntRed,
+    "khakiGreen": khakiGreen,
+    "cerise": cerise,
+    "fadedPurple": fadedPurple,
+    "apricot": apricot,
+    "darkOliveGreen": darkOliveGreen,
+    "greyBrown": greyBrown,
+    "greenGrey": greenGrey,
+    "trueBlue": trueBlue,
+    "paleViolet": paleViolet,
+    "periwinkleBlue": periwinkleBlue,
+    "lightSkyBlue": lightSkyBlue,
+    "blurple": blurple,
+    "greenBrown": greenBrown,
+    "bluegreen": bluegreen,
+    "brightTeal": brightTeal,
+    "brownishYellow": brownishYellow,
+    "peaSoup": peaSoup,
+    "forest": forest,
+    "barneyPurple": barneyPurple,
+    "ultramarine": ultramarine,
+    "purplish": purplish,
+    "pukeYellow": pukeYellow,
+    "bluishGrey": bluishGrey,
+    "darkPeriwinkle": darkPeriwinkle,
+    "darkLilac": darkLilac,
+    "reddish": reddish,
+    "lightMaroon": lightMaroon,
+    "dustyPurple": dustyPurple,
+    "terraCotta": terraCotta,
+    "avocado": avocado,
+    "marineBlue": marineBlue,
+    "tealGreen": tealGreen,
+    "slateGrey": slateGrey,
+    "lighterGreen": lighterGreen,
+    "electricGreen": electricGreen,
+    "dustyBlue": dustyBlue,
+    "goldenYellow": goldenYellow,
+    "brightYellow": brightYellow,
+    "lightLavender": lightLavender,
+    "umber": umber,
+    "poop": poop,
+    "darkPeach": darkPeach,
+    "jungleGreen": jungleGreen,
+    "eggshell": eggshell,
+    "denim": denim,
+    "yellowBrown": yellowBrown,
+    "dullPurple": dullPurple,
+    "chocolateBrown": chocolateBrown,
+    "wineRed": wineRed,
+    "neonBlue": neonBlue,
+    "dirtyGreen": dirtyGreen,
+    "lightTan": lightTan,
+    "iceBlue": iceBlue,
+    "cadetBlue": cadetBlue,
+    "darkMauve": darkMauve,
+    "veryLightBlue": veryLightBlue,
+    "greyPurple": greyPurple,
+    "pastelPink": pastelPink,
+    "veryLightGreen": veryLightGreen,
+    "darkSkyBlue": darkSkyBlue,
+    "evergreen": evergreen,
+    "dullPink": dullPink,
+    "aubergine": aubergine,
+    "mahogany": mahogany,
+    "reddishOrange": reddishOrange,
+    "deepGreen": deepGreen,
+    "vomitGreen": vomitGreen,
+    "purplePink": purplePink,
+    "dustyPink": dustyPink,
+    "fadedGreen": fadedGreen,
+    "camoGreen": camoGreen,
+    "pinkyPurple": pinkyPurple,
+    "pinkPurple": pinkPurple,
+    "brownishRed": brownishRed,
+    "darkRose": darkRose,
+    "mud": mud,
+    "brownish": brownish,
+    "emeraldGreen": emeraldGreen,
+    "paleBrown": paleBrown,
+    "dullBlue": dullBlue,
+    "burntUmber": burntUmber,
+    "mediumGreen": mediumGreen,
+    "clay": clay,
+    "lightAqua": lightAqua,
+    "lightOliveGreen": lightOliveGreen,
+    "brownishOrange": brownishOrange,
+    "darkAqua": darkAqua,
+    "purplishPink": purplishPink,
+    "darkSalmon": darkSalmon,
+    "greenishGrey": greenishGrey,
+    "jade": jade,
+    "uglyGreen": uglyGreen,
+    "darkBeige": darkBeige,
+    "emerald": emerald,
+    "paleRed": paleRed,
+    "lightMagenta": lightMagenta,
+    "sky": sky,
+    "lightCyan": lightCyan,
+    "yellowOrange": yellowOrange,
+    "reddishPurple": reddishPurple,
+    "reddishPink": reddishPink,
+    "orchid": orchid,
+    "dirtyYellow": dirtyYellow,
+    "orangeRed": orangeRed,
+    "deepRed": deepRed,
+    "orangeBrown": orangeBrown,
+    "cobaltBlue": cobaltBlue,
+    "neonPink": neonPink,
+    "rosePink": rosePink,
+    "greyishPurple": greyishPurple,
+    "raspberry": raspberry,
+    "aquaGreen": aquaGreen,
+    "salmonPink": salmonPink,
+    "tangerine": tangerine,
+    "brownishGreen": brownishGreen,
+    "redBrown": redBrown,
+    "greenishBrown": greenishBrown,
+    "pumpkin": pumpkin,
+    "pineGreen": pineGreen,
+    "charcoal": charcoal,
+    "babyPink": babyPink,
+    "cornflower": cornflower,
+    "blueViolet": blueViolet,
+    "chocolate": chocolate,
+    "greyishGreen": greyishGreen,
+    "scarlet": scarlet,
+    "greenYellow": greenYellow,
+    "darkOlive": darkOlive,
+    "sienna": sienna,
+    "pastelPurple": pastelPurple,
+    "terracotta": terracotta,
+    "aquaBlue": aquaBlue,
+    "sageGreen": sageGreen,
+    "bloodRed": bloodRed,
+    "deepPink": deepPink,
+    "grass": grass,
+    "moss": moss,
+    "pastelBlue": pastelBlue,
+    "bluishGreen": bluishGreen,
+    "greenBlue": greenBlue,
+    "darkTan": darkTan,
+    "greenishBlue": greenishBlue,
+    "paleOrange": paleOrange,
+    "vomit": vomit,
+    "forrestGreen": forrestGreen,
+    "darkLavender": darkLavender,
+    "darkViolet": darkViolet,
+    "purpleBlue": purpleBlue,
+    "darkCyan": darkCyan,
+    "oliveDrab": oliveDrab,
+    "pinkish": pinkish,
+    "cobalt": cobalt,
+    "neonPurple": neonPurple,
+    "lightTurquoise": lightTurquoise,
+    "appleGreen": appleGreen,
+    "dullGreen": dullGreen,
+    "wine": wine,
+    "powderBlue": powderBlue,
+    "offWhite": offWhite,
+    "electricBlue": electricBlue,
+    "darkTurquoise": darkTurquoise,
+    "bluePurple": bluePurple,
+    "azure": azure,
+    "brightRed": brightRed,
+    "pinkishRed": pinkishRed,
+    "cornflowerBlue": cornflowerBlue,
+    "lightOlive": lightOlive,
+    "grape": grape,
+    "greyishBlue": greyishBlue,
+    "purplishBlue": purplishBlue,
+    "yellowishGreen": yellowishGreen,
+    "greenishYellow": greenishYellow,
+    "mediumBlue": mediumBlue,
+    "dustyRose": dustyRose,
+    "lightViolet": lightViolet,
+    "midnightBlue": midnightBlue,
+    "bluishPurple": bluishPurple,
+    "redOrange": redOrange,
+    "darkMagenta": darkMagenta,
+    "greenish": greenish,
+    "oceanBlue": oceanBlue,
+    "coral": coral,
+    "cream": cream,
+    "reddishBrown": reddishBrown,
+    "burntSienna": burntSienna,
+    "brick": brick,
+    "sage": sage,
+    "greyGreen": greyGreen,
+    "white": white,
+    "robin'sEggBlue": robin_sEggBlue,
+    "mossGreen": mossGreen,
+    "steelBlue": steelBlue,
+    "eggplant": eggplant,
+    "lightYellow": lightYellow,
+    "leafGreen": leafGreen,
+    "lightGrey": lightGrey,
+    "puke": puke,
+    "pinkishPurple": pinkishPurple,
+    "seaBlue": seaBlue,
+    "palePurple": palePurple,
+    "slateBlue": slateBlue,
+    "blueGrey": blueGrey,
+    "hunterGreen": hunterGreen,
+    "fuchsia": fuchsia,
+    "crimson": crimson,
+    "paleYellow": paleYellow,
+    "ochre": ochre,
+    "mustardYellow": mustardYellow,
+    "lightRed": lightRed,
+    "cerulean": cerulean,
+    "palePink": palePink,
+    "deepBlue": deepBlue,
+    "rust": rust,
+    "lightTeal": lightTeal,
+    "slate": slate,
+    "goldenrod": goldenrod,
+    "darkYellow": darkYellow,
+    "darkGrey": darkGrey,
+    "armyGreen": armyGreen,
+    "greyBlue": greyBlue,
+    "seafoam": seafoam,
+    "puce": puce,
+    "springGreen": springGreen,
+    "darkOrange": darkOrange,
+    "sand": sand,
+    "pastelGreen": pastelGreen,
+    "mint": mint,
+    "lightOrange": lightOrange,
+    "brightPink": brightPink,
+    "chartreuse": chartreuse,
+    "deepPurple": deepPurple,
+    "darkBrown": darkBrown,
+    "taupe": taupe,
+    "peaGreen": peaGreen,
+    "pukeGreen": pukeGreen,
+    "kellyGreen": kellyGreen,
+    "seafoamGreen": seafoamGreen,
+    "blueGreen": blueGreen,
+    "khaki": khaki,
+    "burgundy": burgundy,
+    "darkTeal": darkTeal,
+    "brickRed": brickRed,
+    "royalPurple": royalPurple,
+    "plum": plum,
+    "mintGreen": mintGreen,
+    "gold": gold,
+    "babyBlue": babyBlue,
+    "yellowGreen": yellowGreen,
+    "brightPurple": brightPurple,
+    "darkRed": darkRed,
+    "paleBlue": paleBlue,
+    "grassGreen": grassGreen,
+    "navy": navy,
+    "aquamarine": aquamarine,
+    "burntOrange": burntOrange,
+    "neonGreen": neonGreen,
+    "brightBlue": brightBlue,
+    "rose": rose,
+    "lightPink": lightPink,
+    "mustard": mustard,
+    "indigo": indigo,
+    "lime": lime,
+    "seaGreen": seaGreen,
+    "periwinkle": periwinkle,
+    "darkPink": darkPink,
+    "oliveGreen": oliveGreen,
+    "peach": peach,
+    "paleGreen": paleGreen,
+    "lightBrown": lightBrown,
+    "hotPink": hotPink,
+    "black": black,
+    "lilac": lilac,
+    "navyBlue": navyBlue,
+    "royalBlue": royalBlue,
+    "beige": beige,
+    "salmon": salmon,
+    "olive": olive,
+    "maroon": maroon,
+    "brightGreen": brightGreen,
+    "darkPurple": darkPurple,
+    "mauve": mauve,
+    "forestGreen": forestGreen,
+    "aqua": aqua,
+    "cyan": cyan,
+    "tan": tan,
+    "darkBlue": darkBlue,
+    "lavender": lavender,
+    "turquoise": turquoise,
+    "darkGreen": darkGreen,
+    "violet": violet,
+    "lightPurple": lightPurple,
+    "limeGreen": limeGreen,
+    "grey": grey,
+    "skyBlue": skyBlue,
+    "yellow": yellow,
+    "magenta": magenta,
+    "lightGreen": lightGreen,
+    "orange": orange,
+    "teal": teal,
+    "lightBlue": lightBlue,
+    "red": red,
+    "brown": brown,
+    "pink": pink,
+    "blue": blue,
+    "green": green,
+    "purple": purple,
+})
+
+__all__ = [
+    "cloudyBlue",
+    "darkPastelGreen",
+    "dust",
+    "electricLime",
+    "freshGreen",
+    "lightEggplant",
+    "nastyGreen",
+    "reallyLightBlue",
+    "tea",
+    "warmPurple",
+    "yellowishTan",
+    "cement",
+    "darkGrassGreen",
+    "dustyTeal",
+    "greyTeal",
+    "macaroniAndCheese",
+    "pinkishTan",
+    "spruce",
+    "strongBlue",
+    "toxicGreen",
+    "windowsBlue",
+    "blueBlue",
+    "blueWithAHintOfPurple",
+    "booger",
+    "brightSeaGreen",
+    "darkGreenBlue",
+    "deepTurquoise",
+    "greenTeal",
+    "strongPink",
+    "bland",
+    "deepAqua",
+    "lavenderPink",
+    "lightMossGreen",
+    "lightSeafoamGreen",
+    "oliveYellow",
+    "pigPink",
+    "deepLilac",
+    "desert",
+    "dustyLavender",
+    "purpleyGrey",
+    "purply",
+    "candyPink",
+    "lightPastelGreen",
+    "boringGreen",
+    "kiwiGreen",
+    "lightGreyGreen",
+    "orangePink",
+    "teaGreen",
+    "veryLightBrown",
+    "eggShell",
+    "eggplantPurple",
+    "powderPink",
+    "reddishGrey",
+    "babyShitBrown",
+    "liliac",
+    "stormyBlue",
+    "uglyBrown",
+    "custard",
+    "darkishPink",
+    "deepBrown",
+    "greenishBeige",
+    "manilla",
+    "offBlue",
+    "battleshipGrey",
+    "brownyGreen",
+    "bruise",
+    "kelleyGreen",
+    "sicklyYellow",
+    "sunnyYellow",
+    "azul",
+    "darkgreen",
+    "green_yellow",
+    "lichen",
+    "lightLightGreen",
+    "paleGold",
+    "sunYellow",
+    "tanGreen",
+    "burple",
+    "butterscotch",
+    "toupe",
+    "darkCream",
+    "indianRed",
+    "lightLavendar",
+    "poisonGreen",
+    "babyPukeGreen",
+    "brightYellowGreen",
+    "charcoalGrey",
+    "squash",
+    "cinnamon",
+    "lightPeaGreen",
+    "radioactiveGreen",
+    "rawSienna",
+    "babyPurple",
+    "cocoa",
+    "lightRoyalBlue",
+    "orangeish",
+    "rustBrown",
+    "sandBrown",
+    "swamp",
+    "tealishGreen",
+    "burntSiena",
+    "camo",
+    "duskBlue",
+    "fern",
+    "oldRose",
+    "paleLightGreen",
+    "peachyPink",
+    "rosyPink",
+    "lightBluishGreen",
+    "lightBrightGreen",
+    "lightNeonGreen",
+    "lightSeafoam",
+    "tiffanyBlue",
+    "washedOutGreen",
+    "brownyOrange",
+    "niceBlue",
+    "sapphire",
+    "greyishTeal",
+    "orangeyYellow",
+    "parchment",
+    "straw",
+    "veryDarkBrown",
+    "terracota",
+    "uglyBlue",
+    "clearBlue",
+    "creme",
+    "foamGreen",
+    "grey_green",
+    "lightGold",
+    "seafoamBlue",
+    "topaz",
+    "violetPink",
+    "wintergreen",
+    "yellowTan",
+    "darkFuchsia",
+    "indigoBlue",
+    "lightYellowishGreen",
+    "paleMagenta",
+    "richPurple",
+    "sunflowerYellow",
+    "green_blue",
+    "leather",
+    "racingGreen",
+    "vividPurple",
+    "darkRoyalBlue",
+    "hazel",
+    "mutedPink",
+    "boogerGreen",
+    "canary",
+    "coolGrey",
+    "darkTaupe",
+    "darkishPurple",
+    "trueGreen",
+    "coralPink",
+    "darkSage",
+    "darkSlateBlue",
+    "flatBlue",
+    "mushroom",
+    "richBlue",
+    "dirtyPurple",
+    "greenblue",
+    "ickyGreen",
+    "lightKhaki",
+    "warmBlue",
+    "darkHotPink",
+    "deepSeaBlue",
+    "carmine",
+    "darkYellowGreen",
+    "palePeach",
+    "plumPurple",
+    "goldenRod",
+    "neonRed",
+    "oldPink",
+    "veryPaleBlue",
+    "bloodOrange",
+    "grapefruit",
+    "sandYellow",
+    "clayBrown",
+    "darkBlueGrey",
+    "flatGreen",
+    "lightGreenBlue",
+    "warmPink",
+    "dodgerBlue",
+    "grossGreen",
+    "ice",
+    "metallicBlue",
+    "paleSalmon",
+    "sapGreen",
+    "algae",
+    "blueyGrey",
+    "greenyGrey",
+    "highlighterGreen",
+    "lightLightBlue",
+    "lightMint",
+    "rawUmber",
+    "vividBlue",
+    "deepLavender",
+    "dullTeal",
+    "lightGreenishBlue",
+    "mudGreen",
+    "pinky",
+    "redWine",
+    "shitGreen",
+    "tanBrown",
+    "darkblue",
+    "rosa",
+    "lipstick",
+    "paleMauve",
+    "claret",
+    "dandelion",
+    "orangered",
+    "poopGreen",
+    "ruby",
+    "dark",
+    "greenishTurquoise",
+    "pastelRed",
+    "pissYellow",
+    "brightCyan",
+    "darkCoral",
+    "algaeGreen",
+    "darkishRed",
+    "reddyBrown",
+    "blushPink",
+    "camouflageGreen",
+    "lawnGreen",
+    "putty",
+    "vibrantBlue",
+    "darkSand",
+    "purple_blue",
+    "saffron",
+    "twilight",
+    "warmBrown",
+    "bluegrey",
+    "bubbleGumPink",
+    "duckEggBlue",
+    "greenishCyan",
+    "petrol",
+    "royal",
+    "butter",
+    "dustyOrange",
+    "offYellow",
+    "paleOliveGreen",
+    "orangish",
+    "leaf",
+    "lightBlueGrey",
+    "driedBlood",
+    "lightishPurple",
+    "rustyRed",
+    "lavenderBlue",
+    "lightGrassGreen",
+    "lightMintGreen",
+    "sunflower",
+    "velvet",
+    "brickOrange",
+    "lightishRed",
+    "pureBlue",
+    "twilightBlue",
+    "violetRed",
+    "yellowyBrown",
+    "carnation",
+    "muddyYellow",
+    "darkSeafoamGreen",
+    "deepRose",
+    "dustyRed",
+    "grey_blue",
+    "lemonLime",
+    "purple_pink",
+    "brownYellow",
+    "purpleBrown",
+    "wisteria",
+    "bananaYellow",
+    "lipstickRed",
+    "waterBlue",
+    "brownGrey",
+    "vibrantPurple",
+    "babyGreen",
+    "barfGreen",
+    "eggshellBlue",
+    "sandyYellow",
+    "coolGreen",
+    "pale",
+    "blue_grey",
+    "hotMagenta",
+    "greyblue",
+    "purpley",
+    "babyShitGreen",
+    "brownishPink",
+    "darkAquamarine",
+    "diarrhea",
+    "lightMustard",
+    "paleSkyBlue",
+    "turtleGreen",
+    "brightOlive",
+    "darkGreyBlue",
+    "greenyBrown",
+    "lemonGreen",
+    "lightPeriwinkle",
+    "seaweedGreen",
+    "sunshineYellow",
+    "uglyPurple",
+    "mediumPink",
+    "pukeBrown",
+    "veryLightPink",
+    "viridian",
+    "bile",
+    "fadedYellow",
+    "veryPaleGreen",
+    "vibrantGreen",
+    "brightLime",
+    "spearmint",
+    "lightAquamarine",
+    "lightSage",
+    "yellowgreen",
+    "babyPoo",
+    "darkSeafoam",
+    "deepTeal",
+    "heather",
+    "rustOrange",
+    "dirtyBlue",
+    "fernGreen",
+    "brightLilac",
+    "weirdGreen",
+    "peacockBlue",
+    "avocadoGreen",
+    "fadedOrange",
+    "grapePurple",
+    "hotGreen",
+    "limeYellow",
+    "mango",
+    "shamrock",
+    "bubblegum",
+    "purplishBrown",
+    "vomitYellow",
+    "paleCyan",
+    "keyLime",
+    "tomatoRed",
+    "lightgreen",
+    "merlot",
+    "nightBlue",
+    "purpleishPink",
+    "apple",
+    "babyPoopGreen",
+    "greenApple",
+    "heliotrope",
+    "yellow_green",
+    "almostBlack",
+    "coolBlue",
+    "leafyGreen",
+    "mustardBrown",
+    "dusk",
+    "dullBrown",
+    "frogGreen",
+    "vividGreen",
+    "brightLightGreen",
+    "fluroGreen",
+    "kiwi",
+    "seaweed",
+    "navyGreen",
+    "ultramarineBlue",
+    "iris",
+    "pastelOrange",
+    "yellowishOrange",
+    "perrywinkle",
+    "tealish",
+    "darkPlum",
+    "pear",
+    "pinkishOrange",
+    "midnightPurple",
+    "lightUrple",
+    "darkMint",
+    "greenishTan",
+    "lightBurgundy",
+    "turquoiseBlue",
+    "uglyPink",
+    "sandy",
+    "electricPink",
+    "mutedPurple",
+    "midGreen",
+    "greyish",
+    "neonYellow",
+    "banana",
+    "carnationPink",
+    "tomato",
+    "sea",
+    "muddyBrown",
+    "turquoiseGreen",
+    "buff",
+    "fawn",
+    "mutedBlue",
+    "paleRose",
+    "darkMintGreen",
+    "amethyst",
+    "blue_green",
+    "chestnut",
+    "sickGreen",
+    "pea",
+    "rustyOrange",
+    "stone",
+    "roseRed",
+    "paleAqua",
+    "deepOrange",
+    "earth",
+    "mossyGreen",
+    "grassyGreen",
+    "paleLimeGreen",
+    "lightGreyBlue",
+    "paleGrey",
+    "asparagus",
+    "blueberry",
+    "purpleRed",
+    "paleLime",
+    "greenishTeal",
+    "caramel",
+    "deepMagenta",
+    "lightPeach",
+    "milkChocolate",
+    "ocher",
+    "offGreen",
+    "purplyPink",
+    "lightblue",
+    "duskyBlue",
+    "golden",
+    "lightBeige",
+    "butterYellow",
+    "duskyPurple",
+    "frenchBlue",
+    "uglyYellow",
+    "greenyYellow",
+    "orangishRed",
+    "shamrockGreen",
+    "orangishBrown",
+    "treeGreen",
+    "deepViolet",
+    "gunmetal",
+    "blue_purple",
+    "cherry",
+    "sandyBrown",
+    "warmGrey",
+    "darkIndigo",
+    "midnight",
+    "blueyGreen",
+    "greyPink",
+    "softPurple",
+    "blood",
+    "brownRed",
+    "mediumGrey",
+    "berry",
+    "poo",
+    "purpleyPink",
+    "lightSalmon",
+    "snot",
+    "easterPurple",
+    "lightYellowGreen",
+    "darkNavyBlue",
+    "drab",
+    "lightRose",
+    "rouge",
+    "purplishRed",
+    "slimeGreen",
+    "babyPoop",
+    "irishGreen",
+    "pink_purple",
+    "darkNavy",
+    "greenyBlue",
+    "lightPlum",
+    "pinkishGrey",
+    "dirtyOrange",
+    "rustRed",
+    "paleLilac",
+    "orangeyRed",
+    "primaryBlue",
+    "kermitGreen",
+    "brownishPurple",
+    "murkyGreen",
+    "wheat",
+    "veryDarkPurple",
+    "bottleGreen",
+    "watermelon",
+    "deepSkyBlue",
+    "fireEngineRed",
+    "yellowOchre",
+    "pumpkinOrange",
+    "paleOlive",
+    "lightLilac",
+    "lightishGreen",
+    "carolinaBlue",
+    "mulberry",
+    "shockingPink",
+    "auburn",
+    "brightLimeGreen",
+    "celadon",
+    "pinkishBrown",
+    "pooBrown",
+    "brightSkyBlue",
+    "celery",
+    "dirtBrown",
+    "strawberry",
+    "darkLime",
+    "copper",
+    "mediumBrown",
+    "mutedGreen",
+    "robin_sEgg",
+    "brightAqua",
+    "brightLavender",
+    "ivory",
+    "veryLightPurple",
+    "lightNavy",
+    "pinkRed",
+    "oliveBrown",
+    "poopBrown",
+    "mustardGreen",
+    "oceanGreen",
+    "veryDarkBlue",
+    "dustyGreen",
+    "lightNavyBlue",
+    "mintyGreen",
+    "adobe",
+    "barney",
+    "jadeGreen",
+    "brightLightBlue",
+    "lightLime",
+    "darkKhaki",
+    "orangeYellow",
+    "ocre",
+    "maize",
+    "fadedPink",
+    "britishRacingGreen",
+    "sandstone",
+    "mudBrown",
+    "lightSeaGreen",
+    "robinEggBlue",
+    "aquaMarine",
+    "darkSeaGreen",
+    "softPink",
+    "orangeyBrown",
+    "cherryRed",
+    "burntYellow",
+    "brownishGrey",
+    "camel",
+    "purplishGrey",
+    "marine",
+    "greyishPink",
+    "paleTurquoise",
+    "pastelYellow",
+    "blueyPurple",
+    "canaryYellow",
+    "fadedRed",
+    "sepia",
+    "coffee",
+    "brightMagenta",
+    "mocha",
+    "ecru",
+    "purpleish",
+    "cranberry",
+    "darkishGreen",
+    "brownOrange",
+    "duskyRose",
+    "melon",
+    "sicklyGreen",
+    "silver",
+    "purplyBlue",
+    "purpleishBlue",
+    "hospitalGreen",
+    "shitBrown",
+    "midBlue",
+    "amber",
+    "easterGreen",
+    "softBlue",
+    "ceruleanBlue",
+    "goldenBrown",
+    "brightTurquoise",
+    "redPink",
+    "redPurple",
+    "greyishBrown",
+    "vermillion",
+    "russet",
+    "steelGrey",
+    "lighterPurple",
+    "brightViolet",
+    "prussianBlue",
+    "slateGreen",
+    "dirtyPink",
+    "darkBlueGreen",
+    "pine",
+    "yellowyGreen",
+    "darkGold",
+    "bluish",
+    "darkishBlue",
+    "dullRed",
+    "pinkyRed",
+    "bronze",
+    "paleTeal",
+    "militaryGreen",
+    "barbiePink",
+    "bubblegumPink",
+    "peaSoupGreen",
+    "darkMustard",
+    "shit",
+    "mediumPurple",
+    "veryDarkGreen",
+    "dirt",
+    "duskyPink",
+    "redViolet",
+    "lemonYellow",
+    "pistachio",
+    "dullYellow",
+    "darkLimeGreen",
+    "denimBlue",
+    "tealBlue",
+    "lightishBlue",
+    "purpleyBlue",
+    "lightIndigo",
+    "swampGreen",
+    "brownGreen",
+    "darkMaroon",
+    "hotPurple",
+    "darkForestGreen",
+    "fadedBlue",
+    "drabGreen",
+    "lightLimeGreen",
+    "snotGreen",
+    "yellowish",
+    "lightBlueGreen",
+    "bordeaux",
+    "lightMauve",
+    "ocean",
+    "marigold",
+    "muddyGreen",
+    "dullOrange",
+    "steel",
+    "electricPurple",
+    "fluorescentGreen",
+    "yellowishBrown",
+    "blush",
+    "softGreen",
+    "brightOrange",
+    "lemon",
+    "purpleGrey",
+    "acidGreen",
+    "paleLavender",
+    "violetBlue",
+    "lightForestGreen",
+    "burntRed",
+    "khakiGreen",
+    "cerise",
+    "fadedPurple",
+    "apricot",
+    "darkOliveGreen",
+    "greyBrown",
+    "greenGrey",
+    "trueBlue",
+    "paleViolet",
+    "periwinkleBlue",
+    "lightSkyBlue",
+    "blurple",
+    "greenBrown",
+    "bluegreen",
+    "brightTeal",
+    "brownishYellow",
+    "peaSoup",
+    "forest",
+    "barneyPurple",
+    "ultramarine",
+    "purplish",
+    "pukeYellow",
+    "bluishGrey",
+    "darkPeriwinkle",
+    "darkLilac",
+    "reddish",
+    "lightMaroon",
+    "dustyPurple",
+    "terraCotta",
+    "avocado",
+    "marineBlue",
+    "tealGreen",
+    "slateGrey",
+    "lighterGreen",
+    "electricGreen",
+    "dustyBlue",
+    "goldenYellow",
+    "brightYellow",
+    "lightLavender",
+    "umber",
+    "poop",
+    "darkPeach",
+    "jungleGreen",
+    "eggshell",
+    "denim",
+    "yellowBrown",
+    "dullPurple",
+    "chocolateBrown",
+    "wineRed",
+    "neonBlue",
+    "dirtyGreen",
+    "lightTan",
+    "iceBlue",
+    "cadetBlue",
+    "darkMauve",
+    "veryLightBlue",
+    "greyPurple",
+    "pastelPink",
+    "veryLightGreen",
+    "darkSkyBlue",
+    "evergreen",
+    "dullPink",
+    "aubergine",
+    "mahogany",
+    "reddishOrange",
+    "deepGreen",
+    "vomitGreen",
+    "purplePink",
+    "dustyPink",
+    "fadedGreen",
+    "camoGreen",
+    "pinkyPurple",
+    "pinkPurple",
+    "brownishRed",
+    "darkRose",
+    "mud",
+    "brownish",
+    "emeraldGreen",
+    "paleBrown",
+    "dullBlue",
+    "burntUmber",
+    "mediumGreen",
+    "clay",
+    "lightAqua",
+    "lightOliveGreen",
+    "brownishOrange",
+    "darkAqua",
+    "purplishPink",
+    "darkSalmon",
+    "greenishGrey",
+    "jade",
+    "uglyGreen",
+    "darkBeige",
+    "emerald",
+    "paleRed",
+    "lightMagenta",
+    "sky",
+    "lightCyan",
+    "yellowOrange",
+    "reddishPurple",
+    "reddishPink",
+    "orchid",
+    "dirtyYellow",
+    "orangeRed",
+    "deepRed",
+    "orangeBrown",
+    "cobaltBlue",
+    "neonPink",
+    "rosePink",
+    "greyishPurple",
+    "raspberry",
+    "aquaGreen",
+    "salmonPink",
+    "tangerine",
+    "brownishGreen",
+    "redBrown",
+    "greenishBrown",
+    "pumpkin",
+    "pineGreen",
+    "charcoal",
+    "babyPink",
+    "cornflower",
+    "blueViolet",
+    "chocolate",
+    "greyishGreen",
+    "scarlet",
+    "greenYellow",
+    "darkOlive",
+    "sienna",
+    "pastelPurple",
+    "terracotta",
+    "aquaBlue",
+    "sageGreen",
+    "bloodRed",
+    "deepPink",
+    "grass",
+    "moss",
+    "pastelBlue",
+    "bluishGreen",
+    "greenBlue",
+    "darkTan",
+    "greenishBlue",
+    "paleOrange",
+    "vomit",
+    "forrestGreen",
+    "darkLavender",
+    "darkViolet",
+    "purpleBlue",
+    "darkCyan",
+    "oliveDrab",
+    "pinkish",
+    "cobalt",
+    "neonPurple",
+    "lightTurquoise",
+    "appleGreen",
+    "dullGreen",
+    "wine",
+    "powderBlue",
+    "offWhite",
+    "electricBlue",
+    "darkTurquoise",
+    "bluePurple",
+    "azure",
+    "brightRed",
+    "pinkishRed",
+    "cornflowerBlue",
+    "lightOlive",
+    "grape",
+    "greyishBlue",
+    "purplishBlue",
+    "yellowishGreen",
+    "greenishYellow",
+    "mediumBlue",
+    "dustyRose",
+    "lightViolet",
+    "midnightBlue",
+    "bluishPurple",
+    "redOrange",
+    "darkMagenta",
+    "greenish",
+    "oceanBlue",
+    "coral",
+    "cream",
+    "reddishBrown",
+    "burntSienna",
+    "brick",
+    "sage",
+    "greyGreen",
+    "white",
+    "robin_sEggBlue",
+    "mossGreen",
+    "steelBlue",
+    "eggplant",
+    "lightYellow",
+    "leafGreen",
+    "lightGrey",
+    "puke",
+    "pinkishPurple",
+    "seaBlue",
+    "palePurple",
+    "slateBlue",
+    "blueGrey",
+    "hunterGreen",
+    "fuchsia",
+    "crimson",
+    "paleYellow",
+    "ochre",
+    "mustardYellow",
+    "lightRed",
+    "cerulean",
+    "palePink",
+    "deepBlue",
+    "rust",
+    "lightTeal",
+    "slate",
+    "goldenrod",
+    "darkYellow",
+    "darkGrey",
+    "armyGreen",
+    "greyBlue",
+    "seafoam",
+    "puce",
+    "springGreen",
+    "darkOrange",
+    "sand",
+    "pastelGreen",
+    "mint",
+    "lightOrange",
+    "brightPink",
+    "chartreuse",
+    "deepPurple",
+    "darkBrown",
+    "taupe",
+    "peaGreen",
+    "pukeGreen",
+    "kellyGreen",
+    "seafoamGreen",
+    "blueGreen",
+    "khaki",
+    "burgundy",
+    "darkTeal",
+    "brickRed",
+    "royalPurple",
+    "plum",
+    "mintGreen",
+    "gold",
+    "babyBlue",
+    "yellowGreen",
+    "brightPurple",
+    "darkRed",
+    "paleBlue",
+    "grassGreen",
+    "navy",
+    "aquamarine",
+    "burntOrange",
+    "neonGreen",
+    "brightBlue",
+    "rose",
+    "lightPink",
+    "mustard",
+    "indigo",
+    "lime",
+    "seaGreen",
+    "periwinkle",
+    "darkPink",
+    "oliveGreen",
+    "peach",
+    "paleGreen",
+    "lightBrown",
+    "hotPink",
+    "black",
+    "lilac",
+    "navyBlue",
+    "royalBlue",
+    "beige",
+    "salmon",
+    "olive",
+    "maroon",
+    "brightGreen",
+    "darkPurple",
+    "mauve",
+    "forestGreen",
+    "aqua",
+    "cyan",
+    "tan",
+    "darkBlue",
+    "lavender",
+    "turquoise",
+    "darkGreen",
+    "violet",
+    "lightPurple",
+    "limeGreen",
+    "grey",
+    "skyBlue",
+    "yellow",
+    "magenta",
+    "lightGreen",
+    "orange",
+    "teal",
+    "lightBlue",
+    "red",
+    "brown",
+    "pink",
+    "blue",
+    "green",
+    "purple",
+    "xkcdColorMap",
+]

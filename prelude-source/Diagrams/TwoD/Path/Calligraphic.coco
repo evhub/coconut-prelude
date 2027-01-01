@@ -1,0 +1,39 @@
+"""
+Diagrams.TwoD.Path.Calligraphic (the diagrams-contrib package): lines as wide
+as a pen with a flat nib would draw them.
+
+    strokeLoop(calligraphic(V2(0.1, 0.1), cubicSpline(False, ps))) |> fc$(black)
+"""
+
+import typing as T
+
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Trail import (
+    closeLine,
+    reverseLine,
+    toTrail,
+    Trail,
+    trailFromOffsets,
+)
+
+
+def calligraphic(pen: Vector, line: T.Any) -> Trail:
+    """
+    calligraphic :: V2 n -> Trail' Line V2 n -> Trail' Loop V2 n
+    -- the loop around where a pen goes, whose nib is the vector pen
+    """
+    there = toTrail(line)
+    return closeLine(
+        reduce(
+            (x, y) => x.__mappend__(y),
+            [
+                there,
+                trailFromOffsets([pen]),
+                reverseLine(there),
+                trailFromOffsets([-pen]),
+            ],
+        )
+    )
+
+
+__all__ = ["calligraphic"]

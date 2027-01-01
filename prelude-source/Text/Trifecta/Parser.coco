@@ -1,0 +1,904 @@
+"""
+Text.Trifecta.Parser: the parsers of Text.Trifecta, and what runs them.
+
+A parser is a tree of actions, which _run interprets with an explicit stack of
+what's left to do. Each action ends in one of Haskell's four ways: it gave
+something without reading anything (_still), it failed without reading anything
+(_missed), it read something (_moved), or it failed after that (_broke).
+"""
+
+from bisect import bisect_right
+import re as _re
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, mappend, mempty
+from prelude.base.io import IO, \print
+from prelude.base.operators import operator <>
+from prelude.base.show import show
+from prelude.base.trampoline import Bind
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Prettyprinter import AvailablePerLine, Doc, LayoutOptions, layoutSmart
+from prelude.Prettyprinter.Render.Terminal import renderIO
+from prelude.System.IO import hPutStrLn, stdout
+from prelude.Text.Trifecta.Delta import Columns, Delta, Directed, Lines, bytes_, delta
+from prelude.Text.Trifecta.Rendering import (
+    Caret, Careted, Fixit, Rendering, Span, Spanned, rendered, renderingCaret,
+)
+from prelude.Text.Trifecta.Result import (
+    Err, ErrInfo, Failure, Result, Success, explain, failed,
+)
+
+
+data Parser[A](action: T.Any) from Monadic[A]:
+    """
+    newtype Parser a
+    -- p `alt` q only tries q if p failed without reading anything: see try_.
+    --  <> puts what both give together.
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Parser[B] = Parser(_Return(x))
+
+    def __fmap__[B](self, func: A -> B) -> Parser[B] = Parser(_Map(func, self))
+
+    def __bind__[B](self, func: A -> Parser[B]) -> Parser[B] = Parser(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> Parser[T.Any] = raiseErr(failed(msg))
+
+    @staticmethod
+    def __empty__() -> Parser[T.Any] = raiseErr(Err())
+
+    def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = Parser(_Alt(self, other))
+
+    def __many__(self) -> Parser[T.List[A]] = Parser(_Many(self))
+
+    def __some__(self) -> Parser[T.List[A]] =
+        self.__bind__(x => self.__many__().__fmap__(xs => [x, *xs]))
+
+    def __mappend__[B](self, other: Parser[B]) -> Parser[A | B] =
+        self.__bind__(x => asParser(other).__fmap__(y => x `mappend` y))
+
+    @staticmethod
+    def __mempty__() -> Parser[T.Any] = Parser(_Return(mempty))
+
+    def __repr__(self) -> str = "<Parser>"
+
+
+def asParser(p: T.Any) -> Parser[T.Any] =
+    """
+    asParser :: Parser a -> Parser a
+    -- resolves placeholders like pure(x) to Parser
+    """
+    p `asTypeOf` _nothing
+
+
+# What a Parser can hold (besides a Bind), for _run to interpret:
+
+
+data _Return(x):
+    """pure(x)."""
+
+
+data _Map(func, p):
+    """fmap(func, p)."""
+
+
+data _Raise(err):
+    """Fails without reading anything."""
+
+
+data _Satisfy(pred, expected):
+    """A character, which is called what's in expected."""
+
+
+data _String(s, expected):
+    """All of a text, or none of it."""
+
+
+data _Alt(first, second):
+    """first `alt` second."""
+
+
+data _Many(p):
+    """many(p)."""
+
+
+data _Try(p):
+    """try_(p)."""
+
+
+data _Named(name, p):
+    """p <?> name."""
+
+
+data _LookAhead(p):
+    """Runs p, and goes back to where it started."""
+
+
+data _Here(func):
+    """What a function makes of where the parser is, a _State."""
+
+
+data _Sliced(func, p):
+    """func(x, text) for what p gives and the text that it read."""
+
+
+data _Release(place):
+    """Goes to a place."""
+
+
+data _Space():
+    """Runs what reads the space after tokens."""
+
+
+data _WithSpace(space, p):
+    """Runs p with another parser for the space after tokens."""
+
+
+# Where a parser is. Parsers only go on when they have the whole line that
+#  they're in, so that errors can show it.
+
+
+data _Text(text, place, start, done, lines, sizes):
+    """
+    The text so far: text[start] is at place, lines are the indices where its
+    lines start (the first one is start), and sizes the bytes before each.
+    """
+
+
+data _State(inp, pos, space):
+    """An index in a text, and the parser for the space after tokens."""
+
+
+def _text(text: str, place: Delta, done: bool) -> _Text =
+    _Text(text, place, start, done, lines, sizes) where:
+        start = _index_of_byte(text, 0, bytes_(place))
+        lines = [start, *(m.end() for m in _re.compile("\n").finditer(text, start))]
+        sizes = (
+            [n - start for n in lines] if text.isascii()
+            else [*scan(
+                (+), (bytes_(text[a:b]) for a, b in zip(lines, lines[1:])), 0
+            )]
+        )
+
+
+def _index_of_byte(text: str, start: int, n: int) -> int = (
+    start + n if text.isascii()
+    else start + len(
+        text[start : start + n].encode("utf-8", "replace")[:n].decode("utf-8", "ignore")
+    )
+)
+
+
+def _whole(st: _State) -> bool =
+    """Whether all of the line that it's in is there."""
+    st.inp.done or st.pos < st.inp.lines[-1]
+
+
+def _place(st: _State) -> Delta =
+    """Where it is, as a Delta."""
+    (
+        inp.place <> within if n == 0
+        else inp.place <> Lines(n, 0, inp.sizes[n], 0) <> within
+    ) where:
+        inp = st.inp
+        n = bisect_right(inp.lines, st.pos) - 1
+        within = delta(inp.text[inp.lines[n] : st.pos])
+
+
+def _line(st: _State) -> str =
+    """The line that it's in, with its end."""
+    text[start : end if end else len(text)] where:
+        text = st.inp.text
+        start = text.rfind("\n", 0, st.pos) + 1
+        end = text.find("\n", st.pos) + 1
+
+
+def _caret(st: _State) -> Rendering = renderingCaret(_place(st), _line(st))
+
+
+# What's left to do is a linked list, (frame, rest) or (), of functions from a
+#  Bind, and of these:
+
+
+data _Apply(func):
+    """Calls func with the result."""
+
+
+data _Before(err):
+    """What was wrong before, without having read anything since."""
+
+
+data _Since(expected):
+    """The same, after having read something."""
+
+
+data _Or(second):
+    """If this fails without reading anything, runs second."""
+
+
+data _Back(st, after_errors):
+    """Goes back to st, either after errors or after results."""
+
+
+data _Called(name):
+    """What to call what was expected."""
+
+
+data _More(p, results, expected):
+    """Runs p again and again: results is None before the first time, and then a linked list."""
+
+
+data _From(func, start):
+    """Adds the text since start."""
+
+
+data _Restore(space):
+    """Goes back to the parser for spaces from before."""
+
+
+# Each of these gives a _Done, or a _Waiting, if it needs more input:
+
+
+data _Done(result: T.Any):
+    """A Right with what the parser gave, or a Left with an error's _State and Err."""
+
+
+data _Waiting(resume: _Text -> T.Any, inp: _Text):
+    """Goes on with a longer text."""
+
+
+_nobody = Err()
+
+
+def _run(p: Parser[T.Any], st: _State, frames: T.Any) -> T.Any:
+    match p.action:
+        case Bind(inner, func):
+            return _run(asParser(inner), st, (func, frames))
+        case _Satisfy(pred, expected):
+            if st.pos >= len(st.inp.text):
+                return _missed(_end._replace(expected=expected), st, frames)
+            c = st.inp.text[st.pos]
+            if not pred(c):
+                return _missed(Err(None, (), expected), st, frames)
+            return _moved(c, fs{}, st._replace(pos=st.pos + 1), frames)
+        case _Map(func, inner):
+            return _run(asParser(inner), st, (_Apply(func), frames))
+        case _Return(x):
+            return _still(x, _nobody, st, frames)
+        case _Alt(first, second):
+            return _run(asParser(first), st, (_Or(second), frames))
+        case _Many(inner):
+            return _repeat(asParser(inner), None, fs{}, st, frames)
+        case _String(s, expected):
+            return _read(p, s, expected, st, frames)
+        case _Named(name, inner):
+            return _run(asParser(inner), st, (_Called(name), frames))
+        case _Try(inner):
+            return _run(asParser(inner), st, (_Back(st, True), frames))
+        case _LookAhead(inner):
+            return _run(asParser(inner), st, (_Back(st, False), frames))
+        case _Here(func):
+            return _still(func(st), _nobody, st, frames)
+        case _Sliced(func, inner):
+            return _run(asParser(inner), st, (_From(func, st.pos), frames))
+        case _Raise(err):
+            return _missed(err, st, frames)
+        case _Release(place):
+            return _released(place, st, frames)
+        case _Space():
+            return _run(asParser(st.space), st, frames)
+        case _WithSpace(space, inner):
+            return _run(
+                asParser(inner), st._replace(space=space), (_Restore(st.space), frames)
+            )
+        case _:
+            raise TypeError(f"not a Parser: {p!r}")
+
+
+_end = failed("unexpected EOF")
+
+
+def _read(p: Parser[T.Any], s: str, expected: T.Any, st: _State, frames: T.Any) -> T.Any:
+    inp, end = st.inp, st.pos + len(s)
+    if not inp.done and end > inp.lines[-1]:
+        return _Waiting(now => _run(p, st._replace(inp=now), frames), inp)
+    if inp.text.startswith(s, st.pos):
+        return (
+            _moved(s, fs{}, st._replace(pos=end), frames) if s
+            else _still(s, _nobody, st, frames)
+        )
+    return _missed(
+        (_end if st.pos >= len(inp.text) else _nobody)._replace(expected=expected),
+        st,
+        frames,
+    )
+
+
+def _released(place: Delta, st: _State, frames: T.Any) -> T.Any:
+    inp = st.inp
+    size = bytes_(place) - bytes_(inp.place)
+    n = bisect_right(inp.sizes, size) - 1
+    if n < 0:
+        return _missed(_nobody, st, frames)
+    pos = _index_of_byte(inp.text, inp.lines[n], size - inp.sizes[n])
+    return _moved((), fs{}, st._replace(pos=min(pos, len(inp.text))), frames)
+
+
+def _repeat(
+    p: Parser[T.Any],
+    results: T.Any,
+    expected: T.Any,
+    st: _State,
+    frames: T.Any,
+) -> T.Any:
+    """Runs p for as long as it can, all at once if it's only a character."""
+    match p.action:
+        case _Satisfy(pred, _):
+            inp = st.inp
+            limit = len(inp.text) if inp.done else inp.lines[-1]
+            end = next(
+                (i for i in range(st.pos, limit) if not pred(inp.text[i])), limit
+            )
+            if end > st.pos and (inp.done or end < limit):
+                read = reduce(
+                    (rest, c) => (c, rest), inp.text[st.pos : end], results or ()
+                )
+                return _run(
+                    p, st._replace(pos=end), (_More(p, read, expected), frames)
+                )
+        case _:
+            pass
+    return _run(p, st, (_More(p, results, expected), frames))
+
+
+def _unlinked(xs: T.Any) -> T.List[T.Any] =
+    [*unfold(cell => cell or None, xs)][::-1]
+
+
+def _still(x: T.Any, err: Err, st: _State, frames: T.Any) -> T.Any:
+    match frames:
+        case (_Before(before), rest):
+            return _still(x, before <> err, st, rest)
+        case (_Since(expected), rest):
+            return _moved(x, expected | err.expected, st, rest)
+        case (_Apply(func), rest):
+            return _still(func(x), err, st, rest)
+        case (_Called(name), rest):
+            return _still(
+                x,
+                err if err.reason is None else err._replace(expected=fs{name}),
+                st,
+                rest,
+            )
+        case (_More(_, _, _), rest):
+            return _broke(err <> failed(
+                "'many' applied to a parser that accepted an empty string"
+            ), st, rest)
+        case (_From(func, start), rest):
+            return _still(func(x, st.inp.text[start : st.pos]), err, st, rest)
+        case (_Restore(space), rest):
+            return _still(x, err, st._replace(space=space), rest)
+        case (_Or(_) | _Back(_, _), rest):
+            return _still(x, err, st, rest)
+        case (func, rest):
+            return _run(
+                asParser(func(x)), st, rest if err is _nobody else (_Before(err), rest)
+            )
+        case _:
+            return _Done(Success(x))
+
+
+def _missed(err: Err, st: _State, frames: T.Any) -> T.Any:
+    match frames:
+        case (_Or(second), rest):
+            return _run(asParser(second), st, (_Before(err), rest))
+        case (_Before(before), rest):
+            return _missed(before <> err, st, rest)
+        case (_Since(expected), rest):
+            return _broke(err._replace(expected=err.expected | expected), st, rest)
+        case (_Called(name), rest):
+            return _missed(err._replace(expected=fs{name}), st, rest)
+        case (_More(_, results, _), rest) if results is None:
+            return _still([], err, st, rest)
+        case (_More(_, results, expected), rest):
+            return _moved(_unlinked(results), expected | err.expected, st, rest)
+        case (_Restore(space), rest):
+            return _missed(err, st._replace(space=space), rest)
+        case (_, rest):
+            return _missed(err, st, rest)
+        case _:
+            return _Done((err, st))
+
+
+def _moved(x: T.Any, expected: T.Any, st: _State, frames: T.Any) -> T.Any:
+    if not _whole(st):
+        return _Waiting(now => _moved(x, expected, st._replace(inp=now), frames), st.inp)
+    match frames:
+        case (_Before(_) | _Since(_) | _Or(_) | _Called(_) | _Back(_, True), rest):
+            return _moved(x, expected, st, rest)
+        case (_Apply(func), rest):
+            return _moved(func(x), expected, st, rest)
+        case (_More(p, results, before), rest):
+            return _repeat(p, (x, results or ()), before | expected, st, rest)
+        case (_Back(start, False), rest):
+            return _still(x, _nobody, start._replace(inp=st.inp), rest)
+        case (_From(func, start), rest):
+            return _moved(func(x, st.inp.text[start : st.pos]), expected, st, rest)
+        case (_Restore(space), rest):
+            return _moved(x, expected, st._replace(space=space), rest)
+        case (func, rest):
+            return _run(asParser(func(x)), st, (_Since(expected), rest))
+        case _:
+            return _Done(Success(x))
+
+
+def _broke(err: Err, st: _State, frames: T.Any) -> T.Any:
+    match frames:
+        case (_Back(start, True), rest):
+            return _missed(_nobody, start._replace(inp=st.inp), rest)
+        case (_, rest):
+            return _broke(err, st, rest)
+        case _:
+            return _Done((err, st))
+
+
+_nothing: Parser[Unit] = Parser(_Return(()))
+
+
+# Steps, which can be given their input bit by bit:
+
+
+union Step[A]:
+    """
+    data Step a = StepDone Rope a | StepFail Rope ErrInfo | StepCont Rope (Result a) (Rope -> Step a)
+    -- a parser that's done, or failed, or needs more input, which has the
+    --  result that it would have if there weren't any, with the input so far
+    """
+    data StepDone(rope: str, x: A)
+    data StepFail(rope: str, error: ErrInfo)
+    data StepCont(rope: str, result: Result[A], go: T.Any)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Step[B]
+            case(StepDone(rope, x), func) = StepDone(rope, func(x))
+            case(StepFail(rope, error), _) = StepFail(rope, error)
+            case(StepCont(rope, result, go), func) = (
+                StepCont(rope, result.__fmap__(func), go ..> .__fmap__(func))
+            )
+
+
+def stepParser[A](p: Parser[A], d: Delta) -> Step[A] =
+    """
+    stepParser :: Parser a -> Delta -> Step a
+    -- a parser that starts at a place, which is mempty or Columns(0, 0) for
+    --  the start of the input: see feed and starve
+    """
+    _started(asParser(p), d `asTypeOf` Columns(0, 0), "")
+
+
+def _started(p: Parser[T.Any], d: Delta, s: str) -> Step[T.Any] =
+    _stepped(d, s, got) where:
+        inp = _text(s, d, False)
+        st = _State(inp, inp.start, _someSpace)
+        got = (
+            _run(p, st, ()) if _whole(st)
+            else _Waiting(now => _run(p, st._replace(inp=now), ()), inp)
+        )
+
+
+def _stepped(d: Delta, s: str, got: T.Any) -> Step[T.Any] = (
+    StepCont(
+        s, _result(got.resume(_text(s, d, True))), now => _resumed(got, d, now)
+    ) if got `isinstance` _Waiting
+    else StepDone(s, got.result.x) if got.result `isinstance` Success
+    else StepFail(s, _result(got).error)
+)
+
+
+def _resumed(got: _Waiting, d: Delta, s: str) -> Step[T.Any] =
+    """Goes on with a longer text, once it has another line."""
+    _stepped(
+        d,
+        s,
+        got.resume(inp) if inp.lines[-1] > got.inp.lines[-1] else got._replace(inp=inp),
+    ) where:
+        inp = _text(s, d, False)
+
+
+case def _result:
+    type(got: _Done) -> T.Any
+    case(_Done(Success(_) as result)) = result
+    case(_Done((err, st))) = Failure(
+        ErrInfo(explain(_caret(st), err), (_place(st), *err.finalDeltas))
+    )
+
+
+case def feed[A]:
+    """
+    feed :: Reducer t Rope => t -> Step r -> Step r
+    """
+    type(s: str | bytes, step: Step[A]) -> Step[A]
+    case(s `isinstance` bytes, step) = feed(s.decode("utf-8", "replace"), step)
+    case(s, StepDone(rope, x)) = StepDone(rope + s, x)
+    case(s, StepFail(rope, error)) = StepFail(rope + s, error)
+    case(s, StepCont(rope, _, go)) = go(rope + s)
+
+
+case def starve[A]:
+    """
+    starve :: Step a -> Result a
+    -- the result, if there isn't any more input
+    """
+    type(step: Step[A]) -> Result[A]
+    case(StepDone(_, x)) = Success(x)
+    case(StepFail(_, error)) = Failure(error)
+    case(StepCont(_, result, _)) = result
+
+
+case def stepResult[A]:
+    """
+    stepResult :: Rope -> Result a -> Step a
+    """
+    type(rope: str, result: Result[A]) -> Step[A]
+    case(rope, Success(x)) = StepDone(rope, x)
+    case(rope, Failure(error)) = StepFail(rope, error)
+
+
+# Running parsers:
+
+
+def runParser[A](p: Parser[A], d: Delta, s: str | bytes) -> Result[A] =
+    """
+    runParser :: Reducer t Rope => Parser a -> Delta -> t -> Result a
+    """
+    _result(_run(asParser(p), _State(inp, inp.start, _someSpace), ())) where:
+        text = s.decode("utf-8", "replace") if s `isinstance` bytes else s
+        inp = _text(text, d `asTypeOf` Columns(0, 0), True)
+
+
+def parseString[A](p: Parser[A], d: Delta, s: str) -> Result[A] =
+    """
+    parseString :: Parser a -> Delta -> String -> Result a
+    -- d is where the text starts: mempty, or Directed(name, 0, 0, 0, 0)
+    """
+    runParser(p, d, s)
+
+
+def parseByteString[A](p: Parser[A], d: Delta, s: bytes) -> Result[A] =
+    """
+    parseByteString :: Parser a -> Delta -> ByteString -> Result a
+    """
+    runParser(p, d, s)
+
+
+def parseFromFileEx[A](p: Parser[A], path: str) -> IO[Result[A]] =
+    """
+    parseFromFileEx :: MonadIO m => Parser a -> String -> m (Result a)
+    """
+    IO(() => _parsed_file(p, path))
+
+
+def _parsed_file(p: Parser[T.Any], path: str) -> Result[T.Any]:
+    with open(path, "rb") as file:
+        return runParser(p, Directed(path, 0, 0, 0, 0), file.read())
+
+
+def parseFromFile[A](p: Parser[A], path: str) -> IO[Maybe[A]] =
+    """
+    parseFromFile :: MonadIO m => Parser a -> String -> m (Maybe a)
+    -- prints an error, if there is one
+    """
+    parseFromFileEx(p, path).__bind__(_reported)
+
+
+case def _reported:
+    type(result: Result[T.Any]) -> IO[T.Any]
+    case(Success(x)) = IO(() => Just(x))
+    case(Failure(error)) = _print_doc(error.errDoc).__fmap__(const(nothing))
+
+
+def parseTest(p: Parser[T.Any], s: str | bytes) -> IO[Unit]:
+    """
+    parseTest :: (MonadIO m, Show a) => Parser a -> String -> m ()
+    """
+    match runParser(p, Columns(0, 0), s):
+        case Success(x):
+            return print(x)
+        case Failure(error):
+            return _print_doc(error.errDoc)
+
+
+def _print_doc(doc: Doc) -> IO[Unit] =
+    renderIO(stdout, layoutSmart(LayoutOptions(AvailablePerLine(80, 0.8)), doc)).__bind__(
+        _ => hPutStrLn(stdout, "")
+    )
+
+
+# Combinators (most are those of Control.Monad.Combinators):
+
+
+def try_[A](p: Parser[A]) -> Parser[A] =
+    """
+    try :: Parsing m => m a -> m a
+    -- as if p hadn't read anything, if it fails
+    """
+    Parser(_Try(p))
+
+
+case def label:
+    """
+    (<?>) :: Parsing m => m a -> String -> m a
+    -- what to say was expected if p fails without reading anything
+    """
+    type(name: str, p: T.Any) -> Parser[T.Any]
+    case(name, Parser(_Satisfy(pred, _))) = Parser(_Satisfy(pred, fs{name}))
+    case(name, Parser(_String(s, _))) = Parser(_String(s, fs{name}))
+    case(name, p) = Parser(_Named(name, p))
+
+
+operator <?>
+
+
+def (p: T.Any) <?> (name: str) -> T.Any =
+    """
+    (<?>) :: Parsing m => m a -> String -> m a
+    """
+    label(name, p)
+
+
+def raiseErr(err: Err) -> Parser[T.Any] =
+    """
+    raiseErr :: Errable m => Err -> m a
+    """
+    Parser(_Raise(err))
+
+
+def unexpected(name: str) -> Parser[T.Any] =
+    """
+    unexpected :: Parsing m => String -> m a
+    """
+    raiseErr(failed("unexpected " + name))
+
+
+def notFollowedBy(p: Parser[T.Any]) -> Parser[Unit] =
+    """
+    notFollowedBy :: (Parsing m, Show a) => m a -> m ()
+    """
+    (
+        asParser(p).__fmap__(Just).__alt__(Parser(_Return(nothing))).__bind__(_unwanted)
+        |> try_
+    )
+
+
+case def _unwanted:
+    type(found: Maybe[T.Any]) -> Parser[Unit]
+    case(Just(x)) = unexpected(show(x))
+    case(Nothing()) = _nothing
+
+
+def lookAhead[A](p: Parser[A]) -> Parser[A] =
+    """
+    lookAhead :: LookAheadParsing m => m a -> m a
+    """
+    Parser(_LookAhead(p))
+
+
+def lazy[A](make: () -> Parser[A]) -> Parser[A] =
+    """
+    A parser that's only made when it runs, for those that refer to
+    themselves, or to others that come after them: lazy(() => expr).
+    """
+    _nothing.__bind__(_ => make())
+
+
+# Characters:
+
+
+def satisfy(pred: str -> bool) -> Parser[str] =
+    """
+    satisfy :: CharParsing m => (Char -> Bool) -> m Char
+    """
+    Parser(_Satisfy(pred, fs{}))
+
+
+def char(c: str) -> Parser[str] =
+    """
+    char :: CharParsing m => Char -> m Char
+    """
+    label(show(c), satisfy((.==c)))
+
+
+def notChar(c: str) -> Parser[str] =
+    """
+    notChar :: CharParsing m => Char -> m Char
+    """
+    satisfy((.!=c))
+
+
+anyChar: Parser[str] = satisfy(const(True))
+
+
+def string(s: str) -> Parser[str] =
+    """
+    string :: CharParsing m => String -> m String
+    """
+    Parser(_String(s, fs{show(s)}))
+
+
+text = string
+
+
+def oneOf(cs: str$[]) -> Parser[str] =
+    """
+    oneOf :: CharParsing m => [Char] -> m Char
+    """
+    satisfy(found.__contains__) where:
+        found = frozenset(cs)
+
+
+def noneOf(cs: str$[]) -> Parser[str] =
+    """
+    noneOf :: CharParsing m => [Char] -> m Char
+    """
+    satisfy(c => c not in found) where:
+        found = frozenset(cs)
+
+
+def satisfyRange(a: str, z: str) -> Parser[str] =
+    """
+    satisfyRange :: CharParsing m => Char -> Char -> m Char
+    """
+    satisfy(c => a <= c <= z)
+
+
+space: Parser[str] = label("space", satisfy(str.isspace))
+spaces: Parser[Unit] = label(
+    "white space", space.__many__().__fmap__(T.cast(T.Any, const(())))
+)
+newline: Parser[str] = label("new-line", char("\n"))
+tab: Parser[str] = label("tab", char("\t"))
+upper: Parser[str] = label("uppercase letter", satisfy(str.isupper))
+lower: Parser[str] = label("lowercase letter", satisfy(str.islower))
+alphaNum: Parser[str] = label("letter or digit", satisfy(str.isalnum))
+letter: Parser[str] = label("letter", satisfy(str.isalpha))
+digit: Parser[str] = label("digit", satisfyRange("0", "9"))
+hexDigit: Parser[str] = label("hexadecimal digit", oneOf("0123456789abcdefABCDEF"))
+octDigit: Parser[str] = label("octal digit", satisfyRange("0", "7"))
+eof: Parser[Unit] = label("end of input", notFollowedBy(anyChar))
+
+_someSpace: Parser[T.Any] = satisfy(str.isspace).__some__()
+
+
+# Places, and the text between them:
+
+
+line: Parser[str] = Parser(_Here(_line))
+restOfLine: Parser[str] = Parser(
+    _Here(st => st.inp.text[st.pos : st.pos + len(_line(st)) - _line_index(st)])
+)
+position: Parser[Delta] = Parser(_Here(_place))
+mark = position
+rend: Parser[Rendering] = Parser(_Here(st => rendered(_place(st), _line(st))))
+careting: Parser[Caret] = Parser(_Here(st => Caret(_place(st), _line(st))))
+
+
+def _line_index(st: _State) -> int =
+    st.pos - (st.inp.text.rfind("\n", 0, st.pos) + 1)
+
+
+def release(d: Delta) -> Parser[Unit] =
+    """
+    release :: MarkParsing d m => d -> m ()
+    -- goes to a place, such as one from mark
+    """
+    Parser(_Release(d))
+
+
+def slicedWith(func: (T.Any, str) -> T.Any, p: Parser[T.Any]) -> Parser[T.Any] =
+    """
+    slicedWith :: DeltaParsing m => (a -> ByteString -> r) -> m a -> m r
+    """
+    Parser(_Sliced(func, p))
+
+
+def sliced(p: Parser[T.Any]) -> Parser[str] =
+    """
+    sliced :: DeltaParsing m => m a -> m ByteString
+    -- the text that p reads
+    """
+    slicedWith((_, s) => s, p)
+
+
+def careted[A](p: Parser[A]) -> Parser[Careted[A]] =
+    """
+    careted :: DeltaParsing m => m a -> m (Careted a)
+    """
+    careting.__bind__(c => asParser(p).__fmap__(Careted$(?, c)))
+
+
+def spanned[A](p: Parser[A]) -> Parser[Spanned[A]] =
+    """
+    spanned :: DeltaParsing m => m a -> m (Spanned a)
+    """
+    careting.__bind__(start => asParser(p).__bind__(
+        x => position.__fmap__(end => Spanned(x, Span(start.place, end, start.line)))
+    ))
+
+
+def spanning(p: Parser[T.Any]) -> Parser[Span] =
+    """
+    spanning :: DeltaParsing m => m a -> m Span
+    """
+    spanned(p).__fmap__(.span)
+
+
+def fixiting(p: Parser[str]) -> Parser[Fixit] =
+    """
+    fixiting :: DeltaParsing m => m ByteString -> m Fixit
+    -- what to write in place of what p reads
+    """
+    spanned(p).__fmap__(found => Fixit(found.span, found.x))
+
+
+__all__ = [
+    "alphaNum",
+    "anyChar",
+    "asParser",
+    "careted",
+    "careting",
+    "char",
+    "digit",
+    "eof",
+    "feed",
+    "fixiting",
+    "hexDigit",
+    "label",
+    "lazy",
+    "letter",
+    "line",
+    "lookAhead",
+    "lower",
+    "mark",
+    "newline",
+    "noneOf",
+    "notChar",
+    "notFollowedBy",
+    "octDigit",
+    "oneOf",
+    "parseByteString",
+    "parseFromFile",
+    "parseFromFileEx",
+    "Parser",
+    "parseString",
+    "parseTest",
+    "position",
+    "raiseErr",
+    "release",
+    "rend",
+    "restOfLine",
+    "runParser",
+    "satisfy",
+    "satisfyRange",
+    "sliced",
+    "slicedWith",
+    "space",
+    "spaces",
+    "spanned",
+    "spanning",
+    "starve",
+    "Step",
+    "StepCont",
+    "StepDone",
+    "StepFail",
+    "stepParser",
+    "stepResult",
+    "string",
+    "tab",
+    "text",
+    "try_",
+    "unexpected",
+    "upper",
+    (<?>).__name__,
+]

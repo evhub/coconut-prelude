@@ -1,0 +1,635 @@
+"""
+Data.Sequences: the functions of Data.List for any sequence, whose results are
+sequences of the same type: lists, strs, bytes, tuples, Seqs, vectors, … (the
+mono-traversable package).
+
+    takeWhile((. > 32), b"GET /") == b"GET"
+    splitElem(0, b"a\\0b") == [b"a", b"b"]
+    groupAllOn((. % 3), (1, 2, 3, 4)) == [(1, 4), (2,), (3,)]
+
+Where Haskell knows from the context what to make, the type is the first
+argument: pack(bytes, [1, 2]), replicate(str, 3, "a"), repack(Seq, "abc").
+
+Functions on a NonEmpty or a NonNull that can give something without elements,
+such as filter, take it out of its type; those that can't keep it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import \compare, Just, Maybe, Ordering, error, nothing
+from prelude.Data.Char import isSpace
+import prelude.Data.List as _L
+from prelude.Data.List import lines, unlines, unwords, words
+import prelude.Data.List.Split as _Split
+from prelude.Data.Maybe import fromMaybe, isJust, maybe
+from prelude.Data.MonoTraversable import (
+    _append, _like, headMay, ointercalate, olength, onull, opoint, otoList,
+)
+from prelude.Data.Ord import comparing
+from prelude.Data.Text import toCaseFold, toLower, toUpper
+import prelude.Control.Monad as _M
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+def _bare(xs: T.Any) -> T.Any =
+    """What's inside of a NonNull, which is what most functions work on."""
+    xs.toNullable if xs `hasattr` "toNullable" else xs
+
+
+def _over(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """A function of lists on a sequence, whose result is the same type of sequence."""
+    _like(xs, func(otoList(xs)))
+
+
+def _some_of(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """The same, for functions whose result can be empty."""
+    _over(func, _bare(xs))
+
+
+def _several(func: T.Any -> T.Any, xs: T.Any) -> T.List[T.Any] =
+    """A function that gives several lists, as sequences of the same type."""
+    [_like(_bare(xs), part) for part in func(otoList(xs))]
+
+
+def _two(func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    first, second where:
+        first, second = _several(func, xs)
+
+
+case def _sliced:
+    type(part: slice, xs: T.Any) -> T.Any
+    case(part, xs if type(xs) in (str, bytes, list, tuple)) = xs[part]
+    case(part, xs) = _some_of(.[part], xs)
+
+
+def _rest[M](name: str, func: (int, M) -> M, xs: M) -> M =
+    """What's left of a sequence without one of its elements."""
+    error(f"Data.Sequences.{name}: empty sequence") if onull(xs) else func(1, xs)
+
+
+def intersperse[M](x: T.Any, xs: M) -> M =
+    """
+    intersperse :: SemiSequence seq => Element seq -> seq -> seq
+    """
+    _over(_L.intersperse$(x), xs)
+
+
+def \reverse[M](xs: M) -> M =
+    """
+    reverse :: SemiSequence seq => seq -> seq
+    """
+    _over(.[::-1], xs)
+
+
+def find(pred: T.Any -> bool, xs: T.Any) -> Maybe[T.Any] =
+    """
+    find :: SemiSequence seq => (Element seq -> Bool) -> seq -> Maybe (Element seq)
+    """
+    _L.find(pred, otoList(xs))
+
+
+def sortBy[M](comp: (T.Any, T.Any) -> Ordering, xs: M) -> M =
+    """
+    sortBy :: SemiSequence seq => (Element seq -> Element seq -> Ordering) -> seq -> seq
+    """
+    _over(_L.sortBy$(comp), xs)
+
+
+def sortOn[M](func: T.Any -> T.Any, xs: M) -> M =
+    """
+    sortOn :: (Ord o, SemiSequence seq) => (Element seq -> o) -> seq -> seq
+    """
+    sortBy(comparing(func), xs)
+
+
+def sort[M](xs: M) -> M =
+    """
+    sort :: (SemiSequence seq, Ord (Element seq)) => seq -> seq
+    """
+    sortBy(compare, xs)
+
+
+def cons[M](x: T.Any, xs: M) -> M =
+    """
+    cons :: SemiSequence seq => Element seq -> seq -> seq
+    """
+    _over(items => [x, *items], xs)
+
+
+def snoc[M](xs: M, x: T.Any) -> M =
+    """
+    snoc :: SemiSequence seq => seq -> Element seq -> seq
+    """
+    _over(items => [*items, x], xs)
+
+
+def singleton[M](tp: TypeForm[M], x: T.Any) -> M =
+    """
+    singleton :: MonoPointed seq => Element seq -> seq
+    """
+    opoint(tp, x)
+
+
+def fromList[M](tp: TypeForm[M], xs: T.Any$[]) -> M =
+    """
+    fromList :: IsSequence seq => [Element seq] -> seq
+    """
+    _like(type_parts(tp)[0], xs)
+
+
+def lengthIndex(xs: T.Any) -> int =
+    """
+    lengthIndex :: IsSequence seq => seq -> Index seq
+    """
+    olength(xs)
+
+
+def break_[M](pred: T.Any -> bool, xs: M) -> (M; M) =
+    """
+    break :: IsSequence seq => (Element seq -> Bool) -> seq -> (seq, seq)
+    """
+    _two(_L.break_$(pred), xs)
+
+
+def span[M](pred: T.Any -> bool, xs: M) -> (M; M) =
+    """
+    span :: IsSequence seq => (Element seq -> Bool) -> seq -> (seq, seq)
+    """
+    _two(_L.span$(pred), xs)
+
+
+def dropWhile[M](pred: T.Any -> bool, xs: M) -> M =
+    """
+    dropWhile :: IsSequence seq => (Element seq -> Bool) -> seq -> seq
+    """
+    _some_of(_L.dropWhile$(pred), xs)
+
+
+def takeWhile[M](pred: T.Any -> bool, xs: M) -> M =
+    """
+    takeWhile :: IsSequence seq => (Element seq -> Bool) -> seq -> seq
+    """
+    _some_of(_L.takeWhile$(pred), xs)
+
+
+def splitAt[M](n: int, xs: M) -> (M; M) =
+    """
+    splitAt :: IsSequence seq => Index seq -> seq -> (seq, seq)
+    """
+    take(n, xs), drop(n, xs)
+
+
+def take[M](n: int, xs: M) -> M =
+    """
+    take :: IsSequence seq => Index seq -> seq -> seq
+    """
+    _sliced(slice(0, max(n, 0)), xs)
+
+
+def drop[M](n: int, xs: M) -> M =
+    """
+    drop :: IsSequence seq => Index seq -> seq -> seq
+    """
+    _sliced(slice(max(n, 0), None), xs)
+
+
+def dropEnd[M](n: int, xs: M) -> M =
+    """
+    dropEnd :: IsSequence seq => Index seq -> seq -> seq
+    """
+    take(olength(xs) - n, xs)
+
+
+def partition[M](pred: T.Any -> bool, xs: M) -> (M; M) =
+    """
+    partition :: IsSequence seq => (Element seq -> Bool) -> seq -> (seq, seq)
+    """
+    _two(_L.partition$(pred), xs)
+
+
+def uncons[M](xs: M) -> Maybe[(T.Any; M)] =
+    """
+    uncons :: IsSequence seq => seq -> Maybe (Element seq, seq)
+    """
+    nothing if onull(xs) else Just((otoList(xs)[0], drop(1, xs)))
+
+
+def unsnoc[M](xs: M) -> Maybe[(M; T.Any)] =
+    """
+    unsnoc :: IsSequence seq => seq -> Maybe (seq, Element seq)
+    """
+    nothing if onull(xs) else Just((dropEnd(1, xs), otoList(xs)[-1]))
+
+
+def \filter[M](pred: T.Any -> bool, xs: M) -> M =
+    """
+    filter :: IsSequence seq => (Element seq -> Bool) -> seq -> seq
+    """
+    _some_of(_L.filter$(pred), xs)
+
+
+def filterM(pred: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    filterM :: (Monad m, IsSequence seq) => (Element seq -> m Bool) -> seq -> m seq
+    """
+    _M.filterM(pred, otoList(xs)) |> fmap$(_like$(_bare(xs)))
+
+
+def replicate[M](tp: TypeForm[M], n: int, x: T.Any) -> M =
+    """
+    replicate :: IsSequence seq => Index seq -> Element seq -> seq
+    """
+    fromList(tp, [x] * n)
+
+
+def replicateM(tp: T.Any, n: int, m: T.Any) -> T.Any =
+    """
+    replicateM :: (Monad m, IsSequence seq) => Index seq -> m (Element seq) -> m seq
+    """
+    _M.replicateM(n, m) |> fmap$(fromList$(tp))
+
+
+def groupBy[M](eq: (T.Any, T.Any) -> bool, xs: M) -> T.List[M] =
+    """
+    groupBy :: IsSequence seq => (Element seq -> Element seq -> Bool) -> seq -> [seq]
+    """
+    _several(_L.groupBy$(eq), xs)
+
+
+def group[M](xs: M) -> T.List[M] =
+    """
+    group :: (IsSequence seq, Eq (Element seq)) => seq -> [seq]
+    """
+    groupBy((==), xs)
+
+
+def groupAllOn[M](func: T.Any -> T.Any, xs: M) -> T.List[M] =
+    """
+    groupAllOn :: (IsSequence seq, Eq b) => (Element seq -> b) -> seq -> [seq]
+    -- groups of all of the elements for which func gives the same, in the order that they begin
+    """
+    _several(items => collectby(func, items).values(), xs)
+
+
+def groupAll[M](xs: M) -> T.List[M] =
+    """
+    groupAll :: (IsSequence seq, Eq (Element seq)) => seq -> [seq]
+    """
+    groupAllOn(x => x, xs)
+
+
+def subsequences[M](xs: M) -> T.List[M] =
+    """
+    subsequences :: IsSequence seq => seq -> [seq]
+    """
+    _several(_L.subsequences, xs)
+
+
+def permutations[M](xs: M) -> T.List[M] =
+    """
+    permutations :: IsSequence seq => seq -> [seq]
+    """
+    _several(_L.permutations, xs)
+
+
+def tailEx[M](xs: M) -> M =
+    """
+    tailEx :: IsSequence seq => seq -> seq
+    """
+    _rest("tailEx", drop, xs)
+
+
+def initEx[M](xs: M) -> M =
+    """
+    initEx :: IsSequence seq => seq -> seq
+    """
+    _rest("initEx", dropEnd, xs)
+
+
+def tailMay[M](xs: M) -> Maybe[M] =
+    """
+    tailMay :: IsSequence seq => seq -> Maybe seq
+    """
+    nothing if onull(xs) else Just(drop(1, xs))
+
+
+def initMay[M](xs: M) -> Maybe[M] =
+    """
+    initMay :: IsSequence seq => seq -> Maybe seq
+    """
+    nothing if onull(xs) else Just(dropEnd(1, xs))
+
+
+def tailDef[M](xs: M) -> M =
+    """
+    tailDef :: IsSequence seq => seq -> seq
+    -- empty for an empty sequence
+    """
+    drop(1, xs)
+
+
+def initDef[M](xs: M) -> M =
+    """
+    initDef :: IsSequence seq => seq -> seq
+    -- empty for an empty sequence
+    """
+    dropEnd(1, xs)
+
+
+def index(xs: T.Any, n: int) -> Maybe[T.Any] =
+    """
+    index :: IsSequence seq => seq -> Index seq -> Maybe (Element seq)
+    """
+    nothing if n < 0 else headMay(drop(n, xs))
+
+
+def indexEx(xs: T.Any, n: int) -> T.Any =
+    """
+    indexEx :: IsSequence seq => seq -> Index seq -> Element seq
+    """
+    maybe(error, const, index(xs, n))("Data.Sequences.indexEx")
+
+
+def splitWhen[M](pred: T.Any -> bool, xs: M) -> T.List[M] =
+    """
+    splitWhen :: IsSequence seq => (Element seq -> Bool) -> seq -> [seq]
+    """
+    _several(_Split.splitWhen$(pred), xs)
+
+
+def tails[M](xs: M) -> T.List[M] =
+    """
+    tails :: IsSequence seq => seq -> [seq]
+    -- the longest first
+    """
+    _several(_L.tails, xs)
+
+
+def inits[M](xs: M) -> T.List[M] =
+    """
+    inits :: IsSequence seq => seq -> [seq]
+    -- the shortest first
+    """
+    _several(_L.inits, xs)
+
+
+def initTails[M](xs: M) -> T.List[(M; M)] =
+    """
+    initTails :: IsSequence seq => seq -> [(seq, seq)]
+    """
+    [*zip(inits(xs), tails(xs))]
+
+
+def splitElem[M](x: T.Any, xs: M) -> T.List[M] =
+    """
+    splitElem :: (IsSequence seq, Eq (Element seq)) => Element seq -> seq -> [seq]
+    """
+    splitWhen((.==x), xs)
+
+
+def splitSeq[M](sep: T.Any, xs: M) -> T.List[M] =
+    """
+    splitSeq :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> [seq]
+    """
+    _several(_Split.splitOn$(otoList(sep)), xs)
+
+
+def replaceSeq[M](old: M, new: M, xs: M) -> M =
+    """
+    replaceSeq :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> seq -> seq
+    """
+    ointercalate(new, splitSeq(old, xs))
+
+
+def stripPrefix[M](prefix: T.Any, xs: M) -> Maybe[M] =
+    """
+    stripPrefix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> Maybe seq
+    """
+    Just(drop(olength(prefix), xs)) if prefix `isPrefixOf` xs else nothing
+
+
+def stripSuffix[M](suffix: T.Any, xs: M) -> Maybe[M] =
+    """
+    stripSuffix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> Maybe seq
+    """
+    Just(dropEnd(olength(suffix), xs)) if suffix `isSuffixOf` xs else nothing
+
+
+def dropPrefix[M](prefix: T.Any, xs: M) -> M =
+    """
+    dropPrefix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> seq
+    -- if it's there
+    """
+    fromMaybe(xs, stripPrefix(prefix, xs))
+
+
+def dropSuffix[M](suffix: T.Any, xs: M) -> M =
+    """
+    dropSuffix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> seq
+    -- if it's there
+    """
+    fromMaybe(xs, stripSuffix(suffix, xs))
+
+
+def ensurePrefix[M](prefix: M, xs: M) -> M =
+    """
+    ensurePrefix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> seq
+    -- unless it's there
+    """
+    xs if prefix `isPrefixOf` xs else prefix `_append` xs
+
+
+def ensureSuffix[M](suffix: M, xs: M) -> M =
+    """
+    ensureSuffix :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> seq
+    -- unless it's there
+    """
+    xs if suffix `isSuffixOf` xs else xs `_append` suffix
+
+
+def isPrefixOf(xs: T.Any, ys: T.Any) -> bool =
+    """
+    isPrefixOf :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> Bool
+    """
+    otoList(ys)[: olength(xs)] == otoList(xs)
+
+
+def isSuffixOf(xs: T.Any, ys: T.Any) -> bool =
+    """
+    isSuffixOf :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> Bool
+    """
+    isPrefixOf(otoList(xs)[::-1], otoList(ys)[::-1])
+
+
+def isInfixOf(xs: T.Any, ys: T.Any) -> bool =
+    """
+    isInfixOf :: (IsSequence seq, Eq (Element seq)) => seq -> seq -> Bool
+    """
+    _L.isInfixOf(otoList(xs), otoList(ys))
+
+
+def delete[M](x: T.Any, xs: M) -> M =
+    """
+    delete :: (IsSequence seq, Eq (Element seq)) => Element seq -> seq -> seq
+    """
+    deleteBy((==), x, xs)
+
+
+def deleteBy[M](eq: (T.Any, T.Any) -> bool, x: T.Any, xs: M) -> M =
+    """
+    deleteBy :: (IsSequence seq, Eq (Element seq)) => (Element seq -> Element seq -> Bool) -> Element seq -> seq -> seq
+    """
+    _some_of(_L.deleteBy$(eq, x), xs)
+
+
+def catMaybes[M](xs: M) -> T.Any =
+    """
+    catMaybes :: (IsSequence (f (Maybe t)), Functor f, Element (f (Maybe t)) ~ Maybe t) => f (Maybe t) -> f t
+    """
+    _some_of(items => [m.x for m in items if isJust(m)], xs)
+
+
+def unpack(xs: T.Any) -> T.List[T.Any] =
+    """
+    unpack :: MonoFoldable mono => mono -> [Element mono]
+    """
+    otoList(xs)
+
+
+def repack[M](tp: TypeForm[M], xs: T.Any) -> M =
+    """
+    repack :: (MonoFoldable a, IsSequence b, Element a ~ Element b) => a -> b
+    """
+    fromList(tp, otoList(xs))
+
+
+pack = fromList
+defaultFind = find
+unsafeSplitAt = splitAt
+unsafeTake = take
+unsafeDrop = drop
+unsafeTail = tailEx
+unsafeInit = initEx
+unsafeIndex = indexEx
+
+
+# Text (a str; the lazy kind is the same here, and so is the lazy ByteString):
+
+
+def breakWord(s: str) -> (str; str) =
+    """
+    breakWord :: Textual t => t -> (t, t)
+    -- the first word, and what comes after the spaces that follow it
+    """
+    (word, dropWhile(isSpace, rest)) where:
+        word, rest = break_(isSpace, s)
+
+
+def breakLine(s: str) -> (str; str) =
+    """
+    breakLine :: Textual t => t -> (t, t)
+    -- the first line, and what comes after it
+    """
+    (dropSuffix("\r", line) if newline else line, rest) where:
+        line, newline, rest = s.partition("\n")
+
+
+def encodeUtf8(s: str) -> bytes =
+    """
+    encodeUtf8 :: Utf8 textual binary => textual -> binary
+    """
+    s.encode("utf-8")
+
+
+def decodeUtf8(s: bytes) -> str =
+    """
+    decodeUtf8 :: Utf8 textual binary => binary -> textual
+    -- with a \ufffd for what isn't valid
+    """
+    s.decode("utf-8", "replace")
+
+
+__all__ = [
+    "break_",
+    "breakLine",
+    "breakWord",
+    "catMaybes",
+    "cons",
+    "decodeUtf8",
+    "defaultFind",
+    "delete",
+    "deleteBy",
+    "drop",
+    "dropEnd",
+    "dropPrefix",
+    "dropSuffix",
+    "dropWhile",
+    "encodeUtf8",
+    "ensurePrefix",
+    "ensureSuffix",
+    "filter",
+    "filterM",
+    "find",
+    "fromList",
+    "group",
+    "groupAll",
+    "groupAllOn",
+    "groupBy",
+    "index",
+    "indexEx",
+    "initDef",
+    "initEx",
+    "initMay",
+    "inits",
+    "initTails",
+    "intersperse",
+    "isInfixOf",
+    "isPrefixOf",
+    "isSuffixOf",
+    "lengthIndex",
+    "lines",
+    "pack",
+    "partition",
+    "permutations",
+    "repack",
+    "replaceSeq",
+    "replicate",
+    "replicateM",
+    "reverse",
+    "singleton",
+    "snoc",
+    "sort",
+    "sortBy",
+    "sortOn",
+    "span",
+    "splitAt",
+    "splitElem",
+    "splitSeq",
+    "splitWhen",
+    "stripPrefix",
+    "stripSuffix",
+    "subsequences",
+    "tailDef",
+    "tailEx",
+    "tailMay",
+    "tails",
+    "take",
+    "takeWhile",
+    "toCaseFold",
+    "toLower",
+    "toUpper",
+    "uncons",
+    "unlines",
+    "unpack",
+    "unsafeDrop",
+    "unsafeIndex",
+    "unsafeInit",
+    "unsafeSplitAt",
+    "unsafeTail",
+    "unsafeTake",
+    "unsnoc",
+    "unwords",
+    "words",
+]

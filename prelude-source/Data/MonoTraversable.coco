@@ -1,0 +1,562 @@
+"""
+Data.MonoTraversable: folding, mapping, and traversing containers that can only
+hold one type of element, such as strs and bytes, along with all of the others
+(the mono-traversable package). Every function has an o in front of its name.
+
+    omap(x => x ^ 32, b"abc") == b"ABC"
+    oall(isDigit, "2027")
+    otraverse(c => Just(c) if c.isalpha() else Nothing(), "abc") == Just("abc")
+
+The elements of a mapping are its values. The functions here whose names end in
+Ex raise an error for an empty container, and those in May give a Maybe; or see
+Data.NonNull, for containers that aren't empty.
+
+Where Haskell knows what type to make (opoint), it's the first argument.
+Element and the other type families aren't here, and neither is GrowingAppend,
+a class without any methods.
+"""
+
+from itertools import islice as _islice
+import typing as T
+
+from prelude.base.classes import (
+    \fmap, asTypeOf, bind, mappend, mconcat, mempty, pure, rebuild, seqM,
+)
+from prelude.base.foldable import (
+    foldMap,
+    foldlM,
+    foldr,
+    foldr1,
+    toList,
+    toList_,
+    traverse,
+)
+from prelude.base.instances import defines, method
+from prelude.base.types import (
+    \compare, GT, Just, Maybe, Ordering, error, nothing,
+)
+import prelude.Control.Comonad as _Comonad
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.typevars import TypeForm
+from prelude.util import curried, type_parts
+
+
+case def _like:
+    """A container of the same type as another one, or a list for those that can't be made."""
+    type(example: T.Any, xs: T.Any$[]) -> T.Any
+    case(example `isinstance` NonEmpty, xs) = (
+        NonEmpty(found[0], found[1:]) if found else []
+    ) where:
+        found = [*xs]
+    case(example, xs if example `defines` "__fromElements__") = (
+        method(example, "__fromElements__")(xs)
+    )
+    case(example, xs) = rebuild(example, xs)
+
+
+case def _append:
+    """Two sequences in one. (<> on tuples joins each of their elements instead.)"""
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(xs `isinstance` tuple, ys if type(xs) is tuple) = (*xs, *ys)
+    case(xs, ys) = xs `mappend` ys
+
+
+def omap[M](func: T.Any -> T.Any, xs: M) -> M =
+    """
+    omap :: MonoFunctor mono => (Element mono -> Element mono) -> mono -> mono
+    """
+    fmap(func, xs)
+
+
+def replaceElem[M](old: T.Any, new: T.Any, xs: M) -> M =
+    """
+    replaceElem :: (MonoFunctor mono, Eq (Element mono)) => Element mono -> Element mono -> mono -> mono
+    """
+    omap(x => new if x == old else x, xs)
+
+
+# Folds:
+
+
+def ofoldMap(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ofoldMap :: (MonoFoldable mono, Monoid m) => (Element mono -> m) -> mono -> m
+    """
+    foldMap(func, toList(xs))
+
+
+def ofoldr[B](func: (T.Any, B) -> B, init: B, xs: T.Any) -> B =
+    """
+    ofoldr :: MonoFoldable mono => (Element mono -> b -> b) -> b -> mono -> b
+    """
+    foldr(func, init, xs)
+
+
+def ofoldl_[B](func: (B, T.Any) -> B, init: B, xs: T.Any) -> B =
+    """
+    ofoldl' :: MonoFoldable mono => (a -> Element mono -> a) -> a -> mono -> a
+    """
+    reduce(func, toList(xs), init)
+
+
+def otoList(xs: T.Any) -> T.List[T.Any] =
+    """
+    otoList :: MonoFoldable mono => mono -> [Element mono]
+    """
+    toList_(xs)
+
+
+def oall(pred: T.Any -> bool, xs: T.Any) -> bool =
+    """
+    oall :: MonoFoldable mono => (Element mono -> Bool) -> mono -> Bool
+    """
+    (
+        xs
+        |> toList
+        |> map$(pred)
+        |> all
+    )
+
+
+def oany(pred: T.Any -> bool, xs: T.Any) -> bool =
+    """
+    oany :: MonoFoldable mono => (Element mono -> Bool) -> mono -> Bool
+    """
+    (
+        xs
+        |> toList
+        |> map$(pred)
+        |> any
+    )
+
+
+def onull(xs: T.Any) -> bool =
+    """
+    onull :: MonoFoldable mono => mono -> Bool
+    """
+    not [*_islice(toList(xs), 1)]
+
+
+def olength(xs: T.Any) -> int =
+    """
+    olength :: MonoFoldable mono => mono -> Int
+    """
+    len(toList_(xs))
+
+
+def olength64(xs: T.Any) -> int =
+    """
+    olength64 :: MonoFoldable mono => mono -> Int64
+    """
+    olength(xs)
+
+
+def ocompareLength(xs: T.Any, n: int) -> Ordering =
+    """
+    ocompareLength :: (MonoFoldable mono, Integral i) => mono -> i -> Ordering
+    -- without looking any further than it has to
+    """
+    compare(len([*_islice(toList(xs), max(n, 0) + 1)]), n)
+
+
+def otraverse_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    otraverse_ :: (MonoFoldable mono, Applicative f) => (Element mono -> f b) -> mono -> f ()
+    """
+    foldr((x, rest) => func(x) `seqM` rest, pure(()), xs)
+
+
+def ofor_(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    ofor_ :: (MonoFoldable mono, Applicative f) => mono -> (Element mono -> f b) -> f ()
+    """
+    otraverse_(func, xs)
+
+
+def omapM_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    omapM_ :: (MonoFoldable mono, Applicative m) => (Element mono -> m ()) -> mono -> m ()
+    """
+    otraverse_(func, xs)
+
+
+def oforM_(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    oforM_ :: (MonoFoldable mono, Applicative m) => mono -> (Element mono -> m ()) -> m ()
+    """
+    otraverse_(func, xs)
+
+
+def ofoldlM(func: (T.Any, T.Any) -> T.Any, init: T.Any, xs: T.Any) -> T.Any =
+    """
+    ofoldlM :: (MonoFoldable mono, Monad m) => (a -> Element mono -> m a) -> a -> mono -> m a
+    """
+    foldlM(func, init, toList(xs))
+
+
+ofoldM = ofoldlM
+
+
+def oelem(x: T.Any, xs: T.Any) -> bool =
+    """
+    oelem :: (MonoFoldable mono, Eq (Element mono)) => Element mono -> mono -> Bool
+    """
+    oany((.==x), xs)
+
+
+def onotElem(x: T.Any, xs: T.Any) -> bool =
+    """
+    onotElem :: (MonoFoldable mono, Eq (Element mono)) => Element mono -> mono -> Bool
+    """
+    not oelem(x, xs)
+
+
+def osum(xs: T.Any) -> T.Any =
+    """
+    osum :: (MonoFoldable mono, Num (Element mono)) => mono -> Element mono
+    """
+    ofoldl_((+), 0, xs)
+
+
+def oproduct(xs: T.Any) -> T.Any =
+    """
+    oproduct :: (MonoFoldable mono, Num (Element mono)) => mono -> Element mono
+    """
+    ofoldl_((*), 1, xs)
+
+
+def oand(xs: T.Any) -> bool =
+    """
+    oand :: (Element mono ~ Bool, MonoFoldable mono) => mono -> Bool
+    """
+    all(toList(xs))
+
+
+def oor(xs: T.Any) -> bool =
+    """
+    oor :: (Element mono ~ Bool, MonoFoldable mono) => mono -> Bool
+    """
+    any(toList(xs))
+
+
+def oconcatMap(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    oconcatMap :: (MonoFoldable mono, Monoid m) => (Element mono -> m) -> mono -> m
+    """
+    ofoldMap(func, xs)
+
+
+def ofold(xs: T.Any) -> T.Any =
+    """
+    ofold :: (MonoFoldable mono, Monoid (Element mono)) => mono -> Element mono
+    """
+    mconcat(toList_(xs))
+
+
+def oconcat(xs: T.Any) -> T.Any =
+    """
+    oconcat :: (MonoFoldable mono, Monoid (Element mono)) => mono -> Element mono
+    """
+    ofold(xs)
+
+
+def osequence_(xs: T.Any) -> T.Any =
+    """
+    osequence_ :: (Applicative m, MonoFoldable mono, Element mono ~ (m ())) => mono -> m ()
+    """
+    otraverse_(x => x, xs)
+
+
+@curried
+def ofoldlUnwrap(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
+    """
+    ofoldlUnwrap :: MonoFoldable mono => (x -> Element mono -> x) -> x -> (x -> b) -> mono -> b
+    -- for Control.Foldl's purely: purely(ofoldlUnwrap, fold)(xs)
+    """
+    done(ofoldl_(step, begin, xs))
+
+
+@curried
+def ofoldMUnwrap(
+    step: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    xs: T.Any,
+) -> T.Any =
+    """
+    ofoldMUnwrap :: (Monad m, MonoFoldable mono) => (x -> Element mono -> m x) -> m x -> (x -> m b) -> mono -> m b
+    """
+    begin `bind` (x => ofoldlM(step, x, xs)) `bind` done
+
+
+case def ointercalate:
+    """
+    ointercalate :: (MonoFoldable mono, Monoid (Element mono)) => Element mono -> mono -> Element mono
+    -- tuples are sequences here too, so they're put after one another
+    """
+    type(sep: T.Any, xs: T.Any) -> T.Any
+    case(sep `isinstance` (str, bytes), xs) = sep.join(toList(xs))
+    case(sep, xs) = (
+        reduce((acc, x) => acc `_append` sep `_append` x, parts) if parts
+        else mempty `asTypeOf` sep
+    ) where:
+        parts = toList_(xs)
+
+
+# What fails for an empty container:
+
+
+def _some(name: str, xs: T.Any) -> T.List[T.Any] =
+    """All of a container's elements, of which there has to be one."""
+    found or error(f"Data.MonoTraversable.{name}: empty container") where:
+        found = toList_(xs)
+
+
+def _may(func: T.Any -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    nothing if onull(xs) else Just(func(xs))
+
+
+def ofoldMap1Ex(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ofoldMap1Ex :: (MonoFoldable mono, Semigroup m) => (Element mono -> m) -> mono -> m
+    """
+    reduce(mappend, map(func, _some("ofoldMap1Ex", xs)))
+
+
+def ofoldr1Ex(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ofoldr1Ex :: MonoFoldable mono => (Element mono -> Element mono -> Element mono) -> mono -> Element mono
+    """
+    foldr1(func, _some("ofoldr1Ex", xs))
+
+
+def ofoldl1Ex_(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ofoldl1Ex' :: MonoFoldable mono => (Element mono -> Element mono -> Element mono) -> mono -> Element mono
+    """
+    reduce(func, _some("ofoldl1Ex'", xs))
+
+
+case def headEx:
+    """
+    headEx :: MonoFoldable mono => mono -> Element mono
+    """
+    type(xs: T.Any) -> T.Any
+    case(xs) = (
+        first[0] if first else error("Data.MonoTraversable.headEx: empty container")
+    ) where:
+        first = [*_islice(toList(xs), 1)]
+
+
+def lastEx(xs: T.Any) -> T.Any =
+    """
+    lastEx :: MonoFoldable mono => mono -> Element mono
+    """
+    _some("lastEx", xs)[-1]
+
+
+unsafeHead = headEx
+unsafeLast = lastEx
+
+
+def headMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    headMay :: MonoFoldable mono => mono -> Maybe (Element mono)
+    """
+    _may(headEx, xs)
+
+
+def lastMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    lastMay :: MonoFoldable mono => mono -> Maybe (Element mono)
+    """
+    _may(lastEx, xs)
+
+
+def maximumByEx(comp: (T.Any, T.Any) -> Ordering, xs: T.Any) -> T.Any =
+    """
+    maximumByEx :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> mono -> Element mono
+    -- the last of several that are equal
+    """
+    ofoldl1Ex_((x, y) => x if comp(x, y) == GT() else y, xs)
+
+
+def minimumByEx(comp: (T.Any, T.Any) -> Ordering, xs: T.Any) -> T.Any =
+    """
+    minimumByEx :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> mono -> Element mono
+    """
+    ofoldl1Ex_((x, y) => y if comp(x, y) == GT() else x, xs)
+
+
+def maximumEx(xs: T.Any) -> T.Any =
+    """
+    maximumEx :: (MonoFoldable mono, Ord (Element mono)) => mono -> Element mono
+    """
+    maximumByEx(compare, xs)
+
+
+def minimumEx(xs: T.Any) -> T.Any =
+    """
+    minimumEx :: (MonoFoldable mono, Ord (Element mono)) => mono -> Element mono
+    """
+    minimumByEx(compare, xs)
+
+
+def maximumMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    maximumMay :: (MonoFoldable mono, Ord (Element mono)) => mono -> Maybe (Element mono)
+    """
+    _may(maximumEx, xs)
+
+
+def minimumMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    minimumMay :: (MonoFoldable mono, Ord (Element mono)) => mono -> Maybe (Element mono)
+    """
+    _may(minimumEx, xs)
+
+
+def maximumByMay(comp: (T.Any, T.Any) -> Ordering, xs: T.Any) -> Maybe[T.Any] =
+    """
+    maximumByMay :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> mono -> Maybe (Element mono)
+    """
+    _may(maximumByEx$(comp), xs)
+
+
+def minimumByMay(comp: (T.Any, T.Any) -> Ordering, xs: T.Any) -> Maybe[T.Any] =
+    """
+    minimumByMay :: MonoFoldable mono => (Element mono -> Element mono -> Ordering) -> mono -> Maybe (Element mono)
+    """
+    _may(minimumByEx$(comp), xs)
+
+
+# Traversals, and the rest:
+
+
+def otraverse(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    otraverse :: (MonoTraversable mono, Applicative f) => (Element mono -> f (Element mono)) -> mono -> f mono
+    """
+    traverse(func, xs)
+
+
+def omapM(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    omapM :: (MonoTraversable mono, Applicative m) => (Element mono -> m (Element mono)) -> mono -> m mono
+    """
+    traverse(func, xs)
+
+
+def ofor(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    ofor :: (MonoTraversable mono, Applicative f) => mono -> (Element mono -> f (Element mono)) -> f mono
+    """
+    traverse(func, xs)
+
+
+def oforM(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    oforM :: (MonoTraversable mono, Applicative f) => mono -> (Element mono -> f (Element mono)) -> f mono
+    """
+    traverse(func, xs)
+
+
+def opoint[M](tp: TypeForm[M], x: T.Any) -> M =
+    """
+    opoint :: MonoPointed mono => Element mono -> mono
+    -- a container of the type tp with just x in it
+    """
+    _pointed(origin, args, x) where:
+        origin, args = type_parts(tp)
+
+
+case def _pointed:
+    type(tp: T.Any, args: T.Any[], x: T.Any) -> T.Any
+    case(tp, args, x if tp `defines` "__opoint__") = method(tp, "__opoint__")(args, x)
+    case(tp, _, x if tp `defines` "__pure__") = method(tp, "__pure__")(x)
+    case(tp, _, x) = _like(tp, [x])
+
+
+case def oextract:
+    """
+    oextract :: MonoComonad mono => mono -> Element mono
+    """
+    type(xs: T.Any) -> T.Any
+    case(xs if xs `defines` "__extract__") = _Comonad.extract(xs)
+    case(xs) = headEx(xs)
+
+
+case def oextend:
+    """
+    oextend :: MonoComonad mono => (mono -> Element mono) -> mono -> mono
+    """
+    type(func: T.Any -> T.Any, xs: T.Any) -> T.Any
+    case(func, xs if xs `defines` "__extend__") = _Comonad.extend(func, xs)
+    case(func, xs) = _like(
+        xs, [func(_like(xs, items[i:])) for i in range(len(items))]
+    ) where:
+        items = toList_(xs)
+
+
+__all__ = [
+    "headEx",
+    "headMay",
+    "lastEx",
+    "lastMay",
+    "maximumByEx",
+    "maximumByMay",
+    "maximumEx",
+    "maximumMay",
+    "minimumByEx",
+    "minimumByMay",
+    "minimumEx",
+    "minimumMay",
+    "oall",
+    "oand",
+    "oany",
+    "ocompareLength",
+    "oconcat",
+    "oconcatMap",
+    "oelem",
+    "oextend",
+    "oextract",
+    "ofold",
+    "ofoldl1Ex_",
+    "ofoldl_",
+    "ofoldlM",
+    "ofoldlUnwrap",
+    "ofoldM",
+    "ofoldMap",
+    "ofoldMap1Ex",
+    "ofoldMUnwrap",
+    "ofoldr",
+    "ofoldr1Ex",
+    "ofor",
+    "ofor_",
+    "oforM",
+    "oforM_",
+    "ointercalate",
+    "olength",
+    "olength64",
+    "omap",
+    "omapM",
+    "omapM_",
+    "onotElem",
+    "onull",
+    "oor",
+    "opoint",
+    "oproduct",
+    "osequence_",
+    "osum",
+    "otoList",
+    "otraverse",
+    "otraverse_",
+    "replaceElem",
+    "unsafeHead",
+    "unsafeLast",
+]

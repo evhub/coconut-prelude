@@ -1,0 +1,1039 @@
+"""
+hmatrix's functions of whole matrices: linear systems, decompositions, norms, and functions of
+matrices, which Decompositions does the work for.
+"""
+
+import math
+import typing as T
+
+from prelude.base.types import Either, error, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.Numeric.LinearAlgebra.Internal import Decompositions as _D
+from prelude.Numeric.LinearAlgebra.Internal.Element import (
+    cols,
+    cmap,
+    complex_,
+    diag,
+    diagRect,
+    dropColumns,
+    fliprl,
+    flipud,
+    flatten_,
+    fromColumns,
+    fromLists,
+    ident_,
+    Matrix,
+    mXm,
+    one_like,
+    \outer,
+    rows,
+    shSize,
+    takeColumns,
+    takeDiag,
+    toColumns,
+    tr,
+    Vector,
+)
+
+operator <\>
+
+#: The machine precision of a float, as GNU Octave has it.
+eps: float = 2.22044604925031e-16
+
+#: 1 + 0.5 * peps == 1, and 1 + 0.6 * peps != 1.
+peps: float = 2.0**-52
+
+
+def _dividing(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """m, whose elements can be divided: ints become floats."""
+    m._over(float) if any(x `isinstance` int for x in flatten_(m)) else m
+
+
+def _floating(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """m, whose elements are floats or complex numbers."""
+    (
+        m
+        if all(x `isinstance` (float, complex) for x in flatten_(m))
+        else m._over(float)
+    )
+
+
+def _made(found: T.Any[][], width: int) -> Matrix[T.Any] =
+    """A matrix from its rows."""
+    fromLists(found) if found and width else Matrix(((),) * len(found), width)
+
+
+def _from_vectors(found: T.Any[][], n: int) -> Matrix[T.Any] =
+    """A matrix whose columns are vectors with n elements."""
+    fromColumns([Vector(xs) for xs in found]) if found else Matrix(((),) * n, 0)
+
+
+def _square(name: str, m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """m, if it's square."""
+    m if rows(m) == cols(m) else error(f"{name} of nonsquare {shSize(m)} matrix")
+
+
+# Hermitian matrices:
+
+
+data Herm[A](unSym: Matrix[A]):
+    """
+    newtype Herm t
+    -- a matrix that's known to be symmetric, or Hermitian if it's complex, which sym, mTm, and
+    --  trustSym make
+    """
+
+    def __add__(self, other: T.Any) -> T.Any = (  # type: ignore[override]
+        Herm(self.unSym + other.unSym) if other `isinstance` Herm else NotImplemented
+    )
+
+    def __mul__(self, x: T.Any) -> T.Any = Herm(self.unSym * x)  # type: ignore[override]
+
+    def __rmul__(self, x: T.Any) -> T.Any = Herm(self.unSym * x)  # type: ignore[override]
+
+
+def unSym[A](h: Herm[A]) -> Matrix[A] =
+    """
+    unSym :: Herm t -> Matrix t
+    """
+    h.unSym
+
+
+def trustSym[A](m: Matrix[A]) -> Herm[A] =
+    """
+    trustSym :: Matrix t -> Herm t
+    -- a matrix that really is Hermitian: only half of it will be looked at
+    """
+    Herm(m)
+
+
+def sym(m: Matrix[T.Any]) -> Herm[T.Any] =
+    """
+    sym :: Field t => Matrix t -> Herm t
+    -- (m + tr(m)) / 2
+    """
+    Herm((tr(m) + m) * 0.5)
+
+
+def mTm(m: Matrix[T.Any]) -> Herm[T.Any] =
+    """
+    mTm :: Numeric t => Matrix t -> Herm t
+    -- tr(m) <> m
+    """
+    Herm(mXm(tr(m), m))
+
+
+# Linear systems:
+
+
+data LU[A](factors: Matrix[A], swaps: int[]):
+    """
+    data LU t = LU (Matrix t) [Int]
+    -- an LU decomposition, as luPacked gives it to luSolve
+    """
+
+
+data LDL[A](factors: Matrix[A], swaps: int[]):
+    """
+    data LDL t = LDL (Matrix t) [Int]
+    -- an LDL decomposition, as ldlPacked gives it to ldlSolve
+    """
+
+
+data QR[A](factors: Matrix[A], taus: Vector[A]):
+    """
+    data QR t = QR (Matrix t) (Vector t)
+    -- a QR decomposition, as qrRaw gives it to qrgr
+    """
+
+
+union UpLo:
+    """
+    data UpLo = Lower | Upper
+    -- which half of a matrix there is
+    """
+    data Lower()
+    data Upper()
+
+
+def luPacked(m: Matrix[T.Any]) -> LU[T.Any] =
+    """
+    luPacked :: Field t => Matrix t -> LU t
+    """
+    LU(_made(found, cols(m)), swaps) where:
+        found, swaps = _D.lu(_dividing(m).elements)
+
+
+def luSolve(lup: LU[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    luSolve :: Field t => LU t -> Matrix t -> Matrix t
+    -- solves a system for each column of b
+    """
+    (
+        error("luSolve: the matrix is singular")
+        if _D.is_singular(lup.factors.elements)
+        else _made(
+            _D.lu_solve(lup.factors.elements, lup.swaps, _dividing(b).elements), cols(b)
+        )
+    )
+
+
+def linearSolve(a: Matrix[T.Any], b: Matrix[T.Any]) -> Maybe[Matrix[T.Any]]:
+    """
+    linearSolve :: Field t => Matrix t -> Matrix t -> Maybe (Matrix t)
+    -- x, where a <> x is b, unless a is singular
+    """
+    if rows(a) != rows(b):
+        raise ValueError(f"linearSolve: {shSize(a)} with {shSize(b)}")
+    lup = luPacked(_square("linearSolve", a))
+    return (
+        nothing if _D.is_singular(lup.factors.elements) else Just(luSolve(lup, b))
+    )
+
+
+def gaussElim(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    gaussElim :: (Fractional t, ...) => Matrix t -> Matrix t -> Matrix t
+    -- linearSolve, with an error if a is singular
+    """
+    luSolve(luPacked(_square("gaussElim", a)), b)
+
+
+def ldlPacked(h: Herm[T.Any]) -> LDL[T.Any] =
+    """
+    ldlPacked :: Field t => Herm t -> LDL t
+    """
+    LDL(_made(found, cols(h.unSym)), swaps) where:
+        found, swaps = _D.ldl(_floating(h.unSym).elements)
+
+
+def ldlSolve(packed: LDL[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    ldlSolve :: Field t => LDL t -> Matrix t -> Matrix t
+    """
+    _made(
+        _D.ldl_solve(packed.factors.elements, packed.swaps, _floating(b).elements),
+        cols(b),
+    )
+
+
+def cholSolve(c: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    cholSolve :: Field t => Matrix t -> Matrix t -> Matrix t
+    -- solves a system whose matrix's chol is c
+    """
+    _made(
+        _D.backward(c.elements, _D.forward(tr(c).elements, _dividing(b).elements)),
+        cols(b),
+    )
+
+
+case def triSolve:
+    """
+    triSolve :: Field t => UpLo -> Matrix t -> Matrix t -> Matrix t
+    -- solves a system whose matrix has zeros in one half, which isn't looked at
+    """
+    type(half: UpLo, a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]
+    case(Lower(), a, b) = _made(
+        _D.forward(_dividing(a).elements, _dividing(b).elements), cols(b)
+    )
+    case(Upper(), a, b) = _made(
+        _D.backward(_dividing(a).elements, _dividing(b).elements), cols(b)
+    )
+
+
+def triDiagSolve(
+    lower: Vector[T.Any],
+    d: Vector[T.Any],
+    upper: Vector[T.Any],
+    b: Matrix[T.Any],
+) -> Matrix[T.Any] =
+    """
+    triDiagSolve :: Field t => Vector t -> Vector t -> Vector t -> Matrix t -> Matrix t
+    -- solves a system whose matrix only has a diagonal and what's just below and above it
+    """
+    (
+        _made(
+            _D.tridiagonal_solve(lower, d, upper, _dividing(b).elements), cols(b)
+        )
+        if len(lower) == len(upper) == len(d) - 1 and rows(b) == len(d)
+        else error("triDiagSolve: the sizes don't fit together")
+    )
+
+
+def linearSolveLS(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    linearSolveLS :: Field t => Matrix t -> Matrix t -> Matrix t
+    -- the x whose a <> x is nearest to b, or the least of those where a <> x is b; linearSolveSVD
+    --  is for a matrix whose rank is less than its rows and its columns
+    """
+    _made(_D.least_squares(_floating(a).elements, _floating(b).elements), cols(b))
+
+
+def linearSolveSVD(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]:
+    """
+    linearSolveSVD :: Field t => Matrix t -> Matrix t -> Matrix t
+    -- linearSolveLS, for any matrix
+    """
+    u, s, v = compactSVD(a)
+    return mXm(v, mXm(tr(u), b) / fromColumns([s]))
+
+
+case def lSDiv:
+    """
+    (<\\>) :: (LSDiv c, Field t) => Matrix t -> c t -> c t
+    -- linearSolveSVD, where b can also be a Vector
+    """
+    type(a: Matrix[T.Any], b: Vector[T.Any]) -> Vector[T.Any]
+    type(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]
+    case(a, b `isinstance` Vector) = flatten_(linearSolveSVD(a, fromColumns([b])))
+    case(a, b) = linearSolveSVD(a, b)
+
+
+def (a: Matrix[T.Any]) <\> (b: T.Any) -> T.Any =
+    """
+    (<\\>) :: (LSDiv c, Field t) => Matrix t -> c t -> c t
+    """
+    lSDiv(a, b)
+
+
+# What an LU decomposition is good for:
+
+
+def inv(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    inv :: Field t => Matrix t -> Matrix t
+    """
+    match linearSolve(_square("inv", m), _identity_like(m)):
+        case Just(x) = x
+        case Nothing() = error("inv: the matrix is singular")
+
+
+def _identity_like(m: Matrix[T.Any]) -> Matrix[T.Any]:
+    """The identity, of m's size and with its kind of elements."""
+    one = one_like(flatten_(_dividing(m)))
+    return diagRect(one - one, Vector([one] * rows(m)), rows(m), rows(m))
+
+
+def _sign(swaps: int[]) -> int =
+    """Whether the rows were swapped an even number of times."""
+    (-1) ** sum(i != p for i, p in enumerate(swaps))
+
+
+def det(m: Matrix[T.Any]) -> T.Any =
+    """
+    det :: Field t => Matrix t -> t
+    """
+    reduce((*), takeDiag(factors), _sign(swaps)) where:
+        factors, swaps = luPacked(_square("det", m))
+
+
+def invlndet(m: Matrix[T.Any]) -> (Matrix[T.Any]; (T.Any; T.Any)):
+    """
+    invlndet :: Field t => Matrix t -> (Matrix t, (t, t))
+    -- the inverse, and the logarithm of the determinant's magnitude, with its sign
+    """
+    lup = luPacked(_square("invlndet", m))
+    d = takeDiag(lup.factors)
+    return (
+        luSolve(lup, _identity_like(m)),
+        (
+            sum(math.log(abs(x)) for x in d),
+            reduce((*), [x / abs(x) for x in d], _sign(lup.swaps)),
+        ),
+    )
+
+
+def luFact(
+    packed: LU[T.Any],
+) -> (Matrix[T.Any]; Matrix[T.Any]; Matrix[T.Any]; T.Any):
+    """
+    luFact :: Numeric t => LU t -> (Matrix t, Matrix t, Matrix t, t)
+    """
+    factors, swaps = packed
+    r, c = rows(factors), cols(factors)
+    k = min(r, c)
+    one = one_like(flatten_(factors))
+    zero = one - one
+    lower = [
+        [
+            one if i == j else factors.elements[i][j] if j < i else zero
+            for j in range(k)
+        ]
+        for i in range(r)
+    ]
+    upper = [
+        [factors.elements[i][j] if j >= i else zero for j in range(c)] for i in range(k)
+    ]
+    # (swapping the identity's rows gives what undoes them)
+    undo = _D.permuted(swaps, _identity_like(Matrix(((one,),) * r, 1)).elements)
+    return (
+        _made(lower, k),
+        _made(upper, c),
+        _made(_D.transposed(undo), r),
+        _sign(swaps),
+    )
+
+
+def lu(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]; Matrix[T.Any]; T.Any) =
+    """
+    lu :: Field t => Matrix t -> (Matrix t, Matrix t, Matrix t, t)
+    -- (l, u, p, s), where m is p <> l <> u, for a permutation p whose determinant is s
+    """
+    luFact(luPacked(m))
+
+
+# Cholesky:
+
+
+def mbChol(h: Herm[T.Any]) -> Maybe[Matrix[T.Any]]:
+    """
+    mbChol :: Field t => Herm t -> Maybe (Matrix t)
+    -- chol, if the matrix is positive definite
+    """
+    found = _D.cholesky(_floating(h.unSym).elements)
+    return nothing if found is None else Just(_made(found, cols(h.unSym)))
+
+
+def chol(h: Herm[T.Any]) -> Matrix[T.Any] =
+    """
+    chol :: Field t => Herm t -> Matrix t
+    -- the upper triangular c, where h is tr(c) <> c
+    """
+    match mbChol(h):
+        case Just(c) = c
+        case Nothing() = error("chol: the matrix isn't positive definite")
+
+
+# QR:
+
+
+def qrRaw(m: Matrix[T.Any]) -> QR[T.Any] =
+    """
+    qrRaw :: Field t => Matrix t -> QR t
+    """
+    QR(_made(packed, cols(m)), Vector(taus)) where:
+        packed, taus = _D.packed_qr(_floating(m).elements)
+
+
+def qrgr(k: int, packed: QR[T.Any]) -> Matrix[T.Any] =
+    """
+    qrgr :: Field t => Int -> QR t -> Matrix t
+    -- the first k columns of q
+    """
+    (
+        _made(
+            _D.by_q(
+                _D.unpacked_steps(packed.factors.elements, packed.taus),
+                _D.identity(rows(packed.factors), k),
+            ),
+            k,
+        )
+        if 0 <= k <= len(packed.taus)
+        else error("qrgr expects k <= min(rows,cols)")
+    )
+
+
+def qr(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]):
+    """
+    qr :: Field t => Matrix t -> (Matrix t, Matrix t)
+    -- (q, r), where m is q <> r, q is unitary, and r is upper triangular
+    """
+    r, steps = _D.qr(_floating(m).elements)
+    return (
+        _made(_D.by_q(steps, _D.identity(rows(m))), rows(m)),
+        _made(_D.full_r(r, rows(m), cols(m)), cols(m)),
+    )
+
+
+def thinQR(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]):
+    """
+    thinQR :: Field t => Matrix t -> (Matrix t, Matrix t)
+    -- qr, without the columns of q and the rows of r that don't matter
+    """
+    k = min(rows(m), cols(m))
+    r, steps = _D.qr(_floating(m).elements)
+    return (
+        _made(_D.by_q(steps, _D.identity(rows(m), k)), k),
+        _made(_D.full_r(r, k, cols(m)), cols(m)),
+    )
+
+
+def _rq(func: T.Any, m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]):
+    """An RQ decomposition, from the QR one of the matrix turned around."""
+    q, r = func(tr(flipud(fliprl(m))))
+    return (fliprl(flipud(tr(r))), fliprl(flipud(tr(q))))
+
+
+def rq(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]) =
+    """
+    rq :: Field t => Matrix t -> (Matrix t, Matrix t)
+    -- (r, q), where m is r <> q, q is unitary, and r is upper triangular
+    """
+    _rq(qr, m)
+
+
+def thinRQ(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]) =
+    """
+    thinRQ :: Field t => Matrix t -> (Matrix t, Matrix t)
+    """
+    _rq(thinQR, m)
+
+
+def haussholder(tau: T.Any, v: Vector[T.Any]) -> Matrix[T.Any] =
+    """
+    haussholder :: Field a => a -> Vector a -> Matrix a
+    -- the identity less tau of v's outer product with its conjugate
+    """
+    ident_(len(v)) - outer(v, cmap(.conjugate(), v)) * tau
+
+
+# Hessenberg and Schur:
+
+
+def hess(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]):
+    """
+    hess :: Field t => Matrix t -> (Matrix t, Matrix t)
+    -- (p, h), where m is p <> h <> tr(p), p is unitary, and h has zeros below the elements under
+    --  its diagonal
+    """
+    p, h = _D.hessenberg(_floating(_square("hess", m)).elements)
+    return (_made(p, cols(m)), _made(h, cols(m)))
+
+
+def schur(m: Matrix[T.Any]) -> (Matrix[T.Any]; Matrix[T.Any]):
+    """
+    schur :: Field t => Matrix t -> (Matrix t, Matrix t)
+    -- (u, s), where m is u <> s <> tr(u), u is unitary, and s is upper triangular, but for blocks
+    --  of two rows on a real matrix's diagonal
+    """
+    u, s = _D.schur(_floating(_square("schur", m)).elements)
+    return (_made(u, cols(m)), _made(s, cols(m)))
+
+
+# Singular values:
+
+
+def _wide(m: Matrix[T.Any]) -> bool = rows(m) < cols(m)
+
+
+def thinSVD(m: Matrix[T.Any]) -> (Matrix[T.Any]; Vector[float]; Matrix[T.Any]):
+    """
+    thinSVD :: Field t => Matrix t -> (Matrix t, Vector Double, Matrix t)
+    -- (u, s, v), where m is u <> diag(s) <> tr(v), with min(rows(m), cols(m)) singular values
+    """
+    if _wide(m):
+        v, s, u = thinSVD(tr(m))
+        return (u, s, v)
+    us, values, vs = _D.svd(_floating(m).elements)
+    return (_from_vectors(us, rows(m)), Vector(values), _from_vectors(vs, cols(m)))
+
+
+def svd(m: Matrix[T.Any]) -> (Matrix[T.Any]; Vector[float]; Matrix[T.Any]):
+    """
+    svd :: Field t => Matrix t -> (Matrix t, Vector Double, Matrix t)
+    -- (u, s, v), where m is u <> diagRect(0, s, rows(m), cols(m)) <> tr(v), and both u and v are
+    --  unitary
+    """
+    if _wide(m):
+        v, s, u = svd(tr(m))
+        return (u, s, v)
+    us, values, vs = _D.svd(_floating(m).elements)
+    return (
+        _from_vectors(_D.completed(us, rows(m)), rows(m)),
+        Vector(values),
+        _from_vectors(vs, cols(m)),
+    )
+
+
+def singularValues(m: Matrix[T.Any]) -> Vector[float] =
+    """
+    singularValues :: Field t => Matrix t -> Vector Double
+    """
+    Vector(
+        _D.svd(_floating(tr(m) if _wide(m) else m).elements, False)[1]
+    )
+
+
+def compactSVDTol(
+    r: float,
+    m: Matrix[T.Any],
+) -> (Matrix[T.Any]; Vector[float]; Matrix[T.Any]):
+    """
+    compactSVDTol :: Field t => Double -> Matrix t -> (Matrix t, Vector Double, Matrix t)
+    -- compactSVD, where the singular values that are r * eps * max(rows(m), cols(m)) of the
+    --  greatest one or less are seen as zeros
+    """
+    u, s, v = thinSVD(m)
+    d = max(1, rankSVD(r * eps, m, s))
+    return (takeColumns(d, u), Vector(tuple(s)[:d]), takeColumns(d, v))
+
+
+def compactSVD(m: Matrix[T.Any]) -> (Matrix[T.Any]; Vector[float]; Matrix[T.Any]) =
+    """
+    compactSVD :: Field t => Matrix t -> (Matrix t, Vector Double, Matrix t)
+    -- thinSVD, without the singular values that are zero, unless all of them are
+    """
+    compactSVDTol(1, m)
+
+
+def rightSV(m: Matrix[T.Any]) -> (Vector[float]; Matrix[T.Any]):
+    """
+    rightSV :: Field t => Matrix t -> (Vector Double, Matrix t)
+    -- the singular values, and all of the right singular vectors, as columns
+    """
+    _, s, v = svd(m) if _wide(m) else thinSVD(m)
+    return (s, v)
+
+
+def leftSV(m: Matrix[T.Any]) -> (Matrix[T.Any]; Vector[float]):
+    """
+    leftSV :: Field t => Matrix t -> (Matrix t, Vector Double)
+    """
+    u, s, _ = thinSVD(m) if _wide(m) else svd(m)
+    return (u, s)
+
+
+def ranksv(teps: float, maxdim: int, s: float[]) -> int:
+    """
+    ranksv :: Double -> Int -> [Double] -> Int
+    -- a matrix's rank, from a tolerance, the greater of its sizes, and its singular values
+    """
+    greatest = max(s, default=0.0)
+    return sum(x > maxdim * greatest * teps for x in s) if greatest > teps else 0
+
+
+def rankSVD(teps: float, m: Matrix[T.Any], s: float[]) -> int =
+    """
+    rankSVD :: Element t => Double -> Matrix t -> Vector Double -> Int
+    """
+    ranksv(teps, max(rows(m), cols(m)), s)
+
+
+def rank(m: Matrix[T.Any]) -> int =
+    """
+    rank :: Field t => Matrix t -> Int
+    """
+    rankSVD(eps, m, singularValues(m))
+
+
+def rcond(m: Matrix[T.Any]) -> float =
+    """
+    rcond :: Field t => Matrix t -> Double
+    -- the least singular value by the greatest one
+    """
+    s[-1] / s[0] if s[0] else 0.0 where:
+        s = singularValues(m)
+
+
+def pinvTol(t: float, m: Matrix[T.Any]) -> Matrix[T.Any]:
+    """
+    pinvTol :: Field t => Double -> Matrix t -> Matrix t
+    -- pinv, with another tolerance, which is multiplied by eps
+    """
+    u, s, v = thinSVD(m)
+    tol = max(rows(m), cols(m)) * s[0] * t * eps
+    return mXm(v * asRowOf([1 / x if x > tol else 0.0 for x in s]), tr(u))
+
+
+def asRowOf(xs: float[]) -> Matrix[float] =
+    """A matrix with one row, which multiplies each column of another."""
+    Matrix((tuple(xs),), len(xs))
+
+
+def pinv(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    pinv :: Field t => Matrix t -> Matrix t
+    -- the pseudoinverse
+    """
+    pinvTol(1, m)
+
+
+case def _known_rank:
+    """A rank, from a tolerance or itself."""
+    type(hint: Either[float, int], m: Matrix[T.Any], s: float[]) -> int
+    case(Left(t), m, s) = rankSVD(t, m, s)
+    case(Right(k), _, _) = k
+
+
+def nullspaceSVD(
+    hint: Either[float, int],
+    m: Matrix[T.Any],
+    sv: (Vector[float]; Matrix[T.Any]),
+) -> Matrix[T.Any] =
+    """
+    nullspaceSVD :: Field t
+        => Either Double Int -> Matrix t -> (Vector Double, Matrix t) -> Matrix t
+    -- m's nullspace, from a tolerance or m's rank, and rightSV(m)
+    """
+    dropColumns(_known_rank(hint, m, sv[0]), sv[1])
+
+
+def nullspace(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    nullspace :: Field t => Matrix t -> Matrix t
+    -- an orthonormal basis of the vectors that m makes zero, as columns
+    """
+    nullspaceSVD(Left(eps), m, rightSV(m))
+
+
+def orthSVD(
+    hint: Either[float, int],
+    m: Matrix[T.Any],
+    sv: (Matrix[T.Any]; Vector[float]),
+) -> Matrix[T.Any] =
+    """
+    orthSVD :: Field t
+        => Either Double Int -> Matrix t -> (Matrix t, Vector Double) -> Matrix t
+    """
+    takeColumns(_known_rank(hint, m, sv[1]), sv[0])
+
+
+def orth(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    orth :: Field t => Matrix t -> Matrix t
+    -- an orthonormal basis of what m can give, as columns
+    """
+    orthSVD(Left(eps), m, leftSV(m))
+
+
+def null1(m: Matrix[float]) -> Vector[float] =
+    """
+    null1 :: Matrix R -> Vector R
+    -- the vector that m makes the least of
+    """
+    toColumns(rightSV(m)[1])[-1]
+
+
+def null1sym(h: Herm[float]) -> Vector[float] =
+    """
+    null1sym :: Herm R -> Vector R
+    """
+    toColumns(eigSH(h)[1])[-1]
+
+
+# Eigenvalues:
+
+
+def eig(m: Matrix[T.Any]) -> (Vector[complex]; Matrix[complex]):
+    """
+    eig :: Field t => Matrix t -> (Vector (Complex Double), Matrix (Complex Double))
+    -- (s, v), where m <> v is v <> diag(s)
+    """
+    values, vectors = _D.eigen(_floating(_square("eig", m)).elements)
+    return (Vector(values), complex_(_from_vectors(vectors, rows(m))))
+
+
+def eigenvalues(m: Matrix[T.Any]) -> Vector[complex] =
+    """
+    eigenvalues :: Field t => Matrix t -> Vector (Complex Double)
+    """
+    Vector(
+        _D.eigenvalues_of(
+            _D.schur(_floating(_square("eigenvalues", m)).elements, False)[1]
+        )
+    )
+
+
+def eigSH(h: Herm[T.Any]) -> (Vector[float]; Matrix[T.Any]):
+    """
+    eigSH :: Field t => Herm t -> (Vector Double, Matrix t)
+    -- (s, v), where h is v <> diag(s) <> tr(v), and s goes from the greatest to the least
+    """
+    values, vectors = _D.hermitian_eigen(_floating(h.unSym).elements)
+    return (Vector(values), _from_vectors(vectors, rows(h.unSym)))
+
+
+def eigenvaluesSH(h: Herm[T.Any]) -> Vector[float] =
+    """
+    eigenvaluesSH :: Field t => Herm t -> Vector Double
+    """
+    Vector(_D.hermitian_eigen(_floating(h.unSym).elements, False)[0])
+
+
+def geigSH(a: Herm[T.Any], b: Herm[T.Any]) -> (Vector[float]; Matrix[T.Any]):
+    """
+    geigSH :: Field t => Herm t -> Herm t -> (Vector Double, Matrix t)
+    -- (s, v), where a <> v is b <> v <> diag(s), for a positive definite b
+    """
+    iu = inv(chol(b))
+    s, v = eigSH(trustSym(mXm(mXm(tr(iu), a.unSym), iu)))
+    return (s, mXm(iu, v))
+
+
+def _turned_pencil(
+    a: Matrix[T.Any],
+    b: Matrix[T.Any],
+) -> (float; float; Matrix[T.Any]) =
+    """
+    A cosine c, a sine s, and m, whose eigenvalues t stand for (s + t c) / (c - t s).
+
+    Instead of a v = k b v, this solves (c a - s b) v = t (c b + s a) v, by an angle where
+    c b + s a can be inverted, even if b can't be.
+    """
+    (c, s, luSolve(luPacked(b * c + a * s), a * c - b * s)) where:
+        angles = [(1.0, 0.0), (0.0, 1.0), (0.8, 0.6), (0.6, -0.8), (0.96, -0.28)]
+        conditions = [rcond(b * c + a * s) for c, s in angles]
+        good = [i for i, x in enumerate(conditions) if x > 1e-4]
+        c, s = angles[good[0] if good else conditions.index(max(conditions))]
+
+
+def geig(
+    a: Matrix[T.Any],
+    b: Matrix[T.Any],
+) -> (Vector[complex]; Vector[T.Any]; Matrix[complex]):
+    """
+    geig :: Field t
+        => Matrix t -> Matrix t -> (Vector (Complex Double), Vector t, Matrix (Complex Double))
+    -- (alphas, betas, v), where a <> v is b <> v <> diag(alphas / betas), and a beta can be 0
+    """
+    c, s, m = _turned_pencil(_floating(a), _floating(b))
+    values, v = eig(m)
+    small = 100 * rows(a) * eps
+    pairs = [(s + t * c, c - t * s) for t in values]
+    # (each pair is turned so that beta is real, and not negative)
+    alphas = Vector(
+        alpha * beta.conjugate() / abs(beta) if abs(beta) > small else alpha
+        for alpha, beta in pairs
+    )
+    betas = Vector(abs(beta) if abs(beta) > small else 0.0 for _, beta in pairs)
+    return (alphas, betas, v)
+
+
+def geigenvalues(
+    a: Matrix[T.Any],
+    b: Matrix[T.Any],
+) -> (Vector[complex]; Vector[T.Any]) =
+    """
+    geigenvalues :: Field t => Matrix t -> Matrix t -> (Vector (Complex Double), Vector t)
+    """
+    geig(a, b)[:2]
+
+
+# Norms:
+
+
+def _magnitudes(x: T.Any) -> float[][] =
+    """The magnitudes of a matrix's elements, or a vector's, as a column."""
+    (
+        [[float(abs(y)) for y in xs] for xs in x.elements]
+        if x `isinstance` Matrix
+        else [[float(abs(y))] for y in x]
+    )
+
+
+def norm_0(x: T.Any) -> float:
+    """
+    norm_0 :: Normed a => a -> R
+    -- how many elements aren't zero, or as good as zero beside the greatest one
+    """
+    found = [*flatten(_magnitudes(x))]
+    return float(sum(y > eps * max(found) for y in found))
+
+
+def norm_1(x: T.Any) -> float =
+    """
+    norm_1 :: Normed a => a -> R
+    -- the sum of a vector's magnitudes, or the greatest one of a matrix's columns
+    """
+    float(max(map(sum, zip(*_magnitudes(x))), default=0.0))
+
+
+def norm_2(x: T.Any) -> float =
+    """
+    norm_2 :: Normed a => a -> R
+    -- a vector's length, or a matrix's greatest singular value
+    """
+    singularValues(x)[0] if x `isinstance` Matrix else _D.norm(x)
+
+
+def norm_Inf(x: T.Any) -> float =
+    """
+    norm_Inf :: Normed a => a -> R
+    -- a vector's greatest magnitude, or the greatest sum of one of a matrix's rows
+    """
+    (
+        x
+        |> _magnitudes
+        |> map$(sum)
+        |> max$(default=0.0)
+        |> float
+    )
+
+
+def norm_Frob(m: Matrix[T.Any]) -> float =
+    """
+    norm_Frob :: (Normed (Vector t), Element t) => Matrix t -> R
+    -- a matrix's length, as if it were a vector
+    """
+    _D.norm(flatten_(m))
+
+
+def norm_nuclear(m: Matrix[T.Any]) -> float =
+    """
+    norm_nuclear :: Field t => Matrix t -> R
+    -- the sum of the singular values
+    """
+    sum(singularValues(m))
+
+
+def magnit(e: float, x: T.Any) -> bool =
+    """
+    magnit :: (Element t, Normed (Vector t)) => R -> t -> Bool
+    -- whether x's magnitude is greater than e
+    """
+    abs(x) > e
+
+
+def normalize(v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    normalize :: (Normed (Vector t), Num (Vector t), Field t) => Vector t -> Vector t
+    """
+    v / norm_2(v)
+
+
+def relativeError(norm: T.Any -> float, a: T.Any, b: T.Any) -> float:
+    """
+    relativeError :: Num a => (a -> Double) -> a -> a -> Double
+    """
+    sizes = [norm(a), norm(b)]
+    return max(sizes) if min(sizes) < peps else norm(a - b) / max(sizes)
+
+
+# Functions of matrices:
+
+
+def expm(m: Matrix[T.Any]) -> Matrix[T.Any]:
+    """
+    expm :: Field t => Matrix t -> Matrix t
+    -- the matrix exponential, from a Padé approximation (Golub and Van Loan's algorithm 11.3.1)
+    """
+    found = _floating(_square("expm", m))
+    size = norm_Inf(found)
+    j = max(0, math.floor(math.log2(size))) if size else 0
+    a = found / 2.0**j
+    q = 7
+    one = _identity_like(found)
+
+    def step(state: T.Any, k: int) -> T.Any:
+        c, x, n, d = state
+        c1 = c * (q - k + 1) / ((2 * q - k + 1) * k)
+        x1 = mXm(a, x)
+        return (c1, x1, n + x1 * c1, d + x1 * ((-1) ** k * c1))
+
+    _, _, n, d = reduce(step, range(1, q + 1), (1.0, one, one, one))
+    return reduce((x, _i) => mXm(x, x), range(j), luSolve(luPacked(d), n))
+
+
+def sqrtm(m: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    sqrtm :: Field t => Matrix t -> Matrix t
+    -- a matrix's square root, for invertible matrices that have a real one; for others, there's
+    --  matFunc(sqrt, m)
+    """
+    go(_floating(_square("sqrtm", m)), _identity_like(m), 0) where:
+        def go(y: Matrix[T.Any], z: Matrix[T.Any], tries: int) -> Matrix[T.Any]:
+            y1 = (y + inv(z)) * 0.5
+            if norm_1(y1 - y) < max(1.0, norm_1(y)) * 4 * peps:
+                return y1
+            if tries > 100:
+                raise ValueError("sqrtm: no square root was found")
+            return go(y1, (inv(y) + z) * 0.5, tries + 1)
+
+
+def matFunc(func: complex -> T.Any, m: Matrix[T.Any]) -> Matrix[complex]:
+    """
+    matFunc :: (Complex Double -> Complex Double)
+        -> Matrix (Complex Double) -> Matrix (Complex Double)
+    -- a function of a diagonalizable matrix, such as matFunc(log, m)
+    """
+    s, v = eigSH(trustSym(m)) if m == tr(m) else eig(m)
+    return (
+        mXm(mXm(v, diag(Vector(complex(func(complex(x))) for x in s))), inv(v))
+        if rank(v) == rows(m)
+        else error("Sorry, matFunc requires a diagonalizable matrix")
+    )
+
+
+__all__ = [
+    "asRowOf",
+    "chol",
+    "cholSolve",
+    "compactSVD",
+    "compactSVDTol",
+    "det",
+    "eig",
+    "eigenvalues",
+    "eigenvaluesSH",
+    "eigSH",
+    "eps",
+    "expm",
+    "gaussElim",
+    "geig",
+    "geigenvalues",
+    "geigSH",
+    "haussholder",
+    "Herm",
+    "hess",
+    "inv",
+    "invlndet",
+    "LDL",
+    "ldlPacked",
+    "ldlSolve",
+    "leftSV",
+    "linearSolve",
+    "linearSolveLS",
+    "linearSolveSVD",
+    "Lower",
+    "lSDiv",
+    "LU",
+    "lu",
+    "luFact",
+    "luPacked",
+    "luSolve",
+    "magnit",
+    "matFunc",
+    "mbChol",
+    "mTm",
+    "norm_0",
+    "norm_1",
+    "norm_2",
+    "norm_Frob",
+    "norm_Inf",
+    "norm_nuclear",
+    "normalize",
+    "null1",
+    "null1sym",
+    "nullspace",
+    "nullspaceSVD",
+    "orth",
+    "orthSVD",
+    "peps",
+    "pinv",
+    "pinvTol",
+    "QR",
+    "qr",
+    "qrgr",
+    "qrRaw",
+    "rank",
+    "ranksv",
+    "rankSVD",
+    "rcond",
+    "relativeError",
+    "rightSV",
+    "rq",
+    "schur",
+    "singularValues",
+    "sqrtm",
+    "svd",
+    "sym",
+    "thinQR",
+    "thinRQ",
+    "thinSVD",
+    "triDiagSolve",
+    "triSolve",
+    "trustSym",
+    "unSym",
+    "UpLo",
+    "Upper",
+    (<\>).__name__,
+]

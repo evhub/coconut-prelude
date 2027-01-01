@@ -1,0 +1,117 @@
+"""
+Diagrams.TwoD.Layout.Grid (the diagrams-contrib package): diagrams in rows and
+columns, where every one gets as much room as the largest.
+
+    gridCat([circle(n) for n in range(1, 10)])
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mempty
+from prelude.Diagrams.BoundingBox import centerPoint
+from prelude.Diagrams.Combinators import phantom
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo
+from prelude.Diagrams.Core.Types import atop, QDiagram
+from prelude.Diagrams.TwoD.Combinators import hcat, vcat
+from prelude.Diagrams.TwoD.Shapes import rect, square
+from prelude.Diagrams.TwoD.Size import height, width
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+def gridCat(ds: QDiagram$[]) -> QDiagram:
+    """
+    gridCat :: [QDiagram b V2 n Any] -> QDiagram b V2 n Any
+    -- in a grid that's as close to a square as it can be
+    """
+    there = list(ds)
+    return gridCat_(round(len(there) ** 0.5), there) if there else _empty
+
+
+def gridCat_(columns: int, ds: QDiagram$[]) -> QDiagram =
+    """
+    gridCat' :: Int -> [QDiagram b V2 n Any] -> QDiagram b V2 n Any
+    """
+    _grid(columns, ds, ident)
+
+
+def gridSnake(ds: QDiagram$[]) -> QDiagram:
+    """
+    gridSnake :: [QDiagram b V2 n Any] -> QDiagram b V2 n Any
+    -- where every other row goes from right to left
+    """
+    there = list(ds)
+    return gridSnake_(round(len(there) ** 0.5), there) if there else _empty
+
+
+def gridSnake_(columns: int, ds: QDiagram$[]) -> QDiagram =
+    """
+    gridSnake' :: Int -> [QDiagram b V2 n Any] -> QDiagram b V2 n Any
+    """
+    _grid(columns, ds, rows => [
+        row[::-1] if i % 2 else row for i, row in enumerate(rows)
+    ])
+
+
+def _grid(
+    columns: int,
+    ds: QDiagram$[],
+    arranged: T.List[QDiagram[]] -> T.List[QDiagram[]],
+) -> QDiagram:
+    there = list(ds)
+    padded = there + [_empty] * (-len(there) % columns)
+    return vcat(map(hcat, arranged(list(groupsof(columns, sameBoundingRect(padded))))))
+
+
+_empty: QDiagram = mempty `asTypeOf` phantom(square(1))
+
+
+def gridWith(func: (int, int) -> QDiagram, size: (int; int)) -> QDiagram:
+    """
+    gridWith :: (Int -> Int -> QDiagram b V2 n Any) -> (Int, Int) -> QDiagram b V2 n Any
+    -- from a function of the column and the row, and how many there are of both
+    """
+    columns, rows = size
+    return gridCat_(columns, [func(x, y) for y in range(rows) for x in range(columns)])
+
+
+def sameBoundingSquare(ds: QDiagram$[]) -> T.List[QDiagram]:
+    """
+    sameBoundingSquare :: [QDiagram b V2 n Any] -> [QDiagram b V2 n Any]
+    -- each in the middle of a square that's large enough for all of them
+    """
+    there = list(ds)
+    if not there:
+        return []
+    biggest = max(there, key=_side)
+    return _framed(phantom(square(_side(biggest))), centerPoint(biggest), there)
+
+
+def _side(d: QDiagram) -> float = max(width(d), height(d))
+
+
+def sameBoundingRect(ds: QDiagram$[]) -> T.List[QDiagram]:
+    """
+    sameBoundingRect :: [QDiagram b V2 n Any] -> [QDiagram b V2 n Any]
+    """
+    there = list(ds)
+    if not there:
+        return []
+    widest, tallest = max(there, key=width), max(there, key=height)
+    middle = P(V2(centerPoint(widest).unP.x, centerPoint(tallest).unP.y))
+    return _framed(phantom(rect(width(widest), height(tallest))), middle, there)
+
+
+def _framed(box: QDiagram, middle: Point, ds: QDiagram[]) -> T.List[QDiagram] =
+    [atop(box, moveOriginTo(middle, d)) for d in ds]
+
+
+__all__ = [
+    "gridCat",
+    "gridCat_",
+    "gridSnake",
+    "gridSnake_",
+    "gridWith",
+    "sameBoundingRect",
+    "sameBoundingSquare",
+]

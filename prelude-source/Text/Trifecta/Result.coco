@@ -1,0 +1,167 @@
+"""
+Text.Trifecta.Result: what a parser gives, and how errors are explained.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Prettyprinter import (
+    Doc, annotate, fillSep, nest, pretty, punctuate, vsep, operator <+>,
+)
+from prelude.Prettyprinter.Render.Terminal import Red, color
+from prelude.base.operators import operator <>
+from prelude.Text.Trifecta.Delta import Delta, delta, prettyDelta
+from prelude.Text.Trifecta.Rendering import Rendering, nullRendering, prettyRendering
+
+
+data Err(
+    reason: Doc? = None,
+    footnotes: Doc[] = (),
+    expected: T.FrozenSet[str] = fs{},
+    finalDeltas: Delta[] = (),
+):
+    """
+    data Err = Err
+      { _reason      :: Maybe (Doc AnsiStyle)
+      , _footnotes   :: [Doc AnsiStyle]
+      , _expected    :: Set String
+      , _finalDeltas :: [Delta]
+      }
+    -- what goes into an error's message: what's wrong, what to write below
+    --  the line, and what could have been there instead
+    """
+
+    @staticmethod
+    def __mempty__() -> Err = Err()
+
+    def __mappend__(self, other: Err) -> Err =
+        Err(
+            other.reason ?? self.reason,
+            other.footnotes if other.reason is not None
+            else self.footnotes if self.reason is not None
+            else (*other.footnotes, *self.footnotes),
+            self.expected | other.expected,
+            (*self.finalDeltas, *other.finalDeltas),
+        )
+
+
+def failed(msg: str) -> Err =
+    """
+    failed :: String -> Err
+    """
+    Err(reason=fillSep(map(pretty, msg.split())))
+
+
+def explain(r: Rendering, err: Err) -> Doc =
+    """
+    explain :: Rendering -> Err -> Doc AnsiStyle
+    """
+    vsep([
+        (
+            prettyDelta(delta(r)) <> pretty(":")
+            <+> (annotate(color(Red()), pretty("error")) <> pretty(":"))
+            <+> nest(4, text)
+        ),
+        *([] if nullRendering(r) else [prettyRendering(r)]),
+        *err.footnotes,
+    ]) where:
+        names = sorted(err.expected)
+        expecting = pretty("expected:") <+> fillSep(punctuate(
+            pretty(","),
+            [*map(pretty, ["space"] if names == [""] else filter(None, names))],
+        ))
+        reason = err.reason ?? fillSep([pretty("unspecified"), pretty("error")])
+        text = (
+            reason if not names
+            else reason <> (pretty(",") <+> expecting) if err.reason is not None
+            else expecting
+        )
+
+
+data ErrInfo(errDoc: Doc, errDeltas: Delta[] = ()):
+    """
+    data ErrInfo = ErrInfo { _errDoc :: Doc AnsiStyle, _errDeltas :: [Delta] }
+    -- an error's message, and the places that it's about
+    """
+
+    @staticmethod
+    def __mempty__() -> ErrInfo = ErrInfo(pretty(""), ())
+
+    def __mappend__(self, other: ErrInfo) -> ErrInfo =
+        ErrInfo(
+            vsep([self.errDoc, other.errDoc]),
+            max(self.errDeltas, other.errDeltas, key=tuple),
+        )
+
+    def __str__(self) -> str = str(self.errDoc)
+
+
+union Result[A]:
+    """
+    data Result a = Success a | Failure ErrInfo
+    """
+    data Success(x: A)
+    data Failure(error: ErrInfo)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Result[B] = Success(x)
+
+        @staticmethod
+        def __empty__() -> Result[T.Any] = Failure(ErrInfo.__mempty__())
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Result[B]
+            case(Success(x), func) = Success(func(x))
+            case(Failure(error), _) = Failure(error)
+
+        case def __ap__:
+            type(self, other: T.Any) -> T.Any
+            case(Failure(e1), Failure(e2)) = Failure(_both(e1, e2))
+            case(Failure(error), _) = Failure(error)
+            case(Success(func), other) = other.__fmap__(func)
+
+        case def __bind__[B]:
+            type(self, func: A -> Result[B]) -> Result[B]
+            case(Success(x), func) = func(x)
+            case(Failure(error), _) = Failure(error)
+
+        case def __alt__[B]:
+            type(self, other: Result[B]) -> Result[A | B]
+            case(Failure(e1), Failure(e2)) = Failure(_both(e1, e2))
+            case(Failure(_), other) = other
+            case(result, _) = result
+
+        def __toList__(self) -> A[] =
+            [self.x] if self `isinstance` Success else []
+
+
+def _both(e1: ErrInfo, e2: ErrInfo) -> ErrInfo =
+    ErrInfo(vsep([e1.errDoc, e2.errDoc]), (*e1.errDeltas, *e2.errDeltas))
+
+
+case def foldResult[A, B]:
+    """
+    foldResult :: (ErrInfo -> b) -> (a -> b) -> Result a -> b
+    """
+    type(onFailure: ErrInfo -> B, onSuccess: A -> B, result: Result[A]) -> B
+    case(f, _, Failure(error)) = f(error)
+    case(_, g, Success(x)) = g(x)
+
+
+def resultToMaybe[A](result: Result[A]) -> Maybe[A] =
+    """What a parser gave, without its error."""
+    foldResult(_ => nothing, Just, result)
+
+
+__all__ = [
+    "Err",
+    "ErrInfo",
+    "explain",
+    "failed",
+    "Failure",
+    "foldResult",
+    "Result",
+    "resultToMaybe",
+    "Success",
+]

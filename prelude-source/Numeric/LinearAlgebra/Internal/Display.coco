@@ -1,0 +1,245 @@
+"""
+Showing matrices with a few digits, and reading and writing them as files of numbers.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr, readFile, writeFile
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Exception import try_
+from prelude.Data.Either import either
+from prelude.Numeric import showFFloat
+from prelude.Numeric.LinearAlgebra.Internal.Algorithms import norm_Inf, peps
+from prelude.Numeric.LinearAlgebra.Internal.Element import (
+    cols,
+    flatten_,
+    Matrix,
+    matrix,
+    roundVector,
+    rows,
+    table,
+    Vector,
+)
+
+
+def _fixed(d: int, x: float) -> str =
+    """A float with d digits after the point."""
+    showFFloat(Just(d), x)("")
+
+
+def _sizes(m: Matrix[T.Any]) -> str = f"{rows(m)}x{cols(m)}"
+
+
+def _lines(xs: str$[]) -> str =
+    """Haskell's unlines."""
+    "".join(x + "\n" for x in xs)
+
+
+def format_(sep: str, func: T.Any -> str, m: Matrix[T.Any]) -> str =
+    """
+    format :: Element t => String -> (t -> String) -> Matrix t -> String
+    -- a matrix's elements as func shows them, in columns with sep between them
+    """
+    _lines(table(sep, [[func(x) for x in xs] for xs in m.elements]))
+
+
+def _looks_like_int(x: float) -> bool = float(x).is_integer() and abs(x) < 1e7
+
+
+def dispf(d: int, m: Matrix[float]) -> str =
+    """
+    dispf :: Int -> Matrix Double -> String
+    -- with d digits after the points, unless all of the elements are whole
+    """
+    _sizes(m) + "\n" + format_("  ", _fixed$(0 if whole else d), m) where:
+        whole = (
+            m
+            |> flatten_
+            |> map$(_looks_like_int)
+            |> all
+        )
+
+
+def disp(d: int, m: Matrix[float]) -> IO[Unit] =
+    """
+    disp :: Int -> Matrix Double -> IO ()
+    """
+    putStr(dispf(d, m))
+
+
+def disps(d: int, m: Matrix[float]) -> str:
+    """
+    disps :: Int -> Matrix Double -> String
+    -- with a power of ten for all of the elements
+    """
+    found = flatten_(m)
+    greatest = max(map(abs, found), default=0.0)
+    o = len(str(int(greatest))) - 1 if greatest >= 1 else _exponent(greatest)
+    shown = format_(" ", (x => _fixed(d, x / 10.0**o).rjust(d + 3)), m)
+    return f"{_sizes(m)}  E{o}\n{shown}"
+
+
+def _exponent(x: float) -> int =
+    """The power of ten of a number less than 1."""
+    int(f"{x:e}".split("e")[1]) if x else 0
+
+
+def _show_complex(d: int, z: complex) -> str:
+    """A complex number with d digits after the points, without what's zero or one."""
+    shown = x => _fixed(0 if _looks_like_int(x) else d, x)
+    a, b = z.real, z.imag
+    unit = "-" if b < 0 else ""
+    return (
+        "0"
+        if not a and not b
+        else shown(a)
+        if not b
+        else unit + "i"
+        if not a and abs(b) == 1
+        else shown(b) + "i"
+        if not a
+        else shown(a) + (unit or "+") + "i"
+        if abs(b) == 1
+        else shown(a) + ("" if b < 0 else "+") + shown(b) + "i"
+    )
+
+
+def dispcf(d: int, m: Matrix[complex]) -> str =
+    """
+    dispcf :: Int -> Matrix (Complex Double) -> String
+    """
+    _sizes(m) + "\n" + format_("  ", _show_complex$(d), m)
+
+
+def vecdisp(func: Matrix[T.Any] -> str, v: Vector[T.Any]) -> str =
+    """
+    vecdisp :: Element t => (Matrix t -> String) -> Vector t -> String
+    -- a vector, from a function that shows a matrix, such as vecdisp(dispf$(2), v)
+    """
+    f"{len(v)} |> {' '.join(line.strip() for line in found)}\n" where:
+        _, *found = func(Matrix((tuple(v),), len(v))).splitlines()
+
+
+def latexFormat(kind: str, shown: str) -> str:
+    """
+    latexFormat :: String -> String -> String
+    -- what dispf or dispcf shows, as LaTeX, in an environment such as "bmatrix"
+    """
+    lines = [" & ".join(line.split()) for line in shown.splitlines()[1:]]
+    return f"\\begin{{{kind}}}\n" + _lines("\n\\\\\n".join(lines).split("\n")) + (
+        f"\\end{{{kind}}}"
+    )
+
+
+def _sparsely(zero: str, after: str, n: int, m: Matrix[float]) -> str:
+    """A matrix whose zeros are shown as something else, and whose whole numbers have no digits."""
+    v = flatten_(m)
+    nearest = roundVector(v)
+    whole = not v or norm_Inf(v - nearest) < 2 * peps * norm_Inf(v)
+    shown = x => (
+        (zero if abs(x) < 0.5 else _fixed(0, x))
+        if whole
+        else zero + after
+        if abs(x) < 2 * peps
+        else _fixed(0, x) + "." + " " * n
+        if abs(round(x) - x) / abs(x) < 2 * peps
+        else _fixed(n, x)
+    )
+    return format_("  ", shown, m)
+
+
+def dispDots(n: int, m: Matrix[float]) -> IO[Unit] =
+    """
+    dispDots :: Int -> Matrix Double -> IO ()
+    -- with dots for the zeros
+    """
+    putStr(_sparsely(".", " " * n, n, m))
+
+
+def dispBlanks(n: int, m: Matrix[float]) -> IO[Unit] =
+    """
+    dispBlanks :: Int -> Matrix Double -> IO ()
+    -- with blanks for the zeros
+    """
+    putStr(_sparsely("", "", n, m))
+
+
+def dispShort(maxr: int, maxc: int, dec: int, m: Matrix[float]) -> IO[Unit]:
+    """
+    dispShort :: Int -> Int -> Int -> Matrix Double -> IO ()
+    -- with at most maxr rows and maxc columns, and dots for the rest
+    """
+
+    def kept(n: int, most: int) -> int[] = (
+        range(n) if n <= most else [*range(most - 3), n - 2, n - 1]
+    )
+
+    found = [
+        [_fixed(dec, m.elements[i][j]) for j in kept(cols(m), maxc)]
+        for i in kept(rows(m), maxr)
+    ]
+    widths = [max(map(len, column)) for column in zip(*found)]
+    padded = [[x.rjust(n) for x, n in zip(line, widths)] for line in found]
+    lines = [
+        "  ".join(line)
+        if cols(m) <= maxc
+        else "  ".join(line[: maxc - 3]) + "  .. " + "  ".join(line[maxc - 3 :])
+        for line in padded
+    ]
+    dots = ["".join(":" if c == "." else " " for c in lines[0])] if lines else []
+    shown = (
+        lines
+        if rows(m) <= maxr
+        else [*lines[: maxr - 3], *dots, *lines[maxr - 3 :]]
+    )
+    return putStr(f"{_sizes(m)}\n{_lines(shown)}")
+
+
+def saveMatrix(path: str, fmt: str, m: Matrix[float]) -> IO[Unit] =
+    """
+    saveMatrix :: FilePath -> String -> Matrix Double -> IO ()
+    -- a line of numbers for each row, in a format such as "%g" or "%.2f"
+    """
+    writeFile(path, _lines(" ".join(fmt % x for x in xs) for xs in m.elements))
+
+
+def _parsed(path: str, text: str) -> Matrix[float]:
+    """A matrix from lines of numbers."""
+    width = next((len(line.split()) for line in text.splitlines() if line.strip()), 0)
+    found = [*map(float, text.split())]
+    if width and len(found) % width:
+        raise ValueError(
+            f"loadMatrix: {len(found)} elements and {width} columns in file {path}"
+        )
+    return matrix(width, found)
+
+
+def loadMatrix(path: str) -> IO[Matrix[float]] =
+    """
+    loadMatrix :: FilePath -> IO (Matrix Double)
+    """
+    readFile(path).__fmap__(_parsed$(path))
+
+
+def loadMatrix_(path: str) -> IO[Maybe[Matrix[float]]] =
+    """
+    loadMatrix' :: FilePath -> IO (Maybe (Matrix Double))
+    """
+    try_(loadMatrix(path)).__fmap__(either$((_ => nothing), Just))
+
+
+__all__ = [
+    "disp",
+    "dispBlanks",
+    "dispcf",
+    "dispDots",
+    "dispf",
+    "disps",
+    "dispShort",
+    "format_",
+    "latexFormat",
+    "loadMatrix",
+    "loadMatrix_",
+    "saveMatrix",
+    "vecdisp",
+]

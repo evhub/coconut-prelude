@@ -1,0 +1,485 @@
+"""
+Text.Trifecta.Token: numbers, strings, symbols, and names, with the space
+after them (the parts of the parsers package about tokens, for trifecta's
+parsers).
+
+    commaSep(brackets(natural)) parses [1], [ 2 ]
+    reserve(haskellIdents, "let")
+
+What counts as space is whatever skips some of it, which withSomeSpace changes
+for a whole parser. With comments, for example:
+
+    withSomeSpace(buildSomeSpaceParser(skipSome(space), haskellCommentStyle), p)
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.show import show
+from prelude.base.operators import operator <|>, operator *>, operator <*, operator <$
+from prelude.base.types import Either, Just, Left, Right, Unit, either
+from prelude.Control.Applicative import \optional
+from prelude.Control.Monad.Combinators import (
+    between, choice, option, sepBy, sepBy1, skipMany, skipSome,
+)
+from prelude.Data.Scientific import Scientific, scientific as _scientific, toRealFloat
+from prelude.Text.Trifecta.Parser import (
+    Parser, _Space, _WithSpace, alphaNum, char, digit, hexDigit, lazy, letter, noneOf,
+    notFollowedBy, octDigit, oneOf, raiseErr, satisfy, space, string, try_, unexpected,
+    upper, operator <?>,
+)
+from prelude.Text.Trifecta.Result import Err
+
+
+def _some(p: Parser[T.Any]) -> Parser[T.List[T.Any]] = p.__some__()
+
+
+def _many(p: Parser[T.Any]) -> Parser[T.List[T.Any]] = p.__many__()
+
+
+# Space:
+
+
+someSpace: Parser[T.Any] = Parser(_Space())
+whiteSpace: Parser[T.Any] = someSpace <|> pure(())
+
+
+def token[A](p: Parser[A]) -> Parser[A] =
+    """
+    token :: TokenParsing m => m a -> m a
+    -- p, and the space after it
+    """
+    p <* whiteSpace
+
+
+def withSomeSpace[A](skip: Parser[T.Any], p: Parser[A]) -> Parser[A] =
+    """
+    class TokenParsing m where { someSpace :: m () }
+    -- p with another parser for the space after tokens, which has to fail if
+    --  there isn't any
+    """
+    Parser(_WithSpace(skip, p))
+
+
+def unspaced[A](p: Parser[A]) -> Parser[A] =
+    """
+    runUnspaced :: Unspaced m a -> m a
+    -- tokens without any space after them
+    """
+    withSomeSpace(raiseErr(Err()), p)
+
+
+def unlined[A](p: Parser[A]) -> Parser[A] =
+    """
+    runUnlined :: Unlined m a -> m a
+    -- tokens that leave the end of their line alone
+    """
+    withSomeSpace(skipMany(satisfy(c => c != "\n" and c.isspace())), p)
+
+
+data CommentStyle(
+    commentStart: str = "",
+    commentEnd: str = "",
+    commentLine: str = "",
+    commentNesting: bool = True,
+):
+    """
+    data CommentStyle = CommentStyle
+      { _commentStart   :: String
+      , _commentEnd     :: String
+      , _commentLine    :: String
+      , _commentNesting :: Bool
+      }
+    """
+
+
+emptyCommentStyle = CommentStyle()
+javaCommentStyle = CommentStyle("/*", "*/", "//", False)
+scalaCommentStyle = CommentStyle("/*", "*/", "//", True)
+haskellCommentStyle = CommentStyle("{-", "-}", "--", True)
+
+
+def buildSomeSpaceParser(
+    simpleSpace: Parser[T.Any],
+    style: CommentStyle,
+) -> Parser[Unit] =
+    """
+    buildSomeSpaceParser :: CharParsing m => m () -> CommentStyle -> m ()
+    """
+    skipSome(choice([
+        simpleSpace,
+        *([try_(string(style.commentLine)) *> skipMany(satisfy((.!="\n")))]
+          if style.commentLine else []),
+        *([_comment(style)] if style.commentStart else []),
+    ]) <?> "")
+
+
+def _comment(style: CommentStyle) -> Parser[Unit] =
+    try_(string(style.commentStart)) *> inside where:
+        ends = style.commentEnd + style.commentStart
+        part = choice([
+            *([lazy(() => _comment(style))] if style.commentNesting else []),
+            skipSome(noneOf(ends)),
+            oneOf(ends),
+        ])
+        inside = (
+            (() <$ try_(string(style.commentEnd))) <|> (part *> lazy(() => inside))
+            <?> "end of comment"
+        )
+
+
+# Characters and strings:
+
+
+_ESCAPES = dict(zip("abfnrtv\\\"'", "\a\b\f\n\r\t\v\\\"'"))
+
+_ASCII = {
+    **dict(zip(
+        "NUL SOH STX ETX EOT ENQ ACK BEL DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN SUB ESC DEL"
+        .split(),
+        "\x00\x01\x02\x03\x04\x05\x06\x07\x10\x11\x12\x13\x14\x15\x16\x17\x18\x1a\x1b\x7f",
+    )),
+    **dict(zip(
+        "BS HT LF VT FF CR SO SI EM FS GS RS US SP".split(),
+        "\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x19\x1c\x1d\x1e\x1f ",
+    )),
+}
+
+
+def _numeral(base: int, baseDigit: Parser[str]) -> Parser[int] =
+    _some(baseDigit).__fmap__(digits => int("".join(digits), base))
+
+
+decimal: Parser[int] = _numeral(10, digit)
+hexadecimal: Parser[int] = oneOf("xX") *> _numeral(16, hexDigit)
+octal: Parser[int] = oneOf("oO") *> _numeral(8, octDigit)
+
+_escapedNumber = (
+    decimal
+    <|> (char("o") *> _numeral(8, octDigit))
+    <|> (char("x") *> _numeral(16, hexDigit))
+).__bind__(
+    n => pure(chr(n)) if n <= 0x10ffff
+    else unexpected("out-of-range numeric escape sequence")
+)
+
+_escapeCode: Parser[str] = (
+    oneOf(_ESCAPES).__fmap__(_ESCAPES.__getitem__)
+    <|> _escapedNumber
+    <|> choice([try_(string(name)).__fmap__(const(c)) for name, c in _ASCII.items()])
+    <|> (char("^") *> (upper <|> char("@"))).__fmap__(c => chr(ord(c) - ord("@")))
+    <?> "escape code"
+)
+
+
+def _letter_of(quote: str) -> Parser[str] =
+    satisfy(c => c != quote and c != "\\" and c > "\x1a")
+
+
+characterChar: Parser[str] = (
+    _letter_of("'") <|> (char("\\") *> _escapeCode) <?> "literal character"
+)
+charLiteral: Parser[str] = token(
+    between(char("'"), char("'") <?> "end of character", characterChar) <?> "character"
+)
+
+
+def _stringLiteral(quote: str) -> Parser[str] =
+    token(
+        between(
+            char(quote), char(quote) <?> "end of string", _many(piece)
+        ).__fmap__("".join) <?> "string"
+    ) where:
+        gap = skipSome(space) *> (char("\\") <?> "end of string gap")
+        escape = char("\\") *> (
+            ((gap <|> char("&")).__fmap__(const(""))) <|> _escapeCode
+        )
+        piece = _letter_of(quote) <|> escape <?> "string character"
+
+
+stringLiteral: Parser[str] = _stringLiteral('"')
+stringLiteral_: Parser[str] = _stringLiteral("'")  # stringLiteral'
+
+
+# Numbers:
+
+
+_sign: Parser[T.Any] = (
+    char("-").__fmap__(const((-))) <|> char("+").__fmap__(const(ident)) <|> pure(ident)
+)
+_zeroNumber: Parser[int] = (
+    char("0") *> (hexadecimal <|> octal <|> decimal <|> pure(0)) <?> ""
+)
+_natural: Parser[int] = _zeroNumber <|> decimal <?> "natural"
+natural: Parser[int] = token(_natural)
+integer_: Parser[int] = (  # integer'
+    _sign.__bind__(f => (_zeroNumber <|> decimal).__fmap__(f)) <?> "integer"
+)
+integer: Parser[int] = (
+    token(token(_sign.__bind__(f => _natural.__fmap__(f)))) <?> "integer"
+)
+
+_fraction: Parser[Scientific] = char(".") *> (_some(digit) <?> "fraction").__fmap__(
+    digits => _scientific(int("".join(digits)), -len(digits))
+)
+_exponent: Parser[Scientific] = (
+    oneOf("eE") *> _sign.__bind__(f => (decimal <?> "exponent").__fmap__(f)).__fmap__(
+        n => _scientific(1, n)
+    ) <?> "exponent"
+)
+_fractionAndExponent: Parser[T.Any] = (
+    _fraction.__bind__(
+        part => option(_scientific(1, 0), _exponent).__fmap__(
+            power => (def (n: int) => (n + part) * power)
+        )
+    )
+    <|> _exponent.__fmap__(power => (def (n: int) => n * power))
+)
+_floating: Parser[Scientific] = decimal.__bind__(
+    n => _fractionAndExponent.__fmap__(f => f(n))
+)
+_rest_of_number: Parser[T.Any] = try_(_fractionAndExponent).__fmap__(f => f ..> Right)
+_decimalFloat: Parser[Either[int, Scientific]] = decimal.__bind__(
+    n => option(Left, _rest_of_number).__fmap__(f => f(n))
+)
+_naturalFloating: Parser[Either[int, Scientific]] = (
+    (char("0") *> (
+        (hexadecimal <|> octal).__fmap__(Left)
+        <|> _decimalFloat
+        <|> _rest_of_number.__fmap__(f => f(0))
+        <|> pure(Left(0))
+    ))
+    <|> _decimalFloat
+)
+
+scientific: Parser[Scientific] = token(_floating <?> "scientific")
+double: Parser[float] = token(_floating.__fmap__(toRealFloat) <?> "double")
+naturalOrScientific: Parser[Either[int, Scientific]] = token(
+    _naturalFloating <?> "number"
+)
+integerOrScientific: Parser[Either[int, Scientific]] = token(
+    \optional(oneOf("+-")).__bind__(
+        sign => _naturalFloating.__fmap__(
+            either$((-) ..> Left, (-) ..> Right) if sign == Just("-") else ident
+        )
+    ) <?> "number"
+)
+
+
+case def _with_float:
+    type(number: Either[int, Scientific]) -> Either[int, float]
+    case(Left(n)) = Left(n)
+    case(Right(x)) = Right(toRealFloat(x))
+
+
+naturalOrDouble: Parser[Either[int, float]] = naturalOrScientific.__fmap__(_with_float)
+integerOrDouble: Parser[Either[int, float]] = integerOrScientific.__fmap__(_with_float)
+
+
+# Symbols:
+
+
+def symbol(name: str) -> Parser[str] =
+    """
+    symbol :: TokenParsing m => String -> m String
+    """
+    token(string(name))
+
+
+textSymbol = symbol
+
+
+def symbolic(c: str) -> Parser[str] =
+    """
+    symbolic :: TokenParsing m => Char -> m Char
+    """
+    token(char(c))
+
+
+def parens[A](p: Parser[A]) -> Parser[A] =
+    """
+    parens :: TokenParsing m => m a -> m a
+    """
+    between(symbolic("("), symbolic(")"), p)
+
+
+def braces[A](p: Parser[A]) -> Parser[A] =
+    """
+    braces :: TokenParsing m => m a -> m a
+    """
+    between(symbolic("{"), symbolic("}"), p)
+
+
+def angles[A](p: Parser[A]) -> Parser[A] =
+    """
+    angles :: TokenParsing m => m a -> m a
+    """
+    between(symbolic("<"), symbolic(">"), p)
+
+
+def brackets[A](p: Parser[A]) -> Parser[A] =
+    """
+    brackets :: TokenParsing m => m a -> m a
+    """
+    between(symbolic("["), symbolic("]"), p)
+
+
+semi: Parser[str] = token(satisfy((.==";")) <?> ";")
+comma: Parser[str] = symbolic(",")
+colon: Parser[str] = symbolic(":")
+dot: Parser[str] = symbolic(".")
+
+
+def semiSep[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    semiSep :: TokenParsing m => m a -> m [a]
+    """
+    sepBy(p, semi)
+
+
+def semiSep1[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    semiSep1 :: TokenParsing m => m a -> m [a]
+    """
+    sepBy1(p, semi)
+
+
+def commaSep[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    commaSep :: TokenParsing m => m a -> m [a]
+    """
+    sepBy(p, comma)
+
+
+def commaSep1[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    commaSep1 :: TokenParsing m => m a -> m [a]
+    """
+    sepBy1(p, comma)
+
+
+# Names:
+
+
+data IdentifierStyle(
+    styleName: str,
+    styleStart: Parser[str],
+    styleLetter: Parser[str],
+    styleReserved: T.FrozenSet[str] = fs{},
+):
+    """
+    data IdentifierStyle m = IdentifierStyle
+      { _styleName     :: String
+      , _styleStart    :: m Char
+      , _styleLetter   :: m Char
+      , _styleReserved :: HashSet String
+      }
+    -- a kind of name, and which of them names of its kind can't be
+    """
+
+
+def reserve(style: IdentifierStyle, name: str) -> Parser[Unit] =
+    """
+    reserve :: (TokenParsing m, Monad m) => IdentifierStyle m -> String -> m ()
+    -- a reserved name, which doesn't go on
+    """
+    token(try_(
+        string(name) *> (notFollowedBy(style.styleLetter) <?> "end of " + show(name))
+    ))
+
+
+reserveText = reserve
+
+
+def identifier(style: IdentifierStyle) -> Parser[str] =
+    """
+    ident :: (TokenParsing m, Monad m, IsString s) => IdentifierStyle m -> m s
+    """
+    token(try_(name.__bind__(
+        s => unexpected(f"reserved {style.styleName} {show(s)}")
+        if s in style.styleReserved else pure(s)
+    ))) where:
+        name = style.styleStart.__bind__(
+            c => _many(style.styleLetter).__fmap__(cs => c + "".join(cs))
+        ) <?> style.styleName
+
+
+_operatorLetter = oneOf(":!#$%&*+./<=>?@\\^|-~")
+emptyOps = IdentifierStyle("operator", _operatorLetter, _operatorLetter)
+haskell98Ops = emptyOps._replace(
+    styleReserved=frozenset(":: .. = \\ | <- -> @ ~ =>".split())
+)
+haskellOps = haskell98Ops
+
+emptyIdents = IdentifierStyle(
+    "identifier", letter <|> char("_"), alphaNum <|> oneOf("_'")
+)
+haskell98Idents = emptyIdents._replace(styleReserved=frozenset(
+    (
+        "let in case of if then else data type class default deriving do import infix "
+        + "infixl infixr instance module newtype where primitive"
+    ).split()
+))
+haskellIdents = haskell98Idents._replace(
+    styleLetter=haskell98Idents.styleLetter <|> char("#"),
+    styleReserved=haskell98Idents.styleReserved | frozenset(
+        "foreign import export primitive _ccall_ _casm_ forall".split()
+    ),
+)
+
+
+__all__ = [
+    "angles",
+    "braces",
+    "brackets",
+    "buildSomeSpaceParser",
+    "characterChar",
+    "charLiteral",
+    "colon",
+    "comma",
+    "commaSep",
+    "commaSep1",
+    "CommentStyle",
+    "decimal",
+    "dot",
+    "double",
+    "emptyCommentStyle",
+    "emptyIdents",
+    "emptyOps",
+    "haskell98Idents",
+    "haskell98Ops",
+    "haskellCommentStyle",
+    "haskellIdents",
+    "haskellOps",
+    "hexadecimal",
+    "identifier",
+    "IdentifierStyle",
+    "integer",
+    "integer_",
+    "integerOrDouble",
+    "integerOrScientific",
+    "javaCommentStyle",
+    "natural",
+    "naturalOrDouble",
+    "naturalOrScientific",
+    "octal",
+    "parens",
+    "reserve",
+    "reserveText",
+    "scalaCommentStyle",
+    "scientific",
+    "semi",
+    "semiSep",
+    "semiSep1",
+    "someSpace",
+    "stringLiteral",
+    "stringLiteral_",
+    "symbol",
+    "symbolic",
+    "textSymbol",
+    "token",
+    "unlined",
+    "unspaced",
+    "whiteSpace",
+    "withSomeSpace",
+]

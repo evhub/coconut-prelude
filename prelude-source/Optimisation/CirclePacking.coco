@@ -1,0 +1,89 @@
+"""
+Optimisation.CirclePacking (the circle-packing package): puts circles next to
+each other, so that they take little room together.
+
+    packCircles(ident, [1, 2, 3])   # [(3, (x, y)), (2, …), (1, …)]
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.types import error
+
+
+_eps = 0.00001
+
+
+data _Circle(radius: float, x: float, y: float, of: T.Any)
+
+
+def _middle(placed: _Circle[]) -> (float; float):
+    """Where circles are on average, with each counting for its area."""
+    area = sum(c.radius**2 for c in placed)
+    return (
+        sum(c.x * c.radius**2 for c in placed) / area,
+        sum(c.y * c.radius**2 for c in placed) / area,
+    )
+
+
+def _touching(c: _Circle, d: _Circle) -> bool =
+    _math.hypot(d.x - c.x, d.y - c.y) <= (c.radius + d.radius) * (1 + _eps)
+
+
+def _near(r: float, c: _Circle, d: _Circle) -> T.List[(float; float)]:
+    """The places where a circle with radius r touches both c and d."""
+    base = _math.hypot(d.x - c.x, d.y - c.y)
+    lat1, lat2 = c.radius + r, d.radius + r
+    along = (base**2 + lat1**2 - lat2**2) / (2 * base)
+    h = _math.sqrt(abs(lat1**2 - along**2))
+    ux, uy = (d.x - c.x) / base, (d.y - c.y) / base
+    x, y = c.x + along * ux, c.y + along * uy
+    return [(x + h * uy, y - h * ux), (x - h * uy, y + h * ux)]
+
+
+case def _place:
+    """Puts one more circle as close to the middle as there's room for it."""
+    type(
+        done: (T.List[_Circle]; T.List[(_Circle; _Circle)]),
+        circle: (float; T.Any),
+    ) -> (T.List[_Circle]; T.List[(_Circle; _Circle)])
+    case(([], pairs), (r, x)) = ([_Circle(r, 0, 0, x)], pairs)
+    case(([c], _), (r, x)):
+        new = _Circle(r, c.x + r + c.radius, c.y, x)
+        return ([new, c], [(new, c)])
+    case((placed, pairs), (r, x)):
+        mx, my = _middle(placed)
+        places = sorted(
+            (place for c, d in pairs for place in _near(r, c, d)),
+            key=(def ((px, py)) => _math.hypot(mx - px, my - py)),
+        )
+        fits = (
+            (px, py)
+            for px, py in places
+            if all(
+                _math.hypot(c.x - px, c.y - py) >= (r + c.radius) * (1 - _eps)
+                for c in placed
+            )
+        )
+        place = next(fits, None)
+        if place is None:
+            error("packCircles: The end of the real plane has been reached?")
+        new = _Circle(r, *place, x)
+        return ([new] + placed, [(new, c) for c in placed if _touching(new, c)] + pairs)
+
+
+def packCircles[A](radiusFunction: A -> float, xs: A$[]) -> T.List[(A; (float; float))]:
+    """
+    packCircles :: (a -> Double) -> [a] -> [(a, (Double, Double))]
+    -- where to put the middle of each thing, given the radius of a circle
+    --  around it, with the smallest first. Their middle is at (0, 0)
+    """
+    circles = sorted(((radiusFunction(x), x) for x in xs), key=.[0])
+    if not circles:
+        return []
+    placed = reduce(_place, reversed(circles), ([], []))[0]
+    mx, my = _middle(placed)
+    return [(c.of, (c.x - mx, c.y - my)) for c in placed]
+
+
+__all__ = ["packCircles"]

@@ -1,0 +1,260 @@
+"""
+Diagrams.TwoD.Path.IntersectionExtras (the diagrams-contrib package): where
+paths cross each other, as parameters of them, and cutting them there.
+
+    intersectParams(circle(1), hrule(4))
+    cutBy(circle(1), hrule(4))      # two halves of a circle
+    onSections(explodeIntersections(star), [[lc$(c) for c in colors]])
+
+Functions that end with an underscore take how close two points have to be to
+be the same, which is 1e-8 for the others.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import Located
+from prelude.Diagrams.Parametric import section
+from prelude.Diagrams.Path import pathTrails, toPath
+from prelude.Diagrams.Segment import FixedSegment
+from prelude.Diagrams.Trail import fixTrail, toLocTrail, Trail, unfixTrail
+from prelude.Diagrams.TwoD.Path import stroke
+from prelude.Diagrams.TwoD.Segment import segmentSegment
+
+
+_eps = 1e-8
+
+
+def intersectParams(
+    x: T.Any,
+    y: T.Any,
+) -> (T.List[T.List[float]]; T.List[T.List[float]]) =
+    """
+    intersectParams :: (ToPath t, ToPath s) => t -> s -> ([[n]], [[n]])
+    -- where each of the trails of x is crossed by y, and each of y's by x
+    """
+    intersectParams_(_eps, x, y)
+
+
+def intersectParams_(
+    eps: float,
+    x: T.Any,
+    y: T.Any,
+) -> (T.List[T.List[float]]; T.List[T.List[float]]):
+    """
+    intersectParams' :: (ToPath t, ToPath s) => n -> t -> s -> ([[n]], [[n]])
+    """
+    there, others = pathTrails(toPath(x)), pathTrails(toPath(y))
+    hits = [[intersectParamsT_(eps, a, b) for b in others] for a in there]
+    return (
+        [[p for ps, _ in row for p in ps] for row in hits],
+        [[p for row in hits for p in row[i][1]] for i in range(len(others))],
+    )
+
+
+#: intersectParamsP :: Path V2 n -> Path V2 n -> ([[n]], [[n]])
+intersectParamsP = intersectParams
+
+#: intersectParamsP' :: n -> Path V2 n -> Path V2 n -> ([[n]], [[n]])
+intersectParamsP_ = intersectParams_
+
+
+def intersectParamsT(x: T.Any, y: T.Any) -> (T.List[float]; T.List[float]) =
+    """
+    intersectParamsT :: Located (Trail V2 n) -> Located (Trail V2 n) -> ([n], [n])
+    """
+    intersectParamsT_(_eps, x, y)
+
+
+def intersectParamsT_(eps: float, x: T.Any, y: T.Any) -> (T.List[float]; T.List[float]):
+    """
+    intersectParamsT' :: n -> Located (Trail V2 n) -> Located (Trail V2 n) -> ([n], [n])
+    """
+    ps, qs = intersectParamsTS_(eps, x, y)
+    return (_of_trail(ps), _of_trail(qs))
+
+
+def _of_trail(segments: T.List[T.List[float]]) -> T.List[float] = [
+    (i + p) / len(segments) for i, ps in enumerate(segments) for p in ps
+]
+
+
+def intersectParamsTS(
+    x: T.Any,
+    y: T.Any,
+) -> (T.List[T.List[float]]; T.List[T.List[float]]) =
+    """
+    intersectParamsTS :: Located (Trail V2 n) -> Located (Trail V2 n) -> ([[n]], [[n]])
+    -- for each of the segments of both trails
+    """
+    intersectParamsTS_(_eps, x, y)
+
+
+def intersectParamsTS_(
+    eps: float,
+    x: T.Any,
+    y: T.Any,
+) -> (T.List[T.List[float]]; T.List[T.List[float]]):
+    """
+    intersectParamsTS' :: n -> Located (Trail V2 n) -> Located (Trail V2 n) -> ([[n]], [[n]])
+    -- a trail isn't crossed where its own segments meet
+    """
+    there, others = fixTrail(toLocTrail(x)), fixTrail(toLocTrail(y))
+    same = there == others
+
+    def crossed(i: int, j: int) -> T.List[(float; float)]:
+        if there[i] == others[j]:
+            return []
+        meet = same and abs(i - j) in (1, len(there) - 1)
+        return [
+            (p, q)
+            for p, q, _ in segmentSegment(eps, there[i], others[j])
+            if not (meet and min(p, q) < eps and max(p, q) > 1 - eps)
+        ]
+
+    hits = [[crossed(i, j) for j in range(len(others))] for i in range(len(there))]
+    return (
+        [[p for found in row for p, _ in found] for row in hits],
+        [[q for row in hits for _, q in row[j]] for j in range(len(others))],
+    )
+
+
+def cutBy(x: T.Any, y: T.Any) -> T.List[T.List[Located[Trail]]] =
+    """
+    cutBy :: (ToPath t, ToPath s) => t -> s -> [[Located (Trail V2 n)]]
+    -- the parts of each of the trails of x between where y crosses it
+    """
+    cutBy_(_eps, x, y)
+
+
+def cutBy_(eps: float, x: T.Any, y: T.Any) -> T.List[T.List[Located[Trail]]] =
+    """
+    cutBy' :: (ToPath t, ToPath s) => n -> t -> s -> [[Located (Trail V2 n)]]
+    """
+    [cutTBy_(eps, t, y) for t in pathTrails(toPath(x))]
+
+
+#: cutPBy :: Path V2 n -> Path V2 n -> [[Located (Trail V2 n)]]
+cutPBy = cutBy
+
+#: cutPBy' :: n -> Path V2 n -> Path V2 n -> [[Located (Trail V2 n)]]
+cutPBy_ = cutBy_
+
+
+def cutTBy(t: T.Any, path: T.Any) -> T.List[Located[Trail]] =
+    """
+    cutTBy :: Located (Trail V2 n) -> Path V2 n -> [Located (Trail V2 n)]
+    """
+    cutTBy_(_eps, t, path)
+
+
+def cutTBy_(eps: float, t: T.Any, path: T.Any) -> T.List[Located[Trail]]:
+    """
+    cutTBy' :: n -> Located (Trail V2 n) -> Path V2 n -> [Located (Trail V2 n)]
+    """
+    trail = toLocTrail(t)
+    crossed = sorted(
+        p
+        for other in pathTrails(toPath(path))
+        for p in intersectParamsT_(eps, trail, other)[0]
+    )
+    inside = [p for p in crossed if eps < p < 1 - eps]
+    places = [
+        p
+        for before, p in windowsof(2, [-1.0, *inside])
+        if p - before >= eps
+    ]
+    if not places:
+        return [trail]
+    parts = [section(trail, p, q) for p, q in windowsof(2, [0.0, *places, 1.0])]
+    first, last = fixTrail(parts[0]), fixTrail(parts[-1])
+    gap = first[0].p0.unP - last[-1].p1.unP
+    # a loop that isn't cut where it starts goes on there:
+    return (
+        [unfixTrail([*last, *first]), *parts[1:-1]]
+        if len(inside) == len(crossed) and abs(complex(*gap)) < eps
+        else parts
+    )
+
+
+def explodeSegments(path: T.Any) -> T.List[T.List[Located[Trail]]] =
+    """
+    explodeSegments :: Path v n -> [[Located (Trail v n)]]
+    -- each of the segments of each of its trails
+    """
+    [[unfixTrail([x]) for x in fixTrail(t)] for t in pathTrails(toPath(path))]
+
+
+def explodeIntersections(path: T.Any) -> T.List[T.List[Located[Trail]]] =
+    """
+    explodeIntersections :: Path V2 n -> [[Located (Trail V2 n)]]
+    -- its trails, cut wherever the path crosses itself
+    """
+    explodeIntersections_(_eps, path)
+
+
+def explodeIntersections_(eps: float, path: T.Any) -> T.List[T.List[Located[Trail]]] =
+    """
+    explodeIntersections' :: n -> Path V2 n -> [[Located (Trail V2 n)]]
+    """
+    cutBy_(eps, path, path)
+
+
+def explodeBoth(path: T.Any) -> T.List[T.List[T.List[Located[Trail]]]] =
+    """
+    explodeBoth :: Path V2 n -> [[[Located (Trail V2 n)]]]
+    -- the parts of each of the segments of each of its trails
+    """
+    explodeBoth_(_eps, path)
+
+
+def explodeBoth_(eps: float, path: T.Any) -> T.List[T.List[T.List[Located[Trail]]]] =
+    """
+    explodeBoth' :: n -> Path V2 n -> [[[Located (Trail V2 n)]]]
+    """
+    [[cutTBy_(eps, x, path) for x in xs] for xs in explodeSegments(path)]
+
+
+case def onSections:
+    """
+    onSections :: OnSections ps fs b n => ps -> fs -> QDiagram b V2 n Any
+    -- draws each of the parts that the functions above give, with a function
+    --  for each (any Iterable, such as a cycle of colors)
+    """
+    type(parts: T.Any, funcs: T.Any) -> QDiagram
+    case(part, func if callable(func)) = T.cast(
+        QDiagram, func(_stroked(part))
+    )
+    case(parts, funcs) = mconcat([onSections(x, f) for x, f in zip(parts, funcs)])
+
+
+case def _stroked:
+    type(part: T.Any) -> QDiagram
+    case(d `isinstance` QDiagram) = d
+    case(x `isinstance` FixedSegment) = stroke(unfixTrail([x]))
+    case(x) = stroke(x)
+
+
+__all__ = [
+    "cutBy",
+    "cutBy_",
+    "cutPBy",
+    "cutPBy_",
+    "cutTBy",
+    "cutTBy_",
+    "explodeBoth",
+    "explodeBoth_",
+    "explodeIntersections",
+    "explodeIntersections_",
+    "explodeSegments",
+    "intersectParams",
+    "intersectParams_",
+    "intersectParamsP",
+    "intersectParamsP_",
+    "intersectParamsT",
+    "intersectParamsT_",
+    "intersectParamsTS",
+    "intersectParamsTS_",
+    "onSections",
+]

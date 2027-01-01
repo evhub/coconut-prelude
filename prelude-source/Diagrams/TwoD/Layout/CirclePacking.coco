@@ -1,0 +1,76 @@
+"""
+Diagrams.TwoD.Layout.CirclePacking (the diagrams-contrib package): diagrams
+packed together closely, as if each was a circle.
+
+    renderCirclePacking(circleRadius, [circle(r / 10) for r in range(1, 20)])
+"""
+
+import math as _math
+
+from prelude.base.types import error
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Combinators import position
+from prelude.Diagrams.Core.Envelope import envelopeS
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Vector import angleV
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+from prelude.Optimisation.CirclePacking import packCircles
+
+
+#: type RadiusFunction b m = QDiagram b V2 (N b) m -> Double
+type RadiusFunction = QDiagram -> float
+
+
+def renderCirclePacking(radius: RadiusFunction, ds: QDiagram$[]) -> QDiagram =
+    """
+    renderCirclePacking :: RadiusFunction b m -> [QDiagram b V2 (N b) m] -> QDiagram b V2 (N b) m
+    """
+    createCirclePacking(radius, ident, ds)
+
+
+def createCirclePacking[A](
+    radius: A -> float,
+    draw: A -> QDiagram,
+    xs: A$[],
+) -> QDiagram =
+    """
+    createCirclePacking :: (a -> Double) -> (a -> QDiagram b V2 (N b) m) -> [a] -> QDiagram b V2 (N b) m
+    """
+    position([(P(V2(*place)), draw(x)) for x, place in packCircles(radius, xs)])
+
+
+def approxRadius(n: int) -> RadiusFunction:
+    """
+    approxRadius :: Int -> RadiusFunction b m
+    -- a radius that's enough for anything in a regular polygon with n sides
+    --  around the diagram, which is more exact if there are more of them
+    """
+    if n < 3:
+        error("circleRadius: n needs to be at least 3")
+    half = _math.pi / (2 * n)
+    return d => (
+        _math.tan(half)
+        / _math.sin(half)
+        * max(
+            envelopeS(angleV(Angle((i + 0.5) / n * _math.tau)), d)
+            for i in range(1, n + 1)
+        )
+    )
+
+
+def circleRadius(d: QDiagram) -> float =
+    """
+    circleRadius :: RadiusFunction b m
+    -- of a circle whose middle is at the origin
+    """
+    max(envelopeS(v, d) for v in (V2(1, 0), V2(0, 1), V2(-1, 0), V2(0, -1)))
+
+
+__all__ = [
+    "renderCirclePacking",
+    "createCirclePacking",
+    "RadiusFunction",
+    "approxRadius",
+    "circleRadius",
+]

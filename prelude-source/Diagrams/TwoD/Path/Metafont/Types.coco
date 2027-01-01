@@ -1,0 +1,186 @@
+"""
+Diagrams.TwoD.Path.Metafont.Types (the diagrams-contrib package): what
+METAFONT's paths are made of. What can be missing is None here.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Diagrams.Direction import Direction
+from prelude.Linear.Affine import Point
+
+
+union PathDir:
+    """
+    data PathDir n = PathDirCurl n | PathDirDir (Dir n)
+    -- how a path ends: with some of the curvature that it has next to the end, or in a direction
+    """
+    data PathDirCurl(curl: float)
+    data PathDirDir(toward: Direction)
+
+
+def isCurl(d: PathDir) -> bool =
+    """
+    isCurl :: PathDir n -> Bool
+    """
+    d `isinstance` PathDirCurl
+
+
+union Tension:
+    """
+    data Tension n = TensionAmt n | TensionAtLeast n
+    -- where the second is more if there would be an inflection
+    """
+    data TensionAmt(amount: float)
+    data TensionAtLeast(amount: float)
+
+
+def getTension(t: Tension) -> float =
+    """
+    getTension :: Tension n -> n
+    """
+    t.amount
+
+
+data TJ(t1: Tension, t2: Tension):
+    """
+    data TensionJoin n = TJ {_t1 :: Tension n, _t2 :: Tension n}
+    """
+
+
+data CJ(c1: Point, c2: Point):
+    """
+    data ControlJoin n = CJ {_c1 :: P2 n, _c2 :: P2 n}
+    """
+
+
+type TensionJoin = TJ
+type ControlJoin = CJ
+
+#: type BasicJoin n = Either (TensionJoin n) (ControlJoin n)
+type BasicJoin = TJ | CJ
+
+
+data PJ(d1: T.Any = None, j: T.Any = None, d2: T.Any = None):
+    """
+    data PathJoin d j = PJ {_d1 :: d, _j :: j, _d2 :: d}
+    -- a monoid, where anything that the second has goes before the first's
+    """
+
+    def __mappend__(self, other: PJ) -> PJ = PJ(
+        *(y if x is None else x for x, y in zip(other, self))
+    )
+
+    @staticmethod
+    def __mempty__() -> PJ = PJ()
+
+
+type PathJoin = PJ
+
+
+data MFS(x1: Point, pj: PathJoin, x2: Point):
+    """
+    data MetafontSegment d j n = MFS {_x1 :: P2 n, _pj :: PathJoin d j, _x2 :: P2 n}
+    """
+
+
+type MetafontSegment = MFS
+
+
+data MFPath(loop: bool, segs: MetafontSegment[]):
+    """
+    data MFPath d j n = MFP {_loop :: Bool, _segs :: [MetafontSegment d j n]}
+    """
+
+
+#: MFP :: Bool -> [MetafontSegment d j n] -> MFPath d j n
+MFP = MFPath
+
+
+data MFPathData(parts: (Point | PathJoin | None)[]):
+    """
+    data MFPathData a n where
+      MFPathCycle :: MFPathData P n
+      MFPathEnd :: P2 n -> MFPathData P n
+      MFPathPt :: P2 n -> MFPathData J n -> MFPathData P n
+      MFPathJoin :: PathJoin (Maybe (PathDir n)) (Maybe (BasicJoin n)) -> MFPathData P n -> MFPathData J n
+    -- points with joins between them, ending with None if it's a cycle. It's
+    --  only a list here, so that operators can put it together from either side
+    """
+
+
+#: plainJoin :: BasicJoin n
+#: -- METAFONT's ".."
+plainJoin = TJ(TensionAmt(1), TensionAmt(1))
+
+
+def _field(name: str) -> Lens = lens(
+    x => getattr(x, name), (x, value) => x._replace(**{name: value})
+)
+
+
+#: d1, d2 :: Lens' (PathJoin d j) d
+d1 = _field("d1")
+d2 = _field("d2")
+
+#: j :: Lens' (PathJoin d j) j
+j = _field("j")
+
+#: t1, t2 :: Lens' (TensionJoin n) (Tension n)
+t1 = _field("t1")
+t2 = _field("t2")
+
+#: c1, c2 :: Lens' (ControlJoin n) (P2 n)
+c1 = _field("c1")
+c2 = _field("c2")
+
+#: x1, x2 :: Lens' (MetafontSegment d j n) (P2 n)
+x1 = _field("x1")
+x2 = _field("x2")
+
+#: pj :: Lens' (MetafontSegment d j n) (PathJoin d j)
+pj = _field("pj")
+
+#: loop :: Lens' (MFPath d j n) Bool
+loop = _field("loop")
+
+#: segs :: Lens' (MFPath d j n) [MetafontSegment d j n]
+segs = _field("segs")
+
+
+__all__ = [
+    "BasicJoin",
+    "c1",
+    "c2",
+    "CJ",
+    "ControlJoin",
+    "d1",
+    "d2",
+    "getTension",
+    "isCurl",
+    "j",
+    "loop",
+    "MetafontSegment",
+    "MFP",
+    "MFPath",
+    "MFPathData",
+    "MFS",
+    "PathDir",
+    "PathDirCurl",
+    "PathDirDir",
+    "PathJoin",
+    "pj",
+    "PJ",
+    "plainJoin",
+    "segs",
+    "t1",
+    "t2",
+    "Tension",
+    "TensionAmt",
+    "TensionAtLeast",
+    "TensionJoin",
+    "TJ",
+    "x1",
+    "x2",
+]

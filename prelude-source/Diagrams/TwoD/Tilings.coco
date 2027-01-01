@@ -1,0 +1,515 @@
+"""
+Diagrams.TwoD.Tilings (the diagrams-contrib package): the plane covered with
+regular polygons, in each of the ways where all of its corners are alike.
+
+    drawTiling(t3464, 10, 10)
+
+Their names are the numbers of sides around each corner. Where points are is
+calculated exactly, with numbers that have square roots of 2, 3, and 6.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.classes import mconcat
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.types import error
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.Names import (
+    blueviolet,
+    cornflowerblue,
+    lightsteelblue,
+    mediumseagreen,
+    yellow,
+)
+from prelude.Diagrams.Attributes import lineWidth, none
+from prelude.Diagrams.Combinators import withEnvelope
+from prelude.Diagrams.Core.Style import applyStyle, Style
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Trail import closeTrail, trailFromVertices
+from prelude.Diagrams.TrailLike import trailLike, operator ~~
+from prelude.Diagrams.TwoD.Attributes import fillColor
+from prelude.Diagrams.TwoD.Shapes import rect
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+case def _q236:
+    type(x: T.Any) -> Q236
+    case(class Q236() as x) = x
+    case(x) = Q236(x, 0, 0, 0)
+
+
+data Q236(
+    ones: int | Fraction,
+    roots2: int | Fraction,
+    roots3: int | Fraction,
+    roots6: int | Fraction,
+):
+    """
+    data Q236 = Q236 Rational Rational Rational Rational
+    -- a + b*sqrt(2) + c*sqrt(3) + d*sqrt(6), which is ordered by the parts
+    """
+
+    def __add__(self, other: T.Any) -> Q236:
+        (a, b, c, d), (e, f, g, h) = self, _q236(other)
+        return Q236(a + e, b + f, c + g, d + h)
+
+    def __radd__(self, other: T.Any) -> Q236 = self + other
+
+    def __neg__(self) -> Q236 = Q236(*(-x for x in self))
+
+    def __sub__(self, other: T.Any) -> Q236 = self + (-_q236(other))
+
+    def __rsub__(self, other: T.Any) -> Q236 = -self + other
+
+    def __mul__(self, other: T.Any) -> Q236:
+        (a, b, c, d), (e, f, g, h) = self, _q236(other)
+        return Q236(
+            a * e + 2 * b * f + 3 * c * g + 6 * d * h,
+            a * f + b * e + 3 * c * h + 3 * d * g,
+            a * g + 2 * b * h + c * e + 2 * d * f,
+            a * h + b * g + c * f + d * e,
+        )
+
+    def __rmul__(self, other: T.Any) -> Q236 = self * other
+
+    def __truediv__(self, other: T.Any) -> Q236 = self * _reciprocal(_q236(other))
+
+    def __rtruediv__(self, other: T.Any) -> Q236 = _q236(other) * _reciprocal(self)
+
+    def __abs__(self) -> Q236 = Q236(*(abs(x) for x in self))
+
+    def __float__(self) -> float = toFloating(self)
+
+
+def _reciprocal(x: Q236) -> Q236:
+    a, b, c, d = x
+    conjugate = Q236(a, -b, -c, d)
+    r, _, _, s = x * conjugate
+    other = Q236(r, 0, 0, -s)
+    whole = Fraction(r * r - 6 * s * s)
+    return Q236(*(_simplest(y / whole) for y in conjugate * other))
+
+
+def _simplest(x: Fraction) -> int | Fraction = x.numerator if x.denominator == 1 else x
+
+
+def toFloating(x: Q236) -> float =
+    """
+    toFloating :: Floating n => Q236 -> n
+    """
+    float(x.ones) + x.roots2 * 2**0.5 + x.roots3 * 3**0.5 + x.roots6 * 6**0.5
+
+
+#: rt2, rt3, rt6 :: Q236
+rt2 = Q236(0, 1, 0, 0)
+rt3 = Q236(0, 0, 1, 0)
+rt6 = Q236(0, 0, 0, 1)
+
+#: type Q2 = V2 Q236
+type Q2 = V2[Q236]
+
+
+def toV2(v: Q2) -> V2[float] =
+    """
+    toV2 :: Q2 -> V2 n
+    """
+    V2(toFloating(v.x), toFloating(v.y))
+
+
+def toP2(v: Q2) -> Point =
+    """
+    toP2 :: Q2 -> P2 n
+    """
+    P(toV2(v))
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union TilingPoly:
+    """
+    data TilingPoly = Triangle | Square | Hexagon | Octagon | Dodecagon
+    """
+    data Triangle()
+    data Square()
+    data Hexagon()
+    data Octagon()
+    data Dodecagon()
+
+
+case def polySides:
+    """
+    polySides :: Num a => TilingPoly -> a
+    """
+    type(p: TilingPoly) -> int
+    case(Triangle()) = 3
+    case(Square()) = 4
+    case(Hexagon()) = 6
+    case(Octagon()) = 8
+    case(Dodecagon()) = 12
+
+
+case def polyFromSides:
+    """
+    polyFromSides :: (Num a, Eq a, Show a) => a -> TilingPoly
+    """
+    type(n: int) -> TilingPoly
+    case(3) = Triangle()
+    case(4) = Square()
+    case(6) = Hexagon()
+    case(8) = Octagon()
+    case(12) = Dodecagon()
+    case(n) = error(f"Bad polygon number: {n}")
+
+
+_half = Q236(Fraction(1, 2), 0, 0, 0)
+
+
+case def polyCos:
+    """
+    polyCos :: TilingPoly -> Q236
+    -- of the angle inside of a polygon's corners (Haskell's is wrong for
+    --  octagons, so that its t488 doesn't fit together)
+    """
+    type(p: TilingPoly) -> Q236
+    case(Triangle()) = _half
+    case(Square()) = _q236(0)
+    case(Hexagon()) = -_half
+    case(Octagon()) = -_half * rt2
+    case(Dodecagon()) = -_half * rt3
+
+
+case def polySin:
+    """
+    polySin :: TilingPoly -> Q236
+    """
+    type(p: TilingPoly) -> Q236
+    case(Triangle()) = _half * rt3
+    case(Square()) = _q236(1)
+    case(Hexagon()) = _half * rt3
+    case(Octagon()) = _half * rt2
+    case(Dodecagon()) = _half
+
+
+def polyRotation(p: TilingPoly, v: Q2) -> Q2 =
+    """
+    polyRotation :: TilingPoly -> Q2 -> Q2
+    -- turns left by the angle inside of a corner
+    """
+    V2(v.x * c - v.y * s, v.x * s + v.y * c) where:
+        c, s = polyCos(p), polySin(p)
+
+
+def polyExtRotation(p: TilingPoly, v: Q2) -> Q2 =
+    """
+    polyExtRotation :: TilingPoly -> Q2 -> Q2
+    -- turns right by the angle outside of a corner, as going around the polygon does
+    """
+    V2(-(v.x * c) - v.y * s, v.x * s - v.y * c) where:
+        c, s = polyCos(p), polySin(p)
+
+
+data Tiling(curConfig: TilingPoly[], follow: int -> Tiling):
+    """
+    data Tiling = Tiling {curConfig :: [TilingPoly], follow :: Int -> Tiling}
+    -- the polygons around a corner, and what it's like for the corner at the
+    --  other end of each of the edges from it
+    """
+
+
+data Edge(start: Q2, end: Q2):
+    """
+    data Edge = Edge Q2 Q2
+    """
+
+
+def mkEdge(v1: Q2, v2: Q2) -> Edge =
+    """
+    mkEdge :: Q2 -> Q2 -> Edge
+    -- the same in both directions
+    """
+    Edge(*sorted([v1, v2]))
+
+
+data Polygon(polygonVertices: Q2[]):
+    """
+    newtype Polygon = Polygon {polygonVertices :: [Q2]}
+    -- equal to any other with the same corners
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Polygon and self._key() == other._key()
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self._key())
+
+    def _key(self) -> T.FrozenSet[Q2] = frozenset(self.polygonVertices)
+
+
+def _around(t: Tiling, v: Q2, d: Q2) -> T.List[(Q2; Polygon)]:
+    """
+    The directions of all of the edges at v, and the polygon right of each,
+    given the one that the turtle came along.
+    """
+    turns = scan((d, p) => polyRotation(p, d), t.curConfig, -d)
+    return [(e, _polygon(p, v, e)) for e, p in zip(turns, t.curConfig)]
+
+
+def _polygon(p: TilingPoly, v: Q2, d: Q2) -> Polygon =
+    Polygon(
+        tuple(
+            scan((+), iterate(polyExtRotation$(p), d)$[: polySides(p) - 1], v)
+        )
+    )
+
+
+def _tiles(
+    t: Tiling,
+    v: Q2,
+    d: Q2,
+    vPred: Q2 -> bool,
+) -> T.Iterator[Edge | Polygon]:
+    """All of the edges and polygons from v on, each only once."""
+    corners: T.Set[Q2] = s{}
+    parts: T.Set[Edge | Polygon] = s{}
+    todo = [(t, v, d)]
+    while todo:
+        yield from _tiles_at(vPred, corners, parts, todo)
+
+
+def _tiles_at(
+    vPred: Q2 -> bool,
+    corners: T.Set[Q2],
+    parts: T.Set[Edge | Polygon],
+    todo: T.List[(Tiling; Q2; Q2)],
+) -> T.List[Edge | Polygon]:
+    t, v, d = todo.pop()  # NOQA (a stack)
+    if v in corners or not vPred(v):
+        return []
+    corners.add(v)  # NOQA (what's been seen)
+    around = _around(t, v, d)
+    todo.extend(reversed([(t.follow(i), v + e, e) for i, (e, _) in enumerate(around)]))  # NOQA (a stack)
+    edges = [mkEdge(v, v + e) for e, _ in around]
+    found = [x for x in (*edges, *map(.[1], around)) if x not in parts]
+    parts.update(found)  # NOQA (what's been seen)
+    return found
+
+
+def generateTiling(
+    t: Tiling,
+    v: Q2,
+    d: Q2,
+    vPred: Q2 -> bool,
+    e: Edge -> T.Any,
+    p: Polygon -> T.Any,
+) -> T.Any =
+    """
+    generateTiling
+        :: Monoid w => Tiling -> Q2 -> Q2 -> (Q2 -> Bool) -> (Edge -> w) -> (Polygon -> w) -> w
+    -- what's done with each edge and polygon of a tiling, from some corner and
+    --  the direction of an edge to it, at all of the corners that vPred is True
+    --  for and that can be reached over others like that
+    """
+    mconcat([
+        e(x) if x `isinstance` Edge else p(x) for x in _tiles(t, v, d, vPred)
+    ])
+
+
+# the tilings:
+
+
+def _regular(p: TilingPoly, n: int) -> Tiling = Tiling((p,) * n, _ => _regular(p, n))
+
+
+#: t3, t4, t6 :: Tiling
+t3 = _regular(Triangle(), 6)
+t4 = _regular(Square(), 4)
+t6 = _regular(Hexagon(), 3)
+
+
+case def mk3Tiling:
+    """
+    mk3Tiling :: [Int] -> Tiling
+    -- with three polygons at each corner
+    """
+    type(ps: int[]) -> Tiling
+    case([a, b, c]) = Tiling(
+        tuple(map(polyFromSides, (a, b, c))),
+        i => mk3Tiling([[c, b, a], [a, c, b], [b, a, c]][i % 3]),
+    )
+    case(_) = error("mk3Tiling may only be called on a list of length 3.")
+
+
+#: t4612, t488, t31212, t3636 :: Tiling
+t4612 = mk3Tiling([4, 6, 12])
+t488 = mk3Tiling([4, 8, 8])
+t31212 = mk3Tiling([3, 12, 12])
+
+
+def _t3636(ps: int[]) -> Tiling =
+    Tiling(tuple(map(polyFromSides, ps)), i => _t3636(ps if i % 2 else ps[::-1]))
+
+
+t3636 = _t3636((3, 6, 3, 6))
+
+
+def semiregular(ps: int[], trans: int[]) -> Tiling =
+    """
+    semiregular :: [Int] -> [Int] -> Tiling
+    -- from the polygons around a corner, and for the edge before each of them
+    --  which edge it is for the corner at the other end
+    """
+    _semiregular(ps, trans, 0)
+
+
+def _semiregular(ps: int[], trans: int[], i: int) -> Tiling =
+    Tiling(
+        tuple(map(polyFromSides, rot(i, ps))),
+        j => _semiregular(ps, trans, rot(i, trans)[j]),
+    )
+
+
+def rot[A](n: int, xs: A[]) -> A[] =
+    """
+    rot :: (Num a, Eq a) => a -> [t] -> [t]
+    -- moves the first n to the end
+    """
+    [*xs[k:], *xs[:k]] where:
+        k = n % max(len(xs), 1)
+
+
+#: t3464, t33434, t33344, t33336L, t33336R :: Tiling
+#: -- the last two are mirror images
+t3464 = semiregular([4, 3, 4, 6], [3, 2, 1, 0])
+t33434 = semiregular([3, 4, 3, 4, 3], [0, 2, 1, 4, 3])
+t33344 = semiregular([4, 3, 3, 3, 4], [0, 4, 2, 3, 1])
+t33336L = semiregular([3, 3, 3, 3, 6], [4, 1, 3, 2, 0])
+t33336R = semiregular([3, 3, 3, 3, 6], [4, 2, 1, 3, 0])
+
+
+# drawing them:
+
+
+def drawEdge(style: Style, e: Edge) -> QDiagram =
+    """
+    drawEdge :: Style V2 n -> Edge -> QDiagram b V2 n Any
+    """
+    applyStyle(style, toP2(e.start) ~~ toP2(e.end))
+
+
+def drawPoly(style: Polygon -> Style, p: Polygon) -> QDiagram =
+    """
+    drawPoly :: (Polygon -> Style V2 n) -> Polygon -> QDiagram b V2 n Any
+    """
+    applyStyle(
+        style(p), trailLike(at(closeTrail(trailFromVertices(points)), points[0]))
+    ) where:
+        points = [toP2(v) for v in p.polygonVertices]
+
+
+case def polyColor:
+    """
+    polyColor :: TilingPoly -> Colour a
+    """
+    type(p: TilingPoly) -> Colour
+    case(Triangle()) = yellow
+    case(Square()) = mediumseagreen
+    case(Hexagon()) = blueviolet
+    case(Octagon()) = lightsteelblue
+    case(Dodecagon()) = cornflowerblue
+
+
+def drawTiling(t: Tiling, w: float, h: float) -> QDiagram =
+    """
+    drawTiling :: Tiling -> n -> n -> QDiagram b V2 n Any
+    -- a part of it that's w wide and h high, where every edge has length 1
+    """
+    drawTilingStyled(
+        Style(),
+        p => (
+            Style()
+            |> lineWidth$(none)
+            |> fillColor$(polyColor(polyFromSides(len(p.polygonVertices))))
+        ),
+        t,
+        w,
+        h,
+    )
+
+
+def drawTilingStyled(
+    eStyle: Style,
+    pStyle: Polygon -> Style,
+    t: Tiling,
+    w: float,
+    h: float,
+) -> QDiagram:
+    """
+    drawTilingStyled
+        :: Style V2 n -> (Polygon -> Style V2 n) -> Tiling -> n -> n -> QDiagram b V2 n Any
+    """
+
+    def visible(v: Q2) -> bool:
+        x, y = toV2(v)
+        return abs(x) <= w / 2 and abs(y) <= h / 2
+
+    zero, one = _q236(0), _q236(1)
+    tiles = list(_tiles(t, V2(zero, zero), V2(one, zero), visible))
+    return withEnvelope(
+        rect(w, h),
+        mconcat([
+            *(drawEdge(eStyle, x) for x in tiles if x `isinstance` Edge),
+            *(drawPoly(pStyle, x) for x in tiles if x `isinstance` Polygon),
+        ]),
+    )
+
+
+__all__ = [
+    "Dodecagon",
+    "drawEdge",
+    "drawPoly",
+    "drawTiling",
+    "drawTilingStyled",
+    "Edge",
+    "generateTiling",
+    "Hexagon",
+    "mk3Tiling",
+    "mkEdge",
+    "Octagon",
+    "polyColor",
+    "polyCos",
+    "polyExtRotation",
+    "polyFromSides",
+    "Polygon",
+    "polyRotation",
+    "polySides",
+    "polySin",
+    "Q2",
+    "Q236",
+    "rot",
+    "rt2",
+    "rt3",
+    "rt6",
+    "semiregular",
+    "Square",
+    "t3",
+    "t31212",
+    "t33336L",
+    "t33336R",
+    "t33344",
+    "t33434",
+    "t3464",
+    "t3636",
+    "t4",
+    "t4612",
+    "t488",
+    "t6",
+    "Tiling",
+    "TilingPoly",
+    "toFloating",
+    "toP2",
+    "toV2",
+    "Triangle",
+]

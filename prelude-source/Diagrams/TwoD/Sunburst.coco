@@ -1,0 +1,128 @@
+"""
+Diagrams.TwoD.Sunburst (the diagrams-contrib package): a tree as rings, where
+a node's children are parts of the ring around it.
+
+    sunburst(Node((), [Node((), [Node((), [])] * 3)] * 4))
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.Names import (
+    coral,
+    honeydew,
+    lightcoral,
+    lightgray,
+    lightseagreen,
+    lightsteelblue,
+    paleturquoise,
+    plum,
+    violet,
+    white,
+)
+from prelude.Data.Tree import foldTree, Node, unfoldTree
+from prelude.Diagrams.Angle import Angle, fullTurn, rotate
+from prelude.Diagrams.Attributes import lwG
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import Direction
+from prelude.Diagrams.TwoD.Arc import annularWedge
+from prelude.Diagrams.TwoD.Attributes import fillColor, lineColor
+from prelude.Diagrams.TwoD.Vector import unitX
+
+
+data SunburstOpts(
+    radius: float = 1,
+    sectionWidth: float = 0.3,
+    colors: Colour[] = (
+        lightcoral,
+        lightseagreen,
+        paleturquoise,
+        lightsteelblue,
+        plum,
+        violet,
+        coral,
+        honeydew,
+    ),
+):
+    """
+    data SunburstOpts n = SunburstOpts {_radius :: n, _sectionWidth :: n, _colors :: [Colour Double]}
+    -- of the circle in the middle, and of the rings, whose colors start again
+    --  if there are more rings
+    """
+
+    @staticmethod
+    def __def__() -> SunburstOpts = SunburstOpts()
+
+
+def _field(name: str) -> Lens = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
+
+
+#: radius, sectionWidth :: Lens' (SunburstOpts n) n
+radius = _field("radius")
+sectionWidth = _field("sectionWidth")
+
+#: colors :: Lens' (SunburstOpts n) [Colour Double]
+colors = _field("colors")
+
+
+def sunburst(t: Node[T.Any]) -> QDiagram =
+    """
+    sunburst :: Tree a -> QDiagram b V2 n Any
+    """
+    sunburst_(SunburstOpts(), t)
+
+
+def sunburst_(opts: SunburstOpts, t: Node[T.Any]) -> QDiagram:
+    """
+    sunburst' :: SunburstOpts n -> Tree a -> QDiagram b V2 n Any
+    """
+    palette = opts.colors or (lightgray,)
+
+    def around(seed: (Node[T.Any]; int; Angle; Angle)) -> (T.Any; T.List[T.Any]):
+        node, depth, start, sweep = seed
+        n = len(node.subForest)
+        each = sweep / max(n, 1)
+        return (
+            (n, depth, start, each),
+            [
+                (x, depth + 1, start + each * i, each)
+                for i, x in enumerate(node.subForest)
+            ],
+        )
+
+    def drawn(ring: (int; int; Angle; Angle), below: T.List[QDiagram]) -> QDiagram:
+        n, depth, start, each = ring
+        inner = opts.radius + depth * opts.sectionWidth
+        color = palette[depth % len(palette)]
+        return mconcat([
+            *(
+                annularWedge(
+                    inner + opts.sectionWidth, inner, _towards(start + each * i), each
+                )
+                |> lineColor$(white)
+                |> lwG$(0.008)
+                |> fillColor$(color)
+                for i in range(n)
+            ),
+            *below,
+        ])
+
+    return foldTree(drawn, unfoldTree(around, (t, 0, Angle(0), fullTurn)))
+
+
+def _towards(a: Angle) -> Direction = Direction(rotate(a, unitX))
+
+
+__all__ = [
+    "colors",
+    "radius",
+    "sectionWidth",
+    "sunburst",
+    "sunburst_",
+    "SunburstOpts",
+]

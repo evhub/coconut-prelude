@@ -1,0 +1,254 @@
+"""
+Diagrams.TwoD.Path.Turtle.Internal (the diagrams-contrib package): what a
+turtle does, as functions of its state, which Diagrams.TwoD.Path.Turtle's
+actions change. They take the state last, so that they go together with |>.
+
+    startTurtle |> forward$(3) |> left$(90) |> forward$(4) |> getTurtleDiagram
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import mconcat
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.Names import black
+from prelude.Diagrams.Angle import Angle, rotate
+from prelude.Diagrams.Attributes import lineWidth
+from prelude.Diagrams.Core.Measure import atLeast, Measure, normalized, output
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Located import at, Located, mapLoc
+from prelude.Diagrams.Path import Path
+from prelude.Diagrams.Segment import segOffset, Segment, straight
+from prelude.Diagrams.Trail import (
+    closeLine,
+    emptyLine,
+    isTrailEmpty,
+    Trail,
+    trailFromSegments,
+)
+from prelude.Diagrams.TrailLike import trailLike
+from prelude.Diagrams.TwoD.Attributes import lineColor
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+data PenStyle(
+    penWidth: Measure = atLeast(normalized(0.004), output(0.5)),
+    penColor: Colour = black,
+):
+    """
+    data PenStyle n = PenStyle {penWidth :: Measure n, penColor :: Colour Double}
+    """
+
+
+data TurtlePath(penStyle: PenStyle, turtleTrail: Located[Trail]):
+    """
+    data TurtlePath n = TurtlePath {penStyle :: PenStyle n, turtleTrail :: Located (Trail V2 n)}
+    """
+
+
+data TurtleState(
+    isPenDown: bool,
+    penPos: Point,
+    heading: Angle,
+    currTrail: Located[Trail],
+    currPenStyle: PenStyle,
+    paths: TurtlePath[],
+):
+    """
+    data TurtleState n = TurtleState
+        { isPenDown :: Bool, penPos :: P2 n, heading :: Angle n
+        , currTrail :: Located (Trail' Line V2 n), currPenStyle :: PenStyle n
+        , paths :: [TurtlePath n] }
+    -- where paths has what's done, with the newest first, and currTrail what's being drawn
+    """
+
+
+#: startTurtle :: TurtleState n
+#: -- a turtle at the origin that faces right, with its pen down
+startTurtle = TurtleState(True, origin, Angle(0), at(emptyLine, origin), PenStyle(), ())
+
+
+def moveTurtle(s: Segment, t: TurtleState) -> TurtleState:
+    """
+    moveTurtle :: Segment Closed V2 n -> TurtleState n -> TurtleState n
+    -- along a segment, as if the turtle faced right
+    """
+    turned = rotate(t.heading, s)
+    there = P(t.penPos.unP + segOffset(turned))
+    return (
+        t._replace(
+            penPos=there,
+            currTrail=mapLoc(.__mappend__(trailFromSegments([turned])), t.currTrail),
+        )
+        if t.isPenDown
+        else t._replace(penPos=there)
+    )
+
+
+def forward(x: float, t: TurtleState) -> TurtleState =
+    """
+    forward :: n -> TurtleState n -> TurtleState n
+    """
+    moveTurtle(straight(V2(x, 0)), t)
+
+
+def backward(x: float, t: TurtleState) -> TurtleState =
+    """
+    backward :: n -> TurtleState n -> TurtleState n
+    """
+    moveTurtle(straight(V2(-x, 0)), t)
+
+
+def _degrees(d: float) -> Angle = Angle(_math.radians(d))
+
+
+def left(d: float, t: TurtleState) -> TurtleState =
+    """
+    left :: n -> TurtleState n -> TurtleState n
+    -- turns by some degrees
+    """
+    t._replace(heading=t.heading + _degrees(d))
+
+
+def right(d: float, t: TurtleState) -> TurtleState =
+    """
+    right :: n -> TurtleState n -> TurtleState n
+    """
+    t._replace(heading=t.heading - _degrees(d))
+
+
+def setHeading(d: float, t: TurtleState) -> TurtleState =
+    """
+    setHeading :: n -> TurtleState n -> TurtleState n
+    -- in degrees from facing right, where 90 is up
+    """
+    t._replace(heading=_degrees(d))
+
+
+def towards(p: Point, t: TurtleState) -> TurtleState =
+    """
+    towards :: P2 n -> TurtleState n -> TurtleState n
+    -- turns to face a point (Haskell's mixes up x and y)
+    """
+    t._replace(heading=Angle(_math.atan2(v.y, v.x))) where:
+        v = p.unP - t.penPos.unP
+
+
+def _add_trail(t: TurtleState, trail: Located[Trail]) -> TurtlePath[] =
+    t.paths if isTrailEmpty(trail) else (TurtlePath(t.currPenStyle, trail), *t.paths)
+
+
+def penHop(t: TurtleState) -> TurtleState =
+    """
+    penHop :: TurtleState n -> TurtleState n
+    -- starts another trail where the turtle is
+    """
+    t._replace(currTrail=at(emptyLine, t.penPos), paths=_add_trail(t, t.currTrail))
+
+
+def penUp(t: TurtleState) -> TurtleState =
+    """
+    penUp :: TurtleState n -> TurtleState n
+    """
+    penHop(t)._replace(isPenDown=False) if t.isPenDown else t
+
+
+def penDown(t: TurtleState) -> TurtleState =
+    """
+    penDown :: TurtleState n -> TurtleState n
+    """
+    t if t.isPenDown else penHop(t)._replace(isPenDown=True)
+
+
+def closeCurrent(t: TurtleState) -> TurtleState =
+    """
+    closeCurrent :: TurtleState n -> TurtleState n
+    -- goes back to where the current trail started, which makes it a loop
+    """
+    (
+        t._replace(
+            penPos=start,
+            currTrail=at(emptyLine, start),
+            paths=_add_trail(t, mapLoc(closeLine, t.currTrail)),
+        )
+        if t.isPenDown
+        else t
+    ) where:
+        start = t.currTrail.loc
+
+
+def setPenPos(p: Point, t: TurtleState) -> TurtleState =
+    """
+    setPenPos :: P2 n -> TurtleState n -> TurtleState n
+    -- goes there without drawing
+    """
+    penHop(t._replace(penPos=p))
+
+
+def _styled(t: TurtleState, **changes: T.Any) -> TurtleState =
+    hopped._replace(currPenStyle=t.currPenStyle._replace(**changes)) where:
+        hopped = penHop(t)
+
+
+def setPenWidth(w: Measure, t: TurtleState) -> TurtleState =
+    """
+    setPenWidth :: Measure n -> TurtleState n -> TurtleState n
+    """
+    _styled(t, penWidth=w)
+
+
+def setPenColour(c: Colour, t: TurtleState) -> TurtleState =
+    """
+    setPenColour :: Colour Double -> TurtleState n -> TurtleState n
+    """
+    _styled(t, penColor=c)
+
+
+#: setPenColor :: Colour Double -> TurtleState n -> TurtleState n
+setPenColor = setPenColour
+
+
+def getTurtleDiagram(t: TurtleState) -> QDiagram =
+    """
+    getTurtleDiagram :: TurtleState n -> QDiagram b V2 n Any
+    """
+    mconcat([
+        trailLike(path.turtleTrail)
+        |> lineWidth$(path.penStyle.penWidth)
+        |> lineColor$(path.penStyle.penColor)
+        for path in penUp(t).paths
+    ])
+
+
+def getTurtlePath(t: TurtleState) -> Path =
+    """
+    getTurtlePath :: TurtleState n -> Path V2 n
+    """
+    Path(tuple(path.turtleTrail for path in penUp(t).paths))
+
+
+__all__ = [
+    "backward",
+    "closeCurrent",
+    "forward",
+    "getTurtleDiagram",
+    "getTurtlePath",
+    "left",
+    "moveTurtle",
+    "penDown",
+    "penHop",
+    "PenStyle",
+    "penUp",
+    "right",
+    "setHeading",
+    "setPenColor",
+    "setPenColour",
+    "setPenPos",
+    "setPenWidth",
+    "startTurtle",
+    "towards",
+    "TurtlePath",
+    "TurtleState",
+]

@@ -1,0 +1,203 @@
+"""
+hmatrix's sparse matrices, and the conjugate gradient method.
+"""
+
+import typing as T
+from math import sqrt as _sqrt
+
+from prelude.base.types import error
+from prelude.Numeric.LinearAlgebra.Internal.Algorithms import norm_2
+from prelude.Numeric.LinearAlgebra.Internal.Element import (
+    assoc,
+    cols,
+    konst,
+    Matrix,
+    mXv,
+    rows,
+    tr,
+    udot,
+    Vector,
+)
+
+type AssocMatrix = ((int; int); float)[]
+
+
+union GMatrix:
+    """
+    data GMatrix
+    -- a matrix that can be sparse, which g @ v multiplies a vector by: each row's elements, with
+    --  the columns they're in; or a diagonal; or any matrix
+    """
+    data SparseR(lines: (int; float)[][], nRows: int, nCols: int)
+    data Diag(diagVals: Vector[float], nRows: int, nCols: int)
+    data Dense(gmDense: Matrix[float], nRows: int, nCols: int)
+    with:
+        def __matmul__(self, v: Vector[float]) -> Vector[float] = gmXv(self, v)
+
+        case def __transpose__:
+            type(self) -> GMatrix
+            case(SparseR(lines, n, m)) = _sparse(
+                [((j, i), x) for i, line in enumerate(lines) for j, x in line], m, n
+            )
+            case(Diag(v, n, m)) = Diag(v, m, n)
+            case(Dense(d, n, m)) = Dense(tr(d), m, n)
+
+
+def _sparse(found: AssocMatrix, r: int, c: int) -> GMatrix:
+    """A sparse matrix, from its elements."""
+    lines = collectby(.[0][0], found, (def ((ij, x)) => (ij[1], x)))
+    return SparseR(tuple(tuple(sorted(lines.get(i, ()))) for i in range(r)), r, c)
+
+
+def mkSparse(found: AssocMatrix) -> GMatrix =
+    """
+    mkSparse :: AssocMatrix -> GMatrix
+    -- a matrix from its elements, [((row, column), element), ...], where the others are 0
+    """
+    _sparse(found, *_sizes_of(found))
+
+
+def _sizes_of(found: AssocMatrix) -> (int; int) =
+    """The sizes of a matrix, from the last of its elements."""
+    (
+        max((i for (i, _), _ in found), default=-1) + 1,
+        max((j for (_, j), _ in found), default=-1) + 1,
+    )
+
+
+def toDense(found: AssocMatrix) -> Matrix[float] =
+    """
+    toDense :: AssocMatrix -> Matrix Double
+    """
+    assoc(_sizes_of(found), 0.0, found)
+
+
+def mkDiagR(r: int, c: int, v: Vector[float]) -> GMatrix =
+    """
+    mkDiagR :: Int -> Int -> Vector Double -> GMatrix
+    -- a matrix with r rows and c columns, with v on its diagonal
+    """
+    (
+        Diag(v, r, c)
+        if len(v) <= min(r, c)
+        else error(f"mkDiagR: incorrect sizes ({r},{c}) [{len(v)}]")
+    )
+
+
+def mkDense(m: Matrix[float]) -> GMatrix =
+    """
+    mkDense :: Matrix Double -> GMatrix
+    """
+    Dense(m, rows(m), cols(m))
+
+
+case def gmXv:
+    """
+    (!#>) :: GMatrix -> Vector Double -> Vector Double
+    -- a matrix by a vector, which is g @ v
+    """
+    type(g: GMatrix, v: Vector[float]) -> Vector[float]
+    case(g, v if len(v) != g.nCols) = error(
+        f"gmXv: incorrect sizes: ({g.nRows},{g.nCols}) x {len(v)}"
+    )
+    case(SparseR(lines, _, _), v) = Vector(
+        sum((x * v[j] for j, x in line), 0.0) for line in lines
+    )
+    case(Diag(d, n, _), v) = Vector(
+        d[i] * v[i] if i < len(d) else 0.0 for i in range(n)
+    )
+    case(Dense(m, _, _), v) = mXv(m, v)
+
+
+# Conjugate gradients:
+
+
+data CGState(
+    cgp: Vector[float],
+    cgr: Vector[float],
+    cgr2: float,
+    cgx: Vector[float],
+    cgdx: float,
+):
+    """
+    data CGState
+    -- one step of cgSolve_: the direction, the residual and the square of its length, the
+    --  solution so far, and how much of a step that was
+    """
+
+
+def _step(
+    symmetric: bool,
+    turned: Vector[float] -> Vector[float],
+    by: Vector[float] -> Vector[float],
+    state: CGState,
+) -> CGState:
+    """One step of the conjugate gradient method, or of the one for A* A."""
+    p, r, r2, x, _ = state
+    found = by(p)
+    alpha = r2 / (udot(p, found) if symmetric else norm_2(found) ** 2)
+    dx = p * alpha
+    r1 = r - (found if symmetric else turned(found)) * alpha
+    r12 = udot(r1, r1)
+    return CGState(
+        r1 + p * (r12 / r2), r1, r12, x + dx, norm_2(dx) / max(1.0, norm_2(x))
+    )
+
+
+def cgSolve_(
+    symmetric: bool,
+    eb: float,
+    ex: float,
+    n: int,
+    a: GMatrix,
+    b: Vector[float],
+    x0: Vector[float]?,
+) -> T.List[CGState]:
+    """
+    cgSolve' :: Bool -> R -> R -> Int -> GMatrix -> Vector R -> Vector R -> [CGState]
+    -- cgSolve's steps, at most n of them, from x0 (or from zeros, for None), until the residual is
+    --  less than eb of b, or a step changes less than ex of the solution
+    """
+    by = gmXv$(a)
+    turned = gmXv$(tr(a))
+    target = b if symmetric else turned(b)
+    start = x0 ?? konst(0.0, len(target))
+    r0 = target - (by(start) if symmetric else turned(by(start)))
+
+    def enough(state: CGState) -> bool = (
+        state.cgr2 < udot(target, target) * eb**2 or state.cgdx < ex
+    )
+
+    return go([CGState(r0, r0, udot(r0, r0), start, 1.0)]) where:
+        def go(states: T.List[CGState]) -> T.List[CGState] = (
+            states
+            if len(states) >= n or enough(states[-1]) or not states[-1].cgr2
+            else go([*states, _step(symmetric, turned, by, states[-1])])
+        )
+
+
+def cgSolve(symmetric: bool, a: GMatrix, b: Vector[float]) -> Vector[float] =
+    """
+    cgSolve :: Bool -> GMatrix -> Vector R -> Vector R
+    -- solves a linear system by the conjugate gradient method, where the matrix is positive
+    --  definite if it's said to be symmetric; otherwise it can be any, and this is the least
+    --  squares solution
+    """
+    cgSolve_(symmetric, 1e-4, 1e-3, max(10, round(_sqrt(len(b)))), a, b, None)[-1].cgx
+
+
+__all__ = [
+    "AssocMatrix",
+    "cgSolve",
+    "cgSolve_",
+    "CGState",
+    "Dense",
+    "Diag",
+    "GMatrix",
+    "gmXv",
+    "mkDense",
+    "mkDiagR",
+    "mkSparse",
+    "SparseR",
+    "toDense",
+]

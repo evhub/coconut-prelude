@@ -1,0 +1,128 @@
+"""
+Diagrams.TwoD.Path.Metafont (the diagrams-contrib package): curves as Donald
+Knuth's METAFONT (and TikZ) finds them, which go smoothly through points, and
+are told only what matters: some directions, how tight they are, or control
+points.
+
+    from prelude.Diagrams.TwoD.Path.Metafont import operator .-, operator -., operator .--.
+
+    metafont(p .- leaving(unitX) -. q .--. r .- tension(1.5) -. endpt(s))
+    metafont(p .--. q .--. r .--. cyclePath)
+    fromString("(0,0){1,0}..(1,2)..tension 1.5..(3,0)..cycle")
+
+Between two points, .--. is METAFONT's "..", and what's between .- and -. can
+be tension, tensions, or controls, along with leaving and arriving, put
+together with <>. In a string, "--" is a straight line, "---" almost one that
+joins smoothly, and "..." a curve without inflections.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Either import partitionEithers
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.Direction import direction
+from prelude.Diagrams.TrailLike import trailLike
+from prelude.Diagrams.TwoD.Path.Metafont.Combinators import (
+    arriving,
+    controls,
+    cyclePath,
+    endpt,
+    leaving,
+    simpleJoin,
+    tension,
+    tensions,
+    operator .-,
+    operator -.,
+    operator .--.,
+)
+from prelude.Diagrams.TwoD.Path.Metafont.Internal import (
+    computeControls,
+    locatedTrail,
+    mfPathToSegments,
+    solve,
+)
+from prelude.Diagrams.TwoD.Path.Metafont.Parser import metafontParser
+from prelude.Diagrams.TwoD.Path.Metafont.Types import (
+    MFPath,
+    MFPathData,
+    MFS,
+    PathDirDir,
+    PJ,
+    plainJoin,
+)
+from prelude.Linear.Affine import Point
+from prelude.Text.Parsec import parse, ParseError
+
+
+def fromString(s: str) -> Either[ParseError, QDiagram] =
+    """
+    fromString :: TrailLike t => Text -> Either ParseError t
+    """
+    parse(metafontParser, "", s).__fmap__(fromPath)
+
+
+def fromStrings(ss: str$[]) -> Either[T.List[ParseError], T.List[QDiagram]]:
+    """
+    fromStrings :: TrailLike t => [Text] -> Either [ParseError] [t]
+    """
+    errors, paths = partitionEithers([fromString(s) for s in ss])
+    return Left(list(errors)) if errors else Right(list(paths))
+
+
+def fromPath(path: MFPath) -> QDiagram =
+    """
+    fromPath :: TrailLike t => MFP n -> t
+    """
+    trailLike(
+        locatedTrail(
+            solved._replace(segs=[computeControls(s) for s in solved.segs])
+        )
+    ) where:
+        solved = solve(path)
+
+
+def flex(ps: Point[]) -> QDiagram:
+    """
+    flex :: TrailLike t => [P2 n] -> t
+    -- a curve through points which goes from the first to the last, in whose
+    --  direction it goes at all of the others
+    """
+    along = PathDirDir(direction(ps[-1].unP - ps[0].unP))
+    return fromPath(
+        MFPath(
+            False,
+            [
+                MFS(p, PJ(along if i else None, plainJoin, None), q)
+                for i, (p, q) in enumerate(windowsof(2, ps))
+            ],
+        )
+    )
+
+
+def metafont(path: MFPathData) -> QDiagram =
+    """
+    metafont :: TrailLike t => MFPathData P n -> t
+    """
+    fromPath(mfPathToSegments(path))
+
+
+__all__ = [
+    "metafont",
+    "fromString",
+    "fromStrings",
+    "fromPath",
+    "flex",
+    "metafontParser",
+    (.-).__name__,
+    (-.).__name__,
+    (.--.).__name__,
+    "endpt",
+    "cyclePath",
+    "simpleJoin",
+    "tension",
+    "tensions",
+    "controls",
+    "leaving",
+    "arriving",
+]

@@ -1,0 +1,246 @@
+"""
+Diagrams.TwoD.Apollonian (the diagrams-contrib package): circles that touch
+each other, with more in every gap between them, by way of Descartes's theorem.
+
+    apollonianGasket(0.01, 2, 2, 2)   # inside and around three circles of the same size
+
+A circle is its bend (one divided by its radius, and negative if everything
+else is inside of it) and the product of its bend and its center, as a complex
+number, since the same equations hold for both.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.base.types import error
+from prelude.Data.Colour import transparent
+from prelude.Data.Tree import Node, preorder, unfoldTree
+from prelude.Diagrams.Core.HasOrigin import moveTo
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Attributes import fillColor
+from prelude.Diagrams.TwoD.Ellipse import circle
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+data Circle(bend: float, cb: complex):
+    """
+    data Circle n = Circle {bend :: n, cb :: Complex n}
+    -- where arithmetic is done on both parts
+    """
+
+    def __add__(self, other: T.Any) -> Circle = _both((+), self, other)
+
+    def __radd__(self, other: T.Any) -> Circle = _both((+), other, self)
+
+    def __sub__(self, other: T.Any) -> Circle = _both((-), self, other)
+
+    def __mul__(self, other: T.Any) -> Circle = _both((*), self, other)
+
+    def __rmul__(self, other: T.Any) -> Circle = _both((*), other, self)
+
+    def __neg__(self) -> Circle = Circle(-self.bend, -self.cb)
+
+    def __pow__(self, power: float) -> Circle = Circle(
+        self.bend**power, complex(self.cb) ** power
+    )
+
+
+case def _parts:
+    type(x: T.Any) -> (float; complex)
+    case(Circle(b, c)) = (b, c)
+    case(n) = (n, n)
+
+
+def _both(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> Circle =
+    Circle(*map(func, _parts(x), _parts(y)))
+
+
+def mkCircle(r: float, p: Point) -> Circle =
+    """
+    mkCircle :: n -> P2 n -> Circle n
+    -- from a radius, which is negative for a circle that's around the others, and a center
+    """
+    Circle(1 / r, complex(p.unP.x, p.unP.y) / r)
+
+
+def center(c: Circle) -> Point =
+    """
+    center :: Circle n -> P2 n
+    """
+    P(V2(middle.real, middle.imag)) where:
+        middle = c.cb / c.bend
+
+
+def radius(c: Circle) -> float =
+    """
+    radius :: Circle n -> n
+    """
+    abs(1 / c.bend)
+
+
+def descartes(xs: T.Any[]) -> T.List[T.Any]:
+    """
+    descartes :: Floating n => [n] -> [n]
+    -- the bends of the two circles that touch three others, or the circles themselves
+    """
+    if len(xs) != 3:
+        error("descartes must be called on a list of length 3")
+    b1, b2, b3 = xs
+    r = 2 * (b1 * b2 + b1 * b3 + b2 * b3) ** 0.5
+    s = b1 + b2 + b3
+    return [r + s, s - r]
+
+
+def other(xs: T.Any[], x: T.Any) -> T.Any =
+    """
+    other :: Num n => [n] -> n -> n
+    -- of the two circles that touch the three in xs, the one that isn't x
+    """
+    reduce((+), xs) * 2 - x
+
+
+def initialConfig(b1: float, b2: float, b3: float) -> T.List[Circle]:
+    """
+    initialConfig :: n -> n -> n -> [Circle n]
+    -- four circles that touch, with three of their bends
+    """
+    a, b, c = 1 / b1 + 1 / b2, 1 / b1 + 1 / b3, 1 / b2 + 1 / b3
+    x = (b * b + a * a - c * c) / (2 * a)
+    y = (b * b - x * x) ** 0.5
+    cs = [Circle(b1, 0), Circle(b2, b2 / b1 + 1), Circle(b3, complex(b3 * x, b3 * y))]
+    return [*cs, descartes(cs)[0]]
+
+
+data KissingSet[A](selected: A, others: A[]):
+    """
+    data KissingSet n = KS {selected :: n, others :: [n]}
+    -- four circles that touch each other, one of which is special
+    """
+
+
+#: KS :: n -> [n] -> KissingSet n
+KS = KissingSet
+
+
+def kissingSets[A](xs: A[]) -> T.List[KissingSet[A]] =
+    """
+    kissingSets :: [n] -> [KissingSet n]
+    -- each way to choose one
+    """
+    [KissingSet(x, [*xs[:i], *xs[i + 1 :]]) for i, x in enumerate(xs)]
+
+
+def flipSelected[A](x: KissingSet[A]) -> KissingSet[A] =
+    """
+    flipSelected :: Num n => KissingSet n -> KissingSet n
+    -- changes the selected circle for the other that touches the rest
+    """
+    KissingSet(other(x.others, x.selected), x.others)
+
+
+def selectOthers[A](x: KissingSet[A]) -> T.List[KissingSet[A]] =
+    """
+    selectOthers :: KissingSet n -> [KissingSet n]
+    """
+    [KissingSet(y.selected, [x.selected, *y.others]) for y in kissingSets(x.others)]
+
+
+def apollonian(thresh: float, cs: Circle[]) -> T.List[Circle] =
+    """
+    apollonian :: n -> [Circle n] -> [Circle n]
+    -- four circles, and all of those in between whose radius is at least thresh
+    """
+    [
+        *cs,
+        *(
+            node.rootLabel
+            for start in kissingSets(cs)
+            if radius(flipSelected(start).selected) >= thresh
+            for node in preorder(
+                unfoldTree(
+                    x => (
+                        x.selected,
+                        [
+                            y
+                            for y in map(flipSelected, selectOthers(x))
+                            if radius(y.selected) >= thresh
+                        ],
+                    ),
+                    flipSelected(start),
+                )
+            )
+        ),
+    ]
+
+
+def apollonianTrees(cs: Circle[], depth: int) -> T.List[Node[KissingSet[Circle]]] =
+    """
+    apollonianTrees :: [Circle n] -> [Tree (KissingSet (Circle n))]
+    -- the circles in each of the gaps between four, and those in the gaps
+    --  around them, to some depth (Haskell's trees go on forever)
+    """
+    [apollonianTree(flipSelected(x), depth) for x in kissingSets(cs)]
+
+
+def apollonianTree(start: KissingSet[Circle], depth: int) -> Node[KissingSet[Circle]] =
+    """
+    apollonianTree :: KissingSet (Circle n) -> Tree (KissingSet (Circle n))
+    """
+    unfoldTree(
+        (
+            def ((x, left)) => (
+                x,
+                [(flipSelected(y), left - 1) for y in selectOthers(x)] if left else [],
+            )
+        ),
+        (start, depth),
+    )
+
+
+def drawCircle(c: Circle) -> QDiagram =
+    """
+    drawCircle :: Circle n -> QDiagram b V2 n Any
+    """
+    (
+        circle(radius(c))
+        |> moveTo$(center(c))
+        |> fillColor$(transparent)
+    )
+
+
+def drawGasket(cs: Circle$[]) -> QDiagram =
+    """
+    drawGasket :: [Circle n] -> QDiagram b V2 n Any
+    """
+    mconcat([drawCircle(c) for c in cs])
+
+
+def apollonianGasket(thresh: float, b1: float, b2: float, b3: float) -> QDiagram =
+    """
+    apollonianGasket :: n -> n -> n -> n -> QDiagram b V2 n Any
+    -- with the smallest radius that's drawn, and the bends of three circles
+    """
+    drawGasket(apollonian(thresh, initialConfig(b1, b2, b3)))
+
+
+__all__ = [
+    "apollonian",
+    "apollonianGasket",
+    "apollonianTree",
+    "apollonianTrees",
+    "center",
+    "Circle",
+    "descartes",
+    "drawCircle",
+    "drawGasket",
+    "flipSelected",
+    "initialConfig",
+    "KissingSet",
+    "kissingSets",
+    "KS",
+    "mkCircle",
+    "other",
+    "radius",
+    "selectOthers",
+]

@@ -1,0 +1,348 @@
+"""
+Diagrams.TwoD.Path.IteratedSubset (the diagrams-contrib package): fractals
+from a line, each of whose segments is replaced by the whole line, over and
+over again.
+
+    stroke(snowflake(4))
+    stroke(iterTrail(levy)$[12])
+    stroke(iterGenerator(antiGosperGen)$[3])
+
+A generator is a line whose segments also say how the copies of the line that
+go there are flipped, as in Jeffrey Ventrella's Brainfilling Curves.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import mconcat, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Random.Class import getRandom, getRandomR
+from prelude.Control.Monad.Trans.Random import evalRandIO
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.SRGB import sRGB
+from prelude.Diagrams.Combinators import pad
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Transform import transform, Transformation, Vector
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.CubicSpline import cubicSpline
+from prelude.Diagrams.Located import at
+from prelude.Diagrams.Size import sized
+from prelude.Diagrams.Trail import (
+    emptyLine,
+    fixTrail,
+    glueTrail,
+    lineOffset,
+    lineOffsets,
+    reverseLine,
+    toTrail,
+    Trail,
+    trailFromOffsets,
+)
+from prelude.Diagrams.TrailLike import fromOffsets
+from prelude.Diagrams.TwoD.Align import centerXY
+from prelude.Diagrams.TwoD.Arrow import arrowAt_, ArrowOpts
+from prelude.Diagrams.TwoD.Arrowheads import halfDart
+from prelude.Diagrams.TwoD.Attributes import lineColor
+from prelude.Diagrams.TwoD.Layout.Grid import gridCat
+from prelude.Diagrams.TwoD.Path import stroke
+from prelude.Diagrams.TwoD.Size import dims2D
+from prelude.Diagrams.TwoD.Transform import reflectY, rotateBy
+from prelude.Diagrams.TwoD.Vector import unit_Y, unitX, unitY
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+
+
+def _joined(lines: Trail$[]) -> Trail = reduce(
+    (x, y) => x.__mappend__(y), lines, emptyLine
+)
+
+
+def iterTrail(seed: T.Any) -> Trail$[] =
+    """
+    iterTrail :: Trail' Line V2 n -> [Trail' Line V2 n]
+    -- all of the steps, starting with a line from (0, 0) to (1, 0)
+    """
+    iterGenerator([GS(v, False, False) for v in lineOffsets(toTrail(seed))])
+
+
+def refineSegment(t: T.Any, v: Vector) -> Trail?:
+    """
+    refineSegment :: Trail' Line V2 n -> V2 n -> Maybe (Trail' Line V2 n)
+    -- scales and turns a line to go from the origin to v, which there's no way
+    --  to do if one of them ends where it starts
+    """
+    line = toTrail(t)
+    offset = lineOffset(line)
+    there, to = complex(offset.x, offset.y), complex(v.x, v.y)
+    if not there or not to:
+        return None
+    turned = to / there
+    return transform(
+        Transformation(turned.real, -turned.imag, turned.imag, turned.real, 0, 0), line
+    )
+
+
+data GeneratorSegment(offset: Vector, flipX: bool, flipY: bool):
+    """
+    data GeneratorSegment n = GS (V2 n) Bool Bool
+    -- where the copy of the line that goes here is reversed, or mirrored
+    """
+
+
+#: GS :: V2 n -> Bool -> Bool -> GeneratorSegment n
+GS = GeneratorSegment
+
+#: type Generator n = [GeneratorSegment n]
+type Generator = GeneratorSegment[]
+
+
+def mkGS(x: float, y: float, flip1: int, flip2: int) -> GeneratorSegment =
+    """
+    mkGS :: (n, n, Int, Int) -> GeneratorSegment n
+    -- in Ventrella's notation, where -1 is a flip and 1 isn't
+    """
+    GS(V2(x, y), flip1 < 0, flip2 < 0)
+
+
+def mkGS3(x: float, y: float, flip1: int, flip2: int) -> GeneratorSegment =
+    """
+    mkGS3 :: Floating n => (n, n, Int, Int) -> GeneratorSegment n
+    -- on a grid of triangles, where y goes up and to the right
+    """
+    GS(V2(x + y / 2, y * _math.sqrt(3) / 2), flip1 < 0, flip2 < 0)
+
+
+def refineGeneratorSegment(t: T.Any, segment: GeneratorSegment) -> Trail?:
+    """
+    refineGeneratorSegment :: Trail' Line V2 n -> GeneratorSegment n -> Maybe (Trail' Line V2 n)
+    """
+    GeneratorSegment(v, flipX, flipY) = segment
+    directed = reverseLine(toTrail(t)) if flipX else toTrail(t)
+    return refineSegment(directed if flipX == flipY else reflectY(directed), v)
+
+
+def iterGenerator(g: Generator) -> Trail$[] =
+    """
+    iterGenerator :: Generator n -> [Trail' Line V2 n]
+    """
+    iterate(
+        line => _joined(
+            copy
+            for copy in map(refineGeneratorSegment$(line), g)
+            if copy is not None
+        ),
+        trailFromOffsets([unitX]),
+    )
+
+
+def showGenerator(g: Generator) -> QDiagram =
+    """
+    showGenerator :: Generator n -> QDiagram b V2 n Any
+    -- an arrow for each segment, with half of a head, which shows the flips
+    """
+    mconcat([_shown(x.flipX, piece.p0, piece.p1) for x, piece in zip(g, pieces)]) where:
+        pieces = fixTrail(at(trailFromOffsets(x.offset for x in g), origin))
+
+
+def _shown(flipped: bool, p: Point, q: Point) -> QDiagram =
+    _shown(False, q, p) if flipped else arrowAt_(
+        ArrowOpts(arrowHead=halfDart), p, q.unP - p.unP
+    )
+
+
+def averageLine(line: T.Any) -> Trail =
+    """
+    averageLine :: Trail' Line v n -> Trail' Line v n
+    -- where each two offsets beside each other become their average, which makes it smoother
+    """
+    trailFromOffsets(
+        (u + v) / 2 for u, v in windowsof(2, lineOffsets(toTrail(line)))
+    )
+
+
+def bevelLine(line: T.Any) -> Trail =
+    """
+    bevelLine :: Trail' Line v n -> Trail' Line v n
+    -- cuts the corners off
+    """
+    trailFromOffsets(
+        w
+        for u, v in windowsof(2, lineOffsets(toTrail(line)))
+        for w in (u / 3, (u + v) / 3)
+    )
+
+
+# seeds:
+
+
+#: koch, levy, zag, sqUp, sqUpDown :: TrailLike t => t
+koch = fromOffsets([unitX, rotateBy(1 / 6, unitX), rotateBy(-1 / 6, unitX), unitX])
+levy = fromOffsets([unitY, unitX])
+zag = fromOffsets([unitX, V2(-0.5, 1), unitX])
+sqUp = fromOffsets([unitX, unitY, unitX, unit_Y, unitX])
+sqUpDown = fromOffsets([unitX, unitY, unitX, unit_Y * 2, unitX, unitY, unitX])
+
+
+def snowflake(n: int) -> Trail:
+    """
+    snowflake :: Int -> Trail V2 n
+    -- the n-th step of Koch's
+    """
+    edge = iterTrail(koch)$[n]
+    return glueTrail(
+        _joined([edge, rotateBy(-1 / 3, edge), rotateBy(-2 / 3, edge)])
+    )
+
+
+# generators:
+
+
+#: dragonGen, polyaGen, terDragonGen, invTerDragonGen :: Generator Double
+dragonGen: Generator = [mkGS(1, 0, 1, 1), mkGS(0, 1, -1, -1)]
+polyaGen: Generator = [mkGS(1, 0, 1, -1), mkGS(0, 1, -1, 1)]
+terDragonGen: Generator = [mkGS3(0, 1, 1, 1), mkGS3(1, -1, 1, 1), mkGS3(0, 1, 1, 1)]
+invTerDragonGen: Generator = [
+    mkGS3(0, 1, -1, 1), mkGS3(1, -1, -1, 1), mkGS3(0, 1, -1, 1)
+]
+
+#: ventrella56b, yinDragonGen, ventrella67, innerFlipQuartetGen :: Generator Double
+ventrella56b: Generator = [mkGS3(0, 1, -1, 1), mkGS3(1, -1, 1, 1), mkGS3(0, 1, -1, 1)]
+yinDragonGen: Generator = [mkGS3(0, 1, 1, 1), mkGS3(0, 1, -1, -1), mkGS3(1, -1, 1, 1)]
+ventrella67: Generator = [mkGS(1, 1, -1, -1), mkGS(1, 0, 1, 1), mkGS(0, -1, 1, 1)]
+innerFlipQuartetGen: Generator = [
+    mkGS(0, 1, 1, -1),
+    mkGS(0, 1, -1, 1),
+    mkGS(1, 0, -1, 1),
+    mkGS(0, -1, 1, -1),
+    mkGS(1, 0, -1, 1),
+]
+
+#: antiGosperGen, mandelbrotSnowflakeGen :: Generator Double
+antiGosperGen: Generator = [
+    mkGS3(1, 0, 1, 1),
+    mkGS3(0, 1, 1, 1),
+    mkGS3(-1, 0, -1, -1),
+    mkGS3(-1, 1, -1, -1),
+    mkGS3(1, 0, 1, 1),
+    mkGS3(1, 0, -1, -1),
+    mkGS3(1, -1, -1, -1),
+]
+mandelbrotSnowflakeGen: Generator = [
+    mkGS3(-1, 2, 1, -1),
+    mkGS3(-1, 2, 1, 1),
+    mkGS3(1, 1, 1, 1),
+    mkGS3(2, -1, 1, 1),
+    mkGS3(-1, 0, 1, 1),
+    mkGS3(-1, 0, 1, -1),
+    mkGS3(0, -1, 1, -1),
+    mkGS3(1, -1, 1, -1),
+    mkGS3(1, 1, 1, 1),
+    mkGS3(0, -1, 1, 1),
+    mkGS3(0, -1, 1, -1),
+    mkGS3(1, 1, 1, -1),
+    mkGS3(1, 1, 1, 1),
+]
+
+
+# fractals from random lines:
+
+
+data IterTrailConfig(seed: Trail, color: Colour, iters: int):
+    """
+    data IterTrailConfig n = ITC {seed :: Trail' Line V2 n, color :: Colour Double, iters :: Int}
+    """
+
+
+#: ITC :: Trail' Line V2 n -> Colour Double -> Int -> IterTrailConfig n
+ITC = IterTrailConfig
+
+
+@do
+async def randITC() -> T.Any:
+    """
+    randITC :: MonadRandom m => m (IterTrailConfig n)
+    """
+    n: int = await getRandomR((2, 5))
+    spline: bool = await getRandom(bool)
+    numbers: float[] = await replicateM(2 * n, getRandomR((-1.0, 1.0)))
+    color: float[] = await replicateM(3, getRandomR((0.0, 1.0)))
+    steps: int = await getRandomR((3, _math.floor(_math.log(10000, n))))
+    offsets = [V2(x, y) for x, y in groupsof(2, numbers)]
+    line = trailFromOffsets(offsets)
+    points = scan((+), offsets, V2(0, 0))
+    return pure(
+        ITC(
+            toTrail(cubicSpline(False, map(P, points) |> list)) if spline else line,
+            sRGB(*color),
+            steps,
+        )
+    )
+
+
+def drawITC(c: IterTrailConfig) -> QDiagram =
+    """
+    drawITC :: IterTrailConfig n -> QDiagram b V2 n Any
+    """
+    stroke(iterTrail(c.seed)$[c.iters]) |> lineColor$(c.color)
+
+
+def drawITCScaled(c: IterTrailConfig) -> QDiagram =
+    """
+    drawITCScaled :: IterTrailConfig n -> QDiagram b V2 n Any
+    """
+    (
+        drawITC(c)
+        |> sized$(dims2D(4, 4))
+        |> centerXY
+        |> pad$(1.1)
+    )
+
+
+def randIterGrid() -> IO[QDiagram] =
+    """
+    randIterGrid :: IO (QDiagram b V2 n Any)
+    -- 25 random fractals
+    """
+    evalRandIO(replicateM(25, randITC())).__fmap__(
+        cs => gridCat([drawITCScaled(c) for c in cs])
+    )
+
+
+__all__ = [
+    "antiGosperGen",
+    "averageLine",
+    "bevelLine",
+    "dragonGen",
+    "drawITC",
+    "drawITCScaled",
+    "Generator",
+    "GeneratorSegment",
+    "GS",
+    "innerFlipQuartetGen",
+    "invTerDragonGen",
+    "ITC",
+    "iterGenerator",
+    "iterTrail",
+    "IterTrailConfig",
+    "koch",
+    "levy",
+    "mandelbrotSnowflakeGen",
+    "mkGS",
+    "mkGS3",
+    "polyaGen",
+    "randITC",
+    "randIterGrid",
+    "refineGeneratorSegment",
+    "refineSegment",
+    "showGenerator",
+    "snowflake",
+    "sqUp",
+    "sqUpDown",
+    "terDragonGen",
+    "ventrella56b",
+    "ventrella67",
+    "yinDragonGen",
+    "zag",
+]

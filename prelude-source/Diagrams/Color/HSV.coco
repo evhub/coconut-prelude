@@ -1,0 +1,28 @@
+"""
+Diagrams.Color.HSV (the diagrams-contrib package): blending colors by their
+hue, saturation, and value, which keeps them as bright as they were.
+"""
+
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.RGBSpace import uncurryRGB
+from prelude.Data.Colour.RGBSpace.HSV import hsv, hsvView
+from prelude.Data.Colour.SRGB import sRGB, toSRGB
+
+
+def _between(a: float, b: float, t: float) -> float = (1 - t) * a + t * b
+
+
+def hsvBlend(t: float, c1: Colour, c2: Colour) -> Colour:
+    """
+    hsvBlend :: n -> Colour n -> Colour n -> Colour n
+    -- from c1, where t is 0, to c2, where it's 1, by the shorter way around the hues
+    """
+    h1, s1, v1 = hsvView(toSRGB(c1))
+    h2, s2, v2 = hsvView(toSRGB(c2))
+    near = min((h2 - 360, h2, h2 + 360), key=h => abs(h - h1))
+    return uncurryRGB(
+        sRGB, hsv(_between(h1, near, t) % 360, _between(s1, s2, t), _between(v1, v2, t))
+    )
+
+
+__all__ = ["hsvBlend"]

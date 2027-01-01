@@ -1,0 +1,153 @@
+"""
+Diagrams.TwoD.Path.Metafont.Parser (the diagrams-contrib package): paths as
+they're written in METAFONT, with spaces wherever.
+"""
+
+from prelude.base.classes import alt, bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.Diagrams.Direction import direction
+from prelude.Diagrams.TwoD.Path.Metafont.Internal import mfPathToSegments
+from prelude.Diagrams.TwoD.Path.Metafont.Types import (
+    BasicJoin,
+    CJ,
+    MFPath,
+    MFPathData,
+    PathDir,
+    PathDirCurl,
+    PathDirDir,
+    PathJoin,
+    PJ,
+    plainJoin,
+    TensionAmt,
+    TensionAtLeast,
+    TJ,
+)
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+from prelude.Text.Parsec import (
+    between,
+    char,
+    digit,
+    label,
+    many1,
+    notFollowedBy,
+    option,
+    Parsec,
+    parserFail,
+    spaces,
+    string_,
+    try_,
+)
+
+
+@do
+async def _lexeme[A](m: Parsec[A]) -> Parsec[A]:
+    x = await m
+    await spaces
+    return pure(x)
+
+
+def _word(s: str) -> Parsec[str] = _lexeme(string_(s))
+
+
+@do
+async def _number() -> Parsec[float]:
+    sign = await option("", char("-") `alt` char("+"))
+    whole = await option([], many1(digit))
+    part = await option([], char(".") `seqM` many1(digit))
+    digits = "".join(whole) + "." + "".join(part)
+    if digits == ".":
+        return parserFail("a number has to have digits")
+    return pure(float(sign + digits))
+
+
+num: Parsec[float] = _lexeme(_number()) `label` "number"
+
+
+@do
+async def _pair() -> Parsec[V2[float]]:
+    x = await num
+    await _word(",")
+    y = await num
+    return pure(V2(x, y))
+
+
+pt: Parsec[Point] = between(_word("("), _word(")"), _pair()).__fmap__(P)
+
+
+@do
+async def _curl() -> Parsec[PathDir]:
+    await _word("curl")
+    amount = await num
+    return pure(PathDirCurl(amount))
+
+
+pathDir: Parsec[PathDir] = between(
+    _word("{"),
+    _word("}"),
+    _curl() `alt` _pair().__fmap__(v => PathDirDir(direction(v))),
+)
+
+
+@do
+async def _tension() -> Parsec[BasicJoin]:
+    await _word("tension")
+    t1 = await num
+    t2 = await option(t1, _word("and") `seqM` num)
+    await _word("..")
+    return pure(TJ(TensionAmt(t1), TensionAmt(t2)))
+
+
+@do
+async def _controls() -> Parsec[BasicJoin]:
+    await _word("controls")
+    u = await pt
+    v = await option(u, _word("and") `seqM` pt)
+    await _word("..")
+    return pure(CJ(u, v))
+
+
+_dots: Parsec[BasicJoin] = (
+    (_word("...") `seqM` pure(TJ(TensionAtLeast(1), TensionAtLeast(1))))
+    `alt` (_word("..") `seqM` (_tension() `alt` _controls() `alt` pure(plainJoin)))
+)
+
+
+@do
+async def _curved() -> Parsec[PathJoin]:
+    start = await option(None, pathDir)
+    join = await (
+        (_word("---") `seqM` pure(TJ(TensionAmt(4096), TensionAmt(4096)))) `alt` _dots
+    )
+    end = await option(None, pathDir)
+    return pure(PJ(start, join, end))
+
+
+#: -- a straight line, which has curls at both of its ends
+_straight: Parsec[PathJoin] = try_(string_("--") `bind` (_ => notFollowedBy(char("-")))) `seqM` (
+    spaces `seqM` pure(PJ(PathDirCurl(1), plainJoin, PathDirCurl(1)))
+)
+
+
+@do
+async def _joined() -> Parsec[(PathJoin; Point?)]:
+    join = await (_straight `alt` _curved())
+    there = await ((_word("cycle") `seqM` pure(None)) `alt` pt)
+    return pure((join, there))
+
+
+@do
+async def _path() -> Parsec[MFPath]:
+    await spaces
+    start = await pt
+    rest = await many1(_joined())
+    return pure(
+        mfPathToSegments(MFPathData((start, *(x for pair in rest for x in pair))))
+    )
+
+
+#: metafontParser :: (Num n, Read n) => Parser (MFPath (Maybe (PathDir n)) (BasicJoin n) n)
+metafontParser: Parsec[MFPath] = _path()
+
+
+__all__ = ["metafontParser"]

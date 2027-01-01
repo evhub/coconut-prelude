@@ -1,0 +1,471 @@
+"""
+Diagrams.TwoD.Layout.Tree (the diagrams-contrib package): where to draw the
+nodes of a tree.
+
+    from prelude.Data.Tree import Node
+    from prelude.Diagrams.Prelude import *
+    from prelude.Diagrams.Prelude import operator ~~
+    from prelude.Diagrams.TwoD.Layout.Tree import SLOpts, renderTree, symmLayout_
+
+    t = Node("A", [Node("B", []), Node("C", [Node("D", []), Node("E", [])])])
+    d = renderTree(
+        name => atop(text(name), circle(0.6) |> fc$(white)),
+        (~~),
+        symmLayout_(SLOpts(slHSep=2, slVSep=2), t),
+    )
+
+A layout is the same tree with a point beside each label, which renderTree
+draws. symmLayout puts every node in the middle above its children, with trees
+beside each other as close as they fit; symmLayoutBin is for binary trees,
+where a child that's alone is left or right of its parent; uniqueXLayout gives
+every node a column of its own; radialLayout goes around the root; and
+forceLayoutTree improves any of them, by letting springs and charges move the
+nodes sideways.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import \fmap, mconcat
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
+from prelude.base.foldable import mapAccumL
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Tree import foldTree, levels, Node, unfoldTree
+from prelude.Diagrams.Core.HasOrigin import moveTo
+from prelude.Diagrams.Core.Points import origin
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Diagrams.TwoD.Align import alignT, centerX
+from prelude.Linear.Affine import P, Point
+from prelude.Linear.V2 import V2
+from prelude.Physics.ForceLayout import (
+    coulombForce,
+    Ensemble,
+    FLOpts,
+    forceLayout,
+    ForceLayoutOpts,
+    hookeForce,
+    initParticle,
+    PID,
+)
+
+
+# binary trees:
+
+
+@deriving(Ord, Read, Functor, Foldable, Traversable)
+union BTree[A]:
+    """
+    data BTree a = Empty | BNode a (BTree a) (BTree a)
+    """
+    data Empty()
+    data BNode(label: A, left: BTree[A], right: BTree[A])
+
+
+def leaf[A](x: A) -> BTree[A] =
+    """
+    leaf :: a -> BTree a
+    """
+    BNode(x, Empty(), Empty())
+
+
+def uniqueXLayout[A](
+    cSep: float,
+    lSep: float,
+    t: BTree[A],
+) -> Maybe[Node[(A; Point)]] =
+    """
+    uniqueXLayout :: n -> n -> BTree a -> Maybe (Tree (a, P2 n))
+    -- each node in its own column, in order, where columns are cSep apart and
+    --  levels lSep. There's Nothing for an empty tree
+    """
+    _columns(cSep, -lSep, t, 0, 0)[0]
+
+
+case def _columns:
+    """A layout from some level and column on, and the next column after it."""
+    type(
+        cSep: float,
+        lSep: float,
+        t: BTree[T.Any],
+        level: int,
+        column: int,
+    ) -> (Maybe[Node[(T.Any; Point)]]; int)
+    case(_, _, Empty(), _, column) = (Nothing(), column)
+    case(cSep, lSep, BNode(x, l, r), level, column):
+        left, mine = _columns(cSep, lSep, l, level + 1, column)
+        right, after = _columns(cSep, lSep, r, level + 1, mine + 1)
+        place = P(V2(mine * cSep, level * lSep))
+        return (Just(Node((x, place), _trees([left, right]))), after)
+
+
+def _trees(ts: Maybe[T.Any]$[]) -> T.List[T.Any] = [
+    fromJust(t) for t in ts if t `isinstance` Just
+]
+
+
+# layouts where parents are in the middle, which is Andrew Kennedy's algorithm
+#  from "Drawing Trees" (1996). Trees have places relative to their parents', and
+#  a tree's extent is how far left and right it reaches at each of its levels:
+
+
+type _Extent = (float; float)[]
+
+
+def _shifted(x: float, extent: _Extent) -> _Extent = [(p + x, q + x) for p, q in extent]
+
+
+def _merged(xs: _Extent, ys: _Extent) -> _Extent:
+    """The extent of two trees, the first of which is on the left."""
+    shared = min(len(xs), len(ys))
+    return [(p, q) for (p, _), (_, q) in zip(xs, ys)] + [*xs[shared:], *ys[shared:]]
+
+
+def _fitted(hSep: float, extents: _Extent$[]) -> T.List[float]:
+    """Places for trees from left to right, each as far left as it fits."""
+
+    def fit(done: _Extent, extent: _Extent) -> (_Extent; float):
+        x = max([0, *(p - q + hSep for (_, p), (q, _) in zip(done, extent))])
+        return (_merged(done, _shifted(x, extent)), x)
+
+    return mapAccumL(fit, [], list(extents))[1]
+
+
+def _places(hSep: float, extents: T.List[_Extent]) -> T.List[float]:
+    """Places for trees, which are between those from the left and the right."""
+    flipped = [[(-q, -p) for p, q in extent] for extent in reversed(extents)]
+    from_right = [-x for x in reversed(_fitted(hSep, flipped))]
+    return [(x + y) / 2 for x, y in zip(_fitted(hSep, extents), from_right)]
+
+
+data SLOpts(
+    slHSep: float = 1,
+    slVSep: float = 1,
+    slWidth: T.Any -> (float; float) = const((0, 0)),
+    slHeight: T.Any -> (float; float) = const((0, 0)),
+):
+    """
+    data SymmLayoutOpts n a = SLOpts {_slHSep :: n, _slVSep :: n, _slWidth :: a -> (n, n), _slHeight :: a -> (n, n)}
+    -- how much room there is between nodes at least, sideways and between
+    --  levels, and how far each node reaches: left and right of its origin,
+    --  and below and above it (slHeight=extentY of its diagram, for example)
+    """
+
+    @staticmethod
+    def __def__() -> SLOpts = SLOpts()
+
+
+type SymmLayoutOpts = SLOpts
+
+
+def _field(name: str) -> Lens = lens(
+    opts => getattr(opts, name), (opts, x) => opts._replace(**{name: x})
+)
+
+
+#: slHSep, slVSep :: Lens' (SymmLayoutOpts n a) n
+slHSep = _field("slHSep")
+slVSep = _field("slVSep")
+
+#: slWidth, slHeight :: Lens' (SymmLayoutOpts n a) (a -> (n, n))
+slWidth = _field("slWidth")
+slHeight = _field("slHeight")
+
+
+def _moved(x: float, t: Node[(T.Any; float)]) -> Node[(T.Any; float)] =
+    Node((label, at + x), t.subForest) where:
+        label, at = t.rootLabel
+
+
+def _above(
+    opts: SymmLayoutOpts,
+    label: T.Any,
+    places: float[],
+    trees: T.Any[],
+    extents: _Extent[],
+) -> (Node[(T.Any; float)]; _Extent):
+    """A node, with trees below it that are at some places."""
+    below = reduce(_merged, map(_shifted, places, extents), [])
+    return (
+        Node((label, 0), [_moved(x, t) for x, t in zip(places, trees) if t is not None]),
+        [opts.slWidth(label), *below],
+    )
+
+
+def _absolute(opts: SymmLayoutOpts, tree: Node[(T.Any; float)]) -> Node[(T.Any; Point)]:
+    """Changes places from relative to each parent's into points."""
+
+    def below(seed: T.Any) -> T.Any:
+        t, middle, y = seed
+        label, at = t.rootLabel
+        above = max((opts.slHeight(x.rootLabel[0])[1] for x in t.subForest), default=0)
+        down = above - opts.slHeight(label)[0] + opts.slVSep
+        return (
+            (label, P(V2(middle + at, y))),
+            [(x, middle + at, y - down) for x in t.subForest],
+        )
+
+    return unfoldTree(below, (tree, 0, 0))
+
+
+def symmLayout[A](t: Node[A]) -> Node[(A; Point)] =
+    """
+    symmLayout :: Tree a -> Tree (a, P2 n)
+    """
+    symmLayout_(SLOpts(), t)
+
+
+def symmLayout_[A](opts: SymmLayoutOpts, t: Node[A]) -> Node[(A; Point)]:
+    """
+    symmLayout' :: SymmLayoutOpts n a -> Tree a -> Tree (a, P2 n)
+    """
+
+    def above(label: T.Any, results: T.Any) -> T.Any:
+        trees, extents = zip(*results) if results else ((), ())
+        return _above(opts, label, _places(opts.slHSep, list(extents)), trees, extents)
+
+    return _absolute(opts, foldTree(above, t)[0])
+
+
+def symmLayoutBin[A](t: BTree[A]) -> Maybe[Node[(A; Point)]] =
+    """
+    symmLayoutBin :: BTree a -> Maybe (Tree (a, P2 n))
+    """
+    symmLayoutBin_(SLOpts(), t)
+
+
+def symmLayoutBin_[A](opts: SymmLayoutOpts, t: BTree[A]) -> Maybe[Node[(A; Point)]]:
+    """
+    symmLayoutBin' :: SymmLayoutOpts n a -> BTree a -> Maybe (Tree (a, P2 n))
+    """
+    tree, _ = _binary(opts, t)
+    return Nothing() if tree is None else Just(_absolute(opts, tree))
+
+
+case def _binary:
+    type(opts: SymmLayoutOpts, t: BTree[T.Any]) -> ((Node[(T.Any; float)])?; _Extent)
+    case(_, Empty()) = (None, [])
+    case(opts, BNode(x, l, r)):
+        left, reach_left = _binary(opts, l)
+        right, reach_right = _binary(opts, r)
+        half = opts.slHSep / 2
+        places = (
+            [0, half]
+            if left is None
+            else [-half, 0]
+            if right is None
+            else _places(opts.slHSep, [reach_left, reach_right])
+        )
+        return _above(opts, x, places, [left, right], [reach_left, reach_right])
+
+
+# layouts from a simulation:
+
+
+data FLTOpts(
+    forceLayoutOpts: ForceLayoutOpts = FLOpts(),
+    edgeLen: float = _math.sqrt(2),
+    springK: float = 0.05,
+    staticK: float = 0.1,
+):
+    """
+    data ForceLayoutTreeOpts n = FLTOpts {_forceLayoutOpts :: ForceLayoutOpts n, _edgeLen :: n, _springK :: n, _staticK :: n}
+    -- how long edges would like to be, how strongly they pull, and how
+    --  strongly nodes that are next to each other push each other away
+    """
+
+    @staticmethod
+    def __def__() -> FLTOpts = FLTOpts()
+
+
+type ForceLayoutTreeOpts = FLTOpts
+
+#: forceLayoutOpts :: Lens' (ForceLayoutTreeOpts n) (ForceLayoutOpts n)
+forceLayoutOpts = _field("forceLayoutOpts")
+
+#: edgeLen, springK, staticK :: Lens' (ForceLayoutTreeOpts n) n
+edgeLen = _field("edgeLen")
+springK = _field("springK")
+staticK = _field("staticK")
+
+
+def label(t: T.Any) -> T.Any =
+    """
+    label :: Traversable t => t a -> t (a, PID)
+    -- numbers everything in t from 0
+    """
+    mapAccumL((i, x) => (i + 1, (x, i)), 0, t)[1]
+
+
+def reconstruct(e: Ensemble, t: T.Any) -> T.Any =
+    """
+    reconstruct :: Functor t => Ensemble V2 n -> t (a, PID) -> t (a, P2 n)
+    -- looks up where the simulation has put everything
+    """
+    \fmap(
+        (def ((x, i)) => (x, e.particles[i].pos if i in e.particles else origin)), t
+    )
+
+
+def treeToEnsemble[A](
+    opts: ForceLayoutTreeOpts,
+    t: Node[(A; Point)],
+) -> (Node[(A; PID)]; Ensemble):
+    """
+    treeToEnsemble :: ForceLayoutTreeOpts n -> Tree (a, P2 n) -> (Tree (a, PID), Ensemble V2 n)
+    -- where edges are springs, and neighbors on a level charged, but nothing moves up or down
+    """
+    numbered = label(t)
+    rows = [[i for _, i in row] for row in levels(numbered)]
+    edges = foldTree(
+        (x, below) => (
+            x[1],
+            [
+                *((x[1], child) for child, _ in below),
+                *(edge for _, es in below for edge in es),
+            ],
+        ),
+        numbered,
+    )[1]
+    return (
+        \fmap((def (((x, _), i)) => (x, i)), numbered),
+        Ensemble(
+            [
+                (edges, _sideways$(hookeForce$(opts.springK, opts.edgeLen))),
+                (
+                    [(i, j) for row in rows for i, j in windowsof(2, row)],
+                    _sideways$(coulombForce$(opts.staticK)),
+                ),
+            ],
+            frozendict({i: initParticle(p) for (_, p), i in numbered.__toList__()}),
+        ),
+    )
+
+
+def _sideways(force: T.Any, p: Point, q: Point) -> V2[float] = V2(force(p, q).x, 0)
+
+
+def forceLayoutTree[A](t: Node[(A; Point)]) -> Node[(A; Point)] =
+    """
+    forceLayoutTree :: Tree (a, P2 n) -> Tree (a, P2 n)
+    """
+    forceLayoutTree_(FLTOpts(), t)
+
+
+def forceLayoutTree_[A](
+    opts: ForceLayoutTreeOpts,
+    t: Node[(A; Point)],
+) -> Node[(A; Point)]:
+    """
+    forceLayoutTree' :: ForceLayoutTreeOpts n -> Tree (a, P2 n) -> Tree (a, P2 n)
+    """
+    numbered, e = treeToEnsemble(opts, t)
+    return reconstruct(forceLayout(opts.forceLayoutOpts, e), numbered)
+
+
+# a layout in circles around the root:
+
+
+def radialLayout[A](t: Node[A]) -> Node[(A; Point)]:
+    """
+    radialLayout :: Tree a -> Tree (a, P2 Double)
+    -- every level has a circle, where each node gets an angle for its leaves
+    """
+    counted: T.Any = foldTree(
+        (x, below) => Node((x, sum(b.rootLabel[1] for b in below) or 1), below), t
+    )
+    # (each level's radius grows by half of this)
+    weight = max(len(row) for row in levels(t)) / 2
+
+    def around(seed: T.Any) -> T.Any:
+        tree, depth, start, end = seed
+        x, leaves = tree.rootLabel
+        sizes = [b.rootLabel[1] for b in tree.subForest]
+        angles = [
+            start + (end - start) * n / leaves for n in scan((+), sizes, 0)
+        ]
+        r, middle = weight * depth / 2, start + end
+        return (
+            (x, P(V2(r * _math.cos(middle), r * _math.sin(middle)))),
+            [
+                (b, depth + 1, *between)
+                for b, between in zip(tree.subForest, windowsof(2, angles))
+            ],
+        )
+
+    return unfoldTree(around, (counted, 0, 0, _math.pi))
+
+
+# drawing them:
+
+
+def renderTree[A](
+    node: A -> QDiagram,
+    edge: (Point, Point) -> QDiagram,
+    t: Node[(A; Point)],
+) -> QDiagram =
+    """
+    renderTree
+        :: (a -> QDiagram b V2 n m) -> (P2 n -> P2 n -> QDiagram b V2 n m)
+        -> Tree (a, P2 n) -> QDiagram b V2 n m
+    """
+    renderTree_(node, (x, y) => edge(x[1], y[1]), t)
+
+
+def renderTree_[A](
+    node: A -> QDiagram,
+    edge: ((A; Point), (A; Point)) -> QDiagram,
+    t: Node[(A; Point)],
+) -> QDiagram:
+    """
+    renderTree'
+        :: (a -> QDiagram b V2 n m) -> ((a, P2 n) -> (a, P2 n) -> QDiagram b V2 n m)
+        -> Tree (a, P2 n) -> QDiagram b V2 n m
+    -- where the edges are told what the nodes are, too
+    """
+
+    def drawn(x: T.Any, below: T.Any) -> T.Any = (
+        x,
+        mconcat([
+            moveTo(x[1], node(x[0])),
+            *(d for _, d in below),
+            *(edge(x, child) for child, _ in below),
+        ]),
+    )
+
+    return alignT(centerX(foldTree(drawn, t)[1]))
+
+
+__all__ = [
+    "BNode",
+    "BTree",
+    "edgeLen",
+    "Empty",
+    "FLTOpts",
+    "forceLayoutOpts",
+    "forceLayoutTree",
+    "forceLayoutTree_",
+    "ForceLayoutTreeOpts",
+    "label",
+    "leaf",
+    "radialLayout",
+    "reconstruct",
+    "renderTree",
+    "renderTree_",
+    "slHeight",
+    "slHSep",
+    "SLOpts",
+    "slVSep",
+    "slWidth",
+    "springK",
+    "staticK",
+    "symmLayout",
+    "symmLayout_",
+    "symmLayoutBin",
+    "symmLayoutBin_",
+    "SymmLayoutOpts",
+    "treeToEnsemble",
+    "uniqueXLayout",
+]

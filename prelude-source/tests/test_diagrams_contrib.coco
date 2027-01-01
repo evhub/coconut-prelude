@@ -1,0 +1,747 @@
+"""
+Tests of diagrams-contrib, force-layout, and circle-packing: layouts, fractals,
+METAFONT's curves, tilings, and paths that are cut and joined.
+"""
+
+import math
+import typing as T
+
+import pytest
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.types import fst, Just, Left, Nothing, Right, Unit
+from prelude.Control.Monad import replicateM_
+from prelude.Control.Monad.Trans.Random import evalRandIO
+from prelude.base.io import unIO
+from prelude.Data.Colour import black, \over
+from prelude.Data.Colour.SRGB import sRGB24read, sRGB24show
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Tree import Node
+from prelude.Diagrams.Angle import Angle
+from prelude.Diagrams.Anchors import (
+    addAnchor,
+    AnchorL,
+    AnchorT,
+    alignAnchor,
+    anchorMany,
+    anchorMany_,
+    deleteAnchor,
+    getAnchorOffset,
+    hasAnchor,
+    noAnchors,
+    rotateAnchors,
+    rotatePosAnchors,
+    unanchor,
+    withAnchors,
+)
+from prelude.Diagrams.Color.HSV import hsvBlend
+from prelude.Diagrams.Color.XKCD import cloudyBlue, robin_sEggBlue, xkcdColorMap
+from prelude.Diagrams.Layout.Wrap import wrapDiagram, wrapInside, wrapOutside
+from prelude.Diagrams.Prelude import (
+    alignTL,
+    atop,
+    CatOpts,
+    circle,
+    direction,
+    fromOffsets,
+    hcat_,
+    height,
+    pathTrails,
+    Point,
+    QDiagram,
+    regPoly,
+    square,
+    star,
+    StarSkip,
+    stroke,
+    toPath,
+    toPoints,
+    toTrail,
+    trailVertices,
+    translate,
+    translateX,
+    triangle,
+    unitX,
+    unitY,
+    unit_Y,
+    width,
+    operator ~~,
+)
+from prelude.Diagrams.Trail import fixTrail
+from prelude.Diagrams.TwoD.Apollonian import (
+    apollonian,
+    apollonianGasket,
+    apollonianTrees,
+    center,
+    descartes,
+    initialConfig,
+    kissingSets,
+    mkCircle,
+    radius,
+)
+from prelude.Diagrams.TwoD.Factorization import factorDiagram, factors, fdGridList
+from prelude.Diagrams.TwoD.Grid import gridLine, gridWithHalves, placeDiagramOnGrid
+from prelude.Diagrams.TwoD.Layout.CirclePacking import circleRadius, renderCirclePacking
+from prelude.Diagrams.TwoD.Layout.Constrained import (
+    along,
+    centerOf,
+    Constrained,
+    constrainWith,
+    layout,
+    newDia,
+    newDias,
+    newPointOn,
+    newScalableDia,
+    runLayout,
+    sameX,
+    sameY,
+    scaleOf,
+    xOf,
+    yOf,
+    operator ====,
+    operator =.=,
+)
+from prelude.Diagrams.TwoD.Layout.Grid import gridCat, gridCat_, gridSnake_, gridWith
+from prelude.Diagrams.TwoD.Layout.Tree import (
+    BNode,
+    Empty,
+    forceLayoutTree,
+    leaf,
+    radialLayout,
+    renderTree,
+    SLOpts,
+    symmLayout,
+    symmLayout_,
+    symmLayoutBin,
+    uniqueXLayout,
+)
+from prelude.Diagrams.TwoD.Path import EvenOdd, isInsideWinding, Winding
+from prelude.Diagrams.TwoD.Path.Boolean import (
+    difference,
+    exclusion,
+    intersection,
+    \union,
+    union_,
+)
+from prelude.Diagrams.TwoD.Path.Calligraphic import calligraphic
+from prelude.Diagrams.TwoD.Path.Follow import follow, unfollow
+from prelude.Diagrams.TwoD.Path.IntersectionExtras import (
+    cutBy,
+    explodeBoth,
+    explodeIntersections,
+    explodeSegments,
+    intersectParams,
+    onSections,
+)
+from prelude.Diagrams.TwoD.Path.IteratedSubset import (
+    averageLine,
+    bevelLine,
+    dragonGen,
+    drawITCScaled,
+    iterGenerator,
+    iterTrail,
+    koch,
+    levy,
+    randITC,
+    refineSegment,
+    showGenerator,
+    snowflake,
+)
+from prelude.Diagrams.TwoD.Path.LSystem import (
+    dragon,
+    getTurtlePath,
+    hexGosper,
+    lSystemPath,
+    rule,
+    symbols,
+    tree1,
+)
+from prelude.Diagrams.TwoD.Path.Metafont import (
+    arriving,
+    controls,
+    cyclePath,
+    flex,
+    fromString,
+    fromStrings,
+    leaving,
+    metafont,
+    tension,
+    operator -.,
+    operator .-,
+    operator .--.,
+)
+from prelude.Diagrams.TwoD.Path.Turtle import (
+    backward,
+    closeCurrent,
+    drawTurtle,
+    forward,
+    left,
+    penDown,
+    penHop,
+    penUp,
+    pos,
+    right,
+    setHeading,
+    setPos,
+    sketchTurtle,
+    towards,
+    Turtle,
+)
+from prelude.Diagrams.TwoD.Sunburst import sunburst
+from prelude.Diagrams.TwoD.Tilings import (
+    drawTiling,
+    generateTiling,
+    polyCos,
+    polySin,
+    polySides,
+    Q236,
+    rt2,
+    rt3,
+    rt6,
+    t3,
+    t31212,
+    t33336L,
+    t33336R,
+    t33344,
+    t33434,
+    t3464,
+    t3636,
+    t4,
+    t4612,
+    t488,
+    t6,
+    toFloating,
+    Triangle,
+)
+from prelude.Linear.Affine import P
+from prelude.Linear.V2 import V2
+from prelude.Optimisation.CirclePacking import packCircles
+from prelude.Physics.ForceLayout import (
+    coulombForce,
+    Ensemble,
+    FLOpts,
+    forceLayout,
+    hookeForce,
+    initParticle,
+    kineticEnergy,
+    simulate,
+)
+from prelude import operator <>
+
+
+def p(x: float, y: float) -> Point = P(V2(x, y))
+
+
+def near(v: T.Any, *to: float, eps: float = 1e-6) -> bool =
+    all(abs(a - b) < eps for a, b in zip(getattr(v, "unP", v), to))
+
+
+def places(t: T.Any) -> T.List[(T.Any; float; float)] =
+    """Each node's label and place, rounded."""
+    [
+        (x, round(q.unP.x, 6) + 0.0, round(q.unP.y, 6) + 0.0)
+        for x, q in _labels(t)
+    ]
+
+
+def _labels(t: T.Any) -> T.List[T.Any] =
+    [t.rootLabel, *(x for s in t.subForest for x in _labels(s))]
+
+
+def size(d: QDiagram) -> (float; float) = (round(width(d), 4), round(height(d), 4))
+
+
+# layouts:
+
+
+_tree = Node("a", [Node("b", [Node("c", []), Node("d", [])]), Node("e", [])])
+
+
+def test_trees() -> None:
+    assert places(symmLayout(_tree)) == [
+        ("a", 0, 0),
+        ("b", -0.5, -1),
+        ("c", -1, -2),
+        ("d", 0, -2),
+        ("e", 0.5, -1),
+    ]
+    assert places(symmLayout_(SLOpts(slHSep=2, slVSep=3), _tree))[1] == ("b", -1, -3)
+    binary = BNode(1, BNode(2, Empty(), leaf(3)), leaf(4))
+    lone = places(fromJust(symmLayoutBin(binary)))
+    assert [y for _, _, y in lone] == [0, -1, -2, -1] and lone[2][1] > lone[1][1]
+    assert symmLayoutBin(Empty()) == Nothing() == uniqueXLayout(1, 1, Empty())
+    assert places(fromJust(uniqueXLayout(2, 1, binary))) == [
+        (1, 4, 0),
+        (2, 0, -1),
+        (3, 2, -2),
+        (4, 6, -1),
+    ]
+    around = places(radialLayout(_tree))
+    assert around[0] == ("a", 0, 0)
+    assert [round(math.hypot(x, y), 4) for _, x, y in around] == [0, 0.5, 1, 1, 0.5]
+    moved = places(forceLayoutTree(symmLayout(_tree)))
+    assert [(x, y) for x, _, y in moved] == [
+        ("a", 0),
+        ("b", -1),
+        ("c", -2),
+        ("d", -2),
+        ("e", -1),
+    ]
+    assert moved[2][1] < moved[1][1] < moved[3][1]
+    d = renderTree((_) => circle(0.3), (~~), symmLayout(_tree))
+    assert size(d) == (2.1, 2.6)
+
+
+def test_grids() -> None:
+    assert size(gridCat([circle(1)] * 5)) == (4, 6)
+    assert size(gridCat_(5, [circle(1)] * 5)) == (10, 2)
+    assert size(gridSnake_(2, [square(1), square(3)])) == (6, 3)
+    assert size(gridWith((x, y) => square(1), (3, 2))) == (3, 2)
+    grid = gridWithHalves(4, 2)
+    assert size(gridLine((1, 1), (3, 3), grid)) == size(grid)
+    assert width(placeDiagramOnGrid(circle(0.001), [(1, 1)], grid)) >= width(grid)
+
+
+def test_packing() -> None:
+    packed = packCircles(float, [1, 2, 3, 1.5, 0.5, 2.5])
+    assert sorted(map(fst, packed)) == [0.5, 1, 1.5, 2, 2.5, 3]
+    gaps = [
+        math.dist(a, b) - r - s
+        for i, (r, a) in enumerate(packed)
+        for s, b in packed[:i]
+    ]
+    assert min(gaps) > -1e-9 and sum(abs(x) < 1e-9 for x in gaps) >= 5
+    assert packCircles(float, []) == []
+    d = renderCirclePacking(circleRadius, [circle(r) for r in (1, 2, 3)])
+    assert width(d) < 12
+
+
+def test_force_layout() -> None:
+    e = Ensemble(
+        [([(1, 2)], hookeForce$(0.05, 4)), ([(1, 2)], coulombForce$(0.001))],
+        {1: initParticle(p(0, 0)), 2: initParticle(p(1, 0))},
+    )
+    done = forceLayout(FLOpts(energyLimit=Just(0.0001)), e)
+    a, b = done.particles[1].pos.unP, done.particles[2].pos.unP
+    assert abs(b.x - a.x - 4) < 0.3 and a.y == b.y == 0
+    steps = list(simulate(FLOpts(), e))
+    assert kineticEnergy(steps[-1]) < 0.1 and len(steps) > 3
+
+
+def test_wrap() -> None:
+    placed, rest = wrapInside(
+        q => 0 <= q.unP.x <= 3 and -3 <= q.unP.y <= 0,
+        [unitX, unit_Y],
+        p(0, 0),
+        [square(1) |> alignTL] * 12,
+    )
+    assert (len(placed), len(rest)) == (9, 3)
+    d = wrapDiagram((placed, rest))
+    assert width(d) <= 3.001 and height(d) <= 3.001
+    others, none_left = wrapOutside(
+        q => abs(q.unP.x) < 1, [unitX], p(-2, 0), [square(0.5)] * 3
+    )
+    assert len(others) == 3 and not none_left
+
+
+@do
+async def _picture() -> Constrained[T.Any]:
+    c, s = await newDias([circle(1), square(1)])
+    big = await newScalableDia(square(2))
+    await constrainWith(hcat_$(CatOpts(sep=0.5)), [c, s])
+    t = await newDia(circle(0.5))
+    await sameX(s, t)
+    await (yOf(t) ==== yOf(s) + 2)
+    await (scaleOf(big) ==== 3)
+    corner = await newPointOn(big, _ => p(1, 1))
+    await (corner =.= centerOf(c))
+    return pure((c, s, big))
+
+
+def test_constrained() -> None:
+    _, d = runLayout(_picture())
+    # the circle is at the big square's corner, with the small one beside it, and a circle above that
+    assert size(d) == (6 + 1 + 0.5 + 1, 8.5)
+    assert size(layout(newDia(circle(1)))) == (2, 2)
+
+    @do
+    async def wrong() -> Constrained[Unit]:
+        a = await newDia(circle(1))
+        await (xOf(a) ==== 1)
+        return xOf(a) ==== 2
+
+    with pytest.raises(Exception, match="overconstrained"):
+        layout(wrong())
+
+    @do
+    async def in_line() -> Constrained[Unit]:
+        ds = await newDias([square(1)] * 3)
+        await along(direction(V2(1, 1)), list(map(centerOf, ds)))
+        await (xOf(ds[1]) ==== xOf(ds[0]) + 2)
+        await sameY(ds[0], ds[2])
+        return xOf(ds[0]) ==== 0
+
+    assert size(layout(in_line())) == (3, 3)
+
+
+# pictures:
+
+
+def test_factorization() -> None:
+    assert factors(60) == [2, 2, 3, 5]
+    assert size(factorDiagram(1)) == (2, 2)
+    assert width(factorDiagram(12)) > 2
+    assert width(fdGridList(2)) > 0
+
+
+def test_sunburst_and_colors() -> None:
+    tree = Node((), [Node((), [Node((), [])] * 3)] * 4)
+    assert abs(width(sunburst(tree)) - height(sunburst(tree))) < 1e-6
+    assert len(xkcdColorMap) == 949
+    assert [sRGB24show(c `over` black) for c in (cloudyBlue, robin_sEggBlue)] == [
+        "#acc2d9", "#98eff9"
+    ]
+    red, lime = sRGB24read("#ff0000"), sRGB24read("#00ff00")
+    assert sRGB24show(hsvBlend(0, red, lime)) == "#ff0000"
+    assert sRGB24show(hsvBlend(0.5, red, lime)) == "#ffff00"
+
+
+def test_apollonian() -> None:
+    start = initialConfig(2, 2, 2)
+    a, b = start[0], start[1]
+    assert (
+        abs(abs(complex(*(center(a).unP - center(b).unP))) - radius(a) - radius(b))
+        < 1e-9
+    )
+    assert sorted(descartes([2, 2, 2])) == pytest.approx([-0.9282032, 12.9282032])
+    small, all_ = apollonian(0.1, start), apollonian(0.02, start)
+    assert 4 < len(small) < len(all_)
+    assert min(map(radius, all_[4:])) >= 0.02
+    assert len(kissingSets(start)) == 4
+    assert [len(_labels(t)) for t in apollonianTrees(start, 2)] == [1 + 3 + 9] * 4
+    assert (
+        abs(
+            width(apollonianGasket(0.1, 2, 2, 2))
+            - 2 * radius(mkCircle(-1 / 0.9282032, p(0, 0)))
+        )
+        < 1e-5
+    )
+
+
+_tilings = [
+    t3,
+    t4,
+    t6,
+    t4612,
+    t488,
+    t31212,
+    t3636,
+    t3464,
+    t33434,
+    t33344,
+    t33336L,
+    t33336R,
+]
+
+
+@pytest.mark.parametrize("n", range(len(_tilings)))
+def test_tilings(n: int) -> None:
+    """The angles around each corner are a whole turn, and polygons don't overlap."""
+    t = _tilings[n]
+    assert sum(180 - 360 / polySides(x) for x in t.curConfig) == 360
+    origin, along_x = (
+        V2(Q236(0, 0, 0, 0), Q236(0, 0, 0, 0)), V2(Q236(1, 0, 0, 0), Q236(0, 0, 0, 0))
+    )
+    polygons = generateTiling(
+        t,
+        origin,
+        along_x,
+        v => toFloating(v.x) ** 2 + toFloating(v.y) ** 2 < 9,
+        const([]),
+        x => [x],
+    )
+    middles = [
+        complex(
+            sum(toFloating(v.x) for v in x.polygonVertices),
+            sum(toFloating(v.y) for v in x.polygonVertices),
+        )
+        / len(x.polygonVertices)
+        for x in polygons
+    ]
+    inner = [0.5 / math.tan(math.pi / len(x.polygonVertices)) for x in polygons]
+    assert len(polygons) > 6
+    assert all(
+        abs(middles[i] - middles[k]) > inner[i] + inner[k] - 1e-9
+        for i in range(len(polygons))
+        for k in range(i)
+    )
+
+
+def test_exact_numbers() -> None:
+    assert rt2 * rt3 == rt6 and rt2 * rt2 == Q236(2, 0, 0, 0)
+    x = Q236(1, 2, -1, 3)
+    assert (
+        x / x == Q236(1, 0, 0, 0) and abs(toFloating(1 / x) * toFloating(x) - 1) < 1e-12
+    )
+    assert all(
+        toFloating(polyCos(t) * polyCos(t) + polySin(t) * polySin(t)) == 1
+        for x in _tilings
+        for t in x.curConfig
+    )
+    assert polySides(Triangle()) == 3
+    assert size(drawTiling(t4, 4, 3)) == (4, 3)
+
+
+# turtles and fractals:
+
+
+def _run(m: T.Any) -> T.List[T.List[Point]] = [
+    [q for q in toPoints(t)] for t in pathTrails(sketchTurtle(m))
+]
+
+
+@do
+async def _square(n: float) -> Turtle[Unit]:
+    await replicateM_(3, forward(n) `seqM` left(90))
+    return closeCurrent
+
+
+@do
+async def _wander() -> Turtle[T.Any]:
+    await forward(2)
+    await right(90)
+    await backward(1)
+    there = await pos
+    await penUp
+    await setPos(p(5, 5))
+    await penDown
+    await setHeading(180)
+    await forward(1)
+    await towards(p(4, 9))
+    return pure(there)
+
+
+def test_turtle() -> None:
+    (second, first) = pathTrails(sketchTurtle(_wander()))
+    assert near(trailVertices(first)[-1], 2, 1)
+    assert near(trailVertices(second)[0], 5, 5) and near(trailVertices(second)[-1], 4, 5)
+    square_path = sketchTurtle(_square(3))
+    assert isInsideWinding(square_path, p(1, 1)) and not isInsideWinding(
+        square_path, p(4, 1)
+    )
+    assert size(drawTurtle(_square(3))) == (3, 3)
+    hops = sketchTurtle(forward(1) `seqM` penHop `seqM` forward(1))
+    assert len(pathTrails(hops)) == 2
+    assert pathTrails(sketchTurtle(penUp `seqM` forward(3))) == []
+
+
+def test_l_systems() -> None:
+    assert size(stroke(getTurtlePath(dragon(1)))) != (0, 0)
+    curve = getTurtlePath(hexGosper(2))
+    assert len(fixTrail(pathTrails(curve)[0])) == 7**2
+    assert len(pathTrails(getTurtlePath(tree1(2)))) > 1
+
+    line = lSystemPath(2, Angle(math.pi / 2), symbols("F"), dict([rule("F", "F+F")]))
+    assert len(pathTrails(line)) >= 1
+
+
+def test_iterated() -> None:
+    assert [len(toTrail(t).segments) for t in iterTrail(koch)$[:3]] == [1, 4, 16]
+    step = iterTrail(levy)$[3]
+    assert near(reduce((+), (s.offset for s in step.segments)), 1, 1)
+    assert (
+        refineSegment(square(1) |> toPath |> pathTrails |> .[0] |> .unLoc, unitX) is None
+    )
+    flake = snowflake(3)
+    assert size(stroke(flake))[0] == 3
+    assert len(iterGenerator(dragonGen)$[5].segments) == 32
+    assert width(showGenerator(dragonGen)) >= 1
+    line = fromOffsets([unitX, unitY, unitX])
+    assert [near(s.offset, 0.5, 0.5) for s in averageLine(line).segments] == [True, True]
+    assert len(bevelLine(line).segments) == 4
+    d = drawITCScaled(unIO(evalRandIO(randITC())))
+    assert max(size(d)) > 4
+
+
+def test_follow() -> None:
+    corner = follow(fromOffsets([V2(1, 0), V2(0, 1)]))
+    ends = unfollow(corner <> corner)
+    assert near(reduce((+), (s.offset for s in ends.segments)), 0, 2) or near(
+        reduce((+), (s.offset for s in ends.segments)), 0, 0
+    )
+    nib = calligraphic(V2(0.1, 0.1), fromOffsets([unitX]))
+    assert size(stroke(nib)) == (1.1, 0.1)
+
+
+# METAFONT:
+
+
+def _ends(d: QDiagram) -> T.Any = fixTrail(pathTrails(toPath(d))[0])
+
+
+def read(s: str) -> T.Any = fromString(s)
+
+
+def test_metafont() -> None:
+    (one,) = _ends(metafont(p(0, 0) .--. p(3, 0)))
+    assert near(one.c1, 1, 0) and near(one.c2, 2, 0)
+    # a quarter of a circle, as METAFONT draws it
+    (curve,) = _ends(
+        metafont(p(1, 0) .- (leaving(unitY) <> arriving(V2(-1, 0))) -. p(0, 1))
+    )
+    assert near(curve.c1, 1, 0.55228, eps=1e-4) and near(curve.c2, 0.55228, 1, eps=1e-4)
+    # The METAFONTbook's example: a circle through 4 points is almost round
+    around = metafont(p(1, 0) .--. p(0, 1) .--. p(-1, 0) .--. p(0, -1) .--. cyclePath)
+    assert near(_ends(around)[0].c1, 1, 0.55228, eps=1e-4)
+    assert size(around) == (2, 2)
+    (given,) = _ends(metafont(p(0, 0) .- controls(p(1, 2), p(3, 4)) -. p(5, 5)))
+    assert (given.c1, given.c2) == (p(1, 2), p(3, 4))
+    (tight,) = _ends(
+        metafont(
+            p(1, 0) .- (leaving(unitY) <> tension(2) <> arriving(V2(-1, 0))) -. p(0, 1)
+        )
+    )
+    assert near(tight.c1, 1, 0.27614, eps=1e-4)
+
+
+def test_metafont_directions() -> None:
+    """Where directions aren't given, curves go through points without corners."""
+    d = metafont(p(0, 0) .--. p(1, 2) .- tension(1.5) -. p(3, 0) .--. p(4, 4))
+    segments = _ends(d)
+    joins = [
+        (s.p1.unP - s.c2.unP, t.c1.unP - t.p0.unP) for s, t in windowsof(2, segments)
+    ]
+    assert all(
+        abs(u.x * v.y - u.y * v.x) < 1e-9 and u.x * v.x + u.y * v.y > 0 for u, v in joins
+    )
+    flat = _ends(flex([p(0, 0), p(1, 1), p(4, 0)]))
+    assert abs(flat[0].c2.unP.y - 1) < 1e-9
+
+
+def test_metafont_strings() -> None:
+    there = read("(1,0){0,1} .. {-1,0}(0,1)")
+    assert near(_ends(there.x)[0].c1, 1, 0.55228, eps=1e-4)
+    same = metafont(p(0, 0) .- tension(1.5) -. p(1, 2) .--. p(3, 0) .--. cyclePath)
+    found = read("(0,0)..tension 1.5..(1,2)..(3,0)..cycle").x
+    assert _ends(found) == _ends(same)
+    straight = _ends(read("(0,0)--(3,0)--(3,3)--cycle").x)
+    assert len(straight) == 3 and near(straight[1].c1, 3, 1)
+    assert near(
+        _ends(read("(0,0)..controls (1,1) and (2,1)..(3,0)").x)[0].c2, 2, 1
+    )
+    assert size(read("(0,0){curl 2}..(1,1)...(2,0)---(3,-1)").x)[0] >= 3
+    assert read("(0,0)..") `isinstance` Left
+    assert fromStrings(["(0,0)..(1,1)", "x", "y"]).x |> len == 2
+    assert fromStrings(["(0,0)..(1,1)"]) `isinstance` Right
+
+
+# cutting and joining:
+
+
+def test_intersections() -> None:
+    line = p(-2, 0) ~~ p(2, 0)
+    (ps,), (qs,) = intersectParams(circle(1), line)
+    # (the line goes through the ends of the circle's segments)
+    assert sorted({round(q * 4, 6) for q in qs}) == [1, 3]
+    assert {round(x * 4, 6) % 4 for x in ps} == {0, 2}
+    halves = cutBy(circle(1), p(0, -2) ~~ p(0, 2))
+    assert [len(x) for x in halves] == [2]
+    pentagram = toPath(star(StarSkip(2), toPoints(regPoly(5, 1))))
+    assert [len(x) for x in explodeSegments(pentagram)] == [5]
+    assert [len(x) for x in explodeIntersections(pentagram)] == [10]
+    assert [[len(x) for x in xs] for xs in explodeBoth(pentagram)] == [[3] * 5]
+    d = onSections(explodeBoth(pentagram), [[[ident, ident, ident]] * 5])
+    assert size(d) == size(stroke(pentagram))
+
+
+def area(path: T.Any) -> float = abs(
+    sum(
+        (a.unP.x * b.unP.y - a.unP.y * b.unP.x) / 2
+        for t in pathTrails(toPath(path))
+        for s in fixTrail(t)
+        for a, b in windowsof(2, [s.__atParam__(i / 50) for i in range(51)])
+    )
+)
+
+
+def test_boolean() -> None:
+    a, b = square(2), square(2) |> translate$(V2(1, 1))
+    both = a <> b
+    assert area(\union(Winding(), both)) == pytest.approx(7)
+    assert area(intersection(Winding(), a, b)) == pytest.approx(1)
+    assert area(difference(Winding(), a, b)) == pytest.approx(3)
+    assert area(exclusion(Winding(), a, b)) == pytest.approx(6)
+    assert area(\union(EvenOdd(), both)) == pytest.approx(6)
+    circles = circle(1), circle(1) |> translateX$(1)
+    lens = 2 * math.pi / 3 - math.sqrt(3) / 2
+    assert area(intersection(Winding(), *circles)) == pytest.approx(lens, rel=1e-3)
+    assert area(\union(Winding(), atop(*circles))) == pytest.approx(
+        2 * math.pi - lens, rel=1e-3
+    )
+    # sides that are on each other, holes, and things that don't touch
+    assert (
+        area(\union(Winding(), square(2) <> translateX(2, square(2))))
+        == pytest.approx(8)
+    )
+    assert len(pathTrails(\union(Winding(), square(2) <> translateX(2, square(2))))) == 1
+    hole = difference(Winding(), circle(2), circle(1))
+    assert len(pathTrails(hole)) == 2 and area(hole) == pytest.approx(
+        3 * math.pi, rel=1e-3
+    )
+    assert (
+        len(pathTrails(union_(1e-7, Winding(), square(1) <> translateX(5, square(1)))))
+        == 2
+    )
+    assert pathTrails(intersection(Winding(), square(1), translateX(5, square(1)))) == []
+    assert pathTrails(difference(Winding(), square(1), square(1))) == []
+    assert area(\union(Winding(), square(1) <> square(1))) == pytest.approx(1)
+    pentagram = star(StarSkip(2), toPoints(regPoly(5, 1)))
+    assert len(fixTrail(pathTrails(\union(Winding(), pentagram))[0])) == 10
+
+
+def test_boolean_many() -> None:
+    """The areas of random shapes add up."""
+    shapes = [
+        (
+            regPoly(3 + n % 5, 1 + n % 3) |> translate$(
+                V2(math.sin(n), math.cos(3 * n))
+            ),
+            circle(0.5 + n % 4 / 2) |> translate$(V2(math.cos(n), math.sin(2 * n))),
+        )
+        for n in range(1, 25)
+    ]
+    off = [
+        (
+            area(a) + area(b)
+            - area(intersection(Winding(), a, b))
+            - area(\union(Winding(), atop(a, b)))
+        )
+        for a, b in shapes
+    ]
+    parts = [
+        area(a) - area(intersection(Winding(), a, b)) - area(difference(Winding(), a, b))
+        for a, b in shapes
+    ]
+    assert max(map(abs, [*off, *parts])) < 5e-3
+
+
+# anchors and optics:
+
+
+def test_anchors() -> None:
+    house = withAnchors([("door", V2(0, -1)), ("roof", V2(0, 1))], square(2))
+    tree = withAnchors([("roots", V2(0, -2))], triangle(1))
+    assert getAnchorOffset("door", house) == V2(0, -1)
+    assert hasAnchor("roof", house) and not hasAnchor(
+        "roof", deleteAnchor("roof", house)
+    )
+    assert hasAnchor("new", addAnchor("new", V2(1, 1), noAnchors(circle(1))))
+    d = anchorMany_(house, [("roof", "roots", tree)])
+    assert height(d) > 3
+    assert hasAnchor("door", anchorMany(house, [("roof", "roots", tree)]))
+    assert size(unanchor(alignAnchor("door", house))) == (2, 2)
+    turned = rotateAnchors(["door", "roof"], 1, house)
+    assert near(getAnchorOffset("door", turned), 0, 1)
+    sides = withAnchors([(AnchorL(), V2(-1, 0)), (AnchorT(), V2(0, 1))], circle(1))
+    assert getAnchorOffset(AnchorL(), rotatePosAnchors(1, sides)) == V2(0, 1)

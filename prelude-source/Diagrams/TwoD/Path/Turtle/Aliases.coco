@@ -1,0 +1,27 @@
+"""
+Diagrams.TwoD.Path.Turtle.Aliases (the diagrams-contrib package): short names
+for what a turtle does, as in Logo.
+"""
+
+from prelude.Diagrams.TwoD.Path.Turtle import (
+    backward,
+    forward,
+    left,
+    penDown,
+    penUp,
+    right,
+)
+
+
+#: fd, bk, lt, rt :: n -> Turtle n ()
+fd = forward
+bk = backward
+lt = left
+rt = right
+
+#: pu, pd :: Turtle n ()
+pu = penUp
+pd = penDown
+
+
+__all__ = ["fd", "bk", "lt", "rt", "pu", "pd"]

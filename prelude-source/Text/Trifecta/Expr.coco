@@ -1,0 +1,66 @@
+"""
+Text.Trifecta.Expr: parsers of expressions, from a table of operators (the
+parsers package's Text.Parser.Expression, for trifecta's parsers).
+
+    table = [
+        [Prefix(symbol("-").__fmap__(const((-))))],
+        [Infix(symbol("*").__fmap__(const((*))), AssocLeft())],
+        [Infix(symbol("+").__fmap__(const((+))), AssocLeft())],
+    ]
+    expr = buildExpressionParser(table, parens(lazy(() => expr)) `alt` natural)
+
+The first level of the table is the tightest.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.expressions import (
+    Assoc,
+    AssocLeft,
+    AssocNone,
+    AssocRight,
+    Infix,
+    Kit,
+    Operator,
+    OperatorTable,
+    Postfix,
+    Prefix,
+    expressions,
+)
+from prelude.Control.Monad.Combinators import choice
+from prelude.Text.Trifecta.Parser import Parser, asParser, label, raiseErr, try_
+from prelude.Text.Trifecta.Result import Err
+
+
+def _ambiguous(assoc: str, op: Parser[T.Any]) -> Parser[T.Any] =
+    try_(
+        label(
+            f"ambiguous use of a {assoc}-associative operator",
+            op.__bind__(_ => raiseErr(Err())),
+        )
+    )
+
+
+_kit = Kit(pure ..> asParser, asParser, choice ..> asParser, label, _ambiguous)
+
+
+def buildExpressionParser(table: Operator$[]$[], term: Parser[T.Any]) -> Parser[T.Any] =
+    """
+    buildExpressionParser :: (Parsing m, Applicative m) => OperatorTable m a -> m a -> m a
+    """
+    expressions(_kit, table, term)
+
+
+__all__ = [
+    "Assoc",
+    "AssocLeft",
+    "AssocNone",
+    "AssocRight",
+    "buildExpressionParser",
+    "Infix",
+    "Operator",
+    "OperatorTable",
+    "Postfix",
+    "Prefix",
+]

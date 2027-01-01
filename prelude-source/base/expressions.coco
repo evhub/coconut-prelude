@@ -1,0 +1,103 @@
+"""
+Expression parsers from tables of operators, for any kind of parser:
+Text.Parsec.Expr and Text.Trifecta.Expr are made from this.
+"""
+
+import typing as T
+
+
+union Assoc:
+    """
+    data Assoc = AssocNone | AssocLeft | AssocRight
+    """
+    data AssocNone()
+    data AssocLeft()
+    data AssocRight()
+
+
+union Operator:
+    """
+    data Operator m a = Infix (m (a -> a -> a)) Assoc | Prefix (m (a -> a)) | Postfix (m (a -> a))
+    """
+    data Infix(op: T.Any, assoc: Assoc)
+    data Prefix(op: T.Any)
+    data Postfix(op: T.Any)
+
+
+type OperatorTable = T.List[T.List[Operator]]
+
+
+data Kit(
+    pure: T.Any -> T.Any,
+    parser: T.Any -> T.Any,
+    choice: T.Any -> T.Any,
+    label: (str, T.Any) -> T.Any,
+    ambiguous: (str, T.Any) -> T.Any,
+):
+    """
+    What a kind of parser has to provide: parser resolves placeholders, and
+    ambiguous(assoc, op) fails if it finds op, whose associativity is assoc.
+    """
+
+
+def expressions(kit: Kit, table: Operator$[]$[], term: T.Any) -> T.Any =
+    """Parses expressions of term with the operators of a table, whose first level is the tightest."""
+    reduce(_level$(kit), table, kit.parser(term))
+
+
+def _level(kit: Kit, term: T.Any, level: Operator$[]) -> T.Any =
+    termP `_bind` rest where:
+        def _bind(p: T.Any, func: T.Any -> T.Any) -> T.Any =
+            kit.parser(p).__bind__(func)
+
+        def _alt(p: T.Any, q: T.Any) -> T.Any =
+            kit.parser(p).__alt__(q)
+
+        ops = list(level)
+        rightOp, leftOp, nonOp = [
+            kit.choice(
+                [op.op for op in ops if op `isinstance` Infix and op.assoc == assoc]
+            )
+            for assoc in (AssocRight(), AssocLeft(), AssocNone())
+        ]
+        prefixOp, postfixOp = [
+            kit.label("", kit.choice([op.op for op in ops if op `isinstance` kind]))
+            for kind in (Prefix, Postfix)
+        ]
+        ambiguousRight = kit.ambiguous("right", rightOp)
+        ambiguousLeft = kit.ambiguous("left", leftOp)
+        ambiguousNon = kit.ambiguous("non", nonOp)
+        termP = (prefixOp `_alt` kit.pure(ident)) `_bind` (
+            pre => term `_bind` (
+                x => (postfixOp `_alt` kit.pure(ident)).__fmap__(post => post(pre(x)))
+            )
+        )
+        rightP = (
+            x => (
+                rightOp `_bind` (
+                    f => (termP `_bind` rightP1).__fmap__(y => f(x, y))
+                )
+            ) `_alt` ambiguousLeft `_alt` ambiguousNon
+        )
+        rightP1 = (x => rightP(x) `_alt` kit.pure(x))
+        leftP = (
+            x => (
+                leftOp `_bind` (f => termP `_bind` (y => leftP1(f(x, y))))
+            ) `_alt` ambiguousRight `_alt` ambiguousNon
+        )
+        leftP1 = (x => leftP(x) `_alt` kit.pure(x))
+        nonP = (
+            x => nonOp `_bind` (
+                f => termP `_bind` (
+                    y => ambiguousRight `_alt` ambiguousLeft `_alt` ambiguousNon `_alt` (
+                        kit.pure(f(x, y))
+                    )
+                )
+            )
+        )
+        rest = (
+            x => kit.label(
+                "operator",
+                rightP(x) `_alt` leftP(x) `_alt` nonP(x) `_alt` kit.pure(x),
+            )
+        )

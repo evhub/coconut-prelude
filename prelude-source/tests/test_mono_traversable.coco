@@ -1,0 +1,365 @@
+"""
+Tests for Data.MonoTraversable, Data.Sequences, Data.NonNull, and
+Data.Containers: mostly those of Haskell's package.
+"""
+
+import typing as T
+from itertools import count as count_from
+
+import pytest
+
+from prelude import Just, Nothing, bind, read, show, unIO, operator <>
+from prelude.base.types import \compare, EQ, GT, LT
+from prelude.Control.Foldl import purely
+import prelude.Control.Foldl as Foldl
+from prelude.Control.Monad.Trans.Writer import execWriter, tell
+import prelude.Data.Containers as C
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Maybe import fromJust, isJust
+from prelude.Data.MonoTraversable import *  # NOQA (all of it is tested)
+import prelude.Data.NonNull as NN
+import prelude.Data.Sequence as Seq
+import prelude.Data.Sequences as S
+from prelude.Data.Semigroup import Max
+import prelude.Data.Vector as V
+from prelude.tests.helpers import raised
+from prelude.Test.QuickCheck import assertProperty
+
+
+# each kind of sequence: what makes one, and its elements from small ints
+letter = def (n: int) => chr(97 + n % 26)
+
+KINDS: T.Any = [
+    ("list", list, x => x),
+    ("str", str, letter),
+    ("bytes", bytes, (.%256)),
+    ("tuple", tuple, x => x),
+    ("Seq", Seq.Seq, x => x),
+    ("Vector", V.Vector, x => x),
+]
+kinds = pytest.mark.parametrize("tp, element", [
+    pytest.param(tp, element, id=name) for name, tp, element in KINDS
+])
+
+
+def made(tp: T.Any, element: T.Any, xs: int[]) -> T.Any =
+    S.fromList(tp, map(element, xs))
+
+
+def test_folds() -> None:
+    assert onull([]) and not onull([()]) and onull("") and not onull(b"foo")
+    assert osum(b"\x01\x02\x03") == 6 and oproduct(range(1, 6)) == 120
+    assert olength("hello") == 5 and olength64(NonEmpty(1, [2])) == 2
+    assert omap((.^32), b"abc") == b"ABC" and omap(str.upper, "abc") == "ABC"
+    assert replaceElem(1, 9, (1, 2, 1)) == (9, 2, 9)
+    assert oconcatMap(x => [x, x], "ab") == [*"aabb"]
+    assert [ocompareLength([()] * 3, n) for n in (2, 3, 4, -1)] == [
+        GT(), EQ(), LT(), GT()
+    ]
+    assert ocompareLength(count_from(), 5) == GT()
+    assert oall(str.isdigit, "2027") and not oany((.>127), b"2027")
+    assert oelem("a", {"x": "a"}) and onotElem("x", {"x": "a"})
+    assert oand([True, True]) and not oor([False])
+    assert ofoldr((x, acc) => [x, *acc], [], "abc") == [*"abc"]
+    assert ofoldl_((-), 10, b"\x01\x02") == 7
+    assert ofold(["a", "b"]) == "ab" == oconcat(("a", "b"))
+    assert ofoldMap(x => [x], "ab") == ["a", "b"]
+    assert otoList(fs{3}) == [3]
+
+
+def test_empty_containers() -> None:
+    assert headEx((n for n in count_from() if n % 2)) == 1
+    assert (
+        headEx(Seq.fromList([1, 2, 3])) == 1 and headMay(Seq.fromList([])) == Nothing()
+    )
+    assert (lastEx("abc"), lastMay(b""), lastMay("z")) == ("c", Nothing(), Just("z"))
+    assert (maximumEx("hello"), minimumEx(b"hello")) == ("o", 101)
+    assert (maximumMay([]), minimumMay([2, 1])) == (Nothing(), Just(1))
+    # like Haskell's, the last of the greatest, and the first of the least
+    by_first = (x, y) => compare(x[0], y[0])
+    pairs = [(1, "a"), (1, "b")]
+    assert maximumByEx(by_first, pairs) == (1, "b") == fromJust(
+        maximumByMay(by_first, pairs)
+    )
+    assert minimumByEx(by_first, pairs) == (1, "a") == fromJust(
+        minimumByMay(by_first, pairs)
+    )
+    assert ofoldr1Ex((-), [10, 3, 2]) == 9 and ofoldl1Ex_((-), [10, 3, 2]) == 5
+    assert ofoldMap1Ex(Max, b"abc") == Max(99)
+    assert "headEx: empty container" in str(raised(() => headEx("")))
+    assert "ofoldr1Ex: empty container" in str(raised(() => ofoldr1Ex((+), [])))
+
+
+def test_effects() -> None:
+    seen: T.Any = unIO(newIORef([]))
+    note = def (x) => modifyIORef(seen, xs => [*xs, x])
+    unIO(omapM_(note, b"ab"))
+    unIO(oforM_("c", note))
+    unIO(osequence_([note(1), note(2)]))
+    assert unIO(readIORef(seen)) == [97, 98, "c", 1, 2]
+    assert execWriter(otraverse_(x => tell([x]), "abc")) == [*"abc"]
+    assert otraverse(c => Just(c) if c.isalpha() else Nothing(), "abc") == Just("abc")
+    assert omapM(c => Just(c) if c.isalpha() else Nothing(), "a1") == Nothing()
+    assert ofor(b"ab", n => Just(n + 1)) == Just(b"bc") == oforM(b"ab", n => Just(n + 1))
+    half = (acc, x) => Just(acc + x // 2) if x % 2 == 0 else Nothing()
+    assert ofoldlM(half, 0, b"\x02\x04") == Just(3) == ofoldM(half, 0, [6])
+    assert ofoldMUnwrap(half, Just(1), x => Just([x]), [4, 2]) == Just([4])
+    assert purely(ofoldlUnwrap, Foldl.length)(b"abc") == 3
+
+
+def test_points_and_comonads() -> None:
+    assert (opoint(str, "a"), opoint(bytes, 97), opoint(T.List[int], 1)) == (
+        "a", b"a", [1]
+    )
+    assert (opoint(NonEmpty, 1), opoint(Just, 1)) == (NonEmpty(1, []), Just(1))
+    assert opoint(NN.NonNull[str], "a") == NN.impureNonNull("a")
+    word = NN.impureNonNull("abc")
+    assert oextract(word) == "a" == oextract("abc")
+    assert oextend(NN.last, word) == NN.impureNonNull("ccc")
+    assert oextend(NN.toNullable ..> .[:1] ..> str.upper, word).toNullable == "ABC"
+    assert ointercalate(", ", ["a", "b"]) == "a, b" and ointercalate([0], [[1], [2]]) == [
+        1, 0, 2
+    ]
+    assert ointercalate(b"-", (b"a", b"b")) == b"a-b"
+    assert ointercalate([0], []) == [] and ointercalate((1,), [(2,), (3,)]) == (2, 1, 3)
+
+
+@kinds
+def test_parts_of_sequences(tp: T.Any, element: T.Any) -> None:
+    make = def (xs) => made(tp, element, xs)
+    a, b, c = [element(n) for n in (1, 2, 3)]
+    xs = make([1, 2, 3])
+    empty = make([])
+    assert otoList(xs) == [a, b, c] and type(xs) is type(make([1])) is type(empty)
+    assert (S.take(2, xs), S.drop(2, xs), S.dropEnd(2, xs)) == (
+        make([1, 2]), make([3]), make([1])
+    )
+    assert (S.take(-1, xs), S.drop(-1, xs), S.take(9, xs)) == (empty, xs, xs)
+    assert S.splitAt(1, xs) == (make([1]), make([2, 3]))
+    assert S.break_((.==b), xs) == (make([1]), make([2, 3]))
+    assert S.span((.==a), xs) == (make([1]), make([2, 3]))
+    assert S.takeWhile((.!=c), xs) == make([1, 2]) and S.dropWhile((.!=c), xs) == make(
+        [3]
+    )
+    assert S.partition((.==b), xs) == (make([2]), make([1, 3]))
+    assert S.\filter((.!=b), xs) == make([1, 3]) == S.delete(b, xs)
+    assert type(S.\filter(const(False), xs)) is type(xs)
+    assert S.uncons(xs) == Just((a, make([2, 3]))) and S.uncons(empty) == Nothing()
+    assert S.unsnoc(xs) == Just((make([1, 2]), c)) and S.unsnoc(empty) == Nothing()
+    assert (S.tailEx(xs), S.initEx(xs)) == (make([2, 3]), make([1, 2]))
+    assert (S.tailMay(empty), S.initMay(xs)) == (Nothing(), Just(make([1, 2])))
+    assert (S.tailDef(empty), S.initDef(empty)) == (empty, empty)
+    assert "tailEx: empty" in str(raised(() => S.tailEx(empty)))
+    assert [S.index(xs, n) for n in (-1, 0, 2, 3)] == [
+        Nothing(),
+        Just(a),
+        Just(c),
+        Nothing(),
+    ]
+    assert S.indexEx(xs, 1) == b and "indexEx" in str(raised(() => S.indexEx(xs, 3)))
+    assert S.find((.!=a), xs) == Just(b) and S.lengthIndex(xs) == 3
+    assert S.inits(make([1, 2])) == [empty, make([1]), make([1, 2])] and S.inits(empty) == [
+        empty
+    ]
+    assert S.tails(make([1, 2])) == [make([1, 2]), make([2]), empty]
+    assert S.initTails(make([1])) == [(empty, make([1])), (make([1]), empty)]
+    assert S.subsequences(make([1, 2])) == [empty, make([1]), make([2]), make([1, 2])]
+    assert S.permutations(make([1, 2])) == [make([1, 2]), make([2, 1])]
+
+
+@kinds
+def test_making_sequences(tp: T.Any, element: T.Any) -> None:
+    make = def (xs) => made(tp, element, xs)
+    a, b = element(1), element(2)
+    xs = make([2, 1, 2])
+    assert S.cons(a, xs) == make([1, 2, 1, 2]) and S.snoc(xs, a) == make([2, 1, 2, 1])
+    assert S.\reverse(make([1, 2])) == make([2, 1])
+    assert S.intersperse(a, make([2, 2])) == make([2, 1, 2])
+    assert S.sort(xs) == make([1, 2, 2]) == S.sortOn(x => x, xs)
+    assert S.sortBy(flip(compare), xs) == make([2, 2, 1])
+    assert S.replicate(tp, 2, a) == make([1, 1]) and S.singleton(tp, a) == make([1])
+    assert S.replicateM(tp, 2, Just(a)) == Just(make([1, 1]))
+    assert S.filterM(x => Just(x == a), xs) == Just(make([1]))
+    assert S.repack(tp, (a, b)) == make([1, 2]) == S.pack(tp, [a, b])
+    assert S.unpack(xs) == [b, a, b]
+    assert S.group(make([1, 1, 2])) == [make([1, 1]), make([2])]
+    assert S.groupAll(xs) == [make([2, 2]), make([1])]
+    assert S.groupBy((<=), make([1, 2, 1])) == [make([1, 2, 1])]
+    assert S.stripPrefix(make([2]), xs) == Just(make([1, 2]))
+    assert S.stripSuffix(make([1]), xs) == Nothing() == S.stripPrefix(make([1]), xs)
+    assert S.dropPrefix(make([2, 1]), xs) == make([2]) == S.dropSuffix(make([1, 2]), xs)
+    assert S.dropSuffix(make([1]), xs) == xs == S.ensurePrefix(make([2]), xs)
+    assert S.ensureSuffix(make([1]), xs) == make([2, 1, 2, 1])
+    assert S.ensurePrefix(make([1]), xs) == make([1, 2, 1, 2])
+    assert S.isInfixOf(make([1, 2]), xs) and not S.isSuffixOf(make([2, 1]), xs)
+
+
+@kinds
+def test_splitting(tp: T.Any, element: T.Any) -> None:
+    make = def (xs) => made(tp, element, xs)
+
+    def laws(sep: int, xs: T.List[int], parts: T.List[int]) -> bool:
+        mark, items = element(sep % 3), make([x % 3 for x in xs])
+        seps = make([x % 3 for x in parts])
+        split = S.splitElem(mark, items)
+        assert ointercalate(make([sep % 3]), split) == items
+        assert len(split) == olength(S.\filter((.==mark), items)) + 1
+        assert split == S.splitWhen((.==mark), items) == S.splitSeq(
+            make([sep % 3]), items
+        )
+        assert ointercalate(seps, S.splitSeq(seps, items)) == items
+        assert S.replaceSeq(seps, seps, items) == items
+        # replacing one element is a map
+        assert S.replaceSeq(make([1]), make([2]), items) == replaceElem(
+            element(1), element(2), items
+        )
+        return True
+
+    assertProperty(laws)
+    assert S.splitSeq(make([]), make([1, 2])) == [make([]), make([1]), make([2])]
+    assert S.splitSeq(make([1]), make([])) == [make([])]
+
+
+def test_text() -> None:
+    assert S.groupAll("abcabcabc") == ["aaa", "bbb", "ccc"]
+    assert S.groupAllOn((.%3), range(1, 10)) == [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+    assert [S.breakWord(s) for s in (
+        "hello world", "hello\r\nworld", "hello there  world", "", "hello    \n\r\t",
+    )] == [
+        ("hello", "world"), ("hello", "world"), ("hello", "there  world"), ("", ""),
+        ("hello", ""),
+    ]
+    assert [S.breakLine(s) for s in (
+        "hello world", "hello\r\n world", "hello\n world", "hello\r world",
+        "hello\r\nthere\nworld", "hello\n\r\nworld", "",
+    )] == [
+        ("hello world", ""), ("hello", " world"), ("hello", " world"),
+        ("hello\r world", ""),
+        ("hello", "there\nworld"),
+        ("hello", "\r\nworld"),
+        ("", ""),
+    ]
+    assert S.decodeUtf8(S.encodeUtf8("é")) == "é" and S.decodeUtf8(b"a\xff") == "a\ufffd"
+    assert S.words(" a b ") == ["a", "b"] and S.toUpper("a") == "A"
+    assert S.catMaybes([Just(1), Nothing(), Just(2)]) == [1, 2]
+
+
+@kinds
+def test_non_null(tp: T.Any, element: T.Any) -> None:
+    def laws(x: int, xs: T.List[int]) -> bool:
+        first, rest = element(x), made(tp, element, xs)
+        whole = NN.ncons(first, rest)
+        items = [first, *otoList(rest)]
+        assert (NN.head(whole), NN.tail(whole)) == (first, rest) == NN.splitFirst(whole)
+        assert NN.last(S.\reverse(whole)) == first
+        assert NN.init(S.\reverse(whole)) == S.\reverse(rest)
+        assert NN.maximum(whole) == max(items) == NN.maximumBy(compare, whole)
+        assert NN.minimum(whole) == min(items) == NN.minimumBy(compare, whole)
+        assert NN.ofoldMap1(Max, whole) == Max(max(items))
+        assert NN.ofoldr1(min, whole) == min(items) == NN.ofoldl1_(min, whole)
+        assert NN.toNonEmpty(whole) == NonEmpty(first, items[1:])
+        assert NN.fromNonEmpty(tp, NN.toNonEmpty(whole)) == whole
+        assert NN.nuncons(whole) == (first, NN.fromNullable(rest))
+        assert NN.mapNonNull(x => x, whole) == whole
+        return True
+
+    assertProperty(laws)
+
+
+def test_more_of_non_null() -> None:
+    assert NN.fromNullable("") == Nothing() and isJust(NN.fromNullable(b"a"))
+    assert raised(() => NN.impureNonNull([])) `isinstance` NN.NullError
+    word = NN.impureNonNull("abc")
+    assert word <> NN.impureNonNull("d") == NN.impureNonNull("abcd")
+    assert omap(str.upper, word).toNullable == "ABC" and olength(word) == 3
+    assert otraverse(Just, word) == Just(word)
+    assert S.cons("z", word) == NN.impureNonNull("zabc")
+    assert S.intersperse("-", word) == NN.impureNonNull("a-b-c")
+    assert NN.nfilter((.=="b"), word) == "b" == S.\filter((.=="b"), word)
+    assert NN.nfilterM(c => Just(c > "a"), word) == Just("bc")
+    assert NN.nReplicate(bytes, 0, 97) == NN.impureNonNull(b"a")
+    assert NN.toMinList(NonEmpty(1, [2])).toNullable == [1, 2]
+    assert NN.ofold1(NN.impureNonNull(["a", "b"])) == "ab"
+    assert repr(word) == "NonNull(toNullable='abc')"
+    assert show(word) == 'NonNull {toNullable = "abc"}'
+    assert read(show(word), NN.NonNull[str]) == word and word < NN.impureNonNull("abd")
+
+
+# a map by each function, and the same by a list of pairs:
+
+
+def same(func: T.Any, xs: T.List[int], *more: T.List[int]) -> bool:
+    """Whether func does the same with dicts as with lists of pairs."""
+    pairs = [[*{k % 5: k // 5 for k in items}.items()] for items in (xs, *more)]
+    return func(*map(dict, pairs)) == dict(func(*pairs))
+
+
+def test_maps() -> None:
+    def laws(xs: T.List[int], ys: T.List[int], k: int, v: int) -> bool:
+        halved = n => Just(n // 2) if n % 2 == 0 else Nothing()
+        for_maybe = m => m `bind` halved if isJust(m) else Just(7)
+        add = (a, b, c) => a + 2 * b + 3 * c
+        key = k % 5
+        assert all(same(func, xs, ys) for func in [
+            C.union, C.difference, C.intersection, C.unionWith$((-)),
+            C.unionWithKey$(add), C.intersectionWithMap$((-)), C.differenceMap,
+            C.differenceWithMap$((a, b) => halved(a - b)), C.intersectionMap,
+        ])
+        assert all(same(func, xs) for func in [
+            C.insertMap$(key, v), C.deleteMap$(key), C.insertWith$((-), key, v),
+            C.insertWithKey$(add, key, v), C.adjustMap$((.+1), key),
+            C.adjustWithKey$((-), key), C.updateMap$(halved, key),
+            C.updateWithKey$((a, b) => halved(a + b), key), C.alterMap$(for_maybe, key),
+            C.mapWithKey$((-)), C.filterMap$((.>0)), C.filterWithKey$((<)),
+            C.omapKeysWith$((+), (.%2)),
+        ])
+        return True
+
+    assertProperty(laws)
+
+
+def test_more_of_maps() -> None:
+    m = {"a": 1, "b": 2}
+    pairs = [*m.items()]
+    assert C.\lookup("a", m) == Just(1) == C.\lookup("a", pairs)
+    assert C.\lookup("z", m) == Nothing() == C.\lookup("z", pairs)
+    assert C.member("a", pairs) and C.notMember("z", m) and C.keys(m) == ["a", "b"]
+    assert C.findWithDefault(0, "z", m) == 0 and C.mapToList(m) == pairs
+    assert C.insertMap("c", 3, pairs) == [("c", 3), *pairs]
+    assert C.insertLookupWithKey((_, x, y) => x + y, "a", 5, m) == (
+        Just(1), {"a": 6, "b": 2}
+    )
+    assert C.updateLookupWithKey((_, x) => Just(x + 1), "a", m) == (
+        Just(2), {"a": 2, "b": 2}
+    )
+    assert C.updateLookupWithKey((_, _n) => Nothing(), "a", m) == (Just(1), {"b": 2})
+    assert C.updateLookupWithKey((_, _n) => Nothing(), "z", m) == (Nothing(), m)
+    assert (
+        C.mapFromList(T.Dict[str, int], pairs) == m == C.mapFromList(frozendict, pairs)
+    )
+    assert C.mapFromList(list, pairs) == pairs and C.singletonMap(dict, 1, 2) == {1: 2}
+    assert C.unions(frozendict, []) == fd{} and C.unions(dict, [m, {"c": 3}]) == {
+        **m,
+        "c": 3,
+    }
+    assert C.unionsWith(dict, (+), [m, m, m]) == {"a": 3, "b": 6}
+    assert C.unionsWith(list, (+), []) == []
+
+
+def test_sets() -> None:
+    assert C.insertSet(3, fs{1}) == fs{1, 3} and C.deleteSet(1, fs{1, 3}) == fs{3}
+    assert C.union(fs{1}, fs{2}) == fs{1, 2} and C.member(1, fs{1})
+    assert C.difference(fs{1, 2}, fs{2}) == fs{1} == C.intersection(fs{1, 2}, fs{1})
+    assert C.unions(frozenset, [fs{1}, fs{2}]) == fs{1, 2} == C.setFromList(
+        frozenset, [1, 2, 1]
+    )
+    assert C.filterSet((.>1), fs{1, 2}) == fs{2} == C.singletonSet(T.FrozenSet[int], 2)
+    assert sorted(C.setToList(fs{1, 2})) == [1, 2] and C.keys(fs{1}) == [1]
+
+
+def test_zips() -> None:
+    assert C.ozipWith((^), b"abc", b"   ") == b"ABC" and C.ozip("ab", "xyz") == [
+        ("a", "x"), ("b", "y")
+    ]
+    assert C.ounzip(str, [("a", "x"), ("b", "y")]) == ("ab", "xy")

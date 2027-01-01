@@ -1,0 +1,83 @@
+"""
+Diagrams.Lens (the diagrams-contrib package): optics for parts of diagrams
+that don't have any of their own.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Iso, Lens, Prism, Traversal
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Diagrams.BoundingBox import BoundingBox, emptyBox, fromCorners, getCorners
+from prelude.Diagrams.Core.HasOrigin import moveTo
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Core.Types import location
+from prelude.Diagrams.Located import at, viewLoc
+from prelude.Diagrams.Segment import (
+    bezier3,
+    Cubic,
+    fromFixedSeg,
+    Linear,
+    mkFixedSeg,
+    Segment,
+    straight,
+)
+from prelude.Diagrams.Trail import lineFromSegments, lineSegments
+
+
+def _with_corners(func: T.Any -> T.Any, box: BoundingBox) -> T.Any =
+    match getCorners(box):
+        case Just((lower, upper)) = liftA2(fromCorners, func(lower), func(upper))
+        case Nothing() = pure(emptyBox)
+
+
+#: _corners :: Traversal' (BoundingBox v n) (Point v n)
+#: -- the least and the greatest corner
+_corners: Traversal = plain$(_with_corners)
+
+#: _location :: Lens' (Subdiagram b v n m) (Point v n)
+_location: Lens = lens(location, (x, p) => moveTo(p, x))
+
+#: _Loc :: Iso (Located a) (Located a') (Point (V a) (N a), a) (Point (V a') (N a'), a')
+_Loc: Iso = iso(viewLoc, (def ((p, x)) => at(x, p)))
+
+#: _mkFixedSeg :: Iso' (Located (Segment Closed v n)) (FixedSegment v n)
+_mkFixedSeg: Iso = iso(mkFixedSeg, fromFixedSeg)
+
+
+case def _from_straight:
+    type(x: Segment) -> Maybe[Vector]
+    case(Linear(v)) = Just(v)
+    case(_) = nothing
+
+
+#: _straight :: Prism' (Segment Closed v n) (v n)
+_straight: Prism = prism_(straight, _from_straight)
+
+
+case def _from_bezier3:
+    type(x: Segment) -> Maybe[(Vector; Vector; Vector)]
+    case(Cubic(c1, c2, v)) = Just((c1, c2, v))
+    case(_) = nothing
+
+
+#: _bezier3 :: Prism' (Segment Closed v n) (v n, v n, v n)
+_bezier3: Prism = prism_((def ((c1, c2, v)) => bezier3(c1, c2, v)), _from_bezier3)
+
+#: _lineSegments :: Iso' (Trail' Line v n) [Segment Closed v n]
+_lineSegments: Iso = iso(lineSegments, lineFromSegments)
+
+
+__all__ = [
+    "_corners",
+    "_location",
+    "_Loc",
+    "_mkFixedSeg",
+    "_straight",
+    "_bezier3",
+    "_lineSegments",
+]

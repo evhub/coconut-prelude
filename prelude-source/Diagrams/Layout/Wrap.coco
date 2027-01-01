@@ -1,0 +1,110 @@
+"""
+Diagrams.Layout.Wrap (the diagrams-contrib package): fills a shape with
+diagrams, as text fills a page.
+
+    placed, left = wrapInside(
+        p => abs(p.unP.x) < 10 and -10 < p.unP.y <= 0,
+        [unitX, unit_Y],        # rows from left to right, and then down
+        P(V2(-9, 0)),
+        map(alignTL, pictures),
+    )
+    d = wrapDiagram((placed, left))
+
+Things go as far as they reach from their origins, so they overlap unless those
+are at the corners that they start from, as alignTL puts them here.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat
+from prelude.Diagrams.Core.Envelope import envelopeV
+from prelude.Diagrams.Core.Transform import translate
+from prelude.Diagrams.Core.Types import QDiagram
+from prelude.Linear.Affine import P
+from prelude.Linear.Metric import norm, signorm
+
+
+def wrapDiagram(wrapped: ((T.Any; QDiagram)$[]; T.Any)) -> QDiagram =
+    """
+    wrapDiagram :: ([(v n, QDiagram b v n Any)], [QDiagram b v n Any]) -> QDiagram b v n Any
+    -- draws what wrapInside or wrapOutside gave, without the diagrams that didn't fit
+    """
+    mconcat([translate(v, d) for v, d in wrapped[0]])
+
+
+def wrapOutside[A](
+    func: T.Any -> bool,
+    axis: T.Any[],
+    start: T.Any,
+    xs: A$[],
+) -> (T.List[(T.Any; A)]; T.List[A]) =
+    """
+    wrapOutside
+        :: (Enveloped a, V a ~ v, N a ~ n)
+        => (Point v n -> Bool) -> [v n] -> Point v n -> [a] -> ([(v n, a)], [a])
+    """
+    wrapInside(func ..> (not), axis, start, xs)
+
+
+def wrapInside[A](
+    func: T.Any -> bool,
+    axis: T.Any[],
+    start: T.Any,
+    xs: A$[],
+) -> (T.List[(T.Any; A)]; T.List[A]):
+    """
+    wrapInside
+        :: (Enveloped a, V a ~ v, N a ~ n)
+        => (Point v n -> Bool) -> [v n] -> Point v n -> [a] -> ([(v n, a)], [a])
+    -- puts things next to each other in the first direction of axis while all of
+    --  their corners are at points where func is True, and then goes back, and on
+    --  in the next direction. It results in where each has to be moved, and in
+    --  those that are left when one doesn't fit anywhere
+    """
+    return _wrapped(
+        func, [signorm(v) for v in axis], start.unP, [(0, 0) for _ in axis], list(xs), []
+    )
+
+
+def _wrapped(
+    func: T.Any -> bool,
+    axis: T.List[T.Any],
+    start: T.Any,
+    reached: T.List[(float; float)],
+    xs: T.List[T.Any],
+    done: T.List[(T.Any; T.Any)],
+) -> (T.List[(T.Any; T.Any)]; T.List[T.Any]):
+    """
+    reached has where the next thing goes in each direction, and how far those
+    before it go, which is where the next row starts.
+    """
+    if not xs:
+        return (done, [])
+    x = xs[0]
+    sides = [(envelopeV(-v, x), envelopeV(v, x)) for v in axis]
+    corners = [
+        reduce((+), corner, start) for corner in cartesian_product(*sides)
+    ]
+
+    def placed(at: T.List[(float; float)]) -> T.Any =
+        reduce((+), (v * place for v, (place, _) in zip(axis, at)), start - start)
+
+    # each way to go on: after everything in some direction, from the start of those before it
+    places = [
+        [(0, 0)] * i + [(furthest, furthest)] + reached[i + 1 :]
+        for i, (_, furthest) in enumerate(reached)
+    ]
+    fits = (
+        at for at in places if all(func(P(corner + placed(at))) for corner in corners)
+    )
+    found = next(fits, None)
+    if found is None:
+        return (done, xs)
+    onward = [
+        (place, max(furthest, place + norm(after)))
+        for (place, furthest), (_, after) in zip(found, sides)
+    ]
+    return _wrapped(func, axis, start, onward, xs[1:], done + [(placed(found), x)])
+
+
+__all__ = ["wrapDiagram", "wrapInside", "wrapOutside"]

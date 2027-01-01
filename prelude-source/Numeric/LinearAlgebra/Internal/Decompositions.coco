@@ -1,0 +1,982 @@
+"""
+What hmatrix has LAPACK do: the algorithms themselves, on matrices as tuples of rows, of
+floats or complex numbers. Those that only add, multiply, and divide also work on other
+fields, such as Fractions and Mods.
+
+They follow LAPACK's conventions, so that the results are as similar as they can be, except
+for the singular values, which come from Jacobi's rotations rather than from a bidiagonal matrix.
+"""
+
+import typing as T
+from math import copysign as _copysign, hypot as _hypot, sqrt as _sqrt
+
+type Row = T.Any[]
+type Rows = T.Any[][]
+
+_EPS: float = 2.0**-52
+
+
+# Small things:
+
+
+def transposed(a: Rows) -> Rows =
+    """a's columns."""
+    tuple(zip(*a))
+
+
+def adjoint(a: Rows) -> Rows =
+    """a's columns, with their conjugates."""
+    tuple(tuple(x.conjugate() for x in xs) for xs in zip(*a))
+
+
+def identity(n: int, k: int? = None) -> Rows =
+    """The first k columns of the identity (or all of them)."""
+    tuple(tuple(1.0 if i == j else 0.0 for j in range(k ?? n)) for i in range(n))
+
+
+def product(a: Rows, b: Rows) -> Rows =
+    """The product of matrices."""
+    tuple(tuple(sum(map((*), xs, col)) for col in columns) for xs in a) where:
+        columns = transposed(b)
+
+
+def _flipped(a: Rows) -> Rows =
+    """Upside down, and from right to left."""
+    tuple(xs[::-1] for xs in a[::-1])
+
+
+def _replaced(xs: T.Any[], i: int, x: T.Any) -> T.Tuple[T.Any, ...] =
+    """xs, with x in place of the ith."""
+    (*xs[:i], x, *xs[i + 1 :])
+
+
+def _swapped(xs: T.Any[], i: int, j: int) -> T.Any[] =
+    """xs, where the ith and jth have changed places."""
+    xs if i == j else _replaced(_replaced(xs, i, xs[j]), j, xs[i])
+
+
+def _weight(x: T.Any) -> T.Any =
+    """How good a pivot an element is."""
+    (
+        abs(x.real) + abs(x.imag)
+        if x `isinstance` complex
+        else abs(x)
+        if x `hasattr` "__abs__"
+        else int(x != x - x)
+    )
+
+
+def norm(xs: T.Any$[]) -> float =
+    """A vector's length."""
+    _hypot(*map(abs, xs))
+
+
+# LU:
+
+
+def lu(a: Rows) -> (Rows; int[]):
+    """
+    The LU decomposition, in one matrix (whose lower part has a diagonal of ones that isn't
+    there), and which row each was swapped with.
+    """
+
+    def step(state: (Rows; Rows; int[]), k: int) -> (Rows; Rows; int[]):
+        done, rest, swaps = state
+        p = max(range(len(rest)), key=i => _weight(rest[i][k]))
+        pivot, *others = _swapped(rest, 0, p)
+        return (
+            (*done, pivot),
+            tuple(_eliminated(pivot, xs, k) for xs in others),
+            (*swaps, p + k),
+        )
+
+    start: (Rows; Rows; int[]) = ((), a, ())
+    done, rest, swaps = reduce(step, range(min(len(a), len(a[0]) if a else 0)), start)
+    return ((*done, *rest), swaps)
+
+
+def _eliminated(pivot: Row, xs: Row, k: int) -> Row =
+    """A row without its kth element, in whose place is what the pivot's row was multiplied by."""
+    (
+        xs
+        if not _weight(pivot[k]) or not _weight(xs[k])
+        else (*xs[:k], f, *[x - f * y for x, y in zip(xs[k + 1 :], pivot[k + 1 :])])
+    ) where:
+        f = xs[k] / pivot[k] if _weight(pivot[k]) else pivot[k]
+
+
+def permuted(swaps: int[], b: Rows) -> Rows =
+    """b, with the rows swapped as lu did."""
+    reduce(
+        (def (acc: Rows, ip: (int; int)) -> Rows => _swapped(acc, *ip)),
+        enumerate(swaps),
+        b,
+    )
+
+
+def forward(l: Rows, b: Rows, unit: bool = False) -> Rows =
+    """
+    The solution of a lower triangular system, whose matrix's other half isn't looked at (nor its
+    diagonal, if it's all ones).
+    """
+    reduce(solved, range(len(l)), ()) where:
+        def solved(xs: Rows, i: int) -> Rows = (
+            *xs, _over_diagonal(l[i][i], _less(b[i], l[i][:i], xs), unit)
+        )
+
+
+def backward(u: Rows, b: Rows) -> Rows =
+    """The solution of an upper triangular system."""
+    forward(_flipped(u), b[::-1])[::-1]
+
+
+def _less(y: Row, cs: Row, xs: Rows) -> Row =
+    """A row less the product of a row and a matrix."""
+    (
+        tuple(z - sum(map((*), cs, col)) for z, col in zip(y, zip(*xs)))
+        if cs
+        else tuple(y)
+    )
+
+
+def _over_diagonal(d: T.Any, y: Row, unit: bool) -> Row =
+    """A row divided by an element of the diagonal."""
+    y if unit else tuple(z / d for z in y)
+
+
+def lu_solve(packed: Rows, swaps: int[], b: Rows) -> Rows =
+    """The solution of a system whose matrix lu has taken apart."""
+    backward(packed, forward(packed, permuted(swaps, b), True))
+
+
+def is_singular(packed: Rows) -> bool =
+    """Whether there's a zero on lu's diagonal."""
+    any(not _weight(xs[i]) for i, xs in enumerate(packed))
+
+
+def tridiagonal_solve(dl: Row, d: Row, du: Row, b: Rows) -> Rows:
+    """The solution of a system whose matrix only has elements beside its diagonal."""
+
+    # each row of the upper triangular matrix has three elements, and the right-hand sides
+    def step(state: (Rows; Row), line: Row) -> (Rows; Row):
+        done, last = state
+        (x0, *xs), (y0, *ys) = last, line
+        return (
+            ((*done, last), combined(y0 / x0, xs, ys))
+            if _weight(x0) >= _weight(y0)
+            else ((*done, line), combined(x0 / y0, ys, xs))
+        )
+
+    def combined(f: T.Any, pivot: Row, other: Row) -> Row = (
+        other[0] - f * pivot[0],
+        other[1] - f * pivot[1],
+        0.0,
+        tuple(y - f * x for x, y in zip(pivot[2], other[2])),
+    )
+
+    def back(xss: Rows, line: Row) -> Rows:
+        x0, x1, x2, ys = line
+        known = [(x1, xss[0])] if xss else []
+        further = [(x2, xss[1])] if len(xss) > 1 else []
+        return (
+            tuple(
+                (y - sum(c * xs[j] for c, xs in known + further)) / x0
+                for j, y in enumerate(ys)
+            ),
+            *xss,
+        )
+
+    upper = (*du, 0.0)
+    done, last = reduce(
+        step,
+        [(dl[i], d[i + 1], upper[i + 1], b[i + 1]) for i in range(len(d) - 1)],
+        ((), (d[0], upper[0], 0.0, b[0])),
+    )
+    return reduce(back, reversed((*done, last)), ())
+
+
+# Positive definite and symmetric matrices:
+
+
+def cholesky(a: Rows) -> Rows?:
+    """The upper triangular c whose adjoint(c) by c is a, of which only the upper half is used."""
+
+    def go(rest: Rows, done: Rows) -> Rows?:
+        if not rest:
+            return tuple((*([0.0] * i), *xs) for i, xs in enumerate(done))
+        first, *others = rest
+        if not first[0].real > 0:
+            return None
+        d = _sqrt(first[0].real)
+        u = (d, *[x / d for x in first[1:]])
+        return go(
+            tuple(
+                _minus_scaled(u[i].conjugate(), u[i:], xs)
+                for i, xs in enumerate(others, 1)
+            ),
+            (*done, u),
+        )
+
+    return go(tuple(tuple(xs[i:]) for i, xs in enumerate(a)), ())
+
+
+def _minus_scaled(f: T.Any, us: Row, xs: Row) -> Row =
+    """xs, less f of us."""
+    tuple([x - f * u for x, u in zip(xs, us)])
+
+
+def ldl(a: Rows) -> (Rows; int[]):
+    """
+    The LDL decomposition of a Hermitian matrix (Bunch and Kaufman's), from its lower half, as
+    LAPACK's zhetrf gives it: with blocks of one or two rows on the diagonal, and for each row,
+    what it was swapped with (from 1, and negative for a block of two).
+    """
+
+    def go(s: Rows, columns: Rows, swaps: int[]) -> (Rows; int[]):
+        if not s:
+            return (transposed(columns), swaps)
+        k = len(columns)
+        size, kp = _pivot(s)
+        kk = size - 1
+        t = transposed(_swapped(transposed(_swapped(s, kk, kp)), kk, kp))
+        corner = [xs[:size] for xs in t[:size]]
+        below = [xs[:size] for xs in t[size:]]
+        ls = (
+            [_divided(corner, xs) for xs in below]
+            if any(_weight(x) for xs in corner for x in xs)
+            else below
+        )
+        rest = tuple(
+            tuple(
+                y - sum(x * z.conjugate() for x, z in zip(li, wj))
+                for y, wj in zip(t[i + size][size:], below)
+            )
+            for i, li in enumerate(ls)
+        )
+        found = [
+            (0.0,) * k
+            + tuple(corner[i][j] if i >= j else 0.0 for i in range(size))
+            + tuple(li[j] for li in ls)
+            for j in range(size)
+        ]
+        place = k + kp + 1
+        return go(
+            rest, (*columns, *found), (*swaps, *([place] if size == 1 else [-place] * 2))
+        )
+
+    lower = [
+        tuple(
+            xs[j] if j < i else xs[i].real if i == j else a[j][i].conjugate()
+            for j in range(len(a))
+        )
+        for i, xs in enumerate(a)
+    ]
+    return go(tuple(lower), (), ())
+
+
+def _pivot(s: Rows) -> (int; int):
+    """How many rows the next block has, and which one to swap its last with."""
+    alpha = (1 + _sqrt(17)) / 8
+    first = abs(s[0][0])
+    if len(s) == 1:
+        return (1, 0)
+    at = max(range(1, len(s)), key=i => _weight(s[i][0]))
+    greatest = _weight(s[at][0])
+    if first >= alpha * greatest:
+        return (1, 0)
+    other = max(_weight(x) for j, x in enumerate(s[at]) if j != at)
+    return (
+        (1, 0)
+        if first >= alpha * greatest * (greatest / other)
+        else (1, at)
+        if abs(s[at][at]) >= alpha * other
+        else (2, at)
+    )
+
+
+def _divided(corner: Rows, xs: Row) -> Row:
+    """A row by the inverse of a block of one or two rows."""
+    if len(xs) == 1:
+        return (xs[0] / corner[0][0],)
+    (a, b), (c, d) = corner
+    x, y = xs
+    return ((x * d - y * c) / (a * d - b * c), (y * a - x * b) / (a * d - b * c))
+
+
+def ldl_solve(packed: Rows, swaps: int[], b: Rows) -> Rows:
+    """The solution of a system whose matrix ldl has taken apart."""
+
+    def blocks(k: int, found: (int; int; int)[]) -> (int; int; int)[] = (
+        found
+        if k >= len(swaps)
+        else blocks(k + 1, (*found, (k, 1, swaps[k] - 1)))
+        if swaps[k] > 0
+        else blocks(k + 2, (*found, (k, 2, -swaps[k] - 1)))
+    )
+
+    def down(ys: Rows, block: (int; int; int)) -> Rows:
+        k, size, kp = block
+        xs = _swapped(ys, k + size - 1, kp)
+        pivots = xs[k : k + size]
+        corner = [
+            [
+                packed[k + i][k + j] if i >= j else packed[k + j][k + i].conjugate()
+                for j in range(size)
+            ]
+            for i in range(size)
+        ]
+        return (
+            *xs[:k],
+            *transposed([_divided(transposed(corner), ys) for ys in zip(*pivots)]),
+            *[
+                _less(ys, packed[i][k : k + size], pivots)
+                for i, ys in enumerate(xs[k + size :], k + size)
+            ],
+        )
+
+    def up(xs: Rows, block: (int; int; int)) -> Rows:
+        k, size, kp = block
+        known = xs[k + size :]
+        found = [
+            _less(
+                xs[k + j],
+                [packed[i][k + j].conjugate() for i in range(k + size, len(xs))],
+                known,
+            )
+            for j in range(size)
+        ]
+        return _swapped((*xs[:k], *found, *known), k + size - 1, kp)
+
+    steps = blocks(0, ())
+    return reduce(up, reversed(steps), reduce(down, steps, b))
+
+
+# Householder's reflections:
+
+
+def reflector(xs: Row) -> (T.Any; T.Any; Row):
+    """
+    The reflection H = I - t v v* whose adjoint takes xs to (b, 0, 0, …), as (b, t, v), where v
+    starts with 1.
+    """
+    x, *rest = xs
+    length = norm(rest)
+    if not length and not x.imag:
+        return (x, 0.0, (1.0, *([0.0] * len(rest))))
+    b = -_copysign(_hypot(abs(x), length), x.real)
+    return (b, (b - x) / b, (1.0, *[y / (x - b) for y in rest]))
+
+
+def reflect(t: T.Any, v: Row, a: Rows) -> Rows =
+    """(I - t v v*) a."""
+    (
+        tuple(
+            tuple([x - y * w for x, w in zip(xs, ws)]) if y else xs
+            for xs, y in zip(a, v)
+        )
+        if t
+        else tuple(a)
+    ) where:
+        conjugates = [y.conjugate() for y in v]
+        ws = [t * sum(map((*), conjugates, col)) for col in zip(*a)] if t else []
+
+
+def _reflect_row(t: T.Any, v: Row, k: int, xs: Row) -> Row:
+    """xs (I - t v v*), where v is for the elements from the kth on."""
+    if not t:
+        return xs
+    part = xs[k : k + len(v)]
+    f = t * sum(map((*), part, v))
+    return (
+        *xs[:k],
+        *[x - f * y.conjugate() for x, y in zip(part, v)],
+        *xs[k + len(v) :],
+    )
+
+
+def qr(a: Rows) -> (Rows; (T.Any; Row)[]):
+    """
+    R (without the zeros below its diagonal, so each row is shorter than the one above), and the
+    reflections (t, v) whose product is Q.
+    """
+
+    def go(rest: Rows, found: Rows, steps: (T.Any; Row)[]) -> (Rows; (T.Any; Row)[]):
+        if not rest or not rest[0]:
+            return (found, steps)
+        b, t, v = reflector([xs[0] for xs in rest])
+        first, *others = reflect(t.conjugate(), v, [xs[1:] for xs in rest])
+        return go(tuple(others), (*found, (b, *first)), (*steps, (t, v)))
+
+    return go(a, (), ())
+
+
+def packed_qr(a: Rows) -> (Rows; Row):
+    """The QR decomposition as LAPACK's geqrf gives it: the vs are below R, and the ts beside."""
+    r, steps = qr(a)
+    packed = [
+        tuple(
+            r[i][j - i] if j >= i else steps[j][1][i - j] if j < len(steps) else 0.0
+            for j in range(len(xs))
+        )
+        for i, xs in enumerate(a)
+    ]
+    return (tuple(packed), tuple(t for t, _v in steps))
+
+
+def unpacked_steps(packed: Rows, ts: Row) -> (T.Any; Row)[] =
+    """The reflections in what packed_qr gave."""
+    tuple(
+        (t, (1.0, *[xs[j] for xs in packed[j + 1 :]])) for j, t in enumerate(ts)
+    )
+
+
+def _reflected(xs: Rows, step: (int; (T.Any; Row))) -> Rows:
+    """One more reflection, of the rows from the kth on."""
+    k, (t, v) = step
+    return (*xs[:k], *reflect(t, v, xs[k:]))
+
+
+def by_q(steps: (T.Any; Row)[], b: Rows, shift: int = 0) -> Rows =
+    """Q b, where Q is the product of reflections, each of which begins a row lower."""
+    reduce(_reflected, reversed([*enumerate(steps, shift)]), b)
+
+
+def by_q_adjoint(steps: (T.Any; Row)[], b: Rows) -> Rows =
+    """Q* b."""
+    reduce(_reflected, [(k, (t.conjugate(), v)) for k, (t, v) in enumerate(steps)], b)
+
+
+def full_r(r: Rows, m: int, n: int) -> Rows =
+    """R, as (m >< n)."""
+    tuple((0.0,) * i + tuple(r[i]) if i < len(r) else (0.0,) * n for i in range(m))
+
+
+def least_squares(a: Rows, b: Rows) -> Rows:
+    """The best solution of a system with more rows than columns, or the shortest one."""
+    m, n = len(a), len(a[0])
+    r, steps = qr(a if m >= n else adjoint(a))
+    if any(not xs[0] for xs in r):
+        raise ValueError(
+            "linearSolveLS: the matrix's rank is too low (see linearSolveSVD)"
+        )
+    k = min(m, n)
+    square = full_r([xs[: k - i] for i, xs in enumerate(r)], k, k)
+    return (
+        backward(square, by_q_adjoint(steps, b)[:n])
+        if m >= n
+        else by_q(
+            steps,
+            (*forward(adjoint(square), b), *([(0.0,) * len(b[0])] * (n - m))),
+        )
+    )
+
+
+# Eigenvalues:
+
+
+def hessenberg(a: Rows) -> (Rows; Rows):
+    """p and h, where a is p h p*, and h has zeros below the elements under its diagonal."""
+
+    def step(state: (Rows; (T.Any; Row)[]), k: int) -> (Rows; (T.Any; Row)[]):
+        h, steps = state
+        b, t, v = reflector([xs[k] for xs in h[k + 1 :]])
+        lower = reflect(t.conjugate(), v, [xs[k + 1 :] for xs in h[k + 1 :]])
+        found = (
+            *h[: k + 1],
+            *[
+                (*h[i][:k], b if i == k + 1 else 0.0, *xs)
+                for i, xs in enumerate(lower, k + 1)
+            ],
+        )
+        return (
+            tuple(_reflect_row(t, v, k + 1, xs) for xs in found), (*steps, (t, v))
+        )
+
+    h, steps = reduce(step, range(len(a) - 2), (a, ()))
+    return (by_q(steps, identity(len(a)), 1), h)
+
+
+def schur(a: Rows, vectors: bool = True) -> (Rows; Rows):
+    """
+    u and s, where a is u s u*, and s is upper triangular, but for blocks of two rows on a real
+    matrix's diagonal, for its complex eigenvalues. Without vectors, u is empty.
+    """
+    p, h = hessenberg(a)
+    is_complex = any(x `isinstance` complex for xs in a for x in xs[:1])
+    s, ut = _iterated(
+        h, transposed(p) if vectors else (), len(a) - 1, 0, 2 if is_complex else 3
+    )
+    return (transposed(ut), s)
+
+
+def _iterated(h: Rows, ut: Rows, hi: int, tries: int, size: int) -> (Rows; Rows):
+    """
+    The QR algorithm on h's rows up to hi. ut is u's transpose. size is how many rows a
+    reflection changes: two with one shift, for complex matrices, and three with two shifts, for
+    real ones.
+    """
+    if hi <= 0:
+        return (h, ut)
+    lo = _start(h, hi)
+    cut = (
+        _replaced(h, lo, _replaced(h[lo], lo - 1, 0.0))
+        if lo and h[lo][lo - 1]
+        else h
+    )
+    if lo == hi:
+        return _iterated(cut, ut, hi - 1, 0, size)
+    if lo == hi - 1 and size == 3:
+        return _iterated(*_standardized(cut, ut, lo), hi - 2, 0, size)
+    if tries > 30 * max(10, len(h)):
+        raise ValueError("schur: the QR algorithm didn't converge")
+    s, qt = _sweep(cut, ut, lo, hi, _shifted(cut, lo, hi, tries, size), size)
+    return _iterated(s, qt, hi, tries + 1, size)
+
+
+def _start(h: Rows, hi: int) -> int =
+    """The first row of the part that ends at hi, where the element before the diagonal is 0."""
+    next(
+        (
+            k
+            for k in range(hi, 0, -1)
+            if abs(h[k][k - 1])
+            <= _EPS * ((abs(h[k - 1][k - 1]) + abs(h[k][k])) or norm(h[k - 1]))
+        ),
+        0,
+    )
+
+
+def _shifted(h: Rows, lo: int, hi: int, tries: int, size: int) -> Row:
+    """The first column of (h - shift), or of the product of two of those, as far as it's not 0."""
+    a, b = h[hi - 1][hi - 1 : hi + 1]
+    c, d = h[hi][hi - 1 : hi + 1]
+    stuck = tries % 10 == 9  # (then another shift gets it going again)
+    w = abs(c) + (abs(h[hi - 1][hi - 2]) if hi - 2 >= lo else 0.0)
+    x, y = h[lo][lo : lo + 2]
+    z = h[lo + 1][lo]
+    if size == 2:
+        middle = (a + d) / 2
+        root = (((a - d) / 2) ** 2 + b * c) ** 0.5
+        shift = (
+            d + w
+            if stuck
+            else min(middle + root, middle - root, key=e => abs(e - d))
+        )
+        return (x - shift, z)
+    trace = 1.5 * w if stuck else a + d
+    det = w * w if stuck else a * d - b * c
+    return (
+        x * x + y * z - trace * x + det,
+        z * (x + h[lo + 1][lo + 1] - trace),
+        z * h[lo + 2][lo + 1],
+    )
+
+
+def _sweep(h: Rows, ut: Rows, lo: int, hi: int, first: Row, size: int) -> (Rows; Rows):
+    """One step of the QR algorithm, which chases a bulge from lo to hi."""
+
+    def step(state: (Rows; Rows), k: int) -> (Rows; Rows):
+        s, qt = state
+        end = min(k + size, hi + 1)
+        b, t, v = reflector(first if k == lo else [xs[k - 1] for xs in s[k:end]])
+        changed = reflect(t.conjugate(), v, [xs[k:] for xs in s[k:end]])
+        before = [
+            xs[:k] if k == lo else (*xs[: k - 1], b if i == 0 else 0.0)
+            for i, xs in enumerate(s[k:end])
+        ]
+        found = (*s[:k], *[(*xs, *ys) for xs, ys in zip(before, changed)], *s[end:])
+        touched = min(k + size + 1, hi + 1)
+        return (
+            (*[_reflect_row(t, v, k, xs) for xs in found[:touched]], *found[touched:]),
+            _reflect_u(t, v, k, qt),
+        )
+
+    return reduce(step, range(lo, hi), (h, ut))
+
+
+def _reflect_u(t: T.Any, v: Row, k: int, ut: Rows) -> Rows =
+    """u's transpose, when u is multiplied by a reflection."""
+    (
+        *ut[:k],
+        *reflect(t, [y.conjugate() for y in v], ut[k : k + len(v)]),
+        *ut[k + len(v) :],
+    )
+
+
+def _rotated(cs: float, sn: float, a: Rows, k: int) -> Rows =
+    """a, whose rows k and k + 1 are turned."""
+    (
+        *a[:k],
+        tuple([cs * x + sn * y for x, y in zip(a[k], a[k + 1])]),
+        tuple([cs * y - sn * x for x, y in zip(a[k], a[k + 1])]),
+        *a[k + 2 :],
+    ) if a else a
+
+
+def _standardized(h: Rows, ut: Rows, k: int) -> (Rows; Rows):
+    """
+    The block of rows k and k + 1 made upper triangular, if its eigenvalues are real, or else so
+    that both elements of its diagonal are the same.
+    """
+    (a, b), (c, d) = h[k][k : k + 2], h[k + 1][k : k + 2]
+    cs, sn, block = standard_block(a, b, c, d)
+    turned = transposed(_rotated(cs, sn, transposed(_rotated(cs, sn, h, k)), k))
+    found = (
+        *turned[:k],
+        *[
+            (*turned[k + i][:k], *xs, *turned[k + i][k + 2 :])
+            for i, xs in enumerate(block)
+        ],
+        *turned[k + 2 :],
+    )
+    return (found, _rotated(cs, sn, ut, k))
+
+
+def standard_block(a: float, b: float, c: float, d: float) -> (float; float; Rows):
+    """LAPACK's dlanv2: a rotation (its cosine and sine), and what it makes of a block."""
+    sign = x => _copysign(1.0, x)
+    if c == 0:
+        return (1.0, 0.0, ((a, b), (0.0, d)))
+    if b == 0:
+        return (0.0, 1.0, ((d, -c), (0.0, a)))
+    if a == d and sign(b) != sign(c):
+        return (1.0, 0.0, ((a, b), (c, d)))
+    diff = a - d
+    p = diff / 2
+    most = max(abs(b), abs(c))
+    least = min(abs(b), abs(c)) * sign(b) * sign(c)
+    size = max(abs(p), most)
+    z = p / size * p + most / size * least
+    if z >= 4 * _EPS:
+        root = p + _copysign(_sqrt(size) * _sqrt(z), p)
+        length = _hypot(c, root)
+        return (
+            root / length,
+            c / length,
+            ((d + root, b - c), (0.0, d - most / root * least)),
+        )
+    sigma = b + c
+    tau = _hypot(sigma, diff)
+    cs = _sqrt((1 + abs(sigma) / tau) / 2)
+    sn = -(p / (tau * cs)) * sign(sigma)
+    aa, bb = a * cs + b * sn, b * cs - a * sn
+    cc, dd = c * cs + d * sn, d * cs - c * sn
+    b1, c1 = bb * cs + dd * sn, cc * cs - aa * sn
+    middle = ((aa * cs + cc * sn) + (dd * cs - bb * sn)) / 2
+    if c1 == 0 or (b1 != 0 and sign(b1) != sign(c1)):
+        return (cs, sn, ((middle, b1), (c1, middle)))
+    if b1 == 0:
+        return (-sn, cs, ((middle, -c1), (0.0, middle)))
+    sab, sac = _sqrt(abs(b1)), _sqrt(abs(c1))
+    shift = _copysign(sab * sac, c1)
+    scale = 1 / _sqrt(abs(b1 + c1))
+    cs1, sn1 = sab * scale, sac * scale
+    return (
+        cs * cs1 - sn * sn1,
+        cs * sn1 + sn * cs1,
+        ((middle + shift, b1 - c1), (0.0, middle - shift)),
+    )
+
+
+def eigenvalues_of(s: Rows) -> T.List[complex]:
+    """The eigenvalues of what schur gave."""
+
+    def at(k: int) -> complex =
+        """The one at the kth row, which may be half of a pair."""
+        (
+            complex(s[k][k], w)
+            if (w := imaginary(k))
+            else complex(s[k][k], -imaginary(k - 1) if k else 0.0)
+            if s[k][k] `isinstance` float
+            else complex(s[k][k])
+        )
+
+    def imaginary(k: int) -> float =
+        """The imaginary part of the first of a pair at the kth row, or 0."""
+        (
+            _sqrt(abs(s[k][k + 1])) * _sqrt(abs(s[k + 1][k]))
+            if k + 1 < len(s) and s[k + 1][k]
+            else 0.0
+        )
+
+    return [at(k) for k in range(len(s))]
+
+
+def _triangular(u: Rows, s: Rows) -> (Rows; Rows):
+    """A real matrix's u and s, turned into complex ones where s is triangular."""
+
+    def step(state: (Rows; Rows), k: int) -> (Rows; Rows):
+        ut, t = state
+        (a, b), (c, _) = t[k][k : k + 2], t[k + 1][k : k + 2]
+        w = 1j * _sqrt(abs(b)) * _sqrt(abs(c))
+        length = _hypot(abs(b), abs(w))
+        x, y = b / length, w / length
+        # z is the unitary matrix ((x, -y*), (y, x*)), whose first column is an eigenvector
+        rows = (
+            *t[:k],
+            tuple(x.conjugate() * p + y.conjugate() * q for p, q in zip(t[k], t[k + 1])),
+            tuple(x * q - y * p for p, q in zip(t[k], t[k + 1])),
+            *t[k + 2 :],
+        )
+        columns = transposed(rows)
+        turned = transposed(mixed(columns, k, x, y))
+        return (
+            mixed(ut, k, x, y),
+            _replaced(
+                _replaced(turned, k, _replaced(turned[k], k, a + w)),
+                k + 1,
+                _replaced(_replaced(turned[k + 1], k, 0j), k + 1, a - w),
+            ),
+        )
+
+    def mixed(columns: Rows, k: int, x: complex, y: complex) -> Rows =
+        """Columns k and k + 1, by z."""
+        (
+            *columns[:k],
+            tuple(x * p + y * q for p, q in zip(columns[k], columns[k + 1])),
+            tuple(
+                x.conjugate() * q - y.conjugate() * p
+                for p, q in zip(columns[k], columns[k + 1])
+            ),
+            *columns[k + 2 :],
+        )
+
+    pairs = [k for k in range(len(s) - 1) if s[k + 1][k]]
+    ut, t = reduce(
+        step,
+        pairs,
+        (transposed(u), tuple(tuple(map(complex, xs)) for xs in s)),
+    )
+    return (transposed(ut), t)
+
+
+def eigen(a: Rows) -> (complex[]; Rows):
+    """
+    The eigenvalues, and their vectors, each of whose lengths is 1, and whose greatest element
+    is real, as the rows of a matrix.
+    """
+    u, s = schur(a)
+    values = eigenvalues_of(s)
+    is_real = not any(x `isinstance` complex for xs in s for x in xs)
+    q, t = _triangular(u, s) if is_real else (u, s)
+    small = _EPS * max((norm(xs) for xs in t), default=0.0) or _EPS
+
+    def vector(k: int) -> Row:
+        def back(xs: Row, i: int) -> Row:
+            """One more element, from those after it."""
+            gap = t[i][i] - values[k]
+            total = sum(map((*), t[i][i + 1 : k + 1], xs))
+            return (-total / (gap if abs(gap) > small else small), *xs)
+
+        xs = reduce(back, range(k - 1, -1, -1), (1.0,))
+        found = [sum(map((*), ys, xs)) for ys in q]
+        greatest = max(found, key=abs)
+        f = greatest.conjugate() / abs(greatest) / norm(found)
+        return tuple(
+            complex((x * f).real) if is_real and not values[k].imag else x * f
+            for x in found
+        )
+
+    # (the second of a pair is the first's conjugate)
+    return (
+        values,
+        tuple(
+            tuple(x.conjugate() for x in vector(k - 1))
+            if is_real and values[k].imag < 0
+            else vector(k)
+            for k in range(len(a))
+        ),
+    )
+
+
+def hermitian_eigen(a: Rows, vectors: bool = True) -> (float[]; Rows):
+    """
+    A Hermitian matrix's eigenvalues, from the greatest to the least, and their vectors, as the
+    rows of a matrix. Only its upper half is used.
+    """
+    whole = tuple(
+        tuple(
+            xs[j] if j > i else xs[i].real if i == j else a[j][i].conjugate()
+            for j in range(len(a))
+        )
+        for i, xs in enumerate(a)
+    )
+    p, h = hessenberg(whole)
+    below = [h[i + 1][i] for i in range(len(a) - 1)]
+    phases = [*scan((f, x) => f * (x / abs(x) if x else 1.0), below, 1.0)]
+    columns = [tuple(f * x for x in xs) for f, xs in zip(phases, transposed(p))]
+    values, found = _ql(
+        tuple(h[i][i].real for i in range(len(a))),
+        (*map(abs, below), 0.0),
+        tuple(columns) if vectors else ((),) * len(a),
+        0,
+        0,
+    )
+    order = sorted(range(len(a)), key=i => -values[i])
+    return ([values[i] for i in order], tuple(found[i] for i in order))
+
+
+def _ql(d: Row, e: Row, z: Rows, l: int, tries: int) -> (Row; Rows):
+    """
+    The QL algorithm, on a tridiagonal matrix whose diagonal is d and whose other elements are e.
+    z has the vectors found so far, as rows.
+    """
+    if l >= len(d):
+        return (d, z)
+    m = next(
+        i
+        for i in range(l, len(d))
+        if i == len(d) - 1 or abs(e[i]) <= _EPS * (abs(d[i]) + abs(d[i + 1]))
+    )
+    if m == l:
+        return _ql(d, e, z, l + 1, 0)
+    if tries > 300:
+        raise ValueError("eigSH: the QL algorithm didn't converge")
+
+    def step(state: T.Any, i: int) -> T.Any:
+        s, c, p, g, xs, ds, es, zs = state
+        f, b = s * e[i], c * e[i]
+        r = _hypot(f, g)
+        s1, c1 = (f / r, g / r) if r else (0.0, 1.0)
+        g1 = d[i + 1] - p
+        r1 = (d[i] - g1) * s1 + 2 * c1 * b
+        return (
+            s1,
+            c1,
+            s1 * r1,
+            c1 * r1 - b,
+            tuple([c1 * y - s1 * x for x, y in zip(xs, z[i])]),
+            (g1 + s1 * r1, *ds),
+            (r, *es),
+            (tuple([s1 * y + c1 * x for x, y in zip(xs, z[i])]), *zs),
+        )
+
+    ratio = (d[l + 1] - d[l]) / (2 * e[l])
+    shift = d[m] - d[l] + e[l] / (ratio + _copysign(_hypot(ratio, 1.0), ratio))
+    _, _, p, g, xs, ds, es, zs = reduce(
+        step, range(m - 1, l - 1, -1), (1.0, 1.0, 0.0, shift, z[m], (), (), ())
+    )
+    return _ql(
+        (*d[:l], d[l] - p, *ds, *d[m + 1 :]),
+        (*e[:l], g, *es[:-1], 0.0, *e[m + 1 :]),
+        (*z[:l], xs, *zs, *z[m + 1 :]),
+        l,
+        tries + 1,
+    )
+
+
+# Singular values:
+
+
+def svd(a: Rows, vectors: bool = True) -> (Rows; float[]; Rows):
+    """
+    The singular values, from the greatest to the least, and their left and right vectors, as the
+    rows of two matrices, for a matrix that has at least as many rows as columns.
+    """
+    n = len(a[0])
+    size = max((abs(x) for xs in a for x in xs), default=0.0) or 1.0
+    r, steps = qr([[x / size for x in xs] for xs in a])
+    # r* j is made into a matrix whose columns are orthogonal; then those are the right vectors,
+    # and q j has the left ones
+    conjugates = [tuple(x.conjugate() for x in xs) for xs in full_r(r, n, n)]
+    left = (
+        transposed(by_q(steps, identity(len(a), n))) if vectors else ((),) * n
+    )
+    found = _orthogonal([*zip(conjugates, left)], 0)
+    values = [norm(xs) for xs, _ in found]
+    rights = [
+        tuple(x / v for x in xs) for (xs, _), v in zip(found, values) if v > 1e-200
+    ]
+    return (
+        tuple(ys for _, ys in found),
+        [v * size for v in values],
+        completed(rights, n) if vectors else (),
+    )
+
+
+def _orthogonal(pairs: (Row; Row)[], tries: int) -> (Row; Row)[]:
+    """
+    Jacobi's rotations of every two columns, until all of them are orthogonal. What's done to a
+    column is also done to the one it's paired with.
+    """
+    ordered = sorted(pairs, key=pair => -norm(pair[0]))
+    n = len(ordered)
+    turned, found = reduce(
+        (def ((done, xss), (i, j)) => _turned(done, xss, i, j)),
+        [(i, j) for i in range(n) for j in range(i + 1, n)],
+        (True, tuple(ordered)),
+    )
+    return found if turned or tries > 60 else _orthogonal(found, tries + 1)
+
+
+def _turned(done: bool, pairs: (Row; Row)[], i: int, j: int) -> (bool; (Row; Row)[]):
+    """One rotation, if the columns i and j aren't orthogonal yet."""
+    (xs, us), (ys, vs) = pairs[i], pairs[j]
+    conjugates = [x.conjugate() for x in xs]
+    a = sum(map((*), conjugates, xs)).real
+    b = sum(y.real * y.real + y.imag * y.imag for y in ys)
+    g = sum(map((*), conjugates, ys))
+    size = abs(g)
+    if not size or size <= _EPS * _sqrt(a) * _sqrt(b):
+        return (done, pairs)
+    ratio = (b - a) / (2 * size)
+    t = _copysign(1.0, ratio) / (abs(ratio) + _hypot(1.0, ratio))
+    c = 1 / _hypot(1.0, t)
+    s = c * t
+    f = g.conjugate() / size
+    turn = (p, q) => (
+        tuple([c * x - s * f * y for x, y in zip(p, q)]),
+        tuple([s * x + c * f * y for x, y in zip(p, q)]),
+    )
+    (x1, y1), (u1, v1) = turn(xs, ys), turn(us, vs)
+    return (False, _replaced(_replaced(pairs, i, (x1, u1)), j, (y1, v1)))
+
+
+def completed(found: Rows, n: int) -> Rows =
+    """Orthonormal vectors with n elements, and as many more as make n of them."""
+    (
+        tuple(found)
+        if len(found) == n
+        else identity(n)
+        if not found
+        else (*found, *transposed(by_q(steps, identity(n)))[len(found) :])
+    ) where:
+        steps = qr(transposed(found))[1] if found else ()
+
+
+__all__ = [
+    "adjoint",
+    "backward",
+    "by_q",
+    "by_q_adjoint",
+    "cholesky",
+    "completed",
+    "eigen",
+    "eigenvalues_of",
+    "forward",
+    "full_r",
+    "hermitian_eigen",
+    "hessenberg",
+    "identity",
+    "is_singular",
+    "ldl",
+    "ldl_solve",
+    "least_squares",
+    "lu",
+    "lu_solve",
+    "norm",
+    "packed_qr",
+    "permuted",
+    "product",
+    "qr",
+    "reflect",
+    "reflector",
+    "Row",
+    "Rows",
+    "schur",
+    "standard_block",
+    "svd",
+    "transposed",
+    "tridiagonal_solve",
+    "unpacked_steps",
+]

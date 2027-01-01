@@ -1,0 +1,345 @@
+"""
+Tests for Text.Trifecta, which begin with Haskell's.
+"""
+
+import typing as T
+from math import isclose
+
+from prelude import Just, Left, Nothing, Right, alt, do, fail, mempty, pure, unIO
+from prelude import operator <>, operator <|>, operator *>, operator <*
+from prelude.Prettyprinter import pretty
+from prelude.Prettyprinter.Render.Terminal import renderStrict
+import prelude.Prettyprinter as P
+from prelude.Test.QuickCheck import arbitraryASCIIChar, assertProperty, forAll
+from prelude.Text.Parsec import parse as parsec
+import prelude.Text.Parsec as Parsec
+import prelude.Text.Parsec.Expr as ParsecExpr
+from prelude.Text.Trifecta import *  # NOQA (all of it is tested)
+from prelude.Text.Trifecta.Expr import *  # NOQA (all of it is tested)
+
+
+def parsed(p: T.Any, s: str | bytes) -> T.Any =
+    """What a parser gives, or its error as lines of text."""
+    foldResult(
+        e => [row.rstrip() for row in str(e.errDoc).split("\n")],
+        ident,
+        runParser(p, mempty, s),
+    )
+
+
+def fails(p: T.Any, s: str) -> bool = parsed(p, s) `isinstance` list
+
+
+def test_haskells_properties() -> None:
+    assertProperty(def (s: str) => fails(fail("fail"), s))
+    assertProperty(def (s: str) => parsed(mempty, s) == mempty)
+    given = forAll$(arbitraryASCIIChar)
+    assertProperty(given(x => given(y => (
+        parsed(notFollowedBy(char(y)) *> anyChar, x) == x if x != y
+        else fails(notFollowedBy(char(y)) *> anyChar, x)
+    ))))
+    assertProperty(given(y => def (s: str) => fails(
+        anyChar *> notFollowedBy(char(y)) *> char(y), s
+    )))
+    assertProperty(given(x => not fails(
+        notFollowedBy(char(x)) <|> (char(x) *> pure(())), x
+    )))
+
+
+@do
+async def assignment() -> Parser[(str; int)]:
+    name = await identifier(emptyIdents)
+    await symbolic("=")
+    n = await natural
+    return pure((name, n))
+
+
+def test_errors() -> None:
+    assert parsed(assignment(), "width = 3") == ("width", 3)
+    assert parsed(assignment(), "width 3") == [
+        '(interactive):1:7: error: expected: "="',
+        "1 | width 3<EOF>",
+        "  |       ^",
+    ]
+    # columns are where one sees them, also after tabs and other characters
+    assert parsed(assignment(), "é = \tb\nc") == [
+        "(interactive):1:9: error: expected: natural",
+        "1 | é =     b",
+        "  |         ^",
+    ]
+    assert parsed(whiteSpace *> assignment(), "\n\n a") == [
+        '(interactive):3:3: error: unexpected EOF, expected: "=", letter or digit',
+        "3 |  a<EOF>",
+        "  |   ^",
+    ]
+    assert parsed(fail("this is no good") <|> char("a"), "b")[0] == (
+        '(interactive):1:1: error: this is no good, expected: "a"'
+    )
+    assert parsed(raiseErr(Err()), "")[0] == (
+        "(interactive):1:1: error: unspecified error"
+    )
+    assert parsed(raiseErr(Err(pretty("bad"), [pretty("a note")])), "x") == [
+        "(interactive):1:1: error: bad", "1 | x<EOF>", "  | ^", "a note"
+    ]
+    assert parsed(many(pure(1)), "")[0] == (
+        "(interactive):1:1: error: 'many' applied to a parser that accepted an empty"
+    )
+    # as in Haskell, try_ also drops what the error was
+    reserved = parsed(identifier(haskellIdents), "let")
+    assert reserved[0] == "(interactive):1:1: error: unspecified error"
+
+
+def test_choices() -> None:
+    # without try_, there's no going back
+    assert parsed(string("ab") <|> string("ac"), "ac") == "ac"
+    both = char("a") *> char("b")
+    assert (
+        fails(both <|> char("a"), "ac") and parsed(try_(both) <|> char("a"), "ac") == "a"
+    )
+    assert parsed(lookAhead(both) *> many(anyChar), "abc") == ["a", "b", "c"]
+    assert parsed(\optional(digit), "a") == Nothing() and parsed(\optional(digit), "1") == (
+        Just("1")
+    )
+    assert parsed(string("a") <> string("b"), "ab") == "ab"
+    assert parsed(chainl1(natural, char("-").__fmap__(const((-)))), "9-3-2") == 4
+    assert parsed(chainr1(natural, char("-").__fmap__(const((-)))), "9-3-2") == 8
+    assert parsed(chainl(natural, char("-").__fmap__(const((-))), 7), "") == 7 == parsed(
+        chainr(natural, char("-").__fmap__(const((-))), 7), ""
+    )
+    assert parsed(surroundedBy(letter, char("|")) <* skipOptional(digit), "|a|1") == "a"
+    assert (
+        parsed(sepBy(letter, tab), "a\tb") == ["a", "b"]
+        and parsed(newline, "\n") == "\n"
+    )
+    assert parsed(spaces *> upper, " \n A") == "A" and fails(eof, "a")
+    assert parsed(many(noneOf("x") <|> notChar("y")), "abcx") == [*"abcx"]
+
+
+def test_many_is_stack_safe() -> None:
+    assert len(parsed(many(letter <|> digit), "a1" * 5000)) == 10000
+    nested = char("(") *> lazy(() => nested) <* char(")") <|> pure(0)
+    assert parsed(nested, "(" * 5000 + ")" * 5000) == 0
+
+
+def test_numbers() -> None:
+    assert parsed(many(natural), "12 0x1F 0o17 007 ") == [12, 31, 15, 7]
+    assert (
+        parsed(many(integer), "-12 +3 4") == [-12, 3, 4] and parsed(integer_, "-5") == -5
+    )
+    assert parsed(commaSep(integerOrDouble), "1, -2.5, 3e2, 0x10,0.5 , +4,0") == [
+        Left(1), Right(-2.5), Right(300.0), Left(16), Right(0.5), Left(4), Left(0)
+    ]
+    assert parsed(naturalOrDouble, "1.5e-3") == Right(0.0015)
+    assert isclose(parsed(double, "3.14"), 3.14) and fails(double, "3")
+    assert parsed(scientific, "1.50e10") == 15 * 10**9
+    assert (parsed(decimal, "12"), parsed(hexadecimal, "xff"), parsed(octal, "o17")) == (
+        12, 255, 15
+    )
+
+
+def test_strings() -> None:
+    assert (
+        parsed(stringLiteral, r'"a\n\65\&b\x41\ESC\SOH\^A\   \c"')
+        == "a\nAbA\x1b\x01\x01c"
+    )
+    assert parsed(stringLiteral_, r"'it\'s'") == "it's"
+    assert parsed(charLiteral, r"'\t'") == "\t" and parsed(charLiteral, "'a'") == "a"
+    assert parsed(stringLiteral, r'"a\q"') == [
+        '(interactive):1:4: error: expected: "&", escape code, space',
+        r'1 | "a\q"<EOF>',
+        "  |    ^",
+    ]
+    assert "out-of-range" in parsed(stringLiteral, r'"\9999999"')[0]
+    assert parsed(stringLiteral, '"a') == [
+        "(interactive):1:3: error: unexpected EOF, expected: end of string,",
+        "    string character",
+        '1 | "a<EOF>',
+        "  |   ^",
+    ]
+
+
+def test_space() -> None:
+    words = many(symbol("x"))
+    haskell = buildSomeSpaceParser(skipSome(space), haskellCommentStyle)
+    java = buildSomeSpaceParser(skipSome(space), javaCommentStyle)
+    assert parsed(withSomeSpace(haskell, words) <* eof, "x {- a {- b -} c -} x -- x\nx") == [
+        "x"
+    ] * 3
+    assert parsed(withSomeSpace(java, words) <* eof, "x /* /* * */ x // x") == ["x", "x"]
+    assert parsed(withSomeSpace(haskell, words) <* eof, "x {- a {- b -} c")[0] == (
+        "(interactive):1:17: error: unexpected EOF, expected: end of comment"
+    )
+    assert parsed(unlined(words) <* newline <* char("x"), "x  x \nx") == ["x", "x"]
+    assert parsed(unspaced(words), "x x") == ["x"]
+    # afterwards, space is what it was before
+    assert parsed(unspaced(symbol("x")) *> spaces *> words <* eof, "x x\nx\n") == [
+        "x",
+        "x",
+    ]
+    assert (
+        parsed(reserve(haskellIdents, "let") *> identifier(haskellIdents), "let x#")
+        == "x#"
+    )
+    assert parsed(reserve(emptyIdents, "let"), "lets")[0] == (
+        "(interactive):1:1: error: unspecified error"
+    )
+    assert parsed(many(identifier(emptyOps)), "+ >>= ") == ["+", ">>="]
+    assert parsed(semiSep(parens(braces(angles(brackets(natural))))), "({<[1]>}); ({<[ 2 ]>})") == [
+        1, 2
+    ]
+
+
+table = [
+    [
+        Prefix(symbol("-").__fmap__(const((-)))),
+        Postfix(symbol("!").__fmap__(const((.+1)))),
+    ],
+    [Infix(symbol("^").__fmap__(const((**))), AssocRight())],
+    [Infix(symbol("*").__fmap__(const((*))), AssocLeft())],
+    [
+        Infix(symbol("+").__fmap__(const((+))), AssocLeft()),
+        Infix(symbol("-").__fmap__(const((-))), AssocLeft()),
+    ],
+    [Infix(symbol("<").__fmap__(const((<))), AssocNone())],
+]
+expr = buildExpressionParser(table, parens(lazy(() => expr)) `alt` natural)
+
+
+def test_expressions() -> None:
+    sources = ["1 + 2 * -3", "2 ^ 3 ^ 2", "9 - 3 - 2", "(1 + 2!) * 3", "1 + 2 < 4"]
+    assert [parsed(expr <* eof, s) for s in sources] == [-5, 512, 4, 12, True]
+    assert "ambiguous use of a non-associative operator" in " ".join(
+        parsed(expr <* eof, "1 < 2 < 3")
+    )
+    assert parsed(expr, "1 +\n  x") == [
+        '(interactive):2:3: error: expected: "(", natural',
+        "2 |   x<EOF>",
+        "  |   ^",
+    ]
+
+
+def test_parsec_expects_what_an_expression_starts_with() -> None:
+    plus = ParsecExpr.Infix(
+        Parsec.char("+").__fmap__(const((+))), ParsecExpr.AssocLeft()
+    )
+    number = ParsecExpr.buildExpressionParser([[plus]], Parsec.digit.__fmap__(int))
+    assert parsec(number, "", "1+2") == Right(3)
+    assert [
+        "operator" in str(parsec(number <* Parsec.eof, "", s)) for s in ("", "1")
+    ] == [False, False]
+    assert "Expect(msg='digit')" in str(parsec(number, "", ""))
+
+
+def test_places() -> None:
+    assert delta("ab") == Columns(2, 2) and repr(delta("a\tb")) == repr(Tab(1, 1, 3))
+    assert repr(delta("é\nab")) == repr(Lines(1, 2, 5, 2))
+    assert (column(delta("a\tb")), nextTab(3), columnByte(delta("x\na\tb"))) == (9, 8, 3)
+
+    def splits(a: str, b: str) -> bool =
+        repr(delta(a + b)) == repr(delta(a) <> delta(b))
+
+    assertProperty(splits)
+    place = Directed("a.txt", 4, 2, 40, 2)
+    assert place <> delta("b") == Directed("a.txt", 4, 3, 41, 3)
+    assert str(prettyDelta(place)) == "a.txt:5:3" and rewind(place).size == 38
+    assert near(place, rewind(place)) and not near(place, delta("a"))
+    assert Columns(1, 2) < Columns(0, 3) and bytes_("é") == 2
+    # marks are places to go back to
+    twice = mark.__bind__(
+        m => letter.__bind__(
+            a => release(m) *> letter.__fmap__(b => a + b)
+        )
+    )
+    assert parsed(twice, "é") == "éé" and parsed(string("x\n") *> twice, "x\néa") == "éé"
+    here = many(letter) *> position
+    assert parsed(here, "ab1") == Columns(2, 2)
+    assert parseString(here, Directed("f", 0, 0, 0, 0), "a!").__fmap__(.file) == Success(
+        "f"
+    )
+
+
+def test_slices_and_lines() -> None:
+    assert parsed(sliced(many(letter) *> digit) <* eof, "ab1") == "ab1"
+    assert parsed(letter *> newline *> letter *> line, "a\nbc\nd") == "bc\n"
+    assert parsed(letter *> newline *> letter *> restOfLine, "a\nbc\nd") == "c\n"
+    assert parsed(slicedWith((n, s) => (n, s), natural), "012 ") == (12, "012 ")
+    careful = parsed(careted(letter), "ab")
+    assert careful.x == "a" and careful.caret == Caret(Columns(0, 0), "ab")
+
+
+def drawn(x: T.Any) -> T.List[str] =
+    [row.rstrip() for row in str(prettyRendering(render(x))).split("\n")]
+
+
+def test_drawings() -> None:
+    found = parsed(string("x = ") *> spanned(sliced(many(letter))), "x = hello;\n")
+    assert found.x == "hello" and found.__fmap__(len).x == 5
+    assert drawn(found) == ["1 | x = hello;", "  |     ~~~~~"]
+    fix = parsed(string("x = ") *> fixiting(many(letter) *> pure("bye")), "x = hello;\n")
+    assert drawn(fix) == ["1 | x = hello;", "  |     ~~~~~", "  |     bye"]
+    assert drawn(parsed(many(letter) *> careting, "ab!\n")) == ["1 | ab!", "  |   ^"]
+    # with more on the same line
+    assert drawn(addCaret(Columns(0, 0), render(found))) == [
+        "1 | x = hello;", "  | ^   ~~~~~"
+    ]
+    # a long line is cut
+    long = "a" * 300 + "!" + "b" * 300
+    error = parsed(many(char("a")) *> eof, long)
+    assert error[0] == '(interactive):1:301: error: expected: "a", end of input'
+    assert error[1].startswith("1 | <aaa") and "!" in error[1] and len(error[1]) < 90
+    assert error[2].index("^") == error[1].index("!")
+    colors = renderStrict(P.layoutPretty(P.defaultLayoutOptions, prettyRendering(
+        rendered(Columns(0, 0), "a")
+    )))
+    assert colors.startswith("\x1b[0;34m1 |\x1b[0m a")
+
+
+def test_steps() -> None:
+    start = stepParser(sepBy(natural, comma), mempty)
+    first = feed("1, 2\n", start)
+    assert (starve(start), starve(first)) == (Success([]), Success([1, 2]))
+    assert starve(feed(",3", first)) == Success([1, 2, 3])
+    last = feed(b"x\n", feed(",3", first))
+    assert last == StepDone("1, 2\n,3x\n", [1, 2, 3])
+    assert last.__fmap__(len) == StepDone("1, 2\n,3x\n", 3)
+    assert feed("!", last).rope == "1, 2\n,3x\n!"
+    failing = feed("1,\n", feed("y\n", stepParser(natural, mempty)))
+    assert failing `isinstance` StepFail and "expected: natural" in str(
+        failing.error.errDoc
+    )
+    assert stepResult("a", Success(1)) == StepDone("a", 1)
+
+    shown = foldResult$(e => str(e.errDoc), str)
+    p = many(try_(letter *> letter) <|> newline) <* eof
+
+    def same(pieces: T.List[str]) -> bool =
+        """Whether the input's pieces don't matter."""
+        shown(starve(reduce((step, s) => feed(s, step), pieces, start))) == shown(
+            runParser(p, mempty, "".join(pieces))
+        ) where:
+            start = stepParser(p, mempty)
+
+    assertProperty(same)
+
+
+def test_results() -> None:
+    bad = parseString(digit, mempty, "a")
+    assert bad.__alt__(Success(1)) == Success(1) == Success(1).__alt__(bad)
+    both = T.cast(T.Any, bad.__alt__(bad)).error
+    assert str(both.errDoc).count("expected: digit") == 2 and len(both.errDeltas) == 2
+    assert Success((.+1)).__ap__(Success(1)) == Success(2)
+    assert Success(1).__bind__(x => bad) `isinstance` Failure
+
+
+def test_running(tmp_path: T.Any, capsys: T.Any) -> None:
+    unIO(parseTest(natural, "12"))
+    unIO(parseTest(natural, b"x"))
+    shown = capsys.readouterr().out
+    assert shown.startswith("12\n") and "error" in shown and "\x1b[" in shown
+    path = tmp_path / "n.txt"
+    path.write_text("12 é", encoding="utf-8")
+    assert unIO(parseFromFile(natural, str(path))) == Just(12)
+    assert unIO(parseFromFile(natural <* eof, str(path))) == Nothing()
+    assert "n.txt" in capsys.readouterr().out
+    assert unIO(parseFromFileEx(natural, str(path))) == Success(12)
+    assert parseByteString(natural, mempty, b"7") == Success(7)

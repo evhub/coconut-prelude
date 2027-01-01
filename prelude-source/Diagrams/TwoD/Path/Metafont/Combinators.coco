@@ -1,0 +1,124 @@
+"""
+Diagrams.TwoD.Path.Metafont.Combinators (the diagrams-contrib package):
+writing METAFONT's paths as expressions.
+"""
+
+import typing as T
+
+from prelude.Diagrams.Core.Transform import Vector
+from prelude.Diagrams.Direction import direction
+from prelude.Diagrams.TwoD.Path.Metafont.Types import (
+    CJ,
+    MFPathData,
+    PathDirDir,
+    PathJoin,
+    PJ,
+    TensionAmt,
+    TJ,
+)
+from prelude.Linear.Affine import Point
+
+
+operator .-
+operator -.
+operator .--.
+
+
+case def _parts:
+    type(x: T.Any) -> T.Any[]
+    case(MFPathData(parts)) = parts
+    case(x) = (x,)
+
+
+def (p: Point | MFPathData) .- (join: PathJoin | MFPathData) -> MFPathData =
+    """
+    (.-) :: P2 n -> MFPathData J n -> MFPathData P n
+    -- a point (or the path so far), and how it goes on
+    """
+    MFPathData((*_parts(p), *_parts(join)))
+
+
+def (join: PathJoin | MFPathData) -. (p: Point | MFPathData) -> MFPathData =
+    """
+    (-.) :: Join n -> MFPathData P n -> MFPathData J n
+    """
+    MFPathData((*_parts(join), *_parts(p)))
+
+
+def (p: Point | MFPathData) .--. (q: Point | MFPathData) -> MFPathData =
+    """
+    (.--.) :: P2 n -> MFPathData P n -> MFPathData P n
+    -- joins points without saying anything about how
+    """
+    MFPathData((*_parts(p), simpleJoin, *_parts(q)))
+
+
+def endpt(p: Point) -> MFPathData =
+    """
+    endpt :: P2 n -> MFPathData P n
+    -- the last point, which doesn't need this here
+    """
+    MFPathData((p,))
+
+
+#: cyclePath :: MFPathData P n
+#: -- goes back to the first point
+cyclePath = MFPathData((None,))
+
+#: simpleJoin :: Join n
+simpleJoin = PJ()
+
+
+def tension(t: float) -> PathJoin =
+    """
+    tension :: n -> Join n
+    -- how tight the path is, where 1 is usual, and it has to be at least 3/4
+    """
+    tensions(t, t)
+
+
+def tensions(tl: float, tr: float) -> PathJoin =
+    """
+    tensions :: n -> n -> Join n
+    -- at the first point, and at the second
+    """
+    PJ(None, TJ(TensionAmt(tl), TensionAmt(tr)), None)
+
+
+def controls(u: Point, v: Point) -> PathJoin =
+    """
+    controls :: P2 n -> P2 n -> Join n
+    -- a Bézier curve's control points
+    """
+    PJ(None, CJ(u, v), None)
+
+
+def leaving(v: Vector) -> PathJoin =
+    """
+    leaving :: V2 n -> Join n
+    -- in which direction the path goes at the first point
+    """
+    PJ(PathDirDir(direction(v)), None, None)
+
+
+def arriving(v: Vector) -> PathJoin =
+    """
+    arriving :: V2 n -> Join n
+    -- in which direction the path goes at the second point
+    """
+    PJ(None, None, PathDirDir(direction(v)))
+
+
+__all__ = [
+    (.-).__name__,
+    (-.).__name__,
+    (.--.).__name__,
+    "endpt",
+    "cyclePath",
+    "simpleJoin",
+    "tension",
+    "tensions",
+    "controls",
+    "leaving",
+    "arriving",
+]

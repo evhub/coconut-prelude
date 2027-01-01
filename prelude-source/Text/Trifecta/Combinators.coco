@@ -1,0 +1,71 @@
+"""
+Text.Trifecta.Combinators: what the parsers package has besides the functions
+of Control.Monad.Combinators (for trifecta's parsers).
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Unit
+from prelude.Control.Monad.Combinators import between, option
+from prelude.Text.Trifecta.Parser import Parser
+
+
+def skipOptional(p: Parser[T.Any]) -> Parser[Unit] =
+    """
+    skipOptional :: Alternative m => m a -> m ()
+    """
+    option((), p.__fmap__(const(())))
+
+
+def surroundedBy[A](p: Parser[A], bound: Parser[T.Any]) -> Parser[A] =
+    """
+    surroundedBy :: Applicative m => m a -> m sur -> m a
+    """
+    between(bound, bound, p)
+
+
+def chainl1[A](p: Parser[A], op: Parser[T.Any]) -> Parser[A] =
+    """
+    chainl1 :: Alternative m => m a -> m (a -> a -> a) -> m a
+    """
+    p.__bind__(rest) where:
+        def rest(x: T.Any) -> T.Any =
+            op.__bind__(f => p.__bind__(y => rest(f(x, y)))).__alt__(
+                T.cast(T.Any, pure(x))
+            )
+
+
+def chainl[A](p: Parser[A], op: Parser[T.Any], x: A) -> Parser[A] =
+    """
+    chainl :: Alternative m => m a -> m (a -> a -> a) -> a -> m a
+    """
+    option(x, chainl1(p, op))
+
+
+def chainr1[A](p: Parser[A], op: Parser[T.Any]) -> Parser[A] =
+    """
+    chainr1 :: Alternative m => m a -> m (a -> a -> a) -> m a
+    """
+    p.__bind__(
+        x => op.__bind__(f => chainr1(p, op).__fmap__(y => f(x, y))).__alt__(
+            T.cast(T.Any, pure(x))
+        )
+    )
+
+
+def chainr[A](p: Parser[A], op: Parser[T.Any], x: A) -> Parser[A] =
+    """
+    chainr :: Alternative m => m a -> m (a -> a -> a) -> a -> m a
+    """
+    option(x, chainr1(p, op))
+
+
+__all__ = [
+    "chainl",
+    "chainl1",
+    "chainr",
+    "chainr1",
+    "skipOptional",
+    "surroundedBy",
+]
