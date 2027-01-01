@@ -100,7 +100,7 @@ from prelude.Data.Time import (
     ZonedTime,
 )
 from prelude.Data.UUID import nil, UUID
-from prelude.util import field_types, type_parts
+from prelude.util import field_defaults, field_types, type_parts
 
 # How to find a type's schema:
 
@@ -424,13 +424,13 @@ async def _of_fields(
         OpenApiObject(),
         properties=frozendict({
             opts.fieldLabelModifier(name): _with_default(
-                ref, con._field_defaults.get(name)
+                ref, field_defaults(con).get(name)
             )
             for name, ref in zip(types, refs)
         }),
         required=[
             opts.fieldLabelModifier(name) for name, tp in types.items()
-            if not _is_optional(tp) and name not in con._field_defaults
+            if not _is_optional(tp) and name not in field_defaults(con)
         ],
     ))
 

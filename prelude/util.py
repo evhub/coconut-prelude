@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x36a21f1f
+# __coconut_hash__ = 0xc12f5877
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
@@ -696,25 +696,30 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_names)  #258 (line in Coc
 
 def field_defaults(cls: T.Any) -> T.Dict[str, T.Any]:  #265 (line in Coconut source)
     """The defaults of the fields of a data type or dataclass that have one."""  #266 (line in Coconut source)
-    return cls._field_defaults if (hasattr)(cls, "_field_defaults") else {  #267 (line in Coconut source)
-        field.name: (  #268 (line in Coconut source)
-            field.default  #269 (line in Coconut source)
-            if field.default_factory is _dataclasses.MISSING  #270 (line in Coconut source)
-            else field.default_factory()  #271 (line in Coconut source)
-        ) for field in _dataclasses.fields(cls)  #272 (line in Coconut source)
-        if field.default is not _dataclasses.MISSING  #273 (line in Coconut source)
-        or field.default_factory is not _dataclasses.MISSING}  #274 (line in Coconut source)
+    return {  #267 (line in Coconut source)
+        # (_field_defaults is empty for a data type that Coconut 3.4.0 compiled)
+        cls._fields[n]: default for n, default in cls._coconut_data_defaults.items()  #269 (line in Coconut source)
+        } if (hasattr)(cls, "_coconut_data_defaults") else (  #270 (line in Coconut source)
+        cls._field_defaults  #271 (line in Coconut source)
+        ) if (hasattr)(cls, "_field_defaults") else {  #272 (line in Coconut source)
+        field.name: (  #273 (line in Coconut source)
+            field.default  #274 (line in Coconut source)
+            if field.default_factory is _dataclasses.MISSING  #275 (line in Coconut source)
+            else field.default_factory()  #276 (line in Coconut source)
+        ) for field in _dataclasses.fields(cls)  #277 (line in Coconut source)
+        if field.default is not _dataclasses.MISSING  #278 (line in Coconut source)
+        or field.default_factory is not _dataclasses.MISSING}  #279 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_defaults)  #265 (line in Coconut source)
 
 
-def field_types(  #278 (line in Coconut source)
-    cls: T.Any,  #279 (line in Coconut source)
-    args: T.Tuple[T.Any, ...]=(),  #280 (line in Coconut source)
-    owner: T.Any=None,  #281 (line in Coconut source)
-    annotated: bool=False  #282 (line in Coconut source)
-    ) -> T.Dict[str, T.Any]:  #283 (line in Coconut source)
+def field_types(  #283 (line in Coconut source)
+    cls: T.Any,  #284 (line in Coconut source)
+    args: T.Tuple[T.Any, ...]=(),  #285 (line in Coconut source)
+    owner: T.Any=None,  #286 (line in Coconut source)
+    annotated: bool=False  #287 (line in Coconut source)
+    ) -> T.Dict[str, T.Any]:  #288 (line in Coconut source)
     """
     The type of each field of a data type or dataclass, from its annotations (T.Any for
     a field with none), given the arguments of the type if it's generic:
@@ -722,40 +727,40 @@ def field_types(  #278 (line in Coconut source)
     {"x": int, "ys": list[int]}. For a variant of a union, args are those
     of the union, which is given as owner. What T.Annotated adds to a type
     is only kept if annotated.
-    """  #291 (line in Coconut source)
-    _coconut_where_hints_0 = (  #296 (line in Coconut source)
-        T.get_type_hints(cls, include_extras=annotated)  #297 (line in Coconut source)
-        if (hasattr)(cls, "__annotations__")  #298 (line in Coconut source)
-        else {})  #299 (line in Coconut source)
-    _coconut_where_known_0: T.Dict[str, T.Any] = {  #301 (line in Coconut source)
-        param.__name__: arg  #302 (line in Coconut source)
-        for param, arg in zip(getattr((cls if owner is None else owner), "__parameters__", ()), args)}  #303 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    _coconut_where_hints_0 = (  #301 (line in Coconut source)
+        T.get_type_hints(cls, include_extras=annotated)  #302 (line in Coconut source)
+        if (hasattr)(cls, "__annotations__")  #303 (line in Coconut source)
+        else {})  #304 (line in Coconut source)
+    _coconut_where_known_0: T.Dict[str, T.Any] = {  #306 (line in Coconut source)
+        param.__name__: arg  #307 (line in Coconut source)
+        for param, arg in zip(getattr((cls if owner is None else owner), "__parameters__", ()), args)}  #308 (line in Coconut source)
 
 
-    return {  #292 (line in Coconut source)
-        name: substitute(unalias(_coconut_where_hints_0.get(name, T.Any), annotated), _coconut_where_known_0)  #293 (line in Coconut source)
-        for name in field_names(cls)}  #294 (line in Coconut source)
+    return {  #297 (line in Coconut source)
+        name: substitute(unalias(_coconut_where_hints_0.get(name, T.Any), annotated), _coconut_where_known_0)  #298 (line in Coconut source)
+        for name in field_names(cls)}  #299 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #283 (line in Coconut source)
 
 
-__all__ = [  #307 (line in Coconut source)
-    "field_names",  #308 (line in Coconut source)
-    "field_defaults",  #309 (line in Coconut source)
-    "field_types",  #310 (line in Coconut source)
-    "same_type",  #311 (line in Coconut source)
-    "substitute",  #312 (line in Coconut source)
-    "is_alias",  #313 (line in Coconut source)
-    "unalias",  #314 (line in Coconut source)
-    "type_parts",  #315 (line in Coconut source)
-    "of",  #316 (line in Coconut source)
-    "curried",  #317 (line in Coconut source)
-    "uncurried",  #318 (line in Coconut source)
-    "readable_function",  #319 (line in Coconut source)
-    "readable_infix_constructors",  #320 (line in Coconut source)
-    "constructors_of",  #321 (line in Coconut source)
-    "deriving",  #322 (line in Coconut source)
-    "derivingOrd",  #323 (line in Coconut source)
-    "derivingBoundedEnum",  #324 (line in Coconut source)
-    "definesBind",  #325 (line in Coconut source)
-    "definesReturn"]  #326 (line in Coconut source)
+__all__ = [  #312 (line in Coconut source)
+    "field_names",  #313 (line in Coconut source)
+    "field_defaults",  #314 (line in Coconut source)
+    "field_types",  #315 (line in Coconut source)
+    "same_type",  #316 (line in Coconut source)
+    "substitute",  #317 (line in Coconut source)
+    "is_alias",  #318 (line in Coconut source)
+    "unalias",  #319 (line in Coconut source)
+    "type_parts",  #320 (line in Coconut source)
+    "of",  #321 (line in Coconut source)
+    "curried",  #322 (line in Coconut source)
+    "uncurried",  #323 (line in Coconut source)
+    "readable_function",  #324 (line in Coconut source)
+    "readable_infix_constructors",  #325 (line in Coconut source)
+    "constructors_of",  #326 (line in Coconut source)
+    "deriving",  #327 (line in Coconut source)
+    "derivingOrd",  #328 (line in Coconut source)
+    "derivingBoundedEnum",  #329 (line in Coconut source)
+    "definesBind",  #330 (line in Coconut source)
+    "definesReturn"]  #331 (line in Coconut source)

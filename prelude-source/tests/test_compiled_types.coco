@@ -1,0 +1,27 @@
+"""
+Tests that data types get the same instances whichever Coconut compiled them.
+"""
+
+import typing as T
+
+from prelude import Just, Right
+from prelude.Data.Aeson import decode
+from prelude.Data.Csv import decodeByName
+from prelude.Data.Default import def_
+from prelude.tests.helpers import compiled
+from prelude.util import field_defaults
+from prelude.Web.FormUrlEncoded import urlDecodeAsForm
+
+
+def test_defaults_of_compiled_types(monkeypatch: T.Any) -> None:
+    """Types that are compiled when this runs, maybe by an older Coconut, keep their defaults."""
+    Settings = compiled(
+        monkeypatch, 'data Settings(name: str, size: int = 4, tags: str = "a")\n'
+    )["Settings"]
+    assert field_defaults(Settings) == {"size": 4, "tags": "a"}
+    assert decode(Settings, '{"name": "x"}') == Just(Settings("x", 4, "a"))
+    assert def_(Settings) == Settings("", 4, "a")
+    assert urlDecodeAsForm(Settings, b"name=y&size=5") == Right(Settings("y", 5, "a"))
+    assert decodeByName(Settings, b"name,tags\r\nz,b\r\n").__fmap__(.[1]) == Right(
+        [Settings("z", 4, "b")]
+    )

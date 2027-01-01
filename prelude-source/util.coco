@@ -264,7 +264,12 @@ def field_names(cls: T.Any) -> T.List[str] =
 
 def field_defaults(cls: T.Any) -> T.Dict[str, T.Any] =
     """The defaults of the fields of a data type or dataclass that have one."""
-    cls._field_defaults if cls `hasattr` "_field_defaults" else {
+    {
+        # (_field_defaults is empty for a data type that Coconut 3.4.0 compiled)
+        cls._fields[n]: default for n, default in cls._coconut_data_defaults.items()
+    } if cls `hasattr` "_coconut_data_defaults" else (
+        cls._field_defaults
+    ) if cls `hasattr` "_field_defaults" else {
         field.name: (
             field.default
             if field.default_factory is _dataclasses.MISSING

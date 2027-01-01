@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f3abaaa
+# __coconut_hash__ = 0x5977aedb
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Csv/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -157,6 +157,7 @@ from prelude.base.types import maybe  #49 (line in Coconut source)
 from prelude.Data.Scientific import Scientific  #60 (line in Coconut source)
 from prelude.Data.Scientific import _from_text  #60 (line in Coconut source)
 from prelude.typevars import TypeForm  #61 (line in Coconut source)
+from prelude.util import field_defaults  #62 (line in Coconut source)
 from prelude.util import _union_variants  #62 (line in Coconut source)
 from prelude.util import type_parts  #62 (line in Coconut source)
 from prelude.util import field_types  #62 (line in Coconut source)
@@ -1969,8 +1970,8 @@ def genericParseNamedRecord(  #417 (line in Coconut source)
 
 
     return _coconut_tail_call_of((fmap))(lambda fields: _coconut_where_origin_3(*fields), _collect(  #426 (line in Coconut source)
-        (Right(_coconut_where_origin_3._field_defaults[name])  #427 (line in Coconut source)
-        if label not in rec and name in _coconut_where_origin_3._field_defaults  #428 (line in Coconut source)
+        (Right(field_defaults(_coconut_where_origin_3)[name])  #427 (line in Coconut source)
+        if label not in rec and name in field_defaults(_coconut_where_origin_3)  #428 (line in Coconut source)
         else field(rec, label, tp2)  #429 (line in Coconut source)
         for name, label, tp2 in _coconut_where_labels_0)))  #430 (line in Coconut source)
 

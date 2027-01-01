@@ -59,7 +59,7 @@ from prelude.base.types import (
 )
 from prelude.Data.Scientific import Scientific, _from_text
 from prelude.typevars import TypeForm
-from prelude.util import _union_variants, type_parts, field_types
+from prelude.util import field_defaults, _union_variants, type_parts, field_types
 
 
 # Fields are strs, a Record is a list of them, and a NamedRecord is a dict.
@@ -424,8 +424,8 @@ def genericParseNamedRecord[A](
     -- (a field that isn't there gets its default, if it has one)
     """
     _collect(
-        Right(origin._field_defaults[name])
-        if label not in rec and name in origin._field_defaults
+        Right(field_defaults(origin)[name])
+        if label not in rec and name in field_defaults(origin)
         else field(rec, label, tp2)
         for name, label, tp2 in labels
     ) |> fmap$(fields => origin(*fields)) where:

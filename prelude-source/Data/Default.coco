@@ -20,7 +20,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.instances import defines, method
 from prelude.base.types import EQ, Just, Maybe, Ordering, nothing
 from prelude.typevars import TypeForm
-from prelude.util import field_types, type_parts
+from prelude.util import field_defaults, field_types, type_parts
 
 
 # (def is a keyword)
@@ -69,7 +69,7 @@ case def _default:
         type(None),
     )) = origin()
     case(origin, args, _ if origin `hasattr` "_fields") = origin(*(
-        origin._field_defaults[name] if name in origin._field_defaults else def_(
+        field_defaults(origin)[name] if name in field_defaults(origin) else def_(
             field_type
         )
         for name, field_type in field_types(origin, args).items()

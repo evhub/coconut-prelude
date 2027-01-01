@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf1e0368
+# __coconut_hash__ = 0xf5874c84
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Data/Default.coco by the Coconut compiler; edit that file rather than this one.
@@ -118,6 +118,7 @@ from prelude.base.types import Maybe  #21 (line in Coconut source)
 from prelude.base.types import Ordering  #21 (line in Coconut source)
 from prelude.base.types import nothing  #21 (line in Coconut source)
 from prelude.typevars import TypeForm  #22 (line in Coconut source)
+from prelude.util import field_defaults  #23 (line in Coconut source)
 from prelude.util import field_types  #23 (line in Coconut source)
 from prelude.util import type_parts  #23 (line in Coconut source)
 
@@ -205,7 +206,7 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
             return _coconut_case_origin_4()  #58 (line in Coconut source)
         _coconut_case_origin_5 = _coconut_case_args_3 = _coconut_sentinel  #71 (line in Coconut source)
         if (hasattr)(_coconut_case_origin_5, "_fields"):  #71 (line in Coconut source)
-            return _coconut_case_origin_5(*(_coconut_case_origin_5._field_defaults[name] if name in _coconut_case_origin_5._field_defaults else def_(  #72 (line in Coconut source)
+            return _coconut_case_origin_5(*(field_defaults(_coconut_case_origin_5)[name] if name in field_defaults(_coconut_case_origin_5) else def_(  #72 (line in Coconut source)
                     field_type)  #73 (line in Coconut source)
                 for name, field_type in field_types(_coconut_case_origin_5, _coconut_case_args_3).items()))  #75 (line in Coconut source)
         _coconut_case_origin_6 = _coconut_sentinel  #77 (line in Coconut source)
@@ -411,7 +412,7 @@ else:  #36 (line in Coconut source)
                 if (hasattr)(origin, "_fields"):  #71 (line in Coconut source)
 
                     return _coconut_tail_call_of(origin)(*(  #71 (line in Coconut source)
-                        origin._field_defaults[name] if name in origin._field_defaults else def_(  #72 (line in Coconut source)
+                        field_defaults(origin)[name] if name in field_defaults(origin) else def_(  #72 (line in Coconut source)
                             field_type)  #73 (line in Coconut source)
                         for name, field_type in field_types(origin, args).items()))  #75 (line in Coconut source)
                 else:  #71 (line in Coconut source)

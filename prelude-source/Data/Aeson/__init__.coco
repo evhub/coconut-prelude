@@ -70,6 +70,7 @@ from prelude.base.types import (
 )
 from prelude.typevars import TypeForm
 from prelude.util import (
+    field_defaults,
     _union_of as _variant_base,
     _union_variants as _cases,
     type_parts,
@@ -980,8 +981,8 @@ def _parse_field(
     label = opts.fieldLabelModifier(name)
     if label in items:
         return _at(_key_path(label), _parse(tp, items[label]))
-    if name in cls._field_defaults:
-        return Right(cls._field_defaults[name])
+    if name in field_defaults(cls):
+        return Right(field_defaults(cls)[name])
     if opts.allowOmittedFields and _is_optional(tp):
         return Right(T.cast(T.Any, omittedField(tp)).x)
     return Left(f'parsing {cls.__name__} failed, key "{label}" not found')

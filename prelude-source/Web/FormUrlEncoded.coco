@@ -23,7 +23,7 @@ from prelude.base.show import ShowS, show, showParen, showString, shows
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
 from prelude.Network.HTTP.Types.URI import urlDecode, urlEncode
 from prelude.typevars import TypeForm
-from prelude.util import field_types, type_parts
+from prelude.util import field_defaults, field_types, type_parts
 from prelude.Web.HttpApiData import parseQueryParam, parseQueryParams, toQueryParam
 
 
@@ -317,8 +317,8 @@ def genericFromForm[A](
     -- a field that has a default needn't be there, unlike in Haskell
     """
     \fmap(fields => origin(*fields), _all_right([
-        Right(origin._field_defaults[name])
-        if name in origin._field_defaults
+        Right(field_defaults(origin)[name])
+        if name in field_defaults(origin)
         and not lookupAll(opts.fieldLabelModifier(name), form)
         else _from_values(
             *type_parts(field_type), field_type, opts.fieldLabelModifier(name), form

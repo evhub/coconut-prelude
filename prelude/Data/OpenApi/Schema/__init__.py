@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddf8ad8d
+# __coconut_hash__ = 0x656dead4
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/OpenApi/Schema/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -194,6 +194,7 @@ from prelude.Data.Time import UTCTime  #91 (line in Coconut source)
 from prelude.Data.Time import ZonedTime  #91 (line in Coconut source)
 from prelude.Data.UUID import nil  #102 (line in Coconut source)
 from prelude.Data.UUID import UUID  #102 (line in Coconut source)
+from prelude.util import field_defaults  #103 (line in Coconut source)
 from prelude.util import field_types  #103 (line in Coconut source)
 from prelude.util import type_parts  #103 (line in Coconut source)
 
@@ -1148,11 +1149,11 @@ async def _of_fields(  #415 (line in Coconut source)
         OpenApiObject(),  #424 (line in Coconut source)
         properties=frozendict({  #425 (line in Coconut source)
             opts.fieldLabelModifier(name): _with_default(  #426 (line in Coconut source)
-                ref, con._field_defaults.get(name))  #427 (line in Coconut source)
+                ref, field_defaults(con).get(name))  #427 (line in Coconut source)
             for name, ref in zip(types, refs)}),  #429 (line in Coconut source)
         required=[  #431 (line in Coconut source)
             opts.fieldLabelModifier(name) for name, tp in types.items()  #432 (line in Coconut source)
-            if not _is_optional(tp) and name not in con._field_defaults]))  #433 (line in Coconut source)
+            if not _is_optional(tp) and name not in field_defaults(con)]))  #433 (line in Coconut source)
 
 
 

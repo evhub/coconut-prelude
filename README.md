@@ -634,6 +634,7 @@ make watch    # recompile on changes
 - `foldM` and `foldlM` don't need the stack in `Maybe`, `Either`, and `Identity`, so lists there can be of any length.
 - Aeson says what's wrong with a value inside an `A?`, rather than that no alternative matched.
 - An exception in a connection to `testWithApplication`'s server that comes after the test is over isn't thrown any more.
+- Fixed: Aeson, `Data.Csv`, `Data.Default`, `Web.FormUrlEncoded`, and OpenAPI ignored the default values of fields in types that the stable Coconut 3.4.0 compiled.
 - Compiled with coconut-develop 3.4.0.post0.dev141: types such as `Parsec[A]`, `Logic[A]`, and `Graph[A]`, whose constructors hold more of the same type, are covariant too.
 
 ## Changes in 0.76.0

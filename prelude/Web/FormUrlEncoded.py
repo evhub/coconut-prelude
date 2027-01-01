@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5fe33bed
+# __coconut_hash__ = 0xf1f867c6
 
 # Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Web/FormUrlEncoded.coco by the Coconut compiler; edit that file rather than this one.
@@ -134,6 +134,7 @@ from prelude.base.types import nothing  #23 (line in Coconut source)
 from prelude.Network.HTTP.Types.URI import urlDecode  #24 (line in Coconut source)
 from prelude.Network.HTTP.Types.URI import urlEncode  #24 (line in Coconut source)
 from prelude.typevars import TypeForm  #25 (line in Coconut source)
+from prelude.util import field_defaults  #26 (line in Coconut source)
 from prelude.util import field_types  #26 (line in Coconut source)
 from prelude.util import type_parts  #26 (line in Coconut source)
 from prelude.Web.HttpApiData import parseQueryParam  #27 (line in Coconut source)
@@ -947,8 +948,8 @@ def genericFromForm(  #310 (line in Coconut source)
 
 
     return _coconut_tail_call_of(fmap)(lambda fields: _coconut_where_origin_1(*fields), _all_right([  #319 (line in Coconut source)
-        Right(_coconut_where_origin_1._field_defaults[name])  #320 (line in Coconut source)
-        if name in _coconut_where_origin_1._field_defaults  #321 (line in Coconut source)
+        Right(field_defaults(_coconut_where_origin_1)[name])  #320 (line in Coconut source)
+        if name in field_defaults(_coconut_where_origin_1)  #321 (line in Coconut source)
         and not lookupAll(opts.fieldLabelModifier(name), form)  #322 (line in Coconut source)
         else _from_values(  #323 (line in Coconut source)
             *type_parts(field_type), field_type, opts.fieldLabelModifier(name), form)  #324 (line in Coconut source)
