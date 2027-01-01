@@ -53,6 +53,7 @@ from prelude.Control.Distributed.Process.Supervisor import run as run_
 from prelude.Control.Distributed.Static import staticLabel
 from prelude.Control.Monad import replicateM
 from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Data.Maybe import isJust
 
 
 def io(action: IO[T.Any]) -> T.Any:
@@ -571,6 +572,15 @@ def tree(_: Unit) -> Process[Unit] = run_(RestartOne(many), ParallelShutdown(), 
 ])
 
 
+def named(name: str, old: Maybe[ProcessId] = nothing) -> Process[Maybe[ProcessId]] =
+    """Waits until a process other than the old one has a name."""
+    whereis(name).__bind__(pid => (
+        pure(pid)
+        if isJust(pid) and pid != old
+        else seqM(sleep(milliSeconds(5)), named(name, old))
+    ))
+
+
 def test_a_tree_with_a_server(on) -> None:
     @do
     async def talk() -> Process[T.Any]:
@@ -579,14 +589,12 @@ def test_a_tree_with_a_server(on) -> None:
             sequential,
             [ChildSpec("t", mkClosure(tree)(()), childType=Supervisor())],
         )
-        await sleep(milliSeconds(50))
+        old: T.Any = await named("echo")
         first = await \call(str, Registered("echo"), "a")
-        old: T.Any = await whereis("echo")
         # (an ExitOther isn't a normal end, so it's there again)
         await send(old.x, 1)
-        await sleep(milliSeconds(100))
+        new: T.Any = await named("echo", old)
         second = await \call(str, Registered("echo"), "b")
-        new: T.Any = await whereis("echo")
         await shutdownAndWait(sup)
         await sleep(milliSeconds(50))
         return pure((first, second, old == new, await isProcessAlive(new.x)))
