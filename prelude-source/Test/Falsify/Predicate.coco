@@ -1,0 +1,461 @@
+"""
+Test.Falsify.Predicate: conditions that say what went wrong when they don't
+hold.
+
+    from prelude.Test.Falsify import assert_
+    import prelude.Test.Falsify.Predicate as P
+
+    assert_(P.eq(x=x, y=y))
+    assert_(P.between(0, 100)(score=score))
+
+A predicate is given its arguments one at a time, each with a name, which
+failures are explained with. Given x=5 and y=10, P.eq fails with
+
+    x /= y
+    x: 5
+    y: 10
+
+A keyword argument gives each name and value, in order, or a pair does, for a
+name that Python doesn't allow: P.eq(("length xs", len(xs)), ("n", n)). Haskell
+writes this as P.eq .$ ("length xs", length xs) .$ ("n", n).
+
+Predicates are made from others: P.on applies a function to both arguments,
+and the failure then shows what it was applied to, and what it gave:
+
+    P.on(P.eq, P.fn("even", even))(x=5, y=10)
+
+    (even x) /= (even y)
+    x     : 5
+    y     : 10
+    even x: False
+    even y: True
+
+With a function that's P.transparent, it only shows what it was applied to.
+"""
+
+import typing as T
+
+from prelude.base.num import \odd as _odd, \even as _even
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right
+
+
+# Expressions:
+
+
+union Expr:
+    """
+    data Expr
+    -- what an argument is called: a variable, a function, or an application
+    """
+    data _Var(name: str)
+    data _App(func: Expr, arg: Expr)
+    data _Infix(op: str, left: Expr, right: Expr)
+
+
+def prettyExpr(e: Expr) -> str =
+    """
+    prettyExpr :: Expr -> String
+    """
+    _pretty(False, e)
+
+
+case def _pretty:
+    """An expression, in parentheses if it has to be (and is more than a name)."""
+    type(inside: bool, e: Expr) -> str
+    case(_, _Var(name)) = name
+    case(True, e) = "(" + _pretty(False, e) + ")"
+    case(False, _App(f, x)) = _pretty(False, f) + " " + _pretty(True, x)
+    case(False, _Infix(op, x, y)) = f"{_pretty(True, x)} {op} {_pretty(True, y)}"
+
+
+# Functions:
+
+
+data Fn[A, B](name: str?, render: B -> str, func: A -> B):
+    """
+    data Fn a b
+    -- a function that an argument of a predicate goes through (without a name
+    --  if failures shouldn't mention it)
+    """
+
+
+def fn[B](name: str, func: T.Any -> B) -> Fn[T.Any, B] =
+    """
+    fn :: Show b => (FnName, a -> b) -> Fn a b
+    """
+    Fn(name, show, func)
+
+
+def fnWith[B](name: str, render: B -> str, func: T.Any -> B) -> Fn[T.Any, B] =
+    """
+    fnWith :: (FnName, b -> String, a -> b) -> Fn a b
+    -- fn, with how to show what the function gives
+    """
+    Fn(name, render, func)
+
+
+def transparent[B](func: T.Any -> B) -> Fn[T.Any, B] =
+    """
+    transparent :: (a -> b) -> Fn a b
+    -- a function that failures don't mention
+    """
+    Fn(None, show, func)
+
+
+data _Input(expr: Expr, rendered: str, value: T.Any):
+    """An argument: what it's called, how it's shown, and what it is."""
+
+
+type _Shown = (Expr; str)
+
+
+def _shown(x: _Input) -> _Shown = (x.expr, x.rendered)
+
+
+case def _applied:
+    """What a function gives for an argument, and what of the argument is to be shown."""
+    type(f: Fn[T.Any, T.Any], x: _Input) -> (_Input; T.Tuple[_Shown, ...])
+    case(Fn(None, _, func), x) = (x._replace(value=func(x.value)), ())
+    case(Fn(name, render, func), x):
+        y = func(x.value)
+        return (_Input(_App(_Var(name), x.expr), render(y), y), (_shown(x),))
+
+
+# Predicates:
+
+
+#: type Err = String
+type Err = str
+
+type _Inputs = T.Tuple[_Input, ...]
+
+
+union Predicate:
+    """
+    data Predicate :: [Type] -> Type
+    -- a condition on some number of arguments. Two joined with + (or <>) both
+    --  have to hold.
+    """
+    data _Prim(pred: (...) -> bool, explain: (...) -> Err)
+    data _Pass()
+    data _Fail(err: Err)
+    data _Both(first: Predicate, second: Predicate)
+    data _Lam(func: _Input -> Predicate)
+    data _At(pred: Predicate, arg: _Input)
+    data _Dot(pred: Predicate, func: Fn[T.Any, T.Any])
+    data _Split(pred: Predicate, funcs: (Fn[T.Any, T.Any]; Fn[T.Any, T.Any]))
+    data _Flip(pred: Predicate)
+    data _Choose(left: Predicate, right: Predicate)
+    data _Const(pred: Predicate)
+    with:
+        def __call__(self, *args: (str; T.Any), **named: T.Any) -> Predicate =
+            """The predicate with values for its next arguments, each with its name."""
+            reduce(
+                (def (p, (name, x)) => at(p, name, show(x), x)),
+                args :: named.items(),
+                T.cast(Predicate, self),
+            )
+
+        def __mappend__(self, other: Predicate) -> Predicate = _Both(self, other)
+
+        def __add__(self, other: Predicate) -> Predicate = _Both(self, other)  # type: ignore[override]
+
+        @staticmethod
+        def __mempty__() -> Predicate = _Pass()
+
+
+#: pass :: Predicate xs
+#: -- always holds
+pass_: Predicate = _Pass()
+
+
+def fail(err: Err) -> Predicate =
+    """
+    fail :: Err -> Predicate xs
+    -- never holds
+    """
+    _Fail(err)
+
+
+def unary(pred: T.Any -> bool, explain: Expr -> Err) -> Predicate =
+    """
+    unary :: (a -> Bool) -> (Expr -> Err) -> Predicate '[a]
+    -- explain gives the failure, from what the argument is called (see
+    --  prettyExpr)
+    """
+    _Prim(pred, explain)
+
+
+def binary(pred: (T.Any, T.Any) -> bool, explain: (Expr, Expr) -> Err) -> Predicate =
+    """
+    binary :: (a -> b -> Bool) -> (Expr -> Expr -> Err) -> Predicate [a, b]
+    """
+    _Prim(pred, explain)
+
+
+def satisfies(name: str, pred: T.Any -> bool) -> Predicate =
+    """
+    satisfies :: (FnName, a -> Bool) -> Predicate '[a]
+    -- fails with "not (name x)"
+    """
+    unary(pred, x => prettyExpr(_App(_Var("not"), _App(_Var(name), x))))
+
+
+def relatedBy(name: str, pred: (T.Any, T.Any) -> bool) -> Predicate =
+    """
+    relatedBy :: (FnName, a -> b -> Bool) -> Predicate [a, b]
+    -- fails with "not (name x y)"
+    """
+    binary(
+        pred, (x, y) => prettyExpr(_App(_Var("not"), _App(_App(_Var(name), x), y)))
+    )
+
+
+# Combinators:
+
+
+def dot(p: Predicate, f: Fn[T.Any, T.Any]) -> Predicate =
+    """
+    dot :: Predicate (x : xs) -> Fn y x -> Predicate (y : xs)
+    -- applies f to the first argument
+    """
+    _Dot(p, f)
+
+
+def split(p: Predicate, fs: (Fn[T.Any, T.Any]; Fn[T.Any, T.Any])) -> Predicate =
+    """
+    split :: Predicate (x' : y' : xs) -> (Fn x x', Fn y y') -> Predicate (x : y : xs)
+    -- applies a function to each of the first two arguments
+    """
+    _Split(p, fs)
+
+
+def on(p: Predicate, f: Fn[T.Any, T.Any]) -> Predicate =
+    """
+    on :: Predicate (x : x : xs) -> Fn y x -> Predicate (y : y : xs)
+    -- applies f to both of the first two arguments
+    """
+    split(p, (f, f))
+
+
+def \flip(p: Predicate) -> Predicate =
+    """
+    flip :: Predicate (x : y : zs) -> Predicate (y : x : zs)
+    """
+    _Flip(p)
+
+
+def matchEither(left: Predicate, right: Predicate) -> Predicate =
+    """
+    matchEither :: Predicate (a : xs) -> Predicate (b : xs) -> Predicate (Either a b : xs)
+    """
+    _Choose(left, right)
+
+
+def matchBool(true: Predicate, false: Predicate) -> Predicate =
+    """
+    matchBool :: Predicate xs -> Predicate xs -> Predicate (Bool : xs)
+    -- which of the two has to hold for the other arguments
+    """
+    matchEither(_Const(true), _Const(false)) `dot` transparent(
+        b => Left(()) if b else Right(())
+    )
+
+
+def lam(func: T.Any -> Predicate) -> Predicate =
+    """
+    lam :: (x -> Predicate xs) -> Predicate (x : xs)
+    -- a predicate that depends on its first argument's value, for writing
+    --  predicates of several arguments with pass_ and fail
+    """
+    _Lam(.value ..> func)
+
+
+# Evaluation:
+
+
+data _Failure(err: Err, inputs: T.Tuple[_Shown, ...]):
+    """What went wrong, and for which arguments."""
+
+
+case def _failure:
+    """Why a predicate doesn't hold, or None if it does."""
+    type(p: Predicate, xs: _Inputs) -> _Failure?
+    case(_Prim(pred, explain), xs) = (
+        None if pred(*map(.value, xs))
+        else _Failure(explain(*map(.expr, xs)), tuple(map(_shown, xs)))
+    )
+    case(_Pass(), _) = None
+    case(_Fail(err), xs) = _Failure(err, tuple(map(_shown, xs)))
+    case(_Both(p, q), xs) = _failure(p, xs) ?? _failure(q, xs)
+    case(_Lam(func), (x, *xs)) = _with_inputs((_shown(x),), _failure(func(x), tuple(xs)))
+    case(_At(p, x), xs) = _failure(p, (x, *xs))
+    case(_Dot(p, f), (x, *xs)):
+        y, shown = _applied(f, x)
+        return _with_inputs(shown, _failure(p, (y, *xs)))
+    case(_Split(p, (f, g)), (x, y, *xs)):
+        fx, shown_x = _applied(f, x)
+        gy, shown_y = _applied(g, y)
+        return _with_inputs(shown_x + shown_y, _failure(p, (fx, gy, *xs)))
+    case(_Flip(p), (x, y, *xs)) = _failure(p, (y, x, *xs))
+    case(_Choose(l, r), (x, *xs)) = _with_inputs(
+        (_shown(x),),
+        _failure(
+            l if x.value `isinstance` Left else r, (x._replace(value=x.value.x), *xs)
+        ),
+    )
+    case(_Const(p), (_, *xs)) = _failure(p, tuple(xs))
+    case(_, _):
+        raise TypeError("a predicate without all of its arguments")
+
+
+case def _with_inputs:
+    """The failure with more arguments to show, before the others."""
+    type(shown: T.Tuple[_Shown, ...], failure: _Failure?) -> _Failure?
+    case(_, None) = None
+    case(shown, _Failure(err, inputs)) = _Failure(err, shown + inputs)
+
+
+def \eval(p: Predicate) -> Either[Err, None]:
+    """
+    eval :: Predicate '[] -> Either Err ()
+    -- a Left that explains the failure if it doesn't hold
+    """
+    failure = _failure(p, ())
+    return Right(None) if failure is None else Left(_pretty_failure(failure))
+
+
+def _pretty_failure(failure: _Failure) -> str =
+    "".join(line + "\n" for line in [
+        failure.err, *(name.ljust(width) + ": " + x for name, x in inputs)
+    ]) where:
+        inputs = [(prettyExpr(e), x) for e, x in failure.inputs]
+        width = max((len(name) for name, _ in inputs), default=0)
+
+
+def at(p: Predicate, name: str, rendered: str, x: T.Any) -> Predicate =
+    """
+    at :: Predicate (x : xs) -> (VarName, String, x) -> Predicate xs
+    -- p with its first argument, and how to show it
+    """
+    _At(p, _Input(_Var(name), rendered, x))
+
+
+# Specific predicates:
+
+
+def _infix(op: str, pred: (T.Any, T.Any) -> bool) -> Predicate =
+    """Fails by saying that op holds instead."""
+    binary(pred, (x, y) => prettyExpr(_Infix(op, x, y)))
+
+
+#: eq :: Eq a => Predicate [a, a]
+eq = _infix("/=", (==))
+
+#: ne :: Eq a => Predicate [a, a]
+ne = _infix("==", (!=))
+
+#: lt :: Ord a => Predicate [a, a]
+lt = _infix(">=", (<))
+
+#: le :: Ord a => Predicate [a, a]
+le = _infix(">", (<=))
+
+#: gt :: Ord a => Predicate [a, a]
+gt = _infix("<=", (>))
+
+#: ge :: Ord a => Predicate [a, a]
+ge = _infix("<", (>=))
+
+
+def towards(target: T.Any) -> Predicate =
+    """
+    towards :: (Show a, Ord a, Num a) => a -> Predicate [a, a]
+    -- whether the second value isn't further from target than the first is
+    """
+    _Lam(_ => ge `on` fn(
+        "distanceToTarget", x => x - target if x > target else target - x
+    ))(target=target)
+
+
+def expect(x: T.Any) -> Predicate =
+    """
+    expect :: (Show a, Eq a) => a -> Predicate '[a]
+    -- whether the argument is x
+    """
+    eq(expected=x)
+
+
+def between(lo: T.Any, hi: T.Any) -> Predicate =
+    """
+    between :: (Show a, Ord a) => a -> a -> Predicate '[a]
+    """
+    le(lo=lo) + \flip(le)(hi=hi)
+
+
+#: even :: Integral a => Predicate '[a]
+even = satisfies("even", _even)
+
+#: odd :: Integral a => Predicate '[a]
+odd = satisfies("odd", _odd)
+
+#: elem :: Eq a => Predicate [[a], a]
+elem = \flip(_infix("`notElem`", (in)))
+
+
+def pairwise(p: Predicate) -> Predicate =
+    """
+    pairwise :: Show a => Predicate [a, a] -> Predicate '[[a]]
+    -- whether p holds for each element of a list and the next
+    """
+    _Lam(
+        xs => reduce((+), [
+            p `_At` _element(xs, i, x) `_At` _element(xs, i + 1, y)
+            for i, (x, y) in enumerate(windowsof(2, xs.value))
+        ], pass_)
+    )
+
+
+def _element(xs: _Input, i: int, x: T.Any) -> _Input =
+    _Input(_Infix("!!", xs.expr, _Var(str(i))), show(x), x)
+
+
+__all__ = [
+    "Predicate",
+    "Expr",
+    "prettyExpr",
+    "Fn",
+    "fn",
+    "fnWith",
+    "transparent",
+    "pass_",
+    "fail",
+    "unary",
+    "binary",
+    "satisfies",
+    "relatedBy",
+    "dot",
+    "split",
+    "on",
+    "flip",
+    "matchEither",
+    "matchBool",
+    "lam",
+    "Err",
+    "eval",
+    "at",
+    "eq",
+    "ne",
+    "lt",
+    "le",
+    "gt",
+    "ge",
+    "towards",
+    "expect",
+    "between",
+    "even",
+    "odd",
+    "elem",
+    "pairwise",
+]

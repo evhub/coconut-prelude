@@ -1,0 +1,67 @@
+"""
+Data.Falsify.Permutation: permutations, as the swaps that make them.
+
+    from prelude.Data.Falsify.Permutation import Permutation
+    import prelude.Data.Falsify.Permutation as Permutation
+"""
+
+import typing as T
+
+
+data Permutation(toSwaps: T.Tuple[(int; int), ...]):
+    """
+    newtype Permutation = Permutation {toSwaps :: [(Word, Word)]}
+    """
+
+
+def invariant(p: Permutation) -> bool =
+    """
+    invariant :: Permutation -> Bool
+    -- whether i > j for each swap (i, j)
+    """
+    all(i > j for i, j in p.toSwaps)
+
+
+def fromSwaps(swaps: (int; int)$[]) -> Permutation =
+    """
+    fromSwaps :: [(Word, Word)] -> Permutation
+    -- without those that swap something with itself
+    """
+    Permutation(tuple((i, j) for i, j in swaps if i != j))
+
+
+#: identity :: Permutation
+identity = fromSwaps([])
+
+
+def size(p: Permutation) -> int =
+    """
+    size :: Permutation -> Int
+    -- how many swaps there are
+    """
+    len(p.toSwaps)
+
+
+def _swapped(order: T.Mapping[int, int], swap: (int; int)) -> T.Mapping[int, int] =
+    """An order of positions, of which only those that have moved are there, after a swap."""
+    {**order, i: order.get(j, j), j: order.get(i, i)} where:
+        i, j = swap
+
+
+def apply[A](p: Permutation, xs: A$[]) -> T.List[A] =
+    """
+    apply :: Permutation -> [a] -> [a]
+    """
+    [elements[order.get(i, i)] for i in range(len(elements))] where:
+        elements = list(xs)
+        order: T.Mapping[int, int] = reduce(_swapped, p.toSwaps, {})
+
+
+__all__ = [
+    "Permutation",
+    "invariant",
+    "identity",
+    "fromSwaps",
+    "size",
+    "apply",
+]

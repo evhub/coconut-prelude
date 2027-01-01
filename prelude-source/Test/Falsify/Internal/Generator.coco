@@ -1,0 +1,517 @@
+"""
+Test.Falsify.Internal.Generator: falsify's generators, and how they're run.
+
+A generator is a program, which is run on a tree of samples with a stack of
+its own, so that a long list (or a do block in a tail-recursive function)
+doesn't overflow Python's. Besides its value, running one finds where in the
+tree there are samples that could be smaller, which smaller then makes trees
+out of, as they're asked for.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, Polymorphic, asActionOf
+from prelude.base.types import Left
+from prelude.Test.Falsify.Internal.Search import binarySearch
+from prelude.Test.Falsify.SampleTree import (
+    Minimal, Node, Sample, SampleTree, Shrunk, minimal, sampleValue, view,
+)
+
+
+# What can be smaller:
+
+
+union Shrinks:
+    """
+    The places in a tree that can be smaller: none, its own root (for which
+    trees gives the smaller trees, best first), those in the two trees below
+    it, those in a tree further down (below the turns that path takes, to the
+    right where it's True), or those that it takes more work to find.
+    """
+    data NoShrinks()
+    data AtRoot(trees: () -> SampleTree$[])
+
+    data Below(
+        sample: Sample,
+        left: SampleTree,
+        right: SampleTree,
+        lefts: Shrinks,
+        rights: Shrinks,
+        shortcut: bool,
+    )
+
+    data Along(tree: SampleTree, path: T.Tuple[bool, ...], shrinks: Shrinks)
+    data Later(thunk: () -> Shrinks)
+
+
+# Where in a whole tree something is: how to put a tree there back into the
+# one above it, whether that one should also be tried as Minimal(), and where
+# that one is.
+type _Place = (SampleTree -> SampleTree; bool; T.Any)?
+
+# A tree for a place.
+type Candidate = (_Place; SampleTree)
+
+# The places still to look at, which are (Shrinks, _Place, depth) tuples, as a
+# stack of nested pairs.
+type _Stack = ((Shrinks; _Place; int); T.Any) | (;)
+
+
+case def _whole:
+    """The whole tree, with tree at a place in it."""
+    type(place: _Place, tree: SampleTree) -> SampleTree
+    case(None, tree) = tree
+    case((put, _, above), tree) = _whole(above, put(tree))
+
+
+case def _place_of:
+    """The place that path leads to from another one, where tree is, and its depth."""
+    type(
+        path: T.Tuple[bool, ...],
+        tree: SampleTree,
+        place: _Place,
+        depth: int,
+    ) -> (_Place; int)
+    case((), _, place, depth) = (place, depth)
+    case((is_right, *rest), tree, place, depth):
+        s, l, r = view(tree)
+        put = Node$(s, l) if is_right else Node$(s, ?, r)
+        return _place_of(
+            tuple(rest), r if is_right else l, (put, False, place), depth + 1
+        )
+
+
+def _shortcuts(place: _Place, depth: int, done: int, found: T.Any = ()) -> Candidate$[]:
+    """
+    The trees that are Minimal() from a place above this one on down, from the
+    top, without the places less deep than done. (found has the places so far,
+    as nested pairs.)
+    """
+    if place is None or depth <= done:
+        return map((p => (p, minimal)), unfold((pairs => pairs or None), found))
+    _, shortcut, above = place
+    return _shortcuts(above, depth - 1, done, (above, found) if shortcut else found)
+
+
+case def _next_smaller:
+    """
+    The trees that are smaller in the next place where any are, and the places
+    after that. Places less deep than done have already been tried as Minimal().
+    """
+    type(stack: _Stack, done: int) -> (Candidate$[]; (_Stack; int))?
+    case((), _) = None
+    case(((shrinks, place, depth), rest), done):
+        match shrinks:
+            case NoShrinks():
+                return _next_smaller(rest, done)
+            case AtRoot(trees):
+                found = iter(trees())
+                first: SampleTree? = next(found, None)
+                if first is None:
+                    return _next_smaller(rest, done)
+                return (
+                    _shortcuts(place, depth, min(done, depth))
+                    :: map((t => (place, t)), (first,) :: found),
+                    (rest, depth),
+                )
+            case Below(s, l, r, ls, rs, shortcut):
+                right: _Place = (Node$(s, l), shortcut, place)
+                left: _Place = (Node$(s, ?, r), shortcut, place)
+                after = (
+                    rest if r `isinstance` Minimal else ((rs, right, depth + 1), rest)
+                )
+                return _next_smaller(
+                    after if l `isinstance` Minimal
+                    else ((ls, left, depth + 1), after),
+                    min(done, depth),
+                )
+            case Along(tree, path, inner):
+                inside, inside_depth = _place_of(path, tree, place, depth)
+                return _next_smaller(((inner, inside, inside_depth), rest), done)
+            case Later(thunk):
+                return _next_smaller(((thunk(), place, depth), rest), done)
+
+
+def candidates(shrinks: Shrinks) -> Candidate$[] =
+    """The trees that are smaller in one place, best first, for wholeTree."""
+    flatten(unfold(
+        (def (state: (_Stack; int)) => _next_smaller(*state)),
+        (((shrinks, None, 0), ()), 0),
+    ))
+
+
+def wholeTree(candidate: Candidate) -> SampleTree =
+    """
+    A tree from its smaller part and the place for that, which takes longer the
+    further down that is.
+    """
+    _whole(*candidate)
+
+
+def smaller(shrinks: Shrinks) -> SampleTree$[] =
+    """The trees that are smaller in one place, best first."""
+    map(wholeTree, candidates(shrinks))
+
+
+# Generators:
+
+
+union Gen[A] from Monadic[A]:
+    """
+    newtype Gen a = Gen {runGen :: SampleTree -> (a, [SampleTree])}
+    -- a generator of random values, which shrinks them by running again on a
+    --  tree that has smaller samples. So whatever a generator makes sure of
+    --  is also true of what its values shrink to, a later part of a do block
+    --  can depend on an earlier one and still shrink on its own, and there's
+    --  no need to write functions that shrink:
+    --
+    --  @do
+    --  async def genPair() -> Gen[(int; int)]:
+    --      x = await Gen.int(Range.inclusive((0, 100)))
+    --      y = await Gen.int(Range.inclusive((x, 200)))
+    --      return pure((x, y))
+    """
+    data _Pure(value: A)
+    data _Draw(run: SampleTree -> (A; Shrinks))
+    data _Map(func: T.Any -> A, gen: Gen[T.Any])
+    data _Bind(gen: Gen[T.Any], func: T.Any -> Gen[A], shortcut: bool)
+    data _Ap(gen: Gen[T.Any], arg: T.Any)
+    data _Select(gen: Gen[T.Any], func: Gen[T.Any])
+    data _At(path: T.Tuple[bool, ...], gen: Gen[A])
+    data _Delay(thunk: () -> Gen[A])
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Gen[B] = _Pure(x)
+
+        def __fmap__[B](self, func: A -> B) -> Gen[B] = _Map(func, self)
+
+        def __bind__[B](self, func: A -> Gen[B]) -> Gen[B] = _Bind(self, func, True)
+
+        def __ap__(self, other: T.Any) -> Gen[T.Any] = _Ap(self, other)
+
+        def __select__(self, other: T.Any) -> Gen[T.Any] = _Select(self, other)
+
+        @staticmethod
+        def __fail__(msg: str) -> Gen[T.Any]:
+            raise ValueError(msg)
+
+        def __repr__(self) -> str = "<Gen>"
+
+
+# A function applied to several generators' values, as liftA2 and traverse do it,
+# is a generator whose function is a generator, and so on. However that's
+# nested, each argument gets the sample tree that it would in
+#
+#     do x <- m1; do y <- m2; do z <- m3; ...
+#
+# so that an element of a list keeps its value when the list gets shorter.
+
+
+union _Step:
+    data _Call(func: T.Any -> T.Any)
+    data _Arg(gen: T.Any)
+
+
+def _first_of(gen: T.Any, after: T.Any = ()) -> (T.Any; T.Any):
+    """The generator that gen runs first, and the steps after it, as nested pairs."""
+    match gen:
+        case _Ap(func, arg):
+            return _first_of(func, (_Arg(arg), after))
+        case _Map(func, inner):
+            return _first_of(inner, (_Call(func), after))
+        case _:
+            return (gen, after)
+
+
+# What to do with a generator's value, on a stack of nested pairs:
+
+
+union _Frame:
+    data _MapK(func: T.Any -> T.Any)
+
+    data _BindK(
+        sample: Sample,
+        left: SampleTree,
+        right: SampleTree,
+        func: T.Any -> T.Any,
+        shortcut: bool,
+    )
+
+    data _ArgK(
+        sample: Sample,
+        left: SampleTree,
+        right: SampleTree,
+        func: T.Any,
+        after: T.Any,
+    )
+
+    data _FirstK(sample: Sample, left: SampleTree, right: SampleTree, after: T.Any)
+
+    data _SelectK(
+        sample: Sample,
+        left: SampleTree,
+        right: SampleTree,
+        func: Gen[T.Any],
+    )
+
+    data _RightK(
+        sample: Sample,
+        left: SampleTree,
+        right: SampleTree,
+        lefts: Shrinks,
+        shortcut: bool,
+    )
+
+    data _AtK(tree: SampleTree, path: T.Tuple[bool, ...])
+
+
+_example: Gen[T.Any] = _Pure(None)
+
+
+def _evaluate(gen: T.Any, tree: SampleTree, frames: T.Any) -> (T.Any; Shrinks):
+    match gen:
+        case _Map(func, inner):
+            return _evaluate(inner, tree, (_MapK(func), frames))
+        case _Bind(inner, func, shortcut):
+            s, l, r = view(tree)
+            return _evaluate(inner, l, (_BindK(s, l, r, func, shortcut), frames))
+        case _Ap(_, _):
+            first, after = _first_of(gen)
+            s2, l2, r2 = view(tree)
+            return _evaluate(first, l2, (_FirstK(s2, l2, r2, after), frames))
+        case _Draw(run):
+            value, shrinks = run(tree)
+            return _answer(value, shrinks, frames)
+        case _Pure(x):
+            return _answer(x, NoShrinks(), frames)
+        case _Select(inner, other):
+            s1, l1, r1 = view(tree)
+            return _evaluate(inner, l1, (_SelectK(s1, l1, r1, other), frames))
+        case _At(path, inner):
+            return _evaluate(
+                inner, _down(path, tree), (_AtK(tree, path), frames)
+            )
+        case _Delay(thunk):
+            return _evaluate(thunk(), tree, frames)
+        case _:
+            if not gen `isinstance` Polymorphic:
+                raise TypeError("expected a falsify generator, but got " + repr(gen))
+            return _evaluate(gen `asActionOf` _example, tree, frames)
+
+
+def _apply(x: T.Any, after: T.Any, tree: SampleTree, frames: T.Any) -> (T.Any; Shrinks):
+    """Goes on with the steps after x."""
+    if not after:
+        return _answer(x, NoShrinks(), frames)
+    step, rest = after
+    match step:
+        case _Call(func):
+            return _apply(func(x), rest, tree, frames)
+        case _Arg(gen):
+            s, l, r = view(tree)
+            return _evaluate(gen, l, (_ArgK(s, l, r, x, rest), frames))
+        case _:
+            raise TypeError("not a step: " + repr(step))
+
+
+def _answer(x: T.Any, shrinks: Shrinks, frames: T.Any) -> (T.Any; Shrinks):
+    if not frames:
+        return (x, shrinks)
+    frame, rest = frames
+    match frame:
+        case _MapK(func):
+            return _answer(func(x), shrinks, rest)
+        case _BindK(s, l, r, func, shortcut):
+            return _evaluate(func(x), r, (_RightK(s, l, r, shrinks, shortcut), rest))
+        case _RightK(s, l, r, lefts, shortcut):
+            return _answer(x, Below(s, l, r, lefts, shrinks, shortcut), rest)
+        case _FirstK(s, l, r, after):
+            return _apply(x, after, r, (_RightK(s, l, r, shrinks, True), rest))
+        case _ArgK(s, l, r, func, after):
+            return _apply(func(x), after, r, (_RightK(s, l, r, shrinks, True), rest))
+        case _SelectK(s, l, r, other):
+            if x `isinstance` Left:
+                return _evaluate(
+                    other,
+                    r,
+                    (_RightK(s, l, r, shrinks, True), (_MapK(f => f(x.x)), rest)),
+                )
+            return _answer(x.x, Below(s, l, r, shrinks, NoShrinks(), True), rest)
+        case _AtK(tree, path):
+            return _answer(x, Along(tree, path, shrinks), rest)
+        case _:
+            raise TypeError("not a frame: " + repr(frame))
+
+
+def evaluate[A](gen: Gen[A], tree: SampleTree) -> (A; Shrinks) =
+    """A generator's value for a tree, and where the tree could be smaller."""
+    _evaluate(gen, tree, ())
+
+
+def runGen[A](gen: Gen[A], tree: SampleTree) -> (A; SampleTree$[]) =
+    """
+    runGen :: Gen a -> SampleTree -> (a, [SampleTree])
+    -- a generator's value for a tree, and the trees to try to shrink it with
+    """
+    (x, smaller(shrinks)) where:
+        x, shrinks = evaluate(gen, tree)
+
+
+def bindWithoutShortcut[A, B](gen: Gen[A], func: A -> Gen[B]) -> Gen[B] =
+    """
+    bindWithoutShortcut :: Gen a -> (a -> Gen b) -> Gen b
+    -- a bind that doesn't try to shrink everything to the minimum at once;
+    --  for debugging falsify
+    """
+    _Bind(gen, func, False)
+
+
+def minimalValue[A](gen: Gen[A]) -> A =
+    """
+    minimalValue :: Gen a -> a
+    -- the simplest value, from the tree that's 0 everywhere
+    """
+    evaluate(gen, minimal)[0]
+
+
+# Without laziness:
+
+
+data Lazy[A](force: () -> A):
+    """
+    A value that's worked out the first time it's asked for, by calling it.
+    """
+    def __call__(self) -> A = self.force()
+
+
+def lazily[A](gen: Gen[A]) -> Gen[Lazy[A]] =
+    """
+    lazily :: Gen a -> Gen a
+    -- a generator of values that are only generated once they're called, for
+    --  ones that are too big, or infinite, which Haskell's generators can
+    --  just make:
+    --
+    --  @do
+    --  async def genStream() -> Gen[Stream]:
+    --      x = await Gen.prim
+    --      xs = await Gen.lazily(genStream())
+    --      return pure(Stream(x, xs))
+    """
+    _Draw(_lazily$(gen))
+
+
+def _lazily(gen: Gen[T.Any], tree: SampleTree) -> (Lazy[T.Any]; Shrinks) =
+    (Lazy(() => result()[0]), Later(() => result()[1])) where:
+        result = memoize()(() => evaluate(gen, tree))
+
+
+def delay[A](thunk: () -> Gen[A]) -> Gen[A] =
+    """A generator that's made when it's run."""
+    _Delay(thunk)
+
+
+# Independence:
+
+
+case def _down:
+    """The tree that path leads to."""
+    type(path: T.Tuple[bool, ...], tree: SampleTree) -> SampleTree
+    case((), tree) = tree
+    case((is_right, *rest), tree) = _down(
+        tuple(rest), view(tree)[2] if is_right else view(tree)[1]
+    )
+
+
+def _elias_gamma(n: int) -> T.Tuple[bool, ...] =
+    """A prefix-free code for the integers, in which the ones near 0 are short."""
+    (n < 1,) + (False,) * (len(digits) - 1) + tuple(c == "1" for c in digits) where:
+        digits = f"{n if n >= 1 else 1 - n:b}"
+
+
+def perturb[A](n: int, gen: Gen[A]) -> Gen[A] =
+    """
+    perturb :: Integral a => a -> Gen b -> Gen b
+    -- runs gen on a part of the tree that's only for n, so that its samples
+    --  have nothing to do with those for another number
+    """
+    _At(_elias_gamma(int(n)), gen)
+
+
+def bindIntegral[B](gen: Gen[int], func: int -> Gen[B]) -> Gen[B] =
+    """
+    bindIntegral :: Integral a => Gen a -> (a -> Gen b) -> Gen b
+    -- a bind for which what func gives is generated, and shrinks, in its own
+    --  way for each number
+    """
+    _Bind(gen, n => perturb(n, func(n)), True)
+
+
+# Primitive generators:
+
+
+def primWith(shrinker: Sample -> int$[]) -> Gen[Sample] =
+    """
+    primWith :: (Sample -> [Word64]) -> Gen Sample
+    -- a sample, and what to shrink it to
+    """
+    _Draw(_sample$(shrinker))
+
+
+def _sample(shrinker: Sample -> int$[], tree: SampleTree) -> (Sample; Shrinks) =
+    (s, AtRoot(() => map(x => Node(Shrunk(x), l, r), shrinker(s)))) where:
+        s, l, r = view(tree)
+
+
+#: prim :: Gen Word64
+#: -- any 64 bits, shrinking towards 0 with a binary search
+prim: Gen[int] = _Map(sampleValue, primWith(sampleValue ..> binarySearch))
+
+
+def exhaustive(n: int) -> Gen[int] =
+    """
+    exhaustive :: Word64 -> Gen Word64
+    -- a number up to n (and usually n itself), which shrinks by trying every
+    --  smaller one; for testing how things shrink
+    """
+    _Map(
+        s => min(n, s.sample),
+        primWith(s => range(0, min(s.sample, n + 1))),
+    )
+
+
+#: captureLocalTree :: Gen SampleTree
+#: -- the tree that the generator is run on; doesn't shrink
+captureLocalTree: Gen[SampleTree] = _Draw(tree => (tree, NoShrinks()))
+
+
+def withoutShrinking[A](gen: Gen[A]) -> Gen[A] =
+    """
+    withoutShrinking :: Gen a -> Gen a
+    -- although its samples can still shrink if it's run on a part of the tree
+    --  that another generator was run on before
+    """
+    _Draw(tree => (evaluate(gen, tree)[0], NoShrinks()))
+
+
+__all__ = [
+    "Gen",
+    "Lazy",
+    "Shrinks",
+    "Candidate",
+    "candidates",
+    "wholeTree",
+    "smaller",
+    "evaluate",
+    "runGen",
+    "bindWithoutShortcut",
+    "minimalValue",
+    "lazily",
+    "delay",
+    "perturb",
+    "bindIntegral",
+    "primWith",
+    "prim",
+    "exhaustive",
+    "captureLocalTree",
+    "withoutShrinking",
+]

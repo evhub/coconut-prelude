@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b7c5817
+# __coconut_hash__ = 0x6d0a3767
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../../prelude-source/Data/Avro/HasAvroSchema.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -73,7 +73,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -294,7 +294,7 @@ else:  #123 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #131 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #131 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #131 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, str):  #131 (line in Coconut source)
+                if (_coconut.isinstance)(_coconut_match_temp_0, str):  #131 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_0  #131 (line in Coconut source)
                     if not _coconut_match_kwargs:  #131 (line in Coconut source)
                         _coconut_match_check_0 = True  #131 (line in Coconut source)
@@ -453,7 +453,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_schema)  #177 (line in Coconut
 
 
 def _is_class(origin: T.Any, classes: T.Any) -> bool:  #185 (line in Coconut source)
-    return (isinstance)(origin, type) and (issubclass)(origin, classes)  #186 (line in Coconut source)
+    return (_coconut.isinstance)(origin, type) and (issubclass)(origin, classes)  #186 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_class)  #185 (line in Coconut source)
@@ -523,7 +523,7 @@ if TYPE_CHECKING:  #192 (line in Coconut source)
         if (_is_class)(_coconut_case_origin_8, Wrapper):  #221 (line in Coconut source)
             return _schema(fields_of(_coconut_case_origin_8, _coconut_case_args_5)[0].tp)  #222 (line in Coconut source)
         _coconut_case_origin_9 = _coconut_case_args_6 = _coconut_sentinel  #223 (line in Coconut source)
-        if variants_of(_coconut_case_origin_9) == () and (isinstance)(_coconut_case_origin_9, type) and has_fields(_coconut_case_origin_9):  #226 (line in Coconut source)
+        if variants_of(_coconut_case_origin_9) == () and (_coconut.isinstance)(_coconut_case_origin_9, type) and has_fields(_coconut_case_origin_9):  #226 (line in Coconut source)
             return _record(_coconut_case_origin_9, _coconut_case_args_6, _coconut_case_origin_9)  #228 (line in Coconut source)
         _coconut_case_origin_10 = _coconut_case_args_7 = _coconut_sentinel  #229 (line in Coconut source)
         if _coconut_case_origin_10 in variants_of(_coconut_case_origin_10):  #229 (line in Coconut source)
@@ -751,7 +751,7 @@ else:  #192 (line in Coconut source)
             if _coconut_match_check_1:  #223 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #223 (line in Coconut source)
                 args = _coconut_match_set_name_args  #223 (line in Coconut source)
-                if variants_of(origin) == () and (isinstance)(origin, type) and has_fields(origin):  #226 (line in Coconut source)
+                if variants_of(origin) == () and (_coconut.isinstance)(origin, type) and has_fields(origin):  #226 (line in Coconut source)
 
                     return _coconut_tail_call_of(_record)(origin, args, origin)  #228 (line in Coconut source)
                 else:  #226 (line in Coconut source)
@@ -832,7 +832,7 @@ else:  #192 (line in Coconut source)
 
 def _given_schema(tp: T.Any) -> T.Any:  #238 (line in Coconut source)
     """The schema that avroNamed gave a type."""  #239 (line in Coconut source)
-    return naming_of(tp).schema if (isinstance)(tp, type) else None  #240 (line in Coconut source)
+    return naming_of(tp).schema if (_coconut.isinstance)(tp, type) else None  #240 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_given_schema)  #238 (line in Coconut source)
@@ -1023,7 +1023,7 @@ def _with_defaults(env: Resolve, schema: Schema) -> Schema:  #323 (line in Cocon
     return _coconut_tail_call_of(map_fields)(  #324 (line in Coconut source)
         lambda field: (  #325 (line in Coconut source)
             _with_default(env, field, field.fldDefault.value)  #326 (line in Coconut source)
-            if (isinstance)(field.fldDefault, _Unread)  #327 (line in Coconut source)
+            if (_coconut.isinstance)(field.fldDefault, _Unread)  #327 (line in Coconut source)
             else field),  #328 (line in Coconut source)
         schema)  #330 (line in Coconut source)
 
@@ -1129,7 +1129,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #352 (line in Coconut source)
             _coconut_match_set_name_name = _coconut_sentinel  #352 (line in Coconut source)
             name = _coconut_sentinel  #352 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, NamedType):  #352 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, NamedType if TYPE_CHECKING or _coconut_type(NamedType) is _coconut_type else _coconut_checkable(NamedType)):  #352 (line in Coconut source)
             _coconut_match_temp_32 = _coconut_match_fields(_coconut_case_match_to_1, NamedType, 'NamedType', 1)  # type: _coconut_matched_fields  #352 (line in Coconut source)
             if _coconut_match_temp_32 is not None:  #352 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_match_temp_32[0]  #352 (line in Coconut source)
@@ -1150,7 +1150,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
         if _coconut_case_match_check_1 is False:  #353 (line in Coconut source)
             if TYPE_CHECKING:  #353 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #353 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Null):  #353 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Null if TYPE_CHECKING or _coconut_type(Null) is _coconut_type else _coconut_checkable(Null)):  #353 (line in Coconut source)
                 _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_1, Null, 'Null', 0)  # type: _coconut_matched_fields  #353 (line in Coconut source)
                 if _coconut_match_temp_33 is not None:  #353 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #353 (line in Coconut source)
@@ -1159,7 +1159,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
         if _coconut_case_match_check_1 is False:  #354 (line in Coconut source)
             if TYPE_CHECKING:  #354 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #354 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Boolean):  #354 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Boolean if TYPE_CHECKING or _coconut_type(Boolean) is _coconut_type else _coconut_checkable(Boolean)):  #354 (line in Coconut source)
                 _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_1, Boolean, 'Boolean', 0)  # type: _coconut_matched_fields  #354 (line in Coconut source)
                 if _coconut_match_temp_34 is not None:  #354 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #354 (line in Coconut source)
@@ -1171,7 +1171,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, (_coconut.unhandled_data_type(NamedType, 1)[0] or NamedType, _coconut.unhandled_data_type(Null, 0)[0] or Null, _coconut.unhandled_data_type(Boolean, 0)[0] or Boolean))  #355 (line in Coconut source)
                 _coconut_match_set_name_logical = _coconut_sentinel  #355 (line in Coconut source)
                 logical = _coconut_sentinel  #355 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Int):  #355 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Int if TYPE_CHECKING or _coconut_type(Int) is _coconut_type else _coconut_checkable(Int)):  #355 (line in Coconut source)
                 _coconut_match_temp_35 = _coconut_match_fields(_coconut_case_match_to_1, Int, 'Int', 1)  # type: _coconut_matched_fields  #355 (line in Coconut source)
                 if _coconut_match_temp_35 is not None:  #355 (line in Coconut source)
                     _coconut_match_set_name_logical = _coconut_match_temp_35[0]  #355 (line in Coconut source)
@@ -1188,7 +1188,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(Int, 1)[0] or Int)  #356 (line in Coconut source)
                 _coconut_match_set_name_logical = _coconut_sentinel  #356 (line in Coconut source)
                 logical = _coconut_sentinel  #356 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Long):  #356 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Long if TYPE_CHECKING or _coconut_type(Long) is _coconut_type else _coconut_checkable(Long)):  #356 (line in Coconut source)
                 _coconut_match_temp_36 = _coconut_match_fields(_coconut_case_match_to_1, Long, 'Long', 1)  # type: _coconut_matched_fields  #356 (line in Coconut source)
                 if _coconut_match_temp_36 is not None:  #356 (line in Coconut source)
                     _coconut_match_set_name_logical = _coconut_match_temp_36[0]  #356 (line in Coconut source)
@@ -1203,7 +1203,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
             if TYPE_CHECKING:  #357 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #357 (line in Coconut source)
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(Long, 1)[0] or Long)  #357 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Float):  #357 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Float if TYPE_CHECKING or _coconut_type(Float) is _coconut_type else _coconut_checkable(Float)):  #357 (line in Coconut source)
                 _coconut_match_temp_37 = _coconut_match_fields(_coconut_case_match_to_1, Float, 'Float', 0)  # type: _coconut_matched_fields  #357 (line in Coconut source)
                 if _coconut_match_temp_37 is not None:  #357 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #357 (line in Coconut source)
@@ -1215,7 +1215,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
             if TYPE_CHECKING:  #358 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #358 (line in Coconut source)
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(Float, 0)[0] or Float)  #358 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Double):  #358 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Double if TYPE_CHECKING or _coconut_type(Double) is _coconut_type else _coconut_checkable(Double)):  #358 (line in Coconut source)
                 _coconut_match_temp_38 = _coconut_match_fields(_coconut_case_match_to_1, Double, 'Double', 0)  # type: _coconut_matched_fields  #358 (line in Coconut source)
                 if _coconut_match_temp_38 is not None:  #358 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #358 (line in Coconut source)
@@ -1229,7 +1229,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(Double, 0)[0] or Double)  #359 (line in Coconut source)
                 _coconut_match_set_name_logical = _coconut_sentinel  #359 (line in Coconut source)
                 logical = _coconut_sentinel  #359 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, String):  #359 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, String if TYPE_CHECKING or _coconut_type(String) is _coconut_type else _coconut_checkable(String)):  #359 (line in Coconut source)
                 _coconut_match_temp_39 = _coconut_match_fields(_coconut_case_match_to_1, String, 'String', 1)  # type: _coconut_matched_fields  #359 (line in Coconut source)
                 if _coconut_match_temp_39 is not None:  #359 (line in Coconut source)
                     _coconut_match_set_name_logical = _coconut_match_temp_39[0]  #359 (line in Coconut source)
@@ -1246,7 +1246,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(String, 1)[0] or String)  #360 (line in Coconut source)
                 _coconut_match_set_name_logical = _coconut_sentinel  #360 (line in Coconut source)
                 logical = _coconut_sentinel  #360 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Bytes):  #360 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Bytes if TYPE_CHECKING or _coconut_type(Bytes) is _coconut_type else _coconut_checkable(Bytes)):  #360 (line in Coconut source)
                 _coconut_match_temp_40 = _coconut_match_fields(_coconut_case_match_to_1, Bytes, 'Bytes', 1)  # type: _coconut_matched_fields  #360 (line in Coconut source)
                 if _coconut_match_temp_40 is not None:  #360 (line in Coconut source)
                     _coconut_match_set_name_logical = _coconut_match_temp_40[0]  #360 (line in Coconut source)
@@ -1265,7 +1265,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 _coconut_match_set_name_logical = _coconut_sentinel  #361 (line in Coconut source)
                 size = _coconut_sentinel  #361 (line in Coconut source)
                 logical = _coconut_sentinel  #361 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Fixed):  #361 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Fixed if TYPE_CHECKING or _coconut_type(Fixed) is _coconut_type else _coconut_checkable(Fixed)):  #361 (line in Coconut source)
                 _coconut_match_temp_41 = _coconut_match_fields(_coconut_case_match_to_1, Fixed, 'Fixed', 4)  # type: _coconut_matched_fields  #361 (line in Coconut source)
                 if _coconut_match_temp_41 is not None:  #361 (line in Coconut source)
                     _coconut_match_set_name_size = _coconut_match_temp_41[1]  #361 (line in Coconut source)
@@ -1285,7 +1285,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, _coconut.unhandled_data_type(Fixed, 4)[0] or Fixed)  #365 (line in Coconut source)
                 _coconut_match_set_name_symbols = _coconut_sentinel  #364 (line in Coconut source)
                 symbols = _coconut_sentinel  #364 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Enum):  #364 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Enum if TYPE_CHECKING or _coconut_type(Enum) is _coconut_type else _coconut_checkable(Enum)):  #364 (line in Coconut source)
                 _coconut_match_temp_42 = _coconut_match_fields(_coconut_case_match_to_1, Enum, 'Enum', 5)  # type: _coconut_matched_fields  #364 (line in Coconut source)
                 if _coconut_match_temp_42 is not None:  #364 (line in Coconut source)
                     _coconut_match_set_name_symbols = _coconut_match_temp_42[1]  #364 (line in Coconut source)
@@ -1302,7 +1302,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #367 (line in Coconut source)
                 _coconut_match_set_name_item = _coconut_sentinel  #367 (line in Coconut source)
                 item = _coconut_sentinel  #367 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Array):  #367 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Array if TYPE_CHECKING or _coconut_type(Array) is _coconut_type else _coconut_checkable(Array)):  #367 (line in Coconut source)
                 _coconut_match_temp_43 = _coconut_match_fields(_coconut_case_match_to_1, Array, 'Array', 1)  # type: _coconut_matched_fields  #367 (line in Coconut source)
                 if _coconut_match_temp_43 is not None:  #367 (line in Coconut source)
                     _coconut_match_set_name_item = _coconut_match_temp_43[0]  #367 (line in Coconut source)
@@ -1316,7 +1316,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #368 (line in Coconut source)
                 _coconut_match_set_name_values = _coconut_sentinel  #368 (line in Coconut source)
                 values = _coconut_sentinel  #368 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Map):  #368 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Map if TYPE_CHECKING or _coconut_type(Map) is _coconut_type else _coconut_checkable(Map)):  #368 (line in Coconut source)
                 _coconut_match_temp_44 = _coconut_match_fields(_coconut_case_match_to_1, Map, 'Map', 1)  # type: _coconut_matched_fields  #368 (line in Coconut source)
                 if _coconut_match_temp_44 is not None:  #368 (line in Coconut source)
                     _coconut_match_set_name_values = _coconut_match_temp_44[0]  #368 (line in Coconut source)
@@ -1332,7 +1332,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 assert not _coconut.isinstance(schema, (_coconut.unhandled_data_type(Enum, 5)[0] or Enum, _coconut.unhandled_data_type(Array, 1)[0] or Array, _coconut.unhandled_data_type(Map, 1)[0] or Map))  #371 (line in Coconut source)
                 _coconut_match_set_name_fields = _coconut_sentinel  #371 (line in Coconut source)
                 fields = _coconut_sentinel  #371 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Record):  #371 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Record if TYPE_CHECKING or _coconut_type(Record) is _coconut_type else _coconut_checkable(Record)):  #371 (line in Coconut source)
                 _coconut_match_temp_45 = _coconut_match_fields(_coconut_case_match_to_1, Record, 'Record', 4)  # type: _coconut_matched_fields  #371 (line in Coconut source)
                 if _coconut_match_temp_45 is not None:  #371 (line in Coconut source)
                     _coconut_match_set_name_fields = _coconut_match_temp_45[1]  #371 (line in Coconut source)
@@ -1352,7 +1352,7 @@ def _default(env: Resolve, schema: Schema, x: T.Any) -> DefaultValue:  #349 (lin
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #380 (line in Coconut source)
                 _coconut_match_set_name_options = _coconut_sentinel  #380 (line in Coconut source)
                 options = _coconut_sentinel  #380 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Union):  #380 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Union if TYPE_CHECKING or _coconut_type(Union) is _coconut_type else _coconut_checkable(Union)):  #380 (line in Coconut source)
                 _coconut_match_temp_46 = _coconut_match_fields(_coconut_case_match_to_1, Union, 'Union', 1)  # type: _coconut_matched_fields  #380 (line in Coconut source)
                 if _coconut_match_temp_46 is not None:  #380 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_temp_46[0]  #380 (line in Coconut source)
@@ -1382,7 +1382,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_default)  #349 (line in Coconu
 
 @_coconut_tco  #389 (line in Coconut source)
 def _as_bytes(raw: T.Any, size: _coconut.typing.Optional[int]) -> bytes:  #389 (line in Coconut source)
-    if (isinstance)(raw, bytes):  #390 (line in Coconut source)
+    if (_coconut.isinstance)(raw, bytes):  #390 (line in Coconut source)
         return raw  #390 (line in Coconut source)
     return _coconut_tail_call_of(to_bytes)(raw, size)  #390 (line in Coconut source)
 

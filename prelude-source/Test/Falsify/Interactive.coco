@@ -1,0 +1,75 @@
+"""
+Test.Falsify.Interactive: trying out falsify's generators and properties.
+
+    unIO(sample(Gen.list(Range.inclusive((0, 10)), Gen.prim)))
+    unIO(shrink((. < 100), Gen.prim))
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Left, Maybe, Right, maybe
+from prelude.Hedgehog.Internal.Seed import Seed, random as _random
+from prelude.Test.Falsify.Driver import Options, ReplaySeed, failure, failure_
+from prelude.Test.Falsify.Driver import falsify as _falsify
+from prelude.Test.Falsify.Internal.Generator import Gen, evaluate
+from prelude.Test.Falsify.Internal.Property import Property, testGen_
+from prelude.Test.Falsify.SampleTree import fromPRNG
+
+
+def falsify(prop: Property[T.Any]) -> IO[Maybe[T.Any]] =
+    """
+    falsify :: Property' e a -> IO (Maybe e)
+    -- the error that a property fails with after shrinking, if it does
+    """
+    _falsify(Options(), prop).__fmap__(x => failure(x).__fmap__(.[1]))
+
+
+def falsify_(prop: Property[T.Any]) -> IO[Maybe[T.List[T.Any]]] =
+    """
+    falsify' :: Property' e a -> IO (Maybe (NonEmpty e))
+    -- the error before shrinking, and after each step
+    """
+    _falsify(Options(), prop).__fmap__(x => failure_(x).__fmap__(.[1]))
+
+
+def sample[A](g: Gen[A]) -> IO[A] =
+    """
+    sample :: Gen a -> IO a
+    """
+    _random.__fmap__(seed => evaluate(g, fromPRNG(seed))[0])
+
+
+def sampleUsing[A](seed: ReplaySeed, g: Gen[A]) -> A =
+    """
+    sampleUsing :: ReplaySeed -> Gen a -> a
+    """
+    evaluate(g, fromPRNG(Seed(seed.replaySeed, seed.replayGamma)))[0]
+
+
+def shrink[A](p: A -> bool, g: Gen[A]) -> IO[Maybe[A]] =
+    """
+    shrink :: (a -> Bool) -> Gen a -> IO (Maybe a)
+    -- looks for a value that p isn't true for, and shrinks it
+    """
+    falsify(testGen_((x => Right(None) if p(x) else Left(x)), g))
+
+
+def shrink_[A, E](p: A -> Maybe[E], g: Gen[A]) -> IO[Maybe[T.List[E]]] =
+    """
+    shrink' :: (a -> Maybe e) -> Gen a -> IO (Maybe (NonEmpty e))
+    -- looks for a value that p gives a Just for, and gives what was in it, and
+    --  then what it was after each step
+    """
+    falsify_(testGen_((x => maybe(Right(None), Left, p(x))), g))
+
+
+__all__ = [
+    "falsify",
+    "falsify_",
+    "sample",
+    "sampleUsing",
+    "shrink",
+    "shrink_",
+    "ReplaySeed",
+]

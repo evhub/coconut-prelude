@@ -1,0 +1,100 @@
+"""
+Test.Falsify.Generator: falsify's generators.
+
+    import prelude.Test.Falsify.Generator as Gen
+    import prelude.Test.Falsify.Range as Range
+
+    Gen.list(Range.inclusive((0, 10)), Gen.int(Range.inclusive((0, 100))))
+
+A generator never needs a function that shrinks its values: see Gen.Gen.
+"""
+
+from prelude.Test.Falsify.Internal.Compound import (
+    \list,
+    bst,
+    choose,
+    elem,
+    frequency,
+    mark,
+    oneof,
+    path,
+    pathAny,
+    permutation,
+    pick,
+    pickBiased,
+    shuffle,
+    tree,
+)
+from prelude.Test.Falsify.Internal.Function import fun, function
+from prelude.Test.Falsify.Internal.Generator import (
+    Gen,
+    Lazy,
+    bindIntegral,
+    bindWithoutShortcut,
+    captureLocalTree,
+    exhaustive,
+    lazily,
+    minimalValue,
+    perturb,
+    prim,
+    primWith,
+    withoutShrinking,
+)
+from prelude.Test.Falsify.Internal.Simple import (
+    \bool,
+    \int,
+    firstThen,
+    fromShrinkTree,
+    inRange,
+    properFraction,
+    shrinkToNothing,
+    shrinkToOneOf,
+    shrinkWith,
+    toShrinkTree,
+    toShrinkTreeWithContext,
+    wordN,
+)
+
+
+__all__ = [
+    "Gen",
+    "bool",
+    "inRange",
+    "int",
+    "choose",
+    "oneof",
+    "list",
+    "elem",
+    "pick",
+    "pickBiased",
+    "shuffle",
+    "permutation",
+    "frequency",
+    "tree",
+    "bst",
+    "path",
+    "pathAny",
+    "mark",
+    "fun",
+    "function",
+    "wordN",
+    "properFraction",
+    "withoutShrinking",
+    "shrinkToOneOf",
+    "firstThen",
+    "shrinkWith",
+    "shrinkToNothing",
+    "fromShrinkTree",
+    "toShrinkTree",
+    "toShrinkTreeWithContext",
+    "bindIntegral",
+    "perturb",
+    "prim",
+    "primWith",
+    "exhaustive",
+    "captureLocalTree",
+    "bindWithoutShortcut",
+    "minimalValue",
+    "Lazy",
+    "lazily",
+]

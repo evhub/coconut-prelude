@@ -1,0 +1,491 @@
+"""
+Test.Falsify.Internal.Property: falsify's properties, which are generators that
+can fail, and that keep a log.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.classes import Monadic, asActionOf, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_, toList
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.Falsify.ProperFraction import ProperFraction
+from prelude.GHC.Stack import SrcLoc, _calling_frame, _location
+from prelude.Test.Falsify.Context import Context, Execution, Initial, Static, Iteration
+from prelude.Test.Falsify.Internal.Compound import path
+from prelude.Test.Falsify.Internal.Generator import (
+    Gen, _Pure, captureLocalTree, delay, runGen,
+)
+from prelude.Test.Falsify.Internal.Shrinking import (
+    IsValidShrink, ShrinkExplanation, shrinkFrom, shrinkHistory, shrinkOutcome,
+)
+from prelude.Test.Falsify.Internal.Simple import toShrinkTreeWithContext
+from prelude.Test.Falsify.Predicate import Predicate, \eval
+
+
+# Test runs:
+
+
+union LogEntry:
+    """
+    data LogEntry = Generated CallStack String | Info String
+    """
+    data Generated(loc: Maybe[SrcLoc], value: str)
+    data Info(message: str)
+
+
+type Log = T.Tuple[LogEntry, ...]
+
+
+data TestRun(
+    runLog: Log = (),
+    runDeterministic: bool = True,
+    runLabels: T.Mapping[str, frozenset[str]] = frozendict(),
+):
+    """
+    data TestRun = TestRun {runLog :: Log, runDeterministic :: Bool, runLabels :: Map String (Set String)}
+    -- what happened (oldest first), whether nothing was generated, and the
+    --  values of each label
+    """
+
+
+union TestResult[A]:
+    """
+    data TestResult e a = TestPassed a | TestFailed e | TestDiscarded
+    """
+    data TestPassed(value: A)
+    data TestFailed(error: T.Any)
+    data TestDiscarded()
+
+
+data Counterexample(
+    counterexampleContext: Execution,
+    counterexampleError: T.Any,
+    counterexampleRun: TestRun,
+):
+    """
+    data Counterexample e
+    """
+
+
+case def resultIsValidShrink:
+    """
+    resultIsValidShrink :: Execution -> (TestResult e a, TestRun) -> IsValidShrink (Counterexample e) (Maybe a, TestRun)
+    """
+    type(
+        execution: Execution,
+        result: (TestResult[T.Any]; TestRun),
+    ) -> IsValidShrink[Counterexample, (Maybe[T.Any]; TestRun)]
+    case(execution, (TestFailed(e), run)) = Right(Counterexample(execution, e, run))
+    case(_, (TestDiscarded(), run)) = Left((nothing, run))
+    case(_, (TestPassed(x), run)) = Left((Just(x), run))
+
+
+# Properties:
+
+
+data Property[A](
+    run: (Context, TestRun) -> Gen[(TestResult[A]; TestRun)],
+) from Monadic[A]:
+    """
+    newtype Property' e a
+    type Property = Property' String
+    -- a test, which generates values with gen and fails with assert_:
+    --
+    --  @do
+    --  async def prop_reverse() -> Property[Unit]:
+    --      xs = await gen(Gen.list(Range.inclusive((0, 100)), Gen.int(Range.inclusive((0, 9)))))
+    --      return assert_(P.eq(("twice", reverse(reverse(xs))), ("xs", xs)))
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Property[B] = Property(
+        (_, run) => _Pure((TestPassed(x), run))
+    )
+
+    def __fmap__[B](self, func: A -> B) -> Property[B] = Property(
+        (ctx, run) => self.run(ctx, run).__fmap__(
+            def ((result, after)) => (_over(func, result), after)
+        )
+    )
+
+    def __bind__[B](self, func: A -> Property[B]) -> Property[B] = Property(
+        (ctx, run) => delay(() => self.run(ctx, run)).__bind__(
+            def ((result, after)) => _and_then(func, ctx, result, after)
+        )
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> Property[T.Any] = testFailed(msg)
+
+    def __repr__(self) -> str = "<Property>"
+
+
+case def _over:
+    type(func: T.Any -> T.Any, result: TestResult[T.Any]) -> TestResult[T.Any]
+    case(func, TestPassed(x)) = TestPassed(func(x))
+    case(_, result) = result
+
+
+case def _and_then:
+    """Goes on with a property unless the one before it failed."""
+    type(
+        func: T.Any -> T.Any,
+        ctx: Context,
+        result: TestResult[T.Any],
+        run: TestRun,
+    ) -> Gen[T.Any]
+    case(func, ctx, TestPassed(x), run) = (func(x) `asActionOf` _example).run(ctx, run)
+    case(_, _, result, run) = _Pure((result, run))
+
+
+_example: Property[None] = Property.__pure__(None)
+
+
+def runProperty[A](prop: Property[A], ctx: Context) -> Gen[(TestResult[A]; TestRun)] =
+    """
+    runProperty :: Property' e a -> Context -> Gen (TestResult e a, TestRun)
+    """
+    delay(() => prop.run(ctx, TestRun()))
+
+
+def _changing(func: TestRun -> TestRun) -> Property[None] =
+    Property((_, run) => _Pure((TestPassed(None), func(run))))
+
+
+def testFailed(err: T.Any) -> Property[T.Any] =
+    """
+    testFailed :: e -> Property' e a
+    """
+    Property((_, run) => _Pure((TestFailed(err), run)))
+
+
+#: discard :: Property' e a
+#: -- tries again with other values, without counting this test
+discard: Property[T.Any] = Property((_, run) => _Pure((TestDiscarded(), run)))
+
+
+def info(msg: str) -> Property[None] =
+    """
+    info :: String -> Property' e ()
+    -- adds to the log, which is shown if the test fails (or if it's verbose)
+    """
+    _logging((Info(msg),))
+
+
+def _logging(log: Log) -> Property[None] =
+    _changing(run => run._replace(runLog=run.runLog + log))
+
+
+def assert_(p: Predicate) -> Property[None]:
+    """
+    assert :: Predicate '[] -> Property' String ()
+    -- fails if the predicate (see Test.Falsify.Predicate) doesn't hold
+    """
+    match \eval(p):
+        case Left(err):
+            return testFailed(err)
+        case Right(_):
+            return Property.__pure__(None)
+
+
+def label(name: str, values: str$[]) -> Property[None] =
+    """
+    label :: String -> [String] -> Property' e ()
+    -- collect, for strs
+    """
+    _changing(run => run._replace(runLabels=frozendict({
+        **run.runLabels,
+        name: run.runLabels.get(name, frozenset()) | frozenset(values),
+    })))
+
+
+def collect(name: str, values: T.Any$[]) -> Property[None] =
+    """
+    collect :: Show a => String -> [a] -> Property' e ()
+    -- labels the test with values, to find out how many tests have each:
+    --  after collect("same key", [k1 == k2]), a success says what percentage
+    --  of the tests were False and True
+    """
+    label(name, map(show, values))
+
+
+#: getContext :: Property' e Context
+getContext: Property[Context] = Property(
+    (ctx, run) => _Pure((TestPassed(ctx), run))
+)
+
+
+def sized[A](func: ProperFraction -> A) -> Property[A] =
+    """
+    sized :: (ProperFraction -> a) -> Property' e a
+    -- what func gives for the part of the tests that have been done already,
+    --  such as a range that gets larger
+    """
+    getContext.__fmap__(
+        ctx => func(ProperFraction((ctx.iteration.thisTest - 1) / ctx.static.tests))
+    )
+
+
+# Generating:
+
+
+def _generate[A](
+    describe: A -> Maybe[str],
+    g: Gen[A],
+    loc: Maybe[SrcLoc],
+) -> Property[A] =
+    Property((_, run) => g.__fmap__(
+        x => (T.cast(T.Any, TestPassed)(x), run._replace(
+            runLog=maybe(run.runLog, s => (*run.runLog, Generated(loc, s)), describe(x)),
+            runDeterministic=False,
+        ))
+    ))
+
+
+def _caller() -> Maybe[SrcLoc]:
+    """Where in a program a generator is being used."""
+    frame = _calling_frame("prelude.Test.Falsify", _sys._getframe(1))
+    return nothing if frame is None else Just(_location(frame, frame.f_lineno))
+
+
+def gen[A](g: Gen[A]) -> Property[A]:
+    """
+    gen :: (HasCallStack, Show a) => Gen a -> Property' e a
+    -- generates a value, and logs it
+    """
+    loc = _caller()
+    return _generate((x => Just(show(x))), g, loc)
+
+
+def genWith[A](describe: A -> Maybe[str], g: Gen[A]) -> Property[A]:
+    """
+    genWith :: HasCallStack => (a -> Maybe String) -> Gen a -> Property' e a
+    -- gen, with how to show the value (or not to)
+    """
+    loc = _caller()
+    return _generate(describe, g, loc)
+
+
+def _quietly[A](g: Gen[A]) -> Property[A] = _generate(const(nothing), g, nothing)
+
+
+# Testing how things shrink:
+
+
+@do
+async def testShrinking(p: Predicate, prop: Property[None]) -> Property[None]:
+    """
+    testShrinking :: Show e => Predicate [e, e] -> Property' e () -> Property' String ()
+    -- whether p holds for each error that prop fails with and the next one that
+    --  it shrinks to, along some path. Discarded if prop doesn't fail. Haskell's
+    --  takes the iteration to run prop in separately, which here is the one
+    --  that this runs in.
+    """
+    ctx = await getContext
+    return testShrinkingForIteration(ctx.iteration, p, prop)
+
+
+@do
+async def testShrinkingForIteration(
+    iteration: Iteration,
+    p: Predicate,
+    prop: Property[None],
+) -> Property[None]:
+    """
+    testShrinkingForIteration :: Show e => Iteration -> Predicate [e, e] -> Property' e () -> Property' String ()
+    """
+    ctx = await getContext
+    tree = await _quietly(toShrinkTreeWithContext(
+        False, execution => runProperty(prop, Context(ctx.static, iteration, execution))
+    ))
+    way: Either[(Maybe[T.Any]; TestRun), T.Any] = await _quietly(
+        path((def ((execution, result)) => resultIsValidShrink(execution, result)), tree)
+    )
+    match way:
+        case Left((result, _)):
+            return pure(None) if result `isinstance` Just else discard
+        case Right(examples):
+            return _check_steps(p, list(toList(examples)))
+
+
+def _check_steps(p: Predicate, examples: Counterexample[]) -> Property[None] =
+    next(
+        (
+            mapM_(ident, [
+                info("Before shrinking:"),
+                _logging(x.counterexampleRun.runLog),
+                info("After shrinking:"),
+                _logging(y.counterexampleRun.runLog),
+                testFailed(result.x),
+            ])
+            for x, y in windowsof(2, examples)
+            for result in [\eval(
+                p(original=x.counterexampleError, shrunk=y.counterexampleError)
+            )]
+            if result `isinstance` Left
+        ),
+        Property.__pure__(None),
+    )
+
+
+@do
+async def testMinimum(p: Predicate, prop: Property[None]) -> Property[None]:
+    """
+    testMinimum :: Show e => Predicate '[e] -> Property' e () -> Property' String ()
+    -- whether p holds for the error that prop fails with in the end, after
+    --  shrinking. Discarded if prop doesn't fail.
+    """
+    ctx = await getContext
+    return testMinimumForIteration(ctx.iteration, p, prop)
+
+
+@do
+async def testMinimumForIteration(
+    iteration: Iteration,
+    p: Predicate,
+    prop: Property[None],
+) -> Property[None]:
+    """
+    testMinimumForIteration :: Show e => Iteration -> Predicate '[e] -> Property' e () -> Property' String ()
+    """
+    ctx = await getContext
+    tree = await _quietly(captureLocalTree)
+    (result, run), smaller = runGen(
+        runProperty(prop, Context(ctx.static, iteration, Initial())), tree
+    )
+    match result:
+        case TestFailed(e):
+            return _check_minimum(p, explain(
+                ctx.static,
+                iteration,
+                prop,
+                tree,
+                (Counterexample(Initial(), e, run), smaller),
+            ))
+        case _:
+            return discard
+
+
+def explain(
+    static: Static,
+    iteration: Iteration,
+    prop: Property[T.Any],
+    tree: T.Any,
+    found: (Counterexample; T.Any$[]),
+) -> ShrinkExplanation[Counterexample, (Maybe[T.Any]; TestRun)] =
+    """How a property's counterexample shrinks."""
+    shrinkFrom(
+        static,
+        iteration,
+        ctx => runProperty(prop, ctx).__fmap__(resultIsValidShrink$(ctx.execution)),
+        tree,
+        found,
+    )
+
+
+def _check_minimum(
+    p: Predicate,
+    explanation: ShrinkExplanation[Counterexample, (Maybe[T.Any]; TestRun)],
+) -> Property[None]:
+    example, rejected = shrinkOutcome(explanation)
+    match \eval(p(minimum=example.counterexampleError)):
+        case Right(_):
+            return mapM_(info, [
+                "Shrink history:",
+                *(show(x.counterexampleError) for x in shrinkHistory(explanation)),
+            ])
+        case Left(err):
+            runs = [run for _, run in maybe([], ident, rejected)]
+            return _logging((
+                *example.counterexampleRun.runLog,
+                *([Info("\nLogs for rejected potential next shrinks:")] if runs else []),
+                *(
+                    entry for i, run in enumerate(runs)
+                    for entry in (Info(f"\n** Rejected run {i}"), *run.runLog)
+                ),
+            )).__bind__(_ => testFailed(err))
+
+
+# Testing generators:
+
+
+def testGen[A](p: Predicate, g: Gen[A]) -> Property[None] =
+    """
+    testGen :: Show a => Predicate '[a] -> Gen a -> Property' String ()
+    -- whether p holds for what g generates
+    """
+    testGen_(x => \eval(p(generated=x)), g)
+
+
+def testGen_[A, B](check: A -> Either[T.Any, B], g: Gen[A]) -> Property[B] =
+    """
+    testGen' :: (a -> Either e b) -> Gen a -> Property' e b
+    """
+    Property((_, run) => g.__fmap__(
+        x => (_checked(check(x)), run._replace(runDeterministic=False))
+    ))
+
+
+case def _checked:
+    type(result: Either[T.Any, T.Any]) -> TestResult[T.Any]
+    case(Left(e)) = TestFailed(e)
+    case(Right(x)) = TestPassed(x)
+
+
+def testShrinkingOfGen[A](p: Predicate, g: Gen[A]) -> Property[None] =
+    """
+    testShrinkingOfGen :: Show a => Predicate [a, a] -> Gen a -> Property' String ()
+    -- whether p holds for each value of g and the next one that it could
+    --  shrink to
+    """
+    testShrinking(p, testGen_(Left, g))
+
+
+def testShrinkingOfGenForIteration[A](
+    iteration: Iteration,
+    p: Predicate,
+    g: Gen[A],
+) -> Property[None] =
+    """
+    testShrinkingOfGenForIteration :: Show a => Iteration -> Predicate [a, a] -> Gen a -> Property' String ()
+    """
+    testShrinkingForIteration(iteration, p, testGen_(Left, g))
+
+
+__all__ = [
+    "LogEntry",
+    "Generated",
+    "Info",
+    "Log",
+    "TestRun",
+    "TestResult",
+    "TestPassed",
+    "TestFailed",
+    "TestDiscarded",
+    "Counterexample",
+    "resultIsValidShrink",
+    "Property",
+    "runProperty",
+    "testFailed",
+    "discard",
+    "info",
+    "assert_",
+    "label",
+    "collect",
+    "getContext",
+    "sized",
+    "gen",
+    "genWith",
+    "testShrinking",
+    "testShrinkingForIteration",
+    "testMinimum",
+    "testMinimumForIteration",
+    "explain",
+    "testGen",
+    "testGen_",
+    "testShrinkingOfGen",
+    "testShrinkingOfGenForIteration",
+]

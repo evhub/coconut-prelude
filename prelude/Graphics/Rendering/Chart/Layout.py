@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4dd26806
+# __coconut_hash__ = 0xb2ae6037
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Layout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -1132,7 +1132,7 @@ def _axes(l: AnyLayout) -> _Axes:  #323 (line in Coconut source)
     left_ys = [y for p in lefts for y in p.all_points[1]]  #327 (line in Coconut source)
     right_ys = (  #328 (line in Coconut source)
         left_ys  #329 (line in Coconut source)
-        if (isinstance)(l, Layout)  #330 (line in Coconut source)
+        if (_coconut.isinstance)(l, Layout)  #330 (line in Coconut source)
         else [y for p in rights for y in p.all_points[1]])  #331 (line in Coconut source)
 
     @_coconut_tco  #334 (line in Coconut source)
@@ -1225,15 +1225,15 @@ def _to_grid(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:  #388 (line in Cocon
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #392 (line in Coconut source)
     if TYPE_CHECKING:  #392 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #392 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #392 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #392 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #392 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #392 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_temp_4[0]  #392 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_5, LegendStyle):  #392 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_5, LegendStyle if TYPE_CHECKING or _coconut_type(LegendStyle) is _coconut_type else _coconut_checkable(LegendStyle)):  #392 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, LegendStyle, 'LegendStyle', 0, ('position',))  # type: _coconut_matched_fields  #392 (line in Coconut source)
                 if _coconut_match_temp_6 is not None:  #392 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut.getattr(_coconut_match_temp_5, 'position', _coconut_sentinel)  #392 (line in Coconut source)
-                    if (_coconut_match_temp_7 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_7, LegendAbove)):  #392 (line in Coconut source)
+                    if (_coconut_match_temp_7 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_7, LegendAbove if TYPE_CHECKING or _coconut_type(LegendAbove) is _coconut_type else _coconut_checkable(LegendAbove))):  #392 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, LegendAbove, 'LegendAbove', 0)  # type: _coconut_matched_fields  #392 (line in Coconut source)
                         if _coconut_match_temp_8 is not None:  #392 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #392 (line in Coconut source)
@@ -1241,19 +1241,19 @@ def _to_grid(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:  #388 (line in Cocon
         joined = wideAbove(legend, plots)  #392 (line in Coconut source)
     else:  #393 (line in Coconut source)
         if not TYPE_CHECKING:  #393 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.isinstance(_coconut_case_match_to_0, Just)  #393 (line in Coconut source)
+            _coconut_case_fact_0 = _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just))  #393 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0:  #393 (line in Coconut source)
             if TYPE_CHECKING:  #393 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #393 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Just):  #393 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #393 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #393 (line in Coconut source)
                 if _coconut_match_temp_9 is not None:  #393 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_temp_9[0]  #393 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_10, LegendStyle):  #393 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_10, LegendStyle if TYPE_CHECKING or _coconut_type(LegendStyle) is _coconut_type else _coconut_checkable(LegendStyle)):  #393 (line in Coconut source)
                         _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, LegendStyle, 'LegendStyle', 0, ('position',))  # type: _coconut_matched_fields  #393 (line in Coconut source)
                         if _coconut_match_temp_11 is not None:  #393 (line in Coconut source)
                             _coconut_match_temp_12 = _coconut.getattr(_coconut_match_temp_10, 'position', _coconut_sentinel)  #393 (line in Coconut source)
-                            if (_coconut_match_temp_12 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_12, LegendRight)):  #393 (line in Coconut source)
+                            if (_coconut_match_temp_12 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_12, LegendRight if TYPE_CHECKING or _coconut_type(LegendRight) is _coconut_type else _coconut_checkable(LegendRight))):  #393 (line in Coconut source)
                                 _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, LegendRight, 'LegendRight', 0)  # type: _coconut_matched_fields  #393 (line in Coconut source)
                                 if _coconut_match_temp_13 is not None:  #393 (line in Coconut source)
                                     _coconut_case_match_check_0 = True  #393 (line in Coconut source)
@@ -1263,15 +1263,15 @@ def _to_grid(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:  #388 (line in Cocon
             if TYPE_CHECKING or _coconut_case_fact_0:  #394 (line in Coconut source)
                 if TYPE_CHECKING:  #394 (line in Coconut source)
                     _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #394 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, Just):  #394 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #394 (line in Coconut source)
                     _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #394 (line in Coconut source)
                     if _coconut_match_temp_14 is not None:  #394 (line in Coconut source)
                         _coconut_match_temp_15 = _coconut_match_temp_14[0]  #394 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_15, LegendStyle):  #394 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_15, LegendStyle if TYPE_CHECKING or _coconut_type(LegendStyle) is _coconut_type else _coconut_checkable(LegendStyle)):  #394 (line in Coconut source)
                             _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, LegendStyle, 'LegendStyle', 0, ('position',))  # type: _coconut_matched_fields  #394 (line in Coconut source)
                             if _coconut_match_temp_16 is not None:  #394 (line in Coconut source)
                                 _coconut_match_temp_17 = _coconut.getattr(_coconut_match_temp_15, 'position', _coconut_sentinel)  #394 (line in Coconut source)
-                                if (_coconut_match_temp_17 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_17, LegendLeft)):  #394 (line in Coconut source)
+                                if (_coconut_match_temp_17 is not _coconut_sentinel) and (_coconut.isinstance(_coconut_match_temp_17, LegendLeft if TYPE_CHECKING or _coconut_type(LegendLeft) is _coconut_type else _coconut_checkable(LegendLeft))):  #394 (line in Coconut source)
                                     _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, LegendLeft, 'LegendLeft', 0)  # type: _coconut_matched_fields  #394 (line in Coconut source)
                                     if _coconut_match_temp_18 is not None:  #394 (line in Coconut source)
                                         _coconut_case_match_check_0 = True  #394 (line in Coconut source)
@@ -1331,7 +1331,7 @@ def _legends(  #425 (line in Coconut source)
     return _coconut_tail_call_of(gridToRenderable)(besideN([  #432 (line in Coconut source)
         tval(_legend(l, lefts)),  #433 (line in Coconut source)
         room,  #434 (line in Coconut source)
-        *([tval(_legend(l, rights)),] if (isinstance)(l, LayoutLR) else [])]))  #435 (line in Coconut source)
+        *([tval(_legend(l, rights)),] if (_coconut.isinstance)(l, LayoutLR) else [])]))  #435 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_legends)  #425 (line in Coconut source)
@@ -1344,7 +1344,7 @@ def _legend(l: AnyLayout, items: _coconut.typing.Sequence[LegendItem]) -> Render
     if TYPE_CHECKING:  #441 (line in Coconut source)
         _coconut_match_set_name_style = _coconut_sentinel  #441 (line in Coconut source)
         style = _coconut_sentinel  #441 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #441 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #441 (line in Coconut source)
         _coconut_match_temp_19 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #441 (line in Coconut source)
         if _coconut_match_temp_19 is not None:  #441 (line in Coconut source)
             _coconut_match_set_name_style = _coconut_match_temp_19[0]  #441 (line in Coconut source)
@@ -1375,7 +1375,7 @@ def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:  #448 (line in Coc
     if TYPE_CHECKING:  #455 (line in Coconut source)
         _coconut_match_set_name_style = _coconut_sentinel  #455 (line in Coconut source)
         style = _coconut_sentinel  #455 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #455 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #455 (line in Coconut source)
         _coconut_match_temp_20 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #455 (line in Coconut source)
         if _coconut_match_temp_20 is not None:  #455 (line in Coconut source)
             _coconut_match_set_name_style = _coconut_match_temp_20[0]  #455 (line in Coconut source)
@@ -1591,7 +1591,7 @@ else:  #581 (line in Coconut source)
             if _coconut_match_args_len == 3:  #583 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_match_args[1]  #583 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_match_args[2]  #583 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2) and (_coconut.isinstance(_coconut_match_temp_22, LMin)):  #583 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2) and (_coconut.isinstance(_coconut_match_temp_22, LMin if TYPE_CHECKING or _coconut_type(LMin) is _coconut_type else _coconut_checkable(LMin))):  #583 (line in Coconut source)
                     _coconut_match_set_name_start = _coconut_match_temp_21[0]  #583 (line in Coconut source)
                     _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, LMin, 'LMin', 0)  # type: _coconut_matched_fields  #583 (line in Coconut source)
                     if _coconut_match_temp_23 is not None:  #583 (line in Coconut source)
@@ -1611,7 +1611,7 @@ else:  #581 (line in Coconut source)
             if _coconut_match_args_len == 3:  #584 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_match_args[1]  #584 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_match_args[2]  #584 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_24) == 2) and (_coconut.isinstance(_coconut_match_temp_25, LMax)):  #584 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_24) == 2) and (_coconut.isinstance(_coconut_match_temp_25, LMax if TYPE_CHECKING or _coconut_type(LMax) is _coconut_type else _coconut_checkable(LMax))):  #584 (line in Coconut source)
                     _coconut_match_set_name_end = _coconut_match_temp_24[1]  #584 (line in Coconut source)
                     _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, LMax, 'LMax', 0)  # type: _coconut_matched_fields  #584 (line in Coconut source)
                     if _coconut_match_temp_26 is not None:  #584 (line in Coconut source)
@@ -1632,7 +1632,7 @@ else:  #581 (line in Coconut source)
                 _coconut_match_set_name_axis = _coconut_match_args[0]  #585 (line in Coconut source)
                 _coconut_match_set_name_ends = _coconut_match_args[1]  #585 (line in Coconut source)
                 _coconut_match_temp_27 = _coconut_match_args[2]  #585 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, LValue):  #585 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, LValue if TYPE_CHECKING or _coconut_type(LValue) is _coconut_type else _coconut_checkable(LValue)):  #585 (line in Coconut source)
                     _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, LValue, 'LValue', 1)  # type: _coconut_matched_fields  #585 (line in Coconut source)
                     if _coconut_match_temp_28 is not None:  #585 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_28[0]  #585 (line in Coconut source)

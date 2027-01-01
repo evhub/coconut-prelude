@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2537110a
+# __coconut_hash__ = 0x95781c9f
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../prelude-source/Prettyprinter/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -84,7 +84,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -469,7 +469,7 @@ else:  #46 (line in Coconut source)
 
 @_coconut_tco  #81 (line in Coconut source)
 def _doc(x: T.Any) -> Doc:  #81 (line in Coconut source)
-    if (isinstance)(x, Doc):  #81 (line in Coconut source)
+    if (_coconut.isinstance)(x, Doc):  #81 (line in Coconut source)
         return x  #81 (line in Coconut source)
     return _coconut_tail_call_of(pretty)(x)  #81 (line in Coconut source)
 
@@ -503,7 +503,7 @@ def pretty(x: T.Any) -> Doc:  #94 (line in Coconut source)
     while True:  #94 (line in Coconut source)
         if (defines)(x, "__pretty__"):  #101 (line in Coconut source)
             return _coconut_tail_call_of(method(x, "__pretty__"))()  #102 (line in Coconut source)
-        if (isinstance)(x, Doc):  #103 (line in Coconut source)
+        if (_coconut.isinstance)(x, Doc):  #103 (line in Coconut source)
             return x  #104 (line in Coconut source)
         _coconut_case_match_to_0 = x  #105 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
@@ -552,7 +552,7 @@ def pretty(x: T.Any) -> Doc:  #94 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #116 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut_sentinel  #116 (line in Coconut source)
                 y = _coconut_sentinel  #116 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Just):  #116 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #116 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
                 if _coconut_match_temp_0 is not None:  #116 (line in Coconut source)
                     _coconut_match_set_name_y = _coconut_match_temp_0[0]  #116 (line in Coconut source)
@@ -595,7 +595,7 @@ def pretty(x: T.Any) -> Doc:  #94 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #126 (line in Coconut source)
             if TYPE_CHECKING:  #126 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #126 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _builtins.list):  #126 (line in Coconut source)
+            if _coconut_isinstance(_coconut_case_match_to_0, _builtins.list):  #126 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, _builtins.list, '_builtins.list', 0)  # type: _coconut_matched_fields  #126 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #126 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #126 (line in Coconut source)
@@ -949,7 +949,7 @@ if TYPE_CHECKING:  #302 (line in Coconut source)
             part = _coconut_case_out_1 = _coconut_sentinel  #313 (line in Coconut source)
             _coconut_case_rest_3 = stack[1]  # pyright: ignore[reportGeneralTypeIssues]  #313 (line in Coconut source)
             return _fuse_parts(  #313 (line in Coconut source)
-                depth, _coconut_case_rest_3, (_fuse_inside(part) if (isinstance)(depth, Deep) else part, _coconut_case_out_1))  #314 (line in Coconut source)
+                depth, _coconut_case_rest_3, (_fuse_inside(part) if (_coconut.isinstance)(depth, Deep) else part, _coconut_case_out_1))  #314 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #302 (line in Coconut source)
@@ -1126,11 +1126,11 @@ else:  #302 (line in Coconut source)
                             _coconut_tre_check_0 = False  #313 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #313 (line in Coconut source)
                             (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #313 (line in Coconut source)
-                                depth, rest, (_fuse_inside(part) if (isinstance)(depth, Deep) else part, out))  #314 (line in Coconut source)
+                                depth, rest, (_fuse_inside(part) if (_coconut.isinstance)(depth, Deep) else part, out))  #314 (line in Coconut source)
                             continue  #313 (line in Coconut source)
                         else:  #313 (line in Coconut source)
                             return _coconut_tail_call_of(_fuse_parts)(  #313 (line in Coconut source)
-                                depth, rest, (_fuse_inside(part) if (isinstance)(depth, Deep) else part, out))  #314 (line in Coconut source)
+                                depth, rest, (_fuse_inside(part) if (_coconut.isinstance)(depth, Deep) else part, out))  #314 (line in Coconut source)
 
 
 
@@ -1962,7 +1962,7 @@ def _best(page: _coconut.typing.Optional[_Page], nl: int, cc: int, stack: T.Any,
         if not stack:  #579 (line in Coconut source)
             return out  #580 (line in Coconut source)
         top, rest = stack  #581 (line in Coconut source)
-        if (isinstance)(top, _Undo):  #582 (line in Coconut source)
+        if (_coconut.isinstance)(top, _Undo):  #582 (line in Coconut source)
             try:  #583 (line in Coconut source)
                 _coconut_tre_check_0 = _best is _coconut_recursive_func_2  #583 (line in Coconut source)
             except _coconut.NameError:  #583 (line in Coconut source)
@@ -2278,7 +2278,7 @@ def _first_indent(page: _Page, nl: int, cc: int, stack: T.Any) -> _coconut.typin
         if not stack:  #699 (line in Coconut source)
             return None  #700 (line in Coconut source)
         top, rest = stack  #701 (line in Coconut source)
-        if (isinstance)(top, _Undo):  #702 (line in Coconut source)
+        if (_coconut.isinstance)(top, _Undo):  #702 (line in Coconut source)
             try:  #703 (line in Coconut source)
                 _coconut_tre_check_0 = _first_indent is _coconut_recursive_func_4  #703 (line in Coconut source)
             except _coconut.NameError:  #703 (line in Coconut source)
@@ -2469,7 +2469,7 @@ def _fits(page: _Page, limit: float, min_nesting: _coconut.typing.Optional[int],
         if not stack:  #743 (line in Coconut source)
             return True  #744 (line in Coconut source)
         top, rest = stack  #745 (line in Coconut source)
-        if (isinstance)(top, _Undo):  #746 (line in Coconut source)
+        if (_coconut.isinstance)(top, _Undo):  #746 (line in Coconut source)
             try:  #747 (line in Coconut source)
                 _coconut_tre_check_0 = _fits is _coconut_recursive_func_5  #747 (line in Coconut source)
             except _coconut.NameError:  #747 (line in Coconut source)
@@ -2602,7 +2602,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_child)  #751 (line in Coconut 
 
 
 def _line_length(width: PageWidth) -> float:  #771 (line in Coconut source)
-    return (width.lineLength if (isinstance)(width, AvailablePerLine) else _math.inf)  #772 (line in Coconut source)
+    return (width.lineLength if (_coconut.isinstance)(width, AvailablePerLine) else _math.inf)  #772 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line_length)  #771 (line in Coconut source)
@@ -2773,8 +2773,8 @@ def _fix_trailing(out: T.Any) -> SimpleDocStream:  #831 (line in Coconut source)
 
 
     return tuple(  #833 (line in Coconut source)
-        (SLine(0) if (isinstance)(x, SLine) and (  #834 (line in Coconut source)
-            after is None or (isinstance)(after, SLine)  #835 (line in Coconut source)
+        (SLine(0) if (_coconut.isinstance)(x, SLine) and (  #834 (line in Coconut source)
+            after is None or (_coconut.isinstance)(after, SLine)  #835 (line in Coconut source)
         ) else x  #836 (line in Coconut source)
         for x, after in zip(_coconut_where_elems_0, _coconut_where_elems_0[1:] + (None,))))  #837 (line in Coconut source)
 
@@ -2861,17 +2861,17 @@ def alterAnnotationsS(  #878 (line in Coconut source)
     alterAnnotationsS :: (ann -> Maybe ann') -> SimpleDocStream ann -> SimpleDocStream ann'
     """  #884 (line in Coconut source)
     _coconut_where_altered_0 = [  #894 (line in Coconut source)
-        SAnnPush(func(elem.ann)) if (isinstance)(elem, SAnnPush) else elem  #895 (line in Coconut source)
+        SAnnPush(func(elem.ann)) if (_coconut.isinstance)(elem, SAnnPush) else elem  #895 (line in Coconut source)
         for elem in stream]  #896 (line in Coconut source)
 
 
     return tuple(  #885 (line in Coconut source)
-        (SAnnPush(elem.ann.x) if (isinstance)(elem, SAnnPush) else elem  #886 (line in Coconut source)
+        (SAnnPush(elem.ann.x) if (_coconut.isinstance)(elem, SAnnPush) else elem  #886 (line in Coconut source)
         for elem, kept in zip(_coconut_where_altered_0, scan(_annotation_kept, _coconut_where_altered_0, ()))  #887 (line in Coconut source)
         if (  #888 (line in Coconut source)
             kept[0]  #889 (line in Coconut source)
-            if (isinstance)(elem, SAnnPop) else  #890 (line in Coconut source)
-            not (isinstance)(elem, SAnnPush) or bool(elem.ann))))  #891 (line in Coconut source)
+            if (_coconut.isinstance)(elem, SAnnPop)  #890 (line in Coconut source)
+            else not (_coconut.isinstance)(elem, SAnnPush) or bool(elem.ann))))  #891 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(alterAnnotationsS)  #878 (line in Coconut source)
 

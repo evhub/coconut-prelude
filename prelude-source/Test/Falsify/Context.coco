@@ -1,0 +1,54 @@
+"""
+Test.Falsify.Context: what a property can find out about the test that it's
+part of (with getContext), for example to make larger values in later tests.
+
+    from prelude.Test.Falsify.Context import Context
+    import prelude.Test.Falsify.Context as Context
+"""
+
+from prelude.base.types import Maybe, nothing
+
+
+data Static(tests: int = 100, maxShrinks: Maybe[int] = nothing, maxRatio: int = 100):
+    """
+    data Static = Static {tests :: Word, maxShrinks :: Maybe Word, maxRatio :: Word}
+    -- what's the same for each test: how many there will be, how many times
+    --  one that fails can shrink, and how many can be discarded for each one
+    --  that succeeds
+    """
+
+
+data Iteration(thisTest: int):
+    """
+    newtype Iteration = Iteration {thisTest :: Word}
+    -- which test this is
+    """
+
+
+union Execution:
+    """
+    data Execution = Initial | Shrinking Word | Final Word
+    -- a test's first run, its runs while shrinking (with the number of the
+    --  step, from 0), and its last run, a repeat of the one before (with how
+    --  many steps there were). Whether a test passes shouldn't depend on this.
+    """
+    data Initial()
+    data Shrinking(step: int)
+    data Final(steps: int)
+
+
+data Context(static: Static, iteration: Iteration, execution: Execution):
+    """
+    data Context = Context {static :: Static, iteration :: Iteration, execution :: Execution}
+    """
+
+
+__all__ = [
+    "Context",
+    "Static",
+    "Iteration",
+    "Execution",
+    "Initial",
+    "Shrinking",
+    "Final",
+]

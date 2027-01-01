@@ -38,7 +38,7 @@ import prelude.Crypto.JOSE as _JOSE
 import prelude.Data.Aeson as _A
 from prelude.Data.ByteArray import convert
 from prelude.Data.Functor.Identity import Identity
-from prelude.Data.Scientific import Scientific, unsafeFromRational
+from prelude.Data.Scientific import Scientific, fromFloatDigits, unsafeFromRational
 from prelude.Data.Time.Clock import (
     addUTCTime,
     getCurrentTime,
@@ -112,7 +112,9 @@ def _date(n: int | float | Scientific) -> Either[str, NumericDate]:
         Left("NumericDate too far from now")
         if large
         else Right(NumericDate(
-            posixSecondsToUTCTime(secondsToNominalDiffTime(Fraction(n)))
+            posixSecondsToUTCTime(secondsToNominalDiffTime(Fraction(
+                fromFloatDigits(n) if n `isinstance` float else n
+            )))
         ))
     )
 

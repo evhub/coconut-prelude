@@ -8,7 +8,7 @@ from prelude.base.classes import pure, seqM
 from prelude.base.do_notation import do
 from prelude.base.foldable import toList
 from prelude.base.instances import defines, method
-from prelude.base.io import IO, putStr, putStrLn
+from prelude.base.io import IO, putStrLn
 from prelude.base.read import read
 from prelude.base.show import show
 from prelude.base.types import (
@@ -24,6 +24,7 @@ from prelude.base.types import (
     Unit,
 )
 from prelude.base.deriving import constructors_of, _union_of  # NOQA (private)
+from prelude.base.windows import write_report
 from prelude.Control.Exception import displayException, mask, onException
 from prelude.Control.Exception.Safe import tryAny
 from prelude.Data.Algorithm.Diff import Both, First, getDiff, Second
@@ -574,7 +575,7 @@ case def _marked:
 
 def putLazily(text: () -> str) -> IO[Unit] =
     """Prints a text that takes a while to make, and is only made if it's printed."""
-    IO(text).__bind__(putStr)
+    IO(() => write_report(text()))
 
 
 def prettyPrintHistory(sm: _Machine, hist: History[T.Any, T.Any]) -> IO[Unit] =

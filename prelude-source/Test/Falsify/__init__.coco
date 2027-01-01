@@ -1,0 +1,99 @@
+"""
+Test.Falsify (the falsify package): property testing in which generators
+shrink what they generate by themselves, even if they're monadic.
+
+    from prelude.Test.Falsify import Property, assert_, gen
+    import prelude.Test.Falsify.Generator as Gen
+    import prelude.Test.Falsify.Predicate as P
+    import prelude.Test.Falsify.Range as Range
+
+    @do
+    async def prop_sorted() -> Property[None]:
+        n = await gen(Gen.int(Range.inclusive((1, 10))))
+        xs = await gen(Gen.list(Range.inclusive((n, 20)), Gen.int(Range.inclusive((0, 9)))))
+        return assert_(P.pairwise(P.le)(xs=xs))
+
+    main = defaultMain(testProperty("sorted", prop_sorted()))   # from Test.Tasty.Falsify
+
+This fails, and says which values it fails for:
+
+    failed after 5 shrinks
+    (xs !! 0) > (xs !! 1)
+    xs      : [1,0]
+    xs !! 0 : 1
+    xs !! 1 : 0
+
+QuickCheck shrinks a value with a function that someone has to write, and
+Hedgehog along with the random choices it was made from, but for only one
+await at a time: once xs is being shrunk, n can't be. falsify shrinks the
+random samples themselves, which a generator then runs on again, so it can
+always go on with either.
+
+    unIO(Interactive.falsify(prop_sorted()))   # from Test.Falsify.Interactive
+
+looks for a counterexample without a framework.
+
+Gen (the type), Property, and Fun are here; the types of predicates and ranges
+are P.Predicate and Range.Range.
+"""
+
+from prelude.Test.Falsify.GenDefault import GenDefault, genDefault
+from prelude.Test.Falsify.GenDefault.Std import Std
+from prelude.Test.Falsify.Internal.Function import Fun, applyFun, applyFun2, applyFun3
+from prelude.Test.Falsify.Internal.Generator import Gen
+from prelude.Test.Falsify.Internal.Property import (
+    Property,
+    assert_,
+    collect,
+    discard,
+    gen,
+    genWith,
+    getContext,
+    info,
+    label,
+    sized,
+    testFailed,
+    testGen,
+    testGen_,
+    testMinimum,
+    testMinimumForIteration,
+    testShrinking,
+    testShrinkingForIteration,
+    testShrinkingOfGen,
+    testShrinkingOfGenForIteration,
+)
+from prelude.Test.Falsify.Marked import Drop, Keep, Mark
+
+
+__all__ = [
+    "Property",
+    "Gen",
+    "gen",
+    "genWith",
+    "assert_",
+    "testFailed",
+    "discard",
+    "label",
+    "collect",
+    "info",
+    "getContext",
+    "sized",
+    "testMinimum",
+    "testMinimumForIteration",
+    "testShrinking",
+    "testShrinkingForIteration",
+    "testShrinkingOfGen",
+    "testShrinkingOfGenForIteration",
+    "testGen",
+    "testGen_",
+    "Fun",
+    "applyFun",
+    "applyFun2",
+    "applyFun3",
+    "Mark",
+    "Keep",
+    "Drop",
+    "GenDefault",
+    "genDefault",
+    "Std",
+]

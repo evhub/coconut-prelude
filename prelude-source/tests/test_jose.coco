@@ -478,8 +478,10 @@ async def _round_trip(key: JWK, claims: ClaimsSet) -> JOSE[ClaimsSet]:
     return verifyClaims(_ANYONE, key, jwt)
 
 
-def test_sign_claims():
-    now = unIO(getCurrentTime)
+@pytest.mark.parametrize("now", [
+    unIO(getCurrentTime), _utc(2027, 1, 1), addUTCTime(0.779303, _utc(2027, 1, 1))
+])
+def test_sign_claims(now: UTCTime):
     claims = ClaimsSet(
         stringOrUri("https://example.com/"),
         stringOrUri("me"),

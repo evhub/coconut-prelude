@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ed8be1
+# __coconut_hash__ = 0x9131a0a2
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../../prelude-source/Numeric/Backprop/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -272,7 +272,7 @@ class BVar(ADNumber, _coconut.typing.Generic[_coconut_typevar_A_0]):  #82 (line 
         partials: Partials,  #99 (line in Coconut source)
         args: T.Tuple[T.Any, ...]  #100 (line in Coconut source)
         ) -> T.Any:  #101 (line in Coconut source)
-        if any(((isinstance)(value(x), (list, str, bytes, dict)) for x in args)):  #102 (line in Coconut source)
+        if any(((_coconut.isinstance)(value(x), (list, str, bytes, dict)) for x in args)):  #102 (line in Coconut source)
             raise TypeError(f"{name} isn't a function of {[value(x) for x in args]!r}")  #103 (line in Coconut source)
         return _coconut_tail_call_of(liftOp)(opPartials(func, partials), args)  #104 (line in Coconut source)
 
@@ -388,7 +388,7 @@ else:  #133 (line in Coconut source)
 
 def _replaced(xs: T.List[T.Any], i: T.Any, x: T.Any) -> T.List[T.Any]:  #139 (line in Coconut source)
     _coconut_where_places_0 = range(len(xs))[i]  #141 (line in Coconut source)
-    _coconut_where_new_0 = dict(zip(_coconut_where_places_0, x)) if (isinstance)(_coconut_where_places_0, range) else {_coconut_where_places_0: x}  #142 (line in Coconut source)
+    _coconut_where_new_0 = dict(zip(_coconut_where_places_0, x)) if (_coconut.isinstance)(_coconut_where_places_0, range) else {_coconut_where_places_0: x}  #142 (line in Coconut source)
 
 
     return [_coconut_where_new_0.get(k, old) for k, old in enumerate(xs)]  #140 (line in Coconut source)
@@ -424,7 +424,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(auto)  #153 (line in Coconut so
 
 def _is_of(level: int, v: T.Any) -> bool:  #160 (line in Coconut source)
     """Whether v is a variable of the call with a level, or a constant."""  #161 (line in Coconut source)
-    return (isinstance)(v, BVar) and v.level in (0, level)  #162 (line in Coconut source)
+    return (_coconut.isinstance)(v, BVar) and v.level in (0, level)  #162 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_of)  #160 (line in Coconut source)
@@ -438,7 +438,7 @@ def liftOp(o: Op[_coconut_typevar_A_3], vs: _coconut.typing.Iterable[T.Any]) -> 
     -- an Op as a function of variables. Anything else among them is a constant
     """  #169 (line in Coconut source)
     _coconut_where_args_0 = list(vs)  #174 (line in Coconut source)
-    _coconut_where_level_0 = max((v.level for v in _coconut_where_args_0 if (isinstance)(v, BVar)), default=0)  #175 (line in Coconut source)
+    _coconut_where_level_0 = max((v.level for v in _coconut_where_args_0 if (_coconut.isinstance)(v, BVar)), default=0)  #175 (line in Coconut source)
     _coconut_where_y_0, _coconut_where_gradient_0 = o.runOpWith([v.primal if _is_of(_coconut_where_level_0, v) else v for v in _coconut_where_args_0])  #176 (line in Coconut source)
     _coconut_where_given_0 = [i for i, v in enumerate(_coconut_where_args_0) if _is_of(_coconut_where_level_0, v) and v.level != 0]  #177 (line in Coconut source)
 
@@ -501,7 +501,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftOp3)  #200 (line in Coconut
 
 @_coconut_tco  #207 (line in Coconut source)
 def _asVar(v: T.Any) -> BVar[T.Any]:  #207 (line in Coconut source)
-    if (isinstance)(v, BVar):  #207 (line in Coconut source)
+    if (_coconut.isinstance)(v, BVar):  #207 (line in Coconut source)
         return v  #207 (line in Coconut source)
     return _coconut_tail_call_of(constVar)(v)  #207 (line in Coconut source)
 
@@ -724,7 +724,7 @@ if TYPE_CHECKING:  #332 (line in Coconut source)
     """  #332 (line in Coconut source)
 
         _coconut_case_v_0 = v  #338 (line in Coconut source)
-        if not (isinstance)(_coconut_case_v_0, BVar):  #338 (line in Coconut source)
+        if not (_coconut.isinstance)(_coconut_case_v_0, BVar):  #338 (line in Coconut source)
             return _coconut_case_v_0  #338 (line in Coconut source)
         return _split(v, v.primal)  #339 (line in Coconut source)
 
@@ -752,7 +752,7 @@ else:  #332 (line in Coconut source)
                     _coconut_match_check_1 = True  #338 (line in Coconut source)
             if _coconut_match_check_1:  #338 (line in Coconut source)
                 v = _coconut_match_set_name_v  #338 (line in Coconut source)
-                if not (isinstance)(v, BVar):  #338 (line in Coconut source)
+                if not (_coconut.isinstance)(v, BVar):  #338 (line in Coconut source)
 
                     return v  #338 (line in Coconut source)
                 else:  #338 (line in Coconut source)
@@ -814,7 +814,7 @@ else:  #342 (line in Coconut source)
                     _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("v")  #344 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #344 (line in Coconut source)
                     _coconut_match_set_name_v = _coconut_match_temp_9  #344 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_10, BVar):  #344 (line in Coconut source)
+                    if (_coconut.isinstance)(_coconut_match_temp_10, BVar):  #344 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_10  #344 (line in Coconut source)
                         if not _coconut_match_kwargs:  #344 (line in Coconut source)
                             _coconut_match_check_2 = True  #344 (line in Coconut source)
@@ -881,7 +881,7 @@ def joinBV(z: T.Any) -> BVar[T.Any]:  #351 (line in Coconut source)
     joinBV :: … => z (BVar s) -> BVar s (z f)
     -- the variable of a whole whose parts are variables, however deep they are in it
     """  #355 (line in Coconut source)
-    if (isinstance)(z, BVar):  #356 (line in Coconut source)
+    if (_coconut.isinstance)(z, BVar):  #356 (line in Coconut source)
         return z  #356 (line in Coconut source)
     return _coconut_tail_call_of(liftOp)(Op(lambda xs: (_joined(iter(xs), z), lambda d: _at_variables(z, d))), _variables(z))  #357 (line in Coconut source)
 
@@ -912,7 +912,7 @@ else:  #361 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #363 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("z" in _coconut_match_kwargs)):  #363 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("z")  #363 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_15, BVar):  #363 (line in Coconut source)
+                if (_coconut.isinstance)(_coconut_match_temp_15, BVar):  #363 (line in Coconut source)
                     _coconut_match_set_name_z = _coconut_match_temp_15  #363 (line in Coconut source)
                     if not _coconut_match_kwargs:  #363 (line in Coconut source)
                         _coconut_match_check_3 = True  #363 (line in Coconut source)
@@ -974,7 +974,7 @@ else:  #367 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("z" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("d" in _coconut_match_kwargs)):  #370 (line in Coconut source)
                 _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("z")  #370 (line in Coconut source)
                 _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("d")  #370 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_17, BVar):  #370 (line in Coconut source)
+                if (_coconut.isinstance)(_coconut_match_temp_17, BVar):  #370 (line in Coconut source)
                     _coconut_match_set_name_z = _coconut_match_temp_17  #370 (line in Coconut source)
                     _coconut_match_set_name_d = _coconut_match_temp_18  #370 (line in Coconut source)
                     if not _coconut_match_kwargs:  #370 (line in Coconut source)
@@ -1061,7 +1061,7 @@ else:  #381 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #383 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("z")  #383 (line in Coconut source)
                 _coconut_match_set_name_xs = _coconut_match_temp_23  #383 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_24, BVar):  #383 (line in Coconut source)
+                if (_coconut.isinstance)(_coconut_match_temp_24, BVar):  #383 (line in Coconut source)
                     _coconut_match_set_name_z = _coconut_match_temp_24  #383 (line in Coconut source)
                     if not _coconut_match_kwargs:  #383 (line in Coconut source)
                         _coconut_match_check_5 = True  #383 (line in Coconut source)
@@ -1164,7 +1164,7 @@ else:  #389 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #391 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("z" in _coconut_match_kwargs)):  #391 (line in Coconut source)
                 _coconut_match_temp_30 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("z")  #391 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_30, (str, bytes)):  #391 (line in Coconut source)
+                if (_coconut.isinstance)(_coconut_match_temp_30, (str, bytes)):  #391 (line in Coconut source)
                     _coconut_match_set_name_z = _coconut_match_temp_30  #391 (line in Coconut source)
                     if not _coconut_match_kwargs:  #391 (line in Coconut source)
                         _coconut_match_check_6 = True  #391 (line in Coconut source)

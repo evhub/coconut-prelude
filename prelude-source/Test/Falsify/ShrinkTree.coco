@@ -1,0 +1,69 @@
+"""
+Test.Falsify.ShrinkTree: a value and what it shrinks to, as Hedgehog has them.
+
+    from prelude.Test.Falsify.ShrinkTree import ShrinkTree
+    import prelude.Test.Falsify.ShrinkTree as ShrinkTree
+"""
+
+import typing as T
+
+from prelude.base.show import show
+
+
+def _no_shrinks() -> ShrinkTree[T.Any]$[] = ()
+
+
+data ShrinkTree[A](value: A, shrinks: () -> ShrinkTree[A]$[] = _no_shrinks):
+    """
+    newtype ShrinkTree a = WrapShrinkTree {unwrapShrinkTree :: Tree a}
+    -- shrinks() gives the trees of the smaller values, best first
+    """
+
+    def __fmap__[B](self, func: A -> B) -> ShrinkTree[B] = ShrinkTree(
+        func(self.value), () => map(.__fmap__(func), self.shrinks())
+    )
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` ShrinkTree
+        and self.value == other.value
+        and list(self.shrinks()) == list(other.shrinks())
+    )
+
+    def __hash__(self) -> int = hash(self.value)
+
+    def __show__(self) -> str = "\n".join(_drawn(self)) + "\n"
+
+
+def _drawn(tree: ShrinkTree[T.Any]) -> T.List[str] =
+    """The lines of a picture of a tree."""
+    [
+        *show(tree.value).split("\n"),
+        *(
+            line
+            for i, sub in enumerate(subtrees, start=1)
+            for line in _branch(_drawn(sub), i == len(subtrees))
+        ),
+    ] where:
+        subtrees = list(tree.shrinks())
+
+
+def _branch(lines: T.List[str], is_last: bool) -> T.List[str] =
+    [
+        "|",
+        ("`- " if is_last else "+- ") + lines[0],
+        *(("   " if is_last else "|  ") + line for line in lines[1:]),
+    ]
+
+
+def \unfold[A](x: A, shrinker: A -> A$[]) -> ShrinkTree[A] =
+    """
+    unfold :: a -> (a -> [a]) -> ShrinkTree a
+    -- from a function that shrinks, as QuickCheck has them
+    """
+    ShrinkTree(x, () => map(\unfold$(?, shrinker), shrinker(x)))
+
+
+__all__ = [
+    "ShrinkTree",
+    "unfold",
+]

@@ -1,0 +1,129 @@
+"""
+Test.Falsify.Internal.Shrinking: looking for the smallest counterexample.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Test.Falsify.Context import (
+    Context, Execution, Final, Iteration, Shrinking, Static,
+)
+from prelude.Test.Falsify.Internal.Generator import Gen, runGen
+from prelude.Test.Falsify.SampleTree import SampleTree
+
+
+data ShrinkExplanation[P, N](initial: P, steps: P[], rejected: Maybe[N[]], final: P):
+    """
+    data ShrinkExplanation p n = ShrinkExplanation {initial :: p, history :: ShrinkHistory p n}
+    -- what a counterexample shrank to (Ps), step by step, and everything that
+    --  the last one would have shrunk to next (Ns), which weren't
+    --  counterexamples, unless it stopped because there had been too many
+    --  steps; final is from running that last one again
+    """
+
+    def __fmap__[M](self, func: N -> M) -> ShrinkExplanation[P, M] =
+        self.__bimap__(ident, func)
+
+    def __bimap__[Q, M](self, f: P -> Q, g: N -> M) -> ShrinkExplanation[Q, M] =
+        ShrinkExplanation(
+            f(self.initial),
+            [f(x) for x in self.steps],
+            self.rejected.__fmap__(ns => [g(n) for n in ns]),
+            f(self.final),
+        )
+
+
+def shrinkHistory[P](explanation: ShrinkExplanation[P, T.Any]) -> T.List[P] =
+    """
+    shrinkHistory :: ShrinkExplanation p n -> NonEmpty p
+    """
+    [explanation.initial, *explanation.steps, explanation.final]
+
+
+def shrinkOutcome[P, N](explanation: ShrinkExplanation[P, N]) -> (P; Maybe[N[]]) =
+    """
+    shrinkOutcome :: ShrinkExplanation p n -> (p, Maybe [n])
+    """
+    (explanation.final, explanation.rejected)
+
+
+#: type IsValidShrink p n = Either n p
+#: -- a Right for a counterexample, and a Left for anything else
+type IsValidShrink[P, N] = Either[N, P]
+
+type _Found = (T.List[T.Any]; Maybe[T.List[T.Any]]; SampleTree; int)
+
+
+def shrinkFrom[P, N](
+    static: Static,
+    iteration: Iteration,
+    prop: Context -> Gen[IsValidShrink[P, N]],
+    tree: SampleTree,
+    found: (P; SampleTree$[]),
+) -> ShrinkExplanation[P, N]:
+    """
+    shrinkFrom :: Static -> Iteration -> (Context -> Gen (IsValidShrink p n)) -> SampleTree -> (p, [SampleTree]) -> ShrinkExplanation p n
+    -- from the tree that gave a counterexample, and what that could shrink to
+    """
+    initial, smaller = found
+    steps, rejected, last, n = _shrink(
+        static,
+        (t, execution) => runGen(prop(Context(static, iteration, execution)), t),
+        tree,
+        smaller,
+    )
+    final, _ = runGen(prop(Context(static, iteration, Final(n))), last)
+    match final:
+        case Right(p):
+            return ShrinkExplanation(initial, steps, rejected, p)
+        case Left(_):
+            raise ValueError(
+                "the property gave another result when it was run again, so it depends on more than what it generates"
+            )
+
+
+def _shrink(
+    static: Static,
+    run: (SampleTree, Execution) -> (Either[T.Any, T.Any]; SampleTree$[]),
+    tree: SampleTree,
+    smaller: SampleTree$[],
+    steps: T.Any[] = (),
+) -> _Found:
+    """
+    Each counterexample on the way down, what the last one would have shrunk
+    to, the tree that it's from, and how many there are.
+    """
+    n = len(steps)
+    rejected, found = _first_valid(run$(?, Shrinking(n)), iter(smaller), [])
+    if found is None:
+        return (list(steps), Just(rejected), tree, n)
+    if maybe(False, (n>=.), static.maxShrinks):
+        return (list(steps), nothing, tree, n)
+    next_tree, p, next_smaller = found
+    return _shrink(static, run, next_tree, next_smaller, [*steps, p])
+
+
+def _first_valid(
+    run: SampleTree -> (Either[T.Any, T.Any]; SampleTree$[]),
+    trees: T.Iterator[SampleTree],
+    rejected: T.List[T.Any],
+) -> (T.List[T.Any]; (SampleTree; T.Any; SampleTree$[])?):
+    """The first of the trees that gives a counterexample, and what the ones before it gave."""
+    tree: SampleTree? = next(trees, None)
+    if tree is None:
+        return (rejected, None)
+    result, smaller = run(tree)
+    match result:
+        case Right(p):
+            return (rejected, (tree, p, smaller))
+        case Left(n):
+            return _first_valid(run, trees, [*rejected, n])
+
+
+__all__ = [
+    "ShrinkExplanation",
+    "shrinkHistory",
+    "shrinkOutcome",
+    "IsValidShrink",
+    "shrinkFrom",
+]

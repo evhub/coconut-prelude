@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x67d21c8c
+# __coconut_hash__ = 0x93278d1c
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -257,8 +257,8 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #
     unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #146 (line in Coconut source)
     assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text("utf-8")  #147 (line in Coconut source)
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #148 (line in Coconut source)
-    assert (  #149 (line in Coconut source)
-        (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit))  #150 (line in Coconut source)
+    assert ((_coconut.isinstance)(  #149 (line in Coconut source)
+        raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit))  #150 (line in Coconut source)
     assert "expected Double" in capsys.readouterr().err  #152 (line in Coconut source)
 
 
@@ -277,8 +277,8 @@ def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  
         *texts}  #165 (line in Coconut source)
     assert "Mar-25" in texts or "2025" in texts, texts  #167 (line in Coconut source)
     days.write_text("day,low\n2025-03-01,3\n")  #168 (line in Coconut source)
-    assert (  #169 (line in Coconut source)
-        (isinstance)(raised(lambda: unIO(withArgs([str(days),], weather.main))), SystemExit))  #170 (line in Coconut source)
+    assert ((_coconut.isinstance)(  #169 (line in Coconut source)
+        raised(lambda: unIO(withArgs([str(days),], weather.main))), SystemExit))  #170 (line in Coconut source)
     assert "high" in capsys.readouterr().err  #172 (line in Coconut source)
 
 
@@ -294,11 +294,11 @@ def test_canon(tmp_path: T.Any) -> None:  #175 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #179 (line in Coconut source)
         _coconut_match_set_name_tracks = _coconut_sentinel  #179 (line in Coconut source)
         tracks = _coconut_sentinel  #179 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #179 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #179 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #179 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_temp_0[0]  #179 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_1, Midi):  #179 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_1, Midi if TYPE_CHECKING or _coconut_type(Midi) is _coconut_type else _coconut_checkable(Midi)):  #179 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Midi, 'Midi', 3)  # type: _coconut_matched_fields  #179 (line in Coconut source)
                 if _coconut_match_temp_2 is not None:  #179 (line in Coconut source)
                     _coconut_match_set_name_tracks = _coconut_match_temp_2[2]  #179 (line in Coconut source)
@@ -335,8 +335,7 @@ def test_pendulum(capsys: pytest.CaptureFixture[str]) -> None:  #196 (line in Co
         r"g is (\S+) m/s\^2, give or take (\S+)\n", capsys.readouterr().out)  #203 (line in Coconut source)
     assert said is not None, TYPE_CHECKING or _coconut_assert_msg('said is not None', 'said', said)  #205 (line in Coconut source)
     assert float(said[1]) == pytest.approx(9.8, abs=0.3) and 0.01 < float(said[2]) < 0.5  #206 (line in Coconut source)
-    assert (  #207 (line in Coconut source)
-        (isinstance)(  #209 (line in Coconut source)
+    assert ((_coconut.isinstance)(  #207 (line in Coconut source)
         raised(lambda: unIO(withArgs(["25 s, 10 cm",], pendulum.main()))),  #208 (line in Coconut source)
         SystemExit))  #209 (line in Coconut source)
     assert "unexpected \"s,\"" in capsys.readouterr().err  #211 (line in Coconut source)
@@ -389,14 +388,14 @@ services:
     - db
 """.lstrip()  #256 (line in Coconut source)
     path.write_text(FLEET.replace('[ "db" ]', '[ "cache" ]'))  #257 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(fleet.main(["Staging", str(path)]))), SystemExit)  #258 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(fleet.main(["Staging", str(path)]))), SystemExit)  #258 (line in Coconut source)
     assert capsys.readouterr().err == "web needs cache, which isn't there\n"  #259 (line in Coconut source)
     path.write_text(FLEET.replace("replicas = 1\n", 'replicas = "1"\n'))  #260 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(fleet.main(["Staging", str(path)]))), SystemExit)  #261 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(fleet.main(["Staging", str(path)]))), SystemExit)  #261 (line in Coconut source)
     assert (  #262 (line in Coconut source)
         "List elements should all have the same type\n\n{ replicas : - Text"  #263 (line in Coconut source)
         in capsys.readouterr().err)  #264 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(fleet.main(["Testing", str(path)]))), SystemExit)  #266 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(fleet.main(["Testing", str(path)]))), SystemExit)  #266 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fleet)  #236 (line in Coconut source)
@@ -681,7 +680,7 @@ def test_board_keys(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None
     (tmp_path / "keys.ini").write_text("[keys]\nquit = C-x, a\n")  #535 (line in Coconut source)
     main = withArgs(  #536 (line in Coconut source)
         [str(tmp_path / "tasks.json"), str(tmp_path / "keys.ini")], board.main())  #537 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(main)), SystemExit)  #539 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(main)), SystemExit)  #539 (line in Coconut source)
     assert "These keys do several things: a" in capsys.readouterr().err  #540 (line in Coconut source)
 
 
@@ -779,7 +778,7 @@ def test_bouncing(tmp_path: T.Any) -> None:  #612 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #622 (line in Coconut source)
         _coconut_match_set_name_problem = _coconut_sentinel  #622 (line in Coconut source)
         problem = _coconut_sentinel  #622 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Left):  #622 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #622 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #622 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #622 (line in Coconut source)
             _coconut_match_set_name_problem = _coconut_match_temp_3[0]  #622 (line in Coconut source)
@@ -793,7 +792,7 @@ def test_bouncing(tmp_path: T.Any) -> None:  #612 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #624 (line in Coconut source)
             _coconut_match_set_name_writes = _coconut_sentinel  #624 (line in Coconut source)
             writes = _coconut_sentinel  #624 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Right):  #624 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #624 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #624 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #624 (line in Coconut source)
                 _coconut_match_set_name_writes = _coconut_match_temp_4[0]  #624 (line in Coconut source)
@@ -852,7 +851,7 @@ def test_essays(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #
     def said(*args: str) -> str:  #657 (line in Coconut source)
         ended = raised(lambda: unIO(withArgs([str(tmp_path), *args], essays.main)))  #658 (line in Coconut source)
         out = capsys.readouterr().out  #659 (line in Coconut source)
-        assert (isinstance)(ended, SystemExit) and ended.code in (0, None), out  #660 (line in Coconut source)
+        assert (_coconut.isinstance)(ended, SystemExit) and ended.code in (0, None), out  #660 (line in Coconut source)
         return out  #661 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(said, None, lambda: {"str": lambda: str})  #657 (line in Coconut source)
@@ -900,7 +899,7 @@ def test_imports(tmp_path: T.Any) -> None:  #683 (line in Coconut source)
         "\"shop.pages.home\" -> \"shop.stock\";",  #703 (line in Coconut source)
         "\"shop.stock\" -> \"shop.money\";"]  #704 (line in Coconut source)
     assert "subgraph \"cluster_shop.pages\"" in output.read_text("utf-8")  #706 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withArgs([], imports.main()))), SystemExit)  #707 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(withArgs([], imports.main()))), SystemExit)  #707 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_imports)  #683 (line in Coconut source)

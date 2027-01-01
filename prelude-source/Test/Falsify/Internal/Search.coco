@@ -1,0 +1,42 @@
+"""
+Test.Falsify.Internal.Search: the order in which smaller numbers are tried.
+"""
+
+import typing as T
+
+
+def binarySearch(n: int) -> T.List[int] =
+    """
+    binarySearch :: Word64 -> [Word64]
+    -- the steps of a binary search: each closes half of what's left of the
+    --  gap to n, so binarySearch(10) == [0, 5, 8, 9]
+    """
+    _from(0, n)
+
+
+def _from(x: int, gap: int) -> T.List[int] =
+    [x + gap - (gap >> i) for i in range(gap.bit_length())]
+
+
+def binarySearchNoParityBias(n: int) -> T.List[int] =
+    """
+    binarySearchNoParityBias :: Word64 -> [Word64]
+    -- each of binarySearch's numbers along with its neighbor, the one that's
+    --  odd if n is even first, and the other way around, since a half is
+    --  otherwise nearly always even
+    """
+    tuple(
+        y for x in binarySearch(n) for y in (_otherwise(x, n), _likewise(x, n)) if y < n
+    ) |> dict.fromkeys |> list
+
+
+def _otherwise(x: int, n: int) -> int = x ^ 1 if (x ^ n) % 2 == 0 else x
+
+
+def _likewise(x: int, n: int) -> int = _otherwise(x, n) ^ 1
+
+
+__all__ = [
+    "binarySearch",
+    "binarySearchNoParityBias",
+]

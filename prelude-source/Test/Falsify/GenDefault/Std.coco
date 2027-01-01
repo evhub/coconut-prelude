@@ -1,0 +1,56 @@
+"""
+Test.Falsify.GenDefault.Std: falsify's own choice of a generator for each type.
+"""
+
+import typing as T
+import collections.abc as _abc
+
+from prelude.Data.Int import Int, Int8, Int16, Int32, Int64
+from prelude.Data.Word import Word, Word8, Word16, Word32, Word64
+from prelude.Test.Falsify.GenDefault import (
+    Char, GenDefault, _tuple_of, genDefault, viaEnum, viaIntegral, viaList, viaString,
+)
+from prelude.Test.Falsify.Internal.Generator import Gen, _Pure
+
+
+def _list(make: T.Any[] -> T.Any, tag: GenDefault, a: T.Any = int) -> Gen[T.Any] =
+    viaList(tag, make, a, 0, 10)
+
+
+def _tuple(tag: GenDefault, *args: T.Any) -> Gen[T.Any] = (
+    viaList(tag, tuple, args[0], 0, 10) if len(args) == 2 and args[1] is ...
+    else _tuple_of([genDefault(tag, a) for a in args])
+)
+
+
+def _dict(tag: GenDefault, k: T.Any = int, v: T.Any = int) -> Gen[T.Any] =
+    viaList(tag, dict, tuple[k, v], 0, 10)
+
+
+#: data Std
+#: -- any number, which for an int is one that fits into Haskell's Int, and any
+#: --  character; besides the types that Haskell has, also strs, lists, dicts,
+#: --  and frozensets of up to 10 elements
+Std = GenDefault(frozendict({
+    int: _ => viaIntegral(Int).__fmap__(int),
+    bool: _ => viaEnum(bool),
+    Char: _ => viaEnum(str),
+    type(None): _ => _Pure(None),
+    str: tag => viaString(tag, str, 0, 10),
+    tuple: _tuple,
+    dict: _dict,
+    _abc.Mapping: _dict,
+    **{tp: _list$(make) for tp, make in (
+        (list, list),
+        (_abc.Sequence, list),
+        (_abc.Iterable, list),
+        (frozenset, frozenset),
+        (_abc.Set, frozenset),
+    )},
+    **{tp: const(viaIntegral(tp)) for tp in (
+        Int, Int8, Int16, Int32, Int64, Word, Word8, Word16, Word32, Word64
+    )},
+}))
+
+
+__all__ = ["Std"]

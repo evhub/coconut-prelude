@@ -1,0 +1,142 @@
+"""
+Data.Falsify.ConcreteFun: functions as tables of what they give for each
+argument, as Koen Claessen describes in "Shrinking and showing functions".
+
+    from prelude.Data.Falsify.ConcreteFun import ConcreteFun
+    import prelude.Data.Falsify.ConcreteFun as ConcreteFun
+
+A table can start out infinite, since only the parts that a function is called
+on are worked out; the rest can be dropped, which leaves one that can be shown.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Right, maybe, nothing
+
+
+union ConcreteFun[A, B]:
+    """
+    data a :-> b
+    -- a function that isn't defined for everything: for nothing, for (), for
+    --  an argument that's equal to key (or else by what smaller or larger
+    --  gives for it), for an Either, for a pair, or for what to turns into an
+    --  argument of func (and back from one). Later is a part that isn't worked
+    --  out until it's needed.
+    """
+    data Nil()
+    data Unit(value: B)
+
+    data Table(
+        key: A,
+        value: Maybe[B],
+        smaller: ConcreteFun[A, B],
+        larger: ConcreteFun[A, B],
+    )
+
+    data Sum(left: ConcreteFun[T.Any, B], right: ConcreteFun[T.Any, B])
+    data Prod(func: ConcreteFun[T.Any, ConcreteFun[T.Any, B]])
+    data Map(to: A -> T.Any, back: T.Any -> A, func: ConcreteFun[T.Any, B])
+    data Later(force: () -> ConcreteFun[A, B])
+    with:
+        def __fmap__[C](self, func: B -> C) -> ConcreteFun[A, C] = _after(func, self)
+
+
+case def _after:
+    type(func: T.Any -> T.Any, f: ConcreteFun[T.Any, T.Any]) -> ConcreteFun[T.Any, T.Any]
+    case(_, Nil()) = Nil()
+    case(func, Unit(x)) = Unit(func(x))
+    case(func, Table(key, value, smaller, larger)) = Table(
+        key, value |> fmap$(func), _after(func, smaller), _after(func, larger)
+    )
+    case(func, Sum(l, r)) = Sum(_after(func, l), _after(func, r))
+    case(func, Prod(f)) = Prod(_after(_after$(func), f))
+    case(func, Map(to, back, f)) = Map(to, back, _after(func, f))
+    case(func, Later(force)) = Later(() => _after(func, force()))
+
+
+def \map[A, B, C](
+    to: B -> A,
+    back: A -> B,
+    f: ConcreteFun[A, C],
+) -> ConcreteFun[B, C] =
+    """
+    map :: (b -> a) -> (a -> b) -> (a :-> c) -> b :-> c
+    -- a function of another type of argument
+    """
+    Map(to, back, f)
+
+
+case def \lookup:
+    """
+    What the function gives for an argument, if it's defined for it.
+    """
+    type(f: ConcreteFun[T.Any, T.Any], x: T.Any) -> Maybe[T.Any]
+    case(Nil(), _) = nothing
+    case(Unit(y), _) = Just(y)
+    case(Table(key, value, smaller, larger), x) = (
+        \lookup(smaller, x) if x < key else \lookup(larger, x) if key < x else value
+    )
+    case(Sum(l, _), Left(x)) = \lookup(l, x)
+    case(Sum(_, r), Right(x)) = \lookup(r, x)
+    case(Prod(f), (x, y)) = \lookup(f, x).__bind__(\lookup$(?, y))
+    case(Map(to, _, f), x) = \lookup(f, to(x))
+    case(Later(force), x) = \lookup(force(), x)
+    case(f, x):
+        raise TypeError("a function of another type than " + show(x))
+
+
+def apply[A, B](f: ConcreteFun[A, B], default: B, x: A) -> B =
+    """
+    apply :: (a :-> b) -> b -> (a -> b)
+    -- the function with a value for where it isn't defined
+    """
+    maybe(default, ident, \lookup(f, x))
+
+
+case def toTable:
+    """
+    Each argument that the function is defined for, with what it gives.
+    """
+    type(f: ConcreteFun[T.Any, T.Any]) -> (T.Any; T.Any)$[]
+    case(Nil()) = ()
+    case(Unit(x)) = [((), x)]
+    case(Table(key, value, smaller, larger)) = (
+        toTable(smaller)
+        :: maybe((), x => ((key, x),), value)
+        :: toTable(larger)
+    )
+    case(Sum(l, r)) = ((Left(x), y) for x, y in toTable(l)) :: (
+        (Right(x), y) for x, y in toTable(r)
+    )
+    case(Prod(f)) = (((x, y), z) for x, g in toTable(f) for y, z in toTable(g))
+    case(Map(_, back, f)) = ((back(x), y) for x, y in toTable(f))
+    case(Later(force)) = toTable(force())
+
+
+def render[A, B](f: ConcreteFun[A, B], default: B) -> str =
+    """
+    render :: (Show a, Show b) => (a :-> b) -> b -> String
+    -- such as {1->True, _->False}; the function has to be finite
+    """
+    "{" + ", ".join(
+        [*(f"{show(x)}->{show(y)}" for x, y in toTable(f)), f"_->{show(default)}"]
+    ) + "}"
+
+
+__all__ = [
+    "ConcreteFun",
+    "Nil",
+    "Unit",
+    "Table",
+    "Sum",
+    "Prod",
+    "Map",
+    "Later",
+    "map",
+    "lookup",
+    "apply",
+    "toTable",
+    "render",
+]

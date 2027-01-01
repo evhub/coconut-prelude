@@ -1,0 +1,213 @@
+"""
+Test.Falsify.Internal.Simple: falsify's generators of single values, and those
+that choose how something shrinks.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Nothing, error, nothing
+from prelude.Data.Falsify.ProperFraction import ProperFraction
+from prelude.Data.Falsify.WordN import (
+    Precision, WordN, forgetPrecision, toProperFraction, truncateAt,
+)
+from prelude.Test.Falsify.Context import Execution, Final, Initial, Shrinking
+from prelude.Test.Falsify.Internal.Generator import (
+    Candidate,
+    Gen,
+    candidates,
+    captureLocalTree,
+    evaluate,
+    primWith,
+    wholeTree,
+    withoutShrinking,
+)
+from prelude.Test.Falsify.Internal.Search import binarySearch
+from prelude.Test.Falsify.Range import Range, \eval
+from prelude.Test.Falsify.SampleTree import (
+    NotShrunk, SampleTree, Shrunk, sampleValue,
+)
+from prelude.Test.Falsify.ShrinkTree import ShrinkTree, \unfold
+
+
+# Numbers:
+
+
+def wordN(p: Precision) -> Gen[WordN] =
+    """
+    wordN :: Precision -> Gen WordN
+    -- any word of p bits, shrinking towards 0
+    """
+    primWith(
+        sampleValue ..> truncateAt$(p) ..> forgetPrecision ..> binarySearch
+    ).__fmap__(sampleValue ..> truncateAt$(p))
+
+
+def properFraction(p: Precision) -> Gen[ProperFraction] =
+    """
+    properFraction :: Precision -> Gen ProperFraction
+    -- one that p bits (at least 1) can tell apart, shrinking towards 0
+    """
+    wordN(p).__fmap__(toProperFraction) if p > 0 else error("fraction: 0 precision")
+
+
+def inRange[A](r: Range[A]) -> Gen[A] =
+    """
+    inRange :: Range a -> Gen a
+    -- a value from the range, shrinking towards its origin
+    """
+    \eval(wordN, r)
+
+
+def \int(r: Range[_builtins.int]) -> Gen[_builtins.int] =
+    """
+    int :: Range Int -> Gen Int
+    """
+    inRange(r)
+
+
+def \bool(target: _builtins.bool) -> Gen[_builtins.bool] =
+    """
+    bool :: Bool -> Gen Bool
+    -- either of the two, shrinking towards target
+    """
+    primWith(s => () if s == Shrunk(0) else (0,)).__fmap__(
+        s => not target if s.sample >> 63 else target
+    )
+
+
+# How things shrink:
+
+
+def shrinkToOneOf[A](x: A, xs: A$[]) -> Gen[A] =
+    """
+    shrinkToOneOf :: a -> [a] -> Gen a
+    -- x, which shrinks to one of xs, which then doesn't shrink any more. The
+    --  simplest value is the first of xs, if there is one.
+    """
+    primWith(
+        s => () if s `isinstance` Shrunk else map((def (i, _) => i), count(), xs)
+    ).__fmap__(s => x if s `isinstance` NotShrunk else _nth(s.sample, x, xs))
+
+
+def _nth[A](n: _builtins.int, x: A, xs: A$[]) -> A =
+    """
+    The element of xs at n, or the last one if there aren't as many (if the
+    sample shrank for some other generator), or x if there are none.
+    """
+    reduce((def (_, y) => y), xs$[: n + 1], x)
+
+
+def firstThen[A](x: A, y: A) -> Gen[A] =
+    """
+    firstThen :: a -> a -> Gen a
+    -- x, which shrinks to y
+    """
+    shrinkToOneOf(x, [y])
+
+
+def shrinkToNothing[A](gen: Gen[A]) -> Gen[Maybe[A]] =
+    """
+    shrinkToNothing :: Gen a -> Gen (Maybe a)
+    -- a Just, which shrinks to Nothing
+    """
+    firstThen(Just, _ => nothing).__ap__(gen)
+
+
+def shrinkWith[A](shrinker: A -> A$[], gen: Gen[A]) -> Gen[A] =
+    """
+    shrinkWith :: (a -> [a]) -> Gen a -> Gen a
+    -- shrinks with a function, as QuickCheck does, instead of gen's own way
+    """
+    withoutShrinking(gen).__bind__(x => fromShrinkTree(\unfold(x, shrinker)))
+
+
+# Shrink trees:
+
+
+@do
+async def fromShrinkTree[A](tree: ShrinkTree[A]) -> Gen[A]:
+    """
+    fromShrinkTree :: ShrinkTree a -> Gen a
+    -- a value that shrinks as the tree does
+    """
+    choice: Maybe[ShrinkTree[A]] = await shrinkToOneOf(
+        nothing, map(Just, tree.shrinks())
+    )
+    match choice:
+        case Nothing():
+            return pure(tree.value)
+        case Just(smaller):
+            return fromShrinkTree(smaller)
+
+
+def toShrinkTree[A](gen: Gen[A]) -> Gen[ShrinkTree[A]] =
+    """
+    toShrinkTree :: Gen a -> Gen (ShrinkTree a)
+    -- a value with everything that gen could shrink it to
+    """
+    toShrinkTreeWithContext(False, _ => gen).__fmap__(.__fmap__(.[1]))
+
+
+def toShrinkTreeWithContext[A](
+    includeFinal: _builtins.bool,
+    gen: Execution -> Gen[A],
+) -> Gen[ShrinkTree[(Execution; A)]] =
+    """
+    toShrinkTreeWithContext :: Bool -> (Execution -> Gen a) -> Gen (ShrinkTree (Execution, a))
+    -- toShrinkTree for a generator that depends on which run it is, with the
+    --  last run as well if includeFinal
+    """
+    captureLocalTree.__fmap__(_shrink_tree$(includeFinal, gen, Initial()))
+
+
+def _shrink_tree(
+    include_final: _builtins.bool,
+    gen: Execution -> Gen[T.Any],
+    execution: Execution,
+    tree: SampleTree,
+) -> ShrinkTree[T.Any]:
+    x, shrinks = evaluate(gen(execution), tree)
+    return ShrinkTree(
+        (execution, x),
+        () => _later_trees(
+            include_final, gen, execution, tree, reiterable(candidates(shrinks))
+        ),
+    )
+
+
+def _later_trees(
+    include_final: _builtins.bool,
+    gen: Execution -> Gen[T.Any],
+    execution: Execution,
+    tree: SampleTree,
+    smaller: Candidate$[],
+) -> ShrinkTree[T.Any]$[]:
+    if execution `isinstance` Final:
+        return ()
+    steps = execution.step + 1 if execution `isinstance` Shrinking else 0
+    if any(True for _ in smaller$[:1]):
+        return map(
+            wholeTree ..> _shrink_tree$(include_final, gen, Shrinking(steps)), smaller
+        )
+    return (
+        (_shrink_tree(include_final, gen, Final(steps), tree),) if include_final else ()
+    )
+
+
+__all__ = [
+    "wordN",
+    "properFraction",
+    "inRange",
+    "int",
+    "bool",
+    "shrinkToOneOf",
+    "firstThen",
+    "shrinkToNothing",
+    "shrinkWith",
+    "fromShrinkTree",
+    "toShrinkTree",
+    "toShrinkTreeWithContext",
+]

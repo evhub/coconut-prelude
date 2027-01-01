@@ -1,0 +1,366 @@
+"""
+Test.Falsify.Internal.Driver: runs falsify's properties, and says how it went.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.base.show import show
+from prelude.GHC.Stack import prettySrcLoc
+from prelude.Hedgehog.Internal.Seed import Seed, random as _random, split as _split
+from prelude.Test.Falsify.Context import (
+    Context, Execution, Final, Initial, Iteration, Shrinking, Static,
+)
+from prelude.Test.Falsify.Internal.Generator import runGen
+from prelude.Test.Falsify.Internal.Property import (
+    Counterexample,
+    Generated,
+    Info,
+    Log,
+    LogEntry,
+    Property,
+    TestDiscarded,
+    TestFailed,
+    TestPassed,
+    TestRun,
+    explain,
+    runProperty,
+)
+from prelude.Test.Falsify.Internal.Shrinking import ShrinkExplanation, shrinkHistory
+from prelude.Test.Falsify.SampleTree import fromPRNG
+
+
+# Seeds:
+
+
+data ReplaySeed(replaySeed: int, replayGamma: int):
+    """
+    data ReplaySeed = ReplaySeed {replaySeed :: Word64, replayGamma :: Word64}
+    -- what a test started from, to run the same one again. It's shown (and
+    --  parsed) as 34 hexadecimal digits.
+    """
+    def __show__(self) -> str = f"01{self.replaySeed:016x}{self.replayGamma:016x}"
+
+    def __str__(self) -> str = self.__show__()
+
+    @staticmethod
+    def __fromString__(s: str) -> ReplaySeed:
+        match parseReplaySeed(s):
+            case Right(seed):
+                return seed
+            case Left(err):
+                raise ValueError("ReplaySeed: invalid seed: " + err)
+
+
+def parseReplaySeed(s: str) -> Either[str, ReplaySeed]:
+    """
+    parseReplaySeed :: String -> Either String ReplaySeed
+    """
+    try:
+        raw = bytes.fromhex(s)
+    except ValueError:
+        return Left("not a hexadecimal number")
+    if len(raw) != 17 or raw[0] != 1:
+        return Left("not a seed")
+    gamma = int.from_bytes(raw[9:], "big")
+    return (
+        Right(ReplaySeed(int.from_bytes(raw[1:9], "big"), gamma)) if gamma % 2 == 1
+        else Left("ReplaySeed: expected odd gamma for splitmix")
+    )
+
+
+def _seed_of(seed: Seed) -> ReplaySeed = ReplaySeed(seed.seedValue, seed.seedGamma)
+
+
+# Running properties:
+
+
+data Options(
+    tests: int = 100,
+    maxShrinks: Maybe[int] = nothing,
+    replay: Maybe[ReplaySeed] = nothing,
+    maxRatio: int = 100,
+):
+    """
+    data Options = Options {tests :: Word, maxShrinks :: Maybe Word, replay :: Maybe ReplaySeed, maxRatio :: Word}
+    -- how many tests to run, how many times one that fails can shrink, which
+    --  one to run again, and how many can be discarded for each that succeeds
+    """
+    @staticmethod
+    def __def__() -> Options = Options()
+
+
+data Success[A](
+    successIteration: Iteration,
+    successResult: A,
+    successSeed: ReplaySeed,
+    successRun: TestRun,
+):
+    """
+    data Success a
+    """
+
+
+data Failure(
+    failureSeed: ReplaySeed,
+    failureRun: ShrinkExplanation[Counterexample, T.Any],
+):
+    """
+    data Failure e
+    """
+
+
+data TestOutcome[A](
+    testReplaySeed: ReplaySeed,
+    testSuccesses: Success[A][],
+    testDiscarded: int,
+    testFailure: Maybe[Failure],
+):
+    """
+    data TestOutcome' e a
+    type TestOutcome = TestOutcome' String
+    -- the seed it all started from, the tests that succeeded, how many were
+    --  discarded, and the one that failed, if there was one
+    """
+
+
+data _State(
+    prng: Seed,
+    successes: T.Tuple[Success[T.Any], ...] = (),
+    discardedForTest: int = 0,
+    discardedTotal: int = 0,
+):
+    """What the driver has done so far."""
+
+
+def falsify[A](opts: Options, prop: Property[A]) -> IO[TestOutcome[A]] =
+    """
+    falsify :: Options -> Property' e a -> IO (TestOutcome' e a)
+    -- looks for values that a property fails for
+    """
+    maybe(
+        _random,
+        (def (ReplaySeed(seed, gamma)) => IO.__pure__(Seed(seed, gamma))),
+        opts.replay,
+    ).__fmap__(
+        seed => _run(
+            prop, Static(opts.tests, opts.maxShrinks, opts.maxRatio), seed, _State(seed)
+        )
+    )
+
+
+def _run(
+    prop: Property[T.Any],
+    static: Static,
+    seed: Seed,
+    state: _State,
+) -> TestOutcome[T.Any]:
+    outcome = TestOutcome$(_seed_of(seed), state.successes, state.discardedTotal)
+    if len(state.successes) >= static.tests:
+        return outcome(nothing)
+    iteration = Iteration(len(state.successes) + 1)
+    now, later = _split(state.prng)
+    tree = fromPRNG(now)
+    (result, run), smaller = runGen(
+        runProperty(prop, Context(static, iteration, Initial())), tree
+    )
+    match result:
+        case TestPassed(x):
+            successes = (*state.successes, Success(iteration, x, _seed_of(now), run))
+            if run.runDeterministic:
+                return outcome(nothing)._replace(testSuccesses=successes)
+            return _run(
+                prop, static, seed, _State(later, successes, 0, state.discardedTotal)
+            )
+        case TestFailed(e):
+            # (the seed is the one from before it was split, since it'll be split again)
+            return outcome(Just(Failure(_seed_of(state.prng), explain(
+                static,
+                iteration,
+                prop,
+                tree,
+                (Counterexample(Initial(), e, run), smaller),
+            ))))
+        case TestDiscarded():
+            if state.discardedForTest == static.maxRatio:
+                return outcome(nothing)
+            return _run(prop, static, seed, _State(
+                later,
+                state.successes,
+                state.discardedForTest + 1,
+                state.discardedTotal + 1,
+            ))
+
+
+# Results:
+
+
+data RenderedTestOutcome(testPassed: bool, testOutput: str):
+    """
+    data RenderedTestOutcome = RenderedTestOutcome {testPassed :: Bool, testOutput :: String}
+    """
+
+
+def renderTestOutcome(
+    verbose: bool,
+    expectFailure: bool,
+    outcome: TestOutcome[T.Any],
+) -> RenderedTestOutcome:
+    """
+    renderTestOutcome :: Verbose -> ExpectFailure -> TestOutcome () -> RenderedTestOutcome
+    -- whether a property did what it should have, and a description, with the
+    --  logs of the tests that succeeded if verbose. (Haskell's types Verbose
+    --  and ExpectFailure are bools here.)
+    """
+    successes = outcome.testSuccesses
+    match outcome.testFailure:
+        case Just(failure):
+            return _rendered(expectFailure, (
+                _failed_as_expected if expectFailure else _failed
+            )(verbose, outcome, failure, shrinkHistory(failure.failureRun)))
+        case Nothing():
+            if expectFailure:
+                every = (
+                    "the test" if len(successes) == 1 else f"all {len(successes)} tests"
+                )
+                return _rendered(False, [
+                    f"Expected failure, but {every} passed",
+                    *(_logs_of(successes) if verbose else []),
+                    _how_to_replay(outcome.testReplaySeed),
+                ])
+            if not successes:
+                return _rendered(
+                    False, ["All tests discarded" + _and_discarded(outcome)]
+                )
+            return _rendered(True, [
+                _how_many(successes) + _and_discarded(outcome),
+                *(_logs_of(successes) if verbose else _label_lines(successes)),
+            ])
+
+
+def _rendered(passed: bool, lines: T.List[str]) -> RenderedTestOutcome =
+    RenderedTestOutcome(passed, "\n".join(lines) + "\n")
+
+
+def _failed_as_expected(
+    verbose: bool,
+    outcome: TestOutcome[T.Any],
+    _: Failure,
+    history: Counterexample[],
+) -> T.List[str] = [
+    "expected failure after " + _steps(outcome, history[-1]) + _and_discarded(outcome),
+    str(history[-1].counterexampleError),
+    *(["Logs for failed test run:", _shown_log(history[-1])] if verbose else []),
+]
+
+
+def _failed(
+    verbose: bool,
+    outcome: TestOutcome[T.Any],
+    failure: Failure,
+    history: Counterexample[],
+) -> T.List[str] = [
+    "failed after " + _steps(outcome, history[-1]),
+    str(history[-1].counterexampleError),
+    *([
+        "",
+        "Logs for complete shrink history:",
+        "",
+        "\n".join(
+            _step(x.counterexampleContext) + "\n" + _shown_log(x) for x in history
+        ),
+    ] if verbose else ["Logs for failed test run:", _shown_log(history[-1])]),
+    _how_to_replay(failure.failureSeed),
+]
+
+
+def _how_many(successes: Success[T.Any][]) -> str =
+    "1 successful test" if len(successes) == 1 else f"{len(successes)} successful tests"
+
+
+def _and_discarded(outcome: TestOutcome[T.Any]) -> str =
+    f" (discarded {outcome.testDiscarded})" if outcome.testDiscarded else ""
+
+
+def _steps(outcome: TestOutcome[T.Any], last: Counterexample) -> str =
+    (
+        f"{_how_many(outcome.testSuccesses)} and " if outcome.testSuccesses else ""
+    ) + ("1 shrink" if n == 1 else f"{n} shrinks") where:
+        n = (
+            last.counterexampleContext.steps
+            if last.counterexampleContext `isinstance` Final
+            else 0
+        )
+
+
+def _how_to_replay(seed: ReplaySeed) -> str = (
+    f"Use --falsify-replay={show(seed)} to replay."
+)
+
+
+case def _step:
+    type(execution: Execution) -> str
+    case(Initial()) = "Initial counter-example"
+    case(Shrinking(i)) = f"Shrinking step {i}"
+    case(Final(n)) = f"Final counter-example after {n} shrink steps"
+
+
+def _logs_of(successes: Success[T.Any][]) -> T.List[str] = [
+    "",
+    "Logs for each test run below.",
+    "",
+    *(
+        f"Test {x.successIteration.thisTest}\n" + _render_log(x.successRun.runLog)
+        for x in successes
+    ),
+]
+
+
+def _shown_log(example: Counterexample) -> str =
+    _render_log(example.counterexampleRun.runLog)
+
+
+def _render_log(log: Log) -> str = "".join(_render_entry(x) + "\n" for x in log)
+
+
+case def _render_entry:
+    type(entry: LogEntry) -> str
+    case(Generated(loc, x)) = (
+        "generated " + x + maybe("", loc => " at " + prettySrcLoc(loc), loc)
+    )
+    case(Info(msg)) = msg
+
+
+def _label_lines(successes: Success[T.Any][]) -> T.List[str] =
+    """What percentage of the tests have each of the values of each label."""
+    [
+        line for name in sorted({name for run in runs for name in run.runLabels})
+        for line in _label_percentages(name, [
+            run.runLabels.get(name, frozenset()) for run in runs
+        ])
+    ] where:
+        runs = [x.successRun for x in successes]
+
+
+def _label_percentages(name: str, values: frozenset[str][]) -> T.List[str] = [
+    "",
+    f"Label {show(name)}:",
+    *(
+        f"  {100 * sum(x in xs for xs in values) / len(values):8.4f}% {x}"
+        for x in sorted(frozenset().union(*values))
+    ),
+]
+
+
+__all__ = [
+    "ReplaySeed",
+    "parseReplaySeed",
+    "Options",
+    "Success",
+    "Failure",
+    "TestOutcome",
+    "falsify",
+    "RenderedTestOutcome",
+    "renderTestOutcome",
+]

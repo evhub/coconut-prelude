@@ -1,0 +1,1115 @@
+"""
+Tests of Test.Falsify, mostly from falsify's own. What they test is how things
+shrink, which is done with falsify's properties too.
+"""
+
+import os
+import typing as T
+
+import pytest
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.io import unIO
+from prelude.base.num import \even, \odd
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Control.Monad import replicateM
+from prelude.Control.Selective import ifS
+from prelude.Data.Falsify.Tree import (
+    Branch,
+    Leaf,
+    Tree,
+    isHeightBalanced,
+    isWeightBalanced,
+)
+from prelude.Data.Falsify.ProperFraction import ProperFraction
+from prelude.Data.Int import Int, Int8, Int16, Int32, Int64
+from prelude.Data.Word import Word, Word8, Word16, Word32, Word64
+from prelude.Test.Falsify import (
+    Fun,
+    Property,
+    Std,
+    applyFun,
+    applyFun2,
+    assert_,
+    collect,
+    discard,
+    gen,
+    genDefault,
+    genWith,
+    info,
+    sized,
+)
+from prelude.Test.Falsify.Context import Final, Initial, Shrinking
+from prelude.Test.Falsify.Driver import (
+    Options, ReplaySeed, falsify, parseReplaySeed, renderTestOutcome,
+)
+from prelude.Test.Falsify.Marked import Drop, selectAllKept
+from prelude.Test.Falsify.SampleTree import NotShrunk, Shrunk, fromSeed
+from prelude.Test.Falsify.ShrinkTree import ShrinkTree
+from prelude.Test.QuickCheck import shrinkList
+from prelude.System.Environment import withArgs
+from prelude.tests.helpers import raised
+import prelude.Data.Falsify.ConcreteFun as ConcreteFun
+import prelude.Data.Falsify.Permutation as Permutation
+import prelude.Data.Falsify.Tree as Trees
+import prelude.Data.Falsify.WordN as WordN
+import prelude.Test.Falsify as Falsify
+import prelude.Test.Falsify.Generator as Gen
+import prelude.Test.Falsify.Interactive as Interactive
+import prelude.Test.Falsify.Predicate as P
+import prelude.Test.Falsify.Range as Range
+import prelude.Test.Falsify.ShrinkTree as ShrinkTrees
+import prelude.Test.Tasty as Tasty
+import prelude.Test.Tasty.Falsify as TF
+
+
+# The tests are the same each time, unless this says which ones to run.
+_seed = ReplaySeed(int(os.environ.get("FALSIFY_SEED", 2027)), 0x9e3779b97f4a7c15)
+
+
+def outcome(prop: Property[T.Any], **options: T.Any) -> T.Any =
+    unIO(falsify(Options(**T.cast(T.Any, {"replay": Just(_seed)} | options)), prop))
+
+
+def check(prop: Property[T.Any], tests: int = 25, **options: T.Any) -> None:
+    """Whether a property holds."""
+    result = renderTestOutcome(False, False, outcome(prop, tests=tests, **options))
+    assert result.testPassed, result.testOutput
+
+
+def check_fails(prop: Property[T.Any]) -> None:
+    """Whether a property fails, for enough tests."""
+    result = renderTestOutcome(False, True, outcome(prop, tests=10000))
+    assert result.testPassed, result.testOutput
+
+
+@do
+async def failing_if[A](pred: A -> bool, g: Gen.Gen[A]) -> Property[None]:
+    """Fails with each value that pred is true for."""
+    x = await gen(g)
+    return Falsify.testFailed(x) if pred(x) else pure(None)
+
+
+def minimum(p: P.Predicate, pred: T.Any -> bool, g: Gen.Gen[T.Any]) -> Property[None] =
+    Falsify.testMinimum(p, failing_if(pred, g))
+
+
+always = const(True)
+
+
+def pairwise_all(op: (T.Any, T.Any) -> bool, xs: T.Any$[]) -> bool =
+    all(op(x, y) for x, y in windowsof(2, xs))
+
+
+def is_decreasing(xs: T.Any$[]) -> bool = not pairwise_all((<=), xs)
+
+
+# Single values:
+
+
+def test_prim() -> None:
+    check(Falsify.testShrinkingOfGen(P.gt, Gen.prim))
+    check_fails(minimum(P.expect(1), always, Gen.prim))
+
+
+@pytest.mark.parametrize("target", [0, 1, 2, 3, 4])
+def test_prim_minimum(target: int) -> None:
+    check(minimum(P.expect(1 if target == 0 else 0), x => x != target, Gen.prim))
+
+
+@pytest.mark.parametrize("target", [False, True])
+def test_bool(target: bool) -> None:
+    check(Falsify.testShrinkingOfGen(P.le if target else P.ge, Gen.bool(target)))
+    check(minimum(P.expect(target), always, Gen.bool(target)))
+
+
+@pytest.mark.parametrize("y", [0, 10, 100])
+@pytest.mark.parametrize("x", [0, 10, 100])
+def test_int(x: int, y: int) -> None:
+    g = Gen.int(Range.inclusive((x, y)))
+    check(Falsify.testShrinkingOfGen(P.ge if x <= y else P.le, g))
+    if x == y:
+        check(minimum(P.expect(x), always, g))
+    else:
+        next_to_x = x + 1 if x < y else x - 1
+        consume(
+            check(minimum(P.expect(next_to_x if n == x else x), (.!=n), g))
+            for n in [0, 1, 99, 100]
+        )
+
+
+@pytest.mark.parametrize("tp", [int, Word])
+@pytest.mark.parametrize(
+    "hi, o", [(10, 0), (10, 10), (10, 5), (100, 0), (100, 100), (100, 50)]
+)
+def test_int_with_origin(tp: T.Any, hi: int, o: int) -> None:
+    g = Gen.inRange(Range.withOrigin((tp(0), tp(hi)), tp(o)))
+    check(Falsify.testShrinkingOfGen(P.towards(o), g))
+    consume(
+        check(minimum(
+            P.elem(expected=[o + 1, o - 1] if n == o else [o]), (.!=n), g
+        ))
+        for n in [0, 1, 49, 50, 51, 99, 100]
+    )
+
+
+def test_enum() -> None:
+    check(Falsify.testShrinkingOfGen(P.ge, Gen.inRange(Range.enum(("a", "z")))))
+    check(Falsify.testShrinkingOfGen(P.le, Gen.inRange(Range.enum(("z", "a")))))
+
+
+@pytest.mark.parametrize("tp", [
+    Word8, Word16, Word32, Word64, Word, Int8, Int16, Int32, Int64, Int
+])
+def test_uniform(tp: T.Any) -> None:
+    check(Falsify.testShrinkingOfGen(
+        P.relatedBy("validShrink", (x, y) => y < x if x >= 0 else y > x),
+        Gen.inRange(Range.uniform(tp)),
+    ))
+
+
+def test_shrinking_to_values() -> None:
+    to_one_of = Gen.shrinkToOneOf(3, range(3))
+    check(
+        Falsify.testShrinkingOfGen(
+            P.relatedBy("valid", (x, y) => x == 3 and y < 3), to_one_of
+        )
+    )
+    check(minimum(P.expect(1), \odd, to_one_of))
+    first_then = Gen.firstThen(True, False)
+    check(
+        Falsify.testShrinkingOfGen(
+            P.relatedBy("valid", (x, y) => x and not y), first_then
+        )
+    )
+    check(minimum(P.expect(False), always, first_then))
+
+
+def shrink_word(n: int) -> int$[] = takewhile((.<n), range(101))
+
+
+@pytest.mark.parametrize("n", [20, 100])
+def test_shrink_with(n: int) -> None:
+    check(minimum(P.expect(1), \odd, Gen.shrinkWith(shrink_word, Gen.prim)))
+    check(tests=5, prop=minimum(
+        P.expect([1, 0]),
+        is_decreasing,
+        Gen.shrinkWith(shrinkList$(shrink_word), replicateM(n, Gen.prim)),
+    ))
+
+
+@pytest.mark.parametrize("p", [0, 1, 2, 3, 63, 64])
+def test_word_n(p: int) -> None:
+    check(Falsify.testShrinkingOfGen(P.ge, Gen.wordN(p)))
+    check(minimum(P.expect(WordN.zero(p)), always, Gen.wordN(p)))
+
+
+@pytest.mark.parametrize(
+    "p, expected", [(2, 75), (3, 62), (4, 56), (5, 53), (63, 51), (64, 51)]
+)
+def test_proper_fraction(p: int, expected: int) -> None:
+    def percent(x: ProperFraction) -> int = round(x.getProperFraction * 100)
+    check(Falsify.testShrinkingOfGen(P.ge, Gen.properFraction(p)))
+    check(tests=10, prop=minimum(
+        P.expect(expected) `P.dot` P.fn("pct", percent),
+        x => percent(x) > 50,
+        Gen.properFraction(p),
+    ))
+
+
+# Monads, applicatives, and selective functors:
+
+
+def test_pair() -> None:
+    pair = liftA2((,), Gen.prim, Gen.prim)
+    check(Falsify.testShrinkingOfGen(
+        P.relatedBy("valid", def ((x, y), (a, b)) => x >= a and y >= b), pair
+    ))
+    check(minimum(P.expect((1, 0)), (def ((x, y)) => x != 0 and x >= y), pair))
+    check(minimum(P.expect((1, 1)), (def ((x, y)) => x != 0 and x <= y), pair))
+
+
+@do
+async def gen_list() -> Gen.Gen[T.List[int]]:
+    n = await Gen.prim
+    return replicateM(min(n, 10), Gen.prim)
+
+
+def test_list_from_bind() -> None:
+    check(Falsify.testShrinkingOfGen(
+        P.relatedBy("valid", (xs, ys) => len(xs) >= len(ys) and all(map((>=), xs, ys))),
+        gen_list(),
+    ))
+    check(minimum(P.expect([0, 1]), xs => not pairwise_all((==), xs), gen_list()))
+
+
+@do
+async def gen_small() -> Gen.Gen[int]:
+    start_with_even = await Gen.prim
+    return Gen.exhaustive(100 if start_with_even >= 2**63 else 99)
+
+
+@do
+async def gen_maybe(target_just: bool) -> Gen.Gen[(Maybe[int]; int)]:
+    """A Just or Nothing, whichever is the target once it has shrunk."""
+    choice = await Gen.prim
+    if (choice == 0) == target_just:
+        x = await gen_small()
+        y = await gen_small()
+        return pure((Just(x), y))
+    else:
+        # (which draws this from other samples than x and y, as a bind wouldn't)
+        return gen_small().__fmap__((,)$(nothing))
+
+
+case def no_larger:
+    type(x: Maybe[int], y: Maybe[int]) -> bool
+    case(Just(x), Just(y)) = x >= y
+    case(_, _) = True
+
+
+def test_maybe_towards_nothing() -> None:
+    def valid((x, y), (a, b), within) = (
+        not (x `isinstance` Nothing and a `isinstance` Just)
+        and no_larger(x, a)
+        and (y >= b or not within and x `isinstance` Just and a `isinstance` Nothing)
+    )
+
+    check(
+        Falsify.testShrinkingOfGen(
+            P.relatedBy("valid", valid$(?, ?, False)), gen_maybe(False)
+        )
+    )
+    check_fails(
+        Falsify.testShrinkingOfGen(
+            P.relatedBy("valid", valid$(?, ?, True)), gen_maybe(False)
+        )
+    )
+    check(minimum(P.expect((nothing, 1)), (def ((_, y)) => \odd(y)), gen_maybe(False)))
+
+
+def test_maybe_towards_just() -> None:
+    def valid((x, y), (a, b)) = (
+        a `isinstance` Just if x `isinstance` Nothing and a `isinstance` Just
+        else not (x `isinstance` Just and a `isinstance` Nothing) and no_larger(
+            x, a
+        ) and y >= b
+    )
+
+    prop = failing_if((def ((_, y)) => \odd(y)), gen_maybe(True))
+    check(Falsify.testShrinkingOfGen(P.relatedBy("valid", valid), gen_maybe(True)))
+    check(Falsify.testMinimum(
+        P.satisfies("expected", def ((x, y)) => x `isinstance` Nothing or y == 1), prop
+    ))
+    check_fails(Falsify.testMinimum(P.expect((Just(0), 1)), prop))
+
+
+case def valid_either:
+    """Whether a Right only shrinks to a Left with the same number."""
+    type(x: Either[int, int], y: Either[int, int]) -> bool
+    case(_, Left(==0)) = True
+    case(Left(x), Left(y)) = x >= y
+    case(Left(_), Right(_)) = False
+    case(Right(x), Left(y)) = x == y
+    case(Right(x), Right(y)) = x >= y
+
+
+@do
+async def gen_monad_either() -> Gen.Gen[Either[int, int]]:
+    n = await Gen.prim
+    return Gen.prim.__fmap__(Left if n == 0 else Right)
+
+
+def test_either() -> None:
+    check(
+        Falsify.testShrinkingOfGen(
+            P.relatedBy("valid", valid_either), gen_monad_either()
+        )
+    )
+    # (a selective functor runs each side on its own part of the tree)
+    check_fails(Falsify.testShrinkingOfGen(P.relatedBy("valid", valid_either), ifS(
+        Gen.prim.__fmap__((.==0)), Gen.prim.__fmap__(Left), Gen.prim.__fmap__(Right)
+    )))
+
+
+type IfThenElse = (Gen.Gen[bool], Gen.Gen[T.Any], Gen.Gen[T.Any]) -> Gen.Gen[T.Any]
+
+
+def if_m(cond: Gen.Gen[bool], t: Gen.Gen[T.Any], f: Gen.Gen[T.Any]) -> Gen.Gen[T.Any] =
+    cond `Gen.bindWithoutShortcut` (b => t if b else f)
+
+
+def if_both(
+    cond: Gen.Gen[bool],
+    t: Gen.Gen[T.Any],
+    f: Gen.Gen[T.Any],
+) -> Gen.Gen[T.Any] =
+    t `Gen.bindWithoutShortcut` (
+        x => f `Gen.bindWithoutShortcut` (
+            y => cond `Gen.bindWithoutShortcut` (b => pure(x if b else y))
+        )
+    )
+
+
+def gen_pair(if_: IfThenElse) -> Gen.Gen[(int; Either[int, int])] =
+    liftA2((,), Gen.prim, if_(
+        Gen.prim.__fmap__((.==0)),
+        Gen.exhaustive(100).__fmap__(Left),
+        Gen.exhaustive(100).__fmap__(Right),
+    ))
+
+
+def test_selective() -> None:
+    def prop_either((_, x), (_, y)) = (
+        y == Left(0) or not (x `isinstance` Right and y `isinstance` Left) or x.x == y.x
+    )
+
+    valid = P.relatedBy("propEither", prop_either)
+    check(Falsify.testShrinkingOfGen(valid, gen_pair(if_m)))
+    check_fails(Falsify.testShrinkingOfGen(valid, gen_pair(ifS)))
+
+    def stays_right((_, x), (_, y)) = (
+        y == Left(0) or not (x `isinstance` Right and y `isinstance` Left)
+    )
+
+    def fails((x, y)) = (
+        x < 10 or y.x > x if y `isinstance` Right else x < 1 or y.x < x
+    )
+
+    check(Falsify.testShrinking(
+        P.relatedBy("staysRight", stays_right), failing_if(fails, gen_pair(if_both))
+    ))
+
+
+def biased_tree(if_: IfThenElse, depth: int) -> Gen.Gen[T.Any] =
+    Gen.inRange(Range.constant(Leaf())) if depth == 0 else Gen.prim `Gen.bindWithoutShortcut` (
+        x => if_(
+            Gen.prim.__fmap__((.==0)),
+            biased_tree(if_, depth - 1).__fmap__(Branch$(x, ?, Leaf())),
+            biased_tree(if_, depth - 1).__fmap__(Branch$(x, Leaf(), ?)),
+        )
+    )
+
+
+case def is_biased:
+    type(t: Tree[T.Any]) -> bool
+    case(Leaf()) = True
+    case(Branch(_, Leaf(), t)) = is_biased(t)
+    case(Branch(_, t, Leaf())) = is_biased(t)
+    case(_) = False
+
+
+@pytest.mark.parametrize("depth", [5, 10])
+def test_selective_tree(depth: int) -> None:
+    """Only shrinks the branches that are there, which would otherwise take 2^depth steps."""
+    history = unIO(Interactive.shrink_(Just, biased_tree(ifS, depth)))
+    assert maybe(False, ts => all(map(is_biased, ts)), history)
+
+
+def test_capture_local_tree() -> None:
+    check(Falsify.testShrinkingOfGen(P.fail("Fail"), Gen.captureLocalTree))
+    check(Falsify.testShrinkingOfGen(
+        P.fail("Fail"), liftA2((,), Gen.captureLocalTree, Gen.captureLocalTree)
+    ))
+
+
+def test_perturb() -> None:
+    by_number = [
+        Interactive.sampleUsing(_seed, Gen.perturb(n, Gen.prim)) for n in range(-50, 50)
+    ]
+    assert len(set(by_number)) == 100
+    check(minimum(
+        P.expect((0, 1)),
+        (def ((_, y)) => \odd(y)),
+        Gen.bindIntegral(Gen.exhaustive(5), n => Gen.exhaustive(9).__fmap__((,)$(n))),
+    ))
+
+
+# Infinite values:
+
+
+data Stream[A](head: A, tail: () -> Stream[A])
+
+
+@do
+async def gen_stream() -> Gen.Gen[Stream[int]]:
+    x = await Gen.exhaustive(10)
+    xs = await Gen.lazily(gen_stream())
+    return pure(Stream(x, xs))
+
+
+def prefix(s: Stream[int], n: int) -> T.List[int] =
+    list(
+        unfold((def ((s, k)) => (s.head, (s.tail(), k - 1)) if k > 0 else None), (s, n))
+    )
+
+
+def test_stream() -> None:
+    g = liftA2(prefix, gen_stream(), Gen.exhaustive(10))
+    check(Falsify.testShrinkingOfGen(P.pass_, g))
+    check(Falsify.testShrinkingOfGen(
+        P.on(P.ge, P.fn("length", len))
+        + P.relatedBy("elemsRelated", (xs, ys) => all(map((>=), xs, ys))),
+        g,
+    ))
+    check(minimum(P.expect([0, 0]), xs => not pairwise_all((<), xs), g))
+
+
+# Shrink trees:
+
+
+def test_shrink_tree_with_context() -> None:
+    def shrinker(s) = (
+        range(3) if s `isinstance` NotShrunk
+        else () if s.sample == 0
+        else (0,) if s.sample == 1
+        else (0, s.sample - 1)
+    )
+
+    def sampled(shrink) = as_lists(Interactive.sampleUsing(
+        _seed, Gen.toShrinkTreeWithContext(True, _ => Gen.primWith(shrink))
+    ))
+
+    def as_lists(t) = (
+        t.value[0],
+        t.value[1].sample if t.value[1] `isinstance` Shrunk else None,
+        [as_lists(x) for x in t.shrinks()],
+    )
+
+    def zero(k) = (Shrinking(k), 0, [(Final(k + 1), 0, [])])
+
+    assert sampled(const(())) == (Initial(), None, [(Final(0), None, [])])
+    assert sampled(shrinker) == (Initial(), None, [
+        zero(0),
+        (Shrinking(0), 1, [zero(1)]),
+        (Shrinking(0), 2, [zero(1), (Shrinking(1), 1, [zero(2)])]),
+    ])
+
+
+def test_shrink_tree_paths() -> None:
+    letters = ShrinkTrees.unfold(
+        "", xs => (c + xs for c in "abcdefghijklmnopqrstuvwxyz")
+    )
+    check(tests=30, prop=minimum(
+        P.expect(["", "a", "aa"]),
+        xs => len(xs) >= 3,
+        Gen.pathAny(letters).__fmap__(toList),
+    ))
+    percent = Gen.prim.__fmap__((.%100))
+    check(tests=30, prop=minimum(
+        P.satisfies("expected", xs => len(xs) >= 2 and xs[-1] >= xs[-2]),
+        xs => not pairwise_all((>), xs),
+        Gen.toShrinkTree(percent).__bind__(Gen.pathAny).__fmap__(toList),
+    ))
+    drawn = show(
+        ShrinkTree(1, () => [ShrinkTree(0), ShrinkTree(2, () => [ShrinkTree(3)])])
+    )
+    assert drawn.split("\n") == ["1", "|", "+- 0", "|", "`- 2", "   |", "   `- 3", ""]
+
+
+# Compound generators:
+
+
+small = Gen.int(Range.inclusive((0, 1)))
+
+
+def test_list() -> None:
+    shorter = Gen.list(Range.inclusive((10, 20)), small)
+    longer = Gen.list(Range.inclusive((10, 0)), small)
+    of_length = n => P.expect(n) `P.dot` P.fn("length", len)
+    check(Falsify.testShrinkingOfGen(P.on(P.ge, P.fn("length", len)), shorter))
+    check(tests=10, prop=minimum(of_length(10), is_decreasing, shorter))
+    check(Falsify.testShrinkingOfGen(P.on(P.le, P.fn("length", len)), longer))
+    check(tests=10, prop=minimum(of_length(10), is_decreasing, longer))
+    check(tests=10, prop=minimum(
+        of_length(5), is_decreasing, Gen.list(Range.withOrigin((0, 10), 5), small)
+    ))
+
+
+def test_filtered_list() -> None:
+    evens = Gen.list(
+        Range.inclusive((10, 20)), Gen.int(Range.withOrigin((0, 10), 5))
+    ).__fmap__(xs => [x for x in xs if \even(x)])
+    check_fails(Falsify.testShrinkingOfGen(P.on(P.ge, P.fn("length", len)), evens))
+    check(
+        tests=10, prop=minimum(P.elem(expected=[[6, 4], [8, 6]]), is_decreasing, evens)
+    )
+
+
+def test_long_list() -> None:
+    g = Gen.list(Range.constant(3000), Gen.prim)
+    assert len(unIO(Interactive.sample(g))) == 3000
+    assert len(unIO(Interactive.sample(replicateM(3000, Gen.prim)))) == 3000
+
+
+def test_marked() -> None:
+    def kept(x) = x `isinstance` Just
+    marked = traverse(
+        (i => Gen.mark(Gen.int(Range.inclusive((0, 20))).__fmap__((,)$(i)))),
+        list(range(10)),
+    ).__bind__(selectAllKept).__fmap__(xs => [x.x for x in xs if kept(x)])
+    check(Falsify.testShrinkingOfGen(
+        P.relatedBy("shrunk", (xs, ys) => all(dict(xs).get(k, -1) >= v for k, v in ys)),
+        marked,
+    ))
+    check(tests=30, prop=minimum(
+        P.satisfies("expected", def ([(i, x), (j, y)]) => i < j and {x, y} == {0, 1}),
+        xs => not pairwise_all((def ((_, x), (_, y)) => x == y), xs),
+        marked,
+    ))
+
+
+def test_marks() -> None:
+    check(minimum(P.expect(Drop()), always, Gen.mark(Gen.prim).__fmap__(.getMark)))
+
+
+def test_permutation() -> None:
+    def distance(p) = sum(10**i * (i - j) for i, j in p.toSwaps)
+    perm = Gen.permutation(10)
+    check(Falsify.testGen(P.satisfies("invariant", Permutation.invariant), perm))
+    check(Falsify.testShrinkingOfGen(
+        P.on(P.ge, P.fn("numSwaps", Permutation.size)) + P.on(
+            P.ge, P.fn("distance", distance)
+        ),
+        perm,
+    ))
+
+
+@pytest.mark.parametrize("n", [0, 4, 9])
+def test_permutation_minimum(n: int) -> None:
+    def suffix_is_unchanged(p):
+        match p.toSwaps:
+            case ((i, j),):
+                return i == j + 1 and n in (i, j)
+            case _:
+                return False
+
+    check(maxRatio=1000, tests=10, prop=minimum(
+        P.satisfies("suffixIsUnchanged", suffix_is_unchanged),
+        p => Permutation.apply(p, range(10))[n] != n,
+        Gen.permutation(10),
+    ))
+
+
+def test_shuffle() -> None:
+    check(Falsify.testGen(
+        P.expect([1, 2, 3, 4]) `P.dot` P.fn("sorted", sorted), Gen.shuffle([3, 1, 2, 4])
+    ))
+    check(minimum(P.expect([3, 1, 2]), always, Gen.shuffle([3, 1, 2])))
+
+
+def test_picking() -> None:
+    check(minimum(P.expect("b"), (.!="a"), Gen.elem("abc")))
+    check(Falsify.testGen(
+        P.satisfies(
+            "whole", def ((before, x, after)) => [*before, x, *after] == [1, 2, 3]
+        ),
+        Gen.pick([1, 2, 3]),
+    ))
+    _, x, _ = unIO(Interactive.sample(Gen.pickBiased(count())))
+    assert x >= 0
+    assert raised(() => Gen.elem([])) `isinstance` ValueError
+
+
+@pytest.mark.parametrize("is_balanced, expected", [
+    (isHeightBalanced, [
+        "Branch 0 (Branch 0 Leaf (Branch 0 Leaf Leaf)) Leaf",
+        "Branch 0 Leaf (Branch 0 Leaf (Branch 0 Leaf Leaf))",
+    ]),
+    (isWeightBalanced, [
+        "Branch 0 (Branch 0 (Branch 0 Leaf Leaf) (Branch 0 Leaf Leaf)) Leaf",
+        "Branch 0 (Branch 0 Leaf (Branch 0 Leaf (Branch 0 Leaf Leaf))) Leaf",
+        "Branch 0 Leaf (Branch 0 (Branch 0 Leaf Leaf) (Branch 0 Leaf Leaf))",
+        "Branch 0 Leaf (Branch 0 Leaf (Branch 0 Leaf (Branch 0 Leaf Leaf)))",
+    ]),
+])
+def test_tree(is_balanced: Tree[T.Any] -> bool, expected: str[]) -> None:
+    check(tests=4, prop=minimum(
+        P.elem(expected=expected) `P.dot` P.fn("show", show),
+        t => not is_balanced(t),
+        Gen.tree(Range.inclusive((0, 100)), small),
+    ))
+    check(tests=4, prop=minimum(
+        P.between(8, 10) `P.dot` P.fn("size", Trees.size),
+        t => not is_balanced(t),
+        Gen.tree(Range.withOrigin((0, 100), 10), small),
+    ))
+
+
+def test_bst() -> None:
+    def keys(t) = (
+        [] if t `isinstance` Leaf else [*keys(t.left), t.value[0], *keys(t.right)]
+    )
+
+    t = unIO(Interactive.sample(Gen.bst(const(Gen.prim), (0, 20))))
+    assert keys(t) == list(range(21))
+    assert isWeightBalanced(t)
+
+
+def test_frequency() -> None:
+    digits = n => replicateM(n, Gen.int(Range.inclusive((0, 10))))
+    by_frequency = Gen.frequency([(n, digits(n)) for n in (1, 2, 3)])
+    by_bind = Gen.int(Range.inclusive((1, 3))).__bind__(digits)
+    def shorter(xs, ys) = len(ys) < len(xs) or len(xs) == len(ys) and elems(xs, ys)
+    def elems(xs, ys) = len(ys) <= len(xs) and all(map((>=), xs, ys))
+    check(Falsify.testShrinkingOfGen(P.relatedBy("shorter", shorter), by_frequency))
+    check_fails(Falsify.testShrinkingOfGen(P.relatedBy("elems", elems), by_frequency))
+    check(Falsify.testShrinkingOfGen(P.relatedBy("elems", elems), by_bind))
+
+
+def test_choosing() -> None:
+    check(minimum(P.expect(1), always, Gen.oneof([pure(n) for n in (1, 2, 3)])))
+    chosen = [
+        Interactive.sampleUsing(
+            ReplaySeed(n, 1), Gen.oneof([pure(n) for n in (1, 2, 3)])
+        )
+        for n in range(300)
+    ]
+    assert all(chosen.count(n) > 50 for n in (1, 2, 3))
+
+
+# Functions:
+
+
+def shown_as(*options: str) -> P.Predicate =
+    P.elem(options=options) `P.dot` P.fn("show", show)
+
+
+@pytest.mark.parametrize("tp, results, fails, expected, tests", [
+    (bool, Gen.bool(False), f => f(False) == f(True), ("{_->False}",), 50),
+    (
+        bool,
+        Gen.bool(False),
+        f => f(False) != f(True),
+        ("{True->True, _->False}", "{False->True, _->False}"),
+        50,
+    ),
+    (
+        Word8,
+        Gen.bool(False),
+        f => len({f(x) for x in map(Word8, range(256))}) > 1,
+        [f"{{{n}->True, _->False}}" for n in range(256)],
+        2,
+    ),
+    (
+        int,
+        Gen.bool(False),
+        f => f(3142) != f(1618),
+        ("{1618->True, _->False}", "{3142->True, _->False}"),
+        3,
+    ),
+    (
+        int,
+        Gen.int(Range.inclusive((0, 100))),
+        f => f(0) != 0 or f(1) != 0,
+        ("{1->1, _->0}", "{0->1, _->0}"),
+        5,
+    ),
+    (
+        str,
+        Gen.bool(False),
+        f => f("ab") and not f("de"),
+        ('{"ab"->True, _->False}', '{"de"->True, _->False}'),
+        2,
+    ),
+    (
+        Maybe[bool],
+        Gen.bool(False),
+        f => f(Just(True)) != f(nothing),
+        ("{Just True->True, _->False}", "{Nothing->True, _->False}"),
+        20,
+    ),
+])
+def test_functions(
+    tp: T.Any,
+    results: Gen.Gen[T.Any],
+    fails: Fun[T.Any, T.Any] -> bool,
+    expected: str[],
+    tests: int,
+) -> None:
+    check(tests=tests, prop=minimum(shown_as(*expected), fails, Gen.fun(tp, results)))
+
+
+type IntPair = (int; int)
+type Ints = int[]
+type Counts = T.Mapping[str, int]
+type Flags = frozenset[bool]
+type IntOrStr = int | str
+
+
+@pytest.mark.parametrize("tp, args", [
+    (int, [0, 1, -1, 255, 256, -256, 2**70, -2**70]),
+    (float, [0.0, 0.1, -2.5, float("inf"), float("-inf")]),
+    (str, ["", "a", "ab", "b", "\U0010ffff"]),
+    (bytes, [b"", b"\0", b"ab"]),
+    (IntPair, [(0, 0), (0, 1), (1, 0)]),
+    (Ints, [[], [0], [0, 0], [1]]),
+    (Counts, [{}, {"a": 1}, {"a": 2}]),
+    (Flags, [frozenset(), frozenset([True]), frozenset([True, False])]),
+    (IntOrStr, [0, "", 1, "a"]),
+    (Either[int, bool], [Left(0), Right(False), Left(1), Right(True)]),
+    (
+        Tree[int],
+        [
+            Leaf(),
+            Branch(0, Leaf(), Leaf()),
+            Branch(0, Leaf(), Branch(1, Leaf(), Leaf())),
+        ],
+    ),
+    (type(None), [None]),
+])
+def test_function_arguments(tp: T.Any, args: T.Any[]) -> None:
+    """A function can tell its arguments apart, and gives the same for the same one."""
+    f = unIO(Interactive.sample(Gen.fun(tp, Gen.prim)))
+    results = [f(x) for x in args]
+    assert len(set(results)) == len(args)
+    assert [f(x) for x in args] == results
+
+
+def test_fun() -> None:
+    f = unIO(Interactive.sample(Gen.fun(IntPair, Gen.int(Range.inclusive((1, 9))))))
+    assert show(f) == "<fun>"
+    assert f(1, 2) == f((1, 2)) == applyFun(f, (1, 2)) == applyFun2(f, 1, 2)
+    assert f.__fmap__((.*10))(1, 2) == f(1, 2) * 10
+    assert (
+        raised(() => unIO(Interactive.sample(Gen.fun(object, Gen.prim)))(1))
+        `isinstance` TypeError
+    )
+
+
+def test_concrete_fun() -> None:
+    by_sign = ConcreteFun.Table(
+        0,
+        Just("zero"),
+        ConcreteFun.Table(-1, Just("one less"), ConcreteFun.Nil(), ConcreteFun.Nil()),
+        ConcreteFun.Nil(),
+    )
+    assert ConcreteFun.render(by_sign, "?") == '{-1->"one less", 0->"zero", _->"?"}'
+    assert [ConcreteFun.apply(by_sign, "?", n) for n in (-2, -1, 0, 1)] == [
+        "?",
+        "one less",
+        "zero",
+        "?",
+    ]
+    as_strs = ConcreteFun.map(int, str, by_sign.__fmap__(len))
+    assert ConcreteFun.lookup(as_strs, "0") == Just(4)
+    assert ConcreteFun.render(as_strs, 0) == '{"-1"->8, "0"->4, _->0}'
+
+
+# Default generators:
+
+
+data Choice():
+    """A type with no fields."""
+
+
+union Shape:
+    data Circle(radius: int)
+    data Square(side: int, label: str)
+
+
+data Record(number: int, inner: Maybe[bool])
+
+
+data WithOwn[A](value: A):
+    @staticmethod
+    def __genDefault__(tag: T.Any, a: T.Any) -> Gen.Gen[T.Any] =
+        genDefault(tag, a).__fmap__(WithOwn)
+
+
+def defaults(tp: T.Any, tag: T.Any = Std) -> T.List[T.Any] = [
+    Interactive.sampleUsing(ReplaySeed(n, 1), genDefault(tag, tp)) for n in range(30)
+]
+
+
+def test_gen_default() -> None:
+    assert defaults(None) == [None] * 30
+    assert set(defaults(bool)) == {False, True}
+    assert defaults(Choice) == [Choice()] * 30
+    assert {type(x) for x in defaults(Shape)} == {Circle, Square}
+    assert all(r.number `isinstance` int for r in defaults(Record))
+    assert all(x.value `isinstance` str for x in defaults(WithOwn[str]))
+    assert {type(x) for x in defaults(IntOrStr)} == {int, str}
+    assert all(-128 <= x <= 127 for x in defaults(Int8))
+    assert max(map(len, defaults(Ints))) <= 10
+    assert all(x `isinstance` dict for x in defaults(Counts))
+    assert all(type(x) is int and -2**63 <= x < 2**63 for x in defaults(int))
+    assert sum(map(\odd, defaults(int))) > 5
+    assert raised(() => defaults(object)) `isinstance` TypeError
+
+
+def test_gen_default_instances() -> None:
+    mine = Std.instance(int, _ => Gen.int(Range.inclusive((1, 3))))
+    assert set(defaults(int, mine)) == {1, 2, 3}
+    assert all(set(xs) <= {1, 2, 3} for xs in defaults(Ints, mine))
+
+
+# Ranges:
+
+
+def _all_words(p: int) -> T.List[WordN.WordN] = [
+    WordN.unsafeFromWord64(p, x) for x in range(2**p)
+]
+
+
+@pytest.mark.parametrize("size", [2, 3, 4, 10, 100, 1000])
+def test_range_is_even(size: int) -> None:
+    def every(p) = Every(_all_words(p))
+    found = collectby(
+        ident,
+        Range.eval(every, Range.inclusive((0, size - 1))).values,
+        value_func=const(1),
+        reduce_func=(+),
+    )
+    total = sum(found.values())
+    assert sorted(found) == list(range(size))
+    assert all(abs(n / total - 1 / size) < 0.01 for n in found.values())
+
+
+data Every[A](values: T.List[A]):
+    """All of the values that a generator could make, as a functor and an applicative."""
+
+    def __fmap__[B](self, func: A -> B) -> Every[B] = Every(
+        [func(x) for x in self.values]
+    )
+
+    def __ap__(self, other: T.Any) -> Every[T.Any] =
+        Every(list(starmap(call, cartesian_product(self.values, other.values))))
+
+
+def test_ranges() -> None:
+    assert Range.origin(Range.withOrigin((0, 10), 4)) == 4
+    assert Range.origin(Range.skewedBy(5, (3, 10))) == 3
+    assert Range.origin(Range.enum(("z", "a"))) == "z"
+    values = s => [
+        Interactive.sampleUsing(ReplaySeed(n, 1), Gen.int(Range.skewedBy(s, (0, 100))))
+        for n in range(200)
+    ]
+    assert sum(values(5)) < sum(values(0)) < sum(values(-5))
+
+
+# Predicates:
+
+
+def failure(p: P.Predicate) -> T.List[str] =
+    T.cast(T.Any, P.eval(p)).x.splitlines()
+
+
+def test_predicates() -> None:
+    by_ord = P.on(P.eq, P.fn("ord", ord))
+    assert P.eval(by_ord(x="a", y="a")) == Right(None)
+    assert failure(by_ord(x="a", y="b")) == [
+        "(ord x) /= (ord y)", 'x    : "a"', 'y    : "b"', "ord x: 97", "ord y: 98"
+    ]
+    assert failure(P.on(P.eq, P.transparent(ord))(x="a", y="b")) == [
+        "x /= y", 'x: "a"', 'y: "b"'
+    ]
+    assert (
+        failure(P.on(P.eq, P.fnWith("ord", hex, ord))(x="a", y="b"))[-1] == "ord y: 0x62"
+    )
+    assert failure(P.pairwise(P.lt)(xs=[1, 2, 2])) == [
+        "(xs !! 1) >= (xs !! 2)", "xs     : [1,2,2]", "xs !! 1: 2", "xs !! 2: 2"
+    ]
+    assert failure(P.lt(("length xs", 3), ("n", 3))) == [
+        "length xs >= n",
+        "length xs: 3",
+        "n        : 3",
+    ]
+    assert failure(P.at(P.even, "n", "three", 3)) == ["not (even n)", "n: three"]
+    assert failure(P.fail("no")) == ["no"]
+    assert raised(() => P.eval(P.eq(x=1))) `isinstance` TypeError
+
+
+@pytest.mark.parametrize("p, good, bad", [
+    (P.eq, (1, 1), (1, 2)),
+    (P.ne, (1, 2), (1, 1)),
+    (P.lt, (1, 2), (1, 1)),
+    (P.le, (1, 1), (2, 1)),
+    (P.gt, (2, 1), (1, 1)),
+    (P.ge, (1, 1), (1, 2)),
+    (P.flip(P.gt), (1, 2), (1, 1)),
+    (P.elem, ([1, 2], 2), ([1, 2], 3)),
+    (P.towards(5), (1, 9), (4, 9)),
+    (P.expect(3), (3,), (4,)),
+    (P.between(1, 3), (3,), (4,)),
+    (P.between(1, 3), (1,), (0,)),
+    (P.even, (2,), (3,)),
+    (P.odd, (3,), (2,)),
+    (P.pairwise(P.le), ([1, 1, 2],), ([1, 0],)),
+    (P.even + P.expect(4), (4,), (2,)),
+    (P.even + P.expect(4), (4,), (3,)),
+    (P.matchEither(P.even, P.odd), (Left(2),), (Left(3),)),
+    (P.matchEither(P.even, P.odd), (Right(3),), (Right(2),)),
+    (P.matchBool(P.even, P.odd), (True, 2), (False, 2)),
+    (P.split(P.eq, (P.transparent(len), P.transparent(ident))), ("ab", 2), ("ab", 3)),
+    (P.lam(x => P.expect(x + 1)), (1, 2), (1, 3)),
+    (P.lam(x => P.lam(y => P.pass_ if x < y else P.fail("no"))), (1, 2), (2, 1)),
+])
+def test_predicate(p: P.Predicate, good: T.Any, bad: T.Any) -> None:
+    def given(xs) = P.eval(p(*((f"x{i}", x) for i, x in enumerate(xs))))
+    assert given(good) == Right(None)
+    assert given(bad) `isinstance` Left
+
+
+# Properties:
+
+
+@do
+async def prop_sorted() -> Property[None]:
+    n = await gen(Gen.int(Range.inclusive((1, 10))))
+    xs = await gen(Gen.list(Range.inclusive((n, 20)), Gen.int(Range.inclusive((0, 9)))))
+    return assert_(P.pairwise(P.le)(xs=xs))
+
+
+def test_failure() -> None:
+    result = outcome(prop_sorted())
+    lines = renderTestOutcome(False, False, result).testOutput.splitlines()
+    assert lines[0].startswith("failed after ")
+    assert lines[1:5] == [
+        "(xs !! 0) > (xs !! 1)",
+        "xs     : [1,0]",
+        "xs !! 0: 1",
+        "xs !! 1: 0",
+    ]
+    assert lines[5:7] == ["", "Logs for failed test run:"]
+    assert lines[7].startswith("generated 1 at ") and "test_falsify.coco:" in lines[7]
+    seed = lines[-1].removeprefix("Use --falsify-replay=").removesuffix(" to replay.")
+    again = outcome(prop_sorted(), replay=Just(parseReplaySeed(seed).x))
+    assert again.testSuccesses == ()
+    assert [
+        x.testFailure.x.failureRun.final.counterexampleError for x in (result, again)
+    ] == ["\n".join(lines[1:5]) + "\n"] * 2
+
+
+def test_verbose() -> None:
+    text = renderTestOutcome(True, False, outcome(prop_sorted())).testOutput
+    assert "Logs for complete shrink history:\n\nInitial counter-example\n" in text
+    assert "\nShrinking step 0\n" in text
+    assert "\nFinal counter-example after " in text
+
+
+def test_expected_failure() -> None:
+    assert renderTestOutcome(False, True, outcome(prop_sorted())).testPassed
+    passed = renderTestOutcome(False, True, outcome(gen(Gen.prim)))
+    assert not passed.testPassed
+    assert passed.testOutput.startswith("Expected failure, but all 100 tests passed\n")
+
+
+def test_max_shrinks() -> None:
+    steps = n => outcome(
+        prop_sorted(), maxShrinks=Just(n)
+    ).testFailure.x.failureRun.steps
+    assert [len(steps(n)) for n in (0, 1, 2)] == [0, 1, 2]
+
+
+@do
+async def prop_labels() -> Property[None]:
+    x = await genWith(const(nothing), Gen.int(Range.inclusive((0, 9))))
+    await collect("parity", ["even" if \even(x) else "odd"])
+    await info(f"x is {x}")
+    return discard if x == 3 else pure(None)
+
+
+def test_labels() -> None:
+    result = outcome(prop_labels())
+    lines = renderTestOutcome(False, False, result).testOutput.splitlines()
+    assert lines[0] == f"100 successful tests (discarded {result.testDiscarded})"
+    assert lines[2] == 'Label "parity":'
+    assert [line.split("% ")[1] for line in lines[3:5]] == ['"even"', '"odd"']
+    assert sum(float(line.split("%")[0]) for line in lines[3:5]) == 100
+    assert "x is 3\n" not in renderTestOutcome(True, False, result).testOutput
+
+
+def test_discarding() -> None:
+    result = outcome(discard, maxRatio=10)
+    assert result.testDiscarded == 11 - 1
+    assert renderTestOutcome(False, False, result).testOutput == (
+        "All tests discarded (discarded 10)\n"
+    )
+
+
+def test_deterministic() -> None:
+    """A property that doesn't generate anything is only tested once."""
+    assert len(outcome(info("once")).testSuccesses) == 1
+    assert len(outcome(gen(Gen.prim)).testSuccesses) == 100
+
+
+def test_sized() -> None:
+    result = outcome(sized(.getProperFraction).__bind__(
+        x => gen(Gen.prim).__fmap__(const(x))
+    ), tests=4)
+    assert [x.successResult for x in result.testSuccesses] == [0, 0.25, 0.5, 0.75]
+
+
+def test_long_property() -> None:
+    @do
+    async def countdown(n: int) -> Property[None]:
+        if n == 0:
+            return pure(None)
+        else:
+            await info("x")
+            return countdown(n - 1)
+
+    assert len(outcome(countdown(3000)).testSuccesses[0].successRun.runLog) == 3000
+
+
+def test_replay_seed() -> None:
+    assert show(ReplaySeed(1, 3)) == "01" + "0" * 15 + "1" + "0" * 15 + "3"
+    assert parseReplaySeed(show(_seed)) == Right(_seed)
+    assert (
+        [
+            parseReplaySeed(s) `isinstance` Left
+            for s in ("", "xy", "01", show(ReplaySeed(1, 2)))
+        ]
+        == [True] * 4
+    )
+
+
+def test_interactive() -> None:
+    assert unIO(Interactive.shrink((.<100), Gen.prim)) == Just(100)
+    assert unIO(Interactive.shrink(always, Gen.prim)) == nothing
+    history = T.cast(
+        T.Any,
+        unIO(Interactive.shrink_((x => Just(x) if x >= 100 else nothing), Gen.prim)),
+    ).x
+    assert history[-1] == 100 and history == sorted(history, reverse=True)
+    found = unIO(Interactive.falsify(prop_sorted()))
+    assert T.cast(T.Any, found).x.startswith("(xs !! 0) > (xs !! 1)")
+
+
+def test_samples() -> None:
+    """The values are the ones that falsify has for the same tree, whatever else changes."""
+    assert Gen.minimalValue(Gen.list(Range.inclusive((2, 5)), Gen.prim)) == [0, 0]
+    assert fromSeed(5) == fromSeed(5)
+
+
+def tasty(capsys: T.Any, *args: str) -> str:
+    """What tasty says about a few properties."""
+    raised(() => unIO(withArgs(list(args), Tasty.defaultMain(Tasty.testGroup("all", [
+        TF.testProperty("sorted", prop_sorted()),
+        TF.testProperty("labels", prop_labels()),
+        TF.testPropertyWith(
+            TF.TestOptions(expectFailure=True, overrideNumTests=Just(500)),
+            "fails",
+            prop_sorted(),
+        ),
+    ])))))
+    return capsys.readouterr().out
+
+
+def test_tasty(capsys: T.Any) -> None:
+    out = tasty(capsys, "--falsify-tests=50")
+    assert "sorted: FAIL" in out and "labels: OK" in out and "fails:  OK" in out
+    assert "50 successful tests" in out
+    seed = out.split("--falsify-replay=")[1].split()[0]
+    again = tasty(
+        capsys,
+        "--falsify-replay=" + seed,
+        "--falsify-shrinks=0",
+        "--falsify-verbose=true",
+    )
+    assert "Use --falsify-replay=" + seed in again
+    assert "Final counter-example after 0 shrink steps" in again

@@ -1,0 +1,77 @@
+"""
+Data.Falsify.WordN: words of any number of bits, up to 64.
+
+    from prelude.Data.Falsify.WordN import WordN
+    import prelude.Data.Falsify.WordN as WordN
+"""
+
+import math as _math
+
+from prelude.base.deriving import Ord, deriving
+from prelude.Data.Falsify.ProperFraction import ProperFraction
+
+
+#: newtype Precision = Precision Word8
+#: -- in bits
+type Precision = int
+
+
+@deriving(Ord)
+data WordN(precision: Precision, word: int):
+    """
+    data WordN = WordN Precision Word64
+    """
+
+
+def forgetPrecision(x: WordN) -> int =
+    """
+    forgetPrecision :: WordN -> Word64
+    """
+    x.word
+
+
+def zero(p: Precision) -> WordN =
+    """
+    zero :: Precision -> WordN
+    """
+    WordN(p, 0)
+
+
+def truncateAt(p: Precision, x: int) -> WordN =
+    """
+    truncateAt :: Precision -> Word64 -> WordN
+    -- the lowest p bits of x (which makes every word as likely as any other,
+    --  unlike taking the nearest one)
+    """
+    WordN(actual, x & ((1 << actual) - 1)) where:
+        actual = min(p, 64)
+
+
+def unsafeFromWord64(p: Precision, x: int) -> WordN =
+    """
+    unsafeFromWord64 :: Precision -> Word64 -> WordN
+    -- x has to have at most p bits
+    """
+    WordN(p, x)
+
+
+_largest = _math.nextafter(1.0, 0.0)
+
+
+def toProperFraction(x: WordN) -> ProperFraction =
+    """
+    toProperFraction :: WordN -> ProperFraction
+    -- what part of the way from 0 to the first number that has more bits it is
+    """
+    ProperFraction(min(x.word / (1 << x.precision), _largest))
+
+
+__all__ = [
+    "Precision",
+    "WordN",
+    "forgetPrecision",
+    "zero",
+    "truncateAt",
+    "unsafeFromWord64",
+    "toProperFraction",
+]

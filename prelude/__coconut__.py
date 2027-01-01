@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev135', '39', True)
+_coconut_header_info = ('3.4.0-post_dev137', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -40,9 +40,9 @@ def _coconut_wraps(base_func):
             new_func.__module__ = new_func_module
         return new_func
     return wrap
-from builtins import dict, map, super, zip, filter, reversed, enumerate, min, max
-py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_min, py_max, py_round = bytes, chr, dict, hex, input, int, map, object, oct, open, print, range, str, super, zip, filter, reversed, enumerate, repr, min, max, round
-_coconut_py_str, _coconut_py_super, _coconut_py_dict, _coconut_py_min, _coconut_py_max, _coconut_type = str, super, dict, min, max, type
+from builtins import dict, map, super, zip, filter, reversed, enumerate, min, max, isinstance, issubclass
+py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_min, py_max, py_round, py_isinstance, py_issubclass = bytes, chr, dict, hex, input, int, map, object, oct, open, print, range, str, super, zip, filter, reversed, enumerate, repr, min, max, round, isinstance, issubclass
+_coconut_py_str, _coconut_py_super, _coconut_py_dict, _coconut_py_min, _coconut_py_max, _coconut_py_isinstance, _coconut_py_issubclass, _coconut_type = str, super, dict, min, max, isinstance, issubclass, type
 exec("_coconut_exec = exec")
 class _coconut_partial(_coconut_functools.partial):
     if "__init__" in _coconut_functools.partial.__dict__:  # PyPy's has to be called
@@ -835,7 +835,10 @@ class _coconut:
         return self.__class__.__name__ + "(" + ", ".join(_coconut.map("%s=%r".__mod__, _coconut.zip(self._fields, _coconut.tuple.__iter__(self)))) + ")"
     @staticmethod
     def runtime_checkable(cls):
-        """What the class that an &: makes is decorated with, which is typing.runtime_checkable if all of the protocols that it's an intersection of are runtime-checkable, since inheriting from protocols that are isn't enough (isinstance gives a DeprecationWarning on Python 3.15+, and will raise a TypeError on 3.20+), and otherwise does nothing (but type checkers always see it as typing.runtime_checkable)."""
+        """What the class that an &: makes is decorated with, which is typing.runtime_checkable if all of the protocols that it's an intersection of are runtime-checkable, since inheriting from protocols that are isn't enough (isinstance gives a DeprecationWarning on Python 3.15+, and will raise a TypeError on 3.20+), and otherwise does nothing, unless one of them is for a comparison, which makes it never runtime-checkable (but type checkers always see it as typing.runtime_checkable)."""
+        if _coconut.any(base.__dict__.get("_is_runtime_protocol") is False and base.__name__.startswith("_coconut_") for base in cls.__bases__):
+            cls._is_runtime_protocol = False
+            return cls
         for base in cls.__bases__:
             if base is not _coconut.typing.Protocol and _coconut.getattr(base, "_is_protocol", False) and not base.__dict__.get("_is_runtime_protocol"):
                 return cls
@@ -4993,6 +4996,120 @@ class _coconut_type_expr_maker:
             self.type_stmts[module] = namespace["type_stmt"]
         return self.type_stmts[module](evaluate)
 _coconut.Annotated = _coconut_type_expr_maker()
+def _coconut_is_type_alias(obj):
+    """Whether obj is a type alias: a typing.TypeAliasType, typing_extensions', or that of this or any other Coconut header, or any of those with type arguments."""
+    if _coconut.isinstance(obj, _coconut_type):
+        return False
+    origin = _coconut.getattr(obj, "__origin__", None)
+    alias = obj if origin is None else origin
+    return not _coconut.isinstance(alias, _coconut_type) and (_coconut.hasattr(_coconut_type(alias), "__value__") or "__value__" in _coconut.getattr(alias, "__dict__", ()))
+def _coconut_split_classes(classes, with_aliases=None):
+    """Get the classes in what isinstance or issubclass is given as [(class, whether Python's own doesn't accept it but Coconut's does)]. If with_aliases, only the unions that Python's own doesn't accept are split up, and get added to with_aliases."""
+    if _coconut.isinstance(classes, _coconut.tuple):
+        return [item for cls in _coconut.tuple.__iter__(classes) for item in _coconut_split_classes(cls, with_aliases)]
+    if _coconut.isinstance(classes, _coconut_type):
+        return [(classes, False)]
+    if _coconut_is_type_alias(classes):
+        return [(classes, True)]
+    typing = _coconut_sys.modules.get("typing")
+    UnionType = _coconut.getattr(_coconut.types, "UnionType", None)
+    if UnionType is not None and _coconut.isinstance(classes, UnionType) or typing is not None and _coconut.getattr(classes, "__origin__", None) is _coconut.getattr(typing, "Union", _coconut_sentinel):
+        args = [item for cls in classes.__args__ for item in _coconut_split_classes(cls, with_aliases)]
+        if _coconut_sys.version_info < (3, 10):
+            args = [(cls, True) for cls, _ in args]
+        if with_aliases is None:
+            return args
+        if _coconut.any(for_coconut for _, for_coconut in args):
+            with_aliases.append(classes)
+            return args
+    return [(classes, False)]
+def _coconut_type_alias_value(alias):
+    """Get what the given type alias stands for, with any type arguments that it's given in place of its type parameters."""
+    origin = _coconut.getattr(alias, "__origin__", None)
+    if origin is None:
+        value = alias.__value__
+        return _coconut_type(None) if value is None else value
+    value = _coconut_type_alias_value(origin)
+    type_params, type_args = origin.__type_params__, alias.__args__
+    if _coconut.len(type_args) < _coconut.len(type_params):
+        type_args += _coconut.tuple(_coconut.getattr(param, "__default__", param) for param in type_params[_coconut.len(type_args):])
+    given = _coconut_py_dict(_coconut.zip(type_params, type_args))
+    def substitute(value):
+        typing = _coconut_sys.modules.get("typing")
+        if _coconut.isinstance(value, _coconut.getattr(typing, "TypeVar", ())):
+            return given.get(value, value)
+        if _coconut.isinstance(value, _coconut_type):
+            return value
+        params = _coconut.getattr(value, "__parameters__", None)
+        if not params or _coconut_is_type_alias(value) and _coconut.getattr(value, "__origin__", None) is None:
+            return value
+        return value[_coconut.tuple(given.get(param, param) for param in params)]
+    return substitute(value)
+def _coconut_check_classes(check, obj, classes, seen):
+    """Whether check, which is Python's own isinstance or issubclass, holds for obj and any of the classes that _coconut_split_classes gave, where seen has the type aliases that it has already been checked for."""
+    for cls, for_coconut in classes:
+        if not for_coconut or not _coconut_is_type_alias(cls):
+            if check(obj, cls):
+                return True
+        elif cls not in seen:
+            seen.append(cls)
+            if _coconut_check_classes(check, obj, _coconut_split_classes(_coconut_type_alias_value(cls), []), seen):
+                return True
+    return False
+def _coconut_unchecked_classes(check_name, obj, classes):
+    """Called when Python's own isinstance or issubclass, whichever check_name is, has just raised a TypeError. Get what's left to check as in _coconut_split_classes if that was because of a type alias, or else None."""
+    with_aliases = []
+    classes = _coconut_split_classes(classes, with_aliases)
+    first = _coconut.next((i for i, (_, for_coconut) in _coconut.enumerate(classes) if for_coconut), None)
+    if first is None:
+        return None
+    # if the error came from a method of one of the classes, that isn't what it was because of, unless it's a type alias with type arguments (on Pythons where those have one) or one of typing's unions
+    with_aliases += [cls for cls, for_coconut in classes if for_coconut]
+    frames = _coconut_sys.exc_info()[2].tb_next
+    while frames is not None:
+        checked = frames.tb_frame.f_locals.get("self")
+        if not _coconut.any(checked is cls for cls in with_aliases):
+            return None
+        frames = frames.tb_next
+    if check_name == "__subclasscheck__" and not _coconut.isinstance(_coconut.getattr(obj, "__bases__", None), _coconut.tuple):
+        return None
+    # what came before the type alias has already been checked, unless the error came from it
+    return [item for item in classes[:first] if not _coconut.isinstance(item[0], _coconut_type) and not _coconut.isinstance(_coconut.getattr(_coconut_type(item[0]), check_name, None), _coconut.types.FunctionType)] + classes[first:]
+def isinstance(obj, class_or_tuple):
+    """isinstance(obj, class_or_tuple) is Python's isinstance, except that it also accepts type aliases (from type statements or type expressions) for anything that it accepts."""
+    try:
+        return _coconut_py_isinstance(obj, class_or_tuple)
+    except _coconut.TypeError:
+        classes = _coconut_unchecked_classes("__instancecheck__", obj, class_or_tuple)
+        if classes is None:
+            raise
+    return _coconut_check_classes(_coconut_py_isinstance, obj, classes, [])
+def issubclass(cls, class_or_tuple):
+    """issubclass(cls, class_or_tuple) is Python's issubclass, except that it also accepts type aliases (from type statements or type expressions) for anything that it accepts as class_or_tuple."""
+    try:
+        return _coconut_py_issubclass(cls, class_or_tuple)
+    except _coconut.TypeError:
+        classes = _coconut_unchecked_classes("__subclasscheck__", cls, class_or_tuple)
+        if classes is None:
+            raise
+    return _coconut_check_classes(_coconut_py_issubclass, cls, classes, [])
+class _coconut_checkable_type:
+    """What _coconut_checkable returns for what isn't a class, which Python's own isinstance treats as Coconut's does what it's for."""
+    __slots__ = ("classes",)
+    def __init__(self, classes):
+        self.classes = classes
+    def __instancecheck__(self, obj):
+        return _coconut_isinstance(obj, self.classes)
+def _coconut_checkable(cls):
+    """Get what Python's own isinstance has to be given to do what Coconut's does for cls, which class patterns only call this for if its type isn't type, since that's faster than calling Coconut's isinstance."""
+    return cls if _coconut.isinstance(cls, _coconut_type) else _coconut_checkable_type(cls)
+def _coconut_matched_class(cls):
+    """Get what a class pattern for cls is for, which is cls unless that's a type alias."""
+    seen = []
+    while _coconut_is_type_alias(cls) and cls not in seen:
+        seen.append(cls)
+        cls = _coconut_type_alias_value(cls)
+    return cls
 def _coconut_could_be_type(obj):
     """Whether typing.Union accepts the given object in a type annotation where '|' does too, at least on the newest Python."""
     return obj is None or _coconut.isinstance(obj, (_coconut_type, _coconut.getattr(_coconut.types, "ClassType", _coconut_type), _coconut.str, _coconut_py_str)) or _coconut_type(obj).__module__ in ("typing", "typing_extensions", "types") or _coconut.hasattr(obj, "__supertype__")
@@ -5855,7 +5972,7 @@ if _coconut_sys.version_info < (3, 10):
             return obj
         if _coconut.getattr(obj, "__origin__", None) is _coconut.getattr(_coconut.typing, "Union", _coconut_type_union):
             return _coconut_type_union(obj.__args__)
-        if obj is None or _coconut.isinstance(obj, (_coconut_type, _coconut.getattr(_coconut.types, "ClassType", _coconut_type))) or _coconut_type(obj).__module__ in ("typing", "typing_extensions"):
+        if obj is None or _coconut.isinstance(obj, (_coconut_type, _coconut.getattr(_coconut.types, "ClassType", _coconut_type))) or _coconut_type(obj).__module__ in ("typing", "typing_extensions") or _coconut_is_type_alias(obj):
             return _coconut_type_union((obj,))
         return obj
 else:
@@ -6371,12 +6488,12 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
         return self if self else self.__class__(error=func(self.error))
     def handle(self, err_type, handler):
         """Recover from the given err_type by calling handler on the error to determine the result."""
-        if not self and _coconut.isinstance(self.error, err_type):
+        if not self and _coconut_isinstance(self.error, err_type):
             return self.__class__(handler(self.error))
         return self
     def expect_error(self, *err_types):
         """Raise any errors that do not match the given error types."""
-        if not self and not _coconut.isinstance(self.error, err_types):
+        if not self and not _coconut_isinstance(self.error, err_types):
             raise self.error
         return self
     def unwrap(self):
@@ -6733,7 +6850,8 @@ def _coconut_def_op_protocols():
 _coconut_op_protocols_lock = _coconut.threading.RLock()
 def _coconut_make_op_protocols():
     global _coconut_SupportsAdd, _coconut_SupportsAnd, _coconut_SupportsFloordiv, _coconut_SupportsGe, _coconut_SupportsGt, _coconut_SupportsInv, _coconut_SupportsLe, _coconut_SupportsLshift, _coconut_SupportsLt, _coconut_SupportsMatmul, _coconut_SupportsMinus, _coconut_SupportsMod, _coconut_SupportsMul, _coconut_SupportsOr, _coconut_SupportsPow, _coconut_SupportsRshift, _coconut_SupportsTruediv, _coconut_SupportsXor, _coconut_StdlibProtocol
-    from typing import Protocol as _coconut_Protocol
+    from typing import Protocol as _coconut_Protocol, runtime_checkable as _coconut_runtime_checkable
+    @_coconut_runtime_checkable
     class _coconut_SupportsAdd(_coconut_Protocol):
         """Coconut (+) Protocol. Equivalent to:
 
@@ -6743,6 +6861,7 @@ def _coconut_make_op_protocols():
         """
         def __add__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((+) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsMinus(_coconut_Protocol):
         """Coconut (-) Protocol. Equivalent to:
 
@@ -6756,6 +6875,7 @@ def _coconut_make_op_protocols():
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((-) in a typing context is a Protocol)")
         def __neg__(self):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((-) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsMul(_coconut_Protocol):
         """Coconut (*) Protocol. Equivalent to:
 
@@ -6765,6 +6885,7 @@ def _coconut_make_op_protocols():
         """
         def __mul__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((*) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsPow(_coconut_Protocol):
         """Coconut (**) Protocol. Equivalent to:
 
@@ -6774,6 +6895,7 @@ def _coconut_make_op_protocols():
         """
         def __pow__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((**) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsTruediv(_coconut_Protocol):
         """Coconut (/) Protocol. Equivalent to:
 
@@ -6783,6 +6905,7 @@ def _coconut_make_op_protocols():
         """
         def __truediv__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((/) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsFloordiv(_coconut_Protocol):
         """Coconut (//) Protocol. Equivalent to:
 
@@ -6792,6 +6915,7 @@ def _coconut_make_op_protocols():
         """
         def __floordiv__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((//) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsMod(_coconut_Protocol):
         """Coconut (%) Protocol. Equivalent to:
 
@@ -6801,6 +6925,7 @@ def _coconut_make_op_protocols():
         """
         def __mod__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((%) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsAnd(_coconut_Protocol):
         """Coconut (&) Protocol. Equivalent to:
 
@@ -6810,6 +6935,7 @@ def _coconut_make_op_protocols():
         """
         def __and__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((&) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsXor(_coconut_Protocol):
         """Coconut (^) Protocol. Equivalent to:
 
@@ -6819,6 +6945,7 @@ def _coconut_make_op_protocols():
         """
         def __xor__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((^) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsOr(_coconut_Protocol):
         """Coconut (|) Protocol. Equivalent to:
 
@@ -6828,6 +6955,7 @@ def _coconut_make_op_protocols():
         """
         def __or__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((|) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsLshift(_coconut_Protocol):
         """Coconut (<<) Protocol. Equivalent to:
 
@@ -6837,6 +6965,7 @@ def _coconut_make_op_protocols():
         """
         def __lshift__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((<<) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsRshift(_coconut_Protocol):
         """Coconut (>>) Protocol. Equivalent to:
 
@@ -6846,6 +6975,7 @@ def _coconut_make_op_protocols():
         """
         def __rshift__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((>>) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsMatmul(_coconut_Protocol):
         """Coconut (@) Protocol. Equivalent to:
 
@@ -6855,6 +6985,7 @@ def _coconut_make_op_protocols():
         """
         def __matmul__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((@) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_SupportsInv(_coconut_Protocol):
         """Coconut (~) Protocol. Equivalent to:
 
@@ -6864,6 +6995,11 @@ def _coconut_make_op_protocols():
         """
         def __invert__(self):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((~) in a typing context is a Protocol)")
+    # (these aren't runtime-checkable, since all that checks is whether the methods exist, which these do for every object)
+    def never_runtime_checkable(cls):
+        cls._is_runtime_protocol = False
+        return cls
+    @never_runtime_checkable
     class _coconut_SupportsLt(_coconut_Protocol):
         """Coconut (<) Protocol. Equivalent to:
 
@@ -6873,6 +7009,7 @@ def _coconut_make_op_protocols():
         """
         def __lt__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((<) in a typing context is a Protocol)")
+    @never_runtime_checkable
     class _coconut_SupportsLe(_coconut_Protocol):
         """Coconut (<=) Protocol. Equivalent to:
 
@@ -6882,6 +7019,7 @@ def _coconut_make_op_protocols():
         """
         def __le__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((<=) in a typing context is a Protocol)")
+    @never_runtime_checkable
     class _coconut_SupportsGt(_coconut_Protocol):
         """Coconut (>) Protocol. Equivalent to:
 
@@ -6891,6 +7029,7 @@ def _coconut_make_op_protocols():
         """
         def __gt__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((>) in a typing context is a Protocol)")
+    @never_runtime_checkable
     class _coconut_SupportsGe(_coconut_Protocol):
         """Coconut (>=) Protocol. Equivalent to:
 
@@ -6900,6 +7039,7 @@ def _coconut_make_op_protocols():
         """
         def __ge__(self, other):
             raise _coconut.NotImplementedError("Protocol methods cannot be called at runtime ((>=) in a typing context is a Protocol)")
+    @_coconut_runtime_checkable
     class _coconut_StdlibProtocol(_coconut_Protocol):
         """An empty Protocol for making the standard library's Protocol come before typing_extensions' in what inherits from both (see protocol_intersect_expr_handle)."""
 @_coconut_wraps(_coconut.functools.reduce)
@@ -7295,6 +7435,8 @@ def _coconut_is_data_type(cls):
     return _coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut.all(_coconut.getattr(c, "_coconut_is_data", False) for c in cls)
 def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, dubstar=False, data=True):
     """Get the tuple of what the num_pos positional patterns in a pattern for cls, which item is an instance of, match (followed by what comes after them, which is everything that a starred pattern after them matches if star is passed), or None if item can't match. If data, item is matched as the tuple of its fields if cls is a data type, in which case all of them other than those in names have to be matched or have their defaults, unless star or dubstar is passed."""
+    if _coconut_type(cls) is not _coconut_type:
+        cls = _coconut_matched_class(cls)
     if data and (_coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut_is_data_type(cls)):
         fields = _coconut_tuple_getitem(item, _coconut_all_fields)
         num_fields = _coconut.len(fields)
@@ -7323,7 +7465,7 @@ def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, du
     if _coconut_type(match_args) is not _coconut.tuple:
         raise _coconut.TypeError("%s.__match_args__ must be a tuple" % (cls_name,))
     if _coconut.len(match_args) < num_pos:
-        raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports %s)" % (num_pos, cls_name, _coconut.len(match_args)))
+        raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports %s)" % (num_pos, cls_name, _coconut.len(match_args)) + ("" if match_args else "; match its attributes by name, as in '%s(<attribute>=<pattern>)', or all of it, as in '%s() as <name>'" % (cls_name, cls_name)))
     fields = []
     for attr in match_args if star or dubstar else match_args[:num_pos]:
         field = _coconut.getattr(item, attr, _coconut_sentinel)
@@ -7344,6 +7486,7 @@ def _coconut_surely_unequal(x, y):
     return x_kind == "tuple" and _coconut.len(x) != _coconut.len(y)
 def _coconut_left_out_hint(item, cls, cls_name, num_pos, names):
     """Get what a MatchError should add if a data pattern for cls, called cls_name, didn't match item, an instance of cls, because of the fields that it leaves out, given its number of positional patterns and the names of the others, which is nothing if that can't be told without running other code (see _coconut_match_fields)."""
+    cls = _coconut_matched_class(cls)
     item_cls = _coconut_type(item)
     match_args = _coconut.getattr(item_cls, "__match_args__", None)
     if not _coconut_is_data_type(cls) or not _coconut.isinstance(item, _coconut.tuple) or not _coconut.isinstance(match_args, _coconut.tuple):
@@ -7382,7 +7525,7 @@ class _coconut_star_import:
                     self.namespace.pop(name, None)
 _coconut_match_data_fields = _coconut_match_fields
 _coconut_matched_fields = _coconut.tuple
-TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident
+TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_isinstance, _coconut_issubclass, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, isinstance, issubclass, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident
 def __getattr__(name):
     if name in ('_coconut_SupportsAdd', '_coconut_SupportsAnd', '_coconut_SupportsFloordiv', '_coconut_SupportsGe', '_coconut_SupportsGt', '_coconut_SupportsInv', '_coconut_SupportsLe', '_coconut_SupportsLshift', '_coconut_SupportsLt', '_coconut_SupportsMatmul', '_coconut_SupportsMinus', '_coconut_SupportsMod', '_coconut_SupportsMul', '_coconut_SupportsOr', '_coconut_SupportsPow', '_coconut_SupportsRshift', '_coconut_SupportsTruediv', '_coconut_SupportsXor', '_coconut_StdlibProtocol'):
         _coconut_def_op_protocols()

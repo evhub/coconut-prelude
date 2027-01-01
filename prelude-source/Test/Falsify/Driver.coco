@@ -1,0 +1,66 @@
+"""
+Test.Falsify.Driver: running falsify's properties, for putting them into a
+framework of tests. (For tasty, there's Test.Tasty.Falsify.)
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Test.Falsify.Internal.Driver import (
+    Options,
+    RenderedTestOutcome,
+    ReplaySeed,
+    TestOutcome,
+    falsify,
+    parseReplaySeed,
+    renderTestOutcome,
+)
+from prelude.Test.Falsify.Internal.Shrinking import shrinkHistory
+
+
+def successes[A](outcome: TestOutcome[A]) -> T.List[(ReplaySeed; A)] =
+    """
+    successes :: TestOutcome' e a -> [(ReplaySeed, a)]
+    """
+    [(x.successSeed, x.successResult) for x in outcome.testSuccesses]
+
+
+def discarded(outcome: TestOutcome[T.Any]) -> int =
+    """
+    discarded :: TestOutcome' e a -> Word
+    """
+    outcome.testDiscarded
+
+
+def failure(outcome: TestOutcome[T.Any]) -> Maybe[(ReplaySeed; T.Any)] =
+    """
+    failure :: TestOutcome' e a -> Maybe (ReplaySeed, e)
+    -- the error after shrinking
+    """
+    failure_(outcome).__fmap__(def ((seed, errors)) => (seed, errors[-1]))
+
+
+def failure_(outcome: TestOutcome[T.Any]) -> Maybe[(ReplaySeed; T.List[T.Any])] =
+    """
+    failure' :: TestOutcome' e a -> Maybe (ReplaySeed, NonEmpty e)
+    -- the error before shrinking, and after each step
+    """
+    outcome.testFailure.__fmap__(x => (
+        x.failureSeed,
+        [y.counterexampleError for y in shrinkHistory(x.failureRun)],
+    ))
+
+
+__all__ = [
+    "falsify",
+    "Options",
+    "ReplaySeed",
+    "parseReplaySeed",
+    "TestOutcome",
+    "RenderedTestOutcome",
+    "renderTestOutcome",
+    "successes",
+    "discarded",
+    "failure",
+    "failure_",
+]

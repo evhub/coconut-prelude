@@ -1,0 +1,220 @@
+"""
+Test.Falsify.Range: what numbers a generator chooses from, and which of them
+it shrinks towards.
+
+    import prelude.Test.Falsify.Generator as Gen
+    import prelude.Test.Falsify.Range as Range
+
+    Gen.inRange(Range.inclusive((0, 100)))       # shrinks towards 0
+    Gen.inRange(Range.inclusive((100, 0)))       # towards 100
+    Gen.inRange(Range.withOrigin((0, 100), 50))  # towards 50
+    Gen.inRange(Range.enum(("a", "z")))          # towards "a"
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.classes import Pure, \fmap, liftA2
+from prelude.base.enum import fromEnum, maxBound, minBound, toEnum
+from prelude.base.types import error
+from prelude.Data.Falsify.ProperFraction import ProperFraction
+from prelude.Data.Falsify.WordN import Precision, WordN, toProperFraction, zero
+from prelude.Data.Int import FixedInt
+
+
+union Range[A]:
+    """
+    data Range a
+    """
+    data _Constant(value: A)
+    data _FromWordN(precision: Precision, func: WordN -> A)
+    data _Smallest(ranges: Range[(A; T.Any)][])
+    with:
+        def __fmap__[B](self, func: A -> B) -> Range[B] = _over(func, self)
+
+
+case def _over:
+    type(func: T.Any -> T.Any, r: Range[T.Any]) -> Range[T.Any]
+    case(func, _Constant(x)) = _Constant(func(x))
+    case(func, _FromWordN(p, from_word)) = _FromWordN(p, from_word ..> func)
+    case(func, _Smallest(ranges)) = _Smallest(
+        [_over((def ((x, b)) => (func(x), b)), r) for r in ranges]
+    )
+
+
+# Primitive constructors:
+
+
+def constant[A](x: A) -> Range[A] =
+    """
+    constant :: a -> Range a
+    """
+    _Constant(x)
+
+
+def fromProperFraction[A](p: Precision, func: ProperFraction -> A) -> Range[A] =
+    """
+    fromProperFraction :: Precision -> (ProperFraction -> a) -> Range a
+    -- func has to only ever increase, or only ever decrease
+    """
+    _FromWordN(p, toProperFraction ..> func)
+
+
+case def towards:
+    """
+    towards :: (Ord a, Num a) => a -> [Range a] -> Range a
+    -- a value from each of the ranges, all of which the origin o has to be in,
+    --  of which the one nearest to o is chosen
+    """
+    type(o: T.Any, ranges: Range[T.Any][]) -> Range[T.Any]
+    case(o, []) = _Constant(o)
+    case(o, ranges) = _Smallest([_over(x => (x, abs(x - o)), r) for r in ranges])
+
+
+# Constructing ranges:
+
+
+def uniform[A <: int](tp: type[A]) -> Range[A] =
+    """
+    uniform :: (Integral a, FiniteBits a, Bounded a) => Range a
+    -- any number of a type from Data.Int or Data.Word (or for int, any of
+    --  Haskell's Ints), shrinking towards 0
+    """
+    _FromWordN(
+        (highest - lowest).bit_length(),
+        x => make(x.word if x.word <= highest else highest - x.word),
+    ) where:
+        make: T.Any = tp
+        lowest, highest = int(minBound(tp)), int(maxBound(tp))
+
+
+def _maker(x: T.Any) -> int -> T.Any =
+    """What makes a number the type that x has."""
+    type(x) if x `isinstance` FixedInt else ident
+
+
+def inclusive[A <: int](bounds: (A; A)) -> Range[A] =
+    """
+    inclusive :: (Integral a, FiniteBits a) => (a, a) -> Range a
+    -- any number from one of the bounds to the other, both included, which
+    --  shrinks towards the first (which can be the larger one)
+    """
+    _Constant(bounds[0]) if gap == 0 else _FromWordN(
+        p, w => make(x + sign * (w.word * (gap + 1) >> p))
+    ) where:
+        x, y = int(bounds[0]), int(bounds[1])
+        gap = abs(y - x)
+        sign = 1 if x < y else -1
+        p = _precision(gap)
+        make: T.Any = _maker(bounds[0])
+
+
+def enum[A](bounds: (A; A)) -> Range[A] =
+    """
+    enum :: Enum a => (a, a) -> Range a
+    -- inclusive, for types of things that aren't numbers, such as characters
+    """
+    inclusive((fromEnum(x), fromEnum(y))).__fmap__(toEnum$(?, type(x))) where:
+        x, y = bounds
+
+
+def withOrigin[A <: int](bounds: (A; A), o: A) -> Range[A] =
+    """
+    withOrigin :: (Integral a, FiniteBits a) => (a, a) -> a -> Range a
+    -- shrinks towards o, which has to be within the bounds. If it's between
+    --  them, numbers near it are more likely, and if two are as near to it, the
+    --  one on the side of the second bound.
+    """
+    (
+        error("withOrigin: origin not within bounds")
+        if not (x <= o <= y or y <= o <= x)
+        else inclusive((x, y)) if o == x
+        else inclusive((y, x)) if o == y
+        else towards(o, [inclusive((o, y)), inclusive((o, x))])
+    ) where:
+        x, y = bounds
+
+
+def skewedBy[A <: int](s: float, bounds: (A; A)) -> Range[A] =
+    """
+    skewedBy :: (FiniteBits a, Integral a) => Double -> (a, a) -> Range a
+    -- inclusive(bounds), where for s > 0, numbers nearer to the first bound
+    --  are more likely (for s = 1, 60% are from the nearest 20% of the range),
+    --  and for s < 0, those nearer to the second one. It shrinks towards the
+    --  first either way. Not all of the numbers in a large range can be made.
+    """
+    inclusive(bounds) if s == 0 or gap == 0 else _FromWordN(
+        _precision(gap),
+        w => make(x + sign * min(
+            gap, _math.floor(_skew(s, toProperFraction(w).getProperFraction) * (gap + 1))
+        )),
+    ) where:
+        x, y = int(bounds[0]), int(bounds[1])
+        gap = abs(y - x)
+        sign = 1 if x < y else -1
+        make: T.Any = _maker(bounds[0])
+
+
+def _skew(s: float, f: float) -> float =
+    """A point on part of a circle, or of what it is for another exponent than 2."""
+    1 - (1 - f**n) ** (1 / n) if s > 0 else (1 - (1 - f) ** n) ** (1 / n) where:
+        n = abs(s) + 1
+
+
+def _precision(gap: int) -> Precision =
+    """
+    How many bits it takes to choose a number in a range. At least 7, so that
+    each number in a small one is about as likely.
+    """
+    min(64, max(7, gap.bit_length()))
+
+
+# Queries:
+
+
+def origin[A](r: Range[A]) -> A:
+    """
+    origin :: Range a -> a
+    -- what it shrinks towards
+    """
+    match r:
+        case _Constant(x):
+            return x
+        case _FromWordN(p, func):
+            return func(zero(p))
+        case _Smallest(ranges):
+            return _nearest([origin(x) for x in ranges])
+
+
+def _nearest(xs: (T.Any; T.Any)$[]) -> T.Any = min(xs, key=.[1])[0]
+
+
+def \eval[A](genWordN: Precision -> T.Any, r: Range[A]) -> T.Any:
+    """
+    eval :: Applicative f => (Precision -> f WordN) -> Range a -> f a
+    -- a value from the range, given how to get a word of some number of bits
+    """
+    match r:
+        case _Constant(x):
+            return Pure(x)
+        case _FromWordN(p, func):
+            return genWordN(p) |> fmap$(func)
+        case _Smallest(ranges):
+            return reduce(liftA2$((x, y) => x + y), [
+                \eval(genWordN, each) |> fmap$((,)) for each in ranges
+            ]) |> fmap$(_nearest)
+
+
+__all__ = [
+    "Range",
+    "uniform",
+    "inclusive",
+    "enum",
+    "withOrigin",
+    "skewedBy",
+    "origin",
+    "constant",
+    "fromProperFraction",
+    "towards",
+    "eval",
+]

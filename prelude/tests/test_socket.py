@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e4191c7
+# __coconut_hash__ = 0xfe9f8d33
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../prelude-source/tests/test_socket.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -378,8 +378,7 @@ def test_looking_up() -> None:  #210 (line in Coconut source)
         (AF_INET, Stream, SockAddrInet(80, localhost)),]  #216 (line in Coconut source)
     six = unIO(getAddrInfo(Just(hints), Just("::1"), Just("80")))  #218 (line in Coconut source)
     assert show(six[0].addrAddress) == "[::1]:80"  #219 (line in Coconut source)
-    assert (  #220 (line in Coconut source)
-        (isinstance)(  #222 (line in Coconut source)
+    assert ((_coconut.isinstance)(  #220 (line in Coconut source)
         raised(lambda: unIO(getAddrInfo(Just(hints), Just("not a number"), nothing))),  #221 (line in Coconut source)
         OSError))  #222 (line in Coconut source)
     numeric = [NI_NUMERICHOST(), NI_NUMERICSERV()]  #224 (line in Coconut source)
@@ -395,7 +394,7 @@ def test_looking_up() -> None:  #210 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #234 (line in Coconut source)
         _coconut_match_set_name_index = _coconut_sentinel  #234 (line in Coconut source)
         index = _coconut_sentinel  #234 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #234 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #234 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #234 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #234 (line in Coconut source)
             _coconut_match_set_name_index = _coconut_match_temp_2[0]  #234 (line in Coconut source)
@@ -407,7 +406,7 @@ def test_looking_up() -> None:  #210 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #236 (line in Coconut source)
         if TYPE_CHECKING:  #236 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #236 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #236 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #236 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #236 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #236 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #236 (line in Coconut source)
@@ -479,17 +478,17 @@ def test_refused(tmp_path) -> None:  #270 (line in Coconut source)
 
     nobody = SockAddrInet(unIO(port_of_none()), localhost)  #279 (line in Coconut source)
     s = unIO(socket(AF_INET, Stream, defaultProtocol))  #280 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(connect(s, nobody))), ConnectionRefusedError)  #281 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: unIO(connect(s, nobody))), ConnectionRefusedError)  #281 (line in Coconut source)
     unIO(close(s))  #282 (line in Coconut source)
     unIO(close(s))  #283 (line in Coconut source)
     err = raised(lambda: unIO(recv(s, 1)))  #284 (line in Coconut source)
-    assert (isinstance)(err, OSError) and isClosedSocketError(err)  #285 (line in Coconut source)
+    assert (_coconut.isinstance)(err, OSError) and isClosedSocketError(err)  #285 (line in Coconut source)
     # a datagram's sender finds out later
     d = unIO(socket(AF_INET, Datagram, defaultProtocol))  #287 (line in Coconut source)
     unIO(connect(d, nobody))  #288 (line in Coconut source)
     unIO(send(d, b"anyone?"))  #289 (line in Coconut source)
     refused = raised(lambda: unIO(recv(d, 10)))  #290 (line in Coconut source)
-    assert (isinstance)(refused, OSError) and isPortUnreachableError(refused)  #291 (line in Coconut source)
+    assert (_coconut.isinstance)(refused, OSError) and isPortUnreachableError(refused)  #291 (line in Coconut source)
     unIO(close(d))  #292 (line in Coconut source)
 
 
@@ -544,7 +543,7 @@ def _use_unix_socket(path: str) -> None:  #319 (line in Coconut source)
             if (hasattr)(_socket, "SO_PEERCRED")  #333 (line in Coconut source)
             else (nothing, nothing, nothing))  #334 (line in Coconut source)
         other = await socket(AF_UNIX, Stream, defaultProtocol)  #336 (line in Coconut source)
-        assert (isinstance)(raised(lambda: unIO(bind(other, SockAddrUnix(path)))), OSError)  #337 (line in Coconut source)
+        assert (_coconut.isinstance)(raised(lambda: unIO(bind(other, SockAddrUnix(path)))), OSError)  #337 (line in Coconut source)
         await close(other)  #338 (line in Coconut source)
         await close(s)  #339 (line in Coconut source)
         await close(client)  #340 (line in Coconut source)
@@ -590,7 +589,7 @@ def test_datagrams() -> None:  #347 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #373 (line in Coconut source)
             _coconut_match_set_name_found = _coconut_sentinel  #373 (line in Coconut source)
             found = _coconut_sentinel  #373 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #373 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #373 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #373 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #373 (line in Coconut source)
                 _coconut_match_set_name_found = _coconut_match_temp_4[0]  #373 (line in Coconut source)
@@ -606,7 +605,7 @@ def test_datagrams() -> None:  #347 (line in Coconut source)
         if _coconut_case_match_check_1 is False:  #382 (line in Coconut source)
             if TYPE_CHECKING:  #382 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #382 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #382 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #382 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #382 (line in Coconut source)
                 if _coconut_match_temp_5 is not None:  #382 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #382 (line in Coconut source)

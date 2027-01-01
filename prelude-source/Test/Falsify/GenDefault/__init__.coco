@@ -1,0 +1,180 @@
+"""
+Test.Falsify.GenDefault: generators for types.
+
+    from prelude.Test.Falsify import Std, genDefault
+
+    genDefault(Std, Maybe[(int; bool)])
+
+Haskell's instances of GenDefault each belong to a tag, so that a program can
+have several for the same type. Here a tag is a value that holds its instances,
+a function for each type that makes a generator, given the tag and the type's
+arguments. To make one from another, give it more of them:
+
+    Small = Std.instance(
+        int, (tag) => viaRange(Range.inclusive((0, 10)))
+    ).instance(
+        Bag, (tag, a) => viaList(tag, Bag, a, 0, 5)
+    )
+    genDefault(Small, Bag[int])
+
+Any data type with annotated fields, and any union of them, has one already
+(viaGeneric), and a type can have its own, as a __genDefault__ static method.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.enum import maxBound, minBound
+from prelude.base.instances import defines, method
+from prelude.Test.Falsify.Internal.Compound import \list as _list_of, oneof
+from prelude.Test.Falsify.Internal.Generator import Gen, _Pure, delay
+from prelude.Test.Falsify.Internal.Simple import inRange
+import prelude.Test.Falsify.Range as Range
+from prelude.typevars import TypeForm
+from prelude.util import _union_variants, field_types, type_parts
+
+
+data GenDefault(instances: T.Mapping[T.Any, (...) -> Gen[T.Any]] = frozendict()):
+    """
+    class GenDefault tag a where
+        genDefault :: Proxy tag -> Gen a
+    -- a tag, with how to make a generator for each type that it has one for
+    """
+
+    def instance(self, tp: T.Any, make: (...) -> Gen[T.Any]) -> GenDefault =
+        """The tag with an instance for tp, in place of any that it had."""
+        GenDefault(frozendict({**self.instances, tp: make}))
+
+
+def genDefault[A](tag: GenDefault, tp: TypeForm[A]) -> Gen[A] =
+    """
+    genDefault :: GenDefault tag a => Proxy tag -> Gen a
+    """
+    _instance(tag, origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+case def _instance:
+    """The generator for a type, given its origin and arguments."""
+    type(
+        tag: GenDefault,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+    ) -> Gen[T.Any]
+    case(tag, origin, args, _ if origin in tag.instances) = (
+        tag.instances[origin](tag, *args)
+    )
+    case(tag, origin, args, _ if origin `defines` "__genDefault__") = (
+        method(origin, "__genDefault__")(tag, *args)
+    )
+    case(tag, None, _, _) = genDefault(tag, type(None))
+    case(tag, ==T.Union, args, _) = oneof([genDefault(tag, a) for a in args])
+    case(tag, _, _, tp) = viaGeneric(tag, tp)
+
+
+def viaTag[A](other: GenDefault, tp: TypeForm[A]) -> Gen[A] =
+    """
+    newtype ViaTag tag' a = ViaTag {unViaTag :: a}
+    -- another tag's instance
+    """
+    genDefault(other, tp)
+
+
+def viaRange[A](r: Range.Range[A]) -> Gen[A] =
+    """A value from a range (see inRange)."""
+    inRange(r)
+
+
+def viaIntegral[A <: int](tp: type[A]) -> Gen[A] =
+    """
+    newtype ViaIntegral a = ViaIntegral {unViaIntegral :: a}
+    -- any number of the type, shrinking towards 0
+    """
+    inRange(Range.uniform(tp))
+
+
+def viaEnum[A](tp: TypeForm[A]) -> Gen[A] =
+    """
+    newtype ViaEnum a = ViaEnum {unViaEnum :: a}
+    -- any value of a type that's Enum and Bounded, shrinking towards the first
+    """
+    inRange(Range.enum((minBound(tp), maxBound(tp))))
+
+
+def viaList(
+    tag: GenDefault,
+    fromList: T.Any[] -> T.Any,
+    elem: T.Any,
+    least: int,
+    most: int,
+) -> Gen[T.Any] =
+    """
+    newtype ViaList l (mn :: Nat) (mx :: Nat) = ViaList {unViaList :: l}
+    -- what fromList makes of a list of elems, which has from least to most
+    --  of them
+    """
+    _list_of(Range.inclusive((least, most)), genDefault(tag, elem)).__fmap__(fromList)
+
+
+def viaString(
+    tag: GenDefault,
+    fromString: str -> T.Any,
+    least: int,
+    most: int,
+) -> Gen[T.Any] =
+    """
+    newtype ViaString s (mn :: Nat) (mx :: Nat) = ViaString {unViaString :: s}
+    -- viaList, for text, of what the tag has for Char
+    """
+    viaList(tag, "".join ..> fromString, Char, least, most)
+
+
+class Char:
+    """The type that the characters of a str have an instance for."""
+
+
+def viaGeneric[A](tag: GenDefault, tp: TypeForm[A]) -> Gen[A]:
+    """
+    newtype ViaGeneric tag a = ViaGeneric {unViaGeneric :: a}
+    -- any of a type's constructors, shrinking towards the first, with values
+    --  of its fields' types
+    """
+    origin, args = type_parts(tp)
+    constructors = _union_variants(origin) if origin `isinstance` type else ()
+    if not constructors and not origin `hasattr` "_fields":
+        raise TypeError("no GenDefault instance for " + repr(tp))
+    return oneof([
+        _constructor(tag, con, args, origin) for con in constructors or (origin,)
+    ]) if constructors else _constructor(tag, origin, args, origin)
+
+
+def _constructor(
+    tag: GenDefault,
+    con: T.Any,
+    args: T.Tuple[T.Any, ...],
+    owner: T.Any,
+) -> Gen[T.Any] =
+    _tuple_of([
+        delay(genDefault$(tag, tp)) for tp in field_types(con, args, owner).values()
+    ]).__fmap__(xs => con(*xs))
+
+
+def _tuple_of(gens: Gen[T.Any][]) -> Gen[T.Any] =
+    reduce(
+        liftA2$(def (xs, x) => (*xs, x)), gens, _Pure(())
+    )
+
+
+__all__ = [
+    "GenDefault",
+    "genDefault",
+    "viaTag",
+    "viaRange",
+    "viaIntegral",
+    "viaEnum",
+    "viaList",
+    "viaString",
+    "viaGeneric",
+    "Char",
+]

@@ -1,0 +1,206 @@
+"""
+Test.Tasty.Falsify: falsify's properties as tests for tasty (the tasty-falsify
+package).
+
+    main = defaultMain(testGroup("lists", [
+        testProperty("reverse", prop_reverse()),
+        testPropertyWith(TestOptions(expectFailure=True), "sorted", prop_sorted()),
+    ]))
+
+A failure says which --falsify-replay option runs the same test again.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, either, maybe, nothing
+from prelude.Test.Falsify.Driver import (
+    Options,
+    ReplaySeed,
+    falsify,
+    parseReplaySeed,
+    renderTestOutcome,
+)
+from prelude.Test.Falsify.Internal.Property import Property
+from prelude.Test.Tasty.Options import (
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    safeRead,
+    safeReadBool,
+)
+from prelude.Test.Tasty.Providers import (
+    IsTest, Progress, Result, TestName, TestTree, singleTest, testFailed, testPassed,
+)
+
+
+# Options:
+
+
+def _number(text: str) -> Maybe[int] = safeRead(int, text.replace("_", ""))
+
+
+data Tests(getTests: int) from IsOption:
+    """
+    newtype Tests = Tests {getTests :: Word}
+    """
+    __optionName__ = "falsify-tests"
+    __optionHelp__ = "Number of test cases to generate"
+
+    @staticmethod
+    def __defaultValue__() -> Tests = Tests(Options().tests)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[Tests] = _number(text) |> fmap$(Tests)
+
+
+data MaxShrinks(getMaxShrinks: Maybe[int]) from IsOption:
+    """
+    newtype MaxShrinks = MaxShrinks {getMaxShrinks :: Maybe Word}
+    """
+    __optionName__ = "falsify-shrinks"
+    __optionHelp__ = "Number of times that a failing test can shrink"
+
+    @staticmethod
+    def __defaultValue__() -> MaxShrinks = MaxShrinks(nothing)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[MaxShrinks] =
+        _number(text) |> fmap$(Just ..> MaxShrinks)
+
+
+data Replay(getReplay: Maybe[ReplaySeed]) from IsOption:
+    """
+    newtype Replay = Replay {getReplay :: Maybe ReplaySeed}
+    """
+    __optionName__ = "falsify-replay"
+    __optionHelp__ = "Random seed to use for replaying test"
+
+    @staticmethod
+    def __defaultValue__() -> Replay = Replay(nothing)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[Replay] =
+        either(const(nothing), seed => Just(Replay(Just(seed))), parseReplaySeed(text))
+
+
+data MaxRatio(getMaxRatio: int) from IsOption:
+    """
+    newtype MaxRatio = MaxRatio {getMaxRatio :: Word}
+    """
+    __optionName__ = "falsify-max-ratio"
+    __optionHelp__ = "Maximum number of discarded tests per successful test"
+
+    @staticmethod
+    def __defaultValue__() -> MaxRatio = MaxRatio(Options().maxRatio)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[MaxRatio] = _number(text) |> fmap$(MaxRatio)
+
+
+data Verbose(isVerbose: bool) from IsOption:
+    """
+    data Verbose = Verbose | NotVerbose
+    """
+    __optionName__ = "falsify-verbose"
+    __optionHelp__ = "Show the generated test cases"
+
+    @staticmethod
+    def __defaultValue__() -> Verbose = Verbose(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[Verbose] = safeReadBool(text) |> fmap$(
+        Verbose
+    )
+
+
+data TestOptions(
+    expectFailure: bool = False,
+    overrideVerbose: Maybe[bool] = nothing,
+    overrideMaxShrinks: Maybe[int] = nothing,
+    overrideNumTests: Maybe[int] = nothing,
+    overrideMaxRatio: Maybe[int] = nothing,
+):
+    """
+    data TestOptions
+    -- what a test has instead of what the command line says, and whether it's
+    --  supposed to fail
+    """
+    @staticmethod
+    def __def__() -> TestOptions = TestOptions()
+
+
+# Tests:
+
+
+data _FalsifyTest(options: TestOptions, prop: Property[T.Any]) from IsTest:
+    """A test that runs a property."""
+
+    def __run__(self, options: OptionSet, _: Progress -> IO[None]) -> IO[Result] =
+        falsify(
+            Options(
+                maybe(
+                    lookupOption(Tests, options).getTests, ident, mine.overrideNumTests
+                ),
+                maybe(
+                    lookupOption(MaxShrinks, options).getMaxShrinks,
+                    Just,
+                    mine.overrideMaxShrinks,
+                ),
+                lookupOption(Replay, options).getReplay,
+                maybe(
+                    lookupOption(MaxRatio, options).getMaxRatio,
+                    ident,
+                    mine.overrideMaxRatio,
+                ),
+            ),
+            self.prop,
+        ).__fmap__(renderTestOutcome$(verbose, mine.expectFailure) ..> _result) where:
+            mine = self.options
+            verbose = maybe(
+                lookupOption(Verbose, options).isVerbose, ident, mine.overrideVerbose
+            )
+
+    __testOptions__ = [
+        Option(Verbose),
+        Option(Tests),
+        Option(MaxShrinks),
+        Option(Replay),
+        Option(MaxRatio),
+    ]
+
+
+def _result(rendered: T.Any) -> Result =
+    (testPassed if rendered.testPassed else testFailed)(rendered.testOutput)
+
+
+def testProperty(name: TestName, prop: Property[T.Any]) -> TestTree =
+    """
+    testProperty :: TestName -> Property () -> TestTree
+    """
+    testPropertyWith(TestOptions(), name, prop)
+
+
+def testPropertyWith(
+    options: TestOptions,
+    name: TestName,
+    prop: Property[T.Any],
+) -> TestTree =
+    """
+    testPropertyWith :: TestOptions -> TestName -> Property () -> TestTree
+    """
+    singleTest(name, _FalsifyTest(options, prop))
+
+
+__all__ = [
+    "testProperty",
+    "testPropertyWith",
+    "TestOptions",
+    "Tests",
+    "MaxShrinks",
+    "Replay",
+    "MaxRatio",
+    "Verbose",
+]

@@ -1,0 +1,114 @@
+"""
+Data.Falsify.Tree: binary trees.
+
+    from prelude.Data.Falsify.Tree import Tree, Leaf, Branch
+    import prelude.Data.Falsify.Tree as Tree
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.base.deriving import Foldable, Functor, Traversable, deriving
+from prelude.Data.Tree import Node as _Node, Tree as _Rose, drawTree as _drawTree
+
+
+@deriving(Functor, Foldable, Traversable)
+union Tree[A]:
+    """
+    data Tree a = Leaf | Branch a (Tree a) (Tree a)
+    """
+    data Leaf()
+    data Branch(value: A, left: Tree[A], right: Tree[A])
+
+
+case def size:
+    """
+    size :: Tree a -> Word
+    """
+    type(t: Tree[T.Any]) -> int
+    case(Leaf()) = 0
+    case(Branch(_, l, r)) = 1 + size(l) + size(r)
+
+
+def weight(t: Tree[T.Any]) -> int =
+    """
+    weight :: Tree a -> Word
+    -- one more than its size
+    """
+    size(t) + 1
+
+
+case def height:
+    """
+    height :: Tree a -> Word
+    -- how many elements there are on the longest way down
+    """
+    type(t: Tree[T.Any]) -> int
+    case(Leaf()) = 0
+    case(Branch(_, l, r)) = 1 + max(height(l), height(r))
+
+
+case def \lookup:
+    """
+    lookup :: Ord a => a -> Tree (a, b) -> Maybe b
+    -- in a binary search tree of keys and values
+    """
+    type(key: T.Any, t: Tree[T.Any]) -> Maybe[T.Any]
+    case(_, Leaf()) = nothing
+    case(key, Branch((k, x), l, r)) = (
+        \lookup(key, l) if key < k else \lookup(key, r) if k < key else Just(x)
+    )
+
+
+def isWeightBalanced(t: Tree[T.Any]) -> bool =
+    """
+    isWeightBalanced :: Tree a -> Bool
+    -- whether the weights of the two sides never differ by more than a factor
+    --  of 3
+    """
+    _balanced((l, r) => 3 * weight(l) >= weight(r) and 3 * weight(r) >= weight(l), t)
+
+
+def isHeightBalanced(t: Tree[T.Any]) -> bool =
+    """
+    isHeightBalanced :: Tree a -> Bool
+    -- whether the heights of the two sides never differ by more than one
+    """
+    _balanced((l, r) => abs(height(l) - height(r)) <= 1, t)
+
+
+case def _balanced:
+    """Whether each branch's sides are as balanced as pred says."""
+    type(pred: (Tree[T.Any], Tree[T.Any]) -> bool, t: Tree[T.Any]) -> bool
+    case(_, Leaf()) = True
+    case(pred, Branch(_, l, r)) = pred(l, r) and _balanced(pred, l) and _balanced(
+        pred, r
+    )
+
+
+def render(t: Tree[str]) -> str =
+    """
+    render :: Tree String -> String
+    -- a picture, for debugging
+    """
+    _drawTree(_rose(t))
+
+
+case def _rose:
+    type(t: Tree[str]) -> _Rose[str]
+    case(Leaf()) = _Node("*", [])
+    case(Branch(x, l, r)) = _Node(x, [_rose(l), _rose(r)])
+
+
+__all__ = [
+    "Tree",
+    "Leaf",
+    "Branch",
+    "size",
+    "weight",
+    "height",
+    "lookup",
+    "isWeightBalanced",
+    "isHeightBalanced",
+    "render",
+]

@@ -1,0 +1,45 @@
+"""
+Data.Falsify.ProperFraction: numbers from 0 up to but not including 1.
+
+    from prelude.Data.Falsify.ProperFraction import ProperFraction
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.base.deriving import Ord, deriving
+
+
+@deriving(Ord)
+data ProperFraction(getProperFraction: float):
+    """
+    newtype ProperFraction = ProperFraction Double
+    -- a number x with 0 <= x < 1; anything else is an error
+    """
+
+    def __new__(cls, f: float) -> T.Self:
+        if not 0 <= f < 1:
+            error(f"mkProperFraction: not a proper fraction: {f}")
+        return makedata(cls, f)
+
+
+def scaleIntegral(x: int, f: ProperFraction) -> int =
+    """
+    scaleIntegral :: Integral a => a -> ProperFraction -> a
+    -- the nearest integer to that fraction of x
+    """
+    round(x * f.getProperFraction)
+
+
+def scaleFractional(x: float, f: ProperFraction) -> float =
+    """
+    scaleFractional :: Fractional a => a -> ProperFraction -> a
+    """
+    x * f.getProperFraction
+
+
+__all__ = [
+    "ProperFraction",
+    "scaleIntegral",
+    "scaleFractional",
+]

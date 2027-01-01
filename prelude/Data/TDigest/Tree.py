@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc6c57cc3
+# __coconut_hash__ = 0xa0e366df
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../../prelude-source/Data/TDigest/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -255,14 +255,14 @@ class TDigest(_coconut.NamedTuple("TDigest", [("compression", 'int'), ("tree", '
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('compression', 'tree'))  #63 (line in Coconut source)
 
 def _size(tree: _Tree) -> int:  #69 (line in Coconut source)
-    return tree.size if (isinstance)(tree, _Node) else 0  #69 (line in Coconut source)
+    return tree.size if (_coconut.isinstance)(tree, _Node) else 0  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size)  #69 (line in Coconut source)
 
 
 def _total(tree: _Tree) -> Weight:  #72 (line in Coconut source)
-    return tree.total if (isinstance)(tree, _Node) else 0.0  #72 (line in Coconut source)
+    return tree.total if (_coconut.isinstance)(tree, _Node) else 0.0  #72 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_total)  #72 (line in Coconut source)
@@ -293,8 +293,8 @@ if TYPE_CHECKING:  #80 (line in Coconut source)
             _coconut_case_far_0 = right.right  #93 (line in Coconut source)
             _coconut_case_right_0 = right  #93 (line in Coconut source)
             if _coconut_case_right_0.size > 3 * _size(left):  #93 (line in Coconut source)
-                return (_node(rx, rw, _node(x, w, left, _coconut_case_near_0), _coconut_case_far_0) if  #95 (line in Coconut source)
-                    (isinstance)(_coconut_case_near_0, _Nil) or _coconut_case_near_0.size < 2 * _size(_coconut_case_far_0)  #96 (line in Coconut source)
+                return (_node(rx, rw, _node(x, w, left, _coconut_case_near_0), _coconut_case_far_0) if (_coconut.isinstance)(  #95 (line in Coconut source)
+                    _coconut_case_near_0, _Nil) or _coconut_case_near_0.size < 2 * _size(_coconut_case_far_0)  #96 (line in Coconut source)
                     else _node(  #97 (line in Coconut source)
                         _coconut_case_near_0.center,  #98 (line in Coconut source)
                         _coconut_case_near_0.weight,  #99 (line in Coconut source)
@@ -304,7 +304,7 @@ if TYPE_CHECKING:  #80 (line in Coconut source)
             _coconut_case_left_0 = lx = lw = _coconut_case_far_1 = _coconut_case_near_1 = _coconut_sentinel  #104 (line in Coconut source)
             if _coconut_case_left_0.size > 3 * _size(right):  #109 (line in Coconut source)
                 return (_node(lx, lw, _coconut_case_far_1, _node(x, w, _coconut_case_near_1, right))  #111 (line in Coconut source)
-                    if (isinstance)(_coconut_case_near_1, _Nil) or _coconut_case_near_1.size < 2 * _size(_coconut_case_far_1)  #112 (line in Coconut source)
+                    if (_coconut.isinstance)(_coconut_case_near_1, _Nil) or _coconut_case_near_1.size < 2 * _size(_coconut_case_far_1)  #112 (line in Coconut source)
                     else _node(  #113 (line in Coconut source)
                         _coconut_case_near_1.center,  #114 (line in Coconut source)
                         _coconut_case_near_1.weight,  #115 (line in Coconut source)
@@ -382,7 +382,7 @@ else:  #80 (line in Coconut source)
                 far = _coconut_match_set_name_far  #88 (line in Coconut source)
                 if right.size > 3 * _size(left):  #93 (line in Coconut source)
 
-                    if (isinstance)(near, _Nil) or near.size < 2 * _size(far):  #96 (line in Coconut source)
+                    if (_coconut.isinstance)(near, _Nil) or near.size < 2 * _size(far):  #96 (line in Coconut source)
                         return _coconut_tail_call_of(_node)(rx, rw, _node(x, w, left, near), far)  #95 (line in Coconut source)
                     return _coconut_tail_call_of(_node)(  #97 (line in Coconut source)
                             near.center,  #98 (line in Coconut source)
@@ -423,7 +423,7 @@ else:  #80 (line in Coconut source)
                 right = _coconut_match_set_name_right  #104 (line in Coconut source)
                 if left.size > 3 * _size(right):  #109 (line in Coconut source)
 
-                    if (isinstance)(near, _Nil) or near.size < 2 * _size(far):  #112 (line in Coconut source)
+                    if (_coconut.isinstance)(near, _Nil) or near.size < 2 * _size(far):  #112 (line in Coconut source)
                         return _coconut_tail_call_of(_node)(lx, lw, far, _node(x, w, near, right))  #111 (line in Coconut source)
                     return _coconut_tail_call_of(_node)(  #113 (line in Coconut source)
                             near.center,  #114 (line in Coconut source)
@@ -463,7 +463,7 @@ else:  #80 (line in Coconut source)
 
 
 def _centroids(tree: _Tree) -> T.Iterator[Centroid]:  #123 (line in Coconut source)
-    if (isinstance)(tree, _Node):  #124 (line in Coconut source)
+    if (_coconut.isinstance)(tree, _Node):  #124 (line in Coconut source)
         yield from _centroids(tree.left)  #125 (line in Coconut source)
         yield (tree.center, tree.weight)  #126 (line in Coconut source)
         yield from _centroids(tree.right)  #127 (line in Coconut source)
@@ -740,7 +740,7 @@ if TYPE_CHECKING:  #166 (line in Coconut source)
 
 
             neighbor = _highest(left) if is_lower else _lowest(right)  #211 (line in Coconut source)
-            is_nearest = (isinstance)(side, _Nil) or (  #212 (line in Coconut source)
+            is_nearest = (_coconut.isinstance)(side, _Nil) or (  #212 (line in Coconut source)
                 (neighbor < x < center or center < x < neighbor)  #213 (line in Coconut source)
                 and abs(x - center) < abs(x - neighbor))  #214 (line in Coconut source)
             if limit <= weight or whole or not is_nearest:  #216 (line in Coconut source)
@@ -850,7 +850,7 @@ else:  #166 (line in Coconut source)
 
 
                 neighbor = _highest(left) if is_lower else _lowest(right)  #211 (line in Coconut source)
-                is_nearest = (isinstance)(side, _Nil) or (  #212 (line in Coconut source)
+                is_nearest = (_coconut.isinstance)(side, _Nil) or (  #212 (line in Coconut source)
                     (neighbor < x < center or center < x < neighbor)  #213 (line in Coconut source)
                     and abs(x - center) < abs(x - neighbor))  #214 (line in Coconut source)
                 if limit <= weight or whole or not is_nearest:  #216 (line in Coconut source)
@@ -1070,7 +1070,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(validate)  #358 (line in Coconu
 @_coconut_tco  #364 (line in Coconut source)
 def _problem(tree: _Tree) -> _coconut.typing.Optional[str]:  #364 (line in Coconut source)
     while True:  #364 (line in Coconut source)
-        if (isinstance)(tree, _Nil):  #365 (line in Coconut source)
+        if (_coconut.isinstance)(tree, _Nil):  #365 (line in Coconut source)
             return None  #366 (line in Coconut source)
         left, right = tree.left, tree.right  #367 (line in Coconut source)
         sizes = _size(left), _size(right)  #368 (line in Coconut source)

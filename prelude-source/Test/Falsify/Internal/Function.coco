@@ -1,0 +1,414 @@
+"""
+Test.Falsify.Internal.Function: falsify's generators of functions, which can be
+shown, and which shrink to one that gives something else for only a few
+arguments.
+"""
+
+import typing as T
+import collections.abc as _abc
+import math as _math
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.enum import maxBound, minBound
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Right, maybe, nothing
+from prelude.Data.Falsify.ConcreteFun import (
+    ConcreteFun, Later, Map, Nil, Prod, Sum, Table, Unit, apply, render,
+)
+from prelude.Data.Int import FixedInt
+from prelude.Test.Falsify.Internal.Generator import (
+    AtRoot,
+    Below,
+    Gen,
+    Later as _Later,
+    NoShrinks,
+    Shrinks,
+    _Draw,
+    _Pure,
+    delay,
+    evaluate,
+    lazily,
+)
+from prelude.Test.Falsify.Internal.Simple import firstThen, shrinkToNothing
+from prelude.Test.Falsify.SampleTree import NotShrunk, Node, SampleTree, Shrunk, view
+from prelude.typevars import TypeForm
+from prelude.util import _union_variants, field_types, type_parts
+
+
+data Fun[A, B](concrete: ConcreteFun[A, B], defaultValue: B, isFullyShrunk: bool):
+    """
+    data Fun a b
+    -- a generated function, which can be called. A Fun from a pair (or a
+    --  tuple of more) can also be called with its parts. It's shown as <fun>
+    --  until it can't shrink any more, since it can be infinite before that.
+    """
+
+    def __call__(self, *args: T.Any) -> B = apply(
+        self.concrete,
+        self.defaultValue,
+        args[0] if len(args) == 1 else T.cast(T.Any, args),
+    )
+
+    def __fmap__[C](self, func: B -> C) -> Fun[A, C] = Fun(
+        self.concrete.__fmap__(func), func(self.defaultValue), self.isFullyShrunk
+    )
+
+    def __show__(self) -> str = (
+        render(self.concrete, self.defaultValue) if self.isFullyShrunk else "<fun>"
+    )
+
+
+def applyFun[A, B](f: Fun[A, B], x: A) -> B =
+    """
+    applyFun :: Fun a b -> a -> b
+    """
+    f(x)
+
+
+def applyFun2[C](f: Fun[T.Any, C], x: T.Any, y: T.Any) -> C =
+    """
+    applyFun2 :: Fun (a, b) c -> (a -> b -> c)
+    """
+    f(x, y)
+
+
+def applyFun3[D](f: Fun[T.Any, D], x: T.Any, y: T.Any, z: T.Any) -> D =
+    """
+    applyFun3 :: Fun (a, b, c) d -> (a -> b -> c -> d)
+    """
+    f(x, y, z)
+
+
+# Functions of each kind of type. Each is made from a generator of results, and
+# only works out the parts of itself that are needed.
+
+
+type _Maker = Gen[T.Any] -> Gen[ConcreteFun[T.Any, T.Any]]
+
+
+def _later(gen: Gen[T.Any]) -> Gen[T.Any] = lazily(gen).__fmap__(Later)
+
+
+def _or_nil(gen: Gen[T.Any]) -> Gen[T.Any] =
+    shrinkToNothing(gen).__fmap__(f => maybe(Nil(), ident, f))
+
+
+def _table(lo: int, hi: int, gen: Gen[T.Any]) -> Gen[T.Any] =
+    """
+    A function of the numbers from lo to hi, as a binary search tree, of which
+    each node can shrink to nothing, and so can its value. There are a lot of
+    nodes, so this does at once what _later, _or_nil, and liftA2 would.
+    """
+    _Pure(Nil()) if lo > hi else _Draw(_lazy_node$(lo, hi, gen))
+
+
+def _lazy_node(
+    lo: int,
+    hi: int,
+    gen: Gen[T.Any],
+    tree: SampleTree,
+) -> (ConcreteFun[T.Any, T.Any]; Shrinks) =
+    (Later(() => result()[0]), _Later(() => result()[1])) where:
+        result = memoize()(() => _node(lo, hi, gen, tree))
+
+
+def _node(
+    lo: int,
+    hi: int,
+    gen: Gen[T.Any],
+    tree: SampleTree,
+) -> (ConcreteFun[T.Any, T.Any]; Shrinks):
+    if lo > hi:
+        return (Nil(), NoShrinks())
+    mid = (lo + hi) // 2
+    is_there, inside, tree_shrinks = _optionally(tree)
+    if not is_there:
+        return (Nil(), NoShrinks())
+    s, for_value, below = view(inside)
+    has_value, value_tree, value_shrinks = _optionally(for_value)
+    value, shrinks = evaluate(gen, value_tree) if has_value else (None, NoShrinks())
+    t, for_smaller, for_larger = view(below)
+    smaller, smaller_shrinks = _lazy_node(lo, mid - 1, gen, for_smaller)
+    larger, larger_shrinks = _lazy_node(mid + 1, hi, gen, for_larger)
+    return (
+        Table(mid, Just(value) if has_value else nothing, smaller, larger),
+        tree_shrinks(Below(
+            s,
+            for_value,
+            below,
+            value_shrinks(shrinks),
+            Below(t, for_smaller, for_larger, smaller_shrinks, larger_shrinks, False),
+            False,
+        )),
+    )
+
+
+def _optionally(tree: SampleTree) -> (bool; SampleTree; Shrinks -> Shrinks) =
+    """
+    Whether something that can shrink to nothing is there, the tree for it, and
+    what can be smaller given what can be in that tree.
+    """
+    (
+        sample `isinstance` NotShrunk,
+        rest,
+        Below$(
+            s,
+            flag,
+            rest,
+            AtRoot(
+                () => (Node(Shrunk(0), l, r),)
+            ) if sample `isinstance` NotShrunk else NoShrinks(),
+            ?,
+            False,
+        ),
+    ) where:
+        s, flag, rest = view(tree)
+        sample, l, r = view(flag)
+
+
+def _unit(gen: Gen[T.Any]) -> Gen[T.Any] = _or_nil(gen.__fmap__(Unit))
+
+
+def _sum(left: _Maker, right: _Maker, gen: Gen[T.Any]) -> Gen[T.Any] = liftA2(
+    Sum, _later(_or_nil(left(gen))), _later(_or_nil(right(gen)))
+)
+
+
+def _prod(first: _Maker, second: _Maker, gen: Gen[T.Any]) -> Gen[T.Any] =
+    first(_later(delay(() => second(gen)))).__fmap__(Prod)
+
+
+def _map(
+    to: T.Any -> T.Any,
+    back: T.Any -> T.Any,
+    maker: _Maker,
+    gen: Gen[T.Any],
+) -> Gen[T.Any] = maker(gen).__fmap__(Map$(to, back))
+
+
+def _none(_: Gen[T.Any]) -> Gen[T.Any] = _Pure(Nil())
+
+
+def _sums(makers: _Maker[]) -> _Maker =
+    """A function of any of several types, by nested Eithers."""
+    (
+        _none if not makers
+        else makers[0] if len(makers) == 1
+        else _sum$(makers[0], _sums(makers[1:]))
+    )
+
+
+def _injected(i: int, n: int, x: T.Any) -> T.Any =
+    """A value of the type at i among n, as an argument of what _sums makes."""
+    x if n == 1 else Left(x) if i == 0 else Right(_injected(i - 1, n - 1, x))
+
+
+def _chosen(n: int, x: T.Any, i: int = 0) -> (int; T.Any):
+    """Which type a value is of, and the value."""
+    match x:
+        case Left(y) if i < n - 1:
+            return (i, y)
+        case Right(y) if i < n - 1:
+            return _chosen(n, y, i + 1)
+        case _:
+            return (i, x)
+
+
+def _prods(makers: _Maker[]) -> _Maker =
+    """A function of a tuple, by nested pairs."""
+    (
+        _unit if not makers
+        else makers[0] if len(makers) == 1
+        else _prod$(makers[0], _prods(makers[1:]))
+    )
+
+
+case def _nested:
+    """A tuple as an argument of what _prods makes."""
+    type(xs: T.Any[]) -> T.Any
+    case([]) = ()
+    case([x]) = x
+    case([x, *rest]) = (x, _nested(rest))
+
+
+def _flat(n: int, x: T.Any) -> T.Tuple[T.Any, ...] =
+    () if n == 0 else (x,) if n == 1 else (x[0],) + _flat(n - 1, x[1])
+
+
+def _tuple_of(makers: _Maker[], make: T.Any$[] -> T.Any) -> _Maker =
+    _map$(
+        _builtin_tuple ..> _nested,
+        _flat$(len(makers)) ..> make,
+        _prods(makers),
+    )
+
+
+def _builtin_tuple(x: T.Any$[]) -> T.Tuple[T.Any, ...] = tuple(
+    tuple.__iter__(x) if x `isinstance` tuple else x
+)
+
+
+def _list_of(maker: _Maker) -> _Maker =
+    """A function of a list, of which each element is a function of the rest."""
+    _map$(
+        xs => Right((xs[0], xs[1:])) if xs else Left(()),
+        _either_of(_ => [], (def ((x, xs)) => [x, *xs])),
+        _sum$(_unit, _prod$(maker, gen => _list_of(maker)(gen))),
+    )
+
+
+def _either_of(f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any -> T.Any =
+    x => f(x.x) if x `isinstance` Left else g(x.x)
+
+
+_bytes: _Maker = _list_of(_table$(0, 255))
+
+
+def _integral(gen: Gen[T.Any]) -> Gen[T.Any] =
+    """A function of an integer, by its bytes (the lowest first) and whether it's negative."""
+    _map(_to_bytes, _from_bytes, _sum$(_bytes, _bytes), gen)
+
+
+def _to_bytes(n: int) -> Either[T.List[int], T.List[int]] =
+    (Left if n >= 0 else Right)(
+        list(size.to_bytes((size.bit_length() + 7) // 8, "little"))
+    ) where:
+        size = n if n >= 0 else -1 - n
+
+
+def _from_bytes(x: T.Any) -> int =
+    n if x `isinstance` Left else -1 - n where:
+        n = int.from_bytes(bytes(x.x), "little")
+
+
+def _float_ratio(x: float) -> (int; int) = (
+    x.as_integer_ratio() if _math.isfinite(x)
+    else (0 if x != x else 1 if x > 0 else -1, 0)
+)
+
+
+def _from_ratio(ratio: (int; int)) -> float =
+    n / d if d != 0 else _math.nan if n == 0 else _math.copysign(_math.inf, n) where:
+        n, d = ratio
+
+
+_pair_of_ints: _Maker = _prod$(_integral, _integral)
+
+
+def function[B](tp: T.Any, gen: Gen[B]) -> Gen[ConcreteFun[T.Any, B]] =
+    """
+    function :: Function a => Gen b -> Gen (a :-> b)
+    -- for an argument of a type: a number, str, bool, None, a list, tuple,
+    --  dict, frozenset, or union of such types, a data type with annotated
+    --  fields, or a type with a __function__ static method, which gets gen
+    """
+    _maker_for(tp)(gen)
+
+
+def _maker_for(tp: T.Any) -> _Maker =
+    """How to make functions of a type, whose parts are only looked at when they're needed."""
+    gen => delay(() => _maker(origin, args, tp)(gen)) where:
+        origin, args = type_parts(tp)
+
+
+case def _maker:
+    """The _Maker for a type, given its origin and arguments."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> _Maker
+    case(origin, args, _ if origin `defines` "__function__") = (
+        gen => method(origin, "__function__")(*args, gen)
+    )
+    case(==bool, _, _) = _map$(
+        x => Right(()) if x else Left(()), (. `isinstance` Right), _sum$(_unit, _unit)
+    )
+    case(==str, _, _) = _map$(
+        s => [ord(c) for c in s], cs => "".join(map(chr, cs)), _list_of(_integral)
+    )
+    case(==bytes, _, _) = _map$(list, bytes, _bytes)
+    case(==float, _, _) = _map$(_float_ratio, _from_ratio, _pair_of_ints)
+    case(==_Fraction, _, _) = _map$(
+        x => (x.numerator, x.denominator), x => _Fraction(*x), _pair_of_ints
+    )
+    case(origin, _, _ if origin is T.Any or origin is int) = _integral
+    case(origin, _, _ if origin `isinstance` type and issubclass(origin, FixedInt)) = (
+        _map$(int, origin, _integral if origin._bits > 8 else _table$(
+            int(minBound(origin)), int(maxBound(origin))
+        ))
+    )
+    case(origin, _, tp if origin is type(None) or tp is None or tp == ()) = _unit
+    case(==T.Union, args, _) = _one_of([(_is_a(a), _maker_for(a)) for a in args])
+    case(==tuple, (elem, ==Ellipsis), _) = _map$(list, tuple, _list_of(_maker_for(elem)))
+    case(==tuple, args, _) = _tuple_of([_maker_for(a) for a in args], tuple)
+    case(origin, args, _ if origin in (list, _abc.Sequence, _abc.Iterable)) = (
+        _list_of(_maker_for(args[0] if args else int))
+    )
+    case(origin, args, _ if origin in (dict, _abc.Mapping)) = _map$(
+        .items() ..> sorted, dict, _list_of(_maker_for(tuple[args or (int, int)]))  # type: ignore
+    )
+    case(origin, args, _ if origin in (set, frozenset, _abc.Set)) = _map$(
+        sorted,
+        origin if origin is set else frozenset,
+        _list_of(_maker_for(args[0] if args else int)),
+    )
+    case(
+        origin,
+        args,
+        _,
+        if origin `isinstance` type and _union_variants(origin)
+    ) = _one_of([
+        ((. `isinstance` con), _data_maker(con, args, origin))
+        for con in _union_variants(origin)
+    ])
+    case(origin, args, _ if origin `hasattr` "_fields") = _data_maker(
+        origin, args, origin
+    )
+    case(_, _, tp):
+        raise TypeError("no Function instance for " + repr(tp))
+
+
+def _is_a(tp: T.Any) -> T.Any -> bool =
+    """Whether a value is probably of a type."""
+    (. `isinstance` origin) if origin `isinstance` type else const(True) where:
+        origin = type(None) if tp is None else type_parts(tp)[0]
+
+
+def _one_of(types: (T.Any -> bool; _Maker)[]) -> _Maker =
+    """A function of any of several types, given how to tell them apart."""
+    _map$(
+        x => _injected(next(i for i, (pred, _) in enumerate(types) if pred(x)), n, x),
+        _chosen$(n) ..> .[1],
+        _sums([maker for _, maker in types]),
+    ) where:
+        n = len(types)
+
+
+def _data_maker(con: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> _Maker =
+    _tuple_of(
+        [_maker_for(tp) for tp in field_types(con, args, owner).values()],
+        xs => con(*xs),
+    )
+
+
+@do
+async def fun[A, B](tp: TypeForm[A], gen: Gen[B]) -> Gen[Fun[A, B]]:
+    """
+    fun :: Function a => Gen b -> Gen (Fun a b)
+    -- a function from tp to what gen generates (see function for what tp can
+    --  be), which shrinks to one that's the same everywhere:
+    --  Gen.fun(int, Gen.bool(False)) could shrink to {3->True, _->False}
+    """
+    default = await gen
+    concrete = await function(tp, gen)
+    is_shrunk = await firstThen(False, True)
+    return pure(Fun(concrete, default, is_shrunk))
+
+
+__all__ = [
+    "Fun",
+    "applyFun",
+    "applyFun2",
+    "applyFun3",
+    "function",
+    "fun",
+]

@@ -1,0 +1,138 @@
+"""
+Test.Falsify.SampleTree: the trees of random samples that falsify's generators
+run on. A generator draws the sample at the root of its tree, or else splits
+it into two trees for the two generators that it's made of.
+
+    from prelude.Test.Falsify.SampleTree import SampleTree
+    import prelude.Test.Falsify.SampleTree as SampleTree
+
+Haskell's trees are infinite. Here a tree can instead describe the rest of
+itself (as what grows from a seed, say), and view works out what's at its root.
+"""
+
+from prelude.Hedgehog.Internal.Seed import Seed, from_ as _from
+from prelude.Hedgehog.Internal.Seed import split as _split
+
+
+union Sample:
+    """
+    data Sample = NotShrunk Word64 | Shrunk Word64
+    """
+    data NotShrunk(sample: int)
+    data Shrunk(sample: int)
+
+
+def sampleValue(s: Sample) -> int =
+    """
+    sampleValue :: Sample -> Word64
+    """
+    s.sample
+
+
+union SampleTree:
+    """
+    data SampleTree = SampleTree Sample SampleTree SampleTree | Minimal
+    -- Node is Haskell's constructor, whose name is the type's; Minimal is 0
+    --  everywhere, which a tree shrinks towards. The others are trees that
+    --  are worked out as far as they're looked at.
+    """
+    data Node(sample: Sample, left: SampleTree, right: SampleTree)
+    data Minimal()
+    data Grown(seed: Seed)
+    data Constant(sample: int)
+    data Mapped(func: int -> int, tree: SampleTree)
+
+
+type Inf = (Sample; SampleTree; SampleTree)
+
+_nothing_left: Inf = (Shrunk(0), Minimal(), Minimal())
+
+
+case def view:
+    """
+    pattern Inf :: Sample -> SampleTree -> SampleTree -> SampleTree
+    -- the sample at the root of a tree, and the trees below it on the left and
+    --  on the right, as if it were infinite:
+    --  match def (view -> (s, l, r)) = ...
+    """
+    type(tree: SampleTree) -> Inf
+    case(Node(s, l, r)) = (s, l, r)
+    case(Minimal()) = _nothing_left
+    case(Grown(seed)):
+        l, r = _split(seed)
+        return (NotShrunk(seed.__genWord64__()[0]), Grown(l), Grown(r))
+    case(Constant(s) as tree) = (NotShrunk(s), tree, tree)
+    case(Mapped(func, tree)):
+        s, l, r = view(tree)
+        return (s._replace(sample=func(s.sample)), \map(func, l), \map(func, r))
+
+
+# Construction:
+
+
+def fromPRNG(seed: Seed) -> SampleTree =
+    """
+    fromPRNG :: SMGen -> SampleTree
+    -- from a splittable generator
+    """
+    Grown(seed)
+
+
+def fromSeed(n: int) -> SampleTree =
+    """
+    fromSeed :: Word64 -> SampleTree
+    """
+    Grown(_from(n))
+
+
+#: minimal :: SampleTree
+#: -- generators should give their simplest value for this tree
+minimal: SampleTree = Minimal()
+
+
+def constant(n: int) -> SampleTree =
+    """
+    constant :: Word64 -> SampleTree
+    -- the same sample everywhere
+    """
+    Constant(n)
+
+
+# Combinators:
+
+
+case def \map:
+    """
+    map :: (Word64 -> Word64) -> SampleTree -> SampleTree
+    -- a tree with func applied to every sample; func(0) has to be 0
+    """
+    type(func: int -> int, tree: SampleTree) -> SampleTree
+    case(_, Minimal()) = Minimal()
+    case(func, tree) = Mapped(func, tree)
+
+
+def mod(m: int, tree: SampleTree) -> SampleTree =
+    """
+    mod :: Word64 -> SampleTree -> SampleTree
+    -- every sample mod m
+    """
+    \map((.%m), tree)
+
+
+__all__ = [
+    "Sample",
+    "NotShrunk",
+    "Shrunk",
+    "sampleValue",
+    "SampleTree",
+    "Node",
+    "Minimal",
+    "Inf",
+    "view",
+    "fromPRNG",
+    "fromSeed",
+    "minimal",
+    "constant",
+    "map",
+    "mod",
+]

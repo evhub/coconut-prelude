@@ -1,0 +1,347 @@
+"""
+Test.Falsify.Internal.Compound: falsify's generators that are made from others:
+choices, lists, permutations, and trees.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.classes import Pure, liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.types import Either, Left, Right, error
+from prelude.Control.Monad import replicateM
+from prelude.Control.Selective import ifS
+from prelude.Data.Falsify.Permutation import Permutation, apply, fromSwaps
+from prelude.Data.Falsify.Tree import Branch, Leaf, Tree
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Maybe import catMaybes
+from prelude.Test.Falsify.Internal.Generator import Gen, _Pure, perturb
+from prelude.Test.Falsify.Internal.Simple import \bool, firstThen, inRange
+from prelude.Test.Falsify.Marked import Drop, Keep, Marked, countKept, selectAllKept
+from prelude.Test.Falsify.Range import Range, inclusive, origin, withOrigin
+from prelude.Test.Falsify.ShrinkTree import ShrinkTree
+
+
+# Choices:
+
+
+def choose[A](first: Gen[A], second: Gen[A]) -> Gen[A] =
+    """
+    choose :: Gen a -> Gen a -> Gen a
+    -- a value from either generator, shrinking towards the first. Since Gen is
+    --  Selective, neither depends on what the other's samples shrank to.
+    """
+    ifS(\bool(True), first, second)
+
+
+def oneof[A](gens: Gen[A]$[]) -> Gen[A] =
+    """
+    oneof :: NonEmpty (Gen a) -> Gen a
+    -- a value from any of them, shrinking towards the first
+    """
+    frequency([(1, gen) for gen in gens])
+
+
+def frequency[A](gens: (int; Gen[A])$[]) -> Gen[A] =
+    """
+    frequency :: [(Word, Gen a)] -> Gen a
+    -- chooses each generator as often as its weight says, shrinking towards
+    --  the ones that come first:
+    --  frequency([(1, genA), (2, genB)]) is from genA a third of the time
+    """
+    error(
+        "frequency: no generators with non-zero frequency"
+    ) if not weighted else inRange(
+        inclusive((0, sum(w for w, _ in weighted) - 1))
+    ).__bind__(_weighted$(?, weighted)) where:
+        weighted = [(w, perturb(i, gen)) for i, (w, gen) in enumerate(gens) if w != 0]
+
+
+def _weighted(n: int, weighted: (int; Gen[T.Any])[]) -> Gen[T.Any]:
+    """The generator at n, if each took up as much room as its weight."""
+    (w, gen), *rest = weighted
+    return gen if n < w else _weighted(n - w, rest)
+
+
+def mark[A](gen: Gen[A]) -> Gen[Marked[Gen[A]]] =
+    """
+    mark :: Gen a -> Gen (Marked Gen a)
+    -- marks it Keep(), shrinking to Drop()
+    """
+    firstThen(Keep(), Drop()).__fmap__(Marked$(?, gen))
+
+
+# Lists:
+
+
+@do
+async def \list[A](length: Range[int], gen: Gen[A]) -> Gen[T.List[A]]:
+    """
+    list :: Range Word -> Gen a -> Gen [a]
+    -- a list with a length in the range, shrinking towards its origin. It can
+    --  drop any of the elements, and tries the last ones first.
+    """
+    n = await inRange(length)
+    marks: Marked[Gen[A]][] = await replicateM(n, mark(gen))
+    kept = await selectAllKept(_keep_at_least(origin(length), marks[::-1]))
+    return pure(_builtins.list(catMaybes(kept)))
+
+
+def _keep_at_least(n: int, marks: Marked[T.Any][]) -> T.List[Marked[T.Any]] =
+    """Keeps the first few that were to be dropped, if fewer than n are left without them."""
+    [
+        x._replace(getMark=Keep()) if i <= missing else x
+        for i, x in zip(
+            scan((+), (1 if x.getMark == Drop() else 0 for x in marks)), marks
+        )
+    ] where:
+        missing = n - countKept(marks)
+
+
+def _positions(xs: T.Any[]) -> Range[int]:
+    """Any position in a list that isn't empty."""
+    if not xs:
+        raise ValueError("there's nothing to choose from")
+    return inclusive((0, len(xs) - 1))
+
+
+def elem[A](xs: A[]) -> Gen[A] =
+    """
+    elem :: NonEmpty a -> Gen a
+    -- any of the elements, shrinking towards the first
+    """
+    inRange(_positions(xs)).__fmap__(xs[])
+
+
+def pick[A](xs: A[]) -> Gen[(T.List[A]; A; T.List[A])] =
+    """
+    pick :: NonEmpty a -> Gen ([a], a, [a])
+    -- elem, with the elements before and after it
+    """
+    inRange(_positions(xs)).__fmap__(
+        i => (_builtins.list(xs[:i]), xs[i], _builtins.list(xs[i + 1 :]))
+    )
+
+
+_chunk_size = 1000
+
+
+def pickBiased[A](xs: A$[]) -> Gen[(T.List[A]; A; A$[])] =
+    """
+    pickBiased :: NonEmpty a -> Gen ([a], a, [a])
+    -- pick, for a list that can be infinite, in which the first elements are
+    --  more likely
+    """
+    _pick_chunk([], reiterable(xs))
+
+
+@do
+async def _pick_chunk(before: T.Any[], xs: T.Any$[]) -> Gen[T.Any]:
+    chunk, rest = _builtins.list(xs$[:_chunk_size]), reiterable(xs$[_chunk_size:])
+    if _is_empty(rest) or await \bool(True):
+        earlier, x, later = await pick(chunk)
+        return pure(([*before, *earlier], x, later :: rest))
+    return _pick_chunk([*before, *chunk], rest)
+
+
+def _is_empty(xs: T.Any$[]) -> _builtins.bool = not _builtins.list(xs$[:1])
+
+
+# Permutations:
+
+
+def permutation(n: int) -> Gen[Permutation] =
+    """
+    permutation :: Word -> Gen Permutation
+    -- of n elements, shrinking towards fewer swaps, nearer the start
+    """
+    traverse(mark <.. _swap, range(n - 1, 0, -1) |> _builtins.list).__bind__(
+        selectAllKept
+    ).__fmap__(catMaybes ..> fromSwaps) if n > 1 else _Pure(Permutation(()))
+
+
+@do
+async def _swap(i: int) -> Gen[(int; int)]:
+    a = await inRange(inclusive((1, i)))
+    b = await inRange(inclusive((i, 0)))
+    return pure((a, min(a, b)))
+
+
+def shuffle[A](xs: A[]) -> Gen[T.List[A]] =
+    """
+    shuffle :: [a] -> Gen [a]
+    -- shrinks towards fewer changes, nearer the start
+    """
+    permutation(len(xs)).__fmap__(apply$(?, xs))
+
+
+# Trees:
+
+
+@do
+async def tree[A](size: Range[int], gen: Gen[A]) -> Gen[Tree[A]]:
+    """
+    tree :: Range Word -> Gen a -> Gen (Tree a)
+    -- a binary tree with a size in the range, shrinking towards its origin,
+    --  and towards a balanced tree
+    """
+    n = await inRange(size)
+    marks = _propagated(await _marked_tree(gen, n), True)
+    kept, _ = _tree_with(max(0, origin(size) - countKept(marks)), marks)
+    return _kept_tree(kept)
+
+
+@do
+async def _marked_tree(gen: Gen[T.Any], n: int) -> Gen[Tree[Marked[T.Any]]]:
+    if n == 0:
+        return pure(Leaf())
+    x = await mark(gen)
+    on_left = await inRange(withOrigin((0, n - 1), (n - 1) // 2))
+    return liftA2(
+        Branch$(x), _marked_tree(gen, on_left), _marked_tree(gen, n - 1 - on_left)
+    )
+
+
+case def _propagated:
+    """Drops everything below an element that's dropped."""
+    type(t: Tree[T.Any], is_kept: _builtins.bool) -> Tree[Marked[T.Any]]
+    case(Leaf(), _) = Leaf()
+    case(Branch(x, l, r), is_kept):
+        keep = is_kept and x.getMark == Keep()
+        return Branch(
+            x._replace(getMark=Keep() if keep else Drop()),
+            _propagated(l, keep),
+            _propagated(r, keep),
+        )
+
+
+case def _tree_with:
+    """Keeps n more of the elements, none of which are below a dropped one; also gives how many of the n it couldn't."""
+    type(n: int, t: Tree[T.Any]) -> (Tree[Marked[T.Any]]; int)
+    case(0, t) = (t, 0)
+    case(n, Leaf()) = (Leaf(), n)
+    case(n, Branch(x, l, r)):
+        left, after_left = _tree_with(n - (1 if x.getMark == Drop() else 0), l)
+        right, after = _tree_with(after_left, r)
+        return (Branch(x._replace(getMark=Keep()), left, right), after)
+
+
+case def _kept_tree:
+    """Generates the elements that are kept."""
+    type(t: Tree[T.Any]) -> T.Any
+    case(Leaf()) = Pure(Leaf())
+    case(Branch(Marked(m, gen), l, r)) = ifS(
+        _Pure(m == Keep()),
+        liftA2(
+            (def (x, (a, b)) => Branch(x, a, b)),
+            gen,
+            liftA2((,), _kept_tree(l), _kept_tree(r)),
+        ),
+        _Pure(Leaf()),
+    )
+
+
+def bst[B](gen: int -> Gen[B], bounds: (int; int)) -> Gen[Tree[(int; B)]] =
+    """
+    bst :: Integral a => (a -> Gen b) -> (a, a) -> Gen (Tree (a, b))
+    -- a binary search tree with every key within the bounds, given how to
+    --  generate the value of each, which shrinks by dropping parts of it
+    """
+    _keys(*bounds).__bind__(
+        traverse$(key => gen(key).__fmap__((,)$(key)))
+    )
+
+
+@do
+async def _keys(lo: int, hi: int) -> Gen[Tree[int]]:
+    if lo > hi:
+        return pure(Leaf())
+    if lo == hi:
+        return pure(Branch(lo, Leaf(), Leaf()))
+    if not await firstThen(True, False):
+        return pure(Leaf())
+    mid = (lo + hi) // 2
+    return liftA2(Branch$(mid), _keys(lo, mid - 1), _keys(mid + 1, hi))
+
+
+# Shrink trees:
+
+
+case def path[A, N, P]:
+    """
+    path :: (a -> Either n p) -> ShrinkTree a -> Gen (Either n (NonEmpty p))
+    -- some way down the tree, through values for which validShrink gives a
+    --  Right; it shrinks towards short ones, through subtrees that come first
+    """
+    type(
+        validShrink: A -> Either[N, P],
+        tree: ShrinkTree[A],
+    ) -> Gen[Either[N, NonEmpty[P]]]
+    case(validShrink, ShrinkTree(x, shrinks)) = match validShrink(x):
+        case Left(n) = _Pure(Left(n))
+        case Right(p) = _from_any(validShrink, p, shrinks()).__fmap__(
+            def ((first, *rest)) => T.cast(T.Any, Right)(NonEmpty(first, rest))
+        )
+
+
+def _from_any(
+    valid: T.Any -> Either[T.Any, T.Any],
+    p: T.Any,
+    subtrees: ShrinkTree[T.Any]$[],
+) -> Gen[T.List[T.Any]] =
+    """
+    A way down into any of the subtrees. A map, as toShrinkTree makes them, is
+    chosen from before it's applied, so that only the chosen ones are made.
+    """
+    (
+        _way_down(valid, p, reiterable(subtrees.iters[0]), subtrees.func)
+        if subtrees `isinstance` map and len(subtrees.iters) == 1
+        else _way_down(valid, p, reiterable(subtrees), ident)
+    )
+
+
+@do
+async def _way_down(
+    valid: T.Any -> Either[T.Any, T.Any],
+    p: T.Any,
+    choices: T.Any$[],
+    subtree: T.Any -> ShrinkTree[T.Any],
+) -> Gen[T.List[T.Any]]:
+    if _is_empty(choices):
+        return pure([p])
+    before, choice, after = await pickBiased(choices)
+    chosen = subtree(choice)
+    match valid(chosen.value):
+        case Left(_):
+            return _way_down(valid, p, reiterable(before :: after), subtree)
+        case Right(next_p):
+            return choose(
+                _Pure([p]),
+                _from_any(valid, next_p, chosen.shrinks()).__fmap__([p] + .),
+            )
+
+
+def pathAny[A](tree: ShrinkTree[A]) -> Gen[NonEmpty[A]] =
+    """
+    pathAny :: ShrinkTree a -> Gen (NonEmpty a)
+    """
+    path(Right, tree).__fmap__(.x)
+
+
+__all__ = [
+    "choose",
+    "oneof",
+    "frequency",
+    "mark",
+    "list",
+    "elem",
+    "pick",
+    "pickBiased",
+    "permutation",
+    "shuffle",
+    "tree",
+    "bst",
+    "path",
+    "pathAny",
+]

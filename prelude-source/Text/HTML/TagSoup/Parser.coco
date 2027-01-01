@@ -653,7 +653,7 @@ def parseTagsOptions[S: (str, bytes)](options: ParseOptions, text: S) -> T.List[
     parseTagsOptions :: StringLike str => ParseOptions str -> str -> [Tag str]
     """
     if text `isinstance` str:
-        return _parse(options, text)
+        return T.cast(T.Any, _parse(options, text))
     # (bytes that aren't UTF-8 stay as they are)
     tags = _parse(options, castString(str, text))
     return T.cast(T.Any, [tag.__fmap__(castString$(bytes)) for tag in tags])

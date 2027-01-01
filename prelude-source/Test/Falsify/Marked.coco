@@ -1,0 +1,71 @@
+"""
+Test.Falsify.Marked: elements that a container could do without.
+
+    from prelude.Test.Falsify import Keep, Drop, Marked
+    import prelude.Test.Falsify.Marked as Marked
+
+A generator can first mark which of its elements to drop (which shrinking
+decides), then keep some after all so that enough are left, and then only
+generate those.
+"""
+
+import typing as T
+
+from prelude.base.classes import Pure, \fmap
+from prelude.base.deriving import Enum, Ord, deriving
+from prelude.base.foldable import toList, traverse
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Selective import ifS
+
+
+@deriving(Ord, Enum)
+union Mark:
+    """
+    data Mark = Keep | Drop
+    """
+    data Keep()
+    data Drop()
+
+
+data Marked[A](getMark: Mark, unmark: A):
+    """
+    data Marked f a = Marked {getMark :: Mark, unmark :: f a}
+    -- A is the type of the action that gives the element (Haskell's f a)
+    """
+
+
+def _select_kept(x: Marked[T.Any]) -> T.Any =
+    ifS(Pure(x.getMark == Keep()), x.unmark |> fmap$(Just), Pure(nothing))
+
+
+def selectAllKept(xs: T.Any) -> T.Any =
+    """
+    selectAllKept :: (Traversable t, Selective f) => t (Marked f a) -> f (t (Maybe a))
+    -- runs the actions that are marked Keep(), with Nothing for the others
+    """
+    traverse(_select_kept, xs)
+
+
+def countKept(xs: T.Any) -> int =
+    """
+    countKept :: Foldable t => t (Marked f a) -> Word
+    """
+    sum(x.getMark == Keep() for x in toList(xs))
+
+
+def shouldKeep[A](x: Marked[A]) -> Maybe[A] =
+    """
+    shouldKeep :: Marked f a -> Maybe (f a)
+    """
+    Just(x.unmark) if x.getMark == Keep() else nothing
+
+
+__all__ = [
+    "Mark",
+    "Keep",
+    "Drop",
+    "Marked",
+    "selectAllKept",
+    "countKept",
+    "shouldKeep",
+]

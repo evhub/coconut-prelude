@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e0592a2
+# __coconut_hash__ = 0x5be9ad10
 
-# Compiled with Coconut version 3.4.0-post_dev135
+# Compiled with Coconut version 3.4.0-post_dev137
 # This file was compiled from ../../prelude-source/tests/test_jose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_isinstance, _coconut_checkable, _coconut_matched_class, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -560,11 +560,11 @@ class Named(_coconut.NamedTuple("Named", [("keys", 'T.Mapping[str, JWK]')])):  #
         if TYPE_CHECKING:  #416 (line in Coconut source)
             _coconut_match_set_name_name = _coconut_sentinel  #416 (line in Coconut source)
             name = _coconut_sentinel  #416 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #416 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #416 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #416 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #416 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_temp_0[0]  #416 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, HeaderParam):  #416 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, HeaderParam if TYPE_CHECKING or _coconut_type(HeaderParam) is _coconut_type else _coconut_checkable(HeaderParam)):  #416 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, HeaderParam, 'HeaderParam', 2)  # type: _coconut_matched_fields  #416 (line in Coconut source)
                     if _coconut_match_temp_2 is not None:  #416 (line in Coconut source)
                         _coconut_match_set_name_name = _coconut_match_temp_2[1]  #416 (line in Coconut source)
@@ -670,94 +670,96 @@ async def _round_trip(key: JWK, claims: ClaimsSet) -> JOSE[ClaimsSet]:  #474 (li
 
 
 
-def test_sign_claims():  #481 (line in Coconut source)
-    now = unIO(getCurrentTime)  #482 (line in Coconut source)
-    claims = ClaimsSet(  #483 (line in Coconut source)
-        stringOrUri("https://example.com/"),  #484 (line in Coconut source)
-        stringOrUri("me"),  #485 (line in Coconut source)
-        Just(Audience([Arbitrary("a"), Arbitrary("b")])),  #486 (line in Coconut source)
-        Just(NumericDate(addUTCTime(nominalDay, now))),  #487 (line in Coconut source)
-        Just(NumericDate(now)),  #488 (line in Coconut source)
-        Just(NumericDate(now)),  #489 (line in Coconut source)
-        Just("1"),  #490 (line in Coconut source)
-        frozendict(more=A.toJSON([1, 2])))  #491 (line in Coconut source)
-    assert _run(_round_trip(_key(_EC), claims)) == Right(claims)  #493 (line in Coconut source)
+@pytest.mark.parametrize("now", [  #481 (line in Coconut source)
+    unIO(getCurrentTime), _utc(2027, 1, 1), addUTCTime(0.779303, _utc(2027, 1, 1))])  #482 (line in Coconut source)
+@_coconut_lazy_annotated  #484 (line in Coconut source)
+def test_sign_claims(now: UTCTime):  #484 (line in Coconut source)
+    claims = ClaimsSet(  #485 (line in Coconut source)
+        stringOrUri("https://example.com/"),  #486 (line in Coconut source)
+        stringOrUri("me"),  #487 (line in Coconut source)
+        Just(Audience([Arbitrary("a"), Arbitrary("b")])),  #488 (line in Coconut source)
+        Just(NumericDate(addUTCTime(nominalDay, now))),  #489 (line in Coconut source)
+        Just(NumericDate(now)),  #490 (line in Coconut source)
+        Just(NumericDate(now)),  #491 (line in Coconut source)
+        Just("1"),  #492 (line in Coconut source)
+        frozendict(more=A.toJSON([1, 2])))  #493 (line in Coconut source)
+    assert _run(_round_trip(_key(_EC), claims)) == Right(claims)  #495 (line in Coconut source)
 
 
 
-@_coconut_tco  #496 (line in Coconut source)
-def _validate(  #496 (line in Coconut source)
-    claims: ClaimsSet,  #497 (line in Coconut source)
-    now: UTCTime,  #498 (line in Coconut source)
-    settings: JWTValidationSettings=_ANYONE  #499 (line in Coconut source)
-    ) -> T.Any:  #500 (line in Coconut source)
-    return _coconut_tail_call_of((either))(ident, const("ok"), validateClaimsSetAt(settings, now, claims))  #500 (line in Coconut source)
+@_coconut_tco  #498 (line in Coconut source)
+def _validate(  #498 (line in Coconut source)
+    claims: ClaimsSet,  #499 (line in Coconut source)
+    now: UTCTime,  #500 (line in Coconut source)
+    settings: JWTValidationSettings=_ANYONE  #501 (line in Coconut source)
+    ) -> T.Any:  #502 (line in Coconut source)
+    return _coconut_tail_call_of((either))(ident, const("ok"), validateClaimsSetAt(settings, now, claims))  #502 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_validate)  #496 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_validate)  #498 (line in Coconut source)
 
 
-def test_times():  #503 (line in Coconut source)
-    @_coconut_tco  #504 (line in Coconut source)
-    def skewed(seconds: int) -> JWTValidationSettings:  #504 (line in Coconut source)
-        return _coconut_tail_call_of(_ANYONE._replace)(allowedSkew=secondsToNominalDiffTime(seconds))  #505 (line in Coconut source)
+def test_times():  #505 (line in Coconut source)
+    @_coconut_tco  #506 (line in Coconut source)
+    def skewed(seconds: int) -> JWTValidationSettings:  #506 (line in Coconut source)
+        return _coconut_tail_call_of(_ANYONE._replace)(allowedSkew=secondsToNominalDiffTime(seconds))  #507 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewed, None, lambda: {"int": lambda: int, "JWTValidationSettings": lambda: JWTValidationSettings})  #504 (line in Coconut source)
-
-
-    at = _utc(2011, 3, 22, 18, 43)  #507 (line in Coconut source)
-    after, before = addUTCTime(1, at), addUTCTime(-2, at)  #508 (line in Coconut source)
-    exp = ClaimsSet(claimExp=Just(NumericDate(at)))  #509 (line in Coconut source)
-    assert [_validate(exp, t) for t in (before, at, after)] == [  #510 (line in Coconut source)
-        "ok", JWTExpired(), JWTExpired()]  #511 (line in Coconut source)
-    assert [_validate(exp, after, skewed(n)) for n in (1, 2, 3, -2)] == [  #513 (line in Coconut source)
-        JWTExpired(), "ok", "ok", "ok"]  #514 (line in Coconut source)
-    nbf = ClaimsSet(claimNbf=Just(NumericDate(at)))  #516 (line in Coconut source)
-    assert [_validate(nbf, t) for t in (before, at, after)] == [  #517 (line in Coconut source)
-        JWTNotYetValid(), "ok", "ok"]  #518 (line in Coconut source)
-    assert [_validate(nbf, before, skewed(n)) for n in (1, 2, -2)] == [  #520 (line in Coconut source)
-        JWTNotYetValid(), "ok", "ok"]  #521 (line in Coconut source)
-    iat = ClaimsSet(claimIat=Just(NumericDate(at)))  #523 (line in Coconut source)
-    assert [_validate(iat, t) for t in (before, at, after)] == [  #524 (line in Coconut source)
-        JWTIssuedAtFuture(), "ok", "ok"]  #525 (line in Coconut source)
-    assert _validate(iat, before, _ANYONE._replace(checkIssuedAt=False)) == "ok"  #527 (line in Coconut source)
-    assert _validate(iat, before, skewed(2)) == "ok"  #528 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewed, None, lambda: {"int": lambda: int, "JWTValidationSettings": lambda: JWTValidationSettings})  #506 (line in Coconut source)
 
 
-
-def test_people():  #531 (line in Coconut source)
-    now, baz = _utc(2001, 1, 1), Arbitrary("baz")  #532 (line in Coconut source)
-    me = defaultJWTValidationSettings((_coconut_complex_partial(_coconut.operator.eq, {1: baz}, 2, ())))  #533 (line in Coconut source)
-
-    @_coconut_tco  #535 (line in Coconut source)
-    def aud(*names: str) -> ClaimsSet:  #535 (line in Coconut source)
-        return _coconut_tail_call_of(ClaimsSet)(claimAud=Just(Audience(list(map(Arbitrary, names)))))  #536 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(aud, None, lambda: {"str": lambda: str, "ClaimsSet": lambda: ClaimsSet})  #535 (line in Coconut source)
-
-
-    assert [_validate(aud(*names), now, me) for names in (  #538 (line in Coconut source)
-        ("foo", "bar"), ("foo", "baz"), ()  #539 (line in Coconut source)
-        )] == [JWTNotInAudience(), "ok", JWTNotInAudience()]  #540 (line in Coconut source)
-    from_baz = _ANYONE._replace(issuerPredicate=(_coconut_complex_partial(_coconut.operator.eq, {1: baz}, 2, ())))  #541 (line in Coconut source)
-    assert [  #542 (line in Coconut source)
-        _validate(ClaimsSet(claimIss=stringOrUri(name)), now, from_baz)  #543 (line in Coconut source)
-        for name in ("baz", "bar")  #544 (line in Coconut source)
-        ] == ["ok", JWTNotInIssuer()]  #545 (line in Coconut source)
-    assert _validate(emptyClaimsSet, now, from_baz) == "ok"  #546 (line in Coconut source)
-    assert A.encode(aud("foo")) == b'{"aud":"foo"}'  #547 (line in Coconut source)
-    assert A.decode(ClaimsSet, b'{"aud":"foo"}') == Just(aud("foo"))  #548 (line in Coconut source)
+    at = _utc(2011, 3, 22, 18, 43)  #509 (line in Coconut source)
+    after, before = addUTCTime(1, at), addUTCTime(-2, at)  #510 (line in Coconut source)
+    exp = ClaimsSet(claimExp=Just(NumericDate(at)))  #511 (line in Coconut source)
+    assert [_validate(exp, t) for t in (before, at, after)] == [  #512 (line in Coconut source)
+        "ok", JWTExpired(), JWTExpired()]  #513 (line in Coconut source)
+    assert [_validate(exp, after, skewed(n)) for n in (1, 2, 3, -2)] == [  #515 (line in Coconut source)
+        JWTExpired(), "ok", "ok", "ok"]  #516 (line in Coconut source)
+    nbf = ClaimsSet(claimNbf=Just(NumericDate(at)))  #518 (line in Coconut source)
+    assert [_validate(nbf, t) for t in (before, at, after)] == [  #519 (line in Coconut source)
+        JWTNotYetValid(), "ok", "ok"]  #520 (line in Coconut source)
+    assert [_validate(nbf, before, skewed(n)) for n in (1, 2, -2)] == [  #522 (line in Coconut source)
+        JWTNotYetValid(), "ok", "ok"]  #523 (line in Coconut source)
+    iat = ClaimsSet(claimIat=Just(NumericDate(at)))  #525 (line in Coconut source)
+    assert [_validate(iat, t) for t in (before, at, after)] == [  #526 (line in Coconut source)
+        JWTIssuedAtFuture(), "ok", "ok"]  #527 (line in Coconut source)
+    assert _validate(iat, before, _ANYONE._replace(checkIssuedAt=False)) == "ok"  #529 (line in Coconut source)
+    assert _validate(iat, before, skewed(2)) == "ok"  #530 (line in Coconut source)
 
 
 
-def test_claim_json():  #551 (line in Coconut source)
-    assert A.decode(StringOrURI, '"foo"') == Just(Arbitrary("foo"))  #552 (line in Coconut source)
-    assert A.decode(StringOrURI, '"http://example.com"').__fmap__(stringOrUriText) == (  #553 (line in Coconut source)
-        Just("http://example.com"))  #554 (line in Coconut source)
-    assert [A.decode(StringOrURI, s) for s in ('":"', "1")] == [nothing,] * 2  #556 (line in Coconut source)
-    assert A.decode(NumericDate, "0") == Just(NumericDate(_utc(1970, 1, 1)))  #557 (line in Coconut source)
-    assert A.decode(NumericDate, "1382245921.5") == Just(  #558 (line in Coconut source)
-        NumericDate(addUTCTime(0.5, _utc(2013, 10, 20, 5, 12, 1))))  #559 (line in Coconut source)
-    assert A.encode(NumericDate(_utc(2013, 10, 20, 5, 12, 1))) == b"1382245921"  #561 (line in Coconut source)
-    assert [A.decode(NumericDate, s) for s in ('"x"', "1e99", "1e999999999")] == (  #562 (line in Coconut source)
-        [nothing,] * 3)  #563 (line in Coconut source)
+def test_people():  #533 (line in Coconut source)
+    now, baz = _utc(2001, 1, 1), Arbitrary("baz")  #534 (line in Coconut source)
+    me = defaultJWTValidationSettings((_coconut_complex_partial(_coconut.operator.eq, {1: baz}, 2, ())))  #535 (line in Coconut source)
+
+    @_coconut_tco  #537 (line in Coconut source)
+    def aud(*names: str) -> ClaimsSet:  #537 (line in Coconut source)
+        return _coconut_tail_call_of(ClaimsSet)(claimAud=Just(Audience(list(map(Arbitrary, names)))))  #538 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(aud, None, lambda: {"str": lambda: str, "ClaimsSet": lambda: ClaimsSet})  #537 (line in Coconut source)
+
+
+    assert [_validate(aud(*names), now, me) for names in (  #540 (line in Coconut source)
+        ("foo", "bar"), ("foo", "baz"), ()  #541 (line in Coconut source)
+        )] == [JWTNotInAudience(), "ok", JWTNotInAudience()]  #542 (line in Coconut source)
+    from_baz = _ANYONE._replace(issuerPredicate=(_coconut_complex_partial(_coconut.operator.eq, {1: baz}, 2, ())))  #543 (line in Coconut source)
+    assert [  #544 (line in Coconut source)
+        _validate(ClaimsSet(claimIss=stringOrUri(name)), now, from_baz)  #545 (line in Coconut source)
+        for name in ("baz", "bar")  #546 (line in Coconut source)
+        ] == ["ok", JWTNotInIssuer()]  #547 (line in Coconut source)
+    assert _validate(emptyClaimsSet, now, from_baz) == "ok"  #548 (line in Coconut source)
+    assert A.encode(aud("foo")) == b'{"aud":"foo"}'  #549 (line in Coconut source)
+    assert A.decode(ClaimsSet, b'{"aud":"foo"}') == Just(aud("foo"))  #550 (line in Coconut source)
+
+
+
+def test_claim_json():  #553 (line in Coconut source)
+    assert A.decode(StringOrURI, '"foo"') == Just(Arbitrary("foo"))  #554 (line in Coconut source)
+    assert A.decode(StringOrURI, '"http://example.com"').__fmap__(stringOrUriText) == (  #555 (line in Coconut source)
+        Just("http://example.com"))  #556 (line in Coconut source)
+    assert [A.decode(StringOrURI, s) for s in ('":"', "1")] == [nothing,] * 2  #558 (line in Coconut source)
+    assert A.decode(NumericDate, "0") == Just(NumericDate(_utc(1970, 1, 1)))  #559 (line in Coconut source)
+    assert A.decode(NumericDate, "1382245921.5") == Just(  #560 (line in Coconut source)
+        NumericDate(addUTCTime(0.5, _utc(2013, 10, 20, 5, 12, 1))))  #561 (line in Coconut source)
+    assert A.encode(NumericDate(_utc(2013, 10, 20, 5, 12, 1))) == b"1382245921"  #563 (line in Coconut source)
+    assert [A.decode(NumericDate, s) for s in ('"x"', "1e99", "1e999999999")] == (  #564 (line in Coconut source)
+        [nothing,] * 3)  #565 (line in Coconut source)
