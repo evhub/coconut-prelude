@@ -1,0 +1,65 @@
+"""
+Copilot.Library.Stacks: stacks with room for a fixed number of values, as streams of what's on top.
+"""
+
+import typing as T
+
+from prelude.Copilot.Language.Operators import constant, mux, Stream, operator ++
+
+
+def _stacked(
+    depth: int,
+    start: T.Any,
+    pushed: Stream[T.Any],
+    choose: (...) -> Stream[T.Any],
+) -> Stream[T.Any]:
+    """Each place has what's above it after a push, and what's below it after a pop."""
+    if depth == 0:
+        return constant(start)
+    place: Stream[T.Any] = [start] ++ (
+        () => choose(place, pushed, _stacked(depth - 1, start, place, choose))
+    )
+    return place
+
+
+def stack[A](
+    depth: int,
+    start: A,
+    popping: Stream[bool],
+    pushing: Stream[bool],
+    pushed: Stream[A],
+) -> Stream[A] =
+    """
+    stack :: (Integral a, Typed b)
+          => a -> b -> Stream Bool -> Stream Bool -> Stream b -> Stream b
+    -- its depth, what there is when it's empty, whether to pop, whether to push, and what
+    --  to push. It pops if it's told to do both
+    """
+    _stacked(
+        depth, start, pushed,
+        (place, above, below) => mux(popping, below, mux(pushing, above, place)),
+    )
+
+
+def stack_[A](
+    depth: int,
+    start: A,
+    popping: Stream[bool],
+    pushing: Stream[bool],
+    pushed: Stream[A],
+) -> Stream[A] =
+    """
+    stack' :: (Integral a, Typed b)
+           => a -> b -> Stream Bool -> Stream Bool -> Stream b -> Stream b
+    -- the same, but it pushes if it's told to do both
+    """
+    _stacked(
+        depth, start, pushed,
+        (place, above, below) => mux(pushing, above, mux(popping, below, place)),
+    )
+
+
+__all__ = [
+    "stack",
+    "stack_",
+]

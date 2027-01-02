@@ -1,0 +1,110 @@
+"""
+Copilot.PrettyPrint: a specification as it's understood, for reading
+(the copilot-prettyprinter package).
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import Expr, isArray, Spec
+
+
+def _infix(op: str, x: str, y: str) -> str = f"({x} {op} {y})"
+
+
+_PREFIX = {_C.BwNot: "~", _C.Cast: "(cast)", _C.Sign: "signum"}
+
+_INFIX = {
+    _C.And: "&&", _C.Or: "||", _C.Add: "+", _C.Sub: "-", _C.Mul: "*", _C.Div: "div",
+    _C.Mod: "mod", _C.Fdiv: "/", _C.Pow: "**", _C.Logb: "logBase", _C.Atan2: "atan2",
+    _C.Eq: "==",
+    _C.Ne: "/=",
+    _C.Le: "<=",
+    _C.Ge: ">=",
+    _C.Lt: "<",
+    _C.Gt: ">",
+    _C.BwAnd: "&",
+    _C.BwOr: "|", _C.BwXor: "^", _C.BwShiftL: "<<", _C.BwShiftR: ">>", _C.Index: "!",
+}
+
+
+case def ppExpr:
+    """
+    ppExpr :: Expr a -> Doc
+    """
+    type(expr: Expr) -> str
+    case(_C.Const(_, x)) = show(x)
+    case(_C.Drop(_, ==0, number)) = f"s{number}"
+    case(_C.Drop(_, amount, number)) = f"drop {amount} s{number}"
+    case(_C.ExternVar(_, name, _)) = f"Ext_{name}"
+    case(_C.Local(_, _, name, x, y)) = f'local "{name}" = {ppExpr(x)}\nin {ppExpr(y)}'
+    case(_C.Var(_, name)) = f'var "{name}"'
+    case(_C.Label(_, text, x)) = f'label "{text}" {ppExpr(x)}'
+    case(_C.Op1(_C.GetField(_, _, name), x)) = _infix("#", ppExpr(x), name)
+    case(_C.Op1(op, x)) = (
+        f"{_PREFIX.get(type(op), type(op).__name__.lower())} {ppExpr(x)}"
+    )
+    case(_C.Op2(_C.UpdateField(_, _, name), x, y)) = (
+        f"({ppExpr(x)} ## {name} =: {ppExpr(y)})"
+    )
+    case(_C.Op2(op, x, y)) = _infix(_INFIX[type(op)], ppExpr(x), ppExpr(y))
+    case(_C.Op3(_C.Mux(_), x, y, z)) = (
+        f"(if {ppExpr(x)} then {ppExpr(y)} else {ppExpr(z)})"
+    )
+    case(_C.Op3(_, x, y, z)) = f"({ppExpr(x)} !! {ppExpr(y)} =: {ppExpr(z)})"
+
+
+case def _type:
+    type(tp: T.Any) -> str
+    case(tp if tp is bool) = "Bool"
+    case(tp if tp is float) = "Double"
+    case(tp if isArray(tp)) = f"Array_{size}_{_type(element)}" where:
+        size, element = _C.arrayParts(tp)
+    case(tp) = tp.__name__
+
+
+def _stream(stream: _C.Stream) -> str =
+    f"({_type(stream.streamExprType)}) s{stream.streamId} = [{values}] ++ {ppExpr(stream.streamExpr)}" where:
+        values = ",".join(map(show, stream.streamBuffer))
+
+
+def _trigger(trigger: _C.Trigger) -> str = (
+    f'trigger "{trigger.triggerName}" = {ppExpr(trigger.triggerGuard)} [\n{args}  ]'
+) where:
+    args = "".join([
+        f"  arg {ppExpr(arg.uExprExpr)}{',' if i < len(trigger.triggerArgs) else ''}\n"
+        for i, arg in enumerate(trigger.triggerArgs, 1)
+    ])
+
+
+def _observer(observer: _C.Observer) -> str =
+    f'observer "{observer.observerName}" = {ppExpr(observer.observerExpr)}'
+
+
+case def _prop:
+    type(prop: _C.Prop) -> str
+    case(_C.Forall(expr)) = f"forall ({ppExpr(expr)})"
+    case(_C.Exists(expr)) = f"exists ({ppExpr(expr)})"
+
+
+def _property(found: _C.Property) -> str =
+    f'property "{found.propertyName}" = {_prop(found.propertyProp)}'
+
+
+def prettyPrint(spec: Spec) -> str =
+    """
+    prettyPrint :: Spec -> String
+    """
+    "\n".join([
+        *map(_stream, spec.specStreams),
+        *map(_trigger, spec.specTriggers),
+        *map(_observer, spec.specObservers),
+        *map(_property, spec.specProperties),
+    ]) + "\n"
+
+
+__all__ = [
+    "ppExpr",
+    "prettyPrint",
+]

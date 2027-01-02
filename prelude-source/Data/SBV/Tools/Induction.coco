@@ -1,0 +1,192 @@
+"""
+Data.SBV.Tools.Induction: proving that programs are right, by something that's true at the
+beginning, that each step keeps true, and that implies what's wanted at the end.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show
+from prelude.base.types import error, Just, Maybe, nothing, Nothing
+from prelude.Data.SBV.Control import (
+    argumentType,
+    checkSat,
+    create,
+    project,
+    query,
+    Sat,
+    Unk,
+)
+from prelude.Data.SBV.Core.Data import SBool
+from prelude.Data.SBV.Core.Model import Condition, sAnd, sNot, sOr
+from prelude.Data.SBV.Core.Symbolic import (
+    constrain, defaultSMTCfg, io, runSMTWith, SMTConfig, Symbolic,
+)
+
+
+union InductionStep:
+    """
+    data InductionStep = Initiation (Maybe String) | Consecution (Maybe String) | PartialCorrectness
+    -- that the invariant (or a strengthening, which has a name) is true at the beginning, that
+    --  steps keep it true, and that it implies the goal
+    """
+    data Initiation(name: Maybe[str])
+    data Consecution(name: Maybe[str])
+    data PartialCorrectness()
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(Initiation(name)) = f"initiation{_for(name)}"
+            case(Consecution(name)) = f"consecution{_for(name)}"
+            case(PartialCorrectness()) = "partial correctness"
+
+
+case def _for:
+    type(name: Maybe[str]) -> str
+    case(Just(name)) = f" for strengthening {show(name)}"
+    case(Nothing()) = ""
+
+
+union InductionResult:
+    """
+    data InductionResult a = Failed InductionStep (a, a) | Proven
+    -- whether something was proved, or a state (that may not be reachable) and the next one for
+    --  which a step of the proof fails
+    """
+    data Failed(step: InductionStep, states: (T.Any; T.Any))
+    data Proven()
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(Proven()) = "Q.E.D."
+            case(Failed(step, states)) = "\n".join([
+                f"Failed while establishing {show(step)}.",
+                "Counter-example to inductiveness:",
+                *(f"  {line}" for line in show(states).splitlines()),
+            ])
+
+
+#: what to say, what to prove about two states, and what that's for
+type _Step = (str; (T.Any, T.Any) -> SBool; InductionStep)
+
+
+def induct(
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    strengthenings: (str; T.Any -> Condition)[],
+    invariant: T.Any -> Condition,
+    goal: T.Any -> (Condition; Condition),
+) -> IO[InductionResult] =
+    """
+    induct :: (Show res, Queriable IO st, res ~ QueryResult st) => Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> [(String, st -> SBool)] -> (st -> SBool) -> (st -> (SBool, SBool)) -> IO (InductionResult res)
+    -- prove that a program is right, from which states are initial, which steps there can be,
+    --  maybe more things that stay true, the invariant, and when the program is done and what's
+    --  wanted then
+    """
+    inductWith(
+        defaultSMTCfg, chatty, setup, initial, trans, strengthenings, invariant, goal
+    )
+
+
+def inductWith(
+    config: SMTConfig,
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    strengthenings: (str; T.Any -> Condition)[],
+    invariant: T.Any -> Condition,
+    goal: T.Any -> (Condition; Condition),
+) -> IO[InductionResult]:
+    """
+    inductWith :: SMTConfig -> Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> [(String, st -> SBool)] -> (st -> SBool) -> (st -> (SBool, SBool)) -> IO (InductionResult res)
+    """
+    tp = argumentType(initial)
+    say = text => putStrLn(text) if chatty else pure(())
+
+    @do
+    async def check(wanted: (T.Any, T.Any) -> SBool) -> Symbolic[Maybe[(T.Any; T.Any)]]:
+        await setup
+        state = await create(tp)
+        following = await create(tp)
+        await constrain(sNot(wanted(state, following)))
+        answer = await query(checkSat)
+        if answer == Unk():
+            return error("Solver said unknown")
+        if answer != Sat():
+            return pure(nothing)
+        now, after = await project((state, following))
+        await io(say("Failed in state:") `seqM` say(show(now)))
+        await io(say("Transitioning to:") `seqM` say(show(after)))
+        return pure(Just((now, after)))
+
+    def holds(state: T.Any) -> Condition:
+        over, wanted = goal(state)
+        return _implies(sAnd([invariant(state), over]), wanted)
+
+    def strengthened(name: str, more: T.Any -> Condition) -> T.List[_Step] = [
+        (
+            f"Proving strengthening initiation  : {name}",
+            (s, _) => _implies(initial(s), more(s)),
+            Initiation(Just(name)),
+        ),
+        (
+            f"Proving strengthening consecution: {name}",
+            (s, t) => _implies(sAnd([more(s), trans(s, t)]), more(t)),
+            Consecution(Just(name)),
+        ),
+    ]
+
+    steps: T.Any = [
+        *flatten(starmap(strengthened, strengthenings)),
+        (
+            "Proving initiation",
+            (s, _) => _implies(initial(s), invariant(s)),
+            Initiation(nothing),
+        ),
+        (
+            "Proving consecution",
+            (s, t) => _implies(
+                sAnd(
+                    [invariant(s), trans(s, t), *(more(s) for _, more in strengthenings)]
+                ),
+                invariant(t),
+            ),
+            Consecution(nothing),
+        ),
+        ("Proving partial correctness", (s, _) => holds(s), PartialCorrectness()),
+    ]
+
+    @do
+    async def go(left: T.Any[]) -> IO[InductionResult]:
+        if not left:
+            await say("Done")
+            return pure(Proven())
+        (text, wanted, step), *rest = left
+        await say(text)
+        found: T.Any = await runSMTWith(config, check(wanted))
+        return go(rest) if found == nothing else pure(Failed(step, found.x))
+
+    return go(steps)
+
+
+def _implies(x: Condition, y: Condition) -> SBool = sOr([sNot(x), y])
+
+
+__all__ = [
+    "Consecution",
+    "Failed",
+    "induct",
+    "InductionResult",
+    "InductionStep",
+    "inductWith",
+    "Initiation",
+    "PartialCorrectness",
+    "Proven",
+]

@@ -1,0 +1,265 @@
+"""
+Copilot.Library.MTL: metric temporal logic, where intervals are of time, which a stream
+says, rather than steps. In each function l and u are the bounds of the interval, clk
+is the stream with the time, and dist the least time between two steps.
+
+Those about the future need the next u // dist values of the clock and the streams.
+"""
+
+import typing as T
+
+from prelude.Copilot.Language.Operators import (
+    drop,
+    false,
+    Stream,
+    true,
+    operator &&,
+    operator ++,
+    operator ==>,
+    operator ||,
+)
+
+
+type _Time = Stream[T.Any]
+type _Bools = Stream[bool]
+
+
+def _later(s: T.Any) -> T.Any = drop(1, s)
+
+
+def _earlier(start: T.Any, s: T.Any) -> T.Any = [start] ++ s
+
+
+def _clock_before(clk: _Time) -> _Time = _earlier(clk.streamType(0), clk)
+
+
+def _ahead(l: int, u: int, clk: _Time) -> (_Time; _Time) = (clk + l, clk + u)
+
+
+def _behind(l: int, u: int, clk: _Time) -> (_Time; _Time) = (clk - u, clk - l)
+
+
+def eventually(l: int, u: int, clk: _Time, dist: int, s: _Bools) -> _Bools:
+    """
+    eventually :: (Typed a, Integral a) => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool
+    -- s is true at some time from l to u from now
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def res(c: _Time, s: _Bools, k: int) -> _Bools = false if k == 0 else (
+        (c <= maxes) && (((mins <= c) && s) || res(_later(c), _later(s), k - 1))
+    )
+
+    return res(clk, s, u // dist + 1)
+
+
+def eventuallyPrev(l: int, u: int, clk: _Time, dist: int, s: _Bools) -> _Bools:
+    """
+    eventuallyPrev :: (Typed a, Integral a) => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool
+    -- s was true at some time from u to l ago
+    """
+    mins, maxes = _behind(l, u, clk)
+
+    def res(c: _Time, s: _Bools, k: int) -> _Bools = false if k == 0 else (
+        (mins <= c) && (
+            ((c <= maxes) && s) || res(_clock_before(c), _earlier(False, s), k - 1)
+        )
+    )
+
+    return res(clk, s, u // dist + 1)
+
+
+def always(l: int, u: int, clk: _Time, dist: int, s: _Bools) -> _Bools:
+    """
+    always :: (Typed a, Integral a) => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def res(c: _Time, s: _Bools, k: int) -> _Bools = true if k == 0 else (
+        (c > maxes) || (((mins <= c) ==> s) && res(_later(c), _later(s), k - 1))
+    )
+
+    return res(clk, s, u // dist + 1)
+
+
+def alwaysBeen(l: int, u: int, clk: _Time, dist: int, s: _Bools) -> _Bools:
+    """
+    alwaysBeen :: (Typed a, Integral a) => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool
+    """
+    mins, maxes = _behind(l, u, clk)
+
+    def res(c: _Time, s: _Bools, k: int) -> _Bools = true if k == 0 else (
+        (c < mins) || (
+            ((c <= maxes) ==> s) && res(_clock_before(c), _earlier(True, s), k - 1)
+        )
+    )
+
+    return res(clk, s, u // dist + 1)
+
+
+def until(l: int, u: int, clk: _Time, dist: int, s0: _Bools, s1: _Bools) -> _Bools:
+    """
+    until :: (Typed a, Integral a)
+          => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    -- s1 is true at some time from l to u from now, and s0 until then
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = false if k == 0 else (
+        (c <= maxes) && (
+            ((mins <= c) && t) || (s && res(_later(c), _later(s), _later(t), k - 1))
+        )
+    )
+
+    return res(clk, s0, s1, u // dist + 1)
+
+
+def since(l: int, u: int, clk: _Time, dist: int, s0: _Bools, s1: _Bools) -> _Bools:
+    """
+    since :: (Typed a, Integral a)
+          => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    -- s1 was true at some time from u to l ago, and s0 since then
+    """
+    mins, maxes = _behind(l, u, clk)
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = false if k == 0 else (
+        (mins <= c) && (
+            ((c <= maxes) && t)
+            || (s && res(_clock_before(c), _earlier(True, s), _earlier(False, t), k - 1))
+        )
+    )
+
+    return res(clk, s0, s1, u // dist + 1)
+
+
+def release(l: int, u: int, clk: _Time, dist: int, s0: _Bools, s1: _Bools) -> _Bools:
+    """
+    release :: (Typed a, Integral a)
+            => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def holds(c: _Time, t: _Bools) -> _Bools = (mins > c) || (c > maxes) || t
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = true if k == 0 else (
+        s || (holds(c, t) && res(_later(c), _later(s), _later(t), k - 1))
+    )
+
+    return ((mins > clk) || (clk > maxes) || s1) && (
+        true if u // dist == 0 else res(_later(clk), s0, _later(s1), u // dist)
+    )
+
+
+def trigger(l: int, u: int, clk: _Time, dist: int, s0: _Bools, s1: _Bools) -> _Bools:
+    """
+    trigger :: (Typed a, Integral a)
+            => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    """
+    mins, maxes = _behind(l, u, clk)
+
+    def holds(c: _Time, t: _Bools) -> _Bools = (mins > c) || (c > maxes) || t
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = true if k == 0 else (
+        s || (
+            holds(c, t)
+            && res(_clock_before(c), _earlier(False, s), _earlier(True, t), k - 1)
+        )
+    )
+
+    return ((mins > clk) || (clk > maxes) || s1) && (
+        res(_clock_before(clk), s0, _earlier(True, s1), u // dist)
+    )
+
+
+def matchingUntil(
+    l: int,
+    u: int,
+    clk: _Time,
+    dist: int,
+    s0: _Bools,
+    s1: _Bools,
+) -> _Bools:
+    """
+    matchingUntil :: (Typed a, Integral a)
+                  => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    -- until, where s0 is also true at the time when s1 is
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = false if k == 0 else (
+        (c <= maxes) && s && (
+            ((mins <= c) && t) || res(_later(c), _later(s), _later(t), k - 1)
+        )
+    )
+
+    return res(clk, s0, s1, u // dist + 1)
+
+
+def matchingSince(
+    l: int,
+    u: int,
+    clk: _Time,
+    dist: int,
+    s0: _Bools,
+    s1: _Bools,
+) -> _Bools =
+    """
+    matchingSince :: (Typed a, Integral a)
+                  => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    """
+    since(l, u, clk, dist, s0, s0 && s1)
+
+
+def matchingRelease(
+    l: int,
+    u: int,
+    clk: _Time,
+    dist: int,
+    s0: _Bools,
+    s1: _Bools,
+) -> _Bools:
+    """
+    matchingRelease :: (Typed a, Integral a)
+                    => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    """
+    mins, maxes = _ahead(l, u, clk)
+
+    def res(c: _Time, s: _Bools, t: _Bools, k: int) -> _Bools = true if k == 0 else (
+        s || (
+            ((mins > c) || (c > maxes) || t)
+            && res(_later(c), _later(s), _later(t), k - 1)
+        )
+    )
+
+    return res(clk, s0, s1, u // dist + 1)
+
+
+def matchingTrigger(
+    l: int,
+    u: int,
+    clk: _Time,
+    dist: int,
+    s0: _Bools,
+    s1: _Bools,
+) -> _Bools =
+    """
+    matchingTrigger :: (Typed a, Integral a)
+                    => a -> a -> Stream a -> a -> Stream Bool -> Stream Bool -> Stream Bool
+    """
+    trigger(l, u, clk, dist, s0, s0 || s1)
+
+
+__all__ = [
+    "always",
+    "alwaysBeen",
+    "eventually",
+    "eventuallyPrev",
+    "matchingRelease",
+    "matchingSince",
+    "matchingTrigger",
+    "matchingUntil",
+    "release",
+    "since",
+    "trigger",
+    "until",
+]

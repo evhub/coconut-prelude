@@ -19,7 +19,7 @@ all: test docs
 .PHONY: setup
 setup:
 	python -m pip install -U setuptools wheel pip
-	python -m pip install -U "coconut-develop[watch,pyright]==$(COCONUT_VERSION)" pytest
+	python -m pip install -U "coconut-develop[watch,pyright]==$(COCONUT_VERSION)" pytest z3-solver
 
 # compile and type check with Pyright
 .PHONY: build

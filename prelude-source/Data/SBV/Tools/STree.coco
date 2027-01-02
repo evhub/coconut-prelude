@@ -1,0 +1,72 @@
+"""
+Data.SBV.Tools.STree: tables of symbolic values with a symbolic word as the index, as trees: reading
+and writing go through as many levels as the index has bits.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import SBV
+from prelude.Data.SBV.Core.Kind import KBounded, kindOfType, showBaseKind
+from prelude.Data.SBV.Core.Model import blastBE, ite
+from prelude.typevars import TypeForm
+
+
+data STree[I, E](leaves: T.Tuple[SBV[E], ...]):
+    """
+    type STree i e
+    -- a table with an element of type E for each value of a word's type I. Trees merge with ite
+    """
+
+
+def mkSTree[I, E](tp: TypeForm[I], xs: SBV[E]$[]) -> STree[I, E]:
+    """
+    mkSTree :: HasKind i => [SBV e] -> STree i e
+    -- a tree from the type of its indices, and an element for each of those
+    """
+    kind = kindOfType(tp)
+    leaves = tuple(xs)
+    if not kind `isinstance` KBounded:
+        return error(f"mkSTree: expected a word as the index, not {showBaseKind(kind)}")
+    if len(leaves) != 2**kind.size:
+        return error(
+            f"mkSTree: Required {2**kind.size} elements, received: {len(leaves)}"
+        )
+    return STree(leaves)
+
+
+def readSTree[I, E](tree: STree[I, E], index: SBV[I]) -> SBV[E] =
+    """
+    readSTree :: (SFiniteBits i, SymVal e) => STree i e -> SBV i -> SBV e
+    """
+    reduce(
+        (now, bit) => [ite(bit, y, x) for x, y in zip(now[::2], now[1::2])],
+        reversed(blastBE(index)),
+        T.cast(T.Any, list(tree.leaves)),
+    )[0]
+
+
+def writeSTree[I, E](tree: STree[I, E], index: SBV[I], x: SBV[E]) -> STree[I, E] =
+    """
+    writeSTree :: (SFiniteBits i, SymVal e) => STree i e -> SBV i -> SBV e -> STree i e
+    """
+    STree(tuple(_written(blastBE(index), tree.leaves, x)))
+
+
+def _written(bits: T.List[T.Any], leaves: T.Any, x: SBV[T.Any]) -> T.List[SBV[T.Any]]:
+    if not bits:
+        return [x]
+    (bit, *rest), half = bits, len(leaves) // 2
+    low, high = leaves[:half], leaves[half:]
+    return [
+        *(ite(bit, old, new) for old, new in zip(low, _written(rest, low, x))),
+        *(ite(bit, new, old) for old, new in zip(high, _written(rest, high, x))),
+    ]
+
+
+__all__ = [
+    "mkSTree",
+    "readSTree",
+    "STree",
+    "writeSTree",
+]

@@ -1,0 +1,245 @@
+"""
+Data.SBV.Tools.Polynomial: polynomials whose coefficients are bits, as words, which is arithmetic
+in the fields GF(2^n); and the checksums made from them (CRCs). Everything here works for symbolic
+words, and for words of Data.Word.
+"""
+
+import typing as T
+from itertools import zip_longest as _zip_longest
+
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import (
+    isConcrete,
+    literalOf,
+    SBool,
+    SBV,
+    toValue,
+    unliteral,
+)
+from prelude.Data.SBV.Core.Kind import KBounded, kindOfType, showBaseKind
+from prelude.Data.SBV.Core.Model import (
+    blastBE, blastLE, Condition, condition, fromBitsBE, fromBitsLE, fromBool, ite,
+)
+from prelude.typevars import TypeForm
+
+
+def polynomial[A](tp: TypeForm[A], powers: int$[]) -> A =
+    """
+    polynomial :: Polynomial a => [Int] -> a
+    -- the polynomial with these powers of x, as a word of a type: polynomial(Word8, [4, 3, 1, 0])
+    """
+    T.cast(T.Any, toValue(kindOfType(tp), sum(1 << i for i in frozenset(powers))))
+
+
+def pAdd[A](x: A, y: A) -> A =
+    """
+    pAdd :: Polynomial a => a -> a -> a
+    """
+    T.cast(T.Any, x) ^ y
+
+
+def pMult(x: T.Any, y: T.Any, reduction: int$[]) -> T.Any =
+    """
+    pMult :: Polynomial a => (a, a, [Int]) -> a
+    -- a product, modulo the polynomial with some powers (nothing is taken off without any)
+    """
+    _as_given(x, _times(_symbolic(x), _symbolic(y), list(reduction)))
+
+
+def _times(x: SBV[T.Any], y: SBV[T.Any], powers: T.List[int]) -> SBV[T.Any]:
+    size = _size(x)
+    modulus = [fromBool(i in powers) for i in range(max(powers, default=0) + 1)]
+    product: T.List[SBool] = reduce(
+        (total, item) => ites(
+            item[1], addPoly([*([fromBool(False)] * item[0]), *blastLE(x)], total), total
+        ),
+        enumerate(blastLE(y)),
+        T.cast(T.Any, []),
+    )
+    rest = mdp(_padded(2 * size, product), _padded(2 * size, modulus))[1]
+    return fromBitsLE(T.cast(T.Any, x.kind), _padded(size, rest))
+
+
+def pDivMod[A](x: A, y: A) -> (A; A) =
+    """
+    pDivMod :: Polynomial a => a -> a -> (a, a)
+    -- a quotient and a remainder, which are 0 and the first polynomial for a divisor of 0
+    """
+    T.cast(T.Any, (_as_given(x, quotient), _as_given(x, rest))) where:
+        quotient, rest = _divided(_symbolic(x), _symbolic(y))
+
+
+def _divided(x: SBV[T.Any], y: SBV[T.Any]) -> (SBV[T.Any]; SBV[T.Any]) = (
+    ite(y == 0, literalOf(x.kind, 0), word(quotient)),
+    ite(y == 0, x, word(rest)),
+) where:
+    quotient, rest = mdp(blastLE(x), blastLE(y)) if _size(x) else ([], [])
+    word = xs => fromBitsLE(T.cast(T.Any, x.kind), _padded(_size(x), xs))
+
+
+def pDiv[A](x: A, y: A) -> A =
+    """
+    pDiv :: Polynomial a => a -> a -> a
+    """
+    pDivMod(x, y)[0]
+
+
+def pMod[A](x: A, y: A) -> A =
+    """
+    pMod :: Polynomial a => a -> a -> a
+    """
+    pDivMod(x, y)[1]
+
+
+def showPoly(x: T.Any) -> str =
+    """
+    showPoly :: Polynomial a => a -> String
+    """
+    showPolynomial(False, x)
+
+
+def showPolynomial(typed: bool, x: T.Any) -> str =
+    """
+    showPolynomial :: Polynomial a => Bool -> a -> String
+    -- a polynomial as x^4 + x + 1, maybe with the field that it's in
+    """
+    repr(word) if not isConcrete(word) else (
+        " + ".join(
+            "1" if i == 0 else "x" if i == 1 else f"x^{i}"
+            for i in reversed(range(_size(word))) if int(word.info) >> i & 1
+        ) or "0"
+    ) + (f" :: GF(2^{_size(word)})" if typed else "") where:
+        word = _symbolic(x)
+
+
+def _symbolic(x: T.Any) -> SBV[T.Any] =
+    x if x `isinstance` SBV else literalOf(kindOfType(type(x)), x)
+
+
+def _as_given(example: T.Any, x: SBV[T.Any]) -> T.Any =
+    x if example `isinstance` SBV else unliteral(x)
+
+
+def _size(x: SBV[T.Any]) -> int = x.kind.size if x.kind `isinstance` KBounded else error(
+    f"Data.SBV.Tools.Polynomial: expected a word, not {showBaseKind(x.kind)}"
+)
+
+
+def _padded(size: int, xs: T.List[SBool]) -> T.List[SBool] =
+    [*xs[:size], *([fromBool(False)] * (size - len(xs)))]
+
+
+# With lists of bits, from the lowest one:
+
+
+def addPoly(xs: T.List[SBool], ys: T.List[SBool]) -> T.List[SBool] =
+    """
+    addPoly :: [SBool] -> [SBool] -> [SBool]
+    """
+    [x if y is None else y if x is None else x ^ y for x, y in _zip_longest(xs, ys)]
+
+
+def ites(test: Condition, xs: T.List[SBool], ys: T.List[SBool]) -> T.List[SBool] =
+    """
+    ites :: SBool -> [SBool] -> [SBool] -> [SBool]
+    -- one list of bits or the other, where the shorter one goes on with 0s
+    """
+    [
+        ite(
+            test,
+            fromBool(False) if x is None else x,
+            fromBool(False) if y is None else y,
+        )
+        for x, y in _zip_longest(xs, ys)
+    ]
+
+
+def mdp(xs: T.List[SBool], ys: T.List[SBool]) -> (T.List[SBool]; T.List[SBool]):
+    """
+    mdp :: [SBool] -> [SBool] -> ([SBool], [SBool])
+    -- a quotient and a remainder: of the divisions by each degree that the divisor can have, the
+    --  one for its highest bit that's set
+    """
+    top = _degree(xs)
+
+    def go(n: int) -> (T.List[SBool]; T.List[SBool]):
+        bits, rest = _subtracting(
+            top - n + 1, top, xs, [fromBool(False)] * (top - n) + ys
+        )
+        if n == 0 or unliteral(ys[n]) is True:
+            return (bits[::-1], rest)
+        other_bits, other_rest = go(n - 1)
+        return (ites(ys[n], bits[::-1], other_bits), ites(ys[n], rest, other_rest))
+
+    return go(_degree(ys))
+
+
+def _degree(xs: T.List[SBool]) -> int =
+    """The place of the highest bit that can be set."""
+    next((i for i in reversed(range(len(xs))) if unliteral(xs[i]) is not False), 0)
+
+
+def _subtracting(
+    n: int,
+    i: int,
+    xs: T.List[SBool],
+    ys: T.List[SBool],
+) -> (T.List[SBool]; T.List[SBool]):
+    if n <= 0:
+        return ([], xs)
+    bit = xs[i] if 0 <= i < len(xs) else fromBool(False)
+    bits, rest = _subtracting(n - 1, i - 1, ites(bit, addPoly(xs, ys), xs), ys[1:])
+    return ([bit, *bits], rest)
+
+
+# Checksums:
+
+
+def crcBV(n: int, message: Condition[], divisor: Condition[]) -> T.List[SBool]:
+    """
+    crcBV :: Int -> [SBool] -> [SBool] -> [SBool]
+    -- a checksum with so many bits, from a message's bits and a polynomial's, both from the
+    --  highest one (the polynomial's own highest bit isn't needed)
+    """
+    mask = list(map(condition, divisor))[-n:]
+
+    def step(now: T.List[SBool], bit: SBool) -> T.List[SBool]:
+        shifted = [*now[1:], bit]
+        return [
+            ite(now[0], x ^ y, x)
+            for x, y in zip(shifted, [*mask, *shifted[len(mask) :]])
+        ]
+
+    return reduce(
+        step, [*map(condition, message), *([fromBool(False)] * n)], [fromBool(False)] * n
+    )
+
+
+def crc[A](n: int, message: SBV[T.Any], divisor: SBV[A]) -> SBV[A] =
+    """
+    crc :: (SFiniteBits a, SFiniteBits b) => Int -> SBV a -> SBV b -> SBV b
+    """
+    fromBitsBE(
+        T.cast(T.Any, divisor.kind),
+        [
+            *([fromBool(False)] * (_size(divisor) - n)),
+            *crcBV(n, blastBE(message), blastBE(divisor)),
+        ],
+    )
+
+
+__all__ = [
+    "addPoly",
+    "crc",
+    "crcBV",
+    "ites",
+    "mdp",
+    "pAdd",
+    "pDiv",
+    "pDivMod",
+    "pMod",
+    "pMult",
+    "polynomial",
+    "showPoly",
+    "showPolynomial",
+]

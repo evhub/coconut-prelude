@@ -1,0 +1,90 @@
+"""
+Data.Massiv.Array: arrays of any number of dimensions (the massiv package).
+
+Like in Haskell, import it qualified, since many functions have names of the Prelude's:
+
+    import prelude.Data.Massiv.Array as A
+    from prelude.Data.Massiv.Array import operator !>, operator !><!
+
+    table = A.makeArray(A.Par, (9, 9), def ((i, j)) => (i + 1) * (j + 1))    # a delayed array
+    (table !> 2)[3]                         # 12: an element of a row
+    A.sum(A.map((. ** 2), table))           # 81225, without any array in between
+    square = A.computeAs(A.P, table)        # all elements, calculated by several threads
+    square !><! square                      # matrix multiplication
+
+An index is an int, or a tuple of them. An array's representation is a value: A.P, U, S, or B
+have all of their elements; A.D is a function of an index, DL and DS what makes elements one
+after another (DS of any number), and DW one with a fast way for what's not near the border. What
+gives an array in any representation takes a representation first if its name ends in As or R.
+
+The others only calculate elements when they're needed, each time, so use computeAs (or
+compute) before going through an array more than once.
+"""
+
+import typing as T
+
+import prelude.Data.Massiv.Array.Manifest as _Manifest
+import prelude.Data.Massiv.Array.Mutable as _Mutable
+import prelude.Data.Massiv.Array.Numeric as _Numeric
+import prelude.Data.Massiv.Array.Ops.Construct as _Construct
+import prelude.Data.Massiv.Array.Ops.Fold as _Fold
+import prelude.Data.Massiv.Array.Ops.Map as _Map
+import prelude.Data.Massiv.Array.Ops.Slice as _Slice
+import prelude.Data.Massiv.Array.Ops.Sort as _Sort
+import prelude.Data.Massiv.Array.Ops.Transform as _Transform
+import prelude.Data.Massiv.Array.Stencil as _Stencil
+import prelude.Data.Massiv.Core as _Core
+from prelude.Data.Massiv.Array.Manifest import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Mutable import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator !+!, operator .+., operator .+, operator +.  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator !-!, operator .-., operator .-, operator -.  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator !*!, operator .*., operator .*, operator *.  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator !/!, operator ./., operator ./, operator /.  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator .^, operator .^^, operator .**, operator !.!  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator .><, operator !><, operator ><., operator ><!  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Numeric import operator .><., operator !><!  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Construct import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Fold import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Map import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Slice import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Slice import operator !>, operator <!, operator <!>, operator !?>  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Slice import operator <!?, operator <!?>  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Sort import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Ops.Transform import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Array.Stencil import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Core import *  # NOQA (re-exported)
+
+
+def iterateUntil[Ix, E](
+    done: (int, Array[Ix, E], Array[Ix, E]) -> bool,
+    step: (int, Array[Ix, E]) -> Array[Ix, E],
+    arr: Array[Ix, E],
+) -> Array[Ix, E] =
+    """
+    iterateUntil :: (Load r' ix e, Manifest r e, NFData (Array r ix e)) => (Int -> Array r ix e -> Array r ix e -> Bool) -> (Int -> Array r ix e -> Array r' ix e) -> Array r ix e -> Array r ix e
+    -- goes on until a condition holds for the number of the step, the array before, and the new one
+    """
+    _iterated(0, done, step, arr)
+
+
+def _iterated(n: int, done: T.Any, step: T.Any, arr: T.Any) -> T.Any =
+    new if done(n, arr, new) else _iterated(n + 1, done, step, new) where:
+        new = likeIt(arr, step(n, arr))
+
+
+__all__ = [
+    "iterateUntil",
+]
+
+__all__.extend(_Manifest.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Mutable.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Numeric.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Construct.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Fold.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Map.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Slice.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Sort.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Transform.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Stencil.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Core.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,55 @@
+"""
+Copilot.Library.Statistics: sums, averages, and the like of a stream's next n values,
+which have to be known that early.
+"""
+
+from prelude.Copilot.Core import badUsage
+from prelude.Copilot.Language.Operators import div, mux, Stream
+from prelude.Copilot.Library.Utils import nfoldl1
+
+
+def sum_[A](n: int, s: Stream[A]) -> Stream[A] =
+    """
+    sum :: (Typed a, Num a, Eq a) => Int -> Stream a -> Stream a
+    """
+    nfoldl1(n, (+), s)
+
+
+def max_[A](n: int, s: Stream[A]) -> Stream[A] =
+    """
+    max :: (Typed a, Ord a) => Int -> Stream a -> Stream a
+    """
+    nfoldl1(n, ((x, y) => mux(x >= y, x, y)), s)
+
+
+def min_[A](n: int, s: Stream[A]) -> Stream[A] =
+    """
+    min :: (Typed a, Ord a) => Int -> Stream a -> Stream a
+    """
+    nfoldl1(n, ((x, y) => mux(x <= y, x, y)), s)
+
+
+def mean[A](n: int, s: Stream[A]) -> Stream[A] =
+    """
+    mean :: (Typed a, Eq a, Fractional a) => Int -> Stream a -> Stream a
+    """
+    sum_(n, s) / n
+
+
+def meanNow[A](streams: Stream[A][]) -> Stream[A] =
+    """
+    meanNow :: (Typed a, Integral a) => [Stream a] -> Stream a
+    -- of several streams, in this step
+    """
+    div(reduce((+), streams), len(streams)) if streams else badUsage(
+        "list of arguments to meanNow must be nonempty"
+    )
+
+
+__all__ = [
+    "max_",
+    "mean",
+    "meanNow",
+    "min_",
+    "sum_",
+]

@@ -1,0 +1,72 @@
+"""
+Copilot.Library.Clocks: streams of bools that are true every so many steps.
+
+    clk(period(4), phase(1))    # False, True, False, False, False, True, False, False, ...
+"""
+
+import typing as T
+
+from prelude.Copilot.Core import badUsage, typeOf
+from prelude.Copilot.Language.Operators import mux, Stream, operator ++
+
+
+data Period(steps: int):
+    """data Period a = Period a"""
+
+
+data Phase(steps: int):
+    """data Phase a = Phase a"""
+
+
+def period(steps: int) -> Period =
+    """
+    period :: Integral a => a -> Period a
+    """
+    Period(steps)
+
+
+def phase(steps: int) -> Phase =
+    """
+    phase :: Integral a => a -> Phase a
+    """
+    Phase(steps)
+
+
+def _check(name: str, every: int, start: int) -> None:
+    if every < 1:
+        badUsage(f"{name}: clock period must be 1 or greater")
+    if start < 0:
+        badUsage(f"{name}: clock phase must be 0 or greater")
+    if start >= every:
+        badUsage(f"{name}: clock phase must be less than period")
+
+
+def clk(every: Period, start: Phase) -> Stream[bool]:
+    """
+    clk :: Integral a => Period a -> Phase a -> Stream Bool
+    -- which keeps a whole period of bools
+    """
+    _check("clk", every.steps, start.steps)
+    ticks: Stream[bool] = [i == start.steps for i in range(every.steps)] ++ (() => ticks)
+    return ticks
+
+
+def clk1(every: Period, start: Phase) -> Stream[bool]:
+    """
+    clk1 :: (Integral a, Typed a) => Period a -> Phase a -> Stream Bool
+    -- which counts the steps, in numbers of the type that the period is from: Word8(100), say
+    """
+    _check("clk1", every.steps, start.steps)
+    zero = typeOf(every.steps)(0)
+    counter: T.Any = [zero] ++ (() => mux(counter != every.steps - 1, counter + 1, 0))
+    return counter == start.steps
+
+
+__all__ = [
+    "clk",
+    "clk1",
+    "period",
+    "Period",
+    "Phase",
+    "phase",
+]

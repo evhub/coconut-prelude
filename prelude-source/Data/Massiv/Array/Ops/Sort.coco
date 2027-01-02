@@ -1,0 +1,55 @@
+"""
+Data.Massiv.Array.Ops.Sort: vectors in order, and how often each element is there.
+"""
+
+import functools as _functools
+import typing as T
+
+from prelude.base.enum import fromEnum
+from prelude.base.types import Ordering
+from prelude.Data.Massiv.Core import Array, likeIt, manifest, Seq, streamed, Vector
+
+
+def quicksort[E](arr: Vector[E]) -> Vector[E] =
+    """
+    quicksort :: (Manifest r e, Ord e) => Vector r e -> Vector r e
+    """
+    likeIt(
+        arr,
+        manifest(
+            arr.representation, arr.comp, arr.size, sorted(T.cast(T.Any, arr.elements()))
+        ),
+    )
+
+
+def quicksortBy[E](cmp: (E, E) -> Ordering, arr: Vector[E]) -> Vector[E] =
+    """
+    quicksortBy :: Manifest r e => (e -> e -> Ordering) -> Vector r e -> Vector r e
+    """
+    likeIt(arr, manifest(arr.representation, arr.comp, arr.size, sorted(
+        arr.elements(),
+        key=_functools.cmp_to_key((x, y) => fromEnum(cmp(x, y)) - 1),
+    )))
+
+
+def tally[E](arr: Array[T.Any, E]) -> Vector[(E; int)] =
+    """
+    tally :: (Manifest r e, Load r ix e, Ord e) => Array r ix e -> Vector DS (e, Int)
+    -- each element that there is, and how often, in order
+    """
+    streamed(
+        () => sorted(
+            T.cast(
+                T.Any,
+                collectby(ident, arr.elements(), const(1), reduce_func=(+)).items(),
+            )
+        ),
+        Seq() if len(arr) == 0 else arr.comp,
+    )
+
+
+__all__ = [
+    "quicksort",
+    "quicksortBy",
+    "tally",
+]

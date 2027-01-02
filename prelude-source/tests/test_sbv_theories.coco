@@ -1,0 +1,329 @@
+"""
+Tests of Data.SBV's characters, strings, lists, sets, regular expressions, and floating point
+numbers. What they do to known values is checked everywhere; the properties that the sbv package's
+documentation proves need Z3.
+"""
+
+import math
+import shutil
+import typing as T
+
+import pytest
+
+import prelude.Data.SBV.Char as C
+import prelude.Data.SBV.List as L
+import prelude.Data.SBV.RegExp as R
+import prelude.Data.SBV.Set as Set
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import ErrorCall
+from prelude.Copilot.Core import Float
+from prelude.Data.SBV import (
+    literal, proveWith, SBV, SChar, SDouble, SFloat, SInteger, sNot, sOr, z3,
+)
+from prelude.Data.SBV import operator .<=>, operator .=>
+from prelude.Data.SBV.Core.Floating import *  # NOQA (all of it is tested)
+from prelude.Data.Word import Word8, Word16
+from prelude.tests.helpers import raised
+
+type SString = SBV[str]
+type Ints = SBV[int[]]
+type IntSet = SBV[frozenset[int]]
+
+_z3 = pytest.mark.skipif(shutil.which("z3") is None, reason="Z3 isn't installed")
+
+
+def known(x: SBV[T.Any]) -> T.Any =
+    """What a value that should be known is."""
+    x.info if x.op == "literal" else pytest.fail(f"{x} isn't known")
+
+
+# Known values:
+
+
+def test_lists():
+    xs: T.Any = literal([1, 2, 3])
+    empty = L.nil(literal(1).kind)
+    assert show(L.snoc(L.snoc(xs, 4), 5)) == "[1,2,3,4,5] :: [SInteger]"
+    assert show(L.cons(literal(0), xs)) == "[0,1,2,3] :: [SInteger]"
+    assert known(L.length(xs)) == 3
+    assert [known(L.null(x)) for x in (xs, empty)] == [False, True]
+    assert [known(f(xs)) for f in (L.head, L.last, L.tail, L.init)] == [
+        1,
+        3,
+        (2, 3),
+        (1, 2),
+    ]
+    assert [known(L.take(n, xs)) for n in (-1, 2, 9)] == [(), (1, 2), (1, 2, 3)]
+    assert [known(L.drop(n, xs)) for n in (-1, 2, 9)] == [(1, 2, 3), (3,), ()]
+    assert [known(L.elem(n, xs)) for n in (2, 5)] == [True, False]
+    assert known(L.list_(literal(0), (h, _) => h, empty)) == 0
+    assert known(L.list_(literal(0), (h, _) => h, xs)) == 1
+    assert known(L.implode([literal(1), literal(2)])) == (1, 2)
+    assert L.elemAt(xs, 7).op == "nth"
+
+
+def test_strings():
+    hello = literal("hello")
+    assert known(L.append(hello, " world")) == "hello world"
+    assert known(L.subList(hello, 1, 3)) == "ell"
+    assert (
+        [known(L.subList(hello, i, n)) for i, n in [(-1, 3), (2, -1), (9, 2)]]
+        == [""] * 3
+    )
+    assert known(L.replace(hello, "l", "L")) == "heLlo"
+    assert known(L.replace(hello, "", "!")) == "!hello"
+    assert [known(L.indexOf(hello, x)) for x in ("l", "x", "")] == [2, -1, 0]
+    assert known(L.offsetIndexOf(hello, "l", 3)) == 3
+    assert [known(L.strToNat(literal(x))) for x in ("042", "", "-1", "1a")] == [
+        42,
+        -1,
+        -1,
+        -1,
+    ]
+    assert [known(L.natToStr(literal(n))) for n in (42, -1)] == ["42", ""]
+    assert known(L.isPrefixOf("he", hello)) and known(L.isSuffixOf("lo", hello))
+    assert known(L.head(hello)) == "h"
+
+
+def test_characters():
+    assert [known(C.digitToInt(literal_char(c))) for c in "09afAFg"] == [
+        0,
+        9,
+        10,
+        15,
+        10,
+        15,
+        -1,
+    ]
+    assert [known(C.intToDigit(literal(n))) for n in (0, 9, 10, 15, 16)] == [
+        "0",
+        "9",
+        "a",
+        "f",
+        " ",
+    ]
+    assert known(C.toUpperL1(literal_char("é"))) == "É"
+    assert known(C.toLowerL1(literal_char("Z"))) == "z"
+    assert known(C.ord(literal_char("A"))) == 65
+    assert known(C.isSpaceL1(literal_char("\xa0")))
+    assert not known(C.isAlphaL1(literal_char("1")))
+
+
+def literal_char(c: str) -> SChar = L.head(literal(c))
+
+
+def test_sets():
+    some = Set.fromList(int, [5, 5, 5, 12, 12, 3])
+    rest = Set.complement(some)
+    assert show(some) == "{12,3,5} :: {SInteger}"
+    assert show(Set.full(int)) == "U :: {SInteger}"
+    assert show(rest) == "U - {12,3,5} :: {SInteger}"
+    assert known(Set.empty(int) == Set.complement(Set.full(int)))
+    assert known(Set.insert(5, rest)) == known(
+        Set.complement(Set.fromList(int, [3, 12]))
+    )
+    assert known(Set.delete(5, some)) == {3, 12}
+    assert [known(Set.member(n, rest)) for n in (3, 4)] == [False, True]
+    assert known(Set.isFull(Set.union(some, rest)))
+    assert known(Set.disjoint(some, rest))
+    assert known(Set.difference(Set.full(int), rest)) == {3, 5, 12}
+    assert known(Set.isSubsetOf(some, Set.complement(Set.fromList(int, [4]))))
+    assert not known(Set.isProperSubsetOf(some, some))
+    # (sets of only a few things are always the things in them)
+    assert known(Set.complement(Set.fromList(bool, [True]))) == {False}
+
+
+def test_set_algebra():
+    regular = [Set.fromList(int, xs) for xs in ([], [1], [1, 2], [2, 3])]
+    sets = [*regular, *map(Set.complement, regular)]
+    inside = x => [known(Set.member(n, x)) for n in range(5)]
+    cases: T.Any = [
+        (Set.union, (a, b) => a or b),
+        (Set.intersection, (a, b) => a and b),
+        (Set.difference, (a, b) => a and not b),
+    ]
+    assert all(
+        inside(f(x, y)) == [g(a, b) for a, b in zip(inside(x), inside(y))]
+        for f, g in cases for x in sets for y in sets
+    )
+
+
+def test_regular_expressions():
+    found = (s, r) => known(R.match(s, r))
+    assert (
+        show(R.newline)
+        == r'(re.union (str.to_re "\n") (str.to_re "\r") (str.to_re "\f"))'
+    )
+    assert show(R.asciiLower) == '(re.range "a" "z")'
+    assert not found("a", R.All() * "b")
+    assert found("ab", R.Diff(R.Literal("ab"), R.Literal("a")) * R.Opt(R.Literal("b")))
+    assert not found("ab", R.Inter(R.Literal("a"), R.Literal("ab")) * R.All())
+    assert [found(s, R.floating) for s in ("1.5", "1e+3", "1.5e3", "15", ".5")] == [
+        True, True, True, False, False
+    ]
+    assert found("x1'", R.identifier) and not found("X", R.identifier)
+    assert found("0xfF", R.hexadecimal) and not found("0x", R.hexadecimal)
+    assert found("a" * 500, R.KStar(R.KStar(R.Literal("a"))))
+    assert found("aab", ~R.Literal("a") - "b")
+    assert found("aaa", R.Literal("a") ** 3)
+    assert raised(() => show(R.Loop(3, 2, R.digit))) `isinstance` ErrorCall
+
+
+def test_rounding():
+    third: T.Any = [
+        known(fpDiv(mode, literal(1.0), literal(3.0)))
+        for mode in (sRNE, sRTZ, sRTP, sRTN)
+    ]
+    assert third[0] == third[1] == third[3] == 1 / 3
+    assert third[2] == math.nextafter(1 / 3, 1)
+    assert [
+        [known(fpRoundToIntegral(mode, literal(x))) for x in (2.5, -2.5, 3.5)]
+        for mode in (sRNE, sRNA, sRTP, sRTN, sRTZ)
+    ] == [[2, -2, 4], [3, -3, 4], [3, -2, 4], [2, -3, 3], [2, -2, 3]]
+    # (x * x - 1 has digits that only an operation that's rounded once has)
+    x = 1 + 2.0**-30
+    assert known(fpFMA(sRNE, literal(x), x, -1.0)) == 2.0**-29 + 2.0**-60
+    assert known(fpSqrt(sRTP, literal(2.0))) > known(fpSqrt(sRTN, literal(2.0)))
+    assert known(toSFloat(sRTP, literal(0.1))) > known(toSFloat(sRTN, literal(0.1)))
+    assert known(fpIsNegativeZero(fpAdd(sRTN, literal(1.0), -1.0)))
+    assert known(fpMul(sRTZ, literal(1e300), 1e300)) == 1.7976931348623157e308
+    assert known(fpIsInfinite(fpMul(sRNE, literal(1e300), 1e300)))
+    assert known(fpIsNaN(fpDiv(sRNE, literal(0.0), 0.0)))
+
+
+def test_kinds_of_numbers():
+    nans = [literal(x) for x in (math.nan, 0.0, -0.0, 5e-324, 1.0, -math.inf)]
+    assert [known(fpIsPoint(x)) for x in nans] == [False, True, True, True, True, False]
+    assert [known(fpIsSubnormal(x)) for x in nans] == [
+        False,
+        False,
+        False,
+        True,
+        False,
+        False,
+    ]
+    assert [known(fpIsNegative(x)) for x in nans] == [
+        False,
+        False,
+        True,
+        False,
+        False,
+        True,
+    ]
+    assert known(fpIsEqualObject(nans[0], nans[0])) and not known(nans[0] == nans[0])
+    assert not known(fpIsEqualObject(nans[1], nans[2])) and known(nans[1] == nans[2])
+
+
+def test_bits():
+    assert known(sDoubleAsSWord64(literal(1.0))) == 0x3FF0000000000000
+    assert known(sWord64AsSDouble(sDoubleAsSWord64(literal(-2.5)))) == -2.5
+    numbers = [-math.inf, -2.5, -5e-324, 0.0, 5e-324, 1.0, 3.5, math.inf]
+    ordered = [sDoubleAsComparableSWord64(literal(x)) for x in numbers]
+    assert sorted(map(known, ordered)) == list(map(known, ordered))
+    assert [known(sComparableSWord64AsSDouble(x)) for x in ordered] == numbers
+    assert known(fromSDouble(sRNE, int, literal(2.5))) == 2
+    assert known(fromSDouble(sRTP, Word8, literal(2.5))) == 3
+
+
+# What Haskell's documentation proves, with Z3:
+
+
+_PROVED: T.Mapping[str, T.Any] = fd{
+    "length": (def (a: SBV[Word16[]], b: SBV[Word16[]]) => (
+        L.length(a) + L.length(b) == L.length(L.append(a, b))
+    )),
+    "length of strings": (def (a: SString, b: SString) => (
+        L.length(a) + L.length(b) == L.length(L.append(a, b))
+    )),
+    "null": (def (a: SString) => L.null(a) .<=> (a == literal(""))),
+    "tail": (def (x: SInteger, a: Ints) => L.tail(L.cons(x, a)) == a),
+    "tail of strings": (def (x: SChar, a: SString) => L.tail(L.cons(x, a)) == a),
+    "head and tail": (def (a: Ints) => (
+        sNot(L.null(a)) .=> (L.cons(L.head(a), L.tail(a)) == a)
+    )),
+    "init": (def (x: SChar, a: SString) => L.init(L.snoc(a, x)) == a),
+    "last": (def (x: SInteger, a: Ints) => L.last(L.snoc(a, x)) == x),
+    "implode": (def (a: SInteger, b: SInteger, c: SInteger) => (
+        L.elemAt(L.implode([a, b, c]), 1) == b
+    )),
+    "elem": (def (x: SInteger, a: Ints) => L.elem(x, a) .=> (L.length(a) >= 1)),
+    "infix": (def (a: SString, b: SString, c: SString) => (
+        L.isInfixOf(b, L.concat([a, b, c]))
+    )),
+    "prefix": (def (a: SString, b: SString) => (
+        L.isPrefixOf(a, b) .=> (L.take(L.length(a), b) == a)
+    )),
+    "take and drop": (def (a: SString, n: SInteger) => (
+        L.append(L.take(n, a), L.drop(n, a)) == a
+    )),
+    "numbers": (def (n: SInteger) => (
+        ((n >= 0) & (n < 10)) .=> (L.length(L.natToStr(n)) == 1)
+    )),
+    "digits": (def (c: SChar) => R.match(c, R.digit) .<=> C.isDigit(c)),
+    "digits' values": (def (c: SChar) => C.isHexDigit(c) .=> (C.digitToInt(c) >= 0)),
+    "upper": (
+        def (c: SChar) => C.toUpperL1(C.toLowerL1(C.toUpperL1(c))) == C.toUpperL1(c)
+    ),
+    "ord": (def (c: SChar) => C.chr(C.ord(c)) == c),
+    "everything": (def (a: SString) => R.match(a, R.everything)),
+    "nothing": (def (a: SString) => sNot(R.match(a, R.nothing))),
+    "any character": (def (a: SString) => R.match(a, R.anyChar) .<=> (L.length(a) == 1)),
+    "exactly": (def (a: SString) => (
+        R.match(a, R.exactly("LITERAL")) .<=> (a == literal("LITERAL"))
+    )),
+    "one of": (def (c: SChar) => R.match(c, R.oneOf("ABCD")) .<=> C.elem(c, "ABCD")),
+    "white space": (def (c: SChar) => R.match(c, R.whiteSpace) .<=> C.isSpaceL1(c)),
+    "punctuation": (
+        def (c: SChar) => R.match(c, R.punctuation) .=> C.isPunctuationL1(c)
+    ),
+    "octal": (def (a: SString) => (
+        R.match(a, R.octal) .=> sOr([L.isPrefixOf(x, a) for x in ("0o", "0O")])
+    )),
+    "complement": (def (s: IntSet) => Set.complement(Set.complement(s)) == s),
+    "insert": (def (x: SInteger, y: SInteger, s: IntSet) => (
+        Set.insert(x, Set.insert(y, s)) == Set.insert(y, Set.insert(x, s))
+    )),
+    "delete": (def (x: SInteger, s: IntSet) => (
+        Set.notMember(x, s) .=> (Set.delete(x, Set.insert(x, s)) == s)
+    )),
+    "subset": (def (x: SInteger, s: IntSet) => Set.isSubsetOf(s, Set.insert(x, s))),
+    "union": (def (a: IntSet, b: IntSet) => Set.union(a, b) == Set.union(b, a)),
+    "distributes": (def (a: IntSet, b: IntSet, c: IntSet) => (
+        Set.intersection(a, Set.union(b, c))
+        == Set.union(Set.intersection(a, b), Set.intersection(a, c))
+    )),
+    "difference": (def (a: IntSet, b: IntSet) => (
+        Set.difference(a, b) == Set.intersection(a, Set.complement(b))
+    )),
+    "absolute value": (
+        def (x: SFloat) => sNot(fpIsNaN(x)) .=> (fpAbs(x) >= literal(Float(0)))
+    ),
+    "integral": (def (x: SFloat) => (
+        fpIsPoint(x) .=> (fpRoundToIntegral(sRTZ, fpRoundToIntegral(sRTP, x)) == (
+            fpRoundToIntegral(sRTP, x)
+        ))
+    )),
+    "bits": (def (x: SDouble) => (
+        sNot(fpIsNaN(x)) .=> fpIsEqualObject(sWord64AsSDouble(sDoubleAsSWord64(x)), x)
+    )),
+    "order of bits": (def (x: SFloat, y: SFloat) => (
+        ((x < y) & sNot(fpIsNaN(x) | fpIsNaN(y))) .=> (
+            sFloatAsComparableSWord32(x) < sFloatAsComparableSWord32(y)
+        )
+    )),
+}
+
+
+@_z3
+@pytest.mark.parametrize("name", list(_PROVED))
+def test_proved(name):
+    assert show(unIO(proveWith(z3, _PROVED[name]))) == "Q.E.D."
+
+
+@_z3
+def test_refuted():
+    associative = def (x: SFloat, y: SFloat, z: SFloat) => x + (y + z) == (x + y) + z
+    assert show(unIO(proveWith(z3, associative))).startswith("Falsifiable")
+    deleted = def (x: SInteger, s: IntSet) => Set.delete(x, Set.insert(x, s)) == s
+    assert show(unIO(proveWith(z3, deleted))).startswith("Falsifiable")

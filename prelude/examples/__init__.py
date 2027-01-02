@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed9b7a5e
+# __coconut_hash__ = 0x6b561111
 
 # Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -37,6 +37,7 @@ Complete programs that use the prelude:
 - recipes: a book of recipes, as a web application (Scotty) whose pages, styles,
   and scripts are templates (Hamlet, Lucius, Julius)
 - imports: a drawing of what a package's modules import (Data.GraphViz)
+- rota: a café's fairest rota for a week, or why there's none (Data.SBV)
 """
 
 # Coconut Header: -------------------------------------------------------------

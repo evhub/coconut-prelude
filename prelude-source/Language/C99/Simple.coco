@@ -1,0 +1,660 @@
+"""
+Language.C99.Simple: the syntax of C99 as data types, and a printer of them that
+only writes the parentheses that are needed (the language-c99-simple package,
+which translates these to language-c99's, whose types follow the standard's grammar).
+
+    render(pretty(TransUnit([VarDecln(Just(Static()), TypeSpec(Int()), "x", nothing)], [])))
+    # "static int x;\\n"
+"""
+
+import typing as T
+
+from prelude.base.num import isInfinite, isNaN
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Text.PrettyPrint import (
+    braces,
+    Doc,
+    empty,
+    hsep,
+    lbrace,
+    nest,
+    parens,
+    punctuate,
+    rbrace,
+    semi,
+    text,
+    vcat,
+    operator <>,
+    operator <+>,
+)
+
+
+type Ident = str
+
+
+union StorageSpec:
+    """data StorageSpec = Typedef | Extern | Static | Auto | Register"""
+    data Typedef()
+    data Extern()
+    data Static()
+    data Auto()
+    data Register()
+
+
+union AnyType:
+    """
+    data Type
+      = Type Type | TypeSpec TypeSpec | Ptr Type | Array Type (Maybe Expr)
+      | Const Type | Restrict Type | Volatile Type
+    """
+    data Type(inner: AnyType)
+    data TypeSpec(spec: AnyTypeSpec)
+    data Ptr(inner: AnyType)
+    data Array(inner: AnyType, size: Maybe[Expr] = nothing)
+    data Const(inner: AnyType)
+    data Restrict(inner: AnyType)
+    data Volatile(inner: AnyType)
+
+
+union AnyTypeSpec:
+    """data TypeSpec = Void | Char | Signed_Char | ... | TypedefName Ident | Struct Ident | ..."""
+    data Void()
+    data Char()
+    data Signed_Char()
+    data Unsigned_Char()
+    data Short()
+    data Signed_Short()
+    data Short_Int()
+    data Signed_Short_Int()
+    data Unsigned_Short()
+    data Unsigned_Short_Int()
+    data Int()
+    data Signed()
+    data Signed_Int()
+    data Unsigned()
+    data Unsigned_Int()
+    data Long()
+    data Signed_Long()
+    data Long_Int()
+    data Signed_Long_Int()
+    data Unsigned_Long()
+    data Unsigned_Long_Int()
+    data Long_Long()
+    data Signed_Long_Long()
+    data Long_Long_Int()
+    data Signed_Long_Long_Int()
+    data Unsigned_Long_Long()
+    data Unsigned_Long_Long_Int()
+    data Float()
+    data Double()
+    data Long_Double()
+    data Bool()
+    data Float_Complex()
+    data Double_Complex()
+    data Long_Double_Complex()
+    data TypedefName(name: Ident)
+    data Struct(name: Ident)
+    data StructDecln(named: Maybe[Ident], fields: FieldDecln[])
+    data Union(name: Ident)
+    data UnionDecln(named: Maybe[Ident], fields: FieldDecln[])
+    data Enum(name: Ident)
+    data EnumDecln(named: Maybe[Ident], variants: Ident[])
+
+
+data FieldDecln(fieldType: AnyType, name: Ident):
+    """data FieldDecln = FieldDecln Type Ident"""
+
+
+union Init:
+    """data Init = InitExpr Expr | InitList (NonEmpty InitItem)"""
+    data InitExpr(expr: Expr)
+    data InitList(items: InitItem[])
+
+
+data InitItem(named: Maybe[Ident], init: Init):
+    """data InitItem = InitItem (Maybe Ident) Init"""
+
+
+union Expr:
+    """data Expr -- everything that has a value"""
+    data Ident_(name: Ident)
+    data LitBool(value: bool)
+    data LitInt(value: int)
+    data LitFloat(value: float)
+    data LitDouble(value: float)
+    data LitString(value: str)
+    data Index(array: Expr, at: Expr)
+    data Funcall(func: Expr, args: Expr[])
+    data Dot(struct: Expr, field: Ident)
+    data Arrow(pointer: Expr, field: Ident)
+    data InitVal(initType: AnyType, items: InitItem[])
+    data UnaryOp(op: str, x: Expr)
+    data Cast(castType: AnyType, x: Expr)
+    data BinaryOp(op: str, x: Expr, y: Expr)
+    data Cond(test: Expr, yes: Expr, no: Expr)
+    data AssignOp(op: str, to: Expr, value: Expr)
+    data SizeOf(x: Expr)
+    data SizeOfType(sizeType: AnyType)
+
+    with:
+        def __add__(self, other: Expr) -> Expr = BinaryOp("+", T.cast(Expr, self), other)  # type: ignore[override]
+        def __sub__(self, other: Expr) -> Expr = BinaryOp("-", T.cast(Expr, self), other)
+        def __mul__(self, other: Expr) -> Expr = BinaryOp("*", T.cast(Expr, self), other)  # type: ignore[override]
+        def __mod__(self, other: Expr) -> Expr = BinaryOp("%", T.cast(Expr, self), other)
+
+
+union Stmt:
+    """data Stmt -- statements"""
+    data ExprStmt(expr: Expr)
+    data If(test: Expr, then: Stmt[])
+    data IfElse(test: Expr, then: Stmt[], otherwise: Stmt[])
+    data Switch(on: Expr, cases: Case[])
+    data While(test: Expr, body: Stmt[])
+    data For(start: Expr, test: Expr, step: Expr, body: Stmt[])
+    data ForInf(body: Stmt[])
+    data Continue()
+    data Break()
+    data Label(name: str, stmt: Stmt)
+    data Return(value: Maybe[Expr])
+
+
+union Case:
+    """data Case = Case Expr Stmt | Default Stmt"""
+    data Case_(value: Expr, stmt: Stmt)
+    data Default(stmt: Stmt)
+
+
+data Param(paramType: AnyType, name: Ident):
+    """data Param = Param Type Ident"""
+
+
+union Decln:
+    """
+    data Decln
+      = VarDecln (Maybe StorageSpec) Type Ident (Maybe Init)
+      | FunDecln (Maybe StorageSpec) Type Ident [Param]
+      | TypeDecln Type
+    """
+
+    data VarDecln(
+        storage: Maybe[StorageSpec],
+        declType: AnyType,
+        name: Ident,
+        init: Maybe[Init],
+    )
+
+    data FunDecln(
+        storage: Maybe[StorageSpec],
+        result: AnyType,
+        name: Ident,
+        params: Param[],
+    )
+
+    data TypeDecln(declType: AnyType)
+
+
+data FunDef(
+    storage: Maybe[StorageSpec],
+    result: AnyType,
+    name: Ident,
+    params: Param[],
+    declns: Decln[],
+    body: Stmt[],
+):
+    """data FunDef = FunDef (Maybe StorageSpec) Type Ident [Param] [Decln] [Stmt]"""
+
+
+data TransUnit(declns: Decln[], funs: FunDef[]):
+    """data TransUnit = TransUnit [Decln] [FunDef]"""
+
+
+case def decay:
+    """
+    decay :: Type -> Type
+    -- an array as what it is to a function: a pointer to its first element
+    """
+    type(tp: AnyType) -> AnyType
+    case(Array(inner, _)) = Ptr(inner)
+    case(tp) = tp
+
+
+# Printing. Documents are written with the precedences of C's grammar, and a type
+# around the name that it's the type of:
+
+
+_BINARY: T.Mapping[str, int] = {
+    "*": 13, "/": 13, "%": 13, "+": 12, "-": 12, "<<": 11, ">>": 11, "<": 10, ">": 10,
+    "<=": 10, ">=": 10, "==": 9, "!=": 9, "&": 8, "^": 7, "|": 6, "&&": 5, "||": 4,
+}
+_COND, _ASSIGN, _CAST, _UNARY, _POSTFIX = 3, 2, 14, 15, 16
+
+
+def _comma(docs: Doc$[]) -> Doc = hsep(punctuate(text(","), list(docs)))
+
+
+def _level(least: int, own: int, doc: Doc) -> Doc = parens(doc) if own < least else doc
+
+
+def _number(x: float, suffix: str) -> Doc = (
+    text("NAN") if isNaN(x)
+    else text("INFINITY") if isInfinite(x)
+    # (1.0e-2 is how Haskell shows it, and C reads that too)
+    else text(show(abs(x)) + suffix)
+)
+
+
+def expr(least: int, e: Expr) -> Doc:
+    """An expression, in parentheses if it binds less tightly than what it's in needs."""
+    match e:
+        case Ident_(name):
+            return text(name)
+        case LitBool(value):
+            return text("true" if value else "false")
+        case LitInt(value):
+            return _signed(least, value, text(str(abs(value))))
+        case LitFloat(value):
+            return _signed(least, value, _number(value, "f"))
+        case LitDouble(value):
+            return _signed(least, value, _number(value, ""))
+        case LitString(value):
+            return text('"' + "".join(_ESCAPES.get(c, c) for c in value) + '"')
+        case Index(array, at):
+            return expr(_POSTFIX, array) <> text("[") <> expr(0, at) <> text("]")
+        case Funcall(func, args):
+            return expr(_POSTFIX, func) <> parens(_comma(map(expr$(_ASSIGN), args)))
+        case Dot(struct, field):
+            return expr(_POSTFIX, struct) <> text(f".{field}")
+        case Arrow(pointer, field):
+            return expr(_POSTFIX, pointer) <> text(f"->{field}")
+        case InitVal(tp, items):
+            return parens(typeName(tp)) <> braces(_comma(map(_item, items)))
+        case UnaryOp(op, x):
+            return _level(
+                least,
+                _UNARY,
+                text(op) <> expr(_UNARY if op in ("++", "--") else _CAST, x),
+            )
+        case Cast(tp, x):
+            return _level(least, _CAST, parens(typeName(tp)) <> expr(_CAST, x))
+        case BinaryOp(op, x, y):
+            return _level(
+                least,
+                _BINARY[op],
+                _operand(op, _BINARY[op], x) <+> text(op) <+> _operand(
+                    op, _BINARY[op] + 1, y
+                ),
+            )
+        case Cond(test, yes, no):
+            return _level(
+                least,
+                _COND,
+                hsep(
+                    [
+                        expr(_COND + 1, test),
+                        text("?"),
+                        expr(0, yes),
+                        text(":"),
+                        expr(_COND, no),
+                    ]
+                ),
+            )
+        case AssignOp(op, to, value):
+            return _level(
+                least, _ASSIGN, expr(_UNARY, to) <+> text(op) <+> expr(_ASSIGN, value)
+            )
+        case SizeOf(x):
+            return _level(least, _UNARY, text("sizeof") <+> expr(_UNARY, x))
+        case SizeOfType(tp):
+            return _level(least, _UNARY, text("sizeof") <> parens(typeName(tp)))
+
+
+def _operand(op: str, least: int, e: Expr) -> Doc =
+    """
+    An operand, also in parentheses where C doesn't need them, but where people do
+    (and gcc warns without them).
+    """
+    (
+        parens(expr(0, e))
+        if e `isinstance` BinaryOp and e.op != op and (
+            op in ("&", "^", "|", "<<", ">>")
+            or (op == "||" and e.op == "&&")
+            or (op in _COMPARISONS and e.op in _COMPARISONS)
+        )
+        else expr(least, e)
+    )
+
+
+_COMPARISONS = ("<", ">", "<=", ">=", "==", "!=")
+
+
+def _signed(least: int, value: float, doc: Doc) -> Doc = (
+    _level(least, _UNARY, text("-") <> doc)
+    if value < 0 or str(value).startswith("-")
+    else doc
+)
+
+
+_ESCAPES = {
+    "'": "\\'",
+    '"': '\\"',
+    "\\": "\\\\",
+    "\a": "\\a",
+    "\b": "\\b",
+    "\f": "\\f",
+    "\n": "\\n",
+    "\r": "\\r", "\t": "\\t", "\v": "\\v",
+}
+
+
+case def _item:
+    type(item: InitItem) -> Doc
+    case(InitItem(Just(name), value)) = text(f".{name}") <+> text("=") <+> _init(value)
+    case(InitItem(_, value)) = _init(value)
+
+
+case def _init:
+    type(value: Init) -> Doc
+    case(InitExpr(e)) = expr(_ASSIGN, e)
+    case(InitList(items)) = braces(_comma(map(_item, items)))
+
+
+# What's before the name in a declaration, and around it:
+
+
+case def _specs:
+    type(tp: AnyType) -> Doc
+    case(TypeSpec(spec)) = _spec(spec)
+    case(Const(inner)) = text("const") <+> _specs(inner)
+    case(Restrict(inner)) = text("restrict") <+> _specs(inner)
+    case(Volatile(inner)) = text("volatile") <+> _specs(inner)
+    case(Ptr(inner)) = _specs(_qualified(inner)[1])
+    case(tp) = _specs(T.cast(T.Any, tp).inner)
+
+
+case def _spec:
+    type(spec: AnyTypeSpec) -> Doc
+    case(TypedefName(name)) = text(name)
+    case(Struct(name)) = text(f"struct {name}")
+    case(Union(name)) = text(f"union {name}")
+    case(Enum(name)) = text(f"enum {name}")
+    case(StructDecln(name, fields)) = _members("struct", name, fields)
+    case(UnionDecln(name, fields)) = _members("union", name, fields)
+    case(EnumDecln(name, variants)) = (
+        text("enum")
+        <+> _named(name)
+        <+> braces(hsep(punctuate(text(" ,"), [*map(text, variants)])))
+    )
+    case(spec) = text(
+        _KEYWORDS.get(type(spec).__name__, type(spec).__name__.replace("_", " ").lower())
+    )
+
+
+_KEYWORDS = {
+    "Bool": "_Bool",
+    "Float_Complex": "_Complex float",
+    "Double_Complex": "_Complex double",
+    "Long_Double_Complex": "long double _Complex",
+}
+
+
+def _named(name: Maybe[Ident]) -> Doc = text(name.x) if name `isinstance` Just else empty
+
+
+def _members(kind: str, name: Maybe[Ident], fields: FieldDecln[]) -> Doc =
+    _braced(
+        text(kind) <+> _named(name),
+        [_declared(field.fieldType, text(field.name)) <> semi for field in fields],
+    )
+
+
+case def _qualified:
+    """The qualifiers of a type, and the type that has them."""
+    type(tp: AnyType) -> (T.List[str]; AnyType)
+    case(Const(inner)) = (["const", *names], rest) where:
+        names, rest = _qualified(inner)
+    case(Restrict(inner)) = (["restrict", *names], rest) where:
+        names, rest = _qualified(inner)
+    case(Volatile(inner)) = (["volatile", *names], rest) where:
+        names, rest = _qualified(inner)
+    case(tp) = ([], tp)
+
+
+case def _around:
+    """What a type puts around what has it, which is a pointer's own if pointers are first."""
+    type(tp: AnyType, pointers: Doc?, declared: Doc) -> Doc
+    case(Ptr(inner), pointers, declared) = (
+        _around(rest, star if pointers is None else star <> pointers, declared)
+    ) where:
+        names, rest = _qualified(inner)
+        star = text("*") <> text("".join(name + " " for name in names))
+    case(Array(inner, size), pointers, declared) = _around(
+        inner,
+        None,
+        (declared if pointers is None else parens(pointers <> declared))
+        <> text("[") <> _size(size) <> text("]"),
+    )
+    case(Type(inner), pointers, declared) = (
+        _around(
+            inner, None, parens(declared if pointers is None else pointers <> declared)
+        )
+    )
+    case(TypeSpec(_), pointers, declared) = (
+        declared if pointers is None else pointers <> declared
+    )
+    case(tp, pointers, declared) = _around(T.cast(T.Any, tp).inner, pointers, declared)
+
+
+case def _size:
+    type(size: Maybe[Expr]) -> Doc
+    case(Just(e)) = expr(_ASSIGN, e)
+    case(Nothing()) = empty
+
+
+def _declared(tp: AnyType, declared: Doc) -> Doc = _specs(tp) <+> _around(
+    tp, None, declared
+)
+
+
+def typeName(tp: AnyType) -> Doc = _declared(tp, empty)
+
+
+def _stored(storage: Maybe[StorageSpec], doc: Doc) -> Doc =
+    text(type(storage.x).__name__.lower()) <+> doc if storage `isinstance` Just else doc
+
+
+def _params(params: Param[]) -> Doc = (
+    parens(_comma(_declared(param.paramType, text(param.name)) for param in params))
+    if params
+    else text("(void)")
+)
+
+
+case def _decln:
+    type(decln: Decln) -> Doc
+    case(VarDecln(storage, tp, name, Just(value))) = (
+        _stored(storage, _declared(tp, text(name))) <+> text("=") <+> _init(value)
+    )
+    case(VarDecln(storage, tp, name, _)) = _stored(storage, _declared(tp, text(name)))
+    case(FunDecln(storage, tp, name, params)) = (
+        _stored(storage, _declared(tp, text(name) <> _params(params)))
+    )
+    case(TypeDecln(tp)) = _specs(tp)
+
+
+def _braced(before: Doc, lines: Doc$[], after: Doc = rbrace) -> Doc =
+    """Something and a block, whose lines are indented."""
+    vcat([before <+> lbrace, nest(2, vcat(list(lines))), after])
+
+
+case def _stmt:
+    type(stmt: Stmt) -> Doc
+    case(ExprStmt(e)) = expr(0, e) <> semi
+    case(If(test, then)) = _braced(
+        text("if") <+> parens(expr(0, test)), map(_stmt, then)
+    )
+    case(IfElse(test, then, otherwise)) = vcat([
+        _braced(text("if") <+> parens(expr(0, test)), map(_stmt, then), empty),
+        _braced(text("} else"), map(_stmt, otherwise)),
+    ])
+    case(Switch(on, cases)) = (
+        _braced(text("switch") <+> parens(expr(0, on)), map(_case, cases))
+    )
+    case(While(test, body)) = (
+        _braced(text("while") <+> parens(expr(0, test)), map(_stmt, body))
+    )
+    case(For(start, test, step, body)) = _braced(
+        text("for") <+> parens(
+            (expr(0, start) <> semi) <+> (expr(0, test) <> semi) <+> expr(0, step)
+        ),
+        map(_stmt, body),
+    )
+    case(ForInf(body)) = _braced(text("for (;;)"), map(_stmt, body))
+    case(Continue()) = text("continue;")
+    case(Break()) = text("break;")
+    case(Label(name, stmt)) = text(f"{name}:") <+> _stmt(stmt)
+    case(Return(Just(e))) = text("return") <+> (expr(0, e) <> semi)
+    case(Return(_)) = text("return;")
+
+
+case def _case:
+    type(one: Case) -> Doc
+    case(Case_(value, stmt)) = (
+        (text("case") <+> (expr(_COND, value) <> text(":"))) <+> _stmt(stmt)
+    )
+    case(Default(stmt)) = text("default:") <+> _stmt(stmt)
+
+
+def _fundef(fun: FunDef) -> Doc =
+    _braced(
+        _stored(
+            fun.storage, _declared(fun.result, text(fun.name) <> _params(fun.params))
+        ),
+        [*(_decln(decln) <> semi for decln in fun.declns), *map(_stmt, fun.body)],
+    )
+
+
+def pretty(unit: TransUnit) -> Doc =
+    """
+    pretty :: TransUnit -> Doc
+    """
+    vcat([
+        *(_decln(decln) <> semi for decln in unit.declns),
+        *[
+            doc
+            for i, fun in enumerate(unit.funs)
+            for doc in ([text("")] if i > 0 or unit.declns else []) + [_fundef(fun)]
+        ],
+        text(""),
+    ])
+
+
+__all__ = [
+    "AnyType",
+    "AnyTypeSpec",
+    "Array",
+    "Arrow",
+    "AssignOp",
+    "Auto",
+    "BinaryOp",
+    "Bool",
+    "Break",
+    "Case",
+    "Case_",
+    "Cast",
+    "Char",
+    "Cond",
+    "Const",
+    "Continue",
+    "decay",
+    "Decln",
+    "Default",
+    "Dot",
+    "Double",
+    "Double_Complex",
+    "Enum",
+    "EnumDecln",
+    "Expr",
+    "expr",
+    "ExprStmt",
+    "Extern",
+    "FieldDecln",
+    "Float",
+    "Float_Complex",
+    "For",
+    "ForInf",
+    "Funcall",
+    "FunDecln",
+    "FunDef",
+    "Ident",
+    "Ident_",
+    "If",
+    "IfElse",
+    "Index",
+    "Init",
+    "InitExpr",
+    "InitItem",
+    "InitList",
+    "InitVal",
+    "Int",
+    "Label",
+    "LitBool",
+    "LitDouble",
+    "LitFloat",
+    "LitInt",
+    "LitString",
+    "Long",
+    "Long_Double",
+    "Long_Double_Complex",
+    "Long_Int",
+    "Long_Long",
+    "Long_Long_Int",
+    "Param",
+    "pretty",
+    "Ptr",
+    "Register",
+    "Restrict",
+    "Return",
+    "Short",
+    "Short_Int",
+    "Signed",
+    "Signed_Char",
+    "Signed_Int",
+    "Signed_Long",
+    "Signed_Long_Int",
+    "Signed_Long_Long",
+    "Signed_Long_Long_Int",
+    "Signed_Short",
+    "Signed_Short_Int",
+    "SizeOf",
+    "SizeOfType",
+    "Static",
+    "Stmt",
+    "StorageSpec",
+    "Struct",
+    "StructDecln",
+    "Switch",
+    "TransUnit",
+    "Type",
+    "TypeDecln",
+    "Typedef",
+    "TypedefName",
+    "typeName",
+    "TypeSpec",
+    "UnaryOp",
+    "Union",
+    "UnionDecln",
+    "Unsigned",
+    "Unsigned_Char",
+    "Unsigned_Int",
+    "Unsigned_Long",
+    "Unsigned_Long_Int",
+    "Unsigned_Long_Long",
+    "Unsigned_Long_Long_Int",
+    "Unsigned_Short",
+    "Unsigned_Short_Int",
+    "VarDecln",
+    "Void",
+    "Volatile",
+    "While",
+]

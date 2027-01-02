@@ -1,0 +1,226 @@
+"""
+Data.SBV.Tools.Overflow: whether arithmetic on words goes past what they can hold, and arithmetic
+that says so to `safe`.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import literalOf, SBool, SBV
+from prelude.Data.SBV.Core.Kind import (
+    KBounded,
+    Kind,
+    kindOfType,
+    KUnbounded,
+    showBaseKind,
+)
+from prelude.Data.SBV.Core.Model import (
+    blastLE,
+    fromBool,
+    ite,
+    msb,
+    sAnd,
+    sAssert,
+    sDiv,
+    sFromIntegral,
+    signExtend,
+    sNot,
+    sOr,
+    sTestBit,
+    zeroExtend,
+)
+from prelude.typevars import TypeForm
+
+operator +!
+operator -!
+operator *!
+operator /!
+
+
+def _word(x: SBV[T.Any]) -> KBounded = x.kind if x.kind `isinstance` KBounded else error(
+    f"Data.SBV.Tools.Overflow: expected a word, not {showBaseKind(x.kind)}"
+)
+
+
+def _wider(n: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """The same number in a word with more bits, which is signed if it's wanted to be."""
+    (signExtend if _word(x).signed else zeroExtend)(_word(x).size + n, x)
+
+
+def _outside(small: KBounded, x: SBV[T.Any]) -> SBool =
+    """Whether a number in a larger word doesn't fit into a smaller one."""
+    (x < low) | (x > high) where:
+        low = -(2 ** (small.size - 1)) if small.signed else 0
+        high = 2 ** (small.size - small.signed) - 1
+
+
+def _signed(n: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """A number as a larger word with a sign."""
+    sFromIntegral(
+        T.cast(T.Any, KBounded(True, _word(x).size + n)), x
+    )
+
+
+def bvAddO[A](x: SBV[A], y: SBV[A] | A) -> SBool =
+    """
+    bvAddO :: ArithOverflow a => a -> a -> SBool
+    -- whether a sum doesn't fit
+    """
+    _outside(_word(x), _wider(1, x) + _wider(1, other)) where:
+        other = _like(x, y)
+
+
+def bvSubO[A](x: SBV[A], y: SBV[A] | A) -> SBool =
+    """
+    bvSubO :: ArithOverflow a => a -> a -> SBool
+    """
+    _wide_difference(x, _like(x, y)) if _word(x).signed else x < _like(x, y)
+
+
+def _wide_difference(x: SBV[T.Any], y: SBV[T.Any]) -> SBool =
+    _outside(_word(x), _wider(1, x) - _wider(1, y))
+
+
+def bvMulO[A](x: SBV[A], y: SBV[A] | A) -> SBool =
+    """
+    bvMulO :: ArithOverflow a => a -> a -> SBool
+    """
+    _outside(_word(x), _wider(size, x) * _wider(size, _like(x, y))) where:
+        size = _word(x).size
+
+
+def bvDivO[A](x: SBV[A], y: SBV[A] | A) -> SBool =
+    """
+    bvDivO :: ArithOverflow a => a -> a -> SBool
+    -- only the smallest number divided by -1 doesn't fit
+    """
+    sAnd([bvNegO(x), _like(x, y) == -1]) if _word(x).signed else fromBool(False)
+
+
+def bvNegO[A](x: SBV[A]) -> SBool =
+    """
+    bvNegO :: ArithOverflow a => a -> SBool
+    """
+    x == -(2 ** (_word(x).size - 1)) if _word(x).signed else fromBool(False)
+
+
+def _like(x: SBV[T.Any], y: T.Any) -> SBV[T.Any] =
+    y if y `isinstance` SBV else literalOf(x.kind, y)
+
+
+def _checked(op: str, wrong: SBool, x: SBV[T.Any], result: SBV[T.Any]) -> SBV[T.Any] =
+    sAssert(f"{showBaseKind(x.kind)} {op} overflows", sNot(wrong), result)
+
+
+def (x: SBV[T.Any]) +! (y: T.Any) =
+    """
+    (+!) :: CheckedArithmetic a => SBV a -> SBV a -> SBV a
+    -- a sum, which has to fit
+    """
+    _checked("addition", bvAddO(x, y), x, x + y)
+
+
+def (x: SBV[T.Any]) -! (y: T.Any) =
+    """
+    (-!) :: CheckedArithmetic a => SBV a -> SBV a -> SBV a
+    """
+    _checked("subtraction", bvSubO(x, y), x, x - y)
+
+
+def (x: SBV[T.Any]) *! (y: T.Any) =
+    """
+    (*!) :: CheckedArithmetic a => SBV a -> SBV a -> SBV a
+    """
+    _checked("multiplication", bvMulO(x, y), x, x * y)
+
+
+def (x: SBV[T.Any]) /! (y: T.Any) =
+    """
+    (/!) :: CheckedArithmetic a => SBV a -> SBV a -> SBV a
+    """
+    _checked("division", bvDivO(x, y), x, sDiv(x, y))
+
+
+def negateChecked[A](x: SBV[A]) -> SBV[A] =
+    """
+    negateChecked :: CheckedArithmetic a => SBV a -> SBV a
+    """
+    _checked("unary negation", bvNegO(x), x, -x)
+
+
+def sFromIntegralO[B](tp: TypeForm[B], x: SBV[T.Any]) -> (SBV[B]; (SBool; SBool)) =
+    """
+    sFromIntegralO :: (Integral a, HasKind b, Num b, SymVal b) => SBV a -> (SBV b, (SBool, SBool))
+    -- a number in another type, and whether it's too small or too large for that
+    """
+    (sFromIntegral(tp, x), _too_far(tp if tp `isinstance` Kind else kindOfType(tp), x))
+
+
+case def _too_far:
+    type(kind: Kind, x: SBV[T.Any]) -> (SBool; SBool)
+    case(KUnbounded(), _) = (fromBool(False), fromBool(False))
+    case(KBounded(signed, size), x) = (number < low, number > high) where:
+        low = -(2 ** (size - 1)) if signed else 0
+        high = 2 ** (size - signed) - 1
+        number = x if x.kind `isinstance` KUnbounded else (
+            _signed(1, x)
+            if _word(x).size > size
+            else _signed(size - _word(x).size + 2, x)
+        )
+    case(kind, _) = error(
+        f"sFromIntegralO: expected whole numbers, not {showBaseKind(kind)}"
+    )
+
+
+def sFromIntegralChecked[B](tp: TypeForm[B], x: SBV[T.Any]) -> SBV[B] =
+    """
+    sFromIntegralChecked :: (Integral a, HasKind b, Num b, SymVal b) => SBV a -> SBV b
+    """
+    sAssert(
+        f"{text} underflows",
+        sNot(small),
+        sAssert(f"{text} overflows", sNot(large), result),
+    ) where:
+        result, (small, large) = sFromIntegralO(tp, x)
+        text = f"Casting from {showBaseKind(x.kind)} to {showBaseKind(result.kind)}"
+
+
+def _last_place(x: SBV[T.Any]) -> SBV[T.Any] =
+    """The highest place at which a number has a bit that's not the same as its sign."""
+    reduce(
+        (found, item) => ite(item[1] ^ msb(x), literalOf(places, item[0]), found),
+        enumerate(blastLE(x)[:-1]),
+        literalOf(places, 0),
+    ) where:
+        places = KBounded(False, _word(x).size.bit_length() + 1)
+
+
+def signedMulOverflow[A](x: SBV[A], y: SBV[A]) -> SBool =
+    """
+    signedMulOverflow :: SInt n -> SInt n -> SBool
+    -- the same as bvMulO for numbers with signs, by a faster way (Hacker's Delight's), which goes
+    --  by how many bits of each number aren't just copies of its sign
+    """
+    (x != 0) & (y != 0) & sOr([
+        _last_place(x) + _last_place(y) > size - 2,
+        sTestBit(product, size) ^ sTestBit(product, size - 1),
+    ]) where:
+        size = _word(x).size
+        product = _wider(1, x) * _wider(1, y)
+
+
+__all__ = [
+    "bvAddO",
+    "bvDivO",
+    "bvMulO",
+    "bvNegO",
+    "bvSubO",
+    "negateChecked",
+    "sFromIntegralChecked",
+    "sFromIntegralO",
+    "signedMulOverflow",
+    (+!).__name__,
+    (-!).__name__,
+    (*!).__name__,
+    (/!).__name__,
+]

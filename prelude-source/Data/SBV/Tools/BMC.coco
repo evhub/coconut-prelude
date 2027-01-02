@@ -1,0 +1,142 @@
+"""
+Data.SBV.Tools.BMC: bounded model checking, which looks for a state that's wrong (or wanted) among
+those that can be reached in no steps, in one step, in two steps, and so on.
+
+A state is a symbolic value, a tuple of them, or a data type whose fields they are; the annotation
+of the initial condition's argument says which.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Either, Just, Left, Maybe, Right
+from prelude.Data.SBV.Control import (
+    argumentType, checkSat, create, \pop, project, push, query, Sat, Unk,
+)
+from prelude.Data.SBV.Core.Model import Condition, sNot
+from prelude.Data.SBV.Core.Symbolic import (
+    constrain, defaultSMTCfg, io, Query, runSMTWith, SMTConfig, Symbolic,
+)
+
+#: an answer, or how many steps it took and every state on the way
+type _Found = Either[str, (int; T.List[T.Any])]
+
+
+def bmcRefute(
+    limit: Maybe[int],
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    goal: T.Any -> Condition,
+) -> IO[_Found] =
+    """
+    bmcRefute :: (Queriable IO st, res ~ QueryResult st) => Maybe Int -> Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> (st -> SBool) -> IO (Either String (Int, [res]))
+    -- look for a state where a goal isn't true: at most so many steps away, saying how it's going
+    --  or not, from the states that are initial, with steps between states that trans allows
+    """
+    bmcRefuteWith(defaultSMTCfg, limit, chatty, setup, initial, trans, goal)
+
+
+def bmcRefuteWith(
+    config: SMTConfig,
+    limit: Maybe[int],
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    goal: T.Any -> Condition,
+) -> IO[_Found] =
+    """
+    bmcRefuteWith :: SMTConfig -> Maybe Int -> Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> (st -> SBool) -> IO (Either String (Int, [res]))
+    """
+    _check(
+        ("BMC Refute", "Cannot refute the claim.", "Failing"),
+        config, limit, chatty, setup, initial, trans, goal ..> sNot,
+    )
+
+
+def bmcCover(
+    limit: Maybe[int],
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    goal: T.Any -> Condition,
+) -> IO[_Found] =
+    """
+    bmcCover :: (Queriable IO st, res ~ QueryResult st) => Maybe Int -> Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> (st -> SBool) -> IO (Either String (Int, [res]))
+    -- look for a state where a goal is true
+    """
+    bmcCoverWith(defaultSMTCfg, limit, chatty, setup, initial, trans, goal)
+
+
+def bmcCoverWith(
+    config: SMTConfig,
+    limit: Maybe[int],
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    goal: T.Any -> Condition,
+) -> IO[_Found] =
+    """
+    bmcCoverWith :: SMTConfig -> Maybe Int -> Bool -> Symbolic () -> (st -> SBool) -> (st -> st -> SBool) -> (st -> SBool) -> IO (Either String (Int, [res]))
+    """
+    _check(
+        ("BMC Cover", "Cover can't be established.", "Satisfying"),
+        config, limit, chatty, setup, initial, trans, goal,
+    )
+
+
+def _check(
+    texts: (str; str; str),
+    config: SMTConfig,
+    limit: Maybe[int],
+    chatty: bool,
+    setup: Symbolic[T.Any],
+    initial: T.Any -> Condition,
+    trans: (T.Any, T.Any) -> Condition,
+    wanted: T.Any -> Condition,
+) -> IO[_Found]:
+    what, bad, good = texts
+    tp = argumentType(initial)
+    say = text => io(putStrLn(f"{what}: {text}") if chatty else pure(()))
+
+    @do
+    async def run() -> Symbolic[_Found]:
+        await setup
+        state = await create(tp)
+        await constrain(initial(state))
+        return query(go(0, [state]))
+
+    @do
+    async def go(i: int, states: T.List[T.Any]) -> Query[_Found]:
+        if limit `isinstance` Just and i >= limit.x:
+            return pure(Left(f"{what} limit of {limit.x} reached. {bad}"))
+        await say(f"Iteration: {i}")
+        await push(1)
+        await constrain(wanted(states[-1]))
+        answer = await checkSat
+        if answer == Sat():
+            await say(f"{good} state found at iteration {i}")
+            return project(states).__fmap__(path => Right((i, path)))
+        if answer == Unk():
+            await say(f"Backend solver said unknown at iteration {i}")
+            return pure(Left(f"{what}: Solver said unknown in iteration {i}"))
+        await \pop(1)
+        following = await create(tp)
+        await constrain(trans(states[-1], following))
+        return go(i + 1, [*states, following])
+
+    return runSMTWith(config, run())
+
+
+__all__ = [
+    "bmcCover",
+    "bmcCoverWith",
+    "bmcRefute",
+    "bmcRefuteWith",
+]

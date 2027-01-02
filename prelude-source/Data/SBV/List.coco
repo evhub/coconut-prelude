@@ -1,0 +1,367 @@
+"""
+Data.SBV.List: symbolic lists, whose length isn't known either. Everything here works for symbolic
+strings too, whose elements are characters.
+
+The prelude's own solver doesn't know about lists, so questions about them need Z3.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import (
+    also_evaluates,
+    lifted,
+    literalOf,
+    make,
+    SBool,
+    SBV,
+)
+from prelude.Data.SBV.Core.Kind import (
+    symbolicKind,
+    KBool,
+    KChar,
+    Kind,
+    KList,
+    KString,
+    KUnbounded,
+)
+from prelude.Data.SBV.Core.Model import ite, sNot
+
+#: a list, or a string
+type _Seq = SBV[T.Any]
+
+
+def _element(xs: _Seq) -> Kind =
+    """What a list's elements are."""
+    KChar() if xs.kind == KString() else xs.kind.element if xs.kind `isinstance` KList else error(
+        f"Data.SBV.List: expected a list or a string, not an {symbolicKind(xs.kind)}"
+    )
+
+
+def _list_of(kind: Kind) -> Kind = KString() if kind == KChar() else KList(kind)
+
+
+def _whole(x: SBV[int] | int) -> SBV[int] = lifted(KUnbounded(), x)
+
+
+def _empty(xs: _Seq) -> _Seq = literalOf(xs.kind, "" if xs.kind == KString() else ())
+
+
+def \length(xs: _Seq) -> SBV[int] =
+    """
+    length :: SymVal a => SList a -> SInteger
+    """
+    make("length", None, (xs,), KUnbounded())
+
+
+def null(xs: _Seq) -> SBool =
+    """
+    null :: SymVal a => SList a -> SBool
+    """
+    \length(xs) == 0
+
+
+def nil(kind: Kind) -> _Seq =
+    """
+    nil :: SymVal a => SList a
+    -- an empty list, from the kind of its elements
+    """
+    literalOf(_list_of(kind), ())
+
+
+def singleton(x: SBV[T.Any]) -> _Seq =
+    """
+    singleton :: SymVal a => SBV a -> SList a
+    """
+    make("unit", None, (x,), _list_of(x.kind))
+
+
+def append(xs: _Seq, ys: T.Any) -> _Seq =
+    """
+    (++) :: SymVal a => SList a -> SList a -> SList a
+    """
+    make("++", None, (xs, lifted(xs.kind, ys)), xs.kind)
+
+
+def \concat(xss: _Seq[]) -> _Seq =
+    """
+    concat :: SymVal a => [SList a] -> SList a
+    -- a number of lists that's known, one after another
+    """
+    reduce(append, xss)
+
+
+def implode(xs: SBV[T.Any][]) -> _Seq =
+    """
+    implode :: SymVal a => [SBV a] -> SList a
+    -- a list from its elements, of which there's at least one
+    """
+    (
+        xs
+        |> map$(singleton)
+        |> list
+        |> \concat
+    )
+
+
+def cons(x: SBV[T.Any], xs: _Seq) -> _Seq =
+    """
+    (.:) :: SymVal a => SBV a -> SList a -> SList a
+    """
+    append(singleton(x), xs)
+
+
+def snoc(xs: _Seq, x: T.Any) -> _Seq =
+    """
+    snoc :: SymVal a => SList a -> SBV a -> SList a
+    """
+    append(xs, singleton(lifted(_element(xs), x)))
+
+
+def head(xs: _Seq) -> SBV[T.Any] =
+    """
+    head :: SymVal a => SList a -> SBV a
+    -- the first element, which can be anything if there's none
+    """
+    elemAt(xs, 0)
+
+
+def tail(xs: _Seq) -> _Seq =
+    """
+    tail :: SymVal a => SList a -> SList a
+    """
+    subList(xs, 1, \length(xs) - 1)
+
+
+def uncons(xs: _Seq) -> (SBV[T.Any]; _Seq) =
+    """
+    uncons :: SymVal a => SList a -> (SBV a, SList a)
+    """
+    (head(xs), tail(xs))
+
+
+def init(xs: _Seq) -> _Seq =
+    """
+    init :: SymVal a => SList a -> SList a
+    """
+    subList(xs, 0, \length(xs) - 1)
+
+
+def last(xs: _Seq) -> SBV[T.Any] =
+    """
+    last :: SymVal a => SList a -> SBV a
+    """
+    elemAt(xs, \length(xs) - 1)
+
+
+def \list_[B](
+    nilCase: SBV[B],
+    consCase: (SBV[T.Any], _Seq) -> SBV[B],
+    xs: _Seq,
+) -> SBV[B] =
+    """
+    list :: (SymVal a, SymVal b) => SBV b -> (SBV a -> SList a -> SBV b) -> SList a -> SBV b
+    -- one thing for an empty list, and another for one with a first element and a rest
+    """
+    ite(null(xs), nilCase, consCase(head(xs), tail(xs)))
+
+
+def listToListAt(xs: _Seq, i: SBV[int] | int) -> _Seq =
+    """
+    listToListAt :: SymVal a => SList a -> SInteger -> SList a
+    -- a list of only the element at some place, or an empty one
+    """
+    subList(xs, i, 1)
+
+
+def elemAt(xs: _Seq, i: SBV[int] | int) -> SBV[T.Any]:
+    """
+    elemAt :: SymVal a => SList a -> SInteger -> SBV a
+    -- the element at some place, which can be anything if there is none
+    """
+    place = _whole(i)
+    if xs.op == "literal" and place.op == "literal" and 0 <= place.info < len(xs.info):
+        return literalOf(_element(xs), xs.info[place.info])
+    return make("nth", None, (xs, place), _element(xs))
+
+
+def \elem(x: T.Any, xs: _Seq) -> SBool =
+    """
+    elem :: (Eq a, SymVal a) => SBV a -> SList a -> SBool
+    """
+    isInfixOf(singleton(lifted(_element(xs), x)), xs)
+
+
+def \notElem(x: T.Any, xs: _Seq) -> SBool =
+    """
+    notElem :: (Eq a, SymVal a) => SBV a -> SList a -> SBool
+    """
+    sNot(\elem(x, xs))
+
+
+def isInfixOf(xs: T.Any, ys: _Seq) -> SBool =
+    """
+    isInfixOf :: (Eq a, SymVal a) => SList a -> SList a -> SBool
+    """
+    make("contains", None, (ys, lifted(ys.kind, xs)), KBool())
+
+
+def isPrefixOf(xs: T.Any, ys: _Seq) -> SBool =
+    """
+    isPrefixOf :: (Eq a, SymVal a) => SList a -> SList a -> SBool
+    """
+    make("prefixOf", None, (lifted(ys.kind, xs), ys), KBool())
+
+
+def isSuffixOf(xs: T.Any, ys: _Seq) -> SBool =
+    """
+    isSuffixOf :: (Eq a, SymVal a) => SList a -> SList a -> SBool
+    """
+    make("suffixOf", None, (lifted(ys.kind, xs), ys), KBool())
+
+
+def take(n: SBV[int] | int, xs: _Seq) -> _Seq =
+    """
+    take :: SymVal a => SInteger -> SList a -> SList a
+    """
+    subList(xs, 0, n)
+
+
+def drop(n: SBV[int] | int, xs: _Seq) -> _Seq =
+    """
+    drop :: SymVal a => SInteger -> SList a -> SList a
+    """
+    ite(_whole(n) <= 0, xs, subList(xs, n, \length(xs) - n))
+
+
+def splitAt(n: SBV[int] | int, xs: _Seq) -> (_Seq; _Seq) =
+    """
+    splitAt :: SymVal a => SInteger -> SList a -> (SList a, SList a)
+    """
+    (take(n, xs), drop(n, xs))
+
+
+def subList(xs: _Seq, start: SBV[int] | int, size: SBV[int] | int) -> _Seq =
+    """
+    subList :: SymVal a => SList a -> SInteger -> SInteger -> SList a
+    -- a part of a list: from some place, and how long it is at most. It's empty if that place is
+    --  outside of the list
+    """
+    make("slice", None, (xs, _whole(start), _whole(size)), xs.kind)
+
+
+def replace(xs: _Seq, old: T.Any, new: T.Any) -> _Seq =
+    """
+    replace :: (Eq a, SymVal a) => SList a -> SList a -> SList a -> SList a
+    -- a list where the first time that one appears in it is replaced with another
+    """
+    make("replace", None, (xs, lifted(xs.kind, old), lifted(xs.kind, new)), xs.kind)
+
+
+def indexOf(xs: _Seq, ys: T.Any) -> SBV[int] =
+    """
+    indexOf :: (Eq a, SymVal a) => SList a -> SList a -> SInteger
+    -- where a list appears in another one, or -1
+    """
+    offsetIndexOf(xs, ys, 0)
+
+
+def offsetIndexOf(xs: _Seq, ys: T.Any, start: SBV[int] | int) -> SBV[int] =
+    """
+    offsetIndexOf :: (Eq a, SymVal a) => SList a -> SList a -> SInteger -> SInteger
+    -- where it does for the first time from some place on
+    """
+    make("indexOf", None, (xs, lifted(xs.kind, ys), _whole(start)), KUnbounded())
+
+
+def strToNat(s: SBV[str]) -> SBV[int] =
+    """
+    strToNat :: SString -> SInteger
+    -- the number that a string's digits are, or -1
+    """
+    make("toNat", None, (s,), KUnbounded())
+
+
+def natToStr(n: SBV[int]) -> SBV[str] =
+    """
+    natToStr :: SInteger -> SString
+    -- a number's digits, or an empty string for a negative one
+    """
+    make("fromNat", None, (n,), KString())
+
+
+# What these are for values that are known:
+
+
+def _found_at(xs: T.Any, ys: T.Any, start: int) -> int =
+    next(
+        (i for i in range(start, len(xs) - len(ys) + 1) if xs[i : i + len(ys)] == ys), -1
+    ) if 0 <= start <= len(xs) else -1
+
+
+def _replaced(xs: T.Any, old: T.Any, new: T.Any) -> T.Any =
+    xs if place < 0 else xs[:place] + new + xs[place + len(old) :] where:
+        place = _found_at(xs, old, 0)
+
+
+def _sliced(xs: T.Any, start: int, size: int) -> T.Any =
+    xs[start : start + size] if 0 <= start and size > 0 else xs[:0]
+
+
+def _number_from(s: str) -> int = int(s) if s and all("0" <= c <= "9" for c in s) else -1
+
+
+def _on_values(func: (...) -> T.Any) -> (...) -> T.Any =
+    (_info, _kind, *args) => func(*map(.info, args))
+
+
+also_evaluates(fd{
+    "length": _on_values(len),
+    "unit": (_info, _kind, x) => x.info if x.kind == KChar() else (x.info,),
+    "++": _on_values((+)),
+    "slice": _on_values(_sliced),
+    "contains": _on_values((xs, ys) => _found_at(xs, ys, 0) >= 0),
+    "prefixOf": _on_values((xs, ys) => ys[: len(xs)] == xs),
+    "suffixOf": _on_values(
+        (xs, ys) => len(xs) <= len(ys) and ys[len(ys) - len(xs) :] == xs
+    ),
+    "indexOf": _on_values(_found_at),
+    "replace": _on_values(_replaced),
+    "toNat": _on_values(_number_from),
+    "fromNat": _on_values(n => str(n) if n >= 0 else ""),
+})
+
+
+__all__ = [
+    "append",
+    "concat",
+    "cons",
+    "drop",
+    "elem",
+    "elemAt",
+    "head",
+    "implode",
+    "indexOf",
+    "init",
+    "isInfixOf",
+    "isPrefixOf",
+    "isSuffixOf",
+    "last",
+    "length",
+    "list_",
+    "listToListAt",
+    "natToStr",
+    "nil",
+    "notElem",
+    "null",
+    "offsetIndexOf",
+    "replace",
+    "singleton",
+    "snoc",
+    "splitAt",
+    "strToNat",
+    "subList",
+    "tail",
+    "take",
+    "uncons",
+]

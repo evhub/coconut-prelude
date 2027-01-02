@@ -1,0 +1,440 @@
+"""
+Data.Massiv.Array.Ops.Fold: what there is of all elements together, or of each row or column.
+
+The functions whose names start with i also get the index. Dimensions are counted from the
+inner one, so foldlWithin(1, ...) folds each row of a matrix, and 2 each column.
+"""
+
+import builtins as _builtins
+import math as _math
+import typing as T
+
+from prelude.base.classes import bind, mappend, mempty, pure, seqM
+from prelude.base.types import Ordering, EQ, GT, LT
+from prelude.Data.Massiv.Array.Ops.Map import imap
+from prelude.Data.Massiv.Array.Ops.Slice import innerSlices, outerSlices
+from prelude.Data.Massiv.Core import (
+    Array,
+    Dim,
+    fromDims,
+    indices,
+    insertDim_,
+    numWorkers,
+    pulled,
+    pullOutSz_,
+    SizeEmptyException,
+    throwing,
+)
+
+
+def fold(arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    fold :: (Monoid e, Index ix, Source r e) => Array r ix e -> e
+    """
+    foldMono(ident, arr)
+
+
+def foldMono[A, M](func: A -> M, arr: Array[T.Any, A]) -> M =
+    """
+    foldMono :: (Index ix, Source r e, Monoid m) => (e -> m) -> Array r ix e -> m
+    """
+    reduce(mappend, map(func, arr.elements()), T.cast(T.Any, mempty))
+
+
+def ifoldMono[Ix, A, M](func: (Ix, A) -> M, arr: Array[Ix, A]) -> M =
+    """
+    ifoldMono :: (Index ix, Source r e, Monoid m) => (ix -> e -> m) -> Array r ix e -> m
+    """
+    foldMono(ident, imap(func, arr))
+
+
+def foldSemi[A, M](func: A -> M, start: M, arr: Array[T.Any, A]) -> M =
+    """
+    foldSemi :: (Index ix, Source r e, Semigroup m) => (e -> m) -> m -> Array r ix e -> m
+    """
+    reduce(T.cast(T.Any, mappend), map(func, arr.elements()), start)
+
+
+def ifoldSemi[Ix, A, M](func: (Ix, A) -> M, start: M, arr: Array[Ix, A]) -> M =
+    foldSemi(ident, start, imap(func, arr))
+
+
+def foldOuterSlice[M](func: Array[T.Any, T.Any] -> M, arr: Array[T.Any, T.Any]) -> M =
+    """
+    foldOuterSlice :: (Index ix, Source r e, Monoid m) => (Array r (Lower ix) e -> m) -> Array r ix e -> m
+    -- of each row of a matrix
+    """
+    foldMono(func, outerSlices(arr))
+
+
+def foldInnerSlice[M](func: Array[T.Any, T.Any] -> M, arr: Array[T.Any, T.Any]) -> M =
+    """
+    foldInnerSlice :: (Source r e, Index ix, Monoid m) => (Array D (Lower ix) e -> m) -> Array r ix e -> m
+    -- of each column of a matrix
+    """
+    foldMono(func, innerSlices(arr))
+
+
+def ifoldOuterSlice[M](
+    func: (int, Array[T.Any, T.Any]) -> M,
+    arr: Array[T.Any, T.Any],
+) -> M =
+    ifoldMono(func, outerSlices(arr))
+
+
+def ifoldInnerSlice[M](
+    func: (int, Array[T.Any, T.Any]) -> M,
+    arr: Array[T.Any, T.Any],
+) -> M =
+    ifoldMono(func, innerSlices(arr))
+
+
+def _nonempty(arr: Array[T.Any, T.Any]) -> T.Any$[]:
+    if len(arr) == 0:
+        raise SizeEmptyException(arr.size)
+    return arr.elements()
+
+
+def minimum_(arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    minimum' :: (Shape r ix, Source r e, Ord e) => Array r ix e -> e
+    """
+    min(_nonempty(arr))
+
+
+def maximum_(arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    maximum' :: (Shape r ix, Source r e, Ord e) => Array r ix e -> e
+    """
+    max(_nonempty(arr))
+
+
+minimumM = throwing(minimum_)
+maximumM = throwing(maximum_)
+
+
+def \sum(arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    sum :: (Index ix, Source r e, Num e) => Array r ix e -> e
+    """
+    reduce((+), arr.elements(), 0)
+
+
+def product(arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    product :: (Index ix, Source r e, Num e) => Array r ix e -> e
+    """
+    _math.prod(arr.elements())
+
+
+def and_(arr: Array[T.Any, bool]) -> bool = _builtins.all(arr.elements())
+def or_(arr: Array[T.Any, bool]) -> bool = _builtins.any(arr.elements())
+
+
+def \all[E](pred: E -> bool, arr: Array[T.Any, E]) -> bool =
+    """
+    all :: (Index ix, Source r e) => (e -> Bool) -> Array r ix e -> Bool
+    """
+    _builtins.all(map(pred, arr.elements()))
+
+
+def \any[E](pred: E -> bool, arr: Array[T.Any, E]) -> bool =
+    """
+    any :: (Index ix, Source r e) => (e -> Bool) -> Array r ix e -> Bool
+    """
+    _builtins.any(map(pred, arr.elements()))
+
+
+def elem[E](x: E, arr: Array[T.Any, E]) -> bool = x in arr.elements()
+
+
+def eqArrays[A, B](
+    eq: (A, B) -> bool,
+    a: Array[T.Any, A],
+    b: Array[T.Any, B],
+) -> bool =
+    """
+    eqArrays :: (Index ix, Source r1 e1, Source r2 e2) => (e1 -> e2 -> Bool) -> Array r1 ix e1 -> Array r2 ix e2 -> Bool
+    """
+    a.size == b.size and _builtins.all(map(eq, a.elements(), b.elements()))
+
+
+def compareArrays[A, B](
+    cmp: (A, B) -> Ordering,
+    a: Array[T.Any, A],
+    b: Array[T.Any, B],
+) -> Ordering =
+    """
+    compareArrays :: (Index ix, Source r1 e1, Source r2 e2) => (e1 -> e2 -> Ordering) -> Array r1 ix e1 -> Array r2 ix e2 -> Ordering
+    -- goes by their sizes first
+    """
+    (
+        LT() if a.size < b.size
+        else GT() if b.size < a.size
+        else next((x for x in map(cmp, a.elements(), b.elements()) if x != EQ()), EQ())
+    )
+
+
+# Folds from one side, in order:
+
+
+def foldlS[A, E](func: (A, E) -> A, acc: A, arr: Array[T.Any, E]) -> A =
+    """
+    foldlS :: (Index ix, Source r e) => (a -> e -> a) -> a -> Array r ix e -> a
+    """
+    reduce(func, arr.elements(), acc)
+
+
+def ifoldlS[Ix, A, E](func: (A, Ix, E) -> A, acc: A, arr: Array[Ix, E]) -> A =
+    """
+    ifoldlS :: (Index ix, Source r e) => (a -> ix -> e -> a) -> a -> Array r ix e -> a
+    """
+    reduce(
+        (x, found) => func(x, *T.cast(T.Any, found)),
+        zip(indices(arr.size), arr.elements()),
+        acc,
+    )
+
+
+def foldrS[A, E](func: (E, A) -> A, acc: A, arr: Array[T.Any, E]) -> A =
+    """
+    foldrS :: (Index ix, Source r e) => (e -> a -> a) -> a -> Array r ix e -> a
+    """
+    reduce((x, e) => func(e, x), reversed(arr.values), acc)
+
+
+def ifoldrS[Ix, A, E](func: (Ix, E, A) -> A, acc: A, arr: Array[Ix, E]) -> A =
+    """
+    ifoldrS :: (Index ix, Source r e) => (ix -> e -> a -> a) -> a -> Array r ix e -> a
+    """
+    reduce(
+        ((x, found) => func(found[0], found[1], x)),
+        reversed(list(zip(indices(arr.size), arr.elements()))),
+        acc,
+    )
+
+
+def ifoldlM(func: (...) -> T.Any, acc: T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    ifoldlM :: (Index ix, Source r e, Monad m) => (a -> ix -> e -> m a) -> a -> Array r ix e -> m a
+    """
+    _foldM(
+        (x, found) => func(x, *found), acc, list(zip(indices(arr.size), arr.elements()))
+    )
+
+
+def _foldM(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    xs: T.List[T.Any],
+    i: int = 0,
+) -> T.Any =
+    pure(acc) if i >= len(xs) else (
+        func(acc, xs[i]) if i == len(xs) - 1
+        else func(acc, xs[i]) `bind` (x => _foldM(func, x, xs, i + 1))
+    )
+
+
+def foldlM(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    """
+    foldlM :: (Index ix, Source r e, Monad m) => (a -> e -> m a) -> a -> Array r ix e -> m a
+    """
+    _foldM(func, acc, list(arr.elements()))
+
+
+def foldlM_(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    foldlM(func, acc, arr) `seqM` pure(())
+
+
+def ifoldlM_(func: (...) -> T.Any, acc: T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    ifoldlM(func, acc, arr) `seqM` pure(())
+
+
+def foldrM(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    """
+    foldrM :: (Index ix, Source r e, Monad m) => (e -> a -> m a) -> a -> Array r ix e -> m a
+    """
+    _foldM((x, e) => func(e, x), acc, list(arr.values[::-1]))
+
+
+# Folds along one dimension:
+
+
+def ifoldlWithin[A, E](
+    dim: Dim,
+    func: (T.Any, A, E) -> A,
+    acc: A,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, A] =
+    """
+    ifoldlWithin' :: (Index ix, Source r e) => Dim -> (ix -> a -> e -> a) -> a -> Array r ix e -> Array D (Lower ix) a
+    """
+    _within(dim, arr, ixs => reduce((x, ix) => func(ix, x, arr.at(ix)), ixs, acc))
+
+
+def ifoldrWithin[A, E](
+    dim: Dim,
+    func: (T.Any, E, A) -> A,
+    acc: A,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, A] =
+    """
+    ifoldrWithin' :: (Index ix, Source r e) => Dim -> (ix -> e -> a -> a) -> a -> Array r ix e -> Array D (Lower ix) a
+    """
+    _within(dim, arr, ixs => reduce((x, ix) => func(ix, arr.at(ix), x), ixs[::-1], acc))
+
+
+def _within(
+    dim: Dim,
+    arr: Array[T.Any, T.Any],
+    func: T.List[T.Any] -> T.Any,
+) -> Array[T.Any, T.Any] =
+    """What a function has for the indices along a dimension."""
+    pulled(arr.comp, fromDims(tuple(rest)), ix => func(
+        [insertDim_(ix, dim, i) for i in range(tuple(n)[0])]
+    )) where:
+        n, rest = pullOutSz_(arr.size, dim)
+
+
+def foldlWithin[A, E](
+    dim: Dim,
+    func: (A, E) -> A,
+    acc: A,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, A] =
+    """
+    foldlWithin' :: (Index ix, Source r e) => Dim -> (a -> e -> a) -> a -> Array r ix e -> Array D (Lower ix) a
+    """
+    ifoldlWithin(dim, (_, x, e) => func(x, e), acc, arr)
+
+
+def foldrWithin[A, E](
+    dim: Dim,
+    func: (E, A) -> A,
+    acc: A,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, A] =
+    """
+    foldrWithin' :: (Index ix, Source r e) => Dim -> (e -> a -> a) -> a -> Array r ix e -> Array D (Lower ix) a
+    """
+    ifoldrWithin(dim, (_, e, x) => func(e, x), acc, arr)
+
+
+def foldWithin(dim: Dim, arr: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    """
+    foldWithin' :: (Source r a, Monoid a, Index ix) => Dim -> Array r ix a -> Array D (Lower ix) a
+    """
+    foldlWithin(dim, mappend, mempty, arr)
+
+
+foldlInner = foldlWithin$(1)
+foldrInner = foldrWithin$(1)
+ifoldlInner = ifoldlWithin$(1)
+ifoldrInner = ifoldrWithin$(1)
+foldInner = foldWithin$(1)
+
+
+# Folds of what each thread has folded:
+
+
+def _parts(arr: Array[T.Any, T.Any]) -> T.List[T.Tuple[T.Any, ...]] =
+    [
+        part for part in (
+            *(arr.values[i * size : (i + 1) * size] for i in range(workers)),
+            arr.values[workers * size :],
+        ) if part
+    ] where:
+        workers = numWorkers(arr.comp)
+        size = len(arr) // workers
+
+
+def foldlP(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    combine: (T.Any, T.Any) -> T.Any,
+    start: T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    """
+    foldlP :: (MonadIO m, Index ix, Source r e) => (a -> e -> a) -> a -> (b -> a -> b) -> b -> Array r ix e -> m b
+    -- each thread's part is folded by func, and then what there is of them by combine
+    """
+    reduce(combine, thread_map(part => reduce(func, part, acc), _parts(arr)), start)
+
+
+def foldrP(
+    func: (T.Any, T.Any) -> T.Any,
+    acc: T.Any,
+    combine: (T.Any, T.Any) -> T.Any,
+    start: T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    """
+    foldrP :: (MonadIO m, Index ix, Source r e) => (e -> a -> a) -> a -> (a -> b -> b) -> b -> Array r ix e -> m b
+    """
+    reduce(
+        ((x, folded) => combine(folded, x)),
+        thread_map(
+            part => reduce((x, e) => func(e, x), reversed(part), acc), _parts(arr)[::-1]
+        ),
+        start,
+    )
+
+
+__all__ = [
+    "all",
+    "and_",
+    "any",
+    "compareArrays",
+    "elem",
+    "eqArrays",
+    "fold",
+    "foldInner",
+    "foldInnerSlice",
+    "foldlInner",
+    "foldlM",
+    "foldlM_",
+    "foldlP",
+    "foldlS",
+    "foldlWithin",
+    "foldMono",
+    "foldOuterSlice",
+    "foldrInner",
+    "foldrM",
+    "foldrP",
+    "foldrS",
+    "foldrWithin",
+    "foldSemi",
+    "foldWithin",
+    "ifoldInnerSlice",
+    "ifoldlInner",
+    "ifoldlM",
+    "ifoldlM_",
+    "ifoldlS",
+    "ifoldlWithin",
+    "ifoldMono",
+    "ifoldOuterSlice",
+    "ifoldrInner",
+    "ifoldrS",
+    "ifoldrWithin",
+    "ifoldSemi",
+    "maximum_",
+    "maximumM",
+    "minimum_",
+    "minimumM",
+    "or_",
+    "product",
+    "sum",
+]

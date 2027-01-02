@@ -1,0 +1,1111 @@
+"""
+Data.Massiv.Vector: functions of vectors, and streams.
+
+The functions whose names start with s give a stream (DS), which calculates each element when it's
+needed. That's what functions have to give whose result's size isn't known, such as sfilter, and
+there are also infinite ones:
+
+    stake(5, sfilter(x => x % 3 == 0, siterate((. + 1), 1)))    # 3, 6, 9, 12, 15
+
+They take any array, whose elements they go through in order.
+"""
+
+import builtins as _builtins
+import prelude.Data.Massiv.Core as _Core
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.foldable import mapM_, traverse
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Massiv.Array.Ops.Construct import (
+    empty, enumFromN, enumFromStepN, singleton, \range, rangeInclusive, \replicate,
+)
+from prelude.Data.Massiv.Array.Manifest import findIndex, fromList
+from prelude.Data.Massiv.Array.Ops.Fold import _foldM
+from prelude.Data.Massiv.Core import *  # NOQA (re-exported)
+from prelude.Data.Massiv.Core import (
+    Array,
+    Comp,
+    DS,
+    indices,
+    manifest,
+    pulled,
+    pushed,
+    SizeEmptyException,
+    SizeSubregionException,
+    streamed,
+    Sz,
+    throwing,
+    Vector,
+)
+
+
+type _Any = Array[T.Any, T.Any]
+
+
+_zip: T.Any = zip
+
+
+def slength(arr: _Any) -> Maybe[Sz] =
+    """
+    slength :: Stream r ix e => Array r ix e -> Maybe Sz1
+    -- Nothing if it isn't known yet
+    """
+    nothing if arr._sz is None else Just(Sz(arr._sz.totalElem))
+
+
+def _indexed(arr: _Any) -> T.Any$[] =
+    """The elements with their indices."""
+    _zip(count() if arr.representation == DS else indices(arr.size), arr.elements())
+
+
+def _done(x: T.Any, arr: T.Any) -> T.Any = x
+
+
+# Parts:
+
+
+def _part[E](start: int, n: int, v: Vector[E]) -> Vector[E] =
+    """n elements from a place, which have to be there."""
+    (
+        manifest(v.representation, v.comp, n, v.values[start : start + n])
+        if v.isManifest
+        else pulled(v.comp, n, i => v.at(i + start))
+    )
+
+
+def _nonempty(v: _Any) -> int:
+    if len(v) == 0:
+        raise SizeEmptyException(v.size)
+    return len(v)
+
+
+def head_[E](v: Vector[E]) -> E = v[_nonempty(v) and 0]
+def last_[E](v: Vector[E]) -> E = v[_nonempty(v) - 1]
+def init_[E](v: Vector[E]) -> Vector[E] = _part(0, _nonempty(v) - 1, v)
+def tail_[E](v: Vector[E]) -> Vector[E] = _part(1, _nonempty(v) - 1, v)
+def uncons_[E](v: Vector[E]) -> (E; Vector[E]) = (head_(v), tail_(v))
+def unsnoc_[E](v: Vector[E]) -> (Vector[E]; E) = (init_(v), last_(v))
+
+
+def shead_[E](arr: Array[T.Any, E]) -> E:
+    """
+    shead' :: Stream r Ix1 e => Vector r e -> e
+    """
+    found = tuple(arr.elements()$[:1])
+    if not found:
+        raise SizeEmptyException(Sz(0))
+    return found[0]
+
+
+headM = throwing(head_)
+lastM = throwing(last_)
+initM = throwing(init_)
+tailM = throwing(tail_)
+unconsM = throwing(uncons_)
+unsnocM = throwing(unsnoc_)
+sheadM = throwing(shead_)
+
+
+def init[E](v: Vector[E]) -> Vector[E] =
+    """
+    init :: Source r e => Vector r e -> Vector r e
+    -- also of an empty one
+    """
+    _part(0, max(0, len(v) - 1), v)
+
+
+def tail[E](v: Vector[E]) -> Vector[E] = drop(1, v)
+
+
+def slice_[E](start: int, n: int, v: Vector[E]) -> Vector[E]:
+    """
+    slice' :: Source r e => Ix1 -> Sz1 -> Vector r e -> Vector r e
+    """
+    if not 0 <= start <= start + n <= len(v):
+        raise SizeSubregionException(v.size, start, Sz(n))
+    return _part(start, n, v)
+
+
+sliceM = throwing(slice_)
+
+
+def \slice[E](start: int, n: int, v: Vector[E]) -> Vector[E] =
+    """
+    slice :: Source r e => Ix1 -> Sz1 -> Vector r e -> Vector r e
+    -- as much of it as there is
+    """
+    _part(first, max(0, min(n, len(v) - first)), v) where:
+        first = min(max(0, start), len(v))
+
+
+def take[E](n: int, v: Vector[E]) -> Vector[E] =
+    """
+    take :: Source r e => Sz1 -> Vector r e -> Vector r e
+    """
+    sliceAt(n, v)[0]
+
+
+def drop[E](n: int, v: Vector[E]) -> Vector[E] =
+    """
+    drop :: Source r e => Sz1 -> Vector r e -> Vector r e
+    """
+    sliceAt(n, v)[1]
+
+
+def sliceAt[E](n: int, v: Vector[E]) -> (Vector[E]; Vector[E]) =
+    """
+    sliceAt :: Source r e => Sz1 -> Vector r e -> (Vector r e, Vector r e)
+    """
+    sliceAt_(min(max(0, n), len(v)), v)
+
+
+def sliceAt_[E](n: int, v: Vector[E]) -> (Vector[E]; Vector[E]) =
+    """
+    sliceAt' :: Source r e => Sz1 -> Vector r e -> (Vector r e, Vector r e)
+    """
+    (slice_(0, n, v), slice_(n, len(v) - n, v))
+
+
+def take_[E](n: int, v: Vector[E]) -> Vector[E] = slice_(0, n, v)
+def drop_[E](n: int, v: Vector[E]) -> Vector[E] = slice_(n, len(v) - n, v)
+
+
+takeM = throwing(take_)
+dropM = throwing(drop_)
+sliceAtM = throwing(sliceAt_)
+
+
+def takeWhile[E](pred: E -> bool, v: Vector[E]) -> Vector[E] =
+    """
+    takeWhile :: Manifest r e => (e -> Bool) -> Vector r e -> Vector r e
+    """
+    take(_how_many(pred, v), v)
+
+
+def dropWhile[E](pred: E -> bool, v: Vector[E]) -> Vector[E] =
+    """
+    dropWhile :: Manifest r e => (e -> Bool) -> Vector r e -> Vector r e
+    """
+    drop(_how_many(pred, v), v)
+
+
+def _how_many(pred: T.Any -> bool, v: _Any) -> int =
+    """How many elements at the start a condition holds for."""
+    next((i for i, x in enumerate(v.elements()) if not pred(x)), len(v))
+
+
+def sslice[E](start: int, n: int, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    sslice :: Stream r Ix1 e => Ix1 -> Sz1 -> Vector r e -> Vector DS e
+    """
+    stake(n, sdrop(start, arr))
+
+
+def stake[E](n: int, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    stake :: Stream r Ix1 e => Sz1 -> Vector r e -> Vector DS e
+    """
+    streamed(() => arr.elements()$[: max(0, n)])
+
+
+def sdrop[E](n: int, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    sdrop :: Stream r Ix1 e => Sz1 -> Vector r e -> Vector DS e
+    """
+    streamed(() => arr.elements()$[max(0, n) :])
+
+
+# Making vectors:
+
+
+#: sempty :: Vector DS e
+sempty: Vector[T.Any] = streamed(() => ())
+
+
+def ssingleton[E](x: E) -> Vector[E] = sfromList((x,))
+
+
+def cons[E](x: E, v: Vector[E]) -> Vector[E] =
+    """
+    cons :: (Size r, Load r Ix1 e) => e -> Vector r e -> Vector DL e
+    """
+    pushed(v.comp, len(v) + 1, () => (x,) :: v.elements())
+
+
+def snoc[E](v: Vector[E], x: E) -> Vector[E] =
+    """
+    snoc :: (Size r, Load r Ix1 e) => Vector r e -> e -> Vector DL e
+    """
+    pushed(v.comp, len(v) + 1, () => v.elements() :: (x,))
+
+
+def sreplicate[E](n: int, x: E) -> Vector[E] = sgenerate(n, const(x))
+
+
+def generate[E](comp: Comp, n: int, func: int -> E) -> Vector[E] =
+    """
+    generate :: Comp -> Sz1 -> (Ix1 -> e) -> Vector D e
+    """
+    pulled(comp, n, func)
+
+
+def sgenerate[E](n: int, func: int -> E) -> Vector[E] =
+    """
+    sgenerate :: Sz1 -> (Ix1 -> e) -> Vector DS e
+    """
+    streamed(() => map(func, _builtins.range(n)), sz=Sz(max(0, n)))
+
+
+def siterate[E](func: E -> E, x: E) -> Vector[E] =
+    """
+    siterate :: (e -> e) -> e -> Vector DS e
+    -- x, func(x), func(func(x)), and so on, without an end
+    """
+    streamed(() => iterate(func, x))
+
+
+def siterateN[E](n: int, func: E -> E, x: E) -> Vector[E] = stake(n, siterate(func, x))
+
+
+def sunfoldr[S, E](func: S -> Maybe[(E; S)], state: S) -> Vector[E] =
+    """
+    sunfoldr :: (s -> Maybe (e, s)) -> s -> Vector DS e
+    """
+    streamed(() => unfold(s => _pair(func(s)), state))
+
+
+case def _pair:
+    """unfold stops at None, rather than at Nothing."""
+    type(step: Maybe[T.Any]) -> T.Any
+    case(Just(pair)) = pair
+    case(Nothing()) = None
+
+
+def sunfoldrN[S, E](n: int, func: S -> Maybe[(E; S)], state: S) -> Vector[E] =
+    """
+    sunfoldrN :: Sz1 -> (s -> Maybe (e, s)) -> s -> Vector DS e
+    -- at most n elements
+    """
+    stake(n, sunfoldr(func, state))
+
+
+def sunfoldrExactN[S, E](n: int, func: S -> (E; S), state: S) -> Vector[E] =
+    """
+    sunfoldrExactN :: Sz1 -> (s -> (e, s)) -> s -> Vector DS e
+    """
+    streamed(sunfoldrN(n, s => Just(func(s)), state).elements, sz=Sz(max(0, n)))
+
+
+def senumFromN(x: T.Any, n: int) -> Vector[T.Any] = senumFromStepN(x, 1, n)
+
+
+def senumFromStepN(x: T.Any, step: T.Any, n: int) -> Vector[T.Any] =
+    """
+    senumFromStepN :: Num e => e -> e -> Sz1 -> Vector DS e
+    """
+    sgenerate(n, i => x + i * step)
+
+
+def sappend[E](a: Vector[E], b: Vector[E]) -> Vector[E] = sconcat([a, b])
+
+
+def sconcat[E](vs: Vector[E]$[]) -> Vector[E] =
+    """
+    sconcat :: Stream r Ix1 e => [Vector r e] -> Vector DS e
+    """
+    streamed(() => flatten(v.elements() for v in all_)) where:
+        all_ = reiterable(vs)
+
+
+def sfromList[E](xs: E$[]) -> Vector[E] =
+    """
+    sfromList :: [e] -> Vector DS e
+    """
+    streamed(() => again) where:
+        again = reiterable(xs)
+
+
+def sfromListN[E](n: int, xs: E$[]) -> Vector[E] = stake(n, sfromList(xs))
+
+
+def stoList[E](arr: Array[T.Any, E]) -> T.List[E] =
+    """
+    stoList :: Stream r ix e => Array r ix e -> [e]
+    """
+    list(arr.elements())
+
+
+# Making them with actions:
+
+
+def _gathered(actions: T.Any) -> T.Any = traverse(ident, actions) |> fmap$(sfromList)
+
+
+def sreplicateM(n: int, action: T.Any) -> T.Any =
+    """
+    sreplicateM :: Monad m => Sz1 -> m e -> m (Vector DS e)
+    """
+    _gathered([action] * n)
+
+
+def sgenerateM(n: int, func: int -> T.Any) -> T.Any =
+    """
+    sgenerateM :: Monad m => Sz1 -> (Ix1 -> m e) -> m (Vector DS e)
+    """
+    traverse(func, list(_builtins.range(n))) |> fmap$(sfromList)
+
+
+def siterateNM(n: int, func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    siterateNM :: Monad m => Sz1 -> (e -> m e) -> e -> m (Vector DS e)
+    -- starts with what the action gives for x
+    """
+    sunfoldrExactNM(n, x => func(x) |> fmap$(y => (y, y)), x)
+
+
+def sunfoldrM(func: T.Any -> T.Any, state: T.Any) -> T.Any =
+    """
+    sunfoldrM :: Monad m => (s -> m (Maybe (e, s))) -> s -> m (Vector DS e)
+    """
+    _unfolded(None, func, state, None)
+
+
+def sunfoldrNM(n: int, func: T.Any -> T.Any, state: T.Any) -> T.Any =
+    """
+    sunfoldrNM :: Monad m => Sz1 -> (s -> m (Maybe (e, s))) -> s -> m (Vector DS e)
+    """
+    _unfolded(n, func, state, None)
+
+
+def sunfoldrExactNM(n: int, func: T.Any -> T.Any, state: T.Any) -> T.Any =
+    """
+    sunfoldrExactNM :: Monad m => Sz1 -> (s -> m (e, s)) -> s -> m (Vector DS e)
+    """
+    _unfolded(n, s => func(s) |> fmap$(Just), state, None)
+
+
+case def _unfolded:
+    """found holds the elements so far, the last one first, as pairs."""
+    type(left: int?, func: T.Any -> T.Any, state: T.Any, found: T.Any) -> T.Any
+    case(0, _, _, found) = pure(_reversed(found))
+    case(left, func, state, found) = func(state) `bind` (step => (
+        pure(_reversed(found)) if step == nothing
+        else _unfolded(left and left - 1, func, step.x[1], (step.x[0], found))
+    ))
+
+
+def _reversed(found: T.Any) -> Vector[T.Any] =
+    sfromList(tuple(unfold(ident, found))[::-1])
+
+
+# Going through them:
+
+
+def smap[A, B](func: A -> B, arr: Array[T.Any, A]) -> Vector[B] =
+    """
+    smap :: Stream r ix a => (a -> b) -> Array r ix a -> Vector DS b
+    """
+    streamed(() => map(func, arr.elements()), sz=_known(arr))
+
+
+def _known(arr: _Any) -> Sz? = arr._sz and Sz(arr._sz.totalElem)
+
+
+def simap[A, B](func: (T.Any, A) -> B, arr: Array[T.Any, A]) -> Vector[B] =
+    """
+    simap :: Stream r ix a => (ix -> a -> b) -> Array r ix a -> Vector DS b
+    """
+    streamed(() => starmap(func, _indexed(arr)), sz=_known(arr))
+
+
+def straverse(func: T.Any -> T.Any, arr: _Any) -> T.Any =
+    """
+    straverse :: (Stream r ix a, Applicative f) => (a -> f b) -> Array r ix a -> f (Vector DS b)
+    """
+    traverse(func, stoList(arr)) |> fmap$(sfromList)
+
+
+def sitraverse(func: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    """
+    sitraverse :: (Stream r ix a, Applicative f) => (ix -> a -> f b) -> Array r ix a -> f (Vector DS b)
+    """
+    traverse((def ((ix, x)) => func(ix, x)), list(_indexed(arr))) |> fmap$(sfromList)
+
+
+smapM = straverse
+simapM = sitraverse
+
+
+def smapM_(func: T.Any -> T.Any, arr: _Any) -> T.Any = mapM_(func, stoList(arr))
+
+
+def simapM_(func: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    mapM_((def ((ix, x)) => func(ix, x)), list(_indexed(arr)))
+
+
+def sforM(arr: _Any, func: T.Any -> T.Any) -> T.Any = smapM(func, arr)
+def siforM(arr: _Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = simapM(func, arr)
+def sforM_(arr: _Any, func: T.Any -> T.Any) -> T.Any = smapM_(func, arr)
+def siforM_(arr: _Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = simapM_(func, arr)
+
+
+# Several at once, as far as all of them go:
+
+
+def szip(a: _Any, b: _Any) -> Vector[T.Any] =
+    """
+    szip :: Vector r1 a -> Vector r2 b -> Vector DS (a, b)
+    """
+    streamed(() => _zip(a.elements(), b.elements()))
+
+
+def szip3(a: _Any, b: _Any, c: _Any) -> Vector[T.Any] =
+    """
+    szip3 :: Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector DS (a, b, c)
+    """
+    streamed(() => _zip(a.elements(), b.elements(), c.elements()))
+
+
+def szip4(a: _Any, b: _Any, c: _Any, d: _Any) -> Vector[T.Any] =
+    """
+    szip4 :: Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector DS (a, b, c, d)
+    """
+    streamed(() => _zip(a.elements(), b.elements(), c.elements(), d.elements()))
+
+
+def szip5(a: _Any, b: _Any, c: _Any, d: _Any, e: _Any) -> Vector[T.Any] =
+    """
+    szip5 :: Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> Vector DS (a, b, c, d, e)
+    """
+    streamed(
+        () => _zip(a.elements(), b.elements(), c.elements(), d.elements(), e.elements())
+    )
+
+
+def szip6(a: _Any, b: _Any, c: _Any, d: _Any, e: _Any, f: _Any) -> Vector[T.Any] =
+    """
+    szip6 :: Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> Vector r6 f -> Vector DS (a, b, c, d, e, f)
+    """
+    streamed(
+        () => _zip(
+            a.elements(),
+            b.elements(),
+            c.elements(),
+            d.elements(),
+            e.elements(),
+            f.elements(),
+        )
+    )
+
+
+def szipWith(func: (...) -> T.Any, a: _Any, b: _Any) -> Vector[T.Any] =
+    """
+    szipWith :: (a -> b -> z) -> Vector r1 a -> Vector r2 b -> Vector DS z
+    """
+    smap(xs => func(*xs), szip(a, b))
+
+
+def sizipWith(func: (...) -> T.Any, a: _Any, b: _Any) -> Vector[T.Any] =
+    simap((i, xs) => func(i, *xs), szip(a, b))
+
+
+def szipWithM(func: (...) -> T.Any, a: _Any, b: _Any) -> T.Any =
+    """
+    szipWithM :: Monad m => (a -> b -> m z) -> Vector r1 a -> Vector r2 b -> m (Vector DS z)
+    """
+    smapM(xs => func(*xs), szip(a, b))
+
+
+def sizipWithM(func: (...) -> T.Any, a: _Any, b: _Any) -> T.Any =
+    simapM((i, xs) => func(i, *xs), szip(a, b))
+
+
+def szipWithM_(func: (...) -> T.Any, a: _Any, b: _Any) -> T.Any =
+    smapM_(xs => func(*xs), szip(a, b))
+
+
+def sizipWithM_(func: (...) -> T.Any, a: _Any, b: _Any) -> T.Any =
+    simapM_((i, xs) => func(i, *xs), szip(a, b))
+
+
+def szipWith3(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> Vector[T.Any] =
+    """
+    szipWith3 :: (a -> b -> c -> z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector DS z
+    """
+    smap(xs => func(*xs), szip3(a, b, c))
+
+
+def sizipWith3(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> Vector[T.Any] =
+    simap((i, xs) => func(i, *xs), szip3(a, b, c))
+
+
+def szipWith3M(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> T.Any =
+    """
+    szipWith3M :: Monad m => (a -> b -> c -> m z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> m (Vector DS z)
+    """
+    smapM(xs => func(*xs), szip3(a, b, c))
+
+
+def sizipWith3M(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> T.Any =
+    simapM((i, xs) => func(i, *xs), szip3(a, b, c))
+
+
+def szipWith3M_(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> T.Any =
+    smapM_(xs => func(*xs), szip3(a, b, c))
+
+
+def sizipWith3M_(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any) -> T.Any =
+    simapM_((i, xs) => func(i, *xs), szip3(a, b, c))
+
+
+def szipWith4(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+) -> Vector[T.Any] =
+    """
+    szipWith4 :: (a -> b -> c -> d -> z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector DS z
+    """
+    smap(xs => func(*xs), szip4(a, b, c, d))
+
+
+def sizipWith4(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+) -> Vector[T.Any] =
+    simap((i, xs) => func(i, *xs), szip4(a, b, c, d))
+
+
+def szipWith4M(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any, d: _Any) -> T.Any =
+    """
+    szipWith4M :: Monad m => (a -> b -> c -> d -> m z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> m (Vector DS z)
+    """
+    smapM(xs => func(*xs), szip4(a, b, c, d))
+
+
+def sizipWith4M(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any, d: _Any) -> T.Any =
+    simapM((i, xs) => func(i, *xs), szip4(a, b, c, d))
+
+
+def szipWith4M_(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any, d: _Any) -> T.Any =
+    smapM_(xs => func(*xs), szip4(a, b, c, d))
+
+
+def sizipWith4M_(func: (...) -> T.Any, a: _Any, b: _Any, c: _Any, d: _Any) -> T.Any =
+    simapM_((i, xs) => func(i, *xs), szip4(a, b, c, d))
+
+
+def szipWith5(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> Vector[T.Any] =
+    """
+    szipWith5 :: (a -> b -> c -> d -> e -> z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> Vector DS z
+    """
+    smap(xs => func(*xs), szip5(a, b, c, d, e))
+
+
+def sizipWith5(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> Vector[T.Any] =
+    simap((i, xs) => func(i, *xs), szip5(a, b, c, d, e))
+
+
+def szipWith5M(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> T.Any =
+    """
+    szipWith5M :: Monad m => (a -> b -> c -> d -> e -> m z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> m (Vector DS z)
+    """
+    smapM(xs => func(*xs), szip5(a, b, c, d, e))
+
+
+def sizipWith5M(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> T.Any =
+    simapM((i, xs) => func(i, *xs), szip5(a, b, c, d, e))
+
+
+def szipWith5M_(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> T.Any =
+    smapM_(xs => func(*xs), szip5(a, b, c, d, e))
+
+
+def sizipWith5M_(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+) -> T.Any =
+    simapM_((i, xs) => func(i, *xs), szip5(a, b, c, d, e))
+
+
+def szipWith6(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> Vector[T.Any] =
+    """
+    szipWith6 :: (a -> b -> c -> d -> e -> f -> z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> Vector r6 f -> Vector DS z
+    """
+    smap(xs => func(*xs), szip6(a, b, c, d, e, f))
+
+
+def sizipWith6(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> Vector[T.Any] =
+    simap((i, xs) => func(i, *xs), szip6(a, b, c, d, e, f))
+
+
+def szipWith6M(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> T.Any =
+    """
+    szipWith6M :: Monad m => (a -> b -> c -> d -> e -> f -> m z) -> Vector r1 a -> Vector r2 b -> Vector r3 c -> Vector r4 d -> Vector r5 e -> Vector r6 f -> m (Vector DS z)
+    """
+    smapM(xs => func(*xs), szip6(a, b, c, d, e, f))
+
+
+def sizipWith6M(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> T.Any =
+    simapM((i, xs) => func(i, *xs), szip6(a, b, c, d, e, f))
+
+
+def szipWith6M_(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> T.Any =
+    smapM_(xs => func(*xs), szip6(a, b, c, d, e, f))
+
+
+def sizipWith6M_(
+    func: (...) -> T.Any,
+    a: _Any,
+    b: _Any,
+    c: _Any,
+    d: _Any,
+    e: _Any,
+    f: _Any,
+) -> T.Any =
+    simapM_((i, xs) => func(i, *xs), szip6(a, b, c, d, e, f))
+
+
+# Leaving some out:
+
+
+def sfilter[E](pred: E -> bool, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    sfilter :: Stream r ix e => (e -> Bool) -> Array r ix e -> Vector DS e
+    """
+    streamed(() => filter(pred, arr.elements()))
+
+
+def sifilter[E](pred: (T.Any, E) -> bool, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    sifilter :: Stream r ix e => (ix -> e -> Bool) -> Array r ix e -> Vector DS e
+    """
+    streamed(() => (x for ix, x in _indexed(arr) if pred(ix, x)))
+
+
+def sfilterM(pred: T.Any -> T.Any, arr: _Any) -> T.Any =
+    """
+    sfilterM :: (Stream r ix e, Applicative f) => (e -> f Bool) -> Array r ix e -> f (Vector DS e)
+    """
+    sifilterM((_, x) => pred(x), arr)
+
+
+def sifilterM(pred: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    """
+    sifilterM :: (Stream r ix e, Applicative f) => (ix -> e -> f Bool) -> Array r ix e -> f (Vector DS e)
+    """
+    simapMaybeM(
+        (ix, x) => pred(ix, x) |> fmap$(kept => Just(x) if kept else nothing), arr
+    )
+
+
+def smapMaybe[A, B](func: A -> Maybe[B], arr: Array[T.Any, A]) -> Vector[B] =
+    """
+    smapMaybe :: Stream r ix a => (a -> Maybe b) -> Array r ix a -> Vector DS b
+    """
+    scatMaybes(smap(func, arr))
+
+
+def simapMaybe[A, B](func: (T.Any, A) -> Maybe[B], arr: Array[T.Any, A]) -> Vector[B] =
+    """
+    simapMaybe :: Stream r ix a => (ix -> a -> Maybe b) -> Array r ix a -> Vector DS b
+    """
+    scatMaybes(simap(func, arr))
+
+
+def scatMaybes[E](arr: Array[T.Any, Maybe[E]]) -> Vector[E] =
+    """
+    scatMaybes :: Stream r ix (Maybe a) => Array r ix (Maybe a) -> Vector DS a
+    """
+    streamed(() => (T.cast(T.Any, x).x for x in arr.elements() if x != nothing))
+
+
+def smapMaybeM(func: T.Any -> T.Any, arr: _Any) -> T.Any =
+    """
+    smapMaybeM :: (Stream r ix a, Applicative f) => (a -> f (Maybe b)) -> Array r ix a -> f (Vector DS b)
+    """
+    straverse(func, arr) |> fmap$(scatMaybes)
+
+
+def simapMaybeM(func: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    """
+    simapMaybeM :: (Stream r ix a, Applicative f) => (ix -> a -> f (Maybe b)) -> Array r ix a -> f (Vector DS b)
+    """
+    sitraverse(func, arr) |> fmap$(scatMaybes)
+
+
+# Folds:
+
+
+def sfoldl[A, E](func: (A, E) -> A, acc: A, arr: Array[T.Any, E]) -> A =
+    """
+    sfoldl :: Stream r ix e => (a -> e -> a) -> a -> Array r ix e -> a
+    """
+    reduce(func, arr.elements(), acc)
+
+
+def sifoldl[A, E](func: (A, T.Any, E) -> A, acc: A, arr: Array[T.Any, E]) -> A =
+    """
+    sifoldl :: Stream r ix e => (a -> ix -> e -> a) -> a -> Array r ix e -> a
+    """
+    reduce((x, found) => func(x, *T.cast(T.Any, found)), _indexed(arr), acc)
+
+
+def sfoldlM(func: (T.Any, T.Any) -> T.Any, acc: T.Any, arr: _Any) -> T.Any =
+    """
+    sfoldlM :: (Stream r ix e, Monad m) => (a -> e -> m a) -> a -> Array r ix e -> m a
+    """
+    _foldM(func, acc, stoList(arr))
+
+
+def sifoldlM(func: (...) -> T.Any, acc: T.Any, arr: _Any) -> T.Any =
+    """
+    sifoldlM :: (Stream r ix e, Monad m) => (a -> ix -> e -> m a) -> a -> Array r ix e -> m a
+    """
+    _foldM((x, found) => func(x, *T.cast(T.Any, found)), acc, list(_indexed(arr)))
+
+
+def sfoldlM_(func: (T.Any, T.Any) -> T.Any, acc: T.Any, arr: _Any) -> T.Any =
+    sfoldlM(func, acc, arr) `seqM` pure(())
+
+
+def sifoldlM_(func: (...) -> T.Any, acc: T.Any, arr: _Any) -> T.Any =
+    sifoldlM(func, acc, arr) `seqM` pure(())
+
+
+def _some(arr: _Any) -> T.List[T.Any]:
+    found = stoList(arr)
+    if not found:
+        raise SizeEmptyException(Sz(0))
+    return found
+
+
+def sfoldl1_[E](func: (E, E) -> E, arr: Array[T.Any, E]) -> E =
+    """
+    sfoldl1' :: Stream r ix e => (e -> e -> e) -> Array r ix e -> e
+    """
+    reduce(func, _some(arr))
+
+
+def sfoldl1M(func: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    """
+    sfoldl1M :: (Stream r ix e, MonadThrow m) => (e -> e -> m e) -> Array r ix e -> m e
+    """
+    throwing(_some)(arr) `bind` (xs => _foldM(func, xs[0], xs[1:]))
+
+
+def sfoldl1M_(func: (T.Any, T.Any) -> T.Any, arr: _Any) -> T.Any =
+    sfoldl1M(func, arr) `seqM` pure(())
+
+
+def sor(arr: Array[T.Any, bool]) -> bool = _builtins.any(arr.elements())
+def sand(arr: Array[T.Any, bool]) -> bool = _builtins.all(arr.elements())
+
+
+def sany[E](pred: E -> bool, arr: Array[T.Any, E]) -> bool =
+    """
+    sany :: Stream r ix e => (e -> Bool) -> Array r ix e -> Bool
+    """
+    _builtins.any(map(pred, arr.elements()))
+
+
+def sall[E](pred: E -> bool, arr: Array[T.Any, E]) -> bool =
+    """
+    sall :: Stream r ix e => (e -> Bool) -> Array r ix e -> Bool
+    """
+    _builtins.all(map(pred, arr.elements()))
+
+
+def ssum(arr: _Any) -> T.Any = sfoldl((+), 0, arr)
+def sproduct(arr: _Any) -> T.Any = sfoldl((*), 1, arr)
+def smaximum_(arr: _Any) -> T.Any = max(_some(arr))
+def sminimum_(arr: _Any) -> T.Any = min(_some(arr))
+
+
+smaximumM = throwing(smaximum_)
+sminimumM = throwing(sminimum_)
+
+
+# Scans:
+
+
+def sprescanl[A, E](func: (A, E) -> A, acc: A, arr: Array[T.Any, E]) -> Vector[A] =
+    """
+    sprescanl :: Stream r ix e => (a -> e -> a) -> a -> Array r ix e -> Vector DS a
+    -- without the last result
+    """
+    streamed(() => map(_done, scan(func, arr.elements(), acc), arr.elements()))
+
+
+def spostscanl[A, E](func: (A, E) -> A, acc: A, arr: Array[T.Any, E]) -> Vector[A] =
+    """
+    spostscanl :: Stream r ix e => (a -> e -> a) -> a -> Array r ix e -> Vector DS a
+    -- without what it starts with
+    """
+    sdrop(1, sscanl(func, acc, arr))
+
+
+def spostscanlAcc[A, C, E](
+    func: (C, E) -> (A; C),
+    acc: C,
+    arr: Array[T.Any, E],
+) -> Vector[A] =
+    """
+    spostscanlAcc :: Stream r ix e => (c -> e -> (a, c)) -> c -> Array r ix e -> Vector DS a
+    """
+    smap(.[0], spostscanl(
+        ((last, x) => func(last[1], x)), T.cast(T.Any, (None, acc)), arr
+    ))
+
+
+def sscanl[A, E](func: (A, E) -> A, acc: A, arr: Array[T.Any, E]) -> Vector[A] =
+    """
+    sscanl :: Stream r ix e => (a -> e -> a) -> a -> Array r ix e -> Vector DS a
+    """
+    streamed(() => scan(func, arr.elements(), acc))
+
+
+def sscanl1[E](func: (E, E) -> E, arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    sscanl1 :: Stream r ix e => (e -> e -> e) -> Array r ix e -> Vector DS e
+    """
+    streamed(() => scan(func, arr.elements()))
+
+
+__all__ = [
+    "cons",
+    "drop",
+    "drop_",
+    "dropM",
+    "dropWhile",
+    "empty",
+    "enumFromN",
+    "enumFromStepN",
+    "findIndex",
+    "fromList",
+    "generate",
+    "head_",
+    "headM",
+    "init",
+    "init_",
+    "initM",
+    "last_",
+    "lastM",
+    "range",
+    "rangeInclusive",
+    "replicate",
+    "sall",
+    "sand",
+    "sany",
+    "sappend",
+    "scatMaybes",
+    "sconcat",
+    "sdrop",
+    "sempty",
+    "senumFromN",
+    "senumFromStepN",
+    "sfilter",
+    "sfilterM",
+    "sfoldl",
+    "sfoldl1_",
+    "sfoldl1M",
+    "sfoldl1M_",
+    "sfoldlM",
+    "sfoldlM_",
+    "sforM",
+    "sforM_",
+    "sfromList",
+    "sfromListN",
+    "sgenerate",
+    "sgenerateM",
+    "shead_",
+    "sheadM",
+    "sifilter",
+    "sifilterM",
+    "sifoldl",
+    "sifoldlM",
+    "sifoldlM_",
+    "siforM",
+    "siforM_",
+    "simap",
+    "simapM",
+    "simapM_",
+    "simapMaybe",
+    "simapMaybeM",
+    "singleton",
+    "siterate",
+    "siterateN",
+    "siterateNM",
+    "sitraverse",
+    "sizipWith",
+    "sizipWith3",
+    "sizipWith3M",
+    "sizipWith3M_",
+    "sizipWith4",
+    "sizipWith4M",
+    "sizipWith4M_",
+    "sizipWith5",
+    "sizipWith5M",
+    "sizipWith5M_",
+    "sizipWith6",
+    "sizipWith6M",
+    "sizipWith6M_",
+    "sizipWithM",
+    "sizipWithM_",
+    "slength",
+    "slice",
+    "slice_",
+    "sliceAt",
+    "sliceAt_",
+    "sliceAtM",
+    "sliceM",
+    "smap",
+    "smapM",
+    "smapM_",
+    "smapMaybe",
+    "smapMaybeM",
+    "smaximum_",
+    "smaximumM",
+    "sminimum_",
+    "sminimumM",
+    "snoc",
+    "sor",
+    "spostscanl",
+    "spostscanlAcc",
+    "sprescanl",
+    "sproduct",
+    "sreplicate",
+    "sreplicateM",
+    "sscanl",
+    "sscanl1",
+    "ssingleton",
+    "sslice",
+    "ssum",
+    "stake",
+    "stoList",
+    "straverse",
+    "sunfoldr",
+    "sunfoldrExactN",
+    "sunfoldrExactNM",
+    "sunfoldrM",
+    "sunfoldrN",
+    "sunfoldrNM",
+    "szip",
+    "szip3",
+    "szip4",
+    "szip5",
+    "szip6",
+    "szipWith",
+    "szipWith3",
+    "szipWith3M",
+    "szipWith3M_",
+    "szipWith4",
+    "szipWith4M",
+    "szipWith4M_",
+    "szipWith5",
+    "szipWith5M",
+    "szipWith5M_",
+    "szipWith6",
+    "szipWith6M",
+    "szipWith6M_",
+    "szipWithM",
+    "szipWithM_",
+    "tail",
+    "tail_",
+    "tailM",
+    "take",
+    "take_",
+    "takeM",
+    "takeWhile",
+    "uncons_",
+    "unconsM",
+    "unsnoc_",
+    "unsnocM",
+]
+
+__all__.extend(_Core.__all__)  # NOQA (re-exported; pyright reads this form)

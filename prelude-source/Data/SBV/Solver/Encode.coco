@@ -1,0 +1,1173 @@
+"""
+Data.SBV.Solver.Encode: what symbolic values are for the search: a condition is a literal, a word
+its bits (from the lowest), and a number a sum of Simplex's variables. Operations
+become clauses, by Tseitin's transformation.
+"""
+
+import typing as T
+from fractions import Fraction
+from math import gcd, lcm
+
+from prelude.Data.SBV.Core.Data import (
+    asArray,
+    BINDERS,
+    choose,
+    construct,
+    FALSE,
+    inOrder,
+    literalOf,
+    make,
+    sameAs,
+    SBV,
+    substitute,
+    TRUE,
+    variable,
+)
+from prelude.Data.SBV.Core.Kind import (
+    symbolicKind,
+    sizeOf,
+    constructors,
+    isRecursive,
+    KADT,
+    KArray,
+    KBool,
+    KBounded,
+    KChar,
+    Kind,
+    KReal,
+    KSet,
+    KTuple,
+    KUnbounded,
+)
+from prelude.Data.SBV.Solver.Search import Arithmetic, Undecided
+from prelude.Data.SBV.Solver.Simplex import exact, Linear, near, Near
+
+
+#: a word, from its lowest bit
+type Word = T.List[int]
+
+
+#: a sum of variables with factors, and a number
+data Sum(parts: Linear, constant: T.Any):
+    """A number."""
+
+
+data Parts(tag: T.Any, fields: T.Any[]):
+    """A tuple, or a value of a data type: the number of its constructor, and each one's fields."""
+
+
+data Opaque(node: SBV[T.Any]):
+    """An array, about which only what's read from it is known."""
+
+
+data Applied(args: T.Any[], result: T.Any, node: SBV[T.Any]):
+    """What a function gives for some arguments."""
+
+
+data Quantified(holds: int, variables: T.Tuple[SBV[T.Any], ...], body: SBV[T.Any]):
+    """A literal that means that something is true of everything."""
+
+
+#: how many bits a character has
+_CHAR = 21
+
+
+class Encoder:
+    """
+    Encodes values for a search, each one once. With a width, whole numbers only have that many
+    bits, so that they can be multiplied with each other, but then not finding any doesn't mean
+    that there aren't any.
+    """
+
+    def __init__(self, width: int? = None) -> None:
+        self.search = Arithmetic()  # NOQA (initialization)
+        self.width = width  # NOQA (initialization)
+        self.known: T.Dict[SBV[T.Any], T.Any] = {}  # NOQA (initialization)
+        self.gates: T.Dict[T.Any, int] = {}  # NOQA (initialization)
+        self.sums: T.Dict[T.Any, int] = {}  # NOQA (initialization)
+        #: for literals that say whether an odd number of others are true, which those are
+        self.parities: T.Dict[int, T.FrozenSet[int]] = {}  # NOQA (initialization)
+        self.products: T.Dict[T.Any, T.Any] = {}  # NOQA (initialization)
+        self.factors: T.List[(Sum; Sum; Sum)] = []  # NOQA (initialization)
+        self.indicators: T.Dict[int, int] = {}  # NOQA (initialization)
+        #: where functions and arrays have been looked at
+        self.applied: T.Dict[T.Any, T.List[Applied]] = {}  # NOQA (initialization)
+        self.keys: T.Dict[Kind, T.List[SBV[T.Any]]] = {}  # NOQA (initialization)
+        #: for each kind of keys, one that nobody has looked at, and how many it isn't
+        self.elsewhere: T.Dict[Kind, SBV[T.Any]] = {}  # NOQA (initialization)
+        self.apart: T.Dict[Kind, int] = {}  # NOQA (initialization)
+        self.equalities: T.List[(int; SBV[T.Any]; SBV[T.Any])] = []  # NOQA (initialization)
+        self.quantified: T.List[Quantified] = []  # NOQA (initialization)
+        self.matched: T.Set[T.Any] = set()  # NOQA (initialization)
+        #: whether something only has some of its properties, so that a solution has to be checked
+        self.inexact = False  # NOQA (initialization)
+
+    # Literals:
+
+    def both(self, x: int, y: int) -> int:
+        """The literal that two others are both true."""
+        if x == -1 or y == -1 or x == -y:
+            return -1
+        if x == 1 or x == y:
+            return y
+        if y == 1:
+            return x
+        key = ("and", min(x, y), max(x, y))
+        if key not in self.gates:
+            new = self.search.literal()
+            self.gates[key] = new  # NOQA (a cache)
+            self.search.clause([-new, x])
+            self.search.clause([-new, y])
+            self.search.clause([new, -x, -y])
+        return self.gates[key]
+
+    def either(self, x: int, y: int) -> int = -self.both(-x, -y)
+
+    def differ(self, x: int, y: int) -> int:
+        """Whether one of two literals is true, but not both."""
+        if abs(x) == 1:
+            return -y if x == 1 else y
+        if abs(y) == 1:
+            return -x if y == 1 else x
+        if abs(x) == abs(y):
+            return -1 if x == y else 1
+        a, b = sorted((abs(x), abs(y)))
+        parts = self.parity(a) ^ self.parity(b)
+        if len(parts) < 2:
+            # the same as one of the parts, or as nothing
+            only = next(iter(parts), -1)
+            return only if (x > 0) == (y > 0) else -only
+        key = ("xor", parts) if len(parts) <= _MANY else ("xor", a, b)
+        if key not in self.gates:
+            new = self.search.literal()
+            if len(parts) <= _MANY:
+                self.parities[new] = parts  # NOQA (a cache)
+            self.gates[key] = new  # NOQA (a cache)
+            self.search.clause([-new, a, b])
+            self.search.clause([-new, -a, -b])
+            self.search.clause([new, -a, b])
+            self.search.clause([new, a, -b])
+        found = self.gates[key]
+        return found if (x > 0) == (y > 0) else -found
+
+    def parity(self, x: int) -> T.FrozenSet[int] =
+        """Literals of which an odd number are true exactly if a literal is."""
+        self.parities.get(x) ?? frozenset((x,))
+
+    def mux(self, test: int, yes: int, no: int) -> int:
+        """One of two literals, by another one."""
+        if test == 1 or yes == no:
+            return yes
+        if test == -1:
+            return no
+        if abs(yes) == 1:
+            return self.either(test, no) if yes == 1 else self.both(-test, no)
+        if abs(no) == 1:
+            return self.either(-test, yes) if no == 1 else self.both(test, yes)
+        if yes == -no:
+            return -self.differ(test, yes)
+        between = self.parity(abs(yes)) ^ self.parity(abs(no))
+        if len(between) == 1:
+            # it's the second one, except that one part of it changes
+            part, = between
+            return self.differ(
+                no, self.both(test, part if (yes > 0) == (no > 0) else -part)
+            )
+        key = ("mux", test, yes, no)
+        if key not in self.gates:
+            new = self.search.literal()
+            self.gates[key] = new  # NOQA (a cache)
+            self.search.clause([-test, -yes, new])
+            self.search.clause([-test, yes, -new])
+            self.search.clause([test, -no, new])
+            self.search.clause([test, no, -new])
+        return self.gates[key]
+
+    def all_of(self, xs: int$[]) -> int = reduce(self.both, xs, 1)
+    def any_of(self, xs: int$[]) -> int = reduce(self.either, xs, -1)
+
+    # Words:
+
+    def add(self, xs: Word, ys: Word, carry: int = -1) -> (Word; int):
+        """A sum that wraps around, and what's carried out of it."""
+
+        def step(
+            found: (T.Tuple[int, ...]; int),
+            pair: (int; int),
+        ) -> (T.Tuple[int, ...]; int):
+            bits, c = found
+            (x, y) = pair
+            half = self.differ(x, y)
+            return (
+                (*bits, self.differ(half, c)),
+                self.either(self.both(x, y), self.both(half, c)),
+            )
+
+        total, last = reduce(step, zip(xs, ys), (T.cast(T.Any, ()), carry))
+        return (list(total), last)
+
+    def subtract(self, xs: Word, ys: Word) -> Word = self.add(xs, [-y for y in ys], 1)[0]
+
+    def less(self, xs: Word, ys: Word, equal: int = -1) -> int =
+        """Whether a word without a sign is less than another one, or if equal is true, the same."""
+        reduce(
+            (def (lower, (x, y)) => self.mux(self.differ(x, y), y, lower)),
+            zip(xs, ys),
+            equal,
+        )
+
+    def same_bits(self, xs: Word, ys: Word) -> int =
+        self.all_of(-self.differ(x, y) for x, y in zip(xs, ys))
+
+    def multiply(self, xs: Word, ys: Word) -> Word:
+        """A product that wraps around."""
+        (few, many) = (xs, ys) if _constants(xs) >= _constants(ys) else (ys, xs)
+        size = len(xs)
+        return reduce(
+            (total, i) => total if few[i] == -1 else self.add(
+                total, [*([-1] * i), *(self.both(x, few[i]) for x in many[: size - i])]
+            )[0],
+            range(size),
+            [-1] * size,
+        )
+
+    def divide(self, xs: Word, ys: Word) -> (Word; Word):
+        """Division by hand, for words without a sign: the quotient and the remainder."""
+        wide = [*ys, -1]
+
+        def step(found: (Word; Word), x: int) -> (Word; Word):
+            quotient, rest = found
+            now = [x, *rest]
+            left, fits = self.add(now, [-y for y in wide], 1)
+            return ([fits, *quotient], [
+                self.mux(fits, a, b) for a, b in zip(left, now)
+            ][: len(ys)])
+
+        return reduce(step, xs[::-1], (T.cast(Word, []), [-1] * len(xs)))
+
+    def signed_divide(self, xs: Word, ys: Word) -> (Word; Word):
+        """Division that's rounded toward 0."""
+        quotient, rest = self.divide(self.absolute(xs), self.absolute(ys))
+        return (
+            self.negate_if(self.differ(xs[-1], ys[-1]), quotient),
+            self.negate_if(xs[-1], rest),
+        )
+
+    def absolute(self, xs: Word) -> Word = self.negate_if(xs[-1], xs)
+
+    def negate_if(self, test: int, xs: Word) -> Word =
+        self.add([self.differ(test, x) for x in xs], [-1] * len(xs), test)[0]
+
+    def shift(self, xs: Word, by: Word, left: bool, fill: int) -> Word =
+        """A shift by any number of bits."""
+        reduce(
+            (def (now, (i, bit)) => [
+                self.mux(bit, a, b) for a, b in zip(_shifted(now, 2**i, left, fill), now)
+            ]),
+            enumerate(by),
+            xs,
+        )
+
+    # Numbers:
+
+    def is_at_most(self, x: Sum, limit: T.Any = 0, below: bool = False) -> int:
+        """Whether a sum is at most 0, or below it."""
+        if not x.parts:
+            return 1 if (x.constant < limit if below else x.constant <= limit) else -1
+        scale = T.cast(T.Any, Fraction)(
+            lcm(*(c.denominator for c in x.parts.values())), gcd(
+                *(
+                    (c * lcm(*(d.denominator for d in x.parts.values()))).numerator
+                    for c in x.parts.values()
+                )
+            ),
+        ) * (1 if x.parts[min(x.parts)] > 0 else -1)
+        parts = {v: exact(c * scale) for v, c in x.parts.items()}
+        end = exact((limit - x.constant) * scale)
+        whole = all(self.search.whole[v] for v in parts)
+        var = self.total(parts, whole)
+        # (in a sum of whole numbers, below 3 is at most 2, and at most 5/2 as well)
+        return (
+            self.search.at_most(
+                var,
+                near(_floor(end) - (1 if below and end.denominator == 1 else 0)) if whole
+                else near(end, -1 if below else 0),
+            ) if scale > 0
+            else -self.search.at_most(
+                var,
+                near(-_floor(-end) - (0 if below and end.denominator == 1 else 1)) if whole
+                else near(end, 0 if below else -1),
+            )
+        )
+
+    def total(self, parts: Linear, whole: bool) -> int:
+        """A variable for a sum: the same one for the same sum."""
+        if len(parts) == 1 and next(iter(parts.values())) == 1:
+            return next(iter(parts))
+        key = tuple(sorted(parts.items()))
+        if key not in self.sums:
+            self.sums[key] = self.search.total(parts, whole)  # NOQA (a cache)
+        return self.sums[key]
+
+    def is_whole(self, x: Sum) -> bool =
+        """Whether a sum is always a whole number."""
+        _is_whole(x) and all(self.search.whole[v] for v in x.parts)
+
+    def is_zero(self, x: Sum) -> int =
+        self.both(self.is_at_most(x), self.is_at_most(_scaled(-1, x)))
+
+    def new_number(self, whole: bool) -> Sum = Sum({self.search.number(whole): 1}, 0)
+
+    def indicator(self, literal: int) -> Sum:
+        """1 if a literal is true, and 0 if it isn't."""
+        if abs(literal) == 1:
+            return Sum({}, 1 if literal == 1 else 0)
+        if literal < 0:
+            return _plus(Sum({}, 1), _scaled(-1, self.indicator(-literal)))
+        if literal not in self.indicators:
+            new = self.search.number(True)
+            self.indicators[literal] = new  # NOQA (a cache)
+            self.search.clause([self.search.at_most(new, near(1))])
+            self.search.clause([-self.search.at_most(new, near(-1))])
+            none = self.search.at_most(new, near(0))
+            self.search.clause([none, literal])
+            self.search.clause([-none, -literal])
+        return Sum({self.indicators[literal]: 1}, 0)
+
+    def pick(self, test: int, x: Sum, y: Sum) -> Sum:
+        """One of two numbers, by a literal."""
+        gap = _plus(x, _scaled(-1, y))
+        if not gap.parts:
+            return _plus(y, _scaled(gap.constant, self.indicator(test)))
+        new = self.new_number(self.is_whole(x) and self.is_whole(y))
+        consume(starmap(self.equal_if$(new), ((test, x), (-test, y))))
+        return new
+
+    def equal_if(self, x: Sum, test: int, y: Sum) -> None:
+        gap = _plus(x, _scaled(-1, y))
+        self.search.clause([-test, self.is_at_most(gap)])
+        self.search.clause([-test, self.is_at_most(_scaled(-1, gap))])
+
+    def require(self, literal: int) -> None:
+        self.search.clause([literal])
+
+    def product(self, x: Sum, y: Sum) -> Sum:
+        """
+        A product. Of two numbers that aren't known, only some things are: its sign, and that
+        it's 0 if one of them is.
+        """
+        if not x.parts:
+            return _scaled(x.constant, y)
+        if not y.parts:
+            return _scaled(y.constant, x)
+        key = frozenset([_sum_key(x), _sum_key(y)])
+        if key not in self.products:
+            self.inexact = True  # NOQA (an encoder is mutable)
+            new = self.new_number(self.is_whole(x) and self.is_whole(y))
+            self.products[key] = new  # NOQA (a cache)
+            self.factors.append((x, y, new))  # NOQA (an encoder's state)
+            negative, zero = (
+                [self.is_at_most(z, below=True) for z in (x, y)],
+                [self.is_zero(z) for z in (x, y)],
+            )
+            none = self.any_of(zero)
+            self.require(-self.differ(self.is_zero(new), none))
+            self.search.clause([
+                none,
+                -self.differ(self.is_at_most(new, below=True), self.differ(*negative)),
+            ])
+            if _sum_key(x) == _sum_key(y):
+                # (a square is at least as far from 0 as a whole number, and above its tangents)
+                consume(
+                    self.require(self.is_at_most(_plus(_scaled(2 * n, x), Sum(
+                        {v: -c for v, c in new.parts.items()}, -n * n
+                    ))))
+                    for n in (-3, -2, -1, 1, 2, 3)
+                )
+        return self.products[key]
+
+    def value_of(self, x: Sum) -> Near =
+        """What a sum is in the solution."""
+        (
+            exact(
+                x.constant
+                + sum(c * self.search.numbers.values[v][0] for v, c in x.parts.items())
+            ),
+            exact(sum(c * self.search.numbers.values[v][1] for v, c in x.parts.items())),
+        )
+
+    def refine(self) -> bool:
+        """Learn more about the products that the solution has wrong, if there are any."""
+        wrong = [
+            (x, y, z, a, b)
+            for x, y, z in self.factors
+            for a, b, c in ([self.value_of(part)[0] for part in (x, y, z)],)
+            if a * b != c
+        ]
+        # (their planes touch the product in one point, and it's known on which side it is)
+        consume(starmap(self.learn_product, wrong))
+        return bool(wrong)
+
+    def learn_product(self, x: Sum, y: Sum, z: Sum, a: T.Any, b: T.Any) -> None:
+        plane = _plus(
+            z, _scaled(-1, _plus(_plus(_scaled(b, x), _scaled(a, y)), Sum({}, -a * b)))
+        )
+        below = self.is_at_most(plane)
+        above = self.is_at_most(_scaled(-1, plane))
+        lower = [self.is_at_most(part, n) for part, n in ((x, a), (y, b))]
+        upper = [
+            self.is_at_most(_scaled(-1, part), -n) for part, n in ((x, a), (y, b))
+        ]
+        self.search.clause([-lower[0], -lower[1], above])
+        self.search.clause([-upper[0], -upper[1], above])
+        self.search.clause([-lower[0], -upper[1], below])
+        self.search.clause([-upper[0], -lower[1], below])
+
+    def divide_number(self, x: Sum, by: T.Any) -> (Sum; Sum):
+        """Division of a whole number by one that's known, whose remainder isn't negative."""
+        key = ("div", _sum_key(x), by)
+        quotient = self.products.get(key) ?? self.new_number(True)
+        rest = _plus(x, _scaled(-by, quotient))
+        if key not in self.products:
+            self.products[key] = quotient  # NOQA (a cache)
+            self.require(self.is_at_most(_scaled(-1, rest)))
+            self.require(self.is_at_most(_plus(rest, Sum({}, -abs(by))), below=True))
+        return (quotient, rest)
+
+    def number_of(self, bits: Word, signed: bool) -> Sum =
+        """The number that a word is."""
+        reduce(_plus, [
+            _scaled(
+                -(2**i) if signed and i == len(bits) - 1 else 2**i, self.indicator(bit)
+            )
+            for i, bit in enumerate(bits)
+        ], Sum({}, 0))
+
+    def bits_of(self, x: Sum, size: int) -> Word:
+        """The lowest bits of a whole number."""
+        if not x.parts:
+            return _bits_of(x.constant.numerator, size)
+        key = ("bits", _sum_key(x), size)
+        if key not in self.products:
+            bits = [self.search.literal() for _ in range(size)]
+            self.products[key] = T.cast(T.Any, bits)  # NOQA (a cache)
+            rest = _plus(_plus(x, _scaled(-1, self.number_of(bits, False))), _scaled(
+                -(2**size), self.new_number(True)
+            ))
+            self.require(self.is_zero(rest))
+        return T.cast(T.Any, self.products[key])
+
+    # Whole numbers with few bits:
+
+    def fitting(self, xs: Word) -> Word:
+        """A wider number that has to fit into the width."""
+        width = T.cast(int, self.width)
+        consume(self.require(-self.differ(x, xs[width - 1])) for x in xs[width:])
+        return xs[:width]
+
+    def widened(self, xs: Word, size: int) -> Word = [
+        *xs,
+        *([xs[-1]] * (size - len(xs))),
+    ]
+
+    # Values of any kind:
+
+    case def fresh:
+        """A value that could be anything."""
+        type(self, kind: Kind) -> T.Any
+        case(self, KBool()) = self.search.literal()
+        case(self, KBounded(_, size)) = [self.search.literal() for _ in range(size)]
+        case(self, KChar()):
+            bits = [self.search.literal() for _ in range(_CHAR)]
+            self.require(self.less(bits, _bits_of(0x110000, _CHAR)))
+            return bits
+        case(self, KUnbounded()) = (
+            self.new_number(True) if self.width is None
+            else [self.search.literal() for _ in range(T.cast(int, self.width))]
+        )
+        case(self, KReal()) = self.new_number(False)
+        case(self, KTuple(parts)) = Parts([], [list(map(self.fresh, parts))])
+        case(self, KADT(_, _, _) as kind if not isRecursive(kind)):
+            cons = constructors(kind)
+            tag = [self.search.literal() for _ in range((len(cons) - 1).bit_length())]
+            if len(cons) < 2 ** len(tag):
+                self.require(self.less(tag, _bits_of(len(cons), len(tag))))
+            return Parts(
+                tag, [[self.fresh(field) for _, field in con.fields] for con in cons]
+            )
+        case(_, kind) = _unsupported(f"{symbolicKind(kind)} values")
+
+    case def constant:
+        """What a value that's known is."""
+        type(self, kind: Kind, x: T.Any) -> T.Any
+        case(_, KBool(), x) = 1 if x else -1
+        case(_, KBounded(_, size), x) = _bits_of(int(x), size)
+        case(_, KChar(), x) = _bits_of(ord(x), _CHAR)
+        case(self, KUnbounded(), x) = (
+            Sum({}, x) if self.width is None
+            else self.fitting(
+                _bits_of(x, max(T.cast(int, self.width), x.bit_length() + 1))
+            )
+        )
+        case(_, KReal(), x `isinstance` Fraction) = Sum({}, exact(x))
+        case(self, KTuple(parts), x) = Parts([], [list(map(self.constant, parts, x))])
+        case(self, KADT(_, _, _) as kind, x if not isRecursive(kind)):
+            cons = constructors(kind)
+            number = next(
+                i for i, con in enumerate(cons) if con.make is x or type(x) is con.make
+            )
+            return Parts(_bits_of(number, (len(cons) - 1).bit_length()), [
+                [self.constant(field, y) for (_, field), y in zip(con.fields, tuple(x))]
+                if i == number
+                else [self.fresh(field) for _, field in con.fields]
+                for i, con in enumerate(cons)
+            ])
+        case(_, (KArray(_, _) or KSet(_)) as kind, x) = Opaque(literalOf(kind, x))
+        case(_, kind, _) = _unsupported(f"{symbolicKind(kind)} values")
+
+    case def same:
+        """Whether two values are equal."""
+        type(self, x: T.Any, y: T.Any) -> int
+        case(self, x `isinstance` int, y) = -self.differ(x, y)
+        case(self, x `isinstance` list, y) = self.same_bits(x, y)
+        case(self, Sum(_, _) as x, y) = self.is_zero(_plus(x, _scaled(-1, y)))
+        case(self, Parts(tag, fields), Parts(tag_, fields_)) = reduce(
+            self.both,
+            [
+                self.either(-self.has_tag(tag, i), self.all_of(map(self.same, xs, ys)))
+                for i, (xs, ys) in enumerate(zip(fields, fields_)) if xs
+            ],
+            self.same_bits(tag, tag_),
+        )
+        case(self, Opaque(x), Opaque(y)) = self.same_arrays(x, y)
+
+    def has_tag(self, tag: Word, number: int) -> int =
+        self.same_bits(tag, _bits_of(number, len(tag)))
+
+    case def chosen:
+        """One of two values, by a literal."""
+        type(self, test: int, yes: T.Any, no: T.Any) -> T.Any
+        case(self, test, yes `isinstance` int, no) = self.mux(test, yes, no)
+        case(self, test, yes `isinstance` list, no) = [
+            self.chosen(test, x, y) for x, y in zip(yes, no)
+        ]
+        case(_, 1, yes, _) = yes
+        case(_, -1, _, no) = no
+        case(self, test, Sum(_, _) as yes, no) = self.pick(test, yes, no)
+        case(self, test, Parts(tag, fields), Parts(tag_, fields_)) = Parts(
+            self.chosen(test, tag, tag_),
+            [self.chosen(test, xs, ys) for xs, ys in zip(fields, fields_)],
+        )
+        case(_, _, _, _) = _unsupported("these arrays")
+
+    def encode(self, x: SBV[T.Any]) -> T.Any:
+        """What a value is for the search."""
+        consume(map(self.encode_one, inOrder([x], BINDERS)))
+        return self.known[x]
+
+    def encode_one(self, x: SBV[T.Any]) -> None:
+        if x not in self.known:
+            found = (
+                Opaque(x) if x.kind `isinstance` (KArray, KSet)
+                else self.operation(x, [self.known.get(y) for y in x.args])
+            )
+            self.known[x] = found  # NOQA (a cache)
+
+    def operation(self, x: SBV[T.Any], args: T.List[T.Any]) -> T.Any:
+        special = _OPERATIONS.get(x.op)
+        if special is None:
+            return _unsupported(f"the operation {x.op}")
+        return special(self, x, *args)
+
+    # Functions and arrays:
+
+    def apply(self, key: T.Any, x: SBV[T.Any], args: T.List[T.Any]) -> T.Any:
+        """What a function gives: the same whenever the arguments are."""
+        result = self.fresh(x.kind)
+        others = self.applied.setdefault(key, [])  # NOQA (an encoder's state)
+        consume(
+            self.search.clause([
+                -self.all_of(map(self.same, args, other.args)),
+                self.same(result, other.result),
+            ])
+            for other in others
+        )
+        others.append(Applied(args, result, x))  # NOQA (an encoder's state)
+        return result
+
+    def read(self, x: SBV[T.Any]) -> T.Any:
+        """Something that's read from an array that's not known."""
+        array, key = x.args
+        result = self.apply(array, x, [self.encode(key)])
+        self.key_used(key)
+        return result
+
+    def key_used(self, key: SBV[T.Any]) -> None:
+        """Equal arrays have the same wherever one is looked at."""
+        keys = self.keys.setdefault(key.kind, [])  # NOQA (an encoder's state)
+        if not any(key is other for other in keys):
+            keys.append(key)  # NOQA (an encoder's state)
+            if key.kind in self.elsewhere:
+                self.keep_apart(key)
+            consume(
+                self.agree(holds, x, y, key) for holds, x, y in list(self.equalities)
+                if x.kind.key == key.kind
+            )
+
+    def keep_apart(self, key: SBV[T.Any]) -> None:
+        """Nobody looks elsewhere, which is possible as long as there are more keys than that."""
+        other = self.elsewhere[key.kind]
+        size = sizeOf(key.kind)
+        self.apart.setdefault(key.kind, 1)  # NOQA (an encoder's state)
+        if key is not other and (size is None or self.apart[key.kind] < size):
+            self.apart[key.kind] += 1  # NOQA (an encoder's state)
+            self.search.clause([-self.encode(sameAs(key, other))])
+
+    def look_elsewhere(self, kind: Kind) -> None:
+        """
+        Compare arrays at a key that stands for all of those that nobody has looked at, whose value
+        becomes the default of arrays in solutions.
+        """
+        if kind not in self.elsewhere:
+            self.elsewhere[kind] = variable(kind, f"elsewhere!{len(self.elsewhere)}")  # NOQA (an encoder's state)
+            (
+                self.keys.get(kind, [])
+                |> list
+                |> map$(self.keep_apart)
+                |> consume
+            )
+            self.key_used(self.elsewhere[kind])
+
+    def agree(self, holds: int, x: SBV[T.Any], y: SBV[T.Any], key: SBV[T.Any]) -> None:
+        self.search.clause([-holds, self.encode(sameAs(_read(x, key), _read(y, key)))])
+
+    def same_arrays(self, x: SBV[T.Any], y: SBV[T.Any]) -> int:
+        """Whether arrays are equal: if they aren't, they differ somewhere."""
+        holds = self.search.literal()
+        kind = x.kind.key
+        self.equalities.append((holds, x, y))  # NOQA (an encoder's state)
+        consume(self.agree(holds, x, y, key) for key in list(self.keys.get(kind, [])))
+        places = [
+            key
+            for z in inOrder([x, y], BINDERS)
+            if z.kind == x.kind and z.op in ("store", "literal")
+            for key in (
+                [z.args[1]]
+                if z.op == "store"
+                else [literalOf(kind, k) for k, _ in asArray(z.info).assocs]
+            )
+        ]
+        consume(map(self.key_used, places))
+        self.look_elsewhere(kind)
+        somewhere = variable(kind, f"somewhere!{holds}")
+        self.search.clause([holds, -self.encode(
+            sameAs(_read(x, somewhere), _read(y, somewhere))
+        )])
+        return holds
+
+    # Quantifiers:
+
+    def for_all(self, x: SBV[T.Any]) -> int:
+        """Whether something is true of everything, for which there can be many examples to check."""
+        variables, body = x.info, x.args[0]
+        size = sizeOf(KTuple(tuple(y.kind for y in variables)))
+        if size is not None and size <= _FEW:
+            return self.encode(reduce((&), [
+                substitute(dict(zip(variables, values)), body)
+                for values in cartesian_product(
+                    *(_all_values(y.kind) for y in variables)
+                )
+            ]))
+        holds = self.search.literal()
+        new = {y: variable(y.kind, f"{y.info}!{holds}") for y in variables}
+        self.search.clause([holds, -self.encode(substitute(new, body))])
+        self.quantified.append(Quantified(holds, variables, body))  # NOQA (an encoder's state)
+        consume(
+            self.instance(holds, dict(zip(variables, values)), body)
+            for values in cartesian_product(
+                *(_candidates(y, variables, body) for y in variables)
+            )$[:60]
+        )
+        return holds
+
+    def instance(
+        self,
+        holds: int,
+        values: T.Dict[SBV[T.Any], SBV[T.Any]],
+        body: SBV[T.Any],
+    ) -> None:
+        """What's true of everything is true of this."""
+        self.search.clause([-holds, self.encode(substitute(values, body))])
+
+    def match(self, x: Quantified) -> bool:
+        """
+        Learn what's true of everything for what functions have been applied to, if the body applies
+        the same functions to the variables; and whether there was anything new.
+        """
+        found = [
+            (x.holds, values) for values in (
+                dict(zip(y.args, use.node.args))
+                for y in inOrder([x.body], BINDERS)
+                if y.op == "app" and set(x.variables) <= set(y.args)
+                for use in self.applied.get(y.info, [])
+                if all(a is b or a in x.variables for a, b in zip(y.args, use.node.args))
+            )
+        ]
+        new = [
+            values for holds, values in found
+            if (holds, *(values[v] for v in x.variables)) not in self.matched
+        ]
+        self.matched.update(  # NOQA (an encoder's state)
+            (x.holds, *(values[v] for v in x.variables)) for values in new
+        )
+        consume(self.instance(x.holds, values, x.body) for values in new)
+        return bool(new)
+
+    def at_most_weighed(self, pairs: (int; int)[], limit: int) -> int:
+        """Whether the weights of the literals that are true add up to at most so much."""
+        known: T.Dict[(int; int), int] = {}
+        rest = list(scan((total, pair) => total + pair[0], pairs[::-1], 0))[::-1]
+
+        def go(i: int, left: int) -> int:
+            if left < 0:
+                return -1
+            if rest[i] <= left:
+                return 1
+            if (i, left) not in known:
+                weight, literal = pairs[i]
+                yes = go(i + 1, left - weight)
+                known[i, left] = self.mux(literal, yes, go(i + 1, left))  # NOQA (a cache)
+            return known[i, left]
+
+        return go(0, limit)
+
+
+#: how many literals are too many to keep the set of them
+_MANY = 64
+
+#: how many values are few enough to go through all of them
+_FEW = 64
+
+
+case def _all_values:
+    """Every value of a kind that only has a few."""
+    type(kind: Kind) -> T.List[SBV[T.Any]]
+    case(KBool()) = [literalOf(KBool(), x) for x in (False, True)]
+    case(KBounded(_, size) as kind) = [literalOf(kind, x) for x in range(2**size)]
+    case(KTuple(parts) as kind) = [
+        construct(kind, 0, xs) for xs in cartesian_product(*map(_all_values, parts))
+    ]
+    case(kind) = [
+        construct(kind, i, xs)
+        for i, con in enumerate(constructors(kind))
+        for xs in cartesian_product(*(_all_values(field) for _, field in con.fields))
+    ]
+
+
+def _read(array: SBV[T.Any], key: SBV[T.Any]) -> SBV[T.Any] =
+    make("select", None, (array, key), T.cast(KArray, array.kind).value)
+
+
+def _unsupported(what: str) -> T.Any:
+    raise Undecided(f"the prelude's own solver doesn't know {what}")
+
+
+def _constants(xs: Word) -> int = sum(1 for x in xs if abs(x) == 1)
+
+
+def _shifted(xs: Word, n: int, left: bool, fill: int) -> Word = (
+    [fill] * len(xs) if n >= len(xs)
+    else [*([fill] * n), *xs[:-n]] if left
+    else [*xs[n:], *([fill] * n)]
+)
+
+
+def _bits_of(x: int, size: int) -> Word = [1 if x >> i & 1 else -1 for i in range(size)]
+
+
+def _floor(x: T.Any) -> int = x.numerator // x.denominator
+
+
+def _scaled(factor: T.Any, x: Sum) -> Sum = (
+    Sum({}, 0) if factor == 0
+    else Sum(
+        {v: exact(factor * c) for v, c in x.parts.items()}, exact(factor * x.constant)
+    )
+)
+
+
+def _plus(x: Sum, y: Sum) -> Sum =
+    Sum({v: c for v, c in parts.items() if c}, exact(x.constant + y.constant)) where:
+        parts = {
+            **x.parts,
+            **{v: exact(x.parts.get(v, 0) + c) for v, c in y.parts.items()},
+        }
+
+
+def _is_whole(x: Sum) -> bool =
+    all(c.denominator == 1 for c in (*x.parts.values(), x.constant))
+
+
+def _sum_key(x: Sum) -> T.Any = (tuple(sorted(x.parts.items())), x.constant)
+
+
+def _candidates(
+    x: SBV[T.Any],
+    variables: T.Tuple[SBV[T.Any], ...],
+    body: SBV[T.Any],
+) -> T.List[SBV[T.Any]]:
+    """
+    Values for a variable that something is said to be true of everything for: what it's compared
+    with, and what's next to that; or all values if there are only a few.
+    """
+    every = few_values(x.kind)
+    if every:
+        return every
+    others = [
+        y
+        for z in inOrder([body], BINDERS) if z.op in ("<", "<=", "=")
+        for y in (z.args[1],) * (z.args[0] is x) + (z.args[0],) * (z.args[1] is x)
+        if not set(variables) & set(inOrder([y]))
+    ]
+    return list(dict.fromkeys([
+        y for other in others for y in (
+            [other, other - 1, other + 1] if x.kind `isinstance` (KBounded, KUnbounded, KReal)
+            else [other]
+        )
+    ]))
+
+
+case def few_values:
+    """All values of a kind, if there aren't more than 16 of them."""
+    type(kind: Kind) -> T.List[SBV[T.Any]]
+    case(KBool()) = [FALSE, TRUE]
+    case(KBounded(_, size) as kind if size <= 4) = [
+        literalOf(kind, i) for i in range(2**size)
+    ]
+    case(
+        KADT(_, _, _) as kind,
+        if not isRecursive(kind) and len(constructors(kind)) <= 16
+    ) = [
+        literalOf(kind, con.make) for con in constructors(kind)
+    ] if all(not con.fields for con in constructors(kind)) else []
+    case(_) = []
+
+
+# Operations. Each gets the encoder, the value, and what its arguments are:
+
+
+def _is_signed(x: SBV[T.Any]) -> bool = x.kind `isinstance` KBounded and x.kind.signed
+
+
+def _compare(self: Encoder, node: SBV[T.Any], x: T.Any, y: T.Any) -> int:
+    below = node.op == "<"
+    if x `isinstance` Sum:
+        return self.is_at_most(_plus(x, _scaled(-1, y)), below=below)
+    flipped = _is_signed(node.args[0]) or node.args[0].kind == KUnbounded()
+    (a, b) = ([*x[:-1], -x[-1]], [*y[:-1], -y[-1]]) if flipped else (x, y)
+    return self.less(a, b, -1 if below else 1)
+
+
+def _by_bits(
+    on_literals: (Encoder, int, int) -> int,
+) -> (...) -> T.Any =
+    (self, _node, x, y) => (
+        on_literals(self, x, y) if x `isinstance` int
+        else [on_literals(self, a, b) for a, b in zip(x, y)]
+    )
+
+
+def _add(self: Encoder, node: SBV[T.Any], x: T.Any, y: T.Any) -> T.Any:
+    if x `isinstance` Sum:
+        return _plus(x, _scaled(1 if node.op == "+" else -1, y))
+    wide = node.kind == KUnbounded()
+    (a, b) = (
+        (self.widened(x, len(x) + 1), self.widened(y, len(y) + 1)) if wide else (x, y)
+    )
+    total = self.add(a, b)[0] if node.op == "+" else self.subtract(a, b)
+    return self.fitting(total) if wide else total
+
+
+def _multiply(self: Encoder, node: SBV[T.Any], x: T.Any, y: T.Any) -> T.Any:
+    if x `isinstance` Sum:
+        if not x.parts or not y.parts:
+            return self.product(x, y)
+        # (one of a few numbers times something is one of a few multiples of it)
+        (few, other) = node.args if _leaves(node.args[0]) else node.args[::-1]
+        return (
+            self.encode(choose(few.args[0], few.args[1] * other, few.args[2] * other))
+            if _leaves(few)
+            else _product_of(self, x, y, polynomial(node))
+        )
+    if node.kind != KUnbounded():
+        return self.multiply(x, y)
+    size = 2 * len(x)
+    return self.fitting(self.multiply(self.widened(x, size), self.widened(y, size)))
+
+
+def _product_of(self: Encoder, x: Sum, y: Sum, terms: Polynomial?) -> Sum:
+    """A product as a sum of products of variables, so that the same ones are found again."""
+    if terms is None:
+        return self.product(x, y)
+    return reduce(_plus, [
+        _scaled(factor, reduce(self.product, map(self.encode, parts), Sum({}, 1)))
+        for parts, factor in terms.items()
+    ], Sum({}, 0))
+
+
+#: a sum of products of values that aren't sums or products themselves, with their factors
+type Polynomial = T.Dict[T.Tuple[SBV[T.Any], ...], T.Any]
+
+
+def polynomial(x: SBV[T.Any]) -> Polynomial?:
+    """A number as a polynomial, if it isn't too long."""
+    known: T.Dict[SBV[T.Any], Polynomial?] = {}
+
+    def combined(op: str, a: Polynomial?, b: Polynomial?) -> Polynomial?:
+        if a is None or b is None or (op == "*" and len(a) * len(b) > _LONG):
+            return None
+        pairs = (
+            [
+                (tuple(sorted((*p, *q), key=id)), c * d)
+                for p, c in a.items()
+                for q, d in b.items()
+            ]
+            if op == "*"
+            else [*a.items(), *((q, d if op == "+" else -d) for q, d in b.items())]
+        )
+        total = collectby((.[0]), pairs, (.[1]), reduce_func=(+))
+        return {p: c for p, c in total.items() if _wrapped(x.kind, c) != 0}
+
+    def work(y: SBV[T.Any]) -> None:
+        known[y] = (  # NOQA (only used here)
+            combined(y.op, known[y.args[0]], known[y.args[1]]) if y.op in _POLYNOMIAL
+            else ({(): _plain(y.info)} if y.info else {}) if y.op == "literal"
+            else {(y,): 1}
+        )
+
+    (
+        x
+        |> _arithmetic_order
+        |> map$(work)
+        |> consume
+    )
+    return known[x]
+
+
+_POLYNOMIAL = ("+", "-", "*")
+_LONG = 100
+
+
+def _plain(x: T.Any) -> T.Any = int(x) if x `isinstance` int else exact(x)
+
+
+def _wrapped(kind: Kind, x: T.Any) -> T.Any =
+    x % 2**kind.size if kind `isinstance` KBounded else x
+
+
+def _arithmetic_order(x: SBV[T.Any]) -> T.List[SBV[T.Any]] =
+    """What a number is made of with +, -, and *, with the arguments first."""
+    inOrder([x], outside=_POLYNOMIAL)
+
+
+def _equal(self: Encoder, node: SBV[T.Any], x: T.Any, y: T.Any) -> int:
+    """Whether two values are equal, which words can be because of the laws of arithmetic."""
+    if x `isinstance` list and any(z.op in _POLYNOMIAL for z in node.args):
+        if polynomial(node.args[0] - node.args[1]) == {}:
+            return 1
+    return self.same(x, y)
+
+
+def _leaves(x: SBV[T.Any]) -> bool =
+    """Whether a value is one of a few that are known."""
+    x.op == "literal" or (x.op == "ite" and all(map(_leaves, x.args[1:])))
+
+
+def _real_division(self: Encoder, _node: SBV[T.Any], x: Sum, y: Sum) -> Sum:
+    if not y.parts:
+        return Sum({}, 0) if y.constant == 0 else _scaled(Fraction(1) / y.constant, x)
+    quotient = self.new_number(False)
+    self.search.clause([
+        self.is_zero(y), self.is_zero(_plus(x, _scaled(-1, self.product(quotient, y))))
+    ])
+    return quotient
+
+
+def _whole_division(self: Encoder, node: SBV[T.Any], x: T.Any, y: T.Any) -> T.Any:
+    """Division of words that's rounded toward 0, and that of whole numbers with a remainder that isn't negative."""
+    which = 0 if node.op in ("quot", "ediv") else 1
+    if node.op in ("quot", "rem"):
+        return (
+            self.signed_divide(x, y) if _is_signed(node) else self.divide(x, y)
+        )[which]
+    if x `isinstance` Sum:
+        if y.parts:
+            quotient, rest = self.new_number(True), self.new_number(True)
+            zero = self.is_zero(y)
+            self.search.clause([zero, self.is_zero(
+                _plus(x, _scaled(-1, _plus(self.product(quotient, y), rest)))
+            )])
+            self.search.clause([zero, self.is_at_most(_scaled(-1, rest))])
+            size = self.pick(self.is_at_most(y), _scaled(-1, y), y)
+            self.search.clause(
+                [zero, self.is_at_most(_plus(rest, _scaled(-1, size)), below=True)]
+            )
+            self.search.clause([-zero, self.is_zero(quotient)])
+            self.search.clause([-zero, self.is_zero(_plus(rest, _scaled(-1, x)))])
+            return (quotient, rest)[which]
+        return (
+            (Sum({}, 0), x) if y.constant == 0 else self.divide_number(x, y.constant)
+        )[which]
+    (a, b) = (self.widened(x, len(x) + 1), self.widened(y, len(y) + 1))
+    (quotient_, rest_) = self.signed_divide(a, b)
+    # (the remainder has the sign of x, so if that's negative one more of y is taken away)
+    off = rest_[-1]
+    positive = self.add(rest_, [self.both(off, z) for z in self.absolute(b)])[0]
+    one = [off, *([-1] * (len(a) - 1))]
+    fixed = [
+        self.mux(b[-1], p, m)
+        for p, m in zip(self.add(quotient_, one)[0], self.subtract(quotient_, one))
+    ]
+    none = -self.any_of(b)
+    zero_ = [-1] * len(a)
+    return self.fitting(
+        self.chosen(none, zero_, fixed) if which == 0 else self.chosen(none, a, positive)
+    )
+
+
+def _shift(self: Encoder, node: SBV[T.Any], x: Word, y: Word) -> Word =
+    self.shift(
+        x, y, node.op == "shl", x[-1] if node.op == "shr" and _is_signed(node) else -1
+    )
+
+
+def _convert(self: Encoder, node: SBV[T.Any], x: T.Any) -> T.Any:
+    before, after = node.args[0].kind, node.kind
+    signed = _is_signed(node.args[0]) or before == KUnbounded()
+    if x `isinstance` Sum:
+        if before == KReal():
+            whole = _floor_of(self, x)
+            if after == KUnbounded() and self.width is not None:
+                few = self.fresh(after)
+                self.require(self.same(self.number_of(few, True), whole))
+                return few
+            return (
+                whole if after == KUnbounded() else self.bits_of(whole, _size_of(after))
+            )
+        return (
+            x
+            if after `isinstance` (KReal, KUnbounded)
+            else self.bits_of(x, _size_of(after))
+        )
+    if after == KUnbounded() and self.width is not None:
+        wide = [
+            *x,
+            *([x[-1] if signed else -1] * T.cast(int, self.width)),
+            x[-1] if signed else -1,
+        ]
+        return self.fitting(wide)
+    if after `isinstance` (KUnbounded, KReal):
+        return self.number_of(x, signed)
+    size = _size_of(after)
+    return [*x, *([x[-1] if signed else -1] * size)][:size]
+
+
+def _floor_of(self: Encoder, x: Sum) -> Sum:
+    """The whole number below a number."""
+    if not x.parts:
+        return Sum({}, _floor(x.constant))
+    key = ("floor", _sum_key(x))
+    if key not in self.products:
+        new = self.new_number(True)
+        self.products[key] = new  # NOQA (a cache)
+        gap = _plus(x, _scaled(-1, new))
+        self.require(self.is_at_most(_scaled(-1, gap)))
+        self.require(self.is_at_most(_plus(gap, Sum({}, -1)), below=True))
+    return self.products[key]
+
+
+case def _size_of:
+    type(kind: Kind) -> int
+    case(KBounded(_, size)) = size
+    case(KChar()) = _CHAR
+    case(kind) = _unsupported(f"conversions to {symbolicKind(kind)} values")
+
+
+def _make(self: Encoder, node: SBV[T.Any], *args: T.Any) -> Parts:
+    if node.kind `isinstance` KTuple:
+        return Parts([], [list(args)])
+    if isRecursive(node.kind):
+        return _unsupported(f"{symbolicKind(node.kind)} values")
+    cons = constructors(node.kind)
+    return Parts(_bits_of(node.info, (len(cons) - 1).bit_length()), [
+        list(args) if i == node.info else [self.fresh(field) for _, field in con.fields]
+        for i, con in enumerate(cons)
+    ])
+
+
+def _get(self: Encoder, node: SBV[T.Any], x: Parts) -> T.Any =
+    x.fields[node.info[0]][node.info[1]]
+
+
+def _weigh(self: Encoder, node: SBV[T.Any], *args: int) -> int = (
+    self.both(upper(), lower()) if op == "=="
+    else upper() if op == "<="
+    else lower()
+) where:
+    op, weights, limit = node.info
+
+    # (a condition with a negative weight is its opposite with a positive one)
+    def within(sign: int) -> int =
+        self.at_most_weighed(
+            [(abs(w), x if sign * w > 0 else -x) for w, x in zip(weights, args)],
+            sign * limit - sum(min(sign * w, 0) for w in weights),
+        )
+
+    upper = within$(1)
+    lower = within$(-1)
+
+
+def _exists(self: Encoder, node: SBV[T.Any], *_args: T.Any) -> int =
+    -self.encode(make("forall", node.info, (~node.args[0],), KBool()))
+
+
+_OPERATIONS: T.Mapping[str, T.Any] = fd{
+    "literal": (self, x) => self.constant(x.kind, x.info),
+    "variable": (self, x) => self.fresh(x.kind),
+    "unknown": (self, x, _) => self.fresh(x.kind),
+    "not": (_self, _node, x) => -x if x `isinstance` int else [-y for y in x],
+    "and": _by_bits(Encoder.both),
+    "or": _by_bits(Encoder.either),
+    "xor": _by_bits(Encoder.differ),
+    "ite": (self, _node, test, yes, no) => self.chosen(test, yes, no),
+    "=": _equal,
+    "<": _compare,
+    "<=": _compare,
+    "+": _add,
+    "-": _add,
+    "*": _multiply,
+    "/": _real_division,
+    "quot": _whole_division,
+    "rem": _whole_division,
+    "ediv": _whole_division,
+    "emod": _whole_division,
+    "shl": _shift,
+    "shr": _shift,
+    "rotate": (_self, node, x) => [*x[len(x) - node.info :], *x[: len(x) - node.info]],
+    "extract": (_self, node, x) => x[node.info[1] : node.info[0] + 1],
+    "join": (_self, _node, x, y) => [*y, *x],
+    "convert": _convert,
+    "make": _make,
+    "get": _get,
+    "is": (self, node, x) => self.has_tag(x.tag, node.info),
+    "app": (self, node, *args) => self.apply(node.info, node, list(args)),
+    "select": (self, node, *_) => self.read(node),
+    "forall": (self, node, *_) => self.for_all(node),
+    "exists": _exists,
+    "weighed": _weigh,
+    "label": (_self, _node, x) => x,
+    "assert": (_self, _node, _test, x) => x,
+}
+
+
+__all__ = ["Encoder", "Opaque", "Parts", "Quantified", "Sum", "few_values"]

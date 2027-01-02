@@ -1,0 +1,609 @@
+"""
+Data.SBV.Core.Symbolic: descriptions of problems. A Symbolic action makes variables, says what's
+true of them, and can ask the solver questions while it goes on.
+"""
+
+import os as _os
+import typing as T
+from inspect import signature as _signature
+from fractions import Fraction
+
+from prelude.base.classes import liftIO, Monadic
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Data.Int import Int8, Int16, Int32, Int64
+from prelude.Data.SBV.Core.Data import (
+    choose,
+    inOrder,
+    literalOf,
+    SBool,
+    SBV,
+    SBVTypeError,
+    variable,
+)
+from prelude.Data.SBV.Core.Kind import (
+    ArrayOf,
+    Char, constructors, Float, KBounded, Kind, kindOfType, KReal, KUnbounded,
+)
+from prelude.Data.SBV.Core.Model import Condition, condition, sAnd
+from prelude.Data.SBV.Solver.Default import defaultSolver, findZ3
+from prelude.Data.SBV.Solver.Own import Model, OwnSolver
+from prelude.Data.SBV.SMTLib import ProgramSolver
+from prelude.Data.Word import Word8, Word16, Word32, Word64
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+# Settings:
+
+
+data SMTSolver(name: str, start: SMTConfig -> T.Any):
+    """
+    data SMTSolver
+    -- a solver: its name, and what starts it
+    """
+
+    def __repr__(self) -> str = f"<solver {self.name}>"
+
+
+data SMTConfig(
+    solver: SMTSolver,
+    isNonModelVar: str -> bool = const(False),
+    allSatMaxModelCount: int? = None,
+    extraArgs: str[] = (),
+    solverSetOptions: str[] = (),
+    patience: int? = None,
+):
+    """
+    data SMTConfig
+    -- which solver to use and how: what variables not to show and not to tell solutions apart by,
+    --  how many solutions are enough for allSat, more arguments for solvers that are programs, more
+    --  lines at the start of their scripts, and after how many tries the prelude's own gives up
+    """
+
+
+def _program(name: str, command: str, arguments: str[]) -> SMTConfig:
+    """
+    A solver that's a program, whose command and arguments can be given by environment variables,
+    such as SBV_Z3 and SBV_Z3_OPTIONS.
+    """
+    variable_name = f"SBV_{name.upper()}"
+
+    def start(config: SMTConfig) -> ProgramSolver =
+        ProgramSolver(
+            _os.environ.get(variable_name, command),
+            [
+                *(options.split() if options is not None else arguments),
+                *config.extraArgs,
+            ],
+            config.solverSetOptions,
+        ) where:
+            options = _os.environ.get(f"{variable_name}_OPTIONS")
+
+    return SMTConfig(SMTSolver(name, start))
+
+
+z3: SMTConfig = _program("Z3", "z3", ["-nw", "-in", "-smt2"])
+cvc4: SMTConfig = _program("CVC4", "cvc4", ["--lang", "smt", "--produce-models"])
+cvc5: SMTConfig = _program("CVC5", "cvc5", ["--lang", "smt", "--produce-models"])
+yices: SMTConfig = _program("Yices", "yices-smt2", [])
+mathSAT: SMTConfig = _program("MathSAT", "mathsat", ["-input=smt2"])
+boolector: SMTConfig = _program(
+    "Boolector", "boolector", ["--smt2", "-m", "--output-format=smt2"]
+)
+bitwuzla: SMTConfig = _program("Bitwuzla", "bitwuzla", ["--produce-models"])
+openSMT: SMTConfig = _program("OpenSMT", "opensmt", [])
+
+
+def _own(config: SMTConfig) -> OwnSolver =
+    OwnSolver(**({} if config.patience is None else {"effort": config.patience}))
+
+
+def _default(config: SMTConfig) -> T.Any =
+    defaultSolver(findZ3(_os.environ.get("SBV_Z3", "z3")))
+
+
+#: the prelude's own solver, and nothing else
+ownSolver: SMTConfig = SMTConfig(SMTSolver("Coconut", _own))
+
+#: defaultSMTCfg :: SMTConfig
+#: -- the prelude's own solver, and Z3 for what that can't decide, if it's installed
+defaultSMTCfg: SMTConfig = SMTConfig(SMTSolver("Default", _default))
+
+
+# What's known while a problem is being described:
+
+
+data Objective(name: str, value: SBV[T.Any], smallest: bool):
+    """
+    data Objective a
+    -- something that should be as small, or as large, as possible
+    """
+
+
+class State:
+    """The variables and constraints of a problem, and the solver once it's been asked something."""
+
+    def __init__(self, config: SMTConfig):
+        self.config = config  # NOQA (initialization)
+        self.inputs: T.List[(str; SBV[T.Any])] = []  # NOQA (initialization)
+        self.names: T.Set[str] = set()  # NOQA (initialization)
+        self.constraints: T.List[SBool] = []  # NOQA (initialization)
+        #: the constraints that are only assumed, so that a solver can say which are to blame
+        self.named: T.List[(str; SBool)] = []  # NOQA (initialization)
+        self.soft: T.List[(SBool; Fraction)] = []  # NOQA (initialization)
+        self.objectives: T.List[Objective] = []  # NOQA (initialization)
+        self.solver: T.Any = None  # NOQA (initialization)
+        self.levels: T.List[(int; int; int)] = []  # NOQA (initialization)
+        self.assumed: T.List[SBool] = []  # NOQA (initialization)
+
+    def name_for(self, name: str?) -> str:
+        """A name that nothing else has."""
+        wanted = name ?? f"s{len(self.inputs)}"
+        free_name = wanted if wanted not in self.names else next(
+            f"{wanted}_{i}" for i in count(1) if f"{wanted}_{i}" not in self.names
+        )
+        self.names.add(free_name)  # NOQA (a problem's state)
+        return free_name
+
+    def new(self, kind: Kind, name: str?) -> SBV[T.Any]:
+        """A new variable."""
+        known = self.name_for(name)
+        x = variable(kind, known)
+        self.inputs.append((known, x))  # NOQA (a problem's state)
+        return x
+
+    def require(self, x: SBool) -> None:
+        self.constraints.append(x)  # NOQA (a problem's state)
+        if self.solver is not None:
+            self.solver.constrain(x)
+
+    def started(self) -> T.Any:
+        """The solver, which knows all constraints."""
+        if self.solver is None:
+            self.solver = self.config.solver.start(self.config)  # NOQA (a problem's state)
+            consume(map(self.solver.constrain, self.constraints))
+        return self.solver
+
+    def check(self, assumed: T.List[SBool] = []) -> str:  # NOQA (it's never changed)
+        """Whether the constraints can be true, with as much of the soft ones as possible."""
+        solver = self.started()
+        self.assumed = [*(x for _, x in self.named), *assumed]  # NOQA (a problem's state)
+        if not self.soft or self.assumed:
+            return solver.check(self.assumed)
+        best = solver.maximize(reduce((+), [
+            choose(x, literalOf(KReal(), weight), literalOf(KReal(), 0))
+            for x, weight in self.soft
+        ]))
+        return "unsat" if best is None else "sat"
+
+    def model(self) -> Model = self.started().found
+
+    def push(self) -> None:
+        self.started().push()
+        self.levels.append(  # NOQA (a problem's state)
+            (len(self.constraints), len(self.named), len(self.soft))
+        )
+
+    def pop(self) -> None:
+        self.started().pop()
+        (facts, named, soft) = self.levels.pop()  # NOQA (a problem's state)
+        self.constraints = self.constraints[:facts]  # NOQA (a problem's state)
+        self.named = self.named[:named]  # NOQA (a problem's state)
+        self.soft = self.soft[:soft]  # NOQA (a problem's state)
+
+    def everything(self) -> T.List[SBV[T.Any]] =
+        """All that the problem is made of."""
+        inOrder([
+            *self.constraints,
+            *(x for _, x in self.named),
+            *(x for x, _ in self.soft),
+            *(x.value for x in self.objectives),
+        ])
+
+
+# The monad:
+
+
+data Symbolic[A](unSymbolic: ReaderT[State, IO, A]) from MonadNewtype[A]:
+    """
+    type Symbolic = SymbolicT IO
+    -- the description of a problem: IO that can also make variables and say what's true of them
+    """
+
+    def __repr__(self) -> str = "<Symbolic>"
+
+
+#: type Query = QueryT IO
+#: -- an action that asks the solver something, which is also part of a problem's description
+type Query[A] = Symbolic[A]
+
+
+def withState[A](func: State -> A) -> Symbolic[A] =
+    """Something that's done with a problem's state."""
+    Symbolic(ReaderT(state => IO(() => func(state))))
+
+
+def runSymbolic[A](state: State, m: Symbolic[A]) -> IO[A] =
+    """Run a description, which adds to a problem."""
+    runReaderT(Symbolic.resolve(m).unSymbolic, state)
+
+
+def runSMTWith[A](config: SMTConfig, m: Symbolic[A]) -> IO[A] =
+    """
+    runSMTWith :: MonadIO m => SMTConfig -> SymbolicT m a -> m a
+    """
+    IO(() => State(config)).__bind__(state => runSymbolic(state, m))
+
+
+def runSMT[A](m: Symbolic[A]) -> IO[A] =
+    """
+    runSMT :: MonadIO m => SymbolicT m a -> m a
+    -- run a description that asks its questions itself
+    """
+    runSMTWith(defaultSMTCfg, m)
+
+
+def io[A](action: IO[A]) -> Symbolic[A] =
+    """
+    io :: IO a -> Query a
+    """
+    Symbolic.resolve(liftIO(action))
+
+
+# Variables:
+
+
+def free[A](tp: TypeForm[A], name: str) -> Symbolic[SBV[A]] =
+    """
+    free :: SymVal a => String -> Symbolic (SBV a)
+    -- a variable, whose type comes first
+    """
+    withState(.new(kindOfType(tp), name))
+
+
+def free_[A](tp: TypeForm[A]) -> Symbolic[SBV[A]] =
+    """
+    free_ :: SymVal a => Symbolic (SBV a)
+    -- a variable that gets a name of its own, such as s0
+    """
+    withState(.new(kindOfType(tp), None))
+
+
+def symbolics[A](tp: TypeForm[A], names: str$[]) -> Symbolic[T.List[SBV[A]]] =
+    """
+    symbolics :: SymVal a => [String] -> Symbolic [SBV a]
+    """
+    withState(state => [state.new(kindOfType(tp), name) for name in names])
+
+
+def mkFreeVars[A](tp: TypeForm[A], n: int) -> Symbolic[T.List[SBV[A]]] =
+    """
+    mkFreeVars :: SymVal a => Int -> Symbolic [SBV a]
+    """
+    withState(state => [state.new(kindOfType(tp), None) for _ in range(n)])
+
+
+type SWord8 = SBV[Word8]
+type SWord16 = SBV[Word16]
+type SWord32 = SBV[Word32]
+type SWord64 = SBV[Word64]
+type SInt8 = SBV[Int8]
+type SInt16 = SBV[Int16]
+type SInt32 = SBV[Int32]
+type SInt64 = SBV[Int64]
+type SInteger = SBV[int]
+type SReal = SBV[Fraction]
+type SFloat = SBV[Float]
+type SDouble = SBV[float]
+type SChar = SBV[Char]
+type SString = SBV[str]
+type SList[A] = SBV[T.List[A]]
+type SSet[A] = SBV[T.Set[A]]
+type SArray[K, V] = SBV[ArrayOf[K, V]]
+
+
+def sBool(name: str) -> Symbolic[SBool] = free(bool, name)
+def sWord8(name: str) -> Symbolic[SWord8] = free(Word8, name)
+def sWord16(name: str) -> Symbolic[SWord16] = free(Word16, name)
+def sWord32(name: str) -> Symbolic[SWord32] = free(Word32, name)
+def sWord64(name: str) -> Symbolic[SWord64] = free(Word64, name)
+def sInt8(name: str) -> Symbolic[SInt8] = free(Int8, name)
+def sInt16(name: str) -> Symbolic[SInt16] = free(Int16, name)
+def sInt32(name: str) -> Symbolic[SInt32] = free(Int32, name)
+def sInt64(name: str) -> Symbolic[SInt64] = free(Int64, name)
+def sInteger(name: str) -> Symbolic[SInteger] = free(int, name)
+def sReal(name: str) -> Symbolic[SReal] = free(Fraction, name)
+def sFloat(name: str) -> Symbolic[SFloat] = free(Float, name)
+def sDouble(name: str) -> Symbolic[SDouble] = free(float, name)
+def sChar(name: str) -> Symbolic[SChar] = free(Char, name)
+def sString(name: str) -> Symbolic[SString] = free(str, name)
+
+def sBools(names: str$[]) -> Symbolic[T.List[SBool]] = symbolics(bool, names)
+def sWord8s(names: str$[]) -> Symbolic[T.List[SWord8]] = symbolics(Word8, names)
+def sWord16s(names: str$[]) -> Symbolic[T.List[SWord16]] = symbolics(Word16, names)
+def sWord32s(names: str$[]) -> Symbolic[T.List[SWord32]] = symbolics(Word32, names)
+def sWord64s(names: str$[]) -> Symbolic[T.List[SWord64]] = symbolics(Word64, names)
+def sInt8s(names: str$[]) -> Symbolic[T.List[SInt8]] = symbolics(Int8, names)
+def sInt16s(names: str$[]) -> Symbolic[T.List[SInt16]] = symbolics(Int16, names)
+def sInt32s(names: str$[]) -> Symbolic[T.List[SInt32]] = symbolics(Int32, names)
+def sInt64s(names: str$[]) -> Symbolic[T.List[SInt64]] = symbolics(Int64, names)
+def sIntegers(names: str$[]) -> Symbolic[T.List[SInteger]] = symbolics(int, names)
+def sReals(names: str$[]) -> Symbolic[T.List[SReal]] = symbolics(Fraction, names)
+
+
+def sWord(size: int, name: str) -> Symbolic[SBV[T.Any]] =
+    """
+    sWord :: KnownNat n => String -> Symbolic (SWord n)
+    -- a word of any size, which comes first
+    """
+    withState(.new(KBounded(False, size), name))
+
+
+def sInt(size: int, name: str) -> Symbolic[SBV[T.Any]] =
+    """
+    sInt :: KnownNat n => String -> Symbolic (SInt n)
+    """
+    withState(.new(KBounded(True, size), name))
+
+
+def sList[A](tp: TypeForm[A], name: str) -> Symbolic[SList[A]] =
+    """
+    sList :: SymVal a => String -> Symbolic (SList a)
+    """
+    withState(.new(kindOfType(T.cast(T.Any, type tp[])), name))
+
+
+def sSet[A](tp: TypeForm[A], name: str) -> Symbolic[SSet[A]] =
+    """
+    sSet :: (Ord a, SymVal a) => String -> Symbolic (SSet a)
+    """
+    withState(.new(kindOfType(T.cast(T.Any, frozenset)[tp]), name))
+
+
+def sArray[K, V](
+    key: TypeForm[K],
+    value: TypeForm[V],
+    name: str,
+) -> Symbolic[SArray[K, V]] =
+    """
+    sArray :: (SymVal a, SymVal b) => String -> Symbolic (SArray a b)
+    """
+    withState(.new(kindOfType(T.cast(T.Any, ArrayOf)[key, value]), name))
+
+
+# What's true:
+
+
+def constrain(x: Condition) -> Symbolic[Unit] =
+    """
+    constrain :: QuantifiedBool a => a -> Symbolic ()
+    """
+    withState(state => state.require(condition(x)) ?? ())
+
+
+def solve(xs: Condition$[]) -> Symbolic[SBool] =
+    """
+    solve :: [SBool] -> Symbolic SBool
+    -- a problem's last line, with a list of what has to be true
+    """
+    withState(const(sAnd(xs)))
+
+
+def namedConstraint(name: str, x: Condition) -> Symbolic[Unit] =
+    """
+    namedConstraint :: QuantifiedBool a => String -> a -> Symbolic ()
+    -- a constraint that getUnsatCore can blame
+    """
+    withState(state => state.named.append((name, condition(x))) ?? ())
+
+
+def softConstrain(x: Condition, weight: int | Fraction = 1) -> Symbolic[Unit] =
+    """
+    softConstrain :: QuantifiedBool a => a -> Symbolic ()
+    -- something that had better be true, if that's possible
+    """
+    withState(state => state.soft.append((condition(x), Fraction(weight))) ?? ())
+
+
+def minimize(name: str, x: SBV[T.Any]) -> Symbolic[Unit] =
+    """
+    minimize :: Metric a => String -> SBV a -> Symbolic ()
+    """
+    withState(state => state.objectives.append(Objective(name, x, True)) ?? ())
+
+
+def maximize(name: str, x: SBV[T.Any]) -> Symbolic[Unit] =
+    """
+    maximize :: Metric a => String -> SBV a -> Symbolic ()
+    """
+    withState(state => state.objectives.append(Objective(name, x, False)) ?? ())
+
+
+def assertWithPenalty(
+    name: str,
+    x: Condition,
+    penalty: int | Fraction = 1,
+) -> Symbolic[Unit] =
+    """
+    assertWithPenalty :: String -> SBool -> Penalty -> Symbolic ()
+    -- something that costs as much as the penalty if it isn't true. What's asserted with the same
+    --  name is added up, and the sum is minimized
+    """
+    withState(_add_penalty$(name, condition(x), penalty))
+
+
+def _add_penalty(name: str, x: SBool, penalty: int | Fraction, state: State) -> Unit:
+    zero = literalOf(KReal(), 0)
+    cost = choose(x, zero, literalOf(KReal(), penalty))
+    places = [i for i, y in enumerate(state.objectives) if y.name == name]
+    if places:
+        state.objectives[places[0]] = Objective(  # NOQA (a problem's state)
+            name, state.objectives[places[0]].value + cost, True
+        )
+    else:
+        state.objectives.append(Objective(name, cost, True))  # NOQA (a problem's state)
+    return ()
+
+
+# Problems:
+
+
+#: type Goal
+#: -- what can be proved or solved: a condition, a description of a problem that gives one (or only
+#: --  has constraints), or a function from symbolic values to either, whose parameters' annotations
+#: --  say what they are: def (x: SInteger, y: SInteger) => x + y == y + x
+type Goal = T.Any
+
+
+def problem(goal: Goal) -> Symbolic[SBool] =
+    """A goal as the description of a problem."""
+    described(goal).__fmap__(
+        _wanted
+    )
+
+
+def _wanted(x: T.Any) -> SBool =
+    """What has to be true: nothing more if there are only constraints."""
+    condition(True if x `isinstance` tuple and not x else T.cast(T.Any, x))
+
+
+def described(goal: Goal) -> Symbolic[T.Any]:
+    """The same, for goals that give anything."""
+    if goal `isinstance` (SBV, bool):
+        return withState(const(goal))
+    if callable(goal) and not goal `isinstance` tuple:
+        kinds = kindsOfArguments(goal)
+        return withState(
+            state => [state.new(kind, None) for kind in kinds]
+        ).__bind__(xs => described(goal(*xs)))
+    return Symbolic.resolve(goal) if goal `isinstance` (tuple, Monadic) and type(goal) is not tuple else (
+        withState(const(goal))
+    )
+
+
+def kindsOfArguments(func: T.Any) -> T.List[Kind]:
+    """What kinds of symbolic values a function wants."""
+    names = [
+        name for name, x in _signature(func).parameters.items() if x.default is x.empty
+    ]
+    annotations = T.get_type_hints(func)
+    missing = [name for name in names if name not in annotations]
+    if missing:
+        raise SBVTypeError(
+            f"the parameter {missing[0]} needs an annotation, such as {missing[0]}: SInteger"
+        )
+    return [_kind_inside(annotations[name]) for name in names]
+
+
+def _kind_inside(tp: T.Any) -> Kind:
+    origin, args = type_parts(tp)
+    if origin is not SBV:
+        raise SBVTypeError(f"{tp} isn't the type of a symbolic value, such as SBV[int]")
+    return kindOfType(args[0])
+
+
+def metricOf(x: SBV[T.Any]) -> SBV[T.Any] =
+    """A number that says how large something is: itself, or an enumeration's place in the type."""
+    x if x.kind `isinstance` (KBounded, KUnbounded, KReal) else _place_of(
+        x, list(enumerate(constructors(x.kind)))
+    )
+
+
+def _place_of(x: SBV[T.Any], places: T.List[(int; T.Any)]) -> SBV[T.Any] = reduce(
+    (rest, item) => choose(
+        x == item[1].make, literalOf(KBounded(False, 8), item[0]), rest
+    ),
+    places[:-1][::-1],
+    literalOf(KBounded(False, 8), places[-1][0]),
+)
+
+
+__all__ = [
+    "assertWithPenalty",
+    "bitwuzla",
+    "boolector",
+    "constrain",
+    "cvc4",
+    "cvc5",
+    "defaultSMTCfg",
+    "described",
+    "free",
+    "free_",
+    "Goal",
+    "io",
+    "kindsOfArguments",
+    "mathSAT",
+    "maximize",
+    "metricOf",
+    "minimize",
+    "mkFreeVars",
+    "namedConstraint",
+    "Objective",
+    "openSMT",
+    "ownSolver",
+    "problem",
+    "Query",
+    "runSMT",
+    "runSMTWith",
+    "runSymbolic",
+    "SArray",
+    "sArray",
+    "sBool",
+    "sBools",
+    "SChar",
+    "sChar",
+    "sDouble",
+    "SDouble",
+    "SFloat",
+    "sFloat",
+    "sInt",
+    "SInt16",
+    "sInt16",
+    "sInt16s",
+    "sInt32",
+    "SInt32",
+    "sInt32s",
+    "SInt64",
+    "sInt64",
+    "sInt64s",
+    "SInt8",
+    "sInt8",
+    "sInt8s",
+    "SInteger",
+    "sInteger",
+    "sIntegers",
+    "sList",
+    "SList",
+    "SMTConfig",
+    "SMTSolver",
+    "softConstrain",
+    "solve",
+    "SReal",
+    "sReal",
+    "sReals",
+    "SSet",
+    "sSet",
+    "sString",
+    "SString",
+    "State",
+    "sWord",
+    "SWord16",
+    "sWord16",
+    "sWord16s",
+    "sWord32",
+    "SWord32",
+    "sWord32s",
+    "sWord64",
+    "SWord64",
+    "sWord64s",
+    "SWord8",
+    "sWord8",
+    "sWord8s",
+    "Symbolic",
+    "symbolics",
+    "withState",
+    "yices",
+    "z3",
+]

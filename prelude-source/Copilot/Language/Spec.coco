@@ -1,0 +1,171 @@
+"""
+Copilot.Language.Spec: specifications, which say what to watch for, and what to do
+then. They're do blocks:
+
+    @do
+    async def spec() -> Spec:
+        await observer("celsius", celsius)
+        return trigger("heaton", celsius < 18.0, [celsius])
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Monad.Writer import execWriter, tell, Writer
+from prelude.Copilot.Language.Operators import asStream, not_, Stream
+
+
+data Observer(observerName: str, observerStream: Stream[T.Any]):
+    """data Observer = forall a. Observer String (Stream a)"""
+
+
+data Trigger(triggerName: str, triggerGuard: Stream[bool], triggerArgs: Stream[T.Any][]):
+    """data Trigger = Trigger Name (Stream Bool) [Arg]"""
+
+
+union Prop:
+    """
+    data Prop a where
+      Forall :: Stream Bool -> Prop Universal
+      Exists :: Stream Bool -> Prop Existential
+    """
+    data Forall(propStream: Stream[bool])
+    data Exists(propStream: Stream[bool])
+
+
+data Property(propertyName: str, propertyProp: Prop):
+    """data Property = forall a. Property String (Prop a)"""
+
+
+data PropRef(propName: str):
+    """newtype PropRef a = PropRef String"""
+
+
+type SpecItem = Observer | Trigger | Property
+type Spec = Writer[SpecItem[], T.Any]
+type Arg = Stream[T.Any]
+
+
+case def runSpec:
+    """
+    runSpec :: Spec' a -> [SpecItem]
+    """
+    type(spec: Spec | (() -> Spec)) -> SpecItem[]
+    case(spec `isinstance` Writer) = T.cast(T.Any, execWriter(spec))
+    case(spec) = runSpec(spec())
+
+
+def observers(items: SpecItem$[]) -> T.List[Observer] =
+    """
+    observers :: [SpecItem] -> [Observer]
+    """
+    [x for x in items if x `isinstance` Observer]
+
+
+def triggers(items: SpecItem$[]) -> T.List[Trigger] =
+    """
+    triggers :: [SpecItem] -> [Trigger]
+    """
+    [x for x in items if x `isinstance` Trigger]
+
+
+def properties(items: SpecItem$[]) -> T.List[Property] =
+    """
+    properties :: [SpecItem] -> [Property]
+    """
+    [x for x in items if x `isinstance` Property]
+
+
+def observer(name: str, stream: Stream[T.Any]) -> Writer[SpecItem[], Unit] =
+    """
+    observer :: Typed a => String -> Stream a -> Spec
+    -- a stream to show when the specification is interpreted
+    """
+    T.cast(T.Any, tell([Observer(name, stream)]))
+
+
+def trigger(
+    name: str,
+    guard: Stream[bool] | bool,
+    args: Stream[T.Any]$[] = (),
+) -> Writer[SpecItem[], Unit] =
+    """
+    trigger :: String -> Stream Bool -> [Arg] -> Spec
+    -- a function in C to call, with these arguments, at each step when the guard is true
+    """
+    T.cast(T.Any, tell([Trigger(name, asStream(bool, guard), tuple(args))]))
+
+
+def arg[A](stream: Stream[A]) -> Stream[A] =
+    """
+    arg :: Typed a => Stream a -> Arg
+    -- (a list can have streams of any types in Coconut, so this isn't needed)
+    """
+    stream
+
+
+def prop(name: str, what: Prop) -> Writer[SpecItem[], PropRef] =
+    """
+    prop :: String -> Prop a -> Writer [SpecItem] (PropRef a)
+    -- something that should be true
+    """
+    T.cast(T.Any, tell([Property(name, what)]).__fmap__(_ => PropRef(name)))
+
+
+def forAll(stream: Stream[bool]) -> Prop =
+    """
+    forAll :: Stream Bool -> Prop Universal
+    -- it's true at every step
+    """
+    Forall(stream)
+
+
+def exists(stream: Stream[bool]) -> Prop =
+    """
+    exists :: Stream Bool -> Prop Existential
+    -- it's true at some step
+    """
+    Exists(stream)
+
+
+def extractProp(what: Prop) -> Stream[bool] =
+    """
+    extractProp :: Prop a -> Stream Bool
+    """
+    what.propStream
+
+
+case def notProp:
+    """
+    not :: Negatable a b => a -> b
+    -- a property isn't always true if it's false at some step
+    """
+    type(what: Prop) -> Prop
+    case(Forall(stream)) = Exists(not_(stream))
+    case(Exists(stream)) = Forall(not_(stream))
+
+
+__all__ = [
+    "arg",
+    "Arg",
+    "Exists",
+    "exists",
+    "extractProp",
+    "Forall",
+    "forAll",
+    "notProp",
+    "Observer",
+    "observer",
+    "observers",
+    "Prop",
+    "prop",
+    "properties",
+    "Property",
+    "PropRef",
+    "runSpec",
+    "Spec",
+    "SpecItem",
+    "Trigger",
+    "trigger",
+    "triggers",
+]

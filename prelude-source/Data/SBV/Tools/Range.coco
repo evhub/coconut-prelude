@@ -1,0 +1,172 @@
+"""
+Data.SBV.Tools.Range: for which numbers a condition is true, as intervals.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Data.SBV.Control import checkSat, getValue, query, Sat, Unk
+from prelude.Data.SBV.Core.Data import SBV, showReal, toValue
+from prelude.Data.SBV.Core.Model import Condition, sNot
+from prelude.Data.SBV.Core.Symbolic import (
+    constrain,
+    defaultSMTCfg,
+    free,
+    kindsOfArguments,
+    maximize,
+    minimize,
+    runSMTWith,
+    SMTConfig,
+    Symbolic,
+)
+from prelude.Data.SBV.Provers import (
+    Lexicographic,
+    LexicographicResult,
+    optimizeWith,
+    Satisfiable,
+    SatExtField,
+    Unsatisfiable,
+)
+
+
+union Boundary[A]:
+    """
+    data Boundary a = Unbounded | Open a | Closed a
+    """
+    data Unbounded()
+    data Open(x: A)
+    data Closed(x: A)
+
+
+data Range[A](lower: Boundary[A], upper: Boundary[A]):
+    """
+    data Range a = Range (Boundary a) (Boundary a)
+    """
+
+    def __show__(self) -> str = f"{_lower_end(self.lower)},{_upper_end(self.upper)}"
+
+    def __repr__(self) -> str = show(self)
+
+
+def _shown(x: T.Any) -> str = showReal(x) if x `isinstance` Fraction else show(x)
+
+
+case def _lower_end:
+    type(x: Boundary[T.Any]) -> str
+    case(Unbounded()) = "(-oo"
+    case(Open(x)) = f"({_shown(x)}"
+    case(Closed(x)) = f"[{_shown(x)}"
+
+
+case def _upper_end:
+    type(x: Boundary[T.Any]) -> str
+    case(Unbounded()) = "oo)"
+    case(Open(x)) = f"{_shown(x)})"
+    case(Closed(x)) = f"{_shown(x)}]"
+
+
+def ranges(prop: T.Any -> Condition) -> IO[T.List[Range[T.Any]]] =
+    """
+    ranges :: (OrdSymbolic (SBV a), Num a, SymVal a, SatModel a, Metric a) => (SBV a -> SBool) -> IO [Range a]
+    -- the intervals in which a condition on one number is true. The function's parameter needs
+    --  an annotation. It takes one question for each of them, so there shouldn't be too many
+    """
+    rangesWith(defaultSMTCfg, prop)
+
+
+@do
+async def rangesWith(
+    config: SMTConfig,
+    prop: T.Any -> Condition,
+) -> IO[T.List[Range[T.Any]]]:
+    """
+    rangesWith :: SMTConfig -> (SBV a -> SBool) -> IO [Range a]
+    """
+    kind: T.Any = kindsOfArguments(prop)[0]
+
+    @do
+    async def bound(smallest: bool) -> Symbolic[T.Any]:
+        x = await free(kind, "x")
+        await constrain(prop(x))
+        return (minimize if smallest else maximize)("boundValue", x)
+
+    @do
+    async def inside(now: Range[T.Any], wrong: bool) -> Symbolic[Maybe[T.Any]]:
+        x = await free(kind, "x")
+        await constrain(_above(now.lower, x))
+        await constrain(_below(now.upper, x))
+        await constrain(sNot(prop(x)) if wrong else True)
+        answer = await query(checkSat)
+        if answer == Unk():
+            return error("ranges: the solver doesn't know")
+        return getValue(x).__fmap__(Just) if answer == Sat() else pure(nothing)
+
+    @do
+    async def search(
+        left: T.List[Range[T.Any]],
+        found: T.List[Range[T.Any]],
+    ) -> IO[T.Any]:
+        if not left:
+            return pure(found)
+        now, *rest = left
+        if await runSMTWith(config, inside(now, False)) == nothing:
+            return search(rest, found)
+        outside: T.Any = await runSMTWith(config, inside(now, True))
+        if outside == nothing:
+            return search(rest, [*found, now])
+        middle: T.Any = Open(outside.x)
+        return search([Range(now.lower, middle), Range(middle, now.upper), *rest], found)
+
+    low = await optimizeWith(config, Lexicographic(), bound(True))
+    high = await optimizeWith(config, Lexicographic(), bound(False))
+    lowest, highest = _boundary(kind, low), _boundary(kind, high)
+    return pure([]) if lowest is None or highest is None else (
+        search([Range(lowest, highest)], [])
+    )
+
+
+case def _boundary:
+    """The smallest or largest number, or None if there isn't any."""
+    type(kind: T.Any, result: T.Any) -> Boundary[T.Any]?
+    case(_, LexicographicResult(Unsatisfiable(_))) = None
+    case(
+        kind,
+        LexicographicResult(Satisfiable(model) or SatExtField(model)),
+    ) = _end(kind, model.objectives[0][2])
+    case(_, _) = error("ranges: the solver doesn't know")
+
+
+def _end(kind: T.Any, best: T.Any) -> Boundary[T.Any] = (
+    Unbounded() if best.infinite
+    else (Open if best.beside else Closed)(toValue(kind, best.value))
+)
+
+
+case def _above:
+    type(bound: Boundary[T.Any], x: SBV[T.Any]) -> Condition
+    case(Unbounded(), _) = True
+    case(Open(y), x) = x > y
+    case(Closed(y), x) = x >= y
+
+
+case def _below:
+    type(bound: Boundary[T.Any], x: SBV[T.Any]) -> Condition
+    case(Unbounded(), _) = True
+    case(Open(y), x) = x < y
+    case(Closed(y), x) = x <= y
+
+
+__all__ = [
+    "Boundary",
+    "Closed",
+    "Open",
+    "Range",
+    "ranges",
+    "rangesWith",
+    "Unbounded",
+]

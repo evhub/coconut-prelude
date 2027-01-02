@@ -1,0 +1,582 @@
+"""
+Copilot.Core: what a Copilot specification is made into, which the interpreter,
+the compiler, and the printer all work from (the copilot-core package).
+
+A type of Copilot's is written as a type of Python's: bool, Int8 to Int64,
+Word8 to Word64, Float, float (Haskell's Double), Array[T.Literal[3], Word8] (three of
+them), or a data type of yours with Struct as a base class:
+
+    data Volts(numVolts: Word16, flag: bool) from Struct
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.num import isInfinite, isNaN
+from prelude.base.show import show
+from prelude.Data.Int import Int16, Int32, Int64, Int8
+from prelude.Data.Word import Word16, Word32, Word64, Word8
+from prelude.util import field_types, type_parts, unalias
+
+
+class CopilotError(Exception):
+    """A mistake in a specification, or in how it's used."""
+
+
+def impossible(function: str, package: str) -> T.Any:
+    """
+    impossible :: String -> String -> a
+    """
+    raise CopilotError(f"Impossible error in function {function}, in package {package}.")
+
+
+def badUsage(message: str) -> T.Any:
+    """
+    badUsage :: String -> a
+    """
+    raise CopilotError(f"Copilot error: {message}")
+
+
+# Types:
+
+
+def _rounded(x: float) -> float =
+    """The nearest number that has single precision."""
+    (
+        x if isNaN(x) or isInfinite(x)
+        else _struct.unpack("<f", packed.result ?? b"")[0] if packed.error is None
+        else float("inf") if x > 0
+        else float("-inf")
+    ) where:
+        packed = safe_call(_struct.pack, "<f", x)
+
+
+class Float(float):
+    """data Float -- a number with single precision, whose arithmetic rounds to it"""
+
+    def __new__(cls, x: T.SupportsFloat = 0.0) -> T.Self = float.__new__(
+        cls, _rounded(float(x))
+    )
+
+    def __add__(self, other: float) -> Float = Float(float(self) + float(other))
+    def __radd__(self, other: float) -> Float = Float(float(other) + float(self))
+    def __sub__(self, other: float) -> Float = Float(float(self) - float(other))
+    def __rsub__(self, other: float) -> Float = Float(float(other) - float(self))
+    def __mul__(self, other: float) -> Float = Float(float(self) * float(other))
+    def __rmul__(self, other: float) -> Float = Float(float(other) * float(self))
+    def __truediv__(self, other: float) -> Float = Float(float(self) / float(other))
+    def __rtruediv__(self, other: float) -> Float = Float(float(other) / float(self))
+    def __neg__(self) -> Float = Float(-float(self))
+    def __abs__(self) -> Float = Float(abs(float(self)))
+
+    def _shortest(self) -> float =
+        """The Double with the fewest digits that rounds to this."""
+        (
+            float(self) if isNaN(self) or isInfinite(self)
+            else next(x for x in written if _rounded(x) == float(self))
+        ) where:
+            written = (float(f"{float(self):.{digits}e}") for digits in range(9))
+
+    def __repr__(self) -> str = f"Float({self._shortest()!r})"
+    def __str__(self) -> str = repr(self._shortest())
+
+    def __showsPrec__(self, d: int) -> str -> str = s => (
+        f"({shown}){s}" if d > 6 and shown.startswith("-") else shown + s
+    ) where:
+        shown = show(self._shortest())
+
+
+data Array[N, A](*arrayElems: A):
+    """
+    data Array (n :: Nat) t
+    -- a list whose type says how long it is: Array(1, 2, 3)
+    """
+    def __show__(self) -> str = f"[{','.join(map(show, self))}]"
+
+
+def array[A](xs: A$[]) -> Array[T.Any, A] =
+    """
+    array :: KnownNat n => [t] -> Array n t
+    -- how long it has to be is checked where its type is known
+    """
+    Array(*xs)
+
+
+def arrayElems[A](xs: Array[T.Any, A]) -> A[] =
+    """
+    arrayElems :: Array n a -> [a]
+    """
+    tuple(xs)
+
+
+def arrayUpdate[A](xs: Array[T.Any, A], n: int, x: A) -> Array[T.Any, A]:
+    """
+    arrayUpdate :: Array n a -> Int -> a -> Array n a
+    """
+    if not 0 <= n < len(xs):
+        raise CopilotError(
+            f"copilot-core: arrayUpdate: there's no element {n} in an array of {len(xs)}"
+        )
+    return Array(*xs[:n], x, *xs[n + 1 :])
+
+
+class Value(T.NamedTuple):
+    """data Value a = forall s t. Value (Type t) (Field s t) -- a field of a struct"""
+    valueType: T.Any
+    fieldName: str
+    fieldValue: T.Any
+
+
+class Struct:
+    """
+    class Struct a where
+      typeName :: a -> String
+      toValues :: a -> [Value a]
+      updateField :: a -> Value t -> a
+
+    The base class of data types that are structs in C. The type's name there is
+    its own in lower case, with underscores, unless it defines __typeName__.
+    """
+    __slots__ = ()
+
+    @classmethod
+    def __typeName__(cls) -> str = typeNameDefault(cls.__name__)
+
+    def __show__(self) -> str = (
+        f"<{','.join(f'{name}:{show(value)}' for _, name, value in toValues(self))}>"
+    )
+
+
+def typeNameDefault(name: str) -> str =
+    """
+    typeNameDefault :: (Generic a, GDatatype (Rep a)) => a -> String
+    -- the name of a type as C's names are written: BatteryPack is battery_pack
+    """
+    "".join(
+        ("_" if starts else "") + c.lower()
+        for c, starts in zip(name, map(starts_word, range(len(name))))
+    ) where:
+        def starts_word(i: int) -> bool = (
+            i > 0
+            and name[i].isupper()
+            and (name[i + 1 : i + 2].islower() or not name[i - 1].isupper())
+        )
+
+
+def typeName(tp: T.Any) -> str =
+    """
+    typeName :: Struct a => a -> String
+    """
+    tp.__typeName__()
+
+
+def structFields(tp: T.Any) -> T.Dict[str, T.Any] =
+    """The types of a struct's fields, by their names."""
+    {name: asType(found) for name, found in field_types(tp).items()}
+
+
+def toValues(x: T.Any) -> T.List[Value] =
+    """
+    toValues :: Struct a => a -> [Value a]
+    """
+    [Value(tp, name, getattr(x, name)) for name, tp in structFields(type(x)).items()]
+
+
+def updateField[A](x: A, name: str, value: T.Any) -> A =
+    """
+    updateField :: Struct a => a -> Value t -> a
+    """
+    T.cast(T.Any, x)._replace(**{name: value})
+
+
+_INTEGRAL = (Int8, Int16, Int32, Int64, Word8, Word16, Word32, Word64)
+_SIMPLE = (bool, *_INTEGRAL, Float, float)
+
+
+def isIntegral(tp: T.Any) -> bool = tp in _INTEGRAL
+
+
+def isFloating(tp: T.Any) -> bool = tp is Float or tp is float
+
+
+def isStruct(tp: T.Any) -> bool = isinstance(tp, type) and issubclass(tp, Struct)
+
+
+def isArray(tp: T.Any) -> bool = type_parts(tp)[0] is Array
+
+
+def arrayParts(tp: T.Any) -> (int; T.Any) =
+    """How long an array of this type is, and the type of its elements."""
+    (T.get_args(size)[0], element) where:
+        size, element = type_parts(tp)[1]
+
+
+def arrayOf(size: int, tp: T.Any) -> T.Any =
+    """The type of arrays of a size."""
+    T.cast(T.Any, Array)[T.cast(T.Any, T.Literal)[size], tp]
+
+
+def typeLength(tp: T.Any) -> int =
+    """
+    typeLength :: KnownNat n => Type (Array n t) -> Int
+    """
+    arrayParts(tp)[0]
+
+
+case def typeSize:
+    """
+    typeSize :: KnownNat n => Type (Array n t) -> Int
+    -- how many elements there are, also in the arrays that it's made of
+    """
+    type(tp: T.Any) -> int
+    case(tp if isArray(tp)) = size * typeSize(element) where:
+        size, element = arrayParts(tp)
+    case(tp) = 1
+
+
+def asType(given: T.Any) -> T.Any:
+    """A type as it's compared with others, if it's one of Copilot's."""
+    tp = unalias(given)
+    if tp in _SIMPLE or isStruct(tp):
+        return tp
+    if isArray(tp):
+        size, element = type_parts(tp)[1]
+        if T.get_origin(size) is T.Literal:
+            return arrayOf(T.get_args(size)[0], asType(element))
+    return badUsage(
+        f"{showPython(given)} isn't a type of Copilot's: those are bool, Int8 to Int64, "
+        + "Word8 to Word64, Float, float, Array[T.Literal[n], t], and subclasses of Struct"
+    )
+
+
+def showPython(tp: T.Any) -> str = tp.__name__ if isinstance(tp, type) else str(tp)
+
+
+case def typeOf:
+    """
+    typeOf :: Typed a => Type a
+    -- the type of a value
+    """
+    type(x: T.Any) -> T.Any
+    case(x if type(x) in _SIMPLE or isStruct(type(x))) = type(x)
+    case(x `isinstance` Array if len(x) > 0) = arrayOf(len(x), typeOf(x[0]))
+    case(x `isinstance` Array) = badUsage("an array can't be empty")
+    case(x `isinstance` int) = badUsage(
+        f"which type of numbers is {x} from? Write Word32({x}), for example"
+    )
+    case(x) = badUsage(f"{x!r} can't be in a stream")
+
+
+case def conformed:
+    """A value as one of a type: conformed(Word8, 3) is Word8(3)."""
+    type(tp: T.Any, x: T.Any) -> T.Any
+    case(tp, x if tp is bool and type(x) is bool) = x
+    case(tp, x `isinstance` int if isIntegral(tp) and type(x) in (int, tp)) = tp(x)
+    case(tp, x `isinstance` (int, float) if (
+        isFloating(tp) and (type(x) in (int, float) or type(x) is tp)
+    )) = tp(x)
+    case(tp, x if isStruct(tp) and type(x) is tp) = tp(**{
+        name: conformed(found, getattr(x, name))
+        for name, found in structFields(tp).items()
+    })
+    case(
+        tp,
+        x `isinstance` (Array, list, tuple),
+        if isArray(tp) and len(x) == typeLength(tp)
+    ) = (
+        Array(*(conformed(element, y) for y in x))
+    ) where:
+        element = arrayParts(tp)[1]
+    case(tp, x) = badUsage(f"{x!r} isn't a {showPython(tp)}")
+
+
+# Operators, which know the types of what they work on:
+
+
+union AnyOp1:
+    """data Op1 a b -- operators with one argument"""
+    data Not()
+    data Abs(opType: T.Any)
+    data Sign(opType: T.Any)
+    data Recip(opType: T.Any)
+    data Exp(opType: T.Any)
+    data Sqrt(opType: T.Any)
+    data Log(opType: T.Any)
+    data Sin(opType: T.Any)
+    data Tan(opType: T.Any)
+    data Cos(opType: T.Any)
+    data Asin(opType: T.Any)
+    data Atan(opType: T.Any)
+    data Acos(opType: T.Any)
+    data Sinh(opType: T.Any)
+    data Tanh(opType: T.Any)
+    data Cosh(opType: T.Any)
+    data Asinh(opType: T.Any)
+    data Atanh(opType: T.Any)
+    data Acosh(opType: T.Any)
+    data Ceiling(opType: T.Any)
+    data Floor(opType: T.Any)
+    data BwNot(opType: T.Any)
+    data Cast(opType: T.Any, resultType: T.Any)
+    data GetField(opType: T.Any, resultType: T.Any, fieldName: str)
+
+
+union AnyOp2:
+    """data Op2 a b c -- operators with two"""
+    data And()
+    data Or()
+    data Add(opType: T.Any)
+    data Sub(opType: T.Any)
+    data Mul(opType: T.Any)
+    data Mod(opType: T.Any)
+    data Div(opType: T.Any)
+    data Fdiv(opType: T.Any)
+    data Pow(opType: T.Any)
+    data Logb(opType: T.Any)
+    data Atan2(opType: T.Any)
+    data Eq(opType: T.Any)
+    data Ne(opType: T.Any)
+    data Le(opType: T.Any)
+    data Ge(opType: T.Any)
+    data Lt(opType: T.Any)
+    data Gt(opType: T.Any)
+    data BwAnd(opType: T.Any)
+    data BwOr(opType: T.Any)
+    data BwXor(opType: T.Any)
+    data BwShiftL(opType: T.Any, amountType: T.Any)
+    data BwShiftR(opType: T.Any, amountType: T.Any)
+    data Index(opType: T.Any)
+    data UpdateField(opType: T.Any, fieldType: T.Any, fieldName: str)
+
+
+union AnyOp3:
+    """data Op3 a b c d -- operators with three"""
+    data Mux(opType: T.Any)
+    data UpdateArray(opType: T.Any)
+
+
+# Expressions:
+
+
+type Id = int
+type Name = str
+
+
+union Expr:
+    """
+    data Expr a where
+      Const     :: Type a -> a -> Expr a
+      Drop      :: Type a -> DropIdx -> Id -> Expr a
+      Local     :: Type a -> Type b -> Name -> Expr a -> Expr b -> Expr b
+      Var       :: Type a -> Name -> Expr a
+      ExternVar :: Type a -> Name -> Maybe [a] -> Expr a
+      Op1       :: Op1 a b -> Expr a -> Expr b
+      Op2       :: Op2 a b c -> Expr a -> Expr b -> Expr c
+      Op3       :: Op3 a b c d -> Expr a -> Expr b -> Expr c -> Expr d
+      Label     :: Type a -> String -> Expr a -> Expr a
+    -- (None for an external variable without values to try)
+    """
+    data Const(exprType: T.Any, value: T.Any)
+    data Drop(exprType: T.Any, amount: int, streamId: Id)
+    data Local(boundType: T.Any, exprType: T.Any, name: Name, bound: Expr, body: Expr)
+    data Var(exprType: T.Any, name: Name)
+    data ExternVar(exprType: T.Any, name: Name, samples: T.Any)
+    data Op1(op: AnyOp1, x: Expr)
+    data Op2(op: AnyOp2, x: Expr, y: Expr)
+    data Op3(op: AnyOp3, x: Expr, y: Expr, z: Expr)
+    data Label(exprType: T.Any, text: str, labelled: Expr)
+
+
+data UExpr(uExprType: T.Any, uExprExpr: Expr):
+    """data UExpr = forall a. UExpr (Type a) (Expr a)"""
+
+
+# Specifications:
+
+
+data Stream(
+    streamId: Id,
+    streamBuffer: T.Any[],
+    streamExpr: Expr,
+    streamExprType: T.Any,
+):
+    """
+    data Stream = forall a. Stream
+      { streamId :: Id, streamBuffer :: [a], streamExpr :: Expr a, streamExprType :: Type a }
+    """
+
+
+data Observer(observerName: Name, observerExpr: Expr, observerExprType: T.Any):
+    """
+    data Observer = forall a. Observer
+      { observerName :: Name, observerExpr :: Expr a, observerExprType :: Type a }
+    """
+
+
+data Trigger(triggerName: Name, triggerGuard: Expr, triggerArgs: UExpr[]):
+    """
+    data Trigger = Trigger
+      { triggerName :: Name, triggerGuard :: Expr Bool, triggerArgs :: [UExpr] }
+    """
+
+
+union Prop:
+    """data Prop = Forall (Expr Bool) | Exists (Expr Bool)"""
+    data Forall(expr: Expr)
+    data Exists(expr: Expr)
+
+
+def extractProp(prop: Prop) -> Expr =
+    """
+    extractProp :: Prop -> Expr Bool
+    """
+    prop.expr
+
+
+data Property(propertyName: Name, propertyProp: Prop):
+    """data Property = Property { propertyName :: Name, propertyProp :: Prop }"""
+
+
+data Spec(
+    specStreams: Stream[],
+    specObservers: Observer[] = (),
+    specTriggers: Trigger[] = (),
+    specProperties: Property[] = (),
+):
+    """
+    data Spec = Spec
+      { specStreams    :: [Stream]
+      , specObservers  :: [Observer]
+      , specTriggers   :: [Trigger]
+      , specProperties :: [Property]
+      }
+    """
+
+
+def children(expr: Expr) -> T.List[Expr] =
+    """The expressions that one is made of."""
+    [x for x in tuple(expr) if x `isinstance` _EXPR]
+
+
+_EXPR: T.Any = Expr
+
+
+# Showing values:
+
+
+case def showWithType:
+    """
+    showWithType :: ShowType -> Type a -> a -> String
+    -- a value as Haskell shows it, but true or false for a bool
+    """
+    type(tp: T.Any, x: T.Any) -> str
+    case(tp, x if tp is bool) = "true" if x else "false"
+    case(tp, x) = show(x)
+
+
+__all__ = [
+    "Abs",
+    "Acos",
+    "Acosh",
+    "Add",
+    "And",
+    "AnyOp1",
+    "AnyOp2",
+    "AnyOp3",
+    "array",
+    "Array",
+    "arrayElems",
+    "arrayOf",
+    "arrayParts",
+    "arrayUpdate",
+    "Asin",
+    "Asinh",
+    "asType",
+    "Atan",
+    "Atan2",
+    "Atanh",
+    "badUsage",
+    "BwAnd",
+    "BwNot",
+    "BwOr",
+    "BwShiftL",
+    "BwShiftR",
+    "BwXor",
+    "Cast",
+    "Ceiling",
+    "children",
+    "conformed",
+    "Const",
+    "CopilotError",
+    "Cos",
+    "Cosh",
+    "Div",
+    "Drop",
+    "Eq",
+    "Exists",
+    "Exp",
+    "Expr",
+    "ExternVar",
+    "extractProp",
+    "Fdiv",
+    "Float",
+    "Floor",
+    "Forall",
+    "Ge",
+    "GetField",
+    "Gt",
+    "Id",
+    "impossible",
+    "Index",
+    "isArray",
+    "isFloating",
+    "isIntegral",
+    "isStruct",
+    "Label",
+    "Le",
+    "Local",
+    "Log",
+    "Logb",
+    "Lt",
+    "Mod",
+    "Mul",
+    "Mux",
+    "Name",
+    "Ne",
+    "Not",
+    "Observer",
+    "Op1",
+    "Op2",
+    "Op3",
+    "Or",
+    "Pow",
+    "Prop",
+    "Property",
+    "Recip",
+    "showPython",
+    "showWithType",
+    "Sign",
+    "Sin",
+    "Sinh",
+    "Spec",
+    "Sqrt",
+    "Stream",
+    "Struct",
+    "structFields",
+    "Sub",
+    "Tan",
+    "Tanh",
+    "toValues",
+    "Trigger",
+    "typeLength",
+    "typeName",
+    "typeNameDefault",
+    "typeOf",
+    "typeSize",
+    "UExpr",
+    "UpdateArray",
+    "updateField",
+    "UpdateField",
+    "Value",
+    "Var",
+]

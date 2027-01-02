@@ -1,0 +1,233 @@
+"""
+Data.SBV.Set: symbolic sets. They can hold infinitely many things: a set is either some elements, or
+everything but some elements (a ComplementSet).
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.Data.SBV.Core.Data import (
+    asArray, ComplementSet, lifted, literal, literalOf, make, SBool, SBV, variable,
+)
+from prelude.Data.SBV.Core.Kind import KBool, kindOfType, KSet
+from prelude.Data.SBV.Core.Model import sNot
+from prelude.typevars import TypeForm
+
+
+def empty[A](tp: TypeForm[A]) -> SBV[frozenset[A]] =
+    """
+    empty :: HasKind a => SSet a
+    -- the set with nothing in it, from the type of its elements
+    """
+    literalOf(KSet(kindOfType(tp)), frozenset())
+
+
+def full[A](tp: TypeForm[A]) -> SBV[frozenset[A]] =
+    """
+    full :: HasKind a => SSet a
+    -- the set with everything in it
+    """
+    literalOf(KSet(kindOfType(tp)), ComplementSet(frozenset()))
+
+
+def universal[A](tp: TypeForm[A]) -> SBV[frozenset[A]] =
+    """
+    universal :: HasKind a => SSet a
+    """
+    full(tp)
+
+
+def singleton[A](x: SBV[A]) -> SBV[frozenset[A]] =
+    """
+    singleton :: (Ord a, SymVal a) => SBV a -> SSet a
+    """
+    insert(x, T.cast(T.Any, empty(T.cast(T.Any, x.kind))))
+
+
+def fromList[A](tp: TypeForm[A], xs: T.Any$[]) -> SBV[frozenset[A]] =
+    """
+    fromList :: (Ord a, SymVal a) => [a] -> SSet a
+    """
+    literalOf(KSet(kindOfType(tp)), frozenset(xs))
+
+
+_names: T.Iterator[int] = _itertools.count(1)
+
+
+def _each[A](func: (...) -> SBool, *xs: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """The set of what's true by way of whether it's in some sets."""
+    (
+        make("lambda", key, (func(*(member(key, x) for x in xs)),), kind)
+        if any(x.op != "literal" for x in xs) else literalOf(kind, _each_known(func, xs))
+    ) where:
+        kind: T.Any = xs[0].kind
+        key = variable(kind.element, f"in!{next(_names)}")
+
+
+def _each_known(func: (...) -> SBool, xs: T.Tuple[SBV[T.Any], ...]) -> T.Any =
+    ComplementSet(found) if outside else found where:
+        at = (*here) => func(*map(literal, here)).info
+        mentioned = frozenset().union(*(
+            x.info.excluded if x.info `isinstance` ComplementSet else x.info for x in xs
+        ))
+        # what's in none of them that are finite is in all of the others
+        outside = at(*(x.info `isinstance` ComplementSet for x in xs))
+        holds = (x, k) => asArray(x.info)(k)
+        found = frozenset(
+            k for k in mentioned if at(*(holds(x, k) for x in xs)) != outside
+        )
+
+
+def complement[A](xs: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    complement :: (Ord a, SymVal a) => SSet a -> SSet a
+    -- everything that isn't in a set
+    """
+    _each(sNot, xs)
+
+
+def insert[A](x: SBV[A] | A, xs: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    insert :: (Ord a, SymVal a) => SBV a -> SSet a -> SSet a
+    """
+    _stored(x, True, xs)
+
+
+def delete[A](x: SBV[A] | A, xs: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    delete :: (Ord a, SymVal a) => SBV a -> SSet a -> SSet a
+    """
+    _stored(x, False, xs)
+
+
+def _stored(x: T.Any, inside: bool, xs: SBV[T.Any]) -> SBV[T.Any] = make(
+    "store",
+    None,
+    (xs, lifted(T.cast(KSet, xs.kind).element, x), literalOf(KBool(), inside)),
+    xs.kind,
+)
+
+
+def member[A](x: SBV[A] | A, xs: SBV[frozenset[A]]) -> SBool =
+    """
+    member :: (Ord a, SymVal a) => SBV a -> SSet a -> SBool
+    """
+    make("select", None, (xs, lifted(T.cast(KSet, xs.kind).element, x)), KBool())
+
+
+def notMember[A](x: SBV[A] | A, xs: SBV[frozenset[A]]) -> SBool =
+    """
+    notMember :: (Ord a, SymVal a) => SBV a -> SSet a -> SBool
+    """
+    sNot(member(x, xs))
+
+
+def null[A](xs: SBV[frozenset[A]]) -> SBool =
+    """
+    null :: (Ord a, SymVal a) => SSet a -> SBool
+    """
+    xs == literalOf(xs.kind, frozenset())
+
+
+def isEmpty[A](xs: SBV[frozenset[A]]) -> SBool =
+    """
+    isEmpty :: (Ord a, SymVal a) => SSet a -> SBool
+    """
+    null(xs)
+
+
+def isFull[A](xs: SBV[frozenset[A]]) -> SBool =
+    """
+    isFull :: (Ord a, SymVal a) => SSet a -> SBool
+    """
+    xs == literalOf(xs.kind, ComplementSet(frozenset()))
+
+
+def isUniversal[A](xs: SBV[frozenset[A]]) -> SBool =
+    """
+    isUniversal :: (Ord a, SymVal a) => SSet a -> SBool
+    """
+    isFull(xs)
+
+
+def isSubsetOf[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBool =
+    """
+    isSubsetOf :: (Ord a, SymVal a) => SSet a -> SSet a -> SBool
+    """
+    isFull(_each((x, y) => ~x | y, xs, ys))
+
+
+def isProperSubsetOf[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBool =
+    """
+    isProperSubsetOf :: (Ord a, SymVal a) => SSet a -> SSet a -> SBool
+    """
+    isSubsetOf(xs, ys) & (xs != ys)
+
+
+def disjoint[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBool =
+    """
+    disjoint :: (Ord a, SymVal a) => SSet a -> SSet a -> SBool
+    """
+    null(intersection(xs, ys))
+
+
+def union[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    union :: (Ord a, SymVal a) => SSet a -> SSet a -> SSet a
+    """
+    _each((|), xs, ys)
+
+
+def unions[A](xss: SBV[frozenset[A]][]) -> SBV[frozenset[A]] =
+    """
+    unions :: (Ord a, SymVal a) => [SSet a] -> SSet a
+    -- of at least one set
+    """
+    reduce(union, xss)
+
+
+def intersection[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    intersection :: (Ord a, SymVal a) => SSet a -> SSet a -> SSet a
+    """
+    _each((&), xs, ys)
+
+
+def intersections[A](xss: SBV[frozenset[A]][]) -> SBV[frozenset[A]] =
+    """
+    intersections :: (Ord a, SymVal a) => [SSet a] -> SSet a
+    """
+    reduce(intersection, xss)
+
+
+def difference[A](xs: SBV[frozenset[A]], ys: SBV[frozenset[A]]) -> SBV[frozenset[A]] =
+    """
+    difference :: (Ord a, SymVal a) => SSet a -> SSet a -> SSet a
+    """
+    _each((x, y) => x & ~y, xs, ys)
+
+
+__all__ = [
+    "complement",
+    "delete",
+    "difference",
+    "disjoint",
+    "empty",
+    "fromList",
+    "full",
+    "insert",
+    "intersection",
+    "intersections",
+    "isEmpty",
+    "isFull",
+    "isProperSubsetOf",
+    "isSubsetOf",
+    "isUniversal",
+    "member",
+    "notMember",
+    "null",
+    "singleton",
+    "union",
+    "unions",
+    "universal",
+]

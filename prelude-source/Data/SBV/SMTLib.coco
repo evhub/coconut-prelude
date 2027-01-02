@@ -1,0 +1,883 @@
+"""
+Data.SBV.SMTLib: symbolic values in the language of SMT solvers (https://smt-lib.org), and
+solvers that are programs, which are sent a script and say what they found.
+"""
+
+import re as _re
+import struct as _struct
+import typing as T
+from enum import Enum as _Enum
+from fractions import Fraction
+
+from prelude.base.io import unIO
+from prelude.Data.SBV.Core.Data import (
+    AlgReal, ArrayModel, asArray, BINDERS, inOrder, literalOf, make, SBV, toValue,
+)
+from prelude.Data.SBV.Core.Kind import (
+    symbolicKind,
+    constructors,
+    KADT,
+    KArray,
+    KBool,
+    KBounded,
+    KChar,
+    KDouble,
+    KFloat,
+    Kind,
+    KList,
+    KReal,
+    KSet,
+    KString,
+    KTuple,
+    KUnbounded,
+    showBaseKind,
+)
+from prelude.Data.SBV.Solver.Own import Model, Optimum
+from prelude.Data.SBV.Solver.Search import Undecided
+from prelude.System.Process import readProcessWithExitCode
+
+
+# Sorts:
+
+
+def _quoted(name: str) -> str =
+    name if _re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) and name not in _RESERVED else (
+        f"|{name.replace('|', '_')}|"
+    )
+
+
+_RESERVED = (
+    "let",
+    "par",
+    "forall",
+    "exists",
+    "match",
+    "not",
+    "and",
+    "or",
+    "ite",
+    "select",
+    "store",
+    "abs", "div", "mod", "true", "false", "assert", "push", "pop",
+)
+
+
+case def sortOf:
+    """What a kind is called."""
+    type(kind: Kind) -> str
+    case(KBool()) = "Bool"
+    case(KBounded(_, size)) = f"(_ BitVec {size})"
+    case(KUnbounded()) = "Int"
+    case(KReal()) = "Real"
+    case(KFloat()) = "(_ FloatingPoint 8 24)"
+    case(KDouble()) = "(_ FloatingPoint 11 53)"
+    # (so that characters can be compared, and used without strings)
+    case(KChar()) = "(_ BitVec 21)"
+    case(KString()) = "String"
+    case(KList(element)) = f"(Seq {sortOf(element)})"
+    case(KSet(element)) = f"(Array {sortOf(element)} Bool)"
+    case(KArray(key, value)) = f"(Array {sortOf(key)} {sortOf(value)})"
+    case(kind) = _quoted(showBaseKind(kind))
+
+
+def _constructor_name(kind: Kind, number: int) -> str =
+    _quoted(
+        f"{'tuple' if kind `isinstance` KTuple else constructors(kind)[number].name}"
+        + f" {showBaseKind(kind)}"
+    )
+
+
+def _selector_name(kind: Kind, number: int, field: int) -> str =
+    _quoted(f"{number}.{field} {showBaseKind(kind)}")
+
+
+def _fields_of(kind: Kind) -> T.List[T.Tuple[Kind, ...]] =
+    [kind.parts] if kind `isinstance` KTuple else [
+        tuple(field for _, field in con.fields) for con in constructors(kind)
+    ]
+
+
+def _declared(found: T.FrozenSet[Kind], kind: Kind) -> T.FrozenSet[Kind] =
+    """All of the data types that a kind needs."""
+    found if kind in found else reduce(_declared, inner, (
+        found | {kind} if kind `isinstance` (KTuple, KADT) else found
+    )) where:
+        inner = (
+            [field for fields in _fields_of(kind) for field in fields]
+            if kind `isinstance` (KTuple, KADT)
+            else [kind.element] if kind `isinstance` (KList, KSet)
+            else [kind.key, kind.value] if kind `isinstance` KArray
+            else []
+        )
+
+
+def _declarations(kinds: T.List[Kind]) -> T.List[str] =
+    [] if not kinds else [
+        "(declare-datatypes ("
+        + " ".join(f"({sortOf(kind)} 0)" for kind in kinds)
+        + ") ("
+        + " ".join(map(_constructors_of, kinds))
+        + "))"
+    ]
+
+
+def _constructors_of(kind: Kind) -> str = "(" + " ".join(
+    f"({_constructor_name(kind, i)}" + "".join(
+        f" ({_selector_name(kind, i, j)} {sortOf(field)})"
+        for j, field in enumerate(fields)
+    ) + ")"
+    for i, fields in enumerate(_fields_of(kind))
+) + ")"
+
+
+# Literals:
+
+
+case def literalText:
+    """A value that's known."""
+    type(kind: Kind, x: T.Any) -> str
+    case(KBool(), x) = "true" if x else "false"
+    case(KBounded(_, size), x) = f"(_ bv{int(x) % 2**size} {size})"
+    case(KChar(), x) = f"(_ bv{ord(x)} 21)"
+    case(KUnbounded(), x) = _signed(str(abs(x)), x < 0)
+    case(KReal(), x `isinstance` Fraction) = _signed(
+        f"(/ {abs(x.numerator)}.0 {x.denominator}.0)", x < 0
+    )
+    case(KFloat(), x) = _float_text(x, "<f", 4, 8)
+    case(KDouble(), x) = _float_text(x, "<d", 8, 11)
+    case(KString(), x) = '"' + "".join(
+        ch if " " <= ch <= "~" and ch not in '"\\' else f"\\u{{{ord(ch):x}}}" for ch in x
+    ) + '"'
+    case(KList(element) as kind, x) = (
+        f"(as seq.empty {sortOf(kind)})" if not x
+        else _joined("seq.++", [f"(seq.unit {literalText(element, y)})" for y in x])
+    )
+    case(KSet(element), x) = literalText(
+        KArray(element, KBool()), asArray(x)
+    )
+    case(KArray(key, value) as kind, ArrayModel(assocs, default)) = reduce(
+        (rest, pair) => (
+            f"(store {rest} {literalText(key, pair[0])} {literalText(value, pair[1])})"
+        ),
+        assocs[::-1],
+        f"((as const {sortOf(kind)}) {literalText(value, default)})",
+    )
+    case(KTuple(parts) as kind, x) = _call(
+        _constructor_name(kind, 0), list(map(literalText, parts, x))
+    )
+    case(KADT(_, _, _) as kind, x) = _call(
+        f"(as {_constructor_name(kind, number)} {sortOf(kind)})",
+        [] if x `isinstance` _Enum else list(
+            map(literalText, _fields_of(kind)[number], tuple(x))
+        ),
+    ) where:
+        number = _number_of(kind, x)
+    case(kind, _) = _unknown(f"{symbolicKind(kind)} values")
+
+
+def _number_of(kind: Kind, x: T.Any) -> int = next(
+    i for i, con in enumerate(constructors(kind)) if con.make is x or type(x) is con.make
+)
+
+
+def _unknown(what: str) -> T.Any:
+    raise Undecided(f"solvers have no {what}")
+
+
+def _signed(text: str, negative: bool) -> str = f"(- {text})" if negative else text
+
+
+def _call(func: str, args: str[]) -> str =
+    f"({func} {' '.join(args)})" if args else func
+
+
+def _joined(op: str, args: str[]) -> str = args[0] if len(args) == 1 else _call(op, args)
+
+
+def _float_text(x: float, how: str, size: int, exponent: int) -> str = (
+    f"(_ NaN {exponent} {size * 8 - exponent})" if x != x
+    else f"(fp #b{bits[0]} #b{bits[1 : exponent + 1]} #b{bits[exponent + 1 :]})"
+) where:
+    number = int.from_bytes(_struct.pack(how, x), "little")
+    bits = f"{number:0{size * 8}b}"
+
+
+# Operations:
+
+
+def _named(name: str) -> (...) -> str = (_x, *args) => _call(name, args)
+
+
+def _by_kind(
+    words: str,
+    numbers: str,
+    floats: str = "",
+    signed: str? = None,
+) -> (...) -> str:
+    """An operation that has other names for other kinds of arguments."""
+
+    def write(x: SBV[T.Any], *args: str) -> str:
+        kind = x.args[0].kind
+        return (
+            _call(signed ?? words if kind.signed else words, args) if kind `isinstance` KBounded
+            else _call(words, args) if kind `isinstance` KChar
+            else _call(floats, args) if kind `isinstance` (KFloat, KDouble)
+            else _call(numbers, args)
+        )
+
+    return write
+
+
+def _on_sequences(name: str) -> (...) -> str =
+    """An operation on strings or lists."""
+    (x, *args) => _call(
+        f"{'str' if _is_text(x) else 'seq'}.{name}", args
+    )
+
+
+def _is_text(x: SBV[T.Any]) -> bool =
+    any(y.kind == KString() for y in (x, *x.args))
+
+
+def _ordered(op: str) -> (...) -> str:
+    general = _by_kind(
+        "bvult" if op == "<" else "bvule",
+        op,
+        "fp.lt" if op == "<" else "fp.leq",
+        "bvslt" if op == "<" else "bvsle",
+    )
+    return (x, *args) => (
+        _call(f"str.{op}", args) if x.args[0].kind == KString() else general(x, *args)
+    )
+
+
+def _unless_zero(name: str, otherwise: str -> str) -> (...) -> str =
+    """A division, which solvers don't say anything about if it's by 0."""
+    (x, a, b) => (
+        f"({name} {a} {b})" if x.args[1].op == "literal" and x.args[1].info != 0
+        else f"(ite (= {b} {'0.0' if x.kind == KReal() else '0'}) {otherwise(a)} ({name} {a} {b}))"
+    )
+
+
+def _divided(x: SBV[T.Any], a: str, b: str) -> str =
+    f"(fp.div RNE {a} {b})" if x.kind `isinstance` (KFloat, KDouble) else (
+        _unless_zero("/", _ => "0.0")(x, a, b)
+    )
+
+
+case def _convert:
+    type(x: SBV[T.Any], a: str) -> str
+    case(x, a) = _converted(x.info, x.args[0].kind, x.kind, a)
+
+
+case def _converted:
+    """A conversion between kinds of numbers, maybe with a way of rounding."""
+    type(mode: str?, before: Kind, after: Kind, a: str) -> str
+    case(_, before, after, a if sortOf(before) == sortOf(after)) = a
+    case(_, KBounded(signed, size), KBounded(_, size_), a) = (
+        f"((_ extract {size_ - 1} 0) {a})" if size_ < size
+        else f"((_ {'sign' if signed else 'zero'}_extend {size_ - size}) {a})"
+    )
+    case(_, KBounded(True, size), KUnbounded(), a) = (
+        f"(ite (bvslt {a} (_ bv0 {size})) (- (bv2nat {a}) {2**size}) (bv2nat {a}))"
+    )
+    case(_, KBounded(False, _) or KChar(), KUnbounded(), a) = f"(bv2nat {a})"
+    case(_, KUnbounded(), KBounded(_, size), a) = f"((_ int2bv {size}) {a})"
+    case(_, KUnbounded(), KChar(), a) = f"((_ int2bv 21) {a})"
+    case(_, KUnbounded(), KReal(), a) = f"(to_real {a})"
+    case(_, KReal(), KUnbounded(), a) = f"(to_int {a})"
+    case(mode, KBounded(signed, _), (KFloat() or KDouble()) as after, a) = (
+        f"({_to_float(after, '' if signed else '_unsigned')} {mode ?? 'RNE'} {a})"
+    )
+    case(mode, KReal() or KFloat() or KDouble(), (KFloat() or KDouble()) as after, a) = (
+        f"({_to_float(after, '')} {mode ?? 'RNE'} {a})"
+    )
+    case(mode, KFloat() or KDouble(), KBounded(signed, size), a) = (
+        f"((_ fp.to_{'s' if signed else 'u'}bv {size}) {mode ?? 'RTZ'} {a})"
+    )
+    case(_, KFloat() or KDouble(), KReal(), a) = f"(fp.to_real {a})"
+    case(mode, KFloat() or KDouble(), KUnbounded(), a) = (
+        f"(to_int (fp.to_real (fp.roundToIntegral {mode ?? 'RTZ'} {a})))"
+    )
+    # (everything else goes by way of the whole numbers, or of the real ones)
+    case(mode, before, after, a if before != KUnbounded()) = (
+        _converted(mode, KUnbounded(), after, _converted(mode, before, KUnbounded(), a))
+    )
+    case(mode, _, after, a) = _converted(mode, KReal(), after, f"(to_real {a})")
+
+
+def _to_float(kind: Kind, suffix: str) -> str =
+    f"(_ to_fp{suffix} {'8 24' if kind == KFloat() else '11 53'})"
+
+
+def _rounded(name: str) -> (...) -> str = (x, *args) => _call(
+    name, [x.info ?? "RNE", *args]
+)
+
+
+def _weighed(x: SBV[T.Any], *args: str) -> str =
+    f"({'=' if op == '==' else op} {total} {_signed(str(abs(limit)), limit < 0)})" where:
+        op, weights, limit = x.info
+        total = "(+ 0 " + " ".join(
+            f"(ite {a} {_signed(str(abs(w)), w < 0)} 0)" for w, a in zip(weights, args)
+        ) + ")"
+
+
+def _nth(x: SBV[T.Any], a: str, n: str) -> str = (
+    f"((_ int2bv 21) (str.to_code (str.at {a} {n})))"
+    if _is_text(x)
+    else f"(seq.nth {a} {n})"
+)
+
+
+def _unit(x: SBV[T.Any], a: str) -> str =
+    f"(str.from_code (bv2nat {a}))" if _is_text(x) else f"(seq.unit {a})"
+
+
+_WRITTEN: T.Mapping[str, (...) -> str] = fd{
+    "variable": x => _quoted(x.info),
+    "literal": x => literalText(x.kind, x.info),
+    "not": (x, a) => f"(not {a})" if x.kind == KBool() else f"(bvnot {a})",
+    "and": _by_kind("bvand", "and"),
+    "or": _by_kind("bvor", "or"),
+    "xor": _by_kind("bvxor", "xor"),
+    "ite": _named("ite"),
+    "=": _named("="),
+    "fp.eq": _named("fp.eq"),
+    "<": _ordered("<"),
+    "<=": _ordered("<="),
+    "+": _by_kind("bvadd", "+", "fp.add RNE"),
+    "-": _by_kind("bvsub", "-", "fp.sub RNE"),
+    "*": _by_kind("bvmul", "*", "fp.mul RNE"),
+    "/": _divided,
+    "quot": _by_kind("bvudiv", "div", signed="bvsdiv"),
+    "rem": _by_kind("bvurem", "mod", signed="bvsrem"),
+    "ediv": _unless_zero("div", _ => "0"),
+    "emod": _unless_zero("mod", a => a),
+    "shl": _named("bvshl"),
+    "shr": _by_kind("bvlshr", "", signed="bvashr"),
+    "rotate": (x, a) => f"((_ rotate_left {x.info % x.kind.size}) {a})",
+    "extract": (x, a) => f"((_ extract {x.info[0]} {x.info[1]}) {a})",
+    "join": _named("concat"),
+    "convert": _convert,
+    "fp.convert": _convert,
+    "make": (x, *args) => _call(
+        _constructor_name(x.kind, x.info) if args
+        else f"(as {_constructor_name(x.kind, x.info)} {sortOf(x.kind)})", args
+    ),
+    "get": (x, a) => f"({_selector_name(x.args[0].kind, *x.info)} {a})",
+    # (another constructor's field is whatever the solver wants it to be)
+    "unknown": (x, a) => f"({_selector_name(x.args[0].kind, *x.info)} {a})",
+    "is": (x, a) => f"((_ is {_constructor_name(x.args[0].kind, x.info)}) {a})",
+    "app": (x, *args) => _call(_quoted(x.info[0]), args),
+    "select": _named("select"),
+    "store": _named("store"),
+    "array": (x, a) => f"((as const {sortOf(x.kind)}) {a})",
+    "lambda": (x, a) => f"(lambda (({_quoted(x.info.info)} {sortOf(x.info.kind)})) {a})",
+    "forall": (x, a) => f"(forall ({_bindings(x.info)}) {a})",
+    "exists": (x, a) => f"(exists ({_bindings(x.info)}) {a})",
+    "weighed": _weighed,
+    "label": (_x, a) => a,
+    "assert": (_x, _test, a) => a,
+    "++": _on_sequences("++"),
+    "length": _on_sequences("len"),
+    "slice": (x, *args) => _call("str.substr" if _is_text(x) else "seq.extract", args),
+    "nth": _nth,
+    "unit": _unit,
+    "contains": _on_sequences("contains"),
+    "prefixOf": _on_sequences("prefixof"),
+    "suffixOf": _on_sequences("suffixof"),
+    "indexOf": _on_sequences("indexof"),
+    "replace": _on_sequences("replace"),
+    "toNat": _named("str.to_int"),
+    "fromNat": _named("str.from_int"),
+    "matches": (x, a) => f"(str.in_re {a} {x.info.__smt__()})",
+    "fp.neg": _named("fp.neg"),
+    "fp.abs": _named("fp.abs"),
+    "fp.add": _rounded("fp.add"),
+    "fp.sub": _rounded("fp.sub"),
+    "fp.mul": _rounded("fp.mul"),
+    "fp.div": _rounded("fp.div"),
+    "fp.sqrt": _rounded("fp.sqrt"),
+    "fp.fma": _rounded("fp.fma"),
+    "fp.rem": _named("fp.rem"),
+    "fp.min": _named("fp.min"),
+    "fp.max": _named("fp.max"),
+    "fp.round": (x, a) => f"(fp.roundToIntegral {x.info} {a})",
+    "fp.is": (x, a) => f"(fp.is{x.info} {a})",
+    "fp.toBits": _named("fp.to_ieee_bv"),
+    "fp.fromBits": (x, a) => f"({_to_float(x.kind, '')} {a})",
+}
+
+
+def _bindings(variables: SBV[T.Any][]) -> str =
+    " ".join(f"({_quoted(x.info)} {sortOf(x.kind)})" for x in variables)
+
+
+class Writer:
+    """Writes values, each of which gets a name, so that it's only written once."""
+
+    def __init__(self) -> None:
+        self.names: T.Dict[SBV[T.Any], str] = {}  # NOQA (initialization)
+        self.kinds: T.List[Kind] = []  # NOQA (initialization)
+        self.functions: T.Dict[str, T.Any] = {}  # NOQA (initialization)
+        self.lines: T.List[str] = []  # NOQA (initialization)
+        #: the variables that have been declared, and where functions are used
+        self.variables: T.List[SBV[T.Any]] = []  # NOQA (initialization)
+        self.uses: T.List[SBV[T.Any]] = []  # NOQA (initialization)
+
+    def declare(self, xs: SBV[T.Any]$[]) -> None:
+        """Define everything that some values are made of."""
+        everything = inOrder(xs)
+        bound = {y for x in everything if x.op in BINDERS for y in _bound_by(x)}
+        fresh = [
+            x for x in everything
+            if x not in self.names and (not bound or not _has_free(x, bound))
+        ]
+        kinds = sorted(
+            reduce(_declared, [
+                kind for x in everything for kind in (
+                    x.kind, *(y.kind for y in _bound_by(x) if x.op in BINDERS)
+                )
+            ], frozenset()) - frozenset(self.kinds),
+            key=str,
+        )
+        self.lines.extend(_declarations(kinds))  # NOQA (a writer's state)
+        self.kinds.extend(kinds)  # NOQA (a writer's state)
+        consume(self.declare_function(x.info) for x in everything if x.op == "app")
+        consume(map(self.define, fresh))
+
+    def declare_function(self, info: T.Any) -> None:
+        name, arguments, result = info
+        if name not in self.functions:
+            self.functions[name] = info  # NOQA (a writer's state)
+            self.lines.append(  # NOQA (a writer's state)
+                f"(declare-fun {_quoted(name)} ({' '.join(map(sortOf, arguments))}) {sortOf(result)})"
+            )
+
+    def define(self, x: SBV[T.Any]) -> None:
+        if x.op == "variable":
+            self.names[x] = _quoted(x.info)  # NOQA (a writer's state)
+            self.variables.append(x)  # NOQA (a writer's state)
+            self.lines.append(f"(declare-fun {_quoted(x.info)} () {sortOf(x.kind)})")  # NOQA (a writer's state)
+            # (only these can be in strings)
+            if x.kind == KChar():
+                self.lines.append(f"(assert (bvult {_quoted(x.info)} (_ bv196608 21)))")  # NOQA (a writer's state)
+        elif x.op == "literal":
+            self.names[x] = literalText(x.kind, x.info)  # NOQA (a writer's state)
+        else:
+            self.names[x] = f"s!{len(self.names)}"  # NOQA (a writer's state)
+            self.lines.append(  # NOQA (a writer's state)
+                f"(define-fun {self.names[x]} () {sortOf(x.kind)} {self.write(x)})"
+            )
+            if x.op == "app":
+                self.uses.append(x)  # NOQA (a writer's state)
+
+    def write(self, x: SBV[T.Any]) -> str:
+        """An operation, whose arguments have names already, unless they're inside of a binder."""
+        return (
+            _WRITTEN[x.op](x, self.inside(x)) if x.op in BINDERS
+            else _written(x, [self.names[y] for y in x.args])
+        )
+
+    def inside(self, x: SBV[T.Any]) -> str:
+        """What a binder is about, with names for what depends on its variables."""
+        body = x.args[0]
+        inner = [
+            y for y in inOrder([body], BINDERS)
+            if y not in self.names and y.op not in ("variable", "literal")
+        ]
+        names = {
+            **self.names,
+            **{
+                y: f"e!{i}!{x.info.info if x.op == 'lambda' else x.info[0].info}"
+                for i, y in enumerate(inner)
+            },
+        }
+
+        def name(y: SBV[T.Any]) -> str = (
+            _quoted(names[y]) if y in names and y not in self.names
+            else self.names[y] if y in self.names
+            else _written(y, [])
+        )
+
+        return reduce(
+            (rest, y) => f"(let (({name(y)} {_WRITTEN[y.op](y, self.inside(y)) if y.op in BINDERS else _written(y, [name(z) for z in y.args])})) {rest})",
+            inner[::-1],
+            name(body),
+        )
+
+
+def _written(x: SBV[T.Any], args: T.List[str]) -> str =
+    _WRITTEN[x.op](x, *args) if x.op in _WRITTEN else _unknown(f"operation {x.op}")
+
+
+def _bound_by(x: SBV[T.Any]) -> T.Tuple[SBV[T.Any], ...] =
+    x.info if x.op in ("forall", "exists") else (x.info,)
+
+
+def _has_free(x: SBV[T.Any], bound: T.Set[SBV[T.Any]]) -> bool =
+    """Whether there are variables in a value whose binder is outside of it."""
+    bool(
+        (set(inside) & bound)
+        - {y for z in inside if z.op in BINDERS for y in _bound_by(z)}
+    ) where:
+        inside = inOrder([x])
+
+
+# Answers:
+
+
+type Answer = str | T.List[T.Any]
+
+
+_TOKEN = _re.compile(r'\s*(?:;[^\n]*\n\s*)*(\(|\)|"(?:[^"]|"")*"|\|[^|]*\||[^\s()|"]+)')
+
+
+def readAnswers(text: str) -> T.List[Answer]:
+    """The expressions in a solver's output: names and numbers are strs, and the rest lists."""
+
+    def step(stack: T.List[T.List[T.Any]], token: str) -> T.List[T.List[T.Any]] = (
+        [*stack, []] if token == "("
+        else [*stack[:-2], [*stack[-2], stack[-1]]] if token == ")" and len(stack) > 1
+        else [*stack[:-1], [*stack[-1], token]]
+    )
+
+    return [_without_lets({}, x) for x in reduce(step, _TOKEN.findall(text), [[]])[0]]
+
+
+case def _without_lets:
+    """Write out the names that solvers give to parts of values."""
+    type(names: T.Mapping[str, Answer], x: T.Any) -> Answer
+    case(names, x `isinstance` str) = names[x] if x in names else x
+    case(names, ["let", pairs, body]) = _without_lets(
+        {**names, **{name: _without_lets(names, x) for name, x in pairs}}, body
+    )
+    case(names, x) = [_without_lets(names, y) for y in x]
+
+
+case def valueOf:
+    """A value, from how solvers write it."""
+    type(kind: Kind, x: T.Any) -> T.Any
+    case(KBool(), x) = x == "true"
+    case(KBounded(_, _) as kind, x) = toValue(kind, _word(x))
+    case(KChar(), x) = chr(min(_word(x), 0x10FFFF))
+    case(KUnbounded(), ["-", x]) = -int(x)
+    case(KUnbounded(), x) = int(x)
+    case(KReal(), x) = _real(x)
+    case(KFloat() as kind, x) = toValue(kind, _float(x, "<f", 4))
+    case(KDouble() as kind, x) = toValue(kind, _float(x, "<d", 8))
+    case(KString(), x) = _re.sub(
+        r"\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})",
+        m => chr(int(m[1] or m[2], 16)),
+        x[1:-1].replace('""', '"'),
+    )
+    case(KList(element), x) = _sequence(element, x)
+    case(KSet(element) as kind, x) = toValue(kind, valueOf(KArray(element, KBool()), x))
+    case(KArray(key, value), ["store", rest, k, v]) = ArrayModel(
+        ((valueOf(key, k), valueOf(value, v)), *known.assocs), known.default
+    ) where:
+        known = valueOf(KArray(key, value), rest)
+    case(KArray(_, value), [["as", "const", _], x]) = ArrayModel((), valueOf(value, x))
+    case((KTuple(_) or KADT(_, _, _)) as kind, x) = _data(kind, x)
+    case(kind, x) = _unknown(f"{symbolicKind(kind)} like {x}")
+
+
+def _word(x: T.Any) -> int = (
+    int(x[2:], 2) if x[:2] == "#b"
+    else int(x[2:], 16) if x[:2] == "#x"
+    else int(x[1][2:])
+)
+
+
+case def _real:
+    type(x: T.Any) -> T.Any
+    case(["-", x]) = -_real(x)
+    case(["/", a, b]) = _real(a) / _real(b)
+    case(["root-obj", polynomial, n]) = _root(polynomial, int(n))
+    case(x `isinstance` str) = Fraction(x.rstrip("?"))
+    case(x) = _unknown(f"real number like {x}")
+
+
+def _root(polynomial: T.Any, n: int) -> AlgReal:
+    """One of the roots of a polynomial, counted from the smallest."""
+
+    def worth(x: Fraction, part: T.Any) -> Fraction = (
+        x if part == "x"
+        else Fraction(part) if part `isinstance` str
+        else -worth(x, part[1]) if part[0] == "-" and len(part) == 2
+        else worth(x, part[1]) ** int(part[2]) if part[0] == "^"
+        else reduce(
+            {"+": (+), "*": (*), "-": (-)}[part[0]], [worth(x, y) for y in part[1:]]
+        )
+    )
+
+    def bisected(low: Fraction, high: Fraction) -> Fraction:
+        middle = (low + high) / 2
+        return middle if high - low < Fraction(1, 10**12) else (
+            bisected(low, middle) if (worth(low, polynomial) <= 0) != (
+                worth(middle, polynomial) <= 0
+            ) else bisected(middle, high)
+        )
+
+    places = [Fraction(i, 16) + Fraction(1, 1009) for i in range(-16000, 16000)]
+    signs = [worth(x, polynomial) <= 0 for x in places]
+    roots = [
+        (a, b) for a, b, s, t in zip(places, places[1:], signs, signs[1:]) if s != t
+    ]
+    found = bisected(*roots[n - 1]) if len(roots) >= n else Fraction(0)
+    return AlgReal(f"root({n}, {_shown_polynomial(polynomial)})", found)
+
+
+def _shown_polynomial(x: T.Any) -> str = (
+    x if x `isinstance` str
+    else f"-{_shown_polynomial(x[1])}" if x[0] == "-" and len(x) == 2
+    else T.cast(str, {"^": "^", "*": ""}.get(x[0], x[0])).join(
+        map(_shown_polynomial, x[1:])
+    )
+)
+
+
+def _float(x: T.Any, how: str, size: int) -> float = (
+    _struct.unpack(
+        how,
+        int(
+            "".join(
+                part[2:]
+                if part[1] == "b"
+                else f"{int(part[2:], 16):0{4 * (len(part) - 2)}b}"
+                for part in x[1:]
+            ),
+            2,
+        ).to_bytes(size, "little"),
+    )[0]
+    if x[0] == "fp"
+    else {"NaN": float("nan"), "+oo": float("inf"), "-oo": -float("inf"), "-zero": -0.0}.get(
+        x[1], 0.0
+    )
+)
+
+
+case def _sequence:
+    type(element: Kind, x: T.Any) -> T.Tuple[T.Any, ...]
+    case(element, ["seq.unit", x]) = (valueOf(element, x),)
+    case(element, ["seq.++"] + parts) = tuple(
+        y for x in parts for y in _sequence(element, x)
+    )
+    case(_, _) = ()
+
+
+def _data(kind: Kind, x: T.Any) -> T.Any:
+    (head, args) = (x[0], x[1:]) if x `isinstance` list and x[0] != "as" else (x, [])
+    name = head[1] if head `isinstance` list else head
+    plain = y => y.strip("|")
+    number = next(
+        i for i, _ in enumerate(_fields_of(kind))
+        if plain(_constructor_name(kind, i)) == plain(name)
+    )
+    values = [valueOf(field, y) for field, y in zip(_fields_of(kind)[number], args)]
+    if kind `isinstance` KTuple:
+        return tuple(values)
+    con = constructors(kind)[number]
+    return con.make(*values) if con.fields else con.make
+
+
+# Solvers that are programs:
+
+
+class SolverError(Exception):
+    """What there is if a solver can't be run, or complains about its input."""
+
+
+class ProgramSolver:
+    """
+    A solver that's a program, which is started for each question, with everything that's
+    been said until then.
+    """
+
+    def __init__(self, command: str, options: str[] = (), settings: str[] = ()):
+        self.command = command  # NOQA (initialization)
+        self.options = list(options)  # NOQA (initialization)
+        self.settings = list(settings)  # NOQA (initialization)
+        self.asserted: T.List[T.List[SBV[bool]]] = [[]]  # NOQA (initialization)
+        self.found: Model? = None  # NOQA (initialization)
+        self.blamed: T.List[SBV[bool]] = []  # NOQA (initialization)
+        self.why = ""  # NOQA (initialization)
+        #: the last script, and the answer to it
+        self.transcript = ""  # NOQA (initialization)
+
+    def constrain(self, x: SBV[bool]) -> None:
+        self.asserted[-1].append(x)  # NOQA (a solver's state)
+
+    def push(self) -> None:
+        self.asserted.append([])  # NOQA (a solver's state)
+
+    def pop(self) -> None:
+        self.asserted.pop()  # NOQA (a solver's state)
+
+    def reasonUnknown(self) -> str = self.why
+
+    def script(
+        self,
+        assumed: SBV[bool][],
+        goals: SBV[T.Any][] = (),
+    ) -> (Writer; T.List[str]):
+        """What's true, and names for what's assumed, and for goals."""
+        writer = Writer()
+        facts = [x for level in self.asserted for x in level]
+        writer.declare([*facts, *assumed, *goals])
+        return (writer, [
+            *self.settings,
+            "(set-option :produce-models true)",
+            *(["(set-option :produce-unsat-assumptions true)"] if assumed else []),
+            *writer.lines,
+            *(f"(assert {writer.names[x]})" for x in facts),
+            *(
+                line for i, x in enumerate(assumed)
+                for line in (
+                    f"(declare-fun a!{i} () Bool)",
+                    f"(assert (= a!{i} {writer.names[x]}))",
+                )
+            ),
+        ])
+
+    def check(self, assumed: SBV[bool][] = ()) -> str:
+        """Whether there's a solution: "sat", "unsat", or "unknown"."""
+        self.found, self.why = None, ""  # NOQA (a solver's state)
+        try:
+            writer, lines = self.script(assumed)
+        except Undecided as exc:
+            self.why = str(exc)  # NOQA (a solver's state)
+            return "unknown"
+        question = (
+            f"(check-sat-assuming ({' '.join(f'a!{i}' for i in range(len(assumed)))}))"
+            if assumed
+            else "(check-sat)"
+        )
+        answers = self.ask([*lines, question])
+        answer = str(answers[0]) if answers else "unknown"
+        if answer == "sat":
+            self.learn(writer, self.ask([*lines, question, *_questions(writer)])[1:])
+        elif answer == "unsat" and assumed:
+            named = self.ask([*lines, question, "(get-unsat-assumptions)"])[1:]
+            self.blamed = [  # NOQA (a solver's state)
+                x for i, x in enumerate(assumed) if named and f"a!{i}" in named[0]
+            ]
+        elif answer != "unsat":
+            reason = self.ask([*lines, question, "(get-info :reason-unknown)"])[1:]
+            self.why = str(reason[0][1]) if reason else "the solver gave no answer"  # NOQA (a solver's state)
+        return answer
+
+    def ask(self, lines: str[]) -> T.List[T.Any]:
+        """Run the solver on a script."""
+        script = "\n".join(lines) + "\n"
+        try:
+            _, out, err = unIO(
+                readProcessWithExitCode(self.command, self.options, script)
+            )
+        except FileNotFoundError:
+            raise SolverError(f"the solver {self.command} isn't installed") from None
+        self.transcript = script + out  # NOQA (a solver's state)
+        answers = readAnswers(out)
+        # (questions about a solution that there isn't are errors, which don't matter)
+        problems = [x for x in answers if x `isinstance` list and x[:1] == ["error"]]
+        if problems and answers[0] not in ("sat", "unsat", "unknown"):
+            raise SolverError(
+                f"{self.command} says {' '.join(map(str, problems[0][1:]))}"
+            )
+        if not answers and err.strip():
+            raise SolverError(f"{self.command} says {err.strip()}")
+        return answers
+
+    def learn(self, writer: Writer, answers: T.List[T.Any]) -> None:
+        """Read a solution."""
+        names = [
+            pair[1] for answer in answers for pair in answer if answer[:1] != ["error"]
+        ]
+        wanted = [*writer.variables, *(y for x in writer.uses for y in (*x.args, x))]
+        known = dict(zip(map(id, wanted), names))
+        read = x => x.info if x.op == "literal" else valueOf(x.kind, known[id(x)])
+        uses = collectby(
+            (.[0]),
+            [(x.info, (tuple(map(read, x.args)), read(x))) for x in writer.uses],
+            (.[1]),
+        )
+        self.found = Model(  # NOQA (a solver's state)
+            {x: read(x) for x in writer.variables},
+            {
+                info: ArrayModel(tuple(dict(pairs).items()), pairs[0][1])
+                for info, pairs in uses.items()
+            },
+        )
+
+    def maximize(self, x: SBV[T.Any]) -> Optimum?:
+        """The most that something can be while all constraints hold, or None if they can't."""
+        target = (
+            # (words are compared as if they had no sign, so the sign has to be the other way round)
+            make("xor", None, (x, literalOf(x.kind, 1 << (x.kind.size - 1))), x.kind)
+            if x.kind `isinstance` KBounded and x.kind.signed
+            else x
+        )
+        writer, lines = self.script([], [target, x])
+        answers = self.ask([
+            *lines,
+            f"(maximize {writer.names[target]})",
+            "(check-sat)",
+            "(get-objectives)",
+            *_questions(writer),
+        ])
+        if answers[0] == "unsat":
+            return None
+        if answers[0] != "sat":
+            raise Undecided("the solver doesn't know")
+        self.learn(writer, answers[2:])
+        number, infinite, beside = (
+            _extended(answers[1][1][1])
+            if x.kind `isinstance` (KUnbounded, KReal)
+            else (0, 0, 0)
+        )
+        value = (
+            None if infinite
+            else toValue(x.kind, number) if beside
+            else T.cast(Model, self.found).value(x)
+        )
+        return Optimum(value, infinite, beside)
+
+
+case def _extended:
+    """A number, how many times infinity is added to it, and how many times something that's smaller than any number."""
+    type(x: T.Any) -> (T.Any; int; T.Any)
+    case("oo") = (0, 1, 0)
+    case("epsilon") = (0, 0, 1)
+    case(["-", x]) = (-number, -infinite, -beside) where:
+        number, infinite, beside = _extended(x)
+    case(["+"] + parts) = (sum(numbers), sum(infinities), sum(rest)) where:
+        numbers, infinities, rest = zip(*map(_extended, parts))
+    case(["*", a, b]) = (
+        a_ * b_, _sign(a_ * infinite), a_ * beside
+    ) where:
+        a_ = _extended(a)[0]
+        b_, infinite, beside = _extended(b)
+    case(x) = (_real(x), 0, 0)
+
+
+def _sign(x: T.Any) -> int = (x > 0) - (x < 0)
+
+
+def _questions(writer: Writer) -> T.List[str] =
+    [f"(get-value ({name}))" for name in (
+        *(writer.names[x] for x in writer.variables),
+        *(writer.names[y] for x in writer.uses for y in (*x.args, x)),
+    )]
+
+
+__all__ = [
+    "Answer",
+    "ProgramSolver",
+    "SolverError",
+    "Writer",
+    "literalText",
+    "readAnswers",
+    "sortOf",
+    "valueOf",
+]

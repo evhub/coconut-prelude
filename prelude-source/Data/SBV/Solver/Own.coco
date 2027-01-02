@@ -1,0 +1,426 @@
+"""
+Data.SBV.Solver.Own: an SMT solver of the prelude's own, so that nothing has to be installed. It
+knows conditions, words, whole and real numbers, characters, tuples, data types
+without recursion, arrays, functions that aren't known, and quantifiers; numbers that are
+multiplied with each other are hard, and there may be no answer about them. Solvers written in
+C++ are much faster.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.Data.SBV.Core.Data import (
+    ArrayModel, FALSE, literalOf, sameAs, SBV, choose, TRUE, substituted, variablesOf,
+)
+from prelude.Data.SBV.Core.Kind import (
+    constructors,
+    KADT,
+    KArray,
+    KBool,
+    KBounded,
+    KChar,
+    Kind,
+    KList,
+    KSet,
+    KString,
+    KTuple,
+    KUnbounded,
+)
+from prelude.Data.SBV.Solver.Encode import Encoder, Parts, Quantified, Sum
+from prelude.Data.SBV.Solver.Search import Undecided
+from prelude.Data.SBV.Solver.Simplex import near, Near
+
+
+data Model(
+    values: T.Mapping[SBV[T.Any], T.Any],
+    functions: T.Mapping[T.Any, ArrayModel],
+):
+    """What variables are in a solution, and functions, whose arguments are tuples."""
+
+    def evaluated(self, xs: SBV[T.Any][]) -> T.List[SBV[T.Any]] =
+        """What some values are in this solution."""
+        substituted(
+            {
+                x: literalOf(
+                    x.kind, self.values[x] if x in self.values else zeroOf(x.kind)
+                )
+                for x in variablesOf(xs)
+            },
+            xs,
+            self.applied,
+        )
+
+    def value(self, x: SBV[T.Any]) -> T.Any:
+        """What a value is in this solution."""
+        found = self.evaluated([x])[0]
+        if found.op != "literal":
+            raise Undecided(f"what this is can't be worked out: {found.op}")
+        return found.info
+
+    def applied(self, info: T.Any, args: T.Tuple[SBV[T.Any], ...]) -> SBV[T.Any] =
+        """What a function gives for some arguments, which may not all be known."""
+        reduce(
+            (rest, pair) => choose(
+                reduce(
+                    (&),
+                    [sameAs(x, literalOf(x.kind, y)) for x, y in zip(args, pair[0])],
+                    TRUE,
+                ),
+                literalOf(info[2], pair[1]),
+                rest,
+            ),
+            table.assocs[::-1],
+            literalOf(info[2], table.default),
+        ) where:
+            table = self.functions.get(info) ?? ArrayModel((), zeroOf(info[2]))
+
+
+case def zeroOf:
+    """A value of a kind, for what could be anything."""
+    type(kind: Kind) -> T.Any
+    case(KBool()) = False
+    case(KChar()) = "A"
+    case(KString()) = ""
+    case(KList(_)) = ()
+    case(KSet(_)) = frozenset()
+    case(KTuple(parts)) = tuple(map(zeroOf, parts))
+    case(KArray(_, value)) = ArrayModel((), zeroOf(value))
+    case(KADT(_, _, _) as kind) = (
+        con.make(*(zeroOf(field) for _, field in con.fields)) if con.fields else con.make
+    ) where:
+        con = min(constructors(kind), key=(found => len(found.fields)))
+    case(_) = 0
+
+
+data Optimum(value: T.Any, infinite: int, beside: T.Any):
+    """
+    The best that something can be: a value, or 1 or -1 times infinity; and if it's only
+    possible to get as close as wanted to it, how many times something that's smaller than any
+    number has to be added.
+    """
+
+
+class OwnSolver:
+    """A solver, which constraints can be added to and taken back from."""
+
+    def __init__(self, width: int? = None, effort: int = 60):
+        self.encoder = Encoder(width)  # NOQA (initialization)
+        self.width = width  # NOQA (initialization)
+        self.effort = effort  # NOQA (initialization)
+        self.frames: T.List[int] = []  # NOQA (initialization)
+        self.asserted: T.List[T.List[SBV[bool]]] = [[]]  # NOQA (initialization)
+        self.found: Model? = None  # NOQA (initialization)
+        self.blamed: T.List[SBV[bool]] = []  # NOQA (initialization)
+        #: what kept it from deciding
+        self.reason = ""  # NOQA (initialization)
+        self.why = ""  # NOQA (initialization)
+
+    def constrain(self, x: SBV[bool]) -> None:
+        """Add something that has to be true."""
+        self.asserted[-1].append(x)  # NOQA (a solver's state)
+        try:
+            self.encoder.search.clause(
+                [*(-y for y in self.frames[-1:]), self.encoder.encode(x)]
+            )
+        except Undecided as exc:
+            self.reason = str(exc)  # NOQA (a solver's state)
+
+    def push(self) -> None:
+        """Start a level, whose constraints can be taken back together."""
+        new = self.encoder.search.literal()
+        self.frames.append(new)  # NOQA (a solver's state)
+        self.asserted.append([])  # NOQA (a solver's state)
+
+    def pop(self) -> None:
+        self.encoder.search.clause([-self.frames.pop()])  # NOQA (a solver's state)
+        self.asserted.pop()  # NOQA (a solver's state)
+
+    def check(self, assumed: SBV[bool][] = ()) -> str:
+        """Whether there's a solution: "sat", "unsat", or "unknown"."""
+        self.found = None  # NOQA (a solver's state)
+        self.why = ""  # NOQA (a solver's state)
+        if self.reason:
+            return "unknown"
+        try:
+            return "sat" if self.solve(list(assumed)) else "unsat"
+        except Undecided as exc:
+            # (only for this time, since there may be an answer with other assumptions)
+            self.why = str(exc)  # NOQA (a solver's state)
+            return "unknown"
+
+    def reasonUnknown(self) -> str = self.reason or self.why
+
+    def solve(self, assumed: T.List[SBV[bool]]) -> bool:
+        literals = [self.encoder.encode(x) for x in assumed]
+        wanted = [x for level in self.asserted for x in level] + assumed
+        rounds = iter(range(self.effort))
+        result: T.List[bool] = []
+        while not result:
+            result.extend(self.attempt(next(rounds, None), assumed, literals, wanted))  # NOQA (only used here)
+        return result[0]
+
+    def attempt(
+        self,
+        number: int?,
+        assumed: T.List[SBV[bool]],
+        literals: T.List[int],
+        wanted: T.List[SBV[bool]],
+        approximate: bool = True,
+    ) -> T.List[bool]:
+        """
+        Search for a solution and check it, which ends with an answer, or has taught the solver more.
+        Any solution with only a few bits will do, if it may be approximate.
+        """
+        approximates = approximate and self.width is None
+        if number is None:
+            raise Undecided("no solution or proof was found in many tries")
+        search = self.encoder.search
+        try:
+            possible = search.solve([*self.frames, *literals])
+        except Undecided:
+            # (the search for whole numbers can go on forever, but small ones may be enough)
+            if approximates and self.with_few_bits(wanted, 3):
+                return [True]
+            raise
+        if not possible:
+            self.blamed = [  # NOQA (a solver's state)
+                x for x, literal in zip(assumed, literals) if literal in search.blame
+            ]
+            return [False]
+        model = self.model()
+        examples = [x for x in self.encoder.quantified if search.whether(x.holds)]
+        if any([self.encoder.match(x) for x in examples]) or any(
+            [self.refuted(model, x) for x in examples]
+        ):
+            return []
+        if self.encoder.inexact or self.encoder.equalities:
+            if FALSE in _constants(model.evaluated(wanted)):
+                learned = self.encoder.refine()
+                if (
+                    approximates
+                    and number in (3, 12, 40)
+                    and self.with_few_bits(wanted, number)
+                ):
+                    return [True]
+                if not learned:
+                    raise Undecided("the solution that was found isn't one")
+                return []
+        self.found = model  # NOQA (a solver's state)
+        return [True]
+
+    def with_few_bits(self, wanted: T.List[SBV[bool]], number: int) -> bool:
+        """Look for small numbers, by bits, since products of numbers are hard without those."""
+
+        def solved(width: int) -> Model?:
+            smaller = OwnSolver(width, 3)
+            consume(map(smaller.constrain, wanted))
+            return smaller.found if smaller.check() == "sat" else None
+
+        self.found = next(  # NOQA (a solver's state)
+            (x for x in map(solved, {3: (4, 7), 12: (11,), 40: (18,)}[number]) if x is not None), None
+        )
+        return self.found is not None
+
+    def refuted(self, model: Model, x: Quantified) -> bool:
+        """Whether something that should be true of everything isn't in a solution: then that's learned."""
+        inside = {y: y for y in x.variables}
+        body = substituted(
+            {
+                **{
+                    y: literalOf(y.kind, model.values.get(y) ?? zeroOf(y.kind))
+                    for y in variablesOf([x.body]) if y not in inside
+                },
+                **inside,
+            },
+            [x.body],
+            model.applied,
+        )[0]
+        other = OwnSolver(self.width, self.effort)
+        other.constrain(~body)
+        answer = other.check()
+        if answer == "unknown":
+            raise Undecided(other.reasonUnknown())
+        if answer == "sat":
+            found = T.cast(Model, other.found)
+            self.encoder.instance(x.holds, {
+                y: literalOf(y.kind, found.values.get(y) ?? zeroOf(y.kind))
+                for y in x.variables
+            }, x.body)
+        return answer == "sat"
+
+    # Solutions:
+
+    def model(self) -> Model:
+        """What the search has found."""
+        encoder = self.encoder
+        small = encoder.search.numbers.smallest()
+        read = (kind, x) => self.decoded(small, kind, x)
+        values = {
+            x: read(x.kind, found) for x, found in encoder.known.items()
+            if x.op == "variable" and not x.kind `isinstance` (KArray, KSet)
+        }
+        tables = {
+            key: self.table(
+                [(tuple(read(y.kind, a) for y, a in zip(
+                    use.node.args[1:] if use.node.op == "select" else use.node.args,
+                    use.args,
+                )), read(use.node.kind, use.result)) for use in uses],
+                [
+                    i for i, use in enumerate(uses)
+                    if use.node.op == "select"
+                    and use.node.args[1] is encoder.elsewhere.get(use.node.args[1].kind)
+                ],
+            )
+            for key, uses in encoder.applied.items()
+        }
+        functions = {key: x for key, x in tables.items() if not key `isinstance` SBV}
+        arrays = {
+            key: ArrayModel(tuple((k, v) for (k,), v in x.assocs), x.default)
+            for key, x in tables.items() if key `isinstance` SBV and key.op == "variable"
+        }
+        return Model({**values, **arrays}, functions)
+
+    def table(
+        self,
+        pairs: T.List[(T.Any; T.Any)],
+        elsewhere: T.List[int],
+    ) -> ArrayModel =
+        """A function that has some values, and elsewhere one of them, or the one that it has most often."""
+        ArrayModel(
+            tuple((k, v) for k, v in dict(pairs).items() if v != default), default
+        ) where:
+            results = [v for _, v in pairs]
+            default = (
+                results[elsewhere[0]] if elsewhere else max(results, key=results.count)
+            )
+
+    case def decoded:
+        """A value, from what it is for the search."""
+        type(self, small: Fraction, kind: Kind, x: T.Any) -> T.Any
+        case(self, _, KBool(), x) = self.encoder.search.whether(x)
+        case(self, _, KBounded(_, _), x) = self.word(x)
+        case(self, _, KChar(), x) = chr(self.word(x))
+        case(self, _, KUnbounded(), x `isinstance` list) = (
+            self.word(x) - (2 ** len(x) if self.encoder.search.whether(x[-1]) else 0)
+        )
+        case(self, small, kind, Sum(_, _) as x) = (
+            int(value) if kind == KUnbounded() else Fraction(value)
+        ) where:
+            number, beside = self.encoder.value_of(x)
+            value = number + beside * small
+        case(self, small, KTuple(parts), Parts(_, (fields,))) = tuple(
+            self.decoded(small, part, y) for part, y in zip(parts, fields)
+        )
+        case(self, small, KADT(_, _, _) as kind, Parts(tag, fields)) = (
+            con.make(*args) if con.fields else con.make
+        ) where:
+            number = self.word(tag)
+            con = constructors(kind)[number]
+            args = [
+                self.decoded(small, field, y)
+                for (_, field), y in zip(con.fields, fields[number])
+            ]
+        case(_, _, KSet(_), _) = frozenset()
+        case(_, _, KArray(_, value), _) = ArrayModel((), zeroOf(value))
+
+    def word(self, bits: T.List[int]) -> int =
+        sum(1 << i for i, bit in enumerate(bits) if self.encoder.search.whether(bit))
+
+    # Optimizing:
+
+    def maximize(self, x: SBV[T.Any]) -> Optimum?:
+        """The most that something can be while all constraints hold, or None if they can't."""
+        # (the search has to know about it before it finds the first solution)
+        found = self.encoder.encode(x)
+        if not self.solvable([]):
+            return None
+        return (
+            self.most_of_word(x, found) if found `isinstance` (list, int)
+            else self.most_of_sum(found)
+        )
+
+    def solvable(self, literals: T.List[int]) -> bool =
+        """Whether there's a solution in which some literals are true as well."""
+        _first_answer(
+            number => self.attempt(
+                number if number < self.effort else None,
+                [],
+                literals,
+                [x for level in self.asserted for x in level],
+                False,
+            ),
+            0,
+        )
+
+    def most_of_word(self, x: SBV[T.Any], bits: T.Any) -> Optimum:
+        """The highest word, bit by bit from the highest."""
+        each = [bits] if bits `isinstance` int else bits[::-1]
+        signed = (
+            (x.kind `isinstance` KBounded and x.kind.signed) or x.kind == KUnbounded()
+        )
+        self.solvable(reduce(
+            (known, bit) => [*known, bit if self.solvable([*known, bit]) else -bit],
+            [-each[0], *each[1:]] if signed else each,
+            T.cast(T.List[int], []),
+        ))
+        return Optimum(T.cast(Model, self.found).value(x), 0, 0)
+
+    def most_of_sum(self, x: Sum) -> Optimum:
+        """The highest number, by way of simplex's optimum for each solution."""
+        if not x.parts:
+            return Optimum(x.constant, 0, 0)
+        whole = self.encoder.is_whole(x)
+        now = self.encoder.value_of(x)[0]
+        limit = self.limit(x)
+        if limit is None:
+            if self.encoder.inexact or self.encoder.quantified:
+                raise Undecided("whether there's a maximum isn't known")
+            return Optimum(None, 1, 0)
+        best = _beside_nothing(
+            self.climb(x, now, None, limit[0] // 1)
+        ) if whole else self.leap(x, limit)
+        if best is None:
+            return Optimum(None, 1, 0)
+        value, beside = best
+        self.solvable([] if beside else [-self.encoder.is_at_most(x, value, True)])
+        return Optimum(value, 0, beside)
+
+    def limit(self, x: Sum) -> Near?:
+        """How much something can be with the bounds of the last solution."""
+        var = self.encoder.total(x.parts, self.encoder.is_whole(Sum(x.parts, 0)))
+        found = self.encoder.search.numbers.maximize(var)
+        return None if found is None else near(found[0] + x.constant, found[1])
+
+    def leap(self, x: Sum, limit: Near) -> Near?:
+        """Go from the limit of one solution to that of a better one, until there isn't any."""
+        if not self.solvable([-self.encoder.is_at_most(x, limit[0], limit[1] < 0)]):
+            return near(limit[0], min(limit[1], 0))
+        further = self.limit(x)
+        return None if further is None else self.leap(x, further)
+
+    def climb(self, x: Sum, low: int, high: int?, goal: int) -> int?:
+        """The same for whole numbers, which may not get as far as the limit."""
+        if high is not None and low >= high:
+            return low
+        target = goal if goal > low and (high is None or goal <= high) else low + 1
+        if not self.solvable([-self.encoder.is_at_most(x, target, True)]):
+            return self.climb(x, low, target - 1, (low + target) // 2)
+        now = self.encoder.value_of(x)[0]
+        further = self.limit(x)
+        return None if further is None else self.climb(x, now, high, further[0] // 1)
+
+
+def _beside_nothing(x: int?) -> Near? = None if x is None else near(x, 0)
+
+
+def _first_answer(attempt: int -> T.List[bool], number: int) -> bool:
+    answers = attempt(number)
+    return answers[0] if answers else _first_answer(attempt, number + 1)
+
+
+def _constants(xs: SBV[T.Any]$[]) -> T.Set[SBV[T.Any]] = {
+    x for x in xs if x.op == "literal"
+}
+
+
+__all__ = ["Model", "Optimum", "OwnSolver", "zeroOf"]

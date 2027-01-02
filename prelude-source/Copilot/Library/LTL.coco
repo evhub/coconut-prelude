@@ -1,0 +1,57 @@
+"""
+Copilot.Library.LTL: linear temporal logic over the next n steps, for streams whose next
+values are known that early: those that start with n values, or are made from such streams.
+"""
+
+from prelude.Copilot.Language.Operators import and_, drop, or_, Stream
+from prelude.Copilot.Library.Utils import nfoldl1
+
+
+def next_(s: Stream[bool]) -> Stream[bool] =
+    """
+    next :: Stream Bool -> Stream Bool
+    """
+    drop(1, s)
+
+
+def always(n: int, s: Stream[bool]) -> Stream[bool] =
+    """
+    always :: Integral a => a -> Stream Bool -> Stream Bool
+    -- now and in the next n steps
+    """
+    nfoldl1(n + 1, and_, s)
+
+
+def eventually(n: int, s: Stream[bool]) -> Stream[bool] =
+    """
+    eventually :: Integral a => a -> Stream Bool -> Stream Bool
+    -- now or in the next n steps
+    """
+    nfoldl1(n + 1, or_, s)
+
+
+def until(n: int, s0: Stream[bool], s1: Stream[bool]) -> Stream[bool] =
+    """
+    until :: Integral a => a -> Stream Bool -> Stream Bool -> Stream Bool
+    -- s1 is true in some of the steps, and s0 in all before that
+    """
+    reduce(or_, [and_(always(i, s0), drop(i + 1, s1)) for i in range(n)], s1)
+
+
+def release(n: int, s0: Stream[bool], s1: Stream[bool]) -> Stream[bool] =
+    """
+    release :: Integral a => a -> Stream Bool -> Stream Bool -> Stream Bool
+    -- s1 is true in all of the steps, or until s0 is as well
+    """
+    s1 if n == 0 else or_(
+        always(n, s1), reduce(or_, [and_(always(i, s1), drop(i, s0)) for i in range(n)])
+    )
+
+
+__all__ = [
+    "always",
+    "eventually",
+    "next_",
+    "release",
+    "until",
+]

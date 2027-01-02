@@ -1,0 +1,126 @@
+"""
+Language.Copilot: everything that's needed to write specifications (the copilot package),
+as streams of values, and to make programs in C from them.
+
+    temp = externW8("temperature", [200, 130, 90, 170])
+    celsius = unsafeCast(Float, temp) * (150.0 / 255.0) - 50.0
+
+    @do
+    async def spec() -> Spec:
+        await trigger("heaton", celsius < 18.0, [celsius])
+        return trigger("heatoff", celsius > 21.0, [celsius])
+
+    unIO(interpret(4, spec()))
+
+To compile it, there's Copilot.Compile.C99:
+
+    unIO(reify(spec()).__bind__(found => compile("heater", found)))
+
+which defaultMain puts in a program with options for its command line.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStr
+from prelude.base.operators import operator <**>, operator <*>, operator <$>, operator <>
+from prelude.base.types import Unit
+from prelude.Copilot import Language as _Language
+from prelude.Copilot.Core import Spec as _CoreSpec
+from prelude.Copilot.Language import *  # NOQA (re-exported)
+from prelude.Copilot.Language import (  # NOQA (re-exported)
+    interpret,
+    reify,
+    Spec,
+    operator ++,
+    operator &&,
+    operator ||,
+    operator ==>,
+    operator !!,
+    operator =.,
+    operator =$,
+)
+from prelude.Copilot.PrettyPrint import prettyPrint
+from prelude.Options.Applicative import (
+    auto,
+    execParser,
+    fullDesc,
+    helper,
+    info,
+    long,
+    metavar,
+    option,
+    Parser,
+    short,
+    showDefault,
+    strOption,
+    switch,
+    value,
+)
+from prelude.Options.Applicative import \help as _help
+from prelude.util import curried
+
+
+data _CmdArgs(output: str, justRun: bool, pretty: bool, steps: int)
+
+
+def _cmdArgs() -> Parser[_CmdArgs] = (
+    curried(_CmdArgs)
+    <$> strOption(
+        long("output")
+        <> short("o")
+        <> value(".")
+        <> _help("Output directory of C files")
+    )
+    <*> switch(
+        long("justrun")
+        <> short("c")
+        <> _help("Do NOT produce *.c and *.h files as output")
+    )
+    <*> switch(long("print") <> short("p") <> _help("Pretty print the specification"))
+    <*> option(auto, (
+        long("interpret") <> short("i") <> value(0) <> metavar("INT") <> showDefault
+        <> _help("Interpret specification and write result to output")
+    ))
+)
+
+
+def copilotMain(
+    interpreter: (int, Spec) -> IO[Unit],
+    printer: Spec -> IO[Unit],
+    compiler: (str, _CoreSpec) -> IO[Unit],
+    spec: Spec,
+) -> IO[Unit] =
+    """
+    copilotMain :: Interpreter -> Printer -> Compiler -> Spec -> IO ()
+    """
+    execParser(info(_cmdArgs() <**> helper, fullDesc)).__bind__(main) where:
+        @do
+        async def main(args: _CmdArgs) -> IO[Unit]:
+            if args.pretty:
+                await printer(spec)
+            if args.steps > 0:
+                await interpreter(args.steps, spec)
+            if args.justRun:
+                return pure(())
+            found = await reify(spec)
+            return compiler(args.output, found)
+
+
+def defaultMain(compiler: (str, _CoreSpec) -> IO[Unit], spec: Spec) -> IO[Unit] =
+    """
+    defaultMain :: Compiler -> Spec -> IO ()
+    -- a program for a specification. compiler gets the directory and what reify gives:
+    --
+    --      (directory, found) =>
+    --          compileWith(CSettings("step", directory), "heater", found)
+    """
+    copilotMain(
+        interpret,
+        (spec => reify(spec).__bind__(found => putStr(prettyPrint(found)))),
+        compiler,
+        spec,
+    )
+
+
+__all__ = ["copilotMain", "defaultMain"]
+__all__.extend(_Language.__all__)  # NOQA (re-exported; pyright reads this form)

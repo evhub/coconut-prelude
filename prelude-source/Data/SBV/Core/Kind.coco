@@ -1,0 +1,339 @@
+"""
+Data.SBV.Core.Kind: the types that symbolic values can have, as a solver knows them.
+"""
+
+import typing as T
+from collections.abc import Callable as _Callable
+from enum import Enum as _Enum
+from fractions import Fraction
+
+from prelude.base.deriving import constructors_of
+from prelude.base.types import error
+from prelude.Copilot.Core import Float
+from prelude.Data.Int import FixedInt, Int16, Int32, Int64, Int8
+from prelude.Data.Word import Word16, Word32, Word64, Word8
+from prelude.util import _union_of, field_names, field_types, type_parts, unalias
+
+
+#: a character, as SChar's type: a str of any length is an SString's
+type Char = str
+
+
+union Kind:
+    """
+    data Kind
+    -- a type of symbolic values. KADT is a data type, a union, or an enumeration, with its
+    --  arguments (Haskell has other constructors for some of these)
+    """
+    data KBool()
+    data KBounded(signed: bool, size: int)
+    data KUnbounded()
+    data KReal()
+    data KFloat()
+    data KDouble()
+    data KChar()
+    data KString()
+    data KList(element: Kind)
+
+    data KSet(element: Kind):
+        """A set is an array of conditions, which say what's in it."""
+
+        @property
+        def key(self) -> Kind = self.element
+
+        @property
+        def value(self) -> Kind = KBool()
+
+    data KTuple(parts: T.Tuple[Kind, ...])
+    data KArray(key: Kind, value: Kind)
+    data KADT(name: str, tp: T.Any, parts: T.Tuple[Kind, ...])
+    data KFunction(args: T.Tuple[Kind, ...], result: Kind)
+
+    with:
+        def __str__(self) -> str = showBaseKind(self)
+        def __show__(self) -> str = showBaseKind(self)
+
+
+case def showBaseKind:
+    """
+    showBaseKind :: Kind -> Text
+    -- the name of the type that a kind's values have
+    """
+    type(kind: Kind) -> str
+    case(KBool()) = "Bool"
+    case(KBounded(signed, size)) = (
+        f"{'Int' if signed else 'Word'}{'' if size in _USUAL else 'N '}{size}"
+    )
+    case(KUnbounded()) = "Integer"
+    case(KReal()) = "Real"
+    case(KFloat()) = "Float"
+    case(KDouble()) = "Double"
+    case(KChar()) = "Char"
+    case(KString()) = "String"
+    case(KList(element)) = f"[{showBaseKind(element)}]"
+    case(KSet(element)) = f"{{{showBaseKind(element)}}}"
+    case(KTuple(parts)) = f"({', '.join(map(showBaseKind, parts))})"
+    case(KArray(key, value)) = f"Array {_in_parens(key)} {_in_parens(value)}"
+    case(KADT(name, _, parts)) = " ".join([name, *map(_in_parens, parts)])
+    case(KFunction(arguments, result)) = (
+        " -> ".join([*map(_in_parens, arguments), showBaseKind(result)])
+    )
+
+
+case def symbolicKind:
+    """The name of the type of a kind's symbolic values, as `show` of a Kind is in Haskell."""
+    type(kind: Kind) -> str
+    case(KList(element)) = f"[{symbolicKind(element)}]"
+    case(KSet(element)) = f"{{{symbolicKind(element)}}}"
+    case(KTuple(parts)) = f"({', '.join(map(symbolicKind, parts))})"
+    case(kind) = f"S{kind}"
+
+
+_USUAL = (8, 16, 32, 64)
+
+
+def _in_parens(kind: Kind) -> str =
+    f"({name})" if " " in name and name[0] not in "([{" else name where:
+        name = showBaseKind(kind)
+
+
+# Sizes that have no type of their own:
+
+
+class WordN[N](FixedInt):
+    """newtype WordN n -- a word with any number of bits: WordN[T.Literal[5]]"""
+    _signed = False
+
+    def __class_getitem__(cls, size: T.Any) -> T.Any = sized(False, _number(size))
+
+
+class IntN[N](FixedInt):
+    """newtype IntN n -- a number with a sign, and any number of bits"""
+    _signed = True
+
+    def __class_getitem__(cls, size: T.Any) -> T.Any = sized(True, _number(size))
+
+
+def _number(size: T.Any) -> int =
+    size if size `isinstance` int else T.get_args(size)[0]
+
+
+@memoize()
+def sized(signed: bool, size: int) -> T.Any =
+    """
+    The type of a number with so many bits: Word8 for an unsigned one of 8 bits, and for
+    sizes that Haskell has no type for a WordN or an IntN.
+    """
+    _KNOWN.get((signed, size)) ?? type(
+        f"{'Int' if signed else 'Word'}N{size}",
+        (IntN if signed else WordN,),
+        {"_bits": size, "_signed": signed},
+    )
+
+
+_KNOWN: T.Mapping[(bool; int), T.Any] = fd{
+    (False, 8): Word8,
+    (False, 16): Word16,
+    (False, 32): Word32,
+    (False, 64): Word64,
+    (True, 8): Int8,
+    (True, 16): Int16,
+    (True, 32): Int32,
+    (True, 64): Int64,
+}
+
+
+class ArrayOf[K, V]:
+    """An array's type, as in SBV[ArrayOf[int, bool]], which is Haskell's SArray Integer Bool."""
+
+
+# Kinds from types:
+
+
+def kindOfType(tp: T.Any) -> Kind =
+    """
+    kindOf :: HasKind a => a -> Kind
+    -- a type's kind. Besides the types of numbers, bool, str, and Char, that's for tuples, lists
+    --  (type int[]), frozensets, Maybe, Either, and any other data type, union, or enumeration;
+    --  and a kind stands for itself, such as KBounded(False, 3) for words with three bits
+    """
+    KChar() if tp is Char else tp if tp `isinstance` Kind else _kind_of(unalias(tp))
+
+
+case def _kind_of:
+    type(tp: T.Any) -> Kind
+    case(tp if tp is bool) = KBool()
+    case(tp if tp is int) = KUnbounded()
+    case(tp if tp is Fraction) = KReal()
+    case(tp if tp is Float) = KFloat()
+    case(tp if tp is float) = KDouble()
+    case(tp if tp is str) = KString()
+    case(tp if tp `isinstance` type and tp `issubclass` FixedInt) = (
+        KBounded(tp._signed, tp._bits)
+    )
+    case(tp) = _kind_of_parts(*type_parts(tp), tp)
+
+
+case def _kind_of_parts:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Kind
+    case(origin, args, _ if origin is tuple) = KTuple(tuple(map(kindOfType, args)))
+    case(origin, (arg,), _ if origin in _LISTS) = KList(kindOfType(arg))
+    case(origin, (arg,), _ if origin in (frozenset, set)) = KSet(kindOfType(arg))
+    case(origin, (key, value), _ if origin is ArrayOf) = KArray(
+        kindOfType(key), kindOfType(value)
+    )
+    case(origin, (*args, result), _ if origin is _Callable) = KFunction(
+        tuple(kindOfType(arg) for arg in _flat(args)), kindOfType(result)
+    )
+    case(origin, args, _ if _is_data(origin)) = (
+        KADT(
+            T.cast(type, _union_of(origin)).__name__,
+            _union_of(origin),
+            tuple(map(kindOfType, args)),
+        )
+    )
+    case(_, _, tp) = error(f"Data.SBV: there are no symbolic values of the type {tp!r}")
+
+
+def _flat(args: T.Any) -> T.List[T.Any] =
+    """A function's arguments, which can be in a list."""
+    [x for arg in args for x in (arg if arg `isinstance` list else [arg])]
+
+
+def _is_data(tp: T.Any) -> bool = (
+    tp `isinstance` type
+    and (tp `issubclass` (_Enum, tuple) or safe_call(constructors_of, tp).error is None)
+)
+
+
+def _lists() -> T.Tuple[T.Any, ...] =
+    """What type int[] and other types of lists are."""
+    (list, type_parts(type int[])[0], type_parts(type int$[])[0])
+
+
+_LISTS = _lists()
+
+
+data Constructor(name: str, make: T.Any, fields: T.Tuple[(str; Kind), ...]):
+    """One of a data type's constructors, with the names and kinds of its fields."""
+
+
+@memoize()
+def constructors(kind: Kind) -> T.Tuple[Constructor, ...]:
+    """The constructors of a data type's kind."""
+    tp, parts = T.cast(KADT, kind).tp, T.cast(KADT, kind).parts
+    if tp `issubclass` _Enum:
+        return tuple(Constructor(x.name, x, ()) for x in tp)
+    args = tuple(map(typeOfKind, parts))
+    return tuple(
+        Constructor(con.__name__, con, tuple(
+            (name, kindOfType(field_types(con, args, tp)[name]))
+            for name in field_names(con)
+        ))
+        for con in constructors_of(tp)
+    )
+
+
+def isEnumeration(kind: Kind) -> bool =
+    """Whether a kind has only constructors without fields."""
+    kind `isinstance` KADT and all(not con.fields for con in constructors(kind))
+
+
+case def typeOfKind:
+    """The type that a kind is for."""
+    type(kind: Kind) -> T.Any
+    case(KBool()) = bool
+    case(KBounded(signed, size)) = sized(signed, size)
+    case(KUnbounded()) = int
+    case(KReal()) = Fraction
+    case(KFloat()) = Float
+    case(KDouble()) = float
+    case(KChar()) = Char
+    case(KString()) = str
+    case(KList(element)) = T.cast(T.Any, T.Tuple)[typeOfKind(element), ...]
+    case(KSet(element)) = T.cast(T.Any, T.FrozenSet)[typeOfKind(element)]
+    case(KTuple(parts)) = T.cast(T.Any, T.Tuple)[tuple(map(typeOfKind, parts))]
+    case(KArray(_, _)) = T.Any
+    case(KADT(_, tp, ())) = tp
+    case(KADT(_, tp, parts)) = tp[tuple(map(typeOfKind, parts))]
+    case(KFunction(_, _)) = T.Any
+
+
+case def isRecursive:
+    """Whether a kind's values can hold others of the same kind, such as a tree's."""
+    type(kind: Kind) -> bool
+    case(kind) = _leads_to(kind, frozenset())
+
+
+case def _leads_to:
+    type(kind: Kind, above: T.FrozenSet[Kind]) -> bool
+    case(kind, above if kind in above) = True
+    case(KADT(_, _, _) as kind, above) = any(
+        _leads_to(field, above | {kind})
+        for con in constructors(kind) for _, field in con.fields
+    )
+    case(KTuple(parts), above) = any(_leads_to(part, above) for part in parts)
+    case(KList(element) or KSet(element), above) = _leads_to(element, above)
+    case(KArray(key, value), above) = _leads_to(key, above) or _leads_to(value, above)
+    case(_, _) = False
+
+
+def sizeOf(kind: Kind) -> int? =
+    """How many values there are, or None if there are infinitely many, or nobody has counted."""
+    (
+        2**kind.size if kind `isinstance` KBounded
+        else 2 if kind == KBool()
+        else _product(map(sizeOf, kind.parts)) if kind `isinstance` KTuple
+        else None if not kind `isinstance` KADT or isRecursive(kind)
+        else _total(
+            [
+                _product(sizeOf(field) for _, field in con.fields)
+                for con in constructors(kind)
+            ]
+        )
+    )
+
+
+def _product(sizes: int?$[]) -> int? = reduce(
+    (total, n) => None if total is None or n is None else total * n,
+    sizes,
+    T.cast(type int?, 1),
+)
+
+
+def _total(sizes: (int?)[]) -> int? = None if None in sizes else sum(
+    n for n in sizes if n is not None
+)
+
+
+__all__ = [
+    "ArrayOf",
+    "Char",
+    "Constructor",
+    "constructors",
+    "IntN",
+    "isEnumeration",
+    "isRecursive",
+    "KADT",
+    "KArray",
+    "KBool",
+    "KBounded",
+    "KChar",
+    "KDouble",
+    "KFloat",
+    "KFunction",
+    "Kind",
+    "kindOfType",
+    "KList",
+    "KReal",
+    "KSet",
+    "KString",
+    "KTuple",
+    "KUnbounded",
+    "showBaseKind",
+    "sized",
+    "sizeOf",
+    "symbolicKind",
+    "typeOfKind",
+    "WordN",
+]

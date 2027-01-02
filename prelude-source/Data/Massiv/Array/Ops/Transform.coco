@@ -1,0 +1,496 @@
+"""
+Data.Massiv.Array.Ops.Transform: the same elements at other places, and arrays from parts of others.
+
+What ends in an underscore raises an exception if the sizes don't fit, and what ends in M
+gives it to any MonadThrow (Maybe, Either, IO, …).
+"""
+
+import typing as T
+from itertools import chain as _chain
+
+from prelude.base.classes import mappend
+from prelude.Data.Massiv.Array.Ops.Construct import empty, resized
+from prelude.Data.Massiv.Core import (
+    Array,
+    Dim,
+    DL,
+    fromDims,
+    indices,
+    insertSz_,
+    IndexOutOfBoundsException,
+    isSafeIndex,
+    liftIndex2,
+    liftSz,
+    liftSz2,
+    Matrix,
+    modifyDim_,
+    pulled,
+    pullOutDim_,
+    pullOutSz_,
+    relabeled,
+    setDim_,
+    SizeElementsMismatchException,
+    SizeMismatchException,
+    SizeSubregionException,
+    SomeSize,
+    Stride,
+    strides,
+    strideSize,
+    Sz,
+    throwing,
+    toDims,
+    toSz,
+    Vector,
+    zeroIndex,
+)
+
+
+def transpose[E](arr: Matrix[E]) -> Matrix[E] =
+    """
+    transpose :: Source r e => Matrix r e -> Matrix D e
+    """
+    transposeInner(arr)
+
+
+def transposeInner[E](arr: Array[T.Any, E]) -> Array[T.Any, E] =
+    """
+    transposeInner :: (Index ix, Source r e) => Array r ix e -> Array D ix e
+    -- swaps the two outer dimensions
+    """
+    _transposed(arr, dims => (dims[1], dims[0], *dims[2:]))
+
+
+def transposeOuter[E](arr: Array[T.Any, E]) -> Array[T.Any, E] =
+    """
+    transposeOuter :: (Index ix, Source r e) => Array r ix e -> Array D ix e
+    -- swaps the two inner dimensions
+    """
+    _transposed(arr, dims => (*dims[:-2], dims[-1], dims[-2]))
+
+
+def _transposed(arr: Array[T.Any, T.Any], swap: T.Any -> T.Any) -> Array[T.Any, T.Any] =
+    pulled(arr.comp, swap(tuple(arr.size)), ix => arr.at(swap(ix)))
+
+
+def reverse_[Ix, E](dim: Dim, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    reverse' :: (Index ix, Source r e) => Dim -> Array r ix e -> Array D ix e
+    -- the other way round along a dimension
+    """
+    pulled(arr.comp, arr.size, ix => arr.at(modifyDim_(ix, dim, (n - 1 - .))[1])) where:
+        n: int = pullOutSz_(arr.size, dim)[0].totalElem
+
+
+reverse = reverse_
+reverseM = throwing(reverse_)
+
+
+def backpermute_[E](
+    sz: SomeSize,
+    func: T.Any -> T.Any,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] =
+    """
+    backpermute' :: (Source r e, Index ix, Index ix') => Sz ix' -> (ix' -> ix) -> Array r ix e -> Array D ix' e
+    -- an array of another size, for which a function says where each element was before
+    """
+    pulled(arr.comp, sz, ix => arr[func(ix)])
+
+
+def _backpermuted(sz: SomeSize, func: T.Any -> T.Any, arr: Array[T.Any, T.Any]) -> T.Any:
+    wrong = [func(ix) for ix in indices(sz) if not isSafeIndex(arr.size, func(ix))]
+    if wrong:
+        raise IndexOutOfBoundsException(arr.size, wrong[0])
+    return backpermute_(sz, func, arr)
+
+
+backpermuteM = throwing(_backpermuted)
+
+
+def resize_[E](sz: SomeSize, arr: Array[T.Any, E]) -> Array[T.Any, E]:
+    """
+    resize' :: (Index ix', Index ix, Size r) => Sz ix' -> Array r ix e -> Array r ix' e
+    -- the same elements in the same order
+    """
+    new = toSz(sz)
+    if new.totalElem != arr.size.totalElem:
+        raise SizeElementsMismatchException(arr.size, new)
+    return resized(new, arr)
+
+
+resizeM = throwing(resize_)
+
+
+def \flatten[E](arr: Array[T.Any, E]) -> Vector[E] =
+    """
+    flatten :: (Index ix, Size r) => Array r ix e -> Vector r e
+    """
+    resized(Sz(len(arr)), arr)
+
+
+# Parts:
+
+
+def extract_[Ix, E](start: Ix, sz: SomeSize, arr: Array[Ix, E]) -> Array[Ix, E]:
+    """
+    extract' :: (Index ix, Source r e) => ix -> Sz ix -> Array r ix e -> Array D ix e
+    -- a part of this size
+    """
+    new = toSz(sz)
+    last = liftIndex2((+), start, new.unSz)
+    if not (
+        new.dimensions == arr.size.dimensions == len(toDims(start))
+        and all(
+            0 <= i <= k <= n
+            for i, k, n in zip(toDims(start), toDims(last), tuple(arr.size))
+        )
+    ):
+        raise SizeSubregionException(arr.size, start, new)
+    return pulled(arr.comp, new, ix => arr.at(liftIndex2((+), start, ix)))
+
+
+def extractFromTo_[Ix, E](start: Ix, stop: Ix, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    extractFromTo' :: (Index ix, Source r e) => ix -> ix -> Array r ix e -> Array D ix e
+    -- the part from an index up to another one, which isn't in it
+    """
+    extract_(start, Sz(*toDims(liftIndex2((-), stop, start))), arr)
+
+
+extractM = throwing(extract_)
+extractFromToM = throwing(extractFromTo_)
+
+
+def deleteRegion_[Ix, E](
+    dim: Dim,
+    start: int,
+    n: int,
+    arr: Array[Ix, E],
+) -> Array[Ix, E] =
+    """
+    deleteRegionM :: (MonadThrow m, Index ix, Source r e) => Dim -> Ix1 -> Sz Ix1 -> Array r ix e -> m (Array DL ix e)
+    -- without n rows, columns, or whatever there is along a dimension
+    """
+    append_(dim, before, after) where:
+        before, _, after = splitExtract_(dim, start, n, arr)
+
+
+def deleteRows_[Ix, E](start: int, n: int, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    deleteRowsM :: (MonadThrow m, Index ix, Source r e) => Ix1 -> Sz Ix1 -> Array r ix e -> m (Array DL ix e)
+    """
+    deleteRegion_(2, start, n, arr)
+
+
+def deleteColumns_[Ix, E](start: int, n: int, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    deleteColumnsM :: (MonadThrow m, Index ix, Source r e) => Ix1 -> Sz Ix1 -> Array r ix e -> m (Array DL ix e)
+    """
+    deleteRegion_(1, start, n, arr)
+
+
+deleteRegionM = throwing(deleteRegion_)
+deleteRowsM = throwing(deleteRows_)
+deleteColumnsM = throwing(deleteColumns_)
+
+
+def splitAt_[Ix, E](
+    dim: Dim,
+    i: int,
+    arr: Array[Ix, E],
+) -> (Array[Ix, E]; Array[Ix, E]) =
+    """
+    splitAt' :: (Index ix, Source r e) => Dim -> Int -> Array r ix e -> (Array D ix e, Array D ix e)
+    """
+    (
+        extractFromTo_(zero, setDim_(sz, dim, i), arr),
+        extractFromTo_(setDim_(zero, dim, i), sz, arr),
+    ) where:
+        sz, zero = arr.size.unSz, zeroIndex(arr.size.dimensions)
+
+
+def splitExtract_[Ix, E](
+    dim: Dim,
+    start: int,
+    n: int,
+    arr: Array[Ix, E],
+) -> (Array[Ix, E]; Array[Ix, E]; Array[Ix, E]) =
+    """
+    splitExtractM :: (MonadThrow m, Index ix, Source r e) => Dim -> Ix1 -> Sz Ix1 -> Array r ix e -> m (Array D ix e, Array D ix e, Array D ix e)
+    -- what's before a part, the part, and what's after it
+    """
+    (
+        before,
+        extract_(setDim_(zero, dim, start), toSz(setDim_(sz, dim, n)), arr),
+        after,
+    ) where:
+        sz, zero = arr.size.unSz, zeroIndex(arr.size.dimensions)
+        before = extract_(zero, toSz(setDim_(sz, dim, start)), arr)
+        after = extractFromTo_(setDim_(zero, dim, start + n), sz, arr)
+
+
+splitAtM = throwing(splitAt_)
+splitExtractM = throwing(splitExtract_)
+
+
+# Joining:
+
+
+def concat_[Ix, E](dim: Dim, arrs: Array[Ix, E]$[]) -> Array[Ix, E] =
+    """
+    concat' :: (Foldable f, Index ix, Source r e) => Dim -> f (Array r ix e) -> Array DL ix e
+    -- joins arrays along a dimension; the others have to be the same for all of them
+    """
+    empty() if not parts else _joined(dim, parts) where:
+        parts = list(arrs)
+
+
+def _joined(dim: Dim, arrs: T.List[Array[T.Any, T.Any]]) -> Array[T.Any, T.Any]:
+    sizes = [pullOutSz_(arr.size, dim) for arr in arrs]
+    wrong = [arr for arr, (_, rest) in zip(arrs, sizes) if rest != sizes[0][1]]
+    if wrong:
+        raise SizeMismatchException(arrs[0].size, wrong[0].size)
+    # Which array, and where in it, what there is at a place along the dimension comes from:
+    places = [(arr, i) for arr, (n, _) in zip(arrs, sizes) for i in range(n.totalElem)]
+
+    def at(ix: T.Any) -> T.Any =
+        arr.at(setDim_(ix, dim, i)) where:
+            arr, i = places[pullOutDim_(ix, dim)[0]]
+
+    return relabeled(DL, pulled(
+        reduce(mappend, [arr.comp for arr in arrs]),
+        insertSz_(sizes[0][1], dim, len(places)),
+        at,
+        (() => _chain.from_iterable(arr.elements() for arr in arrs)) if dim == arrs[
+            0
+        ].size.dimensions else None,
+    ))
+
+
+def append_[Ix, E](dim: Dim, a: Array[Ix, E], b: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    append' :: (Index ix, Source r1 e, Source r2 e) => Dim -> Array r1 ix e -> Array r2 ix e -> Array DL ix e
+    """
+    concat_(dim, [a, b])
+
+
+def appendOuter_[Ix, E](a: Array[Ix, E], b: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    appendOuterM :: (Index ix, MonadThrow m, Size r, Load r ix e) => Array r ix e -> Array r ix e -> m (Array DL ix e)
+    """
+    concat_(a.size.dimensions, [a, b])
+
+
+def concatOuter_[Ix, E](arrs: Array[Ix, E][]) -> Array[Ix, E] =
+    """
+    concatOuterM :: (Index ix, MonadThrow m, Size r, Load r ix e) => [Array r ix e] -> m (Array DL ix e)
+    """
+    concat_(arrs[0].size.dimensions if arrs else 1, arrs)
+
+
+concatM = throwing(concat_)
+appendM = throwing(append_)
+appendOuterM = throwing(appendOuter_)
+concatOuterM = throwing(concatOuter_)
+
+
+def stackSlices_[E](dim: Dim, arrs: Array[T.Any, E]$[]) -> Array[T.Any, E] =
+    """
+    stackSlicesM :: (Foldable f, MonadThrow m, Index ix, Source r e) => Dim -> f (Array r (Lower ix) e) -> m (Array DL ix e)
+    -- an array that has each of these as a slice along a dimension
+    """
+    empty() if not parts else _joined(
+        dim, [resized(insertSz_(arr.size, dim, 1), arr) for arr in parts]
+    ) where:
+        parts = list(arrs)
+
+
+def stackOuterSlices_[E](arrs: Array[T.Any, E]$[]) -> Array[T.Any, E] =
+    """
+    stackOuterSlicesM :: (Foldable f, MonadThrow m, Index ix, Source r e) => f (Array r (Lower ix) e) -> m (Array DL ix e)
+    -- a matrix from its rows
+    """
+    empty() if not parts else stackSlices_(parts[0].size.dimensions + 1, parts) where:
+        parts = list(arrs)
+
+
+def stackInnerSlices_[E](arrs: Array[T.Any, E]$[]) -> Array[T.Any, E] =
+    """
+    stackInnerSlicesM :: (Foldable f, MonadThrow m, Index ix, Source r e) => f (Array r (Lower ix) e) -> m (Array DL ix e)
+    -- a matrix from its columns
+    """
+    stackSlices_(1, arrs)
+
+
+stackSlicesM = throwing(stackSlices_)
+stackOuterSlicesM = throwing(stackOuterSlices_)
+stackInnerSlicesM = throwing(stackInnerSlices_)
+
+
+def replaceSlice_[E](
+    dim: Dim,
+    i: int,
+    new: Array[T.Any, E],
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] =
+    """
+    replaceSlice :: (MonadThrow m, Source r e, Source r' e, Index ix) => Dim -> Ix1 -> Array r' (Lower ix) e -> Array r ix e -> m (Array DL ix e)
+    """
+    concat_(dim, [before, resize_(old.size, new), after]) where:
+        before, old, after = splitExtract_(dim, i, 1, arr)
+
+
+def replaceOuterSlice_[E](
+    i: int,
+    new: Array[T.Any, E],
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] =
+    """
+    replaceOuterSlice :: (MonadThrow m, Index ix, Source r e) => Ix1 -> Array r (Lower ix) e -> Array r ix e -> m (Array DL ix e)
+    """
+    replaceSlice_(arr.size.dimensions, i, new, arr)
+
+
+replaceSlice = throwing(replaceSlice_)
+replaceOuterSlice = throwing(replaceOuterSlice_)
+
+
+# Other sizes:
+
+
+def downsample[Ix, E](stride: Stride, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    downsample :: (Source r e, Load r ix e) => Stride ix -> Array r ix e -> Array DL ix e
+    -- only one in so many elements along each dimension
+    """
+    relabeled(DL, pulled(
+        arr.comp,
+        strideSize(stride, arr.size),
+        ix => arr.at(liftIndex2((*), ix, fromDims(steps))),
+    )) where:
+        steps = strides(stride, arr.size.dimensions)
+
+
+def upsample[Ix, E](x: E, stride: Stride, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    upsample :: Load r ix e => e -> Stride ix -> Array r ix e -> Array DL ix e
+    -- x around each element
+    """
+    relabeled(DL, pulled(arr.comp, liftSz2((*), arr.size, steps), at)) where:
+        steps = strides(stride, arr.size.dimensions)
+
+        def at(ix: T.Any) -> T.Any = (
+            x if any(i % k for i, k in zip(toDims(ix), steps))
+            else arr.at(liftIndex2((//), ix, fromDims(steps)))
+        )
+
+
+def zoom[Ix, E](stride: Stride, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    zoom :: (Index ix, Source r e) => Stride ix -> Array r ix e -> Array DL ix e
+    -- each element several times
+    """
+    relabeled(DL, pulled(
+        arr.comp,
+        liftSz2((*), arr.size, steps),
+        ix => arr.at(liftIndex2((//), ix, fromDims(steps))),
+    )) where:
+        steps = strides(stride, arr.size.dimensions)
+
+
+def zoomWithGrid[Ix, E](x: E, stride: Stride, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    zoomWithGrid :: (Index ix, Source r e) => e -> Stride ix -> Array r ix e -> Array DL ix e
+    -- each element several times, with lines of x between them
+    """
+    relabeled(
+        DL, pulled(arr.comp, liftSz((.+1), liftSz2((*), arr.size, steps)), at)
+    ) where:
+        steps = tuple(k + 1 for k in strides(stride, arr.size.dimensions))
+
+        def at(ix: T.Any) -> T.Any = (
+            x if any(i % k == 0 for i, k in zip(toDims(ix), steps))
+            else arr.at(liftIndex2((//), ix, fromDims(steps)))
+        )
+
+
+def transform_[A, E](
+    getSize: Sz -> (SomeSize; T.Any),
+    getElem: (T.Any, T.Any -> A, T.Any) -> E,
+    arr: Array[T.Any, A],
+) -> Array[T.Any, E] =
+    """
+    transform' :: (Source r' e', Index ix', Index ix) => (Sz ix' -> (Sz ix, a)) -> (a -> (ix' -> e') -> ix -> e) -> Array r' ix' e' -> Array D ix e
+    -- a new size (and something for the other function) from the old one, and a function that
+    --  finds each element, with one that gets the array's
+    """
+    pulled(arr.comp, sz, getElem$(found, arr.__getitem__)) where:
+        sz, found = getSize(arr.size)
+
+
+def transform2_[A, B, E](
+    getSize: (Sz, Sz) -> (SomeSize; T.Any),
+    getElem: (T.Any, T.Any -> A, T.Any -> B, T.Any) -> E,
+    a: Array[T.Any, A],
+    b: Array[T.Any, B],
+) -> Array[T.Any, E] =
+    """
+    transform2' :: (Source r1 e1, Source r2 e2, Index ix, Index ix1, Index ix2) => (Sz ix1 -> Sz ix2 -> (Sz ix, a)) -> (a -> (ix1 -> e1) -> (ix2 -> e2) -> ix -> e) -> Array r1 ix1 e1 -> Array r2 ix2 e2 -> Array D ix e
+    """
+    pulled(
+        a.comp.__mappend__(b.comp), sz, getElem$(found, a.__getitem__, b.__getitem__)
+    ) where:
+        sz, found = getSize(a.size, b.size)
+
+
+__all__ = [
+    "append_",
+    "appendM",
+    "appendOuter_",
+    "appendOuterM",
+    "backpermute_",
+    "backpermuteM",
+    "concat_",
+    "concatM",
+    "concatOuter_",
+    "concatOuterM",
+    "deleteColumns_",
+    "deleteColumnsM",
+    "deleteRegion_",
+    "deleteRegionM",
+    "deleteRows_",
+    "deleteRowsM",
+    "downsample",
+    "extract_",
+    "extractFromTo_",
+    "extractFromToM",
+    "extractM",
+    "flatten",
+    "replaceOuterSlice",
+    "replaceOuterSlice_",
+    "replaceSlice",
+    "replaceSlice_",
+    "resize_",
+    "resizeM",
+    "reverse",
+    "reverse_",
+    "reverseM",
+    "splitAt_",
+    "splitAtM",
+    "splitExtract_",
+    "splitExtractM",
+    "stackInnerSlices_",
+    "stackInnerSlicesM",
+    "stackOuterSlices_",
+    "stackOuterSlicesM",
+    "stackSlices_",
+    "stackSlicesM",
+    "transform2_",
+    "transform_",
+    "transpose",
+    "transposeInner",
+    "transposeOuter",
+    "upsample",
+    "zoom",
+    "zoomWithGrid",
+]

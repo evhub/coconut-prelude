@@ -1,0 +1,959 @@
+"""Tests for Copilot, whose C is compiled and run, if there's a compiler."""
+
+import math
+import random
+import shutil
+import subprocess
+import typing as T
+
+import pytest
+
+from prelude import atan2, signum, sin, sqrt
+from prelude.base.foldable import mapM_
+from prelude.base.io import unIO
+from prelude.base.types import Just
+from prelude.Copilot import Core as C
+from prelude.Copilot.Compile.C99 import compiled, compileWith, CSettings
+from prelude.Copilot.Core import typeNameDefault
+from prelude.Copilot.Interpret import (
+    ArrayIdxOutofBounds,
+    CSV,
+    DivideByZero,
+    evaluate,
+    ExecTrace,
+    interpret as interpretAs,
+    NoExtsInterp,
+    NotEnoughValues,
+    Table,
+)
+from prelude.Copilot.Language import Operators as O
+from prelude.Copilot.Language.Reify import (
+    DifferentTypes, DropAppliedToNonAppend, DropIndexOverflow, TooMuchRecursion,
+)
+from prelude.Copilot.Library import LTL, MTL, PTLTL
+from prelude.Copilot.Library.Clocks import clk, clk1, period, phase
+from prelude.Copilot.Library.RegExp import copilotRegexp, copilotRegexpB
+from prelude.Copilot.Library.Stacks import stack, stack_
+from prelude.Copilot.Library.StateMachines import (
+    StateMachine, stateMachine, stateMachineEnum,
+)
+from prelude.Copilot.Library.Statistics import max_, mean, meanNow, min_, sum_
+from prelude.Copilot.Library.Utils import (
+    case_, \cycle, nfoldr1, nscanl1, nscanr, select, tails, take,
+)
+from prelude.Copilot.Library.Voting import aMajority, majority
+from prelude.Copilot.PrettyPrint import prettyPrint
+from prelude.Copilot.Theorem import (
+    _failing,
+    CounterExample,
+    Invalid,
+    InvalidCex,
+    prove,
+    proveWithCounterExample,
+    Unknown,
+    UnknownCex,
+    Valid,
+    ValidCex,
+)
+from prelude.Ersatz.Solver import cdcl
+from prelude.Language.Copilot import *  # NOQA (all of it is tested)
+from prelude.Language.Copilot import (
+    operator ++,
+    operator &&,
+    operator ||,
+    operator ==>,
+    operator !!,
+    operator =.,
+    operator =$,
+)
+from prelude.System.Environment import withArgs
+from prelude.tests.helpers import raised
+
+
+data Point(x: Int16, y: Array[T.Literal[2], Word8]) from Struct
+
+
+data Body(name: Word8, at: Point, mass: float) from Struct
+
+
+compiler = shutil.which("cc") ?? shutil.which("gcc") ?? shutil.which("clang")
+
+needs_compiler = pytest.mark.skipif(compiler is None, reason="there's no C compiler")
+
+
+def values(stream: O.Stream[T.Any], steps: int = 6) -> T.List[T.Any] =
+    """What a stream has in its first steps."""
+    list(trace.interpObservers[0][1]) where:
+        trace = evaluate(steps, reified(observer("x", stream)))
+
+
+def plain(stream: O.Stream[T.Any], steps: int = 6) -> T.List[T.Any] =
+    """The same, as ints or bools."""
+    [x if type(x) is bool else int(x) for x in values(stream, steps)]
+
+
+nats: O.Stream[Word32] = [Word32(0)] ++ (() => nats + 1)
+
+
+def bools(text: str) -> O.Stream[bool] = externB(text, [c == "1" for c in text])
+
+
+# What's in the specification of Haskell's Heater example:
+
+
+temp = externW8("temperature", [200, 130, 90, 170])
+celsius = unsafeCast(Float, temp) * (150.0 / 255.0) - 50.0
+
+
+@do
+async def heater() -> Spec:
+    await trigger("heaton", celsius < 18.0, [celsius])
+    return trigger("heatoff", celsius > 21.0, [celsius])
+
+
+def test_heater():
+    spec = reified(heater())
+    assert interpretAs(CSV(), 4, spec) == (
+        "#\nheatoff,67.647064\n#\nheatoff,26.470589\n#\nheaton,2.9411774\n#\nheatoff,50.000008\n"
+    )
+    assert interpretAs(Table(), 2, spec).splitlines()[0].split() == [
+        "heaton:",
+        "heatoff:",
+    ]
+    assert prettyPrint(spec).startswith(
+        'trigger "heaton" = ((((cast) Ext_temperature * 0.5882353) - 50.0) < 18.0) [\n'
+        + "  arg (((cast) Ext_temperature * 0.5882353) - 50.0)\n  ]\n"
+    )
+
+
+def test_streams():
+    fib: O.Stream[Word32] = [Word32(1), Word32(1)] ++ (() => fib + drop(1, fib))
+    assert plain(fib, 8) == [1, 1, 2, 3, 5, 8, 13, 21]
+    assert plain(nats % 3) == [0, 1, 2, 0, 1, 2]
+    assert plain(drop(1, fib) + drop(1, constant(Word32(5)))) == [6, 7, 8, 10, 13, 18]
+    # (what's made from streams that start early enough can be dropped from too)
+    assert plain(drop(1, fib * 2 - 1)) == [1, 3, 5, 9, 15, 25]
+    assert plain((nats > 2) ==> (nats == 4)) == [True, True, True, False, True, False]
+    assert plain(mux(nats < 2, nats, 7)) == [0, 1, 7, 7, 7, 7]
+    assert plain(local(nats + 1, x => x * x)) == [1, 4, 9, 16, 25, 36]
+    assert plain(O.not_((nats == 1) || (nats == 2)) && True, 4) == [
+        True,
+        False,
+        False,
+        True,
+    ]
+    assert plain([True] ++ PTLTL.previous(nats == 0), 4) == [True, False, True, False]
+    assert repr(fib) == "<Stream of Word32>"
+
+
+def test_numbers_wrap_around():
+    small: O.Stream[Word8] = [Word8(254)] ++ (() => small + 1)
+    signed: O.Stream[Int8] = [Int8(126)] ++ (() => signed + 1)
+    assert plain(small, 4) == [254, 255, 0, 1]
+    assert plain(signed, 4) == [126, 127, -128, -127]
+    assert plain(cast(Int32, signed) * 2, 3) == [252, 254, -256]
+    assert plain(unsafeCast(Word8, signed), 3) == [126, 127, 128]
+    assert values(cast(Word8, nats % 2 == 1), 2) == [Word8(0), Word8(1)]
+
+
+def test_division():
+    i: O.Stream[Int32] = [Int32(-7)] ++ (() => i + 7)
+    assert plain(O.div(i, 2), 3) == [-3, 0, 3]
+    assert plain(i % 4, 3) == [1, 0, 3]
+    assert plain(O.mod(i, -4), 3) == [-3, 0, -1]
+    assert raised(() => values(O.div(i, i), 2)) `isinstance` DivideByZero
+    # (only what's needed is worked out, as in C)
+    assert plain(mux(i == 0, 0, O.div(14, i)), 3) == [-2, 0, 2]
+    assert "division by zero" in str(raised(() => O.div(i, 0)))
+
+
+def test_floating():
+    d = constD(0.25)
+    x: O.Stream[float] = [0.5] ++ (() => x * 2)
+    assert values(sqrt(x * 2), 3) == [1.0, math.sqrt(2), 2.0]
+    assert values(sin(x), 2) == [math.sin(0.5), math.sin(1)]
+    assert values(O.floor(x) + O.ceiling(x), 2) == [1.0, 2.0]
+    assert values(atan2(x, 1.0), 1) == [math.atan2(0.5, 1)]
+    assert values(signum(x - 1), 3) == [-1.0, 0.0, 1.0]
+    assert values(O.logBase(2.0, x), 3) == [-1.0, 0.0, 1.0]
+    assert values(x**2.0 + d, 2) == [0.5, 1.25]
+    assert values(abs(-x) / 0.0, 1) == [math.inf]
+    assert values(O.recip(x), 2) == [2.0, 1.0]
+    assert values(constF(0.1) + 0.2, 1) == [Float(0.3)]
+    assert str(Float(0.1)) == "0.1"
+    assert float(Float(0.1)) != 0.1
+
+
+def test_constants_are_folded():
+    def node(stream: T.Any) -> T.Any = stream.streamNode
+    x: T.Any = nats
+    assert [x + 0 is x, x * 1 is x, 1 * x is x, O.div(x, 1) is x] == [True] * 4
+    assert node(x * 0) == O.Const(Word32(0))
+    assert node(constW8(3) * 4 + 1) == O.Const(Word8(13))
+    assert node(constW8(200) ** 2) == O.Const(Word8(40000 % 256))
+    assert node(false && (x == 1)) == O.Const(False)
+    assert node((x == 1) || True) == O.Const(True)
+    assert mux(True, x, 1) is x
+    assert plain(constW32(2) ** x) == [1, 2, 4, 8, 16, 32]
+
+
+def test_bits():
+    assert plain((nats << 2) | 1, 3) == [1, 5, 9]
+    assert plain(nats >> 1, 4) == [0, 0, 1, 1]
+    assert plain((nats & 1) ^ 3, 2) == [3, 2]
+    assert plain(~cast(Word64, nats) & 15, 3) == [15, 14, 13]
+    assert plain(constW8(1) << nats * 4, 3) == [1, 16, 0]
+    assert plain(constI8(-128) >> nats * 4, 3) == [-128, -8, -1]
+
+
+def test_structs_and_arrays():
+    start = Body(Word8(1), Point(Int16(2), Array(Word8(3), Word8(4))), 0.5)
+    body: T.Any = [start] ++ (
+        () => (body !! "at") =$ (
+            at => (at !! "y") =$ (y => (y !! (nats % 2)) =. (at.y[0] + 1))
+        )
+    )
+    assert values(body.at.y, 3) == [
+        Array(Word8(3), Word8(4)), Array(Word8(4), Word8(4)), Array(Word8(4), Word8(5)),
+    ]
+    assert plain((body.at !! "x" =. Int16(9)).x, 1) == [9]
+    assert C.showWithType(Body, start) == "<name:1,at:<x:2,y:[3,4]>,mass:0.5>"
+    assert raised(() => body.nothing) `isinstance` AttributeError
+    assert raised(() => body.at.y[2]) `isinstance` IndexError
+    assert raised(() => values(body.at.y[nats + 1], 2)) `isinstance` ArrayIdxOutofBounds
+    assert [*map(typeNameDefault, ["BatteryPack", "Volts", "HTTPServer", "ABc"])] == [
+        "battery_pack", "volts", "http_server", "a_bc",
+    ]
+
+
+def test_mistakes():
+    made = count()
+
+    def growing() -> O.Stream[Word32] = [Word32(next(iter(made)) * 0)] ++ (
+        () => growing() + 1
+    )
+
+    assert [type(raised(thunk)) for thunk in (
+        () => values(growing()),
+        () => values(drop(1, nats)),
+        () => values(drop(1, temp)),
+        () => values(externB("nothing")),
+        () => values(extern(bool, "few", Just([True]))),
+        () => values((externB("x") == externB("y")) && (externW8("x") == 1)),
+    )] == [
+        TooMuchRecursion,
+        DropIndexOverflow,
+        DropAppliedToNonAppend,
+        NoExtsInterp,
+        NotEnoughValues,
+        DifferentTypes,
+    ]
+    assert [str(raised(thunk)) for thunk in (
+        () => constant(3),
+        () => nats + constW8(1),
+        () => nats + 1.5,
+        () => cast(Word8, nats),
+        () => O.and_(nats, True),
+        () => extern(int, "x"),
+        () => nats / 2,
+    )] == [
+        "Copilot error: which type of numbers is 3 from? Write Word32(3), for example",
+        "Copilot error: this needs a stream of Word32, rather than of Word8; "
+        + "cast and unsafeCast make one from another",
+        "Copilot error: 1.5 isn't a Word32",
+        "Copilot error: Word32 can't always be turned into Word8: there's unsafeCast",
+        "Copilot error: this needs a stream of bool, rather than of Word32; "
+        + "cast and unsafeCast make one from another",
+        "Copilot error: int isn't a type of Copilot's: those are bool, Int8 to Int64, Word8 to "
+        + "Word64, Float, float, Array[T.Literal[n], t], and subclasses of Struct",
+        "Copilot error: / isn't for streams of Word32",
+    ]
+    assert raised(() => bool(nats == 1)) `isinstance` TypeError
+    assert raised(() => list(nats)) `isinstance` TypeError
+
+
+def test_properties():
+    @do
+    async def spec() -> Spec:
+        ref = await prop("small", forAll(nats < 10))
+        return prop("not " + ref.propName, notProp(forAll(nats < 10)))
+
+    assert prettyPrint(reified(spec())) == (
+        '(Word32) s0 = [0] ++ (s0 + 1)\nproperty "small" = forall ((s0 < 10))\n'
+        + 'property "not small" = exists (not (s0 < 10))\n'
+    )
+
+
+# The libraries:
+
+
+def test_clocks():
+    assert plain(clk(period(3), phase(1))) == [False, True, False, False, True, False]
+    assert plain(clk1(period(Word8(3)), phase(2))) == [
+        False,
+        False,
+        True,
+        False,
+        False,
+        True,
+    ]
+    assert "phase must be less" in str(raised(() => clk(period(2), phase(2))))
+
+
+def test_utils():
+    numbers = cycle([*map(Word8, [3, 1, 2, 5])])
+    assert [plain(s, 2) for s in take(3, numbers)] == [[3, 1], [1, 2], [2, 5]]
+    assert plain(next(iter(tails(numbers))), 2) == [3, 1]
+    assert plain(nfoldr1(3, (-), numbers), 2) == [4, 4]
+    assert [plain(s, 1) for s in nscanl1(3, (+), numbers)] == [[3], [4], [6]]
+    assert [plain(s, 1) for s in nscanr(2, (+), constW8(10), numbers)] == [
+        [14],
+        [11],
+        [10],
+    ]
+    assert (
+        plain(case_([nats == 1, nats == 2], [numbers, constW8(9), constW8(0)]), 4)
+        == [0, 1, 9, 0]
+    )
+    assert plain(select([nats, nats * 2, nats * 3], nats), 4) == [0, 2, 6, 9]
+    assert [plain(f(2, numbers), 3) for f in (sum_, max_, min_)] == [
+        [4, 3, 7],
+        [3, 2, 5],
+        [1, 1, 2],
+    ]
+    assert values(mean(2, cycle([1.0, 2.0])), 1) == [1.5]
+    assert plain(meanNow([numbers, numbers + 2]), 2) == [4, 2]
+
+
+def test_voting():
+    votes = [nats, constW32(1), nats % 2]
+    chosen = majority(votes)
+    assert plain(chosen, 4) == [0, 1, 0, 1]
+    assert plain(aMajority(votes, chosen), 4) == [True, True, False, True]
+
+
+def test_stacks():
+    pops, pushes = bools("000111"), bools("111000")
+    assert plain(stack(3, Word32(99), pops, pushes, nats)) == [99, 0, 1, 2, 1, 0]
+    both = bools("111111")
+    assert plain(stack(3, Word32(99), both, both, nats), 3) == [99, 99, 99]
+    assert plain(stack_(3, Word32(99), both, both, nats), 3) == [99, 0, 1]
+
+
+def test_state_machines():
+    go = bools("010010")
+    machine = StateMachine(Word8(0), 1, O.not_(go), [(0, O.not_(go), 0), (0, go, 1)], 7)
+    assert plain(stateMachine(machine)) == [0, 1, 1, 1, 7, 7]
+    enum = StateMachine(
+        False, True, O.not_(go), [(False, O.not_(go), False), (False, go, True)], False
+    )
+    assert plain(stateMachineEnum(enum)) == [0, 1, 1, 1, 0, 0]
+
+
+def test_regular_expressions():
+    numbers = externI8("numbers", [1, 1, 2, -3, 1, 2])
+    # (what's been matched is known in the next step)
+    assert plain(copilotRegexp(numbers, "<1>+(<2>|<-3>)*", false)) == [
+        True, True, True, True, True, False,
+    ]
+    assert plain(copilotRegexp(bools("11011"), "TRUE+", false), 5) == [
+        True, True, True, False, False,
+    ]
+    # (after a reset it starts again with the next value)
+    assert plain(copilotRegexp(bools("11011"), "1+", bools("00100")), 5) == [
+        True, True, True, False, False,
+    ]
+    assert plain(copilotRegexpB("<a>(<b>)*", {"a": nats == 0, "b": nats < 3}, false), 5) == [
+        True, True, True, True, False,
+    ]
+    assert [
+        phrase in str(raised(() => copilotRegexp(numbers, text, false)))
+        for text, phrase in [
+            ("<1>", "finite path"),
+            ("<1>*", "epsilon"),
+            ("<1", "parsing"),
+        ]
+    ] == [True] * 3
+
+
+def test_past_logic():
+    s, t = bools("0010010"), bools("1101111")
+    assert plain(PTLTL.previous(s), 7) == [False, False, False, True, False, False, True]
+    assert plain(PTLTL.alwaysBeen(t), 4) == [True, True, False, False]
+    assert plain(PTLTL.eventuallyPrev(s), 4) == [False, False, True, True]
+
+
+def test_future_logic():
+    s = [c == "1" for c in "0011101"] ++ false
+    assert plain(LTL.always(1, s), 6) == [False, False, True, True, False, False]
+    assert plain(LTL.eventually(1, s), 6) == [False, True, True, True, True, True]
+    assert plain(LTL.next_(s), 4) == [False, True, True, True]
+    assert plain(LTL.until(2, O.not_(s), s), 3) == [True, True, True]
+    assert plain(LTL.release(1, s, s), 3) == [False, False, True]
+
+
+def _naive(name: str, l: int, u: int, s: bool[], t: bool[], i: int) -> bool =
+    """What an operator says at a time, by its definition, for a clock that counts the steps."""
+    (
+        any(t[j] and all(s[i:j]) for j in later) if name == "until"
+        else any(t[j] and all(s[j + 1 : i + 1]) for j in earlier) if name == "since"
+        else any(t[j] and all(s[i : j + 1]) for j in later) if name == "matchingUntil"
+        else any(t[j] and all(s[j : i + 1]) for j in earlier) if name == "matchingSince"
+        else all(t[j] or any(s[i:j]) for j in later) if name == "release"
+        else all(t[j] or any(s[j + 1 : i + 1]) for j in earlier) if name == "trigger"
+        else all(t[j] or any(s[i : j + 1]) for j in later) if name == "matchingRelease"
+        else all(t[j] or any(s[j : i + 1]) for j in earlier)
+    ) where:
+        later = range(i + l, i + u + 1)
+        earlier = range(max(i - u, 0), i - l + 1)
+
+
+@pytest.mark.parametrize("name", [
+    "until",
+    "since",
+    "matchingUntil",
+    "matchingSince",
+    "release",
+    "trigger",
+    "matchingRelease",
+    "matchingTrigger",
+])
+def test_metric_logic(name):
+    def check(seed: int) -> (T.Any; T.Any) = (
+        plain(getattr(MTL, name)(l, u, clock, 1, s ++ false, t ++ false), 9)[3:],
+        [_naive(name, l, u, s, t, i) for i in range(3, 9)],
+    ) where:
+        rng = random.Random(seed)
+        l, u = rng.choice([(0, 1), (0, 3), (1, 2), (2, 2)])
+        s, t = ([rng.random() < 0.6 for _ in range(14)] for _ in range(2))
+        # (long enough to look ahead)
+        clock: T.Any = [*map(Word32, range(10, 30))] ++ (() => clock + 20)
+
+    found = list(map(check, range(40)))
+    assert [x for x, _ in found] == [y for _, y in found]
+
+
+# C:
+
+
+_FORMATS = {
+    **{tp: "%lld" for tp in (bool, Int8, Int16, Int32, Int64)},
+    **{tp: "%llu" for tp in (Word8, Word16, Word32, Word64)},
+    Float: "%a",
+    float: "%a",
+}
+
+
+case def _written:
+    """A value in C."""
+    type(tp: T.Any, x: T.Any) -> str
+    case(tp, x if C.isArray(tp) or C.isStruct(tp)) = (
+        f"{{{', '.join(_written(part, y) for part, _, y in _parts(tp, x))}}}"
+    )
+    case(tp, x if C.isFloating(tp)) = (
+        "NAN" if math.isnan(x) else f"{'-' if x < 0 else ''}INFINITY" if math.isinf(x)
+        else float(x).hex()
+    )
+    case(_, x) = f"({int(x) + 1}LL - 1)" if x < 0 else f"{int(x)}ULL"
+
+
+def _parts(tp: T.Any, x: T.Any) -> T.List[(T.Any; str; T.Any)] =
+    """The elements or fields of a value, and how C gets each."""
+    (
+        [(C.arrayParts(tp)[1], f"[{i}]", y) for i, y in enumerate(x)] if C.isArray(tp)
+        else [(field, f".{name}", y) for field, name, y in C.toValues(x)]
+    )
+
+
+case def _flat:
+    """The numbers in a value, and how C prints them, and gets them from a variable."""
+    type(tp: T.Any, x: T.Any, name: str) -> T.List[(T.Any; T.Any; str)]
+    case(tp, x, name if C.isArray(tp) or C.isStruct(tp)) = [
+        found for part, at, y in _parts(tp, x) for found in _flat(part, y, name + at)
+    ]
+    case(tp, x, name) = [(tp, x, name)]
+
+
+_CASTS = {"%lld": "(long long)", "%llu": "(unsigned long long)", "%a": "(double)"}
+
+
+def _declared(tp: T.Any, name: str) -> str = (
+    _declared(C.arrayParts(tp)[1], f"{name}[{C.typeLength(tp)}]") if C.isArray(tp)
+    else f"struct {C.typeName(tp)} {name}" if C.isStruct(tp)
+    else {bool: "bool", Float: "float", float: "double"}.get(
+        tp, f"{'u' if tp.__name__[0] == 'W' else ''}int{getattr(tp, '_bits', 0)}_t"
+    ) + " " + name
+)
+
+
+def _harness(steps: int, spec: C.Spec, trace: ExecTrace[T.Any]) -> str =
+    """A program for a specification, which prints what its triggers are called with."""
+    "\n".join([
+        "#include <stdio.h>",
+        "#include <stdint.h>",
+        "#include <stdbool.h>",
+        "#include <string.h>",
+        "#include <math.h>",
+        '#include "monitor_types.h"',
+        '#include "monitor.h"',
+        *(f"{_declared(tp, name)};" for name, (tp, _) in externs.items()),
+        *(
+            f"static {_declared(tp, f'{name}_samples[{steps}]')} = "
+            + f"{{{', '.join(_written(tp, x) for x in samples)}}};"
+            for name, (tp, samples) in externs.items()
+        ),
+        *(
+            f"void {trigger.triggerName}({', '.join(params) or 'void'}) {{\n"
+            + f'  printf("{trigger.triggerName}");\n'
+            + "".join(
+                f'  printf(" {_FORMATS[tp]}", {_CASTS[_FORMATS[tp]]}{name});\n'
+                for i, arg in enumerate(trigger.triggerArgs)
+                for tp, _, name in _flat(
+                    arg.uExprType,
+                    C.conformed(arg.uExprType, examples[trigger.triggerName][i]),
+                    f"(*a{i})" if C.isStruct(arg.uExprType) else f"a{i}",
+                )
+            )
+            + '  printf("\\n");\n}'
+            for trigger in spec.specTriggers
+            for params in ([
+                _declared(
+                    arg.uExprType, f"*a{i}" if C.isStruct(arg.uExprType) else f"a{i}"
+                )
+                for i, arg in enumerate(trigger.triggerArgs)
+            ],)
+        ),
+        "int main(void) {",
+        f"  for (int i = 0; i < {steps}; i++) {{",
+        *(
+            f"    memcpy(&{name}, &{name}_samples[i], sizeof({name}));"
+            for name in externs
+        ),
+        '    step();\n    printf("#\\n");\n  }\n  return 0;\n}\n',
+    ]) where:
+        externs = {
+            x.name: (x.exprType, [C.conformed(x.exprType, y) for y in x.samples])
+            for expr in [
+                *(stream.streamExpr for stream in spec.specStreams),
+                *(trigger.triggerGuard for trigger in spec.specTriggers),
+                *(
+                    arg.uExprExpr
+                    for trigger in spec.specTriggers
+                    for arg in trigger.triggerArgs
+                ),
+            ]
+            for x in _everything(expr)
+            if x `isinstance` C.ExternVar
+        }
+        examples = {
+            name: next(args.x for args in calls if args `isinstance` Just)
+            for name, calls in trace.interpTriggers
+        }
+
+
+def _everything(expr: C.Expr) -> T.List[T.Any] =
+    [expr, *(y for x in C.children(expr) for y in _everything(x))]
+
+
+def _same(tp: T.Any, x: T.Any, text: str, tolerance: float) -> bool = (
+    int(x) == int(text) if not C.isFloating(tp)
+    else math.isnan(x) and math.isnan(y) or x == y
+    or math.isclose(x, y, rel_tol=tolerance, abs_tol=tolerance)
+) where:
+    y = float.fromhex(text) if C.isFloating(tp) else 0.0
+
+
+def compare(
+    steps: int,
+    spec: C.Spec,
+    directory: T.Any,
+    tolerance: float = 0.0,
+    warnings: str[] = (),
+) -> None:
+    """Checks that C does what the interpreter does."""
+    trace = evaluate(steps, spec)
+    files = {
+        **compiled(CSettings(), "monitor", spec), "main.c": _harness(steps, spec, trace),
+    }
+    consume(
+        (directory / name).write_text(text, encoding="utf-8")
+        for name, text in files.items()
+    )
+    built = subprocess.run(
+        [
+            compiler ?? "cc",
+            "-std=c99",
+            "-O1",
+            "-fwrapv",
+            "-ffp-contract=off",
+            *warnings,
+            "monitor.c", "main.c", "-lm", "-o", "monitor",
+        ],
+        cwd=directory,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    assert built.returncode == 0, built.stderr
+    ran = subprocess.run(
+        [str(directory / "monitor")], capture_output=True, encoding="utf-8"
+    )
+    assert ran.returncode == 0, ran.stderr
+    found: T.Any = [step.strip().split("\n") for step in ran.stdout.split("#\n")[:-1]]
+    wanted: T.Any = [
+        [
+            (name, trigger.triggerArgs, T.cast(T.Any, calls[k]).x)
+            for (name, calls), trigger in zip(trace.interpTriggers, spec.specTriggers)
+            if calls[k] `isinstance` Just
+        ]
+        for k in range(steps)
+    ]
+    wrong = [
+        (k, name, tp, x, text)
+        for k, (lines, calls) in enumerate(zip(found, wanted))
+        for line, (name, args, values) in zip(lines, calls)
+        for (tp, x, _), text in zip(
+            [
+                flat
+                for arg, y in zip(args, values)
+                for flat in _flat(arg.uExprType, y, "")
+            ],
+            line.split()[1:],
+        )
+        if not _same(tp, x, text, tolerance)
+    ]
+    assert wrong == []
+    assert [[line.split()[0] for line in lines if line] for lines in found] == [
+        [name for name, _, _ in calls] for calls in wanted
+    ]
+
+
+@needs_compiler
+def test_examples_in_c(tmp_path):
+    start = Body(Word8(1), Point(Int16(2), Array(Word8(3), Word8(4))), 0.5)
+    body: T.Any = [start] ++ (
+        () => (body !! "at") =$ (
+            at => (at !! "y") =$ (y => (y !! (nats % 2)) =. (at.y[0] + 1))
+        )
+    )
+    grid: T.Any = [Array(Array(Int8(1), Int8(2)), Array(Int8(3), Int8(4)))] ++ (
+        () => (grid !! 1) =$ (row => (row !! 0) =. grid[0][nats % 2])
+    )
+    i: O.Stream[Int32] = [Int32(-5)] ++ (() => i + 1)
+
+    @do
+    async def spec() -> Spec:
+        await heater()
+        await trigger("structs", True, [body, body.at, body.at.y, grid, grid[1]])
+        # (only some of the steps can do these, and C has to leave them out in the others)
+        await trigger("lazy", True, [
+            mux(i == 0, body, (body !! "name") =. unsafeCast(Word8, O.div(20, i))),
+            mux(i == 0, 0, local(O.div(20, i), x => x + x)),
+            (i != 0) && local(20 % i == 0, x => x ==> (i > 0)),
+            (i == 0) || local(20 % i == 0, x => x && (i < 0)),
+            mux(i == 0, grid[0], (grid[0] !! (i % 2 |> unsafeCast$(Word32))) =. 7),
+        ])
+        return trigger("vote", nats > 2, [
+            majority([nats, constW32(3), nats % 4]),
+            stack(3, Word32(99), nats % 3 == 2, nats % 3 != 2, nats),
+            copilotRegexp(nats % 3, "(<0><1><2>)+<0>*", false),
+        ])
+
+    compare(4, reified(spec()), tmp_path, warnings=["-Wall", "-Wextra", "-Werror"])
+
+
+_WHOLE = (Int8, Int16, Int32, Int64, Word8, Word16, Word32, Word64)
+
+
+def _value(rng: random.Random, tp: T.Any) -> T.Any = (
+    rng.random() < 0.5 if tp is bool
+    else Point(
+        *(_value(rng, field) for field in C.structFields(tp).values())
+    ) if tp is Point
+    else Array(*(_value(rng, C.arrayParts(tp)[1]) for _ in range(C.typeLength(tp))))
+    if C.isArray(tp)
+    else tp(rng.choice([
+        0.0,
+        1.0,
+        -1.0,
+        0.1,
+        rng.uniform(-5, 5),
+        rng.uniform(-1e6, 1e6),
+        1e30,
+        -1e-30,
+    ])) if C.isFloating(tp)
+    else rng.choice([tp(0), tp(1), tp(-1), tp(rng.randrange(-9, 9)), tp(rng.getrandbits(64)),
+                     tp.__minBound__(), tp.__maxBound__()])
+)
+
+
+_PAIR = Array[T.Literal[2], Int16]
+
+
+def _random(
+    rng: random.Random,
+    tp: T.Any,
+    depth: int,
+    known: T.Any$[],
+    floating: bool = True,
+) -> O.Stream[T.Any]:
+    """A random stream of a type, of operators whose results are the same everywhere."""
+
+    def of(other: T.Any) -> O.Stream[T.Any] = _random(
+        rng, other, depth - 1, known, floating
+    )
+
+    def nonzero() -> O.Stream[T.Any] =
+        # (so that nothing is divided by 0, whatever it is)
+        local(of(tp), y => mux(y == 0, tp(3), y))
+
+    here = [x for x in known if x.streamType == tp]
+    if here and rng.random() < 0.3:
+        return rng.choice(here)
+    if depth == 0:
+        return constant(_value(rng, tp))
+    other = rng.choice((*_WHOLE, Float, float) if floating else _WHOLE)
+    whole = rng.choice(_WHOLE)
+    choices: T.List[() -> O.Stream[T.Any]] = [
+        () => mux(of(bool), of(tp), of(tp)),
+        () => local(of(other), x => _random(rng, tp, depth - 1, [*known, x], floating)),
+    ]
+    more: T.List[() -> O.Stream[T.Any]] = (
+        [
+            () => of(bool) && of(bool),
+            () => of(bool) || of(bool),
+            () => O.not_(of(bool)),
+            () => of(bool) ^ of(bool),
+            *[
+                () => rng.choice([(==), (!=), (<), (<=), (>), (>=)])(
+                    of(other), of(other)
+                )
+            ] * 3,
+        ] if tp is bool
+        else [
+            () => of(tp) + of(tp),
+            () => of(tp) - of(tp),
+            () => of(tp) * of(tp),
+            () => abs(of(tp)),
+            () => of(tp).__signum__(),
+            () => O.div(of(tp), nonzero()),
+            () => O.mod(of(tp), nonzero()),
+            () => of(tp) & of(tp),
+            () => of(tp) | of(tp),
+            () => ~of(tp),
+            () => of(tp) << (of(whole) & 63),
+            () => of(tp) >> (of(whole) & 63),
+            () => unsafeCast(tp, of(whole)),
+            () => of(_PAIR)[of(Word32) % 2] if tp is Int16 else of(tp),
+            () => of(Point).x if tp is Int16 else of(tp),
+        ] if C.isIntegral(tp)
+        else [
+            () => of(tp) + of(tp),
+            () => of(tp) - of(tp),
+            () => of(tp) * of(tp),
+            () => of(tp) / of(tp),
+            () => abs(of(tp)),
+            () => of(tp).__signum__(),
+            () => of(tp).__sqrt__(),
+            () => of(tp).__floor__(),
+            () => of(tp).__ceil__(),
+            () => O.recip(of(tp)),
+            () => unsafeCast(tp, of(whole)),
+        ] if C.isFloating(tp)
+        else [
+            () => (of(Point) !! "x") =. of(Int16),
+            () => (of(Point) !! "y") =$ (ys => (ys !! (of(Word32) % 2)) =. of(Word8)),
+        ] if tp is Point
+        else [() => (of(_PAIR) !! (of(Word32) % 2)) =. of(Int16)]
+    )
+    return rng.choice([*choices, *more])()
+
+
+@needs_compiler
+@pytest.mark.parametrize("seed", range(10))
+def test_random_specifications_in_c(seed, tmp_path):
+    rng = random.Random(seed)
+    steps = 12
+    types = (bool, *_WHOLE, Float, float, Point, _PAIR)
+    externs = [
+        extern(tp, f"e{i}", [_value(rng, tp) for _ in range(steps)])
+        for i, tp in enumerate(types)
+    ]
+    # (streams that are defined by themselves and each other)
+    streams: T.List[O.Stream[T.Any]] = list(map(
+        (def (tp) => [_value(rng, tp) for _ in range(rng.randrange(1, 4))] ++ (
+            () => _random(rng, tp, 2, [*externs, *streams])
+        )),
+        types,
+    ))
+
+    @do
+    async def one(i: int) -> Spec:
+        return trigger(
+            f"t{i}",
+            True if i % 3 else _random(rng, bool, 2, [*externs, *streams]) || (
+                nats == 0
+            ),
+            [_random(rng, tp, 3, [*externs, *streams]) for tp in rng.sample(types, 4)],
+        )
+
+    compare(steps, reified(mapM_(one, range(15))), tmp_path)
+
+
+@needs_compiler
+def test_functions_in_c(tmp_path):
+    def all_of(tp: T.Any) -> T.List[O.Stream[T.Any]] =
+        [
+            x.__exp__(),
+            x.__log__(),
+            x.__sin__(),
+            x.__cos__(),
+            x.__tan__(),
+            x.__asin__(),
+            x.__acos__(),
+            x.__atan__(),
+            x.__sinh__(),
+            x.__cosh__(),
+            x.__tanh__(),
+            x.__asinh__(),
+            x.__acosh__(),
+            x.__atanh__(), x**y, x.__atan2__(y), O.logBase(x, y),
+        ] where:
+            x = extern(
+                tp, f"x_{tp.__name__}", [0.5, 1.0, -1.0, 0.0, -2.5, 1000.0, -0.25]
+            )
+            y = extern(tp, f"y_{tp.__name__}", [2.0, 0.5, 3.0, -1.0, 2.0, 200.0, 0.5])
+
+    @do
+    async def spec() -> Spec:
+        await trigger("singles", True, all_of(Float))
+        return trigger("doubles", True, all_of(float))
+
+    compare(7, reified(spec()), tmp_path, 1e-5)
+
+
+def test_compiling_mistakes():
+    def message(spec: Spec) -> str = str(
+        raised(() => compiled(CSettings(), "x", reified(spec)))
+    )
+
+    assert "empty specification" in message(observer("x", nats))
+    assert "conflicting trigger" in message(
+        trigger("x", True, [nats]).__bind__(_ => trigger("x", True, [nats == 1]))
+    )
+    assert [message(spec) for spec in (
+        trigger("double", True), trigger("a b", True), trigger("x", externB("while")),
+    )] == [
+        f"Copilot error: {name!r} can't be a name in C"
+        for name in ("double", "a b", "while")
+    ]
+    # (the same trigger can have several guards)
+    twice = compiled(CSettings("tick"), "x", reified(
+        trigger("t", nats == 1, [nats]).__bind__(_ => trigger("t", nats == 3, [nats]))
+    ))
+    assert twice["x.h"].split("\n") == [
+        "void t(uint32_t t_arg0);",
+        "void tick(void);",
+        "",
+    ]
+    assert "t_1_guard" in twice["x.c"]
+
+
+def test_program(tmp_path, capsys):
+    main = defaultMain(
+        (directory, found) => compileWith(CSettings("step", directory), "heater", found),
+        heater(),
+    )
+    unIO(withArgs(["-p", "-i", "1", "-o", str(tmp_path / "out")], main))
+    shown = capsys.readouterr().out
+    assert (
+        [x in shown for x in ('trigger "heaton"', "heatoff:", "(67.647064)")]
+        == [True] * 3
+    )
+    assert sorted(path.name for path in (tmp_path / "out").iterdir()) == [
+        "heater.c", "heater.h", "heater_types.h",
+    ]
+    unIO(csv(1, heater()))
+    assert capsys.readouterr().out == (
+        "Note: CSV format does not output observers.\n#\nheatoff,67.647064\n"
+    )
+
+
+# Proofs:
+
+
+def proved(*props: O.Stream[bool]) -> T.List[T.Any] =
+    """What can be found out about properties."""
+    [result for _, result in unIO(proveWithCounterExample(cdcl, reified(spec)))] where:
+        spec = mapM_((i => prop(str(i), forAll(props[i]))), range(len(props)))
+
+
+def test_proofs():
+    counter: O.Stream[Word8] = [Word8(0)] ++ (() => mux(counter < 9, counter + 1, 0))
+    fib: O.Stream[Word8] = [Word8(1), Word8(1)] ++ (() => fib + drop(1, fib))
+    parity: O.Stream[bool] = [False, False, True] ++ (() => parity)
+    a, b = externI8("a"), externI8("b")
+    x = externD("x")
+    assert proved(
+        counter < 10,
+        parity == (fib % 2 == 0),
+        O.not_((celsius < 18.0) && (celsius > 21.0)),
+        a + b == b + a,
+        (b == 0) || (O.div(a, b) * b + (a - O.div(a, b) * b) == a),
+        (b <= 0) || ((a % b >= 0) && (a % b < b)),
+        PTLTL.alwaysBeen(a > 3) ==> PTLTL.eventuallyPrev(a > 2),
+        O.not_((x < 1.0) && (x >= 1.0)),
+        (a > 0) ==> (abs(a) == a),
+        (abs(x).__signum__() >= 0.0) || (x != x),
+    ) == [ValidCex()] * 10
+
+
+def test_counterexamples():
+    counter: O.Stream[Word8] = [Word8(0)] ++ (() => mux(counter < 9, counter + 1, 0))
+    a = externI8("a")
+    small, smallest, number = proved(
+        counter < 9, abs(a) >= 0, (externD("x") == externD("x"))
+    )
+    assert small == InvalidCex(CounterExample(9, {}))
+    assert smallest == InvalidCex(CounterExample(0, {"a": [Int8(-128)]}))
+    assert math.isnan(number.counterExample.concreteExternValues["x"][0])
+    # (the third time in a row that it's large)
+    large = a > 100
+    twice = [False] ++ (large && ([False] ++ large))
+    assert proved(O.not_(large && twice))[0].counterExample.failingStep == 2
+    # (it's not known that 2 * 0.5 is 1)
+    assert proved(constF(2.0) * externF("half") != 1.0) == [UnknownCex()]
+    # (and it would take 300 steps to see this)
+    assert proved(nats != 300) == [UnknownCex()]
+
+
+def test_proof_mistakes():
+    assert unIO(prove(cdcl, reified(prop("p", forAll(nats >= 0))))) == [("p", Valid())]
+    assert unIO(prove(cdcl, reified(prop("p", forAll(nats == 0))))) == [("p", Invalid())]
+    assert unIO(prove(cdcl, reified(prop("p", forAll(nats != 30))))) == [
+        ("p", Unknown())
+    ]
+    assert unIO(prove(cdcl, reified(prop("p", forAll(nats != 30))), depth=40)) == [
+        ("p", Invalid())
+    ]
+    assert str(raised(() => unIO(prove(cdcl, reified(prop("p", exists(nats == 1))))))) == (
+        "the property 'p' is existential, and can't be proved"
+    )
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_proofs_agree_with_the_interpreter(seed):
+    """What the interpreter gives is also what a solver says that there can only be."""
+    rng = random.Random(seed)
+    types = (bool, *_WHOLE, Point, _PAIR)
+    streams = [
+        cycle([_value(rng, tp) for _ in range(rng.randrange(2, 5))]) for tp in types
+    ]
+    kinds = rng.sample((bool, *_WHOLE), 4)
+    found = [_random(rng, tp, 3, streams, False) for tp in kinds]
+    wanted = [cycle(values(x, 5)) for x in found]
+    assert [
+        unIO(_failing(cdcl, spec, spec.specProperties[0].propertyProp.expr, step))
+        for x, y in zip(found, wanted)
+        for spec in (reified(prop("same", forAll(x == y))),)
+        for step in range(5)
+    ] == [None] * 20

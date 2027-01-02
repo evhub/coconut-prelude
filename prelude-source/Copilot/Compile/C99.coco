@@ -1,0 +1,886 @@
+"""
+Copilot.Compile.C99: a specification as C (the copilot-c99 package), which needs no
+memory but its own static variables, and always as much time for a step.
+
+compile("heater", spec) writes three files: heater.h, to include where it's used;
+heater_types.h, with the structs; and heater.c. The program that's watched has the
+external variables, and a function for each trigger. It calls step() again and again.
+
+What a step does is what Copilot.Interpret says it does (which the tests check, by compiling
+random specifications), except that C leaves it open what happens when numbers of
+32 or 64 bits with a sign become too large: compile with -fwrapv if that can happen,
+so that they wrap around. Haskell's C differs in some other places too: there,
+(-7) % 3 is -1, and numbers of 8 or 16 bits don't wrap around before they're
+used in something else.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import IO, writeFile
+from prelude.base.types import Just, nothing, Unit
+from prelude.Control.Monad.State import get, modify, put, runState, State
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import (
+    badUsage,
+    CopilotError,
+    Float,
+    impossible,
+    isArray,
+    isFloating,
+    isIntegral,
+    isStruct,
+    Spec,
+    Stream,
+    Trigger,
+    typeSize,
+    UExpr,
+)
+from prelude.Data.Int import Int16, Int32, Int64, Int8
+from prelude.Data.Word import Word16, Word32, Word64, Word8
+from prelude.Language.C99 import Simple as _A
+from prelude.System.Directory import createDirectoryIfMissing
+from prelude.System.FilePath import joinPath
+from prelude.Text.PrettyPrint import render
+
+
+data CSettings(
+    cSettingsStepFunctionName: str = "step",
+    cSettingsOutputDirectory: str = ".",
+):
+    """
+    data CSettings = CSettings
+      { cSettingsStepFunctionName :: String, cSettingsOutputDirectory :: FilePath }
+    """
+
+
+def mkDefaultCSettings() -> CSettings =
+    """
+    mkDefaultCSettings :: CSettings
+    """
+    CSettings()
+
+
+# Names:
+
+
+def _stream_name(number: int) -> str = f"s{number}"
+def _index_name(number: int) -> str = f"s{number}_idx"
+def _get_name(number: int) -> str = f"s{number}_get"
+def _gen_name(number: int) -> str = f"s{number}_gen"
+def _copy_name(name: str) -> str = f"{name}_cpy"
+def _guard_name(name: str) -> str = f"{name}_guard"
+def _arg_name(name: str, n: int) -> str = f"{name}_arg{n}"
+def _temp_name(name: str, n: int) -> str = f"{name}_arg_temp{n}"
+
+
+# Types:
+
+
+_TYPES = {
+    bool: "bool", Int8: "int8_t", Int16: "int16_t", Int32: "int32_t", Int64: "int64_t",
+    Word8: "uint8_t", Word16: "uint16_t", Word32: "uint32_t", Word64: "uint64_t",
+}
+
+
+case def _type:
+    type(tp: T.Any) -> _A.AnyType
+    case(tp if tp is Float) = _A.TypeSpec(_A.Float())
+    case(tp if tp is float) = _A.TypeSpec(_A.Double())
+    case(tp if isArray(tp)) = _A.Array(_type(element), Just(_A.LitInt(size))) where:
+        size, element = _C.arrayParts(tp)
+    case(tp if isStruct(tp)) = _A.TypeSpec(_A.Struct(_C.typeName(tp))) where:
+        if not _C.structFields(tp):
+            raise CopilotError(f"{_C.typeName(tp)} has no fields, which C doesn't allow")
+    case(tp) = _A.TypeSpec(_A.TypedefName(_TYPES[tp]))
+
+
+_SIZE_T = _A.TypeSpec(_A.TypedefName("size_t"))
+_VOID = _A.TypeSpec(_A.Void())
+
+
+def _element_type(tp: T.Any) -> T.Any =
+    """What an array has in it, if what it has are arrays as well."""
+    _element_type(_C.arrayParts(tp)[1]) if isArray(tp) else tp
+
+
+def _is_signed(tp: T.Any) -> bool = tp in (Int8, Int16, Int32, Int64)
+
+
+# Pieces of C:
+
+
+def _call(name: str, *args: _A.Expr) -> _A.Expr = _A.Funcall(_A.Ident_(name), args)
+
+
+def _assign(to: _A.Expr, value: _A.Expr) -> _A.Stmt = _A.ExprStmt(
+    _A.AssignOp("=", to, value)
+)
+
+
+def _store(tp: T.Any, to: _A.Expr, value: _A.Expr) -> _A.Stmt =
+    """An assignment, which copies the elements of arrays."""
+    (
+        _assign(to, value) if not isArray(tp)
+        else _A.ExprStmt(_call(
+            "memcpy",
+            to,
+            value,
+            _A.LitInt(typeSize(tp)) * _A.SizeOfType(_type(_element_type(tp))),
+        ))
+    )
+
+
+def _variable(
+    tp: _A.AnyType,
+    name: str,
+    init: T.Any = nothing,
+    storage: T.Any = nothing,
+) -> _A.Decln =
+    _A.VarDecln(storage, tp, name, init)
+
+
+# Values:
+
+
+case def _constant:
+    type(tp: T.Any, x: T.Any) -> _A.Expr
+    case(tp, x if tp is bool) = _A.LitBool(x)
+    case(tp, x if isIntegral(tp)) = _A.Cast(_type(tp), _whole(int(x), tp))
+    case(tp, x if isFloating(tp)) = _A.Cast(_type(tp), _number(tp, x))
+    case(tp, x) = _A.InitVal(_type(tp), _items(tp, x))
+
+
+def _whole(x: int, tp: T.Any) -> _A.Expr =
+    """A number, which C reads as an int, so the smallest one of all has to be calculated."""
+    (
+        _A.LitInt(x + 1) - _A.LitInt(1) if x == -2**63
+        else _A.Ident_(f"{x}U") if x >= 2**63
+        else _A.LitInt(x)
+    )
+
+
+def _number(tp: T.Any, x: float) -> _A.Expr =
+    _A.LitFloat(x._shortest()) if x `isinstance` Float else _A.LitDouble(float(x))
+
+
+def _plain(tp: T.Any, x: int) -> _A.Expr =
+    """A number that needs no cast."""
+    _number(tp, tp(x)) if isFloating(tp) else _A.LitInt(x)
+
+
+def _init(tp: T.Any, x: T.Any) -> _A.Init = (
+    _A.InitList(_items(tp, x))
+    if isArray(tp) or isStruct(tp)
+    else _A.InitExpr(_constant(tp, x))
+)
+
+
+case def _items:
+    type(tp: T.Any, x: T.Any) -> _A.InitItem[]
+    case(tp, x if isArray(tp)) = [
+        _A.InitItem(nothing, _init(element, y)) for y in x
+    ] where:
+        element = _C.arrayParts(tp)[1]
+    case(_, x) = [_A.InitItem(nothing, _init(tp, y)) for tp, _, y in _C.toValues(x)]
+
+
+# Expressions. Some need statements before them, and variables:
+
+
+data _Code(
+    counter: int = 0,
+    declns: _A.Decln[] = (),
+    stmts: _A.Stmt[] = (),
+    nested: bool = False,
+):
+    """
+    A number for the next variable, the variables that there are, and the statements, which
+    are nested if they're only for some of the steps.
+    """
+
+
+type _Coded[A] = State[_Code, A]
+
+
+def _declare(*declns: _A.Decln) -> _Coded[Unit] =
+    modify(code => code._replace(declns=[*code.declns, *declns]))
+
+
+def _do(*stmts: _A.Stmt) -> _Coded[Unit] =
+    modify(code => code._replace(stmts=[*code.stmts, *stmts]))
+
+
+@do
+async def _new_variable(tp: T.Any) -> _Coded[_A.Expr]:
+    code = await get
+    name = f"_v{code.counter}"
+    await put(code._replace(counter=code.counter + 1))
+    await _declare(_variable(_type(tp), name))
+    return pure(_A.Ident_(name))
+
+
+case def _expr:
+    type(expr: _C.Expr) -> _Coded[_A.Expr]
+    case(_C.Const(tp, x)) = pure(_constant(tp, x))
+    case(_C.Local(tp, _, name, bound, body)) = _local(tp, name, bound, body)
+    case(_C.Var(_, name)) = pure(_A.Ident_(name))
+    case(_C.Drop(_, amount, number)) = pure(_call(_get_name(number), _A.LitInt(amount)))
+    case(_C.ExternVar(_, name, _)) = pure(_A.Ident_(_copy_name(name)))
+    case(_C.Label(_, _, x)) = _expr(x)
+    case(_C.Op1(op, x)) = _expr(x).__fmap__(_op1$(op))
+    case(_C.Op2(_C.UpdateField(tp, field, name), x, y)) = (
+        _updated(tp, field, x, [y], (to, _) => _A.Dot(to, name))
+    )
+    case(_C.Op2(_C.And(), x, y)) = _and(x, y)
+    case(_C.Op2(_C.Or(), x, y)) = _or(x, y)
+    case(_C.Op2(op, x, y)) = _op2_of(op, x, y)
+    case(_C.Op3(_C.UpdateArray(tp), x, i, y)) = (
+        _updated(
+            tp, _C.arrayParts(tp)[1], x, [i, y], (to, found) => _A.Index(to, found[0])
+        )
+    )
+    case(_C.Op3(_C.Mux(tp), test, x, y)) = _mux(tp, test, x, y)
+    case(_) = impossible("_expr", "copilot-c99")
+
+
+@do
+async def _op2_of(op: _C.AnyOp2, x: _C.Expr, y: _C.Expr) -> _Coded[_A.Expr]:
+    a = await _expr(x)
+    b = await _expr(y)
+    return pure(_op2(op, a, b))
+
+
+@do
+async def _local(tp: T.Any, name: str, bound: _C.Expr, body: _C.Expr) -> _Coded[_A.Expr]:
+    value = await _expr(bound)
+    code = await get
+    if code.stmts or code.nested:
+        # (an initializer would be there before the statements that it needs)
+        await _declare(_variable(_A.decay(_type(tp)), name))
+        await _do(_assign(_A.Ident_(name), value))
+    else:
+        await _declare(_variable(_A.decay(_type(tp)), name, Just(_A.InitExpr(value))))
+    return _expr(body)
+
+
+@do
+async def _updated(
+    tp: T.Any,
+    part: T.Any,
+    x: _C.Expr,
+    others: _C.Expr[],
+    place: (_A.Expr, _A.Expr[]) -> _A.Expr,
+) -> _Coded[_A.Expr]:
+    """A copy of a struct or an array, with another value at one place."""
+    old = await _expr(x)
+    found = await traverse(_expr, list(others))
+    to = await _new_variable(tp)
+    await _do(_store(tp, to, old), _store(part, place(to, found), found[-1]))
+    return pure(to)
+
+
+@do
+async def _branch(expr: _C.Expr) -> _Coded[(_A.Expr; _A.Stmt[])]:
+    """An expression that may not be needed, and the statements that it needs."""
+    before = await get
+    await put(before._replace(stmts=[], nested=True))
+    value = await _expr(expr)
+    after = await get
+    await put(after._replace(stmts=before.stmts, nested=before.nested))
+    return pure((value, after.stmts))
+
+
+@do
+async def _mux(tp: T.Any, test: _C.Expr, x: _C.Expr, y: _C.Expr) -> _Coded[_A.Expr]:
+    cond = await _expr(test)
+    a, before_a = await _branch(x)
+    b, before_b = await _branch(y)
+    if not before_a and not before_b:
+        return pure(_A.Cond(cond, a, b))
+    to = await _new_variable(tp)
+    await _do(_A.IfElse(
+        cond,
+        [*before_a, _store(tp, to, a)],
+        [*before_b, _store(tp, to, b)],
+    ))
+    return pure(to)
+
+
+@do
+async def _and(x: _C.Expr, y: _C.Expr) -> _Coded[_A.Expr]:
+    a = await _expr(x)
+    b, before = await _branch(y)
+    if not before:
+        return pure(_A.BinaryOp("&&", a, b))
+    to = await _new_variable(bool)
+    await _do(_assign(to, a), _A.If(to, [*before, _assign(to, b)]))
+    return pure(to)
+
+
+@do
+async def _or(x: _C.Expr, y: _C.Expr) -> _Coded[_A.Expr]:
+    a = await _expr(x)
+    b, before = await _branch(y)
+    if not before:
+        return pure(_A.BinaryOp("||", a, b))
+    to = await _new_variable(bool)
+    await _do(_assign(to, a), _A.If(_A.UnaryOp("!", to), [*before, _assign(to, b)]))
+    return pure(to)
+
+
+_MATH = {
+    _C.Exp: "exp",
+    _C.Sqrt: "sqrt",
+    _C.Log: "log",
+    _C.Sin: "sin",
+    _C.Tan: "tan",
+    _C.Cos: "cos",
+    _C.Asin: "asin", _C.Atan: "atan", _C.Acos: "acos", _C.Sinh: "sinh", _C.Tanh: "tanh",
+    _C.Cosh: "cosh", _C.Asinh: "asinh", _C.Atanh: "atanh", _C.Acosh: "acosh",
+    _C.Ceiling: "ceil", _C.Floor: "floor", _C.Pow: "pow", _C.Atan2: "atan2",
+}
+
+
+def _math(tp: T.Any, name: str, *args: _A.Expr) -> _A.Expr =
+    _call(name + "f" if tp is Float else name, *args)
+
+
+def _narrowed(tp: T.Any, x: _A.Expr) -> _A.Expr =
+    """The result of arithmetic, which C does on ints if numbers are smaller than that."""
+    _A.Cast(_type(tp), x) if tp in (Int8, Int16, Word8, Word16) else x
+
+
+case def _op1:
+    type(op: _C.AnyOp1, x: _A.Expr) -> _A.Expr
+    case(_C.Not(), x) = _A.UnaryOp("!", x)
+    case(_C.Abs(tp), x if isFloating(tp)) = _math(tp, "fabs", x)
+    case(_C.Abs(tp), x if _is_signed(tp)) = _narrowed(
+        tp, _A.BinaryOp("^", x + sign, sign)
+    ) where:
+        sign = _A.BinaryOp(">>", x, _A.LitInt(tp._bits - 1))
+    case(_C.Abs(_), x) = x
+    case(_C.Sign(tp), x) = _A.Cond(
+        _A.BinaryOp(">", x, _plain(tp, 0)),
+        _plain(tp, 1),
+        _A.Cond(_A.BinaryOp("<", x, _plain(tp, 0)), _plain(tp, -1), x)
+        if isFloating(tp) or _is_signed(tp)
+        else x,
+    )
+    case(_C.Recip(tp), x) = _A.BinaryOp("/", _plain(tp, 1), x)
+    case(_C.BwNot(tp), x) = _narrowed(tp, _A.UnaryOp("~", x))
+    case(_C.Cast(_, tp), x) = _A.Cast(_type(tp), x)
+    case(_C.GetField(_, _, name), x) = _A.Dot(x, name)
+    case(op, x) = _math(T.cast(T.Any, op).opType, _MATH[type(op)], x)
+
+
+_SYMBOLS = {
+    _C.Add: "+",
+    _C.Sub: "-",
+    _C.Mul: "*",
+    _C.Div: "/",
+    _C.Mod: "%",
+    _C.Fdiv: "/",
+    _C.Eq: "==",
+    _C.Ne: "!=", _C.Le: "<=", _C.Ge: ">=", _C.Lt: "<", _C.Gt: ">", _C.BwAnd: "&",
+    _C.BwOr: "|", _C.BwXor: "^", _C.BwShiftL: "<<", _C.BwShiftR: ">>",
+}
+
+
+case def _op2:
+    type(op: _C.AnyOp2, x: _A.Expr, y: _A.Expr) -> _A.Expr
+    case(_C.Pow(tp), x, y) = _math(tp, "pow", x, y)
+    case(_C.Atan2(tp), x, y) = _math(tp, "atan2", x, y)
+    case(_C.Logb(tp), x, y) = _A.BinaryOp("/", _math(tp, "log", y), _math(tp, "log", x))
+    case(_C.Index(_), x, y) = _A.Index(x, y)
+    case(_C.Div(tp), x, y if _is_signed(tp) and not _is_safe(y)) = _call(
+        _helper("div", tp), x, y
+    )
+    case(_C.Mod(tp), x, y if _is_signed(tp)) = _call(_helper("mod", tp), x, y)
+    case(_C.BwShiftL(tp, _), x, y) = _shifted(tp, x, y, "<<", _A.LitInt(0))
+    case(_C.BwShiftR(tp, _), x, y) = _shifted(tp, x, y, ">>", (
+        _A.BinaryOp(">>", x, _A.LitInt(tp._bits - 1)) if _is_signed(tp) else _A.LitInt(0)
+    ))
+    case((_C.Add(tp) or _C.Sub(tp) or _C.Mul(tp)) as known, x, y) = (
+        _narrowed(tp, _A.BinaryOp(_SYMBOLS[type(known)], x, y))
+    )
+    case(op, x, y) = _A.BinaryOp(_SYMBOLS[type(op)], x, y)
+
+
+case def _is_safe:
+    """Whether numbers can be divided by this without anything that C doesn't define."""
+    type(y: _A.Expr) -> bool
+    case(_A.Cast(_, _A.LitInt(n))) = n not in (0, -1)
+    case(_) = False
+
+
+def _shifted(tp: T.Any, x: _A.Expr, y: _A.Expr, op: str, beyond: _A.Expr) -> _A.Expr =
+    """A shift, by any number of bits: C only defines it if that's less than the number has."""
+    (
+        shifted if by is not None and 0 <= by < tp._bits
+        else beyond if by is not None
+        else _A.Cond(_A.BinaryOp("<", y, _A.LitInt(tp._bits)), shifted, beyond)
+    ) where:
+        by = _known(y)
+        shifted = (
+            _narrowed(tp, _A.BinaryOp(op, x, y)) if op == "<<" else _A.BinaryOp(op, x, y)
+        )
+
+
+case def _known:
+    type(x: _A.Expr) -> int?
+    case(_A.Cast(_, _A.LitInt(n))) = n
+    case(_) = None
+
+
+# Dividing numbers with a sign, for which C's operators aren't always right:
+
+
+def _helper(name: str, tp: T.Any) -> str = f"copilot_{name}_{_TYPES[tp][:-2]}"
+
+
+def _helpers(exprs: UExpr[]) -> T.List[_A.FunDef] =
+    """The functions that these expressions need: of each type, in the order of their names."""
+    [
+        make(tp)
+        for name, make, op in (("div", _div, _C.Div), ("mod", _mod, _C.Mod))
+        for tp in (Int8, Int16, Int32, Int64)
+        if any(type(used) is op and used.opType is tp for used in operators)
+    ] where:
+        operators = [
+            T.cast(T.Any, x).op
+            for expr in exprs
+            for x in _all(expr.uExprExpr)
+            if x `isinstance` _C.Op2
+        ]
+
+
+def _helper_of(name: str, tp: T.Any, *body: _A.Stmt) -> _A.FunDef =
+    _A.FunDef(
+        Just(_A.Static()),
+        _type(tp),
+        _helper(name, tp),
+        [_A.Param(_type(tp), "x"), _A.Param(_type(tp), "y")],
+        [],
+        body,
+    )
+
+
+def _div(tp: T.Any) -> _A.FunDef =
+    """Division by -1 is a negation, which wraps around for the smallest number."""
+    _helper_of("div", tp, _A.Return(Just(_A.Cond(
+        _A.BinaryOp("==", y, _A.LitInt(-1)),
+        _A.Cast(_type(tp), _A.LitInt(0) - _A.Cast(_type(unsigned), x)),
+        _A.BinaryOp("/", x, y),
+    )))) where:
+        x, y = _A.Ident_("x"), _A.Ident_("y")
+        unsigned = {Int8: Word8, Int16: Word16, Int32: Word32, Int64: Word64}[tp]
+
+
+def _mod(tp: T.Any) -> _A.FunDef =
+    """The remainder with the sign of the divisor."""
+    _helper_of(
+        "mod",
+        tp,
+        _A.If(_A.BinaryOp("==", y, _A.LitInt(-1)), [_A.Return(Just(_A.LitInt(0)))]),
+        _assign(x, x % y),
+        _A.Return(Just(_A.Cond(
+            _A.BinaryOp(
+                "&&",
+                _A.BinaryOp("!=", x, _A.LitInt(0)),
+                _A.BinaryOp(
+                    "!=",
+                    _A.BinaryOp("<", x, _A.LitInt(0)),
+                    _A.BinaryOp("<", y, _A.LitInt(0)),
+                ),
+            ),
+            x + y,
+            x,
+        ))),
+    ) where:
+        x, y = _A.Ident_("x"), _A.Ident_("y")
+
+
+# What a specification has in it:
+
+
+def _all(expr: _C.Expr) -> T.List[_C.Expr] =
+    """An expression and everything in it."""
+    [expr, *(y for x in _C.children(expr) for y in _all(x))]
+
+
+def _expressions(streams: Stream[], triggers: Trigger[]) -> T.List[UExpr] =
+    [
+        *(UExpr(stream.streamExprType, stream.streamExpr) for stream in streams),
+        *(
+            expr
+            for trigger in triggers
+            for expr in [UExpr(bool, trigger.triggerGuard), *trigger.triggerArgs]
+        ),
+    ]
+
+
+def _externs(exprs: UExpr[]) -> T.List[(str; T.Any)] =
+    """The variables that are used, once each."""
+    list({
+        x.name: x.exprType
+        for expr in exprs
+        for x in _all(expr.uExprExpr)
+        if x `isinstance` _C.ExternVar
+    }.items())
+
+
+def _structs(exprs: UExpr[]) -> T.List[T.Any] =
+    """The structs that are used, each after those that are in it."""
+    list(dict.fromkeys(
+        tp
+        for expr in exprs
+        for x in _all(expr.uExprExpr)
+        if not x `isinstance` (_C.Op1, _C.Op2, _C.Op3)
+        for found in (
+            [x.boundType, x.exprType] if x `isinstance` _C.Local else [x.exprType]
+        )
+        for tp in _structs_in(found)
+    ))
+
+
+case def _structs_in:
+    type(tp: T.Any) -> T.List[T.Any]
+    case(tp if isArray(tp)) = _structs_in(_C.arrayParts(tp)[1])
+    case(tp if isStruct(tp)) = [
+        *(x for field in _C.structFields(tp).values() for x in _structs_in(field)), tp,
+    ]
+    case(_) = []
+
+
+def _signature(trigger: Trigger) -> T.Any =
+    (trigger.triggerName, tuple(arg.uExprType for arg in trigger.triggerArgs))
+
+
+# The files:
+
+
+def _generator(name: str, output: str, arg: UExpr) -> _A.FunDef =
+    """A function for an expression, which writes an array to where its argument says."""
+    (
+        _A.FunDef(
+            Just(_A.Static()),
+            _VOID,
+            name,
+            [_A.Param(_type(tp), output)],
+            code.declns,
+            [*code.stmts, _store(tp, _A.Ident_(output), value)],
+        )
+        if isArray(tp)
+        else _A.FunDef(
+            Just(_A.Static()),
+            _type(tp),
+            name,
+            [],
+            code.declns,
+            [*code.stmts, _A.Return(Just(value))],
+        )
+    ) where:
+        tp, expr = arg
+        value, code = runState(_expr(expr), _Code())
+
+
+def _accessor(stream: Stream) -> _A.FunDef =
+    """A function that gets the value that a stream has in some steps."""
+    _A.FunDef(
+        Just(_A.Static()),
+        _A.decay(_type(stream.streamExprType)),
+        _get_name(number),
+        [_A.Param(_SIZE_T, "x")],
+        [],
+        [_A.Return(Just(_A.Index(
+            _A.Ident_(_stream_name(number)),
+            (_A.Ident_(_index_name(number)) + _A.Ident_("x")) % _length(stream),
+        )))],
+    ) where:
+        number = stream.streamId
+
+
+def _length(stream: Stream) -> _A.Expr = _A.Cast(
+    _SIZE_T, _A.LitInt(len(stream.streamBuffer))
+)
+
+
+def _named(triggers: Trigger[]) -> T.List[(str; Trigger)] =
+    """Triggers with a name for each, even if some have the same."""
+    [(f"{trigger.triggerName}_{i}", trigger) for i, trigger in enumerate(triggers)]
+
+
+def _put_in(tp: T.Any, to: str, generator: str) -> _A.Stmt = (
+    _A.ExprStmt(_call(generator, _A.Ident_(to))) if isArray(tp)
+    else _assign(_A.Ident_(to), _call(generator))
+)
+
+
+def _check(name: str, trigger: Trigger) -> _A.Stmt =
+    """Calls a trigger with copies of its arguments, by reference if they're structs."""
+    _A.If(_call(_guard_name(name)), [
+        *(
+            _put_in(arg.uExprType, _temp_name(name, i), _arg_name(name, i))
+            for i, arg in enumerate(trigger.triggerArgs)
+        ),
+        _A.ExprStmt(_call(trigger.triggerName, *(
+            _A.UnaryOp("&", temp) if isStruct(arg.uExprType) else temp
+            for i, arg in enumerate(trigger.triggerArgs)
+            for temp in (_A.Ident_(_temp_name(name, i)),)
+        ))),
+    ])
+
+
+def _step(
+    settings: CSettings,
+    streams: Stream[],
+    triggers: (str; Trigger)[],
+    externs: (str; T.Any)[],
+) -> _A.FunDef =
+    _A.FunDef(
+        nothing,
+        _VOID,
+        settings.cSettingsStepFunctionName,
+        [],
+        [
+            *(
+                _variable(_type(x.streamExprType), f"{_stream_name(x.streamId)}_tmp")
+                for x in streams
+            ),
+            *(
+                _variable(_type(arg.uExprType), _temp_name(name, i))
+                for name, trigger in triggers
+                for i, arg in enumerate(trigger.triggerArgs)
+            ),
+        ],
+        [
+            *(
+                _store(tp, _A.Ident_(_copy_name(name)), _A.Ident_(name))
+                for name, tp in externs
+            ),
+            *(_check(name, trigger) for name, trigger in triggers),
+            *(
+                _put_in(
+                    x.streamExprType,
+                    f"{_stream_name(x.streamId)}_tmp",
+                    _gen_name(x.streamId),
+                )
+                for x in streams
+            ),
+            *(
+                _store(
+                    x.streamExprType,
+                    _A.Index(
+                        _A.Ident_(_stream_name(x.streamId)),
+                        _A.Ident_(_index_name(x.streamId)),
+                    ),
+                    _A.Ident_(f"{_stream_name(x.streamId)}_tmp"),
+                )
+                for x in streams
+            ),
+            *(
+                _assign(index, (index + _A.Cast(_SIZE_T, _A.LitInt(1))) % _length(x))
+                for x in streams
+                for index in (_A.Ident_(_index_name(x.streamId)),)
+            ),
+        ],
+    )
+
+
+def compileC(settings: CSettings, spec: Spec) -> _A.TransUnit =
+    """What's in the .c file, after what it includes."""
+    _A.TransUnit(
+        [
+            *(
+                _variable(_type(tp), _copy_name(name), storage=static)
+                for name, tp in externs
+            ),
+            *(
+                _variable(
+                    _A.Array(
+                        _type(x.streamExprType), Just(_A.LitInt(len(x.streamBuffer)))
+                    ),
+                    _stream_name(x.streamId),
+                    Just(_A.InitList([
+                        _A.InitItem(nothing, _init(x.streamExprType, y))
+                        for y in x.streamBuffer
+                    ])),
+                    static,
+                )
+                for x in streams
+            ),
+            *(
+                _variable(
+                    _SIZE_T,
+                    _index_name(x.streamId),
+                    Just(_A.InitExpr(_A.LitInt(0))),
+                    static,
+                )
+                for x in streams
+            ),
+        ],
+        [
+            *_helpers(exprs),
+            *map(_accessor, streams),
+            *(
+                _generator(
+                    _gen_name(x.streamId),
+                    f"{_stream_name(x.streamId)}_output",
+                    UExpr(x.streamExprType, x.streamExpr),
+                )
+                for x in streams
+            ),
+            *(
+                fun
+                for name, trigger in triggers
+                for fun in [
+                    _generator(_guard_name(name), "", UExpr(bool, trigger.triggerGuard)),
+                    *(
+                        _generator(
+                            _arg_name(name, i), f"{_arg_name(name, i)}_output", arg
+                        )
+                        for i, arg in enumerate(trigger.triggerArgs)
+                    ),
+                ]
+            ),
+            _step(settings, streams, triggers, externs),
+        ],
+    ) where:
+        static = Just(_A.Static())
+        streams = spec.specStreams
+        triggers = _named(spec.specTriggers)
+        exprs = _expressions(streams, spec.specTriggers)
+        externs = _externs(exprs)
+
+
+def compileH(settings: CSettings, spec: Spec) -> _A.TransUnit =
+    """What's in the .h file."""
+    _A.TransUnit(
+        [
+            *(_A.TypeDecln(_type(tp)) for tp in _structs(exprs)),
+            *(
+                _variable(_type(tp), name, storage=Just(_A.Extern()))
+                for name, tp in _externs(exprs)
+            ),
+            *(
+                _A.FunDecln(nothing, _VOID, trigger.triggerName, [
+                    _A.Param(
+                        _A.Ptr(_type(arg.uExprType)) if isStruct(arg.uExprType)
+                        else _type(arg.uExprType),
+                        _arg_name(trigger.triggerName, i),
+                    )
+                    for i, arg in enumerate(trigger.triggerArgs)
+                ])
+                for trigger in {_signature(x): x for x in spec.specTriggers}.values()
+            ),
+            _A.FunDecln(nothing, _VOID, settings.cSettingsStepFunctionName, []),
+        ],
+        [],
+    ) where:
+        exprs = _expressions(spec.specStreams, spec.specTriggers)
+
+
+def compileTypeDeclns(spec: Spec) -> _A.TransUnit =
+    """What's in the file with the types."""
+    _A.TransUnit(
+        [
+            _A.TypeDecln(_A.TypeSpec(_A.StructDecln(Just(_C.typeName(tp)), [
+                _A.FieldDecln(_type(field), name)
+                for name, field in _C.structFields(tp).items()
+            ])))
+            for tp in _structs(_expressions(spec.specStreams, spec.specTriggers))
+        ],
+        [],
+    )
+
+
+_KEYWORDS = frozenset(
+    (
+        "auto break case char const continue default do double else enum extern float for goto if "
+        + "inline int long register restrict return short signed sizeof static struct switch typedef "
+        + "union unsigned void volatile while _Bool _Complex _Imaginary bool true false"
+    ).split()
+)
+
+
+def _names(settings: CSettings, spec: Spec) -> T.List[str] =
+    """Those in a specification that are also names in C."""
+    [
+        settings.cSettingsStepFunctionName,
+        *(trigger.triggerName for trigger in spec.specTriggers),
+        *(name for name, _ in _externs(exprs)),
+        *(
+            name
+            for tp in _structs(exprs)
+            for name in (_C.typeName(tp), *_C.structFields(tp))
+        ),
+    ] where:
+        exprs = _expressions(spec.specStreams, spec.specTriggers)
+
+
+def compiled(settings: CSettings, prefix: str, spec: Spec) -> T.Mapping[str, str]:
+    """The files that compileWith writes: their names, and what's in them."""
+    if not spec.specTriggers:
+        raise CopilotError(
+            "Copilot error: attempt at compiling empty specification.\n"
+            + "You must define at least one trigger to generate C monitors."
+        )
+    if len(set(map(_signature, spec.specTriggers))) > len(
+        {x.triggerName for x in spec.specTriggers}
+    ):
+        raise CopilotError(
+            "Copilot error: attempt at compiling specification with conflicting trigger "
+            + "definitions.\nMultiple triggers have the same name, but different argument types."
+        )
+    wrong = [x for x in _names(settings, spec) if not x.isidentifier() or x in _KEYWORDS]
+    if wrong:
+        badUsage(f"{wrong[0]!r} can't be a name in C")
+    return {
+        f"{prefix}.c": "".join([
+            *(
+                f"#include <{name}.h>\n"
+                for name in ("stdint", "stdbool", "string", "stdlib", "math")
+            ),
+            f'\n#include "{prefix}_types.h"\n#include "{prefix}.h"\n\n',
+            render(_A.pretty(compileC(settings, spec))),
+        ]),
+        f"{prefix}.h": render(_A.pretty(compileH(settings, spec))),
+        f"{prefix}_types.h": render(_A.pretty(compileTypeDeclns(spec))),
+    }
+
+
+@do
+async def compileWith(settings: CSettings, prefix: str, spec: Spec) -> IO[Unit]:
+    """
+    compileWith :: CSettings -> String -> Spec -> IO ()
+    """
+    files = await IO(() => compiled(settings, prefix, spec))
+    directory = settings.cSettingsOutputDirectory
+    await createDirectoryIfMissing(True, directory)
+    await traverse(
+        (name => writeFile(joinPath([directory, name]), files[name])), list(files)
+    )
+    return pure(())
+
+
+def \compile(prefix: str, spec: Spec) -> IO[Unit] =
+    """
+    compile :: String -> Spec -> IO ()
+    -- spec is what reify gives
+    """
+    compileWith(mkDefaultCSettings(), prefix, spec)
+
+
+__all__ = [
+    "compile",
+    "compileC",
+    "compiled",
+    "compileH",
+    "compileTypeDeclns",
+    "compileWith",
+    "CSettings",
+    "mkDefaultCSettings",
+]

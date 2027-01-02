@@ -22,9 +22,9 @@ from prelude.Ersatz.Solution import Result, Satisfied, Solver, Unsatisfied
 type _Clause = T.List[int]
 
 
-class _Search:
+class Search:
     """
-    The state of a search. What's indexed by literal is a list that has twice as many
+    The state of a search, which Data.SBV's solver goes on from. What's indexed by literal is a list that has twice as many
     places as there are variables, so that a negative literal counts from its end.
     """
 
@@ -95,6 +95,21 @@ class _Search:
             self.result = False  # NOQA (a search is mutable)
         elif self.values[clause[0]] is None:
             self.assign(clause[0], None)
+
+    def grow(self, more: int) -> None:
+        """Make room for more variables."""
+        size = self.size
+        # (a literal's place counts from the start or from the end, so what's new goes between)
+        self.values[size + 1 : size + 1] = [None] * (2 * more)  # NOQA (the solver's state)
+        self.watches[size + 1 : size + 1] = [  # NOQA (the solver's state)
+            [] for _ in range(2 * more)
+        ]
+        self.levels.extend([0] * more)  # NOQA (the solver's state)
+        self.reasons.extend([None] * more)  # NOQA (the solver's state)
+        self.activity.extend([0.0] * more)  # NOQA (the solver's state)
+        self.phase.extend([False] * more)  # NOQA (the solver's state)
+        consume(heappush(self.order, (0.0, size + 1 + i)) for i in range(more))
+        self.size += more  # NOQA (the solver's state)
 
     def watch(self, clause: _Clause) -> None:
         self.watches[clause[0]].append(clause)  # NOQA (the solver's state)
@@ -299,7 +314,7 @@ def solveClauses(
         if search.run()
         else None
     ) where:
-        search = _Search(size, clauses)
+        search = Search(size, clauses)
 
 
 def _solve(problem: T.Any) -> (Result; T.Mapping[int, bool]):
@@ -313,4 +328,4 @@ def _solve(problem: T.Any) -> (Result; T.Mapping[int, bool]):
 cdcl: Solver = Solver(SAT(), problem => IO(() => _solve(problem)))
 
 
-__all__ = ["cdcl", "solveClauses"]
+__all__ = ["Search", "cdcl", "solveClauses"]

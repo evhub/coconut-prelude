@@ -1,0 +1,33 @@
+"""
+Copilot.Library.Libraries: the libraries whose names don't clash with others'.
+"""
+
+from prelude.Copilot.Library import (
+    Clocks as _Clocks,
+    LTL as _LTL,
+    PTLTL as _PTLTL,
+    RegExp as _RegExp,
+    Stacks as _Stacks,
+    Statistics as _Statistics,
+    Utils as _Utils,
+    Voting as _Voting,
+)
+from prelude.Copilot.Library.Clocks import *  # NOQA (re-exported)
+from prelude.Copilot.Library.LTL import *  # NOQA (re-exported)
+from prelude.Copilot.Library.PTLTL import *  # NOQA (re-exported)
+from prelude.Copilot.Library.RegExp import *  # NOQA (re-exported)
+from prelude.Copilot.Library.Stacks import *  # NOQA (re-exported)
+from prelude.Copilot.Library.Statistics import *  # NOQA (re-exported)
+from prelude.Copilot.Library.Utils import *  # NOQA (re-exported)
+from prelude.Copilot.Library.Voting import *  # NOQA (re-exported)
+
+
+__all__ = []
+__all__.extend(_Clocks.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LTL.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PTLTL.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_RegExp.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Stacks.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Statistics.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Utils.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Voting.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,281 @@
+"""
+Data.SBV.Char: symbolic characters. Functions whose name ends in L1 know about Latin-1's characters,
+and leave others alone.
+
+The type of a character is here too, for `free(Char, "c")` and the like, since
+prelude.Data.SBV.Char is this module.
+"""
+
+import prelude.Data.Char as _Char
+from prelude.Data.SBV.Core.Data import literal, literalOf, make, SBool
+from prelude.Data.SBV.Core.Kind import Char, KChar, KUnbounded
+from prelude.Data.SBV.Core.Model import ite, sNot, sOr
+from prelude.Data.SBV.Core.Symbolic import SChar, SInteger
+
+
+def _char(c: str) -> SChar = literalOf(KChar(), c)
+
+
+def \elem(c: SChar, s: str) -> SBool =
+    """
+    elem :: SChar -> SString -> SBool
+    -- whether a character is one of some that are known
+    """
+    sOr([c == _char(x) for x in s])
+
+
+def \notElem(c: SChar, s: str) -> SBool =
+    """
+    notElem :: SChar -> SString -> SBool
+    """
+    sNot(\elem(c, s))
+
+
+def \ord(c: SChar) -> SInteger =
+    """
+    ord :: SChar -> SInteger
+    """
+    make("convert", None, (c,), KUnbounded())
+
+
+def \chr(n: SInteger) -> SChar =
+    """
+    chr :: SInteger -> SChar
+    """
+    make("convert", None, (n,), KChar())
+
+
+_LATIN: str = bytes(range(256)).decode("latin-1")
+
+
+def _runs(pred: str -> bool) -> (int; int)[] =
+    """The ranges of Latin-1's characters for which something holds."""
+    [(first, last) for first, last in zip(starts, ends)] where:
+        inside = [False, *map(pred, _LATIN), False]
+        changes = [i for i in range(257) if inside[i] != inside[i + 1]]
+        starts = changes[::2]
+        ends = [i - 1 for i in changes[1::2]]
+
+
+def _one_of(pred: str -> bool, c: SChar) -> SBool =
+    sOr([(_char(_LATIN[a]) <= c) & (c <= _char(_LATIN[b])) for a, b in _runs(pred)])
+
+
+def _changed(func: str -> str, c: SChar) -> SChar =
+    reduce(
+        (rest, x) => ite(c == _char(x), _char(func(x)), rest),
+        [x for x in _LATIN if func(x) != x],
+        c,
+    )
+
+
+def toLowerL1(c: SChar) -> SChar =
+    """
+    toLowerL1 :: SChar -> SChar
+    """
+    _changed(_Char.toLower, c)
+
+
+def toUpperL1(c: SChar) -> SChar =
+    """
+    toUpperL1 :: SChar -> SChar
+    """
+    _changed(_Char.toUpper, c)
+
+
+def digitToInt(c: SChar) -> SInteger =
+    """
+    digitToInt :: SChar -> SInteger
+    -- what a hexadecimal digit stands for, or -1
+    """
+    ite(
+        isDigit(c), \ord(c) - 48,
+        ite(
+            _one_of(x => x in "abcdef", c), \ord(c) - 87,
+            ite(_one_of(x => x in "ABCDEF", c), \ord(c) - 55, literal(-1)),
+        ),
+    )
+
+
+def intToDigit(n: SInteger) -> SChar =
+    """
+    intToDigit :: SInteger -> SChar
+    -- the digit for a number up to 15, or a space
+    """
+    ite(
+        (n >= 0) & (n <= 9), \chr(n + 48),
+        ite((n >= 10) & (n <= 15), \chr(n + 87), _char(" ")),
+    )
+
+
+def isControlL1(c: SChar) -> SBool =
+    """
+    isControlL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isControl, c)
+
+
+def isSpaceL1(c: SChar) -> SBool =
+    """
+    isSpaceL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isSpace, c)
+
+
+def isLowerL1(c: SChar) -> SBool =
+    """
+    isLowerL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isLower, c)
+
+
+def isUpperL1(c: SChar) -> SBool =
+    """
+    isUpperL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isUpper, c)
+
+
+def isAlphaL1(c: SChar) -> SBool =
+    """
+    isAlphaL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isAlpha, c)
+
+
+def isAlphaNumL1(c: SChar) -> SBool =
+    """
+    isAlphaNumL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isAlphaNum, c)
+
+
+def isPrintL1(c: SChar) -> SBool =
+    """
+    isPrintL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isPrint, c)
+
+
+def isLetterL1(c: SChar) -> SBool =
+    """
+    isLetterL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isLetter, c)
+
+
+def isMarkL1(c: SChar) -> SBool =
+    """
+    isMarkL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isMark, c)
+
+
+def isNumberL1(c: SChar) -> SBool =
+    """
+    isNumberL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isNumber, c)
+
+
+def isPunctuationL1(c: SChar) -> SBool =
+    """
+    isPunctuationL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isPunctuation, c)
+
+
+def isSymbolL1(c: SChar) -> SBool =
+    """
+    isSymbolL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isSymbol, c)
+
+
+def isSeparatorL1(c: SChar) -> SBool =
+    """
+    isSeparatorL1 :: SChar -> SBool
+    """
+    _one_of(_Char.isSeparator, c)
+
+
+def isDigit(c: SChar) -> SBool =
+    """
+    isDigit :: SChar -> SBool
+    """
+    _one_of(_Char.isDigit, c)
+
+
+def isOctDigit(c: SChar) -> SBool =
+    """
+    isOctDigit :: SChar -> SBool
+    """
+    _one_of(_Char.isOctDigit, c)
+
+
+def isHexDigit(c: SChar) -> SBool =
+    """
+    isHexDigit :: SChar -> SBool
+    """
+    _one_of(_Char.isHexDigit, c)
+
+
+def isAscii(c: SChar) -> SBool =
+    """
+    isAscii :: SChar -> SBool
+    """
+    c < _char("\x80")
+
+
+def isLatin1(c: SChar) -> SBool =
+    """
+    isLatin1 :: SChar -> SBool
+    """
+    c <= _char("\xff")
+
+
+def isAsciiUpper(c: SChar) -> SBool =
+    """
+    isAsciiUpper :: SChar -> SBool
+    """
+    _one_of(_Char.isAsciiUpper, c)
+
+
+def isAsciiLower(c: SChar) -> SBool =
+    """
+    isAsciiLower :: SChar -> SBool
+    """
+    _one_of(_Char.isAsciiLower, c)
+
+
+__all__ = [
+    "Char",
+    "chr",
+    "digitToInt",
+    "elem",
+    "intToDigit",
+    "isAlphaL1",
+    "isAlphaNumL1",
+    "isAscii",
+    "isAsciiLower",
+    "isAsciiUpper",
+    "isControlL1",
+    "isDigit",
+    "isHexDigit",
+    "isLatin1",
+    "isLetterL1",
+    "isLowerL1",
+    "isMarkL1",
+    "isNumberL1",
+    "isOctDigit",
+    "isPrintL1",
+    "isPunctuationL1",
+    "isSeparatorL1",
+    "isSpaceL1",
+    "isSymbolL1",
+    "isUpperL1",
+    "notElem",
+    "ord",
+    "toLowerL1",
+    "toUpperL1",
+]

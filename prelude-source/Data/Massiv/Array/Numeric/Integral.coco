@@ -1,0 +1,226 @@
+"""
+Data.Massiv.Array.Numeric.Integral: definite integrals, for each cell of a grid.
+
+    bell = (scale, x) => exp(-scale(x) ** 2)
+    simpsonsRule(Seq(), P, bell, -2.0, 1.0, 4, 128)    # from -2 to -1, -1 to 0, 0 to 1, and 1 to 2
+
+A function gets another one, scale, which turns (one number of) an index into a place. All of them
+take where the grid starts, how wide a cell is, how many cells there are, and how many samples
+to take for each.
+"""
+
+import typing as T
+
+from prelude.Data.Massiv.Array.Ops.Construct import makeArray
+from prelude.Data.Massiv.Array.Ops.Transform import extract_
+from prelude.Data.Massiv.Array.Stencil import mapStencil, Stencil
+from prelude.Data.Massiv.Core import (
+    Array,
+    Comp,
+    computeAs,
+    computeWithStrideAs,
+    Dim,
+    Fill,
+    liftSz,
+    Representation,
+    setDim_,
+    SomeSize,
+    toDims,
+    toSz,
+    zeroIndex,
+)
+
+
+type _Any = Array[T.Any, T.Any]
+type _Function = (int -> T.Any, T.Any) -> T.Any
+
+
+def midpointStencil(
+    dx: T.Any,
+    dimensions: int,
+    dim: Dim,
+    n: int,
+) -> Stencil[T.Any, T.Any] =
+    """
+    midpointStencil :: (Fractional e, Index ix) => e -> Dim -> Int -> Stencil ix e e
+    """
+    _along(dimensions, dim, n, samples => dx * reduce((+), samples))
+
+
+def trapezoidStencil(
+    dx: T.Any,
+    dimensions: int,
+    dim: Dim,
+    n: int,
+) -> Stencil[T.Any, T.Any] =
+    """
+    trapezoidStencil :: (Fractional e, Index ix) => e -> Dim -> Int -> Stencil ix e e
+    """
+    _along(dimensions, dim, n + 1, samples => dx / 2 * (
+        reduce((x, y) => x + 2 * y, samples[1:-1], samples[0]) + samples[-1]
+    ))
+
+
+def simpsonsStencil(
+    dx: T.Any,
+    dimensions: int,
+    dim: Dim,
+    n: int,
+) -> Stencil[T.Any, T.Any]:
+    """
+    simpsonsStencil :: (Fractional e, Index ix) => e -> Dim -> Int -> Stencil ix e e
+    """
+    if n % 2:
+        raise ValueError(
+            f"Number of sample points for Simpson's rule stencil should be even, but received: {n}"
+        )
+    return _along(dimensions, dim, n + 1, samples => dx / 3 * reduce(
+        ((acc, i) => acc + samples[i] + 4 * samples[i + 1] + samples[i + 2]),
+        range(0, n, 2),
+        0,
+    ))
+
+
+def _along(
+    dimensions: int,
+    dim: Dim,
+    size: int,
+    func: T.List[T.Any] -> T.Any,
+) -> Stencil[T.Any, T.Any] =
+    """A stencil of elements that are next to each other along one dimension."""
+    Stencil(toSz(setDim_((1,) * dimensions if dimensions > 1 else 1, dim, size)), start, get => (
+        func([get(ix) for ix in places])
+    )) where:
+        start = zeroIndex(dimensions)
+        places = [setDim_(start, dim, i) for i in range(size)]
+
+
+def integrateWith(
+    stencil: (Dim, int) -> Stencil[T.Any, T.Any],
+    dim: Dim,
+    n: int,
+    arr: _Any,
+) -> _Any =
+    """
+    integrateWith :: (Fractional e, StrideLoad DW ix e, Manifest r e) => (Dim -> Int -> Stencil ix e e) -> Dim -> Int -> Array r ix e -> Array r ix e
+    """
+    computeWithStrideAs(
+        arr.representation, toDims(steps), mapStencil(Fill(0), stencil(dim, n), arr)
+    ) where:
+        steps = setDim_(
+            (1,) * arr.size.dimensions if arr.size.dimensions > 1 else 1, dim, n
+        )
+
+
+def integralApprox(
+    stencil: (T.Any, int, Dim, int) -> Stencil[T.Any, T.Any],
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+    arr: _Any,
+) -> _Any =
+    """
+    integralApprox :: (Fractional e, StrideLoad DW ix e, Manifest r e) => (e -> Dim -> Int -> Stencil ix e e) -> e -> Sz ix -> Int -> Array r ix e -> Array D ix e
+    """
+    extract_(zeroIndex(dimensions), sz, reduce(
+        ((found, dim) => integrateWith(stencil$(width / n, dimensions), dim, n, found)),
+        range(1, dimensions + 1),
+        arr,
+    )) where:
+        dimensions = toSz(sz).dimensions
+
+
+def midpointRule(
+    comp: Comp,
+    rep: Representation,
+    func: _Function,
+    start: T.Any,
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+) -> _Any =
+    """
+    midpointRule :: (Fractional e, StrideLoad DW ix e, Manifest r e) => Comp -> r -> ((Int -> e) -> ix -> e) -> e -> e -> Sz ix -> Int -> Array D ix e
+    """
+    integralApprox(midpointStencil, width, sz, n, computeAs(
+        rep, fromFunctionMidpoint(comp, func, start, width, sz, n)
+    ))
+
+
+def trapezoidRule(
+    comp: Comp,
+    rep: Representation,
+    func: _Function,
+    start: T.Any,
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+) -> _Any =
+    """
+    trapezoidRule :: (Fractional e, StrideLoad DW ix e, Manifest r e) => Comp -> r -> ((Int -> e) -> ix -> e) -> e -> e -> Sz ix -> Int -> Array D ix e
+    """
+    integralApprox(trapezoidStencil, width, sz, n, computeAs(
+        rep, fromFunction(comp, func, start, width, sz, n)
+    ))
+
+
+def simpsonsRule(
+    comp: Comp,
+    rep: Representation,
+    func: _Function,
+    start: T.Any,
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+) -> _Any =
+    """
+    simpsonsRule :: (Fractional e, StrideLoad DW ix e, Manifest r e) => Comp -> r -> ((Int -> e) -> ix -> e) -> e -> e -> Sz ix -> Int -> Array D ix e
+    -- n has to be even
+    """
+    integralApprox(simpsonsStencil, width, sz, n, computeAs(
+        rep, fromFunction(comp, func, start, width, sz, n)
+    ))
+
+
+def fromFunction(
+    comp: Comp,
+    func: _Function,
+    start: T.Any,
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+) -> _Any =
+    """
+    fromFunction :: (Index ix, Fractional a) => Comp -> ((Int -> a) -> ix -> e) -> a -> a -> Sz ix -> Int -> Array D ix e
+    -- samples of a function at the edges of each cell's n parts
+    """
+    makeArray(comp, liftSz(k => n * k + 1, sz), func$(i => start + width * i / n))
+
+
+def fromFunctionMidpoint(
+    comp: Comp,
+    func: _Function,
+    start: T.Any,
+    width: T.Any,
+    sz: SomeSize,
+    n: int,
+) -> _Any =
+    """
+    fromFunctionMidpoint :: (Index ix, Fractional a) => Comp -> ((Int -> a) -> ix -> e) -> a -> a -> Sz ix -> Int -> Array D ix e
+    -- samples in the middle of each cell's n parts
+    """
+    makeArray(comp, liftSz((n*.), sz), func$(i => width / n / 2 + start + width * i / n))
+
+
+__all__ = [
+    "fromFunction",
+    "fromFunctionMidpoint",
+    "integralApprox",
+    "integrateWith",
+    "midpointRule",
+    "midpointStencil",
+    "simpsonsRule",
+    "simpsonsStencil",
+    "trapezoidRule",
+    "trapezoidStencil",
+]

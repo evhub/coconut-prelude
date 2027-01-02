@@ -1,0 +1,900 @@
+"""
+Tests of Data.SBV, most of which are the sbv package's own examples with the results that its
+documentation gives.
+"""
+
+import shutil
+import typing as T
+from fractions import Fraction
+from itertools import cycle as _cycle
+
+import pytest
+
+from prelude.base.classes import asTypeOf, bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, nothing, Unit
+from prelude.Data.Int import Int16, Int32
+from prelude.Data.Maybe import fromJust
+from prelude.Data.SBV import *  # NOQA (all of it is tested)
+from prelude.Data.SBV import operator .<=>, operator .=>, operator .==
+from prelude.Data.SBV.Control import (
+    caseSplit, checkSat, checkSatAssuming, getAssertionStackDepth,
+    getUnsatCore, getValue, inNewAssertionStack, \pop, push, query, Sat, Unsat,
+)
+from prelude.Data.SBV.Core.Kind import KBounded
+from prelude.Data.SBV.Core.Symbolic import Query
+from prelude.Data.SBV.Tools.BMC import bmcCover, bmcRefute
+from prelude.Data.SBV.Tools.Induction import induct
+from prelude.Data.SBV.Tools.Overflow import (
+    bvAddO, bvDivO, bvMulO, bvNegO, bvSubO, sFromIntegralChecked, sFromIntegralO,
+    signedMulOverflow,
+)
+from prelude.Data.SBV.Tools.Overflow import operator +!, operator *!
+from prelude.Data.SBV.Tools.Polynomial import (
+    crc, pAdd, pDivMod, pMult, polynomial, showPoly, showPolynomial,
+)
+from prelude.Data.SBV.Tools.Range import ranges
+from prelude.Data.SBV.Tools.STree import mkSTree, readSTree, writeSTree
+from prelude.Data.Word import Word16, Word32, Word8
+from prelude.tests.helpers import raised
+
+QED = "Q.E.D."
+
+
+def shown(m: T.Any) -> str = show(unIO(m))
+
+
+def proved(goal: T.Any) -> str = shown(prove(goal))
+
+
+# Proofs:
+
+
+def test_prove():
+    assert proved(def (x: SWord8, y: SWord8) => (x ^ y) + 2 * (x & y) == x + y) == QED
+    assert proved(def (x: SWord8) => x + 1 > x) == (
+        "Falsifiable. Counter-example:\n  s0 = 255 :: Word8"
+    )
+    assert proved(True) == QED
+    assert proved(False) == "Falsifiable"
+    assert proved(def (p: SBool, q: SBool) => ((p .=> q) .=> p) .=> p) == QED
+    assert unIO(isTheorem(def (x: SInteger) => x * x >= 0))
+    assert not unIO(isTheorem(def (x: SInteger) => x * x > 0))
+
+
+def test_numbers():
+    # squares of sums, which needs to know how products behave
+    assert (
+        proved(
+            def (x: SInteger, y: SInteger) => (x + y) ** 2 == x * x + 2 * x * y + y * y
+        )
+        == QED
+    )
+    assert proved(def (x: SReal, y: SReal) => (x < y) .=> (x < (x + y) / 2)) == QED
+    assert shown(sat(def (x: SInteger, y: SInteger) => (x * y == 77) & (x > 1) & (y > x))) == (
+        "Satisfiable. Model:\n  s0 =  7 :: Integer\n  s1 = 11 :: Integer"
+    )
+    # there are infinitely many solutions in real numbers, but none in whole ones
+    assert unIO(isSatisfiable(def (x: SReal) => 2 * x == 1))
+    assert not unIO(isSatisfiable(def (x: SInteger) => 2 * x == 1))
+
+
+def test_bit_tricks():
+    """Documentation.SBV.Examples.BitPrecise.BitTricks"""
+    assert proved(def (x: SInt32, y: SInt32) => (
+        y ^ ((x ^ y) & ite(x < y, literal(Int32(-1)), literal(Int32(0)))) == smin(x, y)
+    )) == QED
+    assert proved(def (x: SInt32, y: SInt32) => (
+        (x ^ y < 0) .<=> (((x >= 0) & (y < 0)) | ((x < 0) & (y >= 0)))
+    )) == QED
+    assert proved(def (x: SWord32) => (
+        ((x != 0) & ((x & (x - 1)) == 0)) .<=> sAny(i => x == 2**i, range(32))
+    )) == QED
+
+
+def _few_bits(x: T.Any) -> T.Any:
+    pairs = x - ((x >> 1) & 0x5555)
+    fours = (pairs & 0x3333) + ((pairs >> 2) & 0x3333)
+    return (((fours + (fours >> 4)) & 0x0F0F) * 0x0101) >> 8
+
+
+def test_population_count():
+    assert proved(def (x: SWord16) => _few_bits(x) == sPopCount(Word16, x)) == QED
+
+
+def test_uninterpreted_functions():
+    f = uninterpret("f", type (Word8, Word8) -> Word16)
+    assert proved(def (x: SWord8, y: SWord8, z: SWord8) => (
+        (x == y + 2) .=> (f(x, z) == f(y + 2, z))
+    )) == QED
+    assert proved(def (x: SWord8, y: SWord8, z: SWord8) => f(x, z) == f(y, z)).startswith(
+        "Falsifiable. Counter-example:\n  s0 ="
+    )
+    g = uninterpret("g", type int -> int)
+    assert shown(sat(def (x: SInteger) => (x == 0) & (g(x) == 3) & (g(x + 1) == -4))) == (
+        "Satisfiable. Model:\n  s0 = 0 :: Integer\n\n  g :: Integer -> Integer\n"
+        + "  g 1 = -4\n  g _ =  3"
+    )
+
+
+def test_functions_and_arrays():
+    """Documentation.SBV.Examples.Uninterpreted.AUF"""
+    f = uninterpret("f", type Word32 -> Word32)
+    assert proved(def (x: SWord32, y: SWord32, a: SArray[Word32, Word32]) => (
+        (x + 2 == y)
+        .=> (f(readArray(writeArray(a, x, 3), y - 2)) == f(y - x + 1))
+    )) == QED
+
+
+def test_shannon():
+    """Documentation.SBV.Examples.Uninterpreted.Shannon"""
+    f = uninterpret("f", type (bool, bool, bool) -> bool)
+    yes = (y, z) => f(sTrue, y, z)
+    no = (y, z) => f(sFalse, y, z)
+    assert proved(def (x: SBool, y: SBool, z: SBool) => (
+        f(x, y, z) == ((x & yes(y, z)) | (~x & no(y, z)))
+    )) == QED
+    assert proved(def (x: SBool, y: SBool, z: SBool) => (
+        f(x, y, z) == ((x | no(y, z)) & (~x | yes(y, z)))
+    )) == QED
+    assert proved(def (y: SBool, z: SBool) => (
+        ~(yes(y, z) ^ no(y, z)) .<=> (yes(y, z) == no(y, z))
+    )) == QED
+
+
+def test_quantifiers():
+    assert proved(exists(int)(x => forAll(int)(y => x * y == y))) == QED
+    assert proved(forAll(int)(x => exists(int)(y => x < y))) == QED
+    assert proved(exists(int)(y => forAll(int)(x => x < y))).startswith("Falsifiable")
+    assert proved(existsUnique(int)(x => x + 3 == 5)) == QED
+    drinks = uninterpret("drinks", type int -> bool)
+    assert proved(exists(int)(x => drinks(x) .=> forAll(int)(y => drinks(y)))) == QED
+
+
+# Solutions:
+
+
+def _enclosed(title: str, lines: T.List[str]) -> str = "\n".join(
+    [title, *(f"  {x}" for x in lines)]
+)
+
+
+@do
+async def _send_more_money() -> Symbolic[SBool]:
+    letters = await sIntegers("sendmory")
+    s, e, n, d, m, o, r, y = letters
+    number = xs => reduce((total, x) => total * 10 + x, xs)
+    await constrain(sAll(x => (x >= 0) & (x <= 9), letters))
+    await constrain(distinct(letters))
+    await constrain((s != 0) & (m != 0))
+    return solve(
+        [number([s, e, n, d]) + number([m, o, r, e]) == number([m, o, n, e, y])]
+    )
+
+
+def test_send_more_money():
+    """Documentation.SBV.Examples.Puzzles.SendMoreMoney"""
+    assert shown(allSat(_send_more_money())) == _enclosed("Solution #1:", [
+        f"{name} = {x} :: Integer"
+        for name, x in zip("sendmory", [9, 5, 6, 7, 1, 0, 8, 2])
+    ]) + "\nThis is the only solution."
+
+
+union Month:
+    data May()
+    data Jun()
+    data Jul()
+    data Aug()
+
+
+union Day:
+    data D14()
+    data D15()
+    data D16()
+    data D17()
+    data D18()
+    data D19()
+
+
+_DATES: T.List[(T.Any; T.Any[])] = [
+    (May, [D15(), D16(), D19()]),
+    (Jun, [D17(), D18()]),
+    (Jul, [D14(), D16()]),
+    (Aug, [D14(), D15(), D17()]),
+]
+
+
+def _possible(month: T.Any, day: T.Any) -> SBool =
+    sAnd((month .== m()) .=> sElem(day, days) for m, days in _DATES)
+
+
+@do
+async def _birthday() -> Symbolic[Unit]:
+    month = await free(Month, "birthMonth")
+    day = await free(Day, "birthDay")
+    await constrain(_possible(month, day))
+    unsure_of_day = m => exists(Day, Day)(
+        (d, e) => _possible(m, d) & _possible(m, e) & (d != e)
+    )
+    unsure_of_month = d => exists(Month, Month)(
+        (m, n) => _possible(m, d) & _possible(n, d) & (m != n)
+    )
+    others_unsure = m => forAll(Day)(d => _possible(m, d) .=> unsure_of_month(d))
+    first = (m, d) => _possible(m, d) & unsure_of_day(m) & others_unsure(m)
+    month_known = d => forAll(Month, Month)(
+        (m, n) => (first(m, d) & first(n, d)) .=> (m == n)
+    )
+    second = (m, d) => first(m, d) & unsure_of_month(d) & month_known(d)
+    day_known = m => forAll(Day, Day)(
+        (d, e) => (second(m, d) & second(m, e)) .=> (d == e)
+    )
+    await constrain(unsure_of_day(month) & others_unsure(month))
+    await constrain(unsure_of_month(day) & month_known(day))
+    return constrain(day_known(month))
+
+
+def test_birthday():
+    """Documentation.SBV.Examples.Puzzles.Birthday"""
+    assert shown(allSat(_birthday())) == (
+        "Solution #1:\n  birthMonth = Jul :: Month\n  birthDay   = D16 :: Day\n"
+        + "This is the only solution."
+    )
+
+
+@do
+async def _lady_and_tigers() -> Symbolic[Unit]:
+    signs = await sBools(["sign1", "sign2", "sign3"])
+    tigers = await sBools(["tiger1", "tiger2", "tiger3"])
+    await constrain(signs[0] .<=> tigers[0])
+    await constrain(signs[1] .<=> ~tigers[1])
+    await constrain(signs[2] .<=> tigers[1])
+    await constrain(pbAtMost(signs, 1))
+    return constrain(pbExactly(tigers, 2))
+
+
+def test_lady_and_tigers():
+    """Documentation.SBV.Examples.Puzzles.LadyAndTigers"""
+    found = unIO(allSat(_lady_and_tigers()))
+    assert extractModels(found) == [(False, False, True, False, True, True)]
+
+
+union Nationality:
+    data Briton()
+    data Dane()
+    data Swede()
+    data Norwegian()
+    data German()
+
+
+@do
+async def _whose_fish() -> Symbolic[Unit]:
+    """The colors, beverages, pets, and sports are numbers here."""
+    nation = uninterpret("nationality", type int -> Nationality)
+    color, drink, pet, sport = [
+        uninterpret(name, type int -> int)
+        for name in ("color", "beverage", "pet", "sport")
+    ]
+    red, green, white, yellow, blue = range(5)
+    tea, coffee, milk, beer, water = range(5)
+    dog, horse, cat, bird, fish = range(5)
+    football, baseball, volleyball, hockey, tennis = range(5)
+    houses = [literal(i) for i in range(1, 6)]
+    some = test => constrain(sAny(test, houses))
+    two = test => constrain(
+        sOr(test(i, j) for i in houses for j in houses if i is not j)
+    )
+    beside = (i, j) => (i == j + 1) | (j == i + 1)
+    await some(i => (nation(i) .== Briton()) & (color(i) == red))
+    await some(i => (nation(i) .== Swede()) & (pet(i) == dog))
+    await some(i => (nation(i) .== Dane()) & (drink(i) == tea))
+    await two((i, j) => (color(i) == green) & (color(j) == white) & (i == j - 1))
+    await some(i => (color(i) == green) & (drink(i) == coffee))
+    await some(i => (sport(i) == football) & (pet(i) == bird))
+    await some(i => (color(i) == yellow) & (sport(i) == baseball))
+    await constrain(drink(literal(3)) == milk)
+    await constrain(nation(literal(1)) .== Norwegian())
+    await two((i, j) => (sport(i) == volleyball) & (pet(j) == cat) & beside(i, j))
+    await two((i, j) => (pet(i) == horse) & (sport(j) == baseball) & beside(i, j))
+    await some(i => (sport(i) == tennis) & (drink(i) == beer))
+    await some(i => (nation(i) .== German()) & (sport(i) == hockey))
+    await two((i, j) => (nation(i) .== Norwegian()) & (color(j) == blue) & beside(i, j))
+    await two((i, j) => (sport(i) == volleyball) & (drink(j) == water) & beside(i, j))
+    owner = await free(Nationality, "fishOwner")
+    return some(i => (nation(i) == owner) & (pet(i) == fish))
+
+
+def test_whose_fish():
+    """Documentation.SBV.Examples.Puzzles.Fish"""
+    assert getModelValue("fishOwner", unIO(sat(_whose_fish()))) == Just(German())
+    # and nobody else can be
+    assert unIO(sat(_someone_elses_fish())).result == Unsatisfiable(None)
+
+
+@do
+async def _someone_elses_fish() -> Symbolic[Unit]:
+    await _whose_fish()
+    return constrain(uninterpret("nobody", type int -> bool)(literal(0)) & False)
+
+
+@do
+async def _queens(n: int) -> Symbolic[SBool]:
+    rows = await mkFreeVars(Word8, n)
+    await constrain(sAll(x => inRange(x, (1, n)), rows))
+    await constrain(distinct(rows))
+    return solve([
+        (rows[i] + (j - i) != rows[j]) & (rows[j] + (j - i) != rows[i])
+        for i in range(n) for j in range(i + 1, n)
+    ])
+
+
+def test_queens():
+    """Documentation.SBV.Examples.Puzzles.NQueens"""
+    assert [len(unIO(allSat(_queens(n))).results) for n in range(1, 7)] == [
+        1,
+        0,
+        0,
+        2,
+        10,
+        4,
+    ]
+    assert shown(allSat(_queens(3))) == "No solutions found."
+
+
+_SUDOKU = [
+    "060000010",
+    "000651000",
+    "107000602",
+    "620305094",
+    "003000200",
+    "480907036",
+    "906000408",
+    "000794000",
+    "050000070",
+]
+
+
+@do
+async def _sudoku() -> Symbolic[SBool]:
+    cells = await mkFreeVars(Word8, 81)
+    rows = [cells[i : i + 9] for i in range(0, 81, 9)]
+    await constrain(sAll(x => inRange(x, (1, 9)), cells))
+    await constrain(sAnd(map(distinct, rows)))
+    await constrain(sAnd(distinct(column) for column in zip(*rows)))
+    await constrain(sAnd(
+        distinct([x for row in rows[i : i + 3] for x in row[j : j + 3]])
+        for i in (0, 3, 6) for j in (0, 3, 6)
+    ))
+    return solve([x == int(y) for x, y in zip(cells, "".join(_SUDOKU)) if y != "0"])
+
+
+def test_sudoku():
+    """Documentation.SBV.Examples.Puzzles.Sudoku"""
+    found = unIO(allSat(_sudoku()))
+    assert len(found.results) == 1
+    cells = list(map(int, extractModels(found)[0]))
+    rows = [cells[i : i + 9] for i in range(0, 81, 9)]
+    assert all(sorted(xs) == list(range(1, 10)) for xs in [*rows, *zip(*rows)])
+
+
+data Status(time: SWord32, flash: SBool, where_: T.List[SBool]):
+    """How much time is gone, and whether the flash light and each person are on the other side."""
+
+
+_TIMES = [1, 2, 5, 10]
+
+
+def _cross(now: Status, step: (SBool; SWord8; SWord8)) -> Status:
+    alone, p, q = step
+    time_of = x => select([literal(Word32(t)) for t in _TIMES], literal(Word32(0)), x)
+    here = x => select(now.where_, sFalse, x) == now.flash
+    moved = (*people) => [
+        ite(sAny(p => p == i, people), ~x, x) for i, x in enumerate(now.where_)
+    ]
+    one = Status(now.time + time_of(p), ~now.flash, moved(p))
+    both = Status(now.time + smax(time_of(p), time_of(q)), ~now.flash, moved(p, q))
+    return ite(alone, ite(here(p), one, now), ite(here(p) & here(q), both, now))
+
+
+@do
+async def _bridge(n: int) -> Symbolic[SBool]:
+    """Documentation.SBV.Examples.Puzzles.U2Bridge"""
+    alone = await sBools([f"alone{i}" for i in range(n)])
+    first = await mkFreeVars(Word8, n)
+    second = await mkFreeVars(Word8, n)
+    steps = list(zip(alone, first, second))
+    start = Status(literal(Word32(0)), sFalse, [sFalse] * 4)
+    states = list(scan(_cross, steps, start))[1:]
+    return solve([
+        states[-1].time <= 17,
+        sAnd(states[-1].where_),
+        sAnd(state.flash == side for state, side in zip(states, _cycle([True, False]))),
+        sAll(x => x < 4, [*first, *second]),
+        sAnd(~only .=> (p < q) for only, p, q in steps),
+        sAnd(only .=> (q == 0) for only, _, q in steps),
+    ])
+
+
+def test_bridge():
+    found = unIO(allSat(_bridge(5)))
+    assert len(found.results) == 2
+    # the two slowest cross together, and someone fast is there to bring the light back
+    assert all((x[7], x[12]) == (2, 3) for x in extractModels(found))
+    assert not unIO(isSatisfiable(_bridge(3)))
+
+
+def test_all_solutions():
+    small = def (x: SWord8) => x < 3
+    assert shown(allSat(small)).endswith("Found 3 different solutions.")
+    assert sorted(map(int, extractModels(unIO(allSat(small))))) == [0, 1, 2]
+    two = unIO(allSatWith(defaultSMTCfg._replace(allSatMaxModelCount=2), small))
+    assert shown(pure(two) `asTypeOf` IO(() => None)).endswith(
+        "Search stopped since model count request was reached."
+    )
+    hidden = defaultSMTCfg._replace(isNonModelVar=.startswith("_"))
+    assert len(unIO(allSatWith(hidden, _with_hidden())).results) == 2
+    f = uninterpret("f", type bool -> bool)
+    # all but the one that's always false
+    assert len(unIO(allSat(f(sTrue) | f(sFalse))).results) == 3
+
+
+@do
+async def _with_hidden() -> Symbolic[SBool]:
+    x = await sWord8("x")
+    y = await sWord8("_y")
+    return pure((x < 2) & (y < x + 5))
+
+
+# The best solutions:
+
+
+@do
+async def _linear() -> Symbolic[Unit]:
+    x1, x2 = await sReals(["x1", "x2"])
+    await constrain(x1 + x2 <= 10)
+    await constrain(x1 - x2 >= 3)
+    await constrain(5 * x1 + 4 * x2 <= 35)
+    await constrain((x1 >= 0) & (x2 >= 0))
+    return maximize("goal", 5 * x1 + 6 * x2)
+
+
+@do
+async def _extension() -> Symbolic[Unit]:
+    x = await sInteger("x")
+    await maximize("one-x", 1 - x)
+    y = await sReal("y")
+    z = await sReal("z")
+    await constrain((y >= 0) & (z > 5))
+    return minimize("min_y", 2 + y + z)
+
+
+@do
+async def _production() -> Symbolic[Unit]:
+    x = await sInteger("X")
+    y = await sInteger("Y")
+    await constrain(50 * x + 24 * y <= 2400)
+    await constrain(30 * x + 33 * y <= 2100)
+    await constrain((x >= 45) & (y >= 5))
+    return maximize("stock", (x + 30 - 75) + (y + 90 - 95))
+
+
+@do
+async def _machines() -> Symbolic[Unit]:
+    """Where to run three virtual machines, on servers of different sizes and costs."""
+    bools = await sBools([f"x{i}{j}" for i in (1, 2, 3) for j in (1, 2, 3)])
+    places = [bools[i : i + 3] for i in (0, 3, 6)]
+    await constrain(sAnd(map(pbStronglyMutexed, places)))
+    servers = list(zip(*places))
+    needed = xs => reduce(
+        (+), [ite(x, literal(n), literal(0)) for x, n in zip(xs, [100, 50, 15])]
+    )
+    await constrain(sAnd(needed(xs) <= n for xs, n in zip(servers, [100, 75, 200])))
+    used = list(map(sOr, servers))
+    await minimize("noOfServers", reduce((+), [oneIf(int, x) for x in used]))
+    return minimize("cost", reduce((+), [
+        ite(x, literal(n), literal(0)) for x, n in zip(used, [10, 5, 20])
+    ]))
+
+
+def test_optimize():
+    """Documentation.SBV.Examples.Optimization"""
+    assert shown(optimize(Lexicographic(), _linear())) == _enclosed("Optimal model:", [
+        "x1   =  47 % 9 :: Real", "x2   =  20 % 9 :: Real", "goal = 355 % 9 :: Real",
+    ])
+    assert shown(optimize(Lexicographic(), _production())) == _enclosed("Optimal model:", [
+        "X     = 45 :: Integer", "Y     =  6 :: Integer", "stock =  1 :: Integer",
+    ])
+    machines: T.Any = unIO(optimize(Lexicographic(), _machines()))
+    assert getModelObjectives(machines)["noOfServers"].value == 1
+    assert getModelObjectives(machines)["cost"].value == 20
+
+
+def test_extension_fields():
+    assert shown(optimize(Independent(), _extension())) == "\n".join(
+        _enclosed(f'Objective "{name}": Optimal in an extension field:', [
+            "one-x =            oo :: Integer",
+            "min_y = 7.0 + epsilon :: Real",
+        ]) for name in ("one-x", "min_y")
+    )
+
+
+union WeekDay:
+    data Mon()
+    data Tue()
+    data Wed()
+    data Thu()
+    data Fri()
+    data Sat_()
+    data Sun()
+
+
+@do
+async def _almost_weekend() -> Symbolic[Unit]:
+    day = await free(WeekDay, "almostWeekend")
+    await constrain(sNot(sElem(day, [Sat_(), Sun()])))
+    return maximize("last-day", day)
+
+
+def test_best_day():
+    """Documentation.SBV.Examples.Optimization.Enumerate"""
+    assert shown(optimize(Lexicographic(), _almost_weekend())) == _enclosed("Optimal model:", [
+        "almostWeekend            = Fri :: WeekDay",
+        "WeekDayAsWord8(last-day) =   4 :: Word8",
+        "last-day                 = Fri :: WeekDay",
+    ])
+
+
+@do
+async def _two_goals() -> Symbolic[Unit]:
+    x, y = await sWord8s(["x", "y"])
+    await constrain((x < 4) & (y < 4) & (x + y <= 4))
+    await maximize("x", x)
+    return maximize("y", y)
+
+
+def test_pareto():
+    found: T.Any = unIO(optimize(Pareto(), _two_goals()))
+    assert sorted(tuple(map(int, fromJust(extractModel(x)))) for x in found.results) == [
+        (1, 3), (2, 2), (3, 1),
+    ]
+    limited = shown(optimize(Pareto(Just(1)), _two_goals()))
+    assert limited.startswith("Pareto front #1: Optimal model:\n  x = ")
+    assert limited.endswith(
+        "\n*** Note: Pareto-front extraction was terminated as requested by the user."
+        + "\n***       There might be many other results!"
+    )
+
+
+@do
+async def _preferences() -> Symbolic[Unit]:
+    x = await sInteger("x")
+    y = await sInteger("y")
+    await constrain((x >= 0) & (y >= 0) & (x + y == 10))
+    await softConstrain(x > 100)
+    return softConstrain(y == 3)
+
+
+def test_soft_constraints():
+    assert unIO(isSatisfiable(_preferences()))
+
+
+# What can go wrong:
+
+
+def _checked_division(x: T.Any, y: T.Any) -> T.Any =
+    sAssert("Divisor should not be 0", y != 0, sDiv(x, y))
+
+
+def test_safe():
+    """Documentation.SBV.Examples.Misc.NoDiv0"""
+    assert shown(safe(def (x: SInt32, y: SInt32) => _checked_division(x, y))) == (
+        "[Divisor should not be 0: Violated. Model:\n  s0 = 0 :: Int32\n  s1 = 0 :: Int32]"
+    )
+    guarded = unIO(safe(def (x: SInt32, y: SInt32) => (
+        ite(y == 0, literal(Int32(3)), _checked_division(x, y))
+    )))
+    assert show(guarded) == "[Divisor should not be 0: No violations detected]"
+    assert all(map(isSafe, guarded))
+
+
+# Queries:
+
+
+@do
+async def _conflict() -> Symbolic[T.List[str]]:
+    a = await sInteger("a")
+    b = await sInteger("b")
+    await namedConstraint("less than 5", a < 5)
+    await namedConstraint("more than 10", a > 10)
+    await namedConstraint("irrelevant", a > b)
+    answer = await query(checkSat)
+    assert answer == Unsat()
+    return query(getUnsatCore)
+
+
+def test_unsat_core():
+    """Documentation.SBV.Examples.Queries.UnsatCore"""
+    assert unIO(runSMT(_conflict())) == ["less than 5", "more than 10"]
+
+
+@do
+async def _cases() -> Symbolic[(str; int)]:
+    x = await sInteger("x")
+    await constrain(x == 10)
+    found = await caseSplit(True, [("negative", x < 0), ("less than 8", x < 8)])
+    value = await getValue(x)
+    return pure((T.cast(T.Any, found).x[0], value))
+
+
+def test_case_split(capsys: T.Any):
+    """Documentation.SBV.Examples.Queries.CaseSplit"""
+    assert unIO(runSMT(_cases())) == ("Coverage", 10)
+    assert capsys.readouterr().out.splitlines() == [
+        "Case negative: Starting",
+        "Case negative: Unsatisfiable",
+        "Case less than 8: Starting",
+        "Case less than 8: Unsatisfiable",
+        "Case Coverage: Starting",
+        "Case Coverage: Satisfiable",
+    ]
+
+
+@do
+async def _guess(secret: int, low: int, high: int) -> Query[T.List[int]]:
+    """Find a number, which is always between two others, by asking for one in the middle."""
+    middle = (low + high) // 2
+    found = await guess_between(low, high)
+    assert low <= found <= high
+    return pure([middle]) if middle == secret else _guess(
+        secret, *((middle + 1, high) if middle < secret else (low, middle - 1))
+    ).__fmap__(more => [middle, *more])
+
+
+@do
+async def guess_between(low: int, high: int) -> Query[int]:
+    await push(1)
+    x = await sInteger("guess")
+    await constrain((x >= low) & (x <= high))
+    answer = await checkSat
+    assert answer == Sat()
+    value = await getValue(x)
+    await \pop(1)
+    return pure(value)
+
+
+@do
+async def _levels() -> Symbolic[T.Any]:
+    x = await sInteger("x")
+    await constrain(x > 3)
+    inside = await inNewAssertionStack((constrain(x < 4) `bind` (_ => checkSat)))
+    depth = await getAssertionStackDepth
+    after = await checkSat
+    small = await checkSatAssuming([x < 3])
+    again = await checkSat
+    return pure([inside, depth, after, small, again])
+
+
+def test_queries():
+    assert unIO(runSMT(_guess(42, 1, 100))) == [50, 25, 37, 43, 40, 41, 42]
+    assert unIO(runSMT(_levels())) == [Unsat(), 0, Sat(), Unsat(), Sat()]
+    assert "no solution to look at" in str(raised(() => unIO(runSMT(
+        sInteger("x").__bind__(getValue)
+    ))))
+
+
+# Tools:
+
+
+data Pair(x: SInteger, y: SInteger)
+
+
+def _steps(a: Pair, b: Pair) -> SBool = sOr([
+    (b.x == a.x + 2) & (b.y == a.y),
+    (b.x == a.x) & (b.y == a.y - 4),
+])
+
+
+def test_bounded_model_checking(capsys: T.Any):
+    """Documentation.SBV.Examples.ProofTools.BMC"""
+    search = y => bmcCover(
+        Just(10),
+        True,
+        pure(()),
+        (def (s: Pair) => (s.x == 0) & (s.y == y)),
+        _steps,
+        s => s.x == s.y,
+    )
+    found: T.Any = unIO(search(10))
+    steps, path = found.x
+    assert steps == 3 and [tuple(s) for s in path][0] == (0, 10)
+    assert path[-1].x == path[-1].y == 2
+    assert capsys.readouterr().out.splitlines() == [
+        *(f"BMC Cover: Iteration: {i}" for i in range(4)),
+        "BMC Cover: Satisfying state found at iteration 3",
+    ]
+    assert show(unIO(search(11))) == (
+        'Left "BMC Cover limit of 10 reached. Cover can\'t be established."'
+    )
+    refuted: T.Any = unIO(bmcRefute(
+        nothing,
+        False,
+        pure(()),
+        (def (s: Pair) => (s.x == 0) & (s.y == 1)),
+        _steps,
+        s => s.y > -10,
+    ))
+    assert refuted.x[0] == 3
+
+
+def _proof(trans: T.Any, more: T.Any) -> str = shown(induct(
+    False,
+    pure(()),
+    (def (s: Pair) => (s.x == 0) & (s.y == 1)),
+    trans,
+    more,
+    s => s.y >= 1,
+    const((True, True)),
+))
+
+
+def test_induction():
+    """Documentation.SBV.Examples.ProofTools.Strengthen"""
+    first = (s, t) => (t.x == s.x + 1) & (t.y == s.y + s.x)
+    second = (s, t) => (t.x == s.x + s.y) & (t.y == s.y + s.x)
+    positive = ("x >= 0", s => s.x >= 0)
+    assert _proof(first, []).startswith(
+        "Failed while establishing consecution.\nCounter-example to inductiveness:\n  (Pair (-"
+    )
+    assert _proof(first, [positive]) == QED
+    assert _proof(second, [positive]).startswith(
+        'Failed while establishing consecution for strengthening "x >= 0".'
+    )
+    assert _proof(second, [("both", s => (s.x >= 0) & (s.y >= 1))]) == QED
+
+
+def test_ranges():
+    """The examples of Data.SBV.Tools.Range"""
+    found = goal => shown(ranges(goal))
+    assert found(def (x: SInteger) => False) == "[]"
+    assert found(def (x: SInteger) => True) == "[(-oo,oo)]"
+    assert (
+        found(def (x: SInteger) => sAnd([x <= 120, x >= -12, x != 3]))
+        == "[[-12,3),(3,120]]"
+    )
+    assert found(def (x: SInteger) => sAnd([x <= 75, x >= 5, x != 6, x != 67])) == (
+        "[[5,6),(6,67),(67,75]]"
+    )
+    assert found(def (x: SInteger) => sAnd([x <= 75, x != 3, x != 67])) == (
+        "[(-oo,3),(3,67),(67,75]]"
+    )
+    assert found(def (x: SInt8) => sAnd([x <= 7, x != 6])) == "[[-128,6),(6,7]]"
+    assert found(def (x: SReal) => sAnd([x > Fraction(5, 2), x != 15])) == (
+        "[(2.5,15.0),(15.0,oo)]"
+    )
+
+
+def test_overflow():
+    """The examples of Data.SBV.Tools.Overflow"""
+    assert (
+        proved(def (x: SWord16, y: SWord16) => bvAddO(x, y) .<=> (x + y < smin(x, y)))
+        == QED
+    )
+    assert proved(def (x: SWord8, y: SWord8) => bvSubO(x, y) .<=> (x < y)) == QED
+    assert shown(allSat(def (x: SInt8, y: SInt8) => bvDivO(x, y))) == (
+        "Solution #1:\n  s0 = -128 :: Int8\n  s1 =   -1 :: Int8\nThis is the only solution."
+    )
+    assert proved(def (x: SInt16) => (x == -32768) .<=> bvNegO(x)) == QED
+    assert list(map(
+        k => show(sFromIntegralO(Word8, literal(Int16(k)))), [256, -2, 2]
+    )) == [
+        "(0 :: SWord8,(False :: SBool,True :: SBool))",
+        "(254 :: SWord8,(True :: SBool,False :: SBool))",
+        "(2 :: SWord8,(False :: SBool,False :: SBool))",
+    ]
+    assert proved(def (x: SInt32) => sEqual(
+        sFromIntegralO(int, x), (sFromIntegral(int, x), (sFalse, sFalse))
+    )) == QED
+    assert show(unIO(safe(def (x: SWord8) => ite(x < 100, x +! 100, x)))) == (
+        "[Word8 addition overflows: No violations detected]"
+    )
+    assert show(unIO(safe(def (x: SWord8) => x *! 2))).startswith(
+        "[Word8 multiplication overflows: Violated. Model:"
+    )
+    assert [isSafe(x) for x in unIO(safe(def (x: SWord8) => sFromIntegralChecked(Int16, x)))] == (
+        [True, True]
+    )
+
+
+@pytest.mark.parametrize("a", [-4, -3, -1, 0, 1, 2, 3])
+def test_multiplication_overflow(a: int):
+    small: T.Any = KBounded(True, 3)
+    wrong = [not -4 <= a * b <= 3 for b in range(-4, 4)]
+    assert [
+        unliteral(check(literalOf(small, a), literalOf(small, b)))
+        for check in (bvMulO, signedMulOverflow) for b in range(-4, 4)
+    ] == wrong * 2
+
+
+_field = (x, y) => pMult(x, y, [8, 4, 3, 1, 0])
+
+
+def test_polynomials():
+    assert showPoly(polynomial(Word8, [7, 4, 1, 0])) == "x^7 + x^4 + x + 1"
+    assert showPolynomial(True, Word16(5)) == "x^2 + 1 :: GF(2^16)"
+    # Rijndael's field
+    assert _field(Word8(0x57), Word8(0x83)) == 0xC1
+    assert _field(Word8(0x53), Word8(0xCA)) == 1
+    assert proved(def (x: SWord8, y: SWord8) => _field(x, y) == _field(y, x)) == QED
+    assert proved(_distributive()) == QED
+    assert proved(def (x: SWord8, y: SWord8) => (y != 0) .=> (_together(y, *pDivMod(x, y)) == x)) == (
+        QED
+    )
+
+
+@do
+async def _distributive() -> Symbolic[SBool]:
+    """That products distribute over sums, in the field with 16 elements."""
+    x, y, z = await mkFreeVars(T.cast(T.Any, KBounded(False, 4)), 3)
+    times = (a, b) => pMult(a, b, [4, 1, 0])
+    return pure(times(x, pAdd(y, z)) == pAdd(times(x, y), times(x, z)))
+
+
+def _together(
+    y: T.Any,
+    quotient: T.Any,
+    rest: T.Any,
+) -> T.Any = pAdd(pMult(y, quotient, []), rest)
+
+
+def test_checksum():
+    # USB's five bits, as in Documentation.SBV.Examples.CodeGeneration.CRC_USB5
+    checked = crc(5, literal(Word16(0x0123)), literal(Word16(0x0025)))
+    assert unliteral(checked) == _plain_checksum(5, 0x0123, 16, 0x05)
+
+
+def _plain_checksum(n: int, message: int, size: int, divisor: int) -> int = reduce(
+    (now, i) => (now ^ ((divisor | 1 << n) << i - n)) if now >> i & 1 else now,
+    reversed(range(n, size + n)),
+    message << n,
+)
+
+
+@do
+async def _written_tree() -> Symbolic[SBool]:
+    place: T.Any = KBounded(False, 3)
+    tree: T.Any = mkSTree(place, await mkFreeVars(Word8, 8))
+    i = await free(place, "i")
+    j = await free(place, "j")
+    x = await sWord8("x")
+    return pure(
+        readSTree(writeSTree(tree, i, x), j) == ite(i == j, x, readSTree(tree, j))
+    )
+
+
+def test_symbolic_trees():
+    assert proved(_written_tree()) == QED
+    assert "Required 8 elements" in str(
+        raised(() => mkSTree(T.cast(T.Any, KBounded(False, 3)), []))
+    )
+
+
+# Solvers:
+
+
+_z3 = pytest.mark.skipif(shutil.which("z3") is None, reason="Z3 isn't installed")
+
+
+def test_script():
+    script = unIO(generateSMTBenchmarkProof(def (x: SWord8) => x + 1 > x))
+    assert (
+        "(declare-const s0 (_ BitVec 8))" in script
+        or "(declare-fun s0 () (_ BitVec 8))" in script
+    )
+    assert script.endswith("(check-sat)\n(get-model)\n")
+
+
+@_z3
+def test_z3():
+    assert show(unIO(proveWith(z3, def (x: SWord8, y: SWord8) => x + y == y + x))) == QED
+    assert unIO(isSatisfiableWith(z3, def (x: SInteger) => x * x == 49))

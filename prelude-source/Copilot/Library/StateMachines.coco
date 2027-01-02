@@ -1,0 +1,65 @@
+"""
+Copilot.Library.StateMachines: the state that a machine is in, from a table of its transitions.
+"""
+
+import typing as T
+
+from prelude.base.enum import fromEnum
+from prelude.Copilot.Language.Operators import (
+    asStream,
+    mux,
+    Stream,
+    operator &&,
+    operator ++,
+)
+from prelude.Data.Word import Word8
+
+
+data StateMachine[S](
+    initial: S,
+    final: S,
+    noInputData: Stream[bool],
+    transitions: (S; Stream[bool]; S)[],
+    bad: S,
+):
+    """
+    type StateMachine a = (a, a, Stream Bool, [(a, Stream Bool, a)], a)
+    -- where it starts; where it may stay when there's no input, and when there isn't any; from
+    --  which state it goes to which one, and when; and the state for everything else
+    """
+
+
+def stateMachine[S](machine: StateMachine[S]) -> Stream[S]:
+    """
+    stateMachine :: (Eq a, Typed a) => StateMachine a -> Stream a
+    """
+    initial, final, noInputData, transitions, bad = machine
+    before: Stream[S] = [initial] ++ (() => state)
+    state: Stream[S] = reduce(
+        (def (rest, (start, when, end)) => mux((before == start) && when, end, rest)),
+        transitions[::-1],
+        mux((before == final) && noInputData, asStream(before.streamType, final), bad),
+    )
+    return state
+
+
+def stateMachineEnum(machine: StateMachine[T.Any], tp: T.Any = Word8) -> Stream[T.Any] =
+    """
+    stateMachineEnum :: (Eq b, Typed b, Num b, Enum a) => StateMachine a -> Stream b
+    -- whose states are of any type with an instance of Enum, and numbers in the stream
+    """
+    stateMachine(StateMachine(
+        number(machine.initial),
+        number(machine.final),
+        machine.noInputData,
+        [(number(start), when, number(end)) for start, when, end in machine.transitions],
+        number(machine.bad),
+    )) where:
+        number = x => tp(fromEnum(x))
+
+
+__all__ = [
+    "StateMachine",
+    "stateMachine",
+    "stateMachineEnum",
+]

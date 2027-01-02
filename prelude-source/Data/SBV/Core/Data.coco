@@ -1,0 +1,1109 @@
+"""
+Data.SBV.Core.Data: symbolic values. A value is an operation with its arguments, which are
+symbolic values themselves, down to literals and variables. What's only made of literals is
+worked out at once, and making the same thing twice gives the same object.
+"""
+
+import math as _math
+import typing as T
+from enum import Enum as _Enum
+from fractions import Fraction
+from weakref import WeakValueDictionary
+
+from prelude.base.show import show, showsPrec
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Kind import (
+    symbolicKind,
+    constructors,
+    Float,
+    isEnumeration,
+    KADT,
+    KArray,
+    KBool,
+    KBounded,
+    KChar,
+    KDouble,
+    KFloat,
+    Kind,
+    kindOfType,
+    KList,
+    KReal,
+    KSet,
+    KString,
+    KTuple,
+    KUnbounded,
+    sized,
+)
+
+
+data ArrayModel(assocs: T.Any[], default: T.Any):
+    """data ArrayModel a b = ArrayModel [(a, b)] b -- an array: some of its values, and all others'"""
+
+    def __call__(self, key: T.Any) -> T.Any =
+        next((value for at, value in self.assocs if at == key), self.default)
+
+
+data ComplementSet[A](excluded: T.FrozenSet[A]):
+    """
+    data RCSet a = RegularSet (Set a) | ComplementSet (Set a)
+    -- everything but some elements, as the value of a symbolic set. Regular ones are frozensets
+    """
+
+
+def asArray(x: T.Any) -> ArrayModel =
+    """A set as an array of conditions; arrays stay the same."""
+    (
+        x if x `isinstance` ArrayModel
+        else ArrayModel(tuple((y, False) for y in x.excluded), True)
+        if x `isinstance` ComplementSet
+        else ArrayModel(tuple((y, True) for y in x), False)
+    )
+
+
+class SBVTypeError(TypeError):
+    """What there is if symbolic values are used in a way that their kinds don't allow."""
+
+
+class SBV[A]:
+    """
+    newtype SBV a
+    -- a symbolic value, which may be a literal. Arithmetic and comparisons work as
+    --  for the type's own values, where the other side can be one of those; comparisons (also ==)
+    --  give an SBool, and those have &, |, ^, and ~. A condition that isn't
+    --  known can't be used in an if, which is what ite is for
+    """
+
+    __slots__ = ("op", "info", "args", "kind", "__weakref__")
+
+    def __init__(self, op: str, info: T.Any, args: T.Tuple[SBV[T.Any], ...], kind: Kind):
+        self.op = op  # NOQA (initialization)
+        self.info = info  # NOQA (initialization)
+        self.args = args  # NOQA (initialization)
+        self.kind: T.Any = kind  # NOQA (initialization)
+
+    def __hash__(self) -> int = object.__hash__(self)
+
+    def __bool__(self) -> bool:
+        if self.kind != KBool():
+            raise SBVTypeError(f"an {symbolicKind(self.kind)} isn't a condition")
+        if self.op != "literal":
+            raise SBVTypeError(
+                "whether a symbolic condition is true isn't known while the program runs: "
+                + "use ite in place of if, sAnd or .&& in place of and, and sAll in place of all"
+            )
+        return self.info
+
+    def __repr__(self) -> str = show(self)
+
+    def __show__(self) -> str = (
+        f"{showValue(self.kind, self.info)} :: {symbolicKind(self.kind)}" if self.op == "literal"
+        else f"<symbolic> :: {symbolicKind(self.kind)}"
+    )
+
+    def __eq__(self, other: T.Any) -> SBV[bool] = _equal(self, lifted(self.kind, other))  # type: ignore[override]
+    def __ne__(self, other: T.Any) -> SBV[bool] = ~_equal(self, lifted(self.kind, other))  # type: ignore[override]
+
+    def __lt__(self, other: T.Any) -> SBV[bool] = compared(
+        "<", self, lifted(self.kind, other)
+    )
+
+    def __gt__(self, other: T.Any) -> SBV[bool] = compared(
+        "<", lifted(self.kind, other), self
+    )
+
+    def __le__(self, other: T.Any) -> SBV[bool] = compared(
+        "<=", self, lifted(self.kind, other)
+    )
+
+    def __ge__(self, other: T.Any) -> SBV[bool] = compared(
+        "<=", lifted(self.kind, other), self
+    )
+
+    def __add__(self, other: T.Any) -> SBV[A] = _arithmetic("+", self, other)
+
+    def __radd__(self, other: T.Any) -> SBV[A] = _arithmetic(
+        "+", lifted(self.kind, other), self
+    )
+
+    def __sub__(self, other: T.Any) -> SBV[A] = _arithmetic("-", self, other)
+
+    def __rsub__(self, other: T.Any) -> SBV[A] = _arithmetic(
+        "-", lifted(self.kind, other), self
+    )
+
+    def __pow__(self, n: int) -> T.Any =
+        """A power, whose exponent is known."""
+        reduce((*), [self] * n, literalOf(self.kind, 1)) if n >= 0 else error(
+            f"a symbolic value to the power of {n}: exponents can't be negative"
+        )
+
+    def __mul__(self, other: T.Any) -> SBV[A] = _arithmetic("*", self, other)
+
+    def __rmul__(self, other: T.Any) -> SBV[A] = _arithmetic(
+        "*", lifted(self.kind, other), self
+    )
+
+    def __truediv__(self, other: T.Any) -> SBV[A] = _divided(
+        self, lifted(self.kind, other)
+    )
+
+    def __rtruediv__(self, other: T.Any) -> SBV[A] = _divided(
+        lifted(self.kind, other), self
+    )
+
+    def __neg__(self) -> SBV[A] = (
+        make("fp.neg", None, (self,), self.kind) if self.kind `isinstance` (KFloat, KDouble)
+        else _arithmetic("-", literalOf(self.kind, 0), self)
+    )
+
+    def __pos__(self) -> SBV[A] = self
+
+    def __abs__(self) -> SBV[A] = (
+        make("fp.abs", None, (self,), self.kind) if self.kind `isinstance` (KFloat, KDouble)
+        else choose(self < 0, -self, self)
+    )
+
+    def __and__(self, other: T.Any) -> SBV[A] = _bitwise("and", self, other)
+    def __rand__(self, other: T.Any) -> SBV[A] = _bitwise("and", self, other)
+    def __or__(self, other: T.Any) -> SBV[A] = _bitwise("or", self, other)
+    def __ror__(self, other: T.Any) -> SBV[A] = _bitwise("or", self, other)
+    def __xor__(self, other: T.Any) -> SBV[A] = _bitwise("xor", self, other)
+    def __rxor__(self, other: T.Any) -> SBV[A] = _bitwise("xor", self, other)
+    def __invert__(self) -> SBV[A] = make("not", None, (self,), _has_bits(self).kind)
+
+    def __lshift__(self, n: int) -> SBV[A] = (
+        make(
+            "shl", None, (_bits(self), literalOf(self.kind, _amount(self, n))), self.kind
+        )
+    )
+
+    def __rshift__(self, n: int) -> SBV[A] = (
+        make(
+            "shr", None, (_bits(self), literalOf(self.kind, _amount(self, n))), self.kind
+        )
+    )
+
+
+type SBool = SBV[bool]
+
+
+# Making values:
+
+
+_NODES: WeakValueDictionary[T.Any, SBV[T.Any]] = WeakValueDictionary()
+
+
+def _interned(
+    op: str,
+    info: T.Any,
+    args: T.Tuple[SBV[T.Any], ...],
+    kind: Kind,
+    key: T.Any,
+) -> SBV[T.Any] =
+    _NODES.get(place) ?? _NODES.setdefault(place, SBV(op, info, args, kind)) where:
+        place = (op, key, kind, tuple(map(id, args)))
+
+
+def make(
+    op: str,
+    info: T.Any,
+    args: T.Tuple[SBV[T.Any], ...],
+    kind: Kind,
+) -> SBV[T.Any]:
+    """An operation on some values, or a simpler value that's the same."""
+    rule = _SIMPLER.get(op)
+    simpler = None if rule is None else rule(info, kind, *args)
+    if simpler is not None:
+        return simpler
+    evaluated = _EVALUATED.get(op)
+    if evaluated is not None and all(x.op == "literal" for x in args):
+        return literalOf(kind, evaluated(info, kind, *args))
+    return _interned(op, info, args, kind, info)
+
+
+def variable(kind: Kind, name: str) -> SBV[T.Any] =
+    """A variable: the same one for the same name and kind."""
+    _interned("variable", name, (), kind, name)
+
+
+def literalOf(kind: Kind, x: T.Any) -> SBV[T.Any] =
+    """A value that's known, which is converted to the kind's type."""
+    _interned(
+        "literal", value, (), kind, repr(value) if _has_floats(kind) else value
+    ) where:
+        value = toValue(kind, x)
+
+
+@memoize()
+def _has_floats(kind: Kind) -> bool = any(
+    word in str(kind) for word in ("Float", "Double")
+) or kind `isinstance` KADT
+
+
+def lifted(kind: Kind, x: T.Any) -> SBV[T.Any]:
+    """A symbolic value of a kind from one, or from a value of its type."""
+    if not x `isinstance` SBV:
+        return literalOf(kind, x)
+    if x.kind != kind:
+        raise SBVTypeError(
+            f"expected an {symbolicKind(kind)}, but got an {symbolicKind(x.kind)}"
+        )
+    return x
+
+
+def literal[A](x: A) -> SBV[A] =
+    """
+    literal :: SymVal a => a -> SBV a
+    -- a value that's known. What kind it has goes by its type: an int is an SInteger, a
+    --  float an SDouble, and a str an SString
+    """
+    literalOf(kindOfValue(x), x)
+
+
+case def kindOfValue:
+    """The kind of a value's type."""
+    type(x: T.Any) -> Kind
+    case(x if _is_tuple(x)) = KTuple(tuple(map(kindOfValue, x)))
+    case([x] + _ `isinstance` list) = KList(kindOfValue(x))
+    case(x `isinstance` Fraction) = KReal()
+    case(x `isinstance` tuple) = _kind_of_data(x)
+    case(x) = kindOfType(type(x))
+
+
+def _is_tuple(x: T.Any) -> bool = type(x) is tuple
+
+
+def _kind_of_data(x: T.Any) -> Kind:
+    found = safe_call(kindOfType, type(x))
+    if not isEnumeration(found.result ?? KBool()) or T.cast(KADT, found.result).parts:
+        raise SBVTypeError(
+            f"{x!r} can have several types: use literalOf(kindOfType(tp), x) to say which"
+        )
+    return T.cast(KADT, found.result)
+
+
+def unliteral[A](x: SBV[A]) -> A? =
+    """
+    unliteral :: SymVal a => SBV a -> Maybe a
+    -- a value that's known, or None
+    """
+    x.info if x.op == "literal" else None
+
+
+def isConcrete(x: SBV[T.Any]) -> bool =
+    """
+    isConcrete :: SymVal a => SBV a -> Bool
+    """
+    x.op == "literal"
+
+
+def isSymbolic(x: SBV[T.Any]) -> bool =
+    """
+    isSymbolic :: SymVal a => SBV a -> Bool
+    """
+    x.op != "literal"
+
+
+case def toValue:
+    """A value as the type that a kind is for: a Word8 from an int, or a tuple from a list."""
+    type(kind: Kind, x: T.Any) -> T.Any
+    case(KBool(), x `isinstance` bool) = x
+    case(KBounded(signed, size), x `isinstance` int) = (
+        x if type(x) is sized(signed, size) else sized(signed, size)(int(x))
+    )
+    case(KUnbounded(), x `isinstance` int) = int(x)
+    case(KReal(), x `isinstance` (int, Fraction)) = Fraction(x)
+    case(KReal(), x `isinstance` (float, AlgReal)) = (
+        Fraction(repr(x)) if x `isinstance` float else x
+    )
+    case(KFloat(), x `isinstance` (int, float, Fraction)) = Float(x)
+    case(KDouble(), x `isinstance` (int, float, Fraction)) = float(x)
+    case(KChar(), x `isinstance` str if len(x) == 1) = x
+    case(KString(), x `isinstance` str) = x
+    case(KList(element), x `isinstance` (list, tuple, str)) = tuple(
+        toValue(element, y) for y in x
+    )
+    case(KSet(element), x `isinstance` (set, frozenset)) = frozenset(
+        toValue(element, y) for y in x
+    )
+    case(KSet(element), ComplementSet(xs)) = (
+        ComplementSet(excluded)
+        if everything is None
+        else frozenset(everything) - excluded
+    ) where:
+        excluded = frozenset(toValue(element, y) for y in xs)
+        everything = _all_of(element)
+    case(KSet(element), ArrayModel(_, default) as x) = (
+        toValue(KSet(element), ComplementSet(rest)) if default else rest
+    ) where:
+        # (what was written last comes first)
+        rest = frozenset(
+            toValue(element, k) for k, _ in x.assocs if x(k) != default
+        )
+    case(KTuple(parts), x `isinstance` (tuple, list) if len(x) == len(parts)) = tuple(
+        map(toValue, parts, x)
+    )
+    case(KArray(key, value), ArrayModel(assocs, default)) = _array_model(
+        [(toValue(key, k), toValue(value, v)) for k, v in assocs],
+        toValue(value, default),
+    )
+    case(KADT(_, tp, _), x `isinstance` _Enum if x `isinstance` tp) = x
+    case(KADT(_, _, _) as kind, x) = _to_data(kind, x)
+    case(kind, x) = _no_literal(kind, x)
+
+
+def _all_of(kind: Kind) -> T.List[T.Any]? =
+    """Every value of a kind with only a few, so that each set of them has one representation."""
+    [False, True] if kind == KBool() else (
+        [toValue(kind, con.make) for con in constructors(kind)]
+        if isEnumeration(kind)
+        else None
+    )
+
+
+def _array_model(pairs: T.Any[], default: T.Any) -> ArrayModel =
+    """An array's values in an order of their own, so that equal arrays are equal."""
+    ArrayModel(tuple(sorted(kept.items(), key=repr)), default) where:
+        known: T.Dict[T.Any, T.Any] = {k: v for k, v in reversed(list(pairs))}
+        kept = {k: v for k, v in known.items() if v != default}
+
+
+def _to_data(kind: Kind, x: T.Any) -> T.Any:
+    made = x() if x `isinstance` type else x
+    found = [con for con in constructors(kind) if type(made) is con.make]
+    if not found:
+        return _no_literal(kind, x)
+    con = found[0]
+    return con.make(*(
+        toValue(field, y) for (_, field), y in zip(con.fields, tuple(made))
+    ))
+
+
+def _no_literal(kind: Kind, x: T.Any) -> T.Any:
+    raise SBVTypeError(f"{x!r} isn't a value of an {symbolicKind(kind)}")
+
+
+data AlgReal(definition: str, approximation: Fraction):
+    """
+    data AlgReal
+    -- a real number that has no fraction, such as a square root, which only some solvers find:
+    --  what it's a solution of, and roughly how much it is
+    """
+
+    def __show__(self) -> str = f"{self.definition} = {float(self.approximation)}..."
+
+
+# What a literal is shown as:
+
+
+case def showValue:
+    """A value as Haskell shows it, without its type."""
+    type(kind: Kind, x: T.Any) -> str
+    case(KReal(), x `isinstance` Fraction) = showReal(x)
+    case(KArray(key, value), ArrayModel(assocs, default)) = f"([{pairs}], {last})" where:
+        pairs = ",".join(
+            f"({showValue(key, k)},{showValue(value, v)})" for k, v in assocs
+        )
+        last = showValue(value, default)
+    case(KList(element), x) = f"[{','.join(showValue(element, y) for y in x)}]"
+    case(KSet(_), ComplementSet(xs) if not xs) = "U"
+    case(KSet(_) as kind, ComplementSet(xs)) = f"U - {showValue(kind, xs)}"
+    case(KSet(element), x) = f"{{{','.join(sorted(showValue(element, y) for y in x))}}}"
+    case(KTuple(parts), x) = f"({','.join(map(showValue, parts, x))})"
+    case(KChar(), x) = f"'{show(x)[1:-1]}'" if x not in ("'", '"') else (
+        "'\"'" if x == '"' else "'\\''"
+    )
+    case(KADT(_, _, _), x `isinstance` _Enum) = x.name
+    case(KADT(_, _, _) as kind, x) = " ".join([
+        type(x).__name__,
+        *(_as_argument(showValue(field, y)) for (_, field), y in zip(fields, tuple(x))),
+    ]) where:
+        fields = next(con.fields for con in constructors(kind) if con.make is type(x))
+    case(_, x) = showsPrec(0, x)("") |> str
+
+
+def _as_argument(text: str) -> str = (
+    f"({text})"
+    if text[0] not in "([{\"'" and (" " in text or text[0] == "-") else text
+)
+
+
+def showReal(x: Fraction) -> str =
+    """A real number's digits if there aren't infinitely many of them, and otherwise a fraction."""
+    f"{x.numerator} % {x.denominator}" if rest != 1 else (
+        ("-" if x < 0 else "") + f"{digits[:-places] or '0'}.{digits[-places:]}"
+    ) where:
+        twos = _times(2, x.denominator)
+        fives = _times(5, x.denominator)
+        rest = x.denominator // (2**twos * 5**fives)
+        places = max(twos, fives, 1)
+        digits = str(abs(x.numerator) * 10**places // x.denominator).rjust(
+            places + 1, "0"
+        )
+
+
+def _times(prime: int, n: int) -> int =
+    """How often a number can be divided by a prime."""
+    0 if n % prime else 1 + _times(prime, n // prime)
+
+
+# Operations:
+
+
+TRUE: SBool = literalOf(KBool(), True)
+FALSE: SBool = literalOf(KBool(), False)
+
+
+case def _equal:
+    type(x: SBV[T.Any], y: SBV[T.Any]) -> SBool
+    case(x, y if x.kind `isinstance` (KFloat, KDouble)) = make(
+        "fp.eq", None, (x, y), KBool()
+    )
+    case(x, y) = make("=", None, (x, y), KBool())
+
+
+def sameAs(x: SBV[T.Any], y: SBV[T.Any]) -> SBool =
+    """Whether two values are the same object, which also holds for NaN, but not for 0 and -0."""
+    make("=", None, (x, y), KBool())
+
+
+case def compared:
+    """x < y, or x <= y, for values of the same kind."""
+    type(op: str, x: SBV[T.Any], y: SBV[T.Any]) -> SBool
+    case(op, x, y if x.kind `isinstance` KTuple) = _in_order(
+        op, _fields(x, 0), _fields(y, 0)
+    )
+    case(op, x, y if x.kind `isinstance` KADT) = _data_in_order(op, x, y)
+    case(op, x, y if x.kind == KBool()) = (~x & y if op == "<" else ~x | y)
+    case(op, x, y if x.kind `isinstance` _ORDERED) = make(op, None, (x, y), KBool())
+    case(_, x, _) = raise_kind(f"{symbolicKind(x.kind)} values have no order")
+
+
+_ORDERED = (KBounded, KUnbounded, KReal, KFloat, KDouble, KChar, KString)
+
+
+def raise_kind(message: str) -> T.Any:
+    raise SBVTypeError(message)
+
+
+def _fields(x: SBV[T.Any], con: int) -> T.List[SBV[T.Any]] =
+    """The fields of a value that's known to have been made with a constructor."""
+    [field_of(x, con, i) for i in range(len(_kinds_of_fields(x.kind, con)))]
+
+
+case def _kinds_of_fields:
+    type(kind: Kind, con: int) -> T.Tuple[Kind, ...]
+    case(KTuple(parts), _) = parts
+    case(kind, con) = tuple(field for _, field in constructors(kind)[con].fields)
+
+
+def _in_order(op: str, xs: SBV[T.Any][], ys: SBV[T.Any][]) -> SBool =
+    """Lexicographic order."""
+    literalOf(KBool(), op == "<=") if not xs else (
+        compared(op, xs[0], ys[0]) if len(xs) == 1
+        else compared("<", xs[0], ys[0]) | (
+            _equal(xs[0], ys[0]) & _in_order(op, xs[1:], ys[1:])
+        )
+    )
+
+
+def _data_in_order(op: str, x: SBV[T.Any], y: SBV[T.Any]) -> SBool =
+    """The order that Haskell derives: first by the constructors, then by their fields."""
+    reduce((|), [
+        made_with(x, i) & (
+            reduce((|), [made_with(y, j) for j in range(i + 1, len(cons))], FALSE)
+            | (made_with(y, i) & _in_order(op, _fields(x, i), _fields(y, i)))
+        )
+        for i in range(len(cons))
+    ]) where:
+        cons = constructors(x.kind)
+
+
+def choose[A](test: SBool, yes: SBV[A], no: SBV[A]) -> SBV[A] =
+    """One of two values, by a condition."""
+    make("ite", None, (test, yes, no), yes.kind)
+
+
+def made_with(x: SBV[T.Any], con: int) -> SBool =
+    """Whether a value of a data type was made with one of its constructors, by its number."""
+    make("is", con, (x,), KBool())
+
+
+def field_of(x: SBV[T.Any], con: int, n: int) -> SBV[T.Any] =
+    """One of the fields of a constructor, or of the parts of a tuple."""
+    make("get", (con, n), (x,), _kinds_of_fields(x.kind, con)[n])
+
+
+def construct(kind: Kind, con: int, args: SBV[T.Any]$[]) -> SBV[T.Any] =
+    """A value of a data type, from a constructor and its fields; or a tuple."""
+    make("make", con, tuple(args), kind)
+
+
+def _arithmetic(op: str, x: SBV[T.Any], other: T.Any) -> SBV[T.Any]:
+    if not x.kind `isinstance` _NUMBERS:
+        raise SBVTypeError(f"there's no arithmetic for {symbolicKind(x.kind)} values")
+    return make(op, None, (x, lifted(x.kind, other)), x.kind)
+
+
+_NUMBERS = (KBounded, KUnbounded, KReal, KFloat, KDouble)
+
+
+case def _divided:
+    type(x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]
+    case(x, y if x.kind == KReal()) = choose(
+        _equal(y, literalOf(KReal(), 0)),
+        literalOf(KReal(), 0),
+        make("/", None, (x, y), KReal()),
+    )
+    case(x, y if x.kind `isinstance` (KFloat, KDouble)) = make("/", None, (x, y), x.kind)
+    case(x, _) = raise_kind(
+        f"there's no / for {symbolicKind(x.kind)} values: use sDiv and sMod, or sQuot and sRem"
+    )
+
+
+def _bitwise(op: str, x: SBV[T.Any], other: T.Any) -> SBV[T.Any] =
+    make(op, None, (_has_bits(x), lifted(x.kind, other)), x.kind)
+
+
+def _has_bits(x: SBV[T.Any]) -> SBV[T.Any]:
+    if not x.kind `isinstance` (KBool, KBounded):
+        raise SBVTypeError(f"{symbolicKind(x.kind)} values have no bits")
+    return x
+
+
+def _bits(x: SBV[T.Any]) -> SBV[T.Any]:
+    if not x.kind `isinstance` KBounded:
+        raise SBVTypeError(f"{symbolicKind(x.kind)} values can't be shifted")
+    return x
+
+
+def _amount(x: SBV[T.Any], n: int) -> int =
+    """How far to shift: what goes further than all the bits is the same as just that far."""
+    min(n, x.kind.size) if (1 << x.kind.size) > 2 * x.kind.size else min(n, x.kind.size)
+
+
+# What's known without a solver:
+
+
+def _constant(x: SBV[T.Any]) -> T.Any = x.info if x.op == "literal" else _UNKNOWN
+
+
+_UNKNOWN: T.Any = object()
+
+
+type _Rule = (...) -> SBV[T.Any]?
+
+
+def _and(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]?:
+    if x is y:
+        return x
+    ones, zero = (literalOf(kind, -1), literalOf(kind, 0)) if (
+        kind `isinstance` KBounded
+    ) else (TRUE, FALSE)
+    return (
+        zero if x is zero or y is zero or _opposite(x, y)
+        else y if x is ones
+        else x if y is ones
+        else None
+    )
+
+
+def _or(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]?:
+    if x is y:
+        return x
+    ones, zero = (literalOf(kind, -1), literalOf(kind, 0)) if (
+        kind `isinstance` KBounded
+    ) else (TRUE, FALSE)
+    return (
+        ones if x is ones or y is ones or _opposite(x, y)
+        else y if x is zero
+        else x if y is zero
+        else None
+    )
+
+
+def _xor(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    None if kind `isinstance` KBounded
+    else FALSE if x is y
+    else ~x if y is TRUE
+    else ~y if x is TRUE
+    else x if y is FALSE
+    else y if x is FALSE
+    else None
+)
+
+
+def _opposite(x: SBV[T.Any], y: SBV[T.Any]) -> bool =
+    (x.op == "not" and x.args[0] is y) or (y.op == "not" and y.args[0] is x)
+
+
+def _not(_info: T.Any, _kind: Kind, x: SBV[T.Any]) -> SBV[T.Any]? =
+    x.args[0] if x.op == "not" else None
+
+
+def _ite(
+    _info: T.Any,
+    kind: Kind,
+    test: SBV[T.Any],
+    yes: SBV[T.Any],
+    no: SBV[T.Any],
+) -> SBV[T.Any]? = (
+    yes if test is TRUE or yes is no
+    else no if test is FALSE
+    else None if kind != KBool()
+    else test | no if yes is TRUE
+    else ~test & no if yes is FALSE
+    else ~test | yes if no is TRUE
+    else test & yes if no is FALSE
+    else None
+)
+
+
+def _same(_info: T.Any, _kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    TRUE if x is y
+    # (literals are only made once)
+    else FALSE if x.op == "literal" and y.op == "literal"
+    else None if x.kind != KBool()
+    else y if x is TRUE
+    else x if y is TRUE
+    else ~y if x is FALSE
+    else ~x if y is FALSE
+    else None
+)
+
+
+def _plus(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    None if kind `isinstance` (KFloat, KDouble)
+    else y if _constant(x) == 0
+    else x if _constant(y) == 0
+    else None
+)
+
+
+def _minus(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    None if kind `isinstance` (KFloat, KDouble)
+    else literalOf(kind, 0) if x is y
+    else x if _constant(y) == 0
+    else None
+)
+
+
+def _times_(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    None if kind `isinstance` (KFloat, KDouble)
+    else literalOf(kind, 0) if _constant(x) == 0 or _constant(y) == 0
+    else y if _constant(x) == 1
+    else x if _constant(y) == 1
+    else None
+)
+
+
+def _less(_info: T.Any, _kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? =
+    FALSE if x is y else None
+
+
+def _no_more(_info: T.Any, _kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? =
+    TRUE if x is y and not x.kind `isinstance` (KFloat, KDouble) else None
+
+
+def _get(place: (int; int), _kind: Kind, x: SBV[T.Any]) -> SBV[T.Any]? = (
+    x.args[place[1]] if x.op == "make" and x.info == place[0]
+    else choose(x.args[0], *(
+        field_of(y, *place) for y in x.args[1:]
+    )) if x.op == "ite" and any(y.op in ("make", "literal") for y in x.args[1:]) and all(
+        y.op not in ("make", "literal") or _constructor_of(y) == place[0]
+        for y in x.args[1:]
+    )
+    # (of another constructor, it could be anything)
+    else make("unknown", place, (x,), _kind) if x.op == "literal" and (
+        _constructor_of(x) != place[0]
+    )
+    else None
+)
+
+
+def _is(con: int, _kind: Kind, x: SBV[T.Any]) -> SBV[T.Any]? = (
+    literalOf(KBool(), x.info == con) if x.op == "make"
+    else TRUE if x.kind `isinstance` KTuple or len(constructors(x.kind)) == 1
+    else choose(x.args[0], made_with(x.args[1], con), made_with(x.args[2], con)) if (
+        x.op == "ite" and any(y.op in ("make", "literal") for y in x.args[1:])
+    )
+    else None
+)
+
+
+case def _constructor_of:
+    """Which constructor a value that isn't a variable was made with."""
+    type(x: SBV[T.Any]) -> int
+    case(x if x.op == "make") = x.info
+    case(x if x.kind `isinstance` KTuple) = 0
+    case(x) = constructorNumber(x.kind, x.info)
+
+
+def constructorNumber(kind: Kind, x: T.Any) -> int =
+    """Which constructor of a data type a value was made with."""
+    next(
+        i for i, con in enumerate(constructors(kind))
+        if con.make is x or type(x) is con.make
+    )
+
+
+def _select(_info: T.Any, kind: Kind, array: SBV[T.Any], key: SBV[T.Any]) -> SBV[T.Any]?:
+    if array.op == "store":
+        old, at, value = array.args
+        return choose(sameAs(at, key), value, make("select", None, (old, key), kind))
+    if array.op == "array":
+        return array.args[0]
+    if array.op == "lambda":
+        return substitute({array.info: key}, array.args[0])
+    if array.op == "ite":
+        return choose(array.args[0], *(
+            make("select", None, (x, key), kind) for x in array.args[1:]
+        ))
+    if array.op == "literal" and key.op != "literal":
+        model = array.info
+        return reduce(
+            (rest, pair) => choose(
+                sameAs(key, literalOf(key.kind, pair[0])), literalOf(kind, pair[1]), rest
+            ),
+            model.assocs[::-1],
+            literalOf(kind, model.default),
+        )
+    return None
+
+
+def _append(_info: T.Any, _kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any]? = (
+    y if x.op == "literal" and len(x.info) == 0
+    else x if y.op == "literal" and len(y.info) == 0
+    else None
+)
+
+
+_SIMPLER: T.Mapping[str, _Rule] = fd{
+    "and": _and,
+    "or": _or,
+    "xor": _xor,
+    "not": _not,
+    "ite": _ite,
+    "=": _same,
+    "+": _plus,
+    "-": _minus,
+    "*": _times_,
+    "<": _less,
+    "<=": _no_more,
+    "get": _get,
+    "is": _is,
+    "select": _select,
+    "++": _append,
+}
+
+
+# What operations do to literals. Each gets what else the operation says, the kind of the
+# result, and the arguments:
+
+
+def _on_values(func: (...) -> T.Any) -> (...) -> T.Any =
+    """An operation that only needs the values themselves."""
+    (_info, _kind, *args) => func(*(x.info for x in args))
+
+
+def _on_ints(func: (int, int) -> int) -> (...) -> T.Any =
+    """An operation on numbers of any size, whose result is wrapped to fit."""
+    (_info, _kind, x, y) => func(int(x.info), int(y.info))
+
+
+def _arithmetic_of(func: (T.Any, T.Any) -> T.Any) -> (...) -> T.Any =
+    (_info, kind, x, y) => (
+        func(x.info, y.info) if not kind `isinstance` KBounded else func(
+            int(x.info), int(y.info)
+        )
+    )
+
+
+def _quotient(x: int, y: int) -> int =
+    """Division that's rounded toward 0; by 0 it's what solvers have."""
+    (-1 if x >= 0 else 1) if y == 0 else (
+        abs(x) // abs(y) if (x < 0) == (y < 0) else -(abs(x) // abs(y))
+    )
+
+
+def _remainder(x: int, y: int) -> int =
+    x if y == 0 else x - y * _quotient(x, y)
+
+
+def _euclid(x: int, y: int) -> (int; int) =
+    """Division whose remainder is never negative."""
+    (0, x) if y == 0 else ((x - x % abs(y)) // y, x % abs(y))
+
+
+def _float_quotient(x: float, y: float) -> float = (
+    _math.nan if _math.isnan(x) or _math.isnan(y) or (x == 0 and y == 0) or (
+        _math.isinf(x) and _math.isinf(y)
+    )
+    else _math.copysign(_math.inf, x) * _math.copysign(1, y) if y == 0
+    else x / y
+)
+
+
+case def _quotient_of:
+    type(_info: T.Any, kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> T.Any
+    case(_, KReal(), x, y) = Fraction(0) if y.info == 0 else x.info / y.info
+    case(_, _, x, y) = _float_quotient(float(x.info), float(y.info))
+
+
+def _shift_left(_info: T.Any, kind: KBounded, x: SBV[T.Any], y: SBV[T.Any]) -> int =
+    0 if amount >= kind.size else int(x.info) << amount where:
+        amount = int(y.info) % (1 << kind.size)
+
+
+def _shift_right(_info: T.Any, kind: KBounded, x: SBV[T.Any], y: SBV[T.Any]) -> int =
+    int(x.info) >> min(amount, kind.size) where:
+        amount = int(y.info) % (1 << kind.size)
+
+
+def _rotated(n: int, kind: KBounded, x: SBV[T.Any]) -> int =
+    (bits << by | bits >> (kind.size - by)) where:
+        by = n % kind.size
+        bits = int(x.info) % (1 << kind.size)
+
+
+def _extracted(place: (int; int), _kind: Kind, x: SBV[T.Any]) -> int =
+    int(x.info) >> place[1]
+
+
+def _joined(_info: T.Any, _kind: Kind, x: SBV[T.Any], y: SBV[T.Any]) -> int =
+    (int(x.info) << y.kind.size) | (int(y.info) % (1 << y.kind.size))
+
+
+case def _converted:
+    """A number of another kind, which wraps around if it doesn't fit."""
+    type(info: T.Any, kind: Kind, x: SBV[T.Any]) -> T.Any
+    case(_, KFloat() or KDouble(), x) = _rounded(x.info)
+    case(_, KReal(), x) = (
+        Fraction(x.info) if not x.info `isinstance` float or _math.isfinite(x.info)
+        else Fraction(0)
+    )
+    case(_, KChar(), x) = chr(int(x.info))
+    case(_, _, x) = (
+        ord(x.info) if x.kind == KChar()
+        else _math.floor(x.info) if x.kind == KReal()
+        else int(x.info) if not x.info `isinstance` float or _math.isfinite(x.info)
+        else 0
+    )
+
+
+def _rounded(x: T.Any) -> float:
+    try:
+        return float(x)
+    except OverflowError:
+        return _math.inf if x > 0 else -_math.inf
+
+
+def _made(con: int, kind: Kind, *args: SBV[T.Any]) -> T.Any =
+    values if kind `isinstance` KTuple else (
+        made if made `isinstance` _Enum else made(*values)
+    ) where:
+        values = tuple(x.info for x in args)
+        made: T.Any = None if kind `isinstance` KTuple else constructors(kind)[con].make
+
+
+def _stored(
+    _info: T.Any,
+    _kind: Kind,
+    array: SBV[T.Any],
+    key: SBV[T.Any],
+    value: SBV[T.Any],
+) -> ArrayModel =
+    ArrayModel(((key.info, value.info), *known.assocs), known.default) where:
+        known = asArray(array.info)
+
+
+def _weighed(info: T.Any, _kind: Kind, *args: SBV[T.Any]) -> bool =
+    """Whether the weights of the conditions that are true add up to enough, or not too much."""
+    (
+        total <= limit
+        if op == "<="
+        else total >= limit
+        if op == ">="
+        else total == limit
+    ) where:
+        op, weights, limit = info
+        total = sum(weight for weight, x in zip(weights, args) if x.info)
+
+
+_EVALUATED: T.Dict[str, (...) -> T.Any] = {
+    "not": (_info, kind, x) => not x.info if kind == KBool() else ~x.info,
+    "and": (_info, _kind, x, y) => x.info & y.info,
+    "or": (_info, _kind, x, y) => x.info | y.info,
+    "xor": (_info, _kind, x, y) => x.info ^ y.info,
+    "fp.eq": _on_values((==)),
+    "fp.neg": _on_values((-)),
+    "fp.abs": _on_values(abs),
+    "label": (_info, _kind, x) => x.info,
+    "<": _on_values((<)),
+    "<=": _on_values((<=)),
+    "+": _arithmetic_of((+)),
+    "-": _arithmetic_of((-)),
+    "*": _arithmetic_of((*)),
+    "/": _quotient_of,
+    "quot": _on_ints(_quotient),
+    "rem": _on_ints(_remainder),
+    "ediv": _on_ints((x, y) => _euclid(x, y)[0]),
+    "emod": _on_ints((x, y) => _euclid(x, y)[1]),
+    "shl": _shift_left,
+    "shr": _shift_right,
+    "rotate": _rotated,
+    "extract": _extracted,
+    "join": _joined,
+    "convert": _converted,
+    "make": _made,
+    "get": (place, _kind, x) => tuple(x.info)[place[1]],
+    "is": (con, _kind, x) => constructorNumber(x.kind, x.info) == con,
+    "select": (_info, _kind, x, key) => asArray(x.info)(key.info),
+    "store": _stored,
+    "array": (_info, _kind, x) => ArrayModel((), x.info),
+    "weighed": _weighed,
+}
+
+
+def also_evaluates(table: T.Mapping[str, (...) -> T.Any]) -> None:
+    """Add what more operations do to literals, for the modules that have them."""
+    _EVALUATED.update(table)  # NOQA (a table that modules add to)
+
+
+# Going through values:
+
+
+class _Walk:
+    """Finds everything that some values are made of, with an operation after its arguments."""
+
+    def __init__(
+        self,
+        roots: SBV[T.Any]$[],
+        closed: T.Tuple[str, ...],
+        outside: T.Tuple[str, ...]?,
+    ):
+        self.todo: T.List[(SBV[T.Any]; bool)] = [(x, False) for x in roots][::-1]  # NOQA (initialization)
+        self.closed = closed  # NOQA (initialization)
+        self.outside = outside  # NOQA (initialization)
+        self.seen: T.Set[SBV[T.Any]] = set()  # NOQA (initialization)
+        self.found: T.List[SBV[T.Any]] = []  # NOQA (initialization)
+
+    def step(self) -> None:
+        x, done = self.todo.pop()  # NOQA (a walk's state)
+        if done:
+            self.found.append(x)  # NOQA (a walk's state)
+        elif x not in self.seen:
+            self.seen.add(x)  # NOQA (a walk's state)
+            self.todo.append((x, True))  # NOQA (a walk's state)
+            if x.op not in self.closed and (
+                self.outside is None or x.op in self.outside
+            ):
+                self.todo.extend((y, False) for y in reversed(x.args))  # NOQA (a walk's state)
+
+    def run(self) -> T.List[SBV[T.Any]]:
+        while self.todo:
+            self.step()
+        return self.found
+
+
+def inOrder(
+    roots: SBV[T.Any]$[],
+    closed: T.Tuple[str, ...] = (),
+    outside: T.Tuple[str, ...]? = None,
+) -> T.List[SBV[T.Any]] =
+    """
+    Everything that some values are made of, once each, and arguments before their operations;
+    but not what's inside of the operations that are closed, or that aren't among the outside ones
+    if there are any.
+    """
+    _Walk(roots, closed, outside).run()
+
+
+def substitute(
+    values: T.Mapping[SBV[T.Any], SBV[T.Any]],
+    x: SBV[T.Any],
+) -> SBV[T.Any]:
+    """A value with other values for some of its variables."""
+    return substituted(values, [x])[0]
+
+
+def substituted(
+    values: T.Mapping[SBV[T.Any], SBV[T.Any]],
+    xs: SBV[T.Any][],
+    apply: ((T.Any, T.Tuple[SBV[T.Any], ...]) -> SBV[T.Any])? = None,
+) -> T.List[SBV[T.Any]]:
+    """
+    Several values with other values for some of their variables, and for what the functions
+    that aren't known give.
+    """
+    done: T.Dict[SBV[T.Any], SBV[T.Any]] = dict(values)
+
+    def work(x: SBV[T.Any]) -> None:
+        if x not in done:
+            args = tuple(done[y] for y in x.args)
+            done[x] = (  # NOQA (a table that's only used here)
+                apply(x.info, args) if x.op == "app" and apply is not None
+                else x if all(a is b for a, b in zip(args, x.args))
+                else make(x.op, x.info, args, x.kind)
+            )
+
+    (
+        xs
+        |> inOrder
+        |> map$(work)
+        |> consume
+    )
+    return [done[x] for x in xs]
+
+
+def variablesOf(xs: SBV[T.Any]$[]) -> T.List[SBV[T.Any]] =
+    """The variables in some values that aren't bound by a quantifier or a lambda."""
+    [x for x in found if x.op == "variable" and x not in bound] where:
+        found = inOrder(xs)
+        bound = {y for x in found if x.op in BINDERS for y in _bound(x)}
+
+
+BINDERS = ("forall", "exists", "lambda")
+
+
+def _bound(x: SBV[T.Any]) -> T.Tuple[SBV[T.Any], ...] =
+    (x.info,) if x.op == "lambda" else x.info
+
+
+__all__ = [
+    "AlgReal",
+    "also_evaluates",
+    "ArrayModel",
+    "asArray",
+    "BINDERS",
+    "choose",
+    "compared",
+    "ComplementSet",
+    "construct",
+    "constructorNumber",
+    "FALSE",
+    "field_of",
+    "inOrder",
+    "isConcrete",
+    "isSymbolic",
+    "kindOfValue",
+    "lifted",
+    "literal",
+    "literalOf",
+    "made_with",
+    "make",
+    "raise_kind",
+    "sameAs",
+    "SBool",
+    "SBV",
+    "SBVTypeError",
+    "showReal",
+    "showValue",
+    "substitute",
+    "substituted",
+    "toValue",
+    "TRUE",
+    "unliteral",
+    "variable",
+    "variablesOf",
+]

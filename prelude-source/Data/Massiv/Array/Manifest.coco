@@ -1,0 +1,113 @@
+"""
+Data.Massiv.Array.Manifest: arrays from lists and other containers, and back.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Massiv.Array.Ops.Slice import outerSlices
+from prelude.Data.Massiv.Core import (
+    Array,
+    B,
+    Comp,
+    DimTooLongException,
+    DimTooShortException,
+    indices,
+    manifest,
+    Sz,
+    throwing,
+    Vector,
+)
+
+
+def fromList[E](comp: Comp, xs: E$[]) -> Vector[E] =
+    """
+    fromList :: Manifest r e => Comp -> [e] -> Vector r e
+    """
+    values |> manifest$(B, comp, len(values)) where:
+        values = tuple(xs)
+
+
+def fromLists_(comp: Comp, xss: T.Any, dimensions: int = 2) -> Array[T.Any, T.Any] =
+    """
+    fromLists' :: Ragged L ix e => Comp -> [ListItem ix e] -> Array r ix e
+    -- an array from its rows. For more than two dimensions, say how many there are
+    """
+    manifest(B, comp, sz, _checked(sz, xss)) where:
+        sz = Sz(*_measured(xss, dimensions))
+
+
+fromListsM = throwing(fromLists_)
+
+
+def _measured(xss: T.Any, dimensions: int) -> T.List[int] =
+    """The size that what comes first has, which all others have to have as well."""
+    [0] * dimensions if len(xss) == 0 else (
+        [len(xss)] if dimensions == 1 else [len(xss), *_measured(xss[0], dimensions - 1)]
+    )
+
+
+def _checked(sz: Sz, xss: T.Any) -> T.List[T.Any]:
+    n, *rest = tuple(sz)
+    if len(xss) != n:
+        problem = DimTooShortException if len(xss) < n else DimTooLongException
+        raise problem(sz.dimensions, Sz(n), Sz(len(xss)))
+    return [y for xs in xss for y in _checked(Sz(*rest), xs)] if rest else list(xss)
+
+
+def \toList[E](arr: Array[T.Any, E]) -> T.List[E] =
+    """
+    toList :: (Index ix, Source r e) => Array r ix e -> [e]
+    """
+    list(arr.elements())
+
+
+def toLists(arr: Array[T.Any, T.Any]) -> T.List[T.Any] =
+    """
+    toLists :: (Ragged L ix e, Source r e) => Array r ix e -> [ListItem ix e]
+    -- nested as deeply as the array has dimensions
+    """
+    (
+        toList(arr)
+        if arr.size.dimensions == 1
+        else [toLists(row) for row in outerSlices(arr)]
+    )
+
+
+def toLists2(arr: Array[T.Any, T.Any]) -> T.List[T.List[T.Any]] =
+    """
+    toLists2 :: (Source r e, Index (Lower ix), Index ix) => Array r ix e -> [[e]]
+    -- the rows, in one list even if there are more dimensions
+    """
+    _nested(2, arr)
+
+
+def toLists3(arr: Array[T.Any, T.Any]) -> T.List[T.List[T.List[T.Any]]] = _nested(3, arr)
+
+
+def _nested(depth: int, arr: Array[T.Any, T.Any]) -> T.Any =
+    toLists(arr) if arr.size.dimensions <= depth else [
+        x for part in outerSlices(arr) for x in _nested(depth, part)
+    ]
+
+
+def findIndex[E](pred: E -> bool, arr: Array[T.Any, E]) -> Maybe[T.Any] =
+    """
+    findIndex :: (Index ix, Manifest r e) => (e -> Bool) -> Array r ix e -> Maybe ix
+    """
+    next(
+        (Just(ix) for ix, x in zip(indices(arr.size), arr.elements()) if pred(x)),
+        nothing,
+    )
+
+
+__all__ = [
+    "findIndex",
+    "fromList",
+    "fromLists_",
+    "fromListsM",
+    "toList",
+    "toLists",
+    "toLists2",
+    "toLists3",
+]

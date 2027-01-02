@@ -1,0 +1,431 @@
+"""
+Data.Massiv.Array.Ops.Construct: making arrays.
+
+Functions whose result could have any representation in Haskell give a delayed array (D) here.
+Those whose names end in R take a representation first: makeArrayR(P, Seq(), (3, 4), sum).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.Data.Massiv.Core import (
+    Array,
+    B,
+    Comp,
+    computeAs,
+    Dim,
+    IndexZeroException,
+    indices,
+    insertSz_,
+    Ix,
+    liftIndex,
+    liftIndex2,
+    manifest,
+    pulled,
+    pullOutDim_,
+    pushed,
+    Representation,
+    Seq,
+    SomeSize,
+    Sz,
+    throwing,
+    toDims,
+    toSz,
+    Vector,
+)
+
+
+_range = range
+
+
+def empty(dimensions: int = 1) -> Array[T.Any, T.Any] =
+    """
+    empty :: Load r ix e => Array r ix e
+    """
+    pushed(Seq(), (0,) * dimensions, () => ())
+
+
+def singleton[E](x: E, dimensions: int = 1) -> Array[T.Any, E] =
+    """
+    singleton :: Load r ix e => e -> Array r ix e
+    """
+    pushed(Seq(), (1,) * dimensions, () => (x,))
+
+
+def \replicate[E](comp: Comp, sz: SomeSize, x: E) -> Array[T.Any, E] =
+    """
+    replicate :: Load r ix e => Comp -> Sz ix -> e -> Array r ix e
+    """
+    pulled(comp, sz, const(x))
+
+
+def makeArray[E](comp: Comp, sz: SomeSize, func: T.Any -> E) -> Array[T.Any, E] =
+    """
+    makeArray :: Load r ix e => Comp -> Sz ix -> (ix -> e) -> Array r ix e
+    -- the elements that a function has for each index, an int or a tuple:
+    --  makeArray(Seq(), (3, 4), def ((i, j)) => i * j)
+    """
+    pulled(comp, sz, func)
+
+
+def makeArrayR[E](
+    rep: Representation,
+    comp: Comp,
+    sz: SomeSize,
+    func: T.Any -> E,
+) -> Array[T.Any, E] =
+    """
+    makeArrayR :: Load r ix e => r -> Comp -> Sz ix -> (ix -> e) -> Array r ix e
+    """
+    _as(rep, makeArray(comp, sz, func))
+
+
+def _as(rep: Representation, arr: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    computeAs(rep, arr) if rep.isManifest else arr
+
+
+def makeArrayLinear[E](comp: Comp, sz: SomeSize, func: int -> E) -> Array[T.Any, E] =
+    """
+    makeArrayLinear :: Load r ix e => Comp -> Sz ix -> (Int -> e) -> Array r ix e
+    -- the elements that a function has for their number, in order
+    """
+    flat if size.dimensions == 1 else resized(size, flat) where:
+        size = toSz(sz)
+        flat = pulled(comp, size.totalElem, func)
+
+
+def resized(sz: Sz, arr: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    """The same elements in the same order, for another size, which has to have as many."""
+    Array(
+        arr.representation,
+        arr.comp,
+        sz,
+        # (finding a row is only worth it if the elements aren't all there anyway)
+        T.cast(T.Any, arr)._at
+        and (ix => arr.at(fromLinear(linear(ix)))),
+        arr.elements,
+        arr.values if arr.isManifest else None,
+    ) where:
+        from prelude.Data.Massiv.Core import fromLinearIndex, toLinearIndex
+        fromLinear = fromLinearIndex$(arr.size)
+        linear = toLinearIndex$(sz)
+
+
+def makeArrayLinearR[E](
+    rep: Representation,
+    comp: Comp,
+    sz: SomeSize,
+    func: int -> E,
+) -> Array[T.Any, E] =
+    """
+    makeArrayLinearR :: Load r ix e => r -> Comp -> Sz ix -> (Int -> e) -> Array r ix e
+    """
+    _as(rep, makeArrayLinear(comp, sz, func))
+
+
+def makeVectorR[E](
+    rep: Representation,
+    comp: Comp,
+    n: int,
+    func: int -> E,
+) -> Vector[E] =
+    """
+    makeVectorR :: Load r Ix1 e => r -> Comp -> Sz1 -> (Ix1 -> e) -> Vector r e
+    """
+    makeArrayR(rep, comp, n, func)
+
+
+def iterateN[E](sz: SomeSize, func: E -> E, x: E) -> Array[T.Any, E] =
+    """
+    iterateN :: Index ix => Sz ix -> (e -> e) -> e -> Array DL ix e
+    -- func(x), func(func(x)), and so on
+    """
+    iiterateN(sz, (y, _) => func(y), x)
+
+
+def iiterateN[E](sz: SomeSize, func: (E, T.Any) -> E, x: E) -> Array[T.Any, E] =
+    """
+    iiterateN :: Index ix => Sz ix -> (e -> ix -> e) -> e -> Array DL ix e
+    """
+    pushed(Seq(), sz, () => scan(func, indices(sz), x)$[1:])
+
+
+def unfoldrS_[A, E](sz: SomeSize, func: A -> (E; A), acc: A) -> Array[T.Any, E] =
+    """
+    unfoldrS_ :: Index ix => Sz ix -> (a -> (e, a)) -> a -> Array DL ix e
+    """
+    iunfoldrS_(sz, (x, _) => func(x), acc)
+
+
+def iunfoldrS_[A, E](
+    sz: SomeSize,
+    func: (A, T.Any) -> (E; A),
+    acc: A,
+) -> Array[T.Any, E] =
+    """
+    iunfoldrS_ :: Index ix => Sz ix -> (a -> ix -> (e, a)) -> a -> Array DL ix e
+    """
+    pushed(Seq(), sz, () => _unfolded(func, indices(sz), acc))
+
+
+def _unfolded(
+    func: (T.Any, T.Any) -> (T.Any; T.Any),
+    ixs: T.Any$[],
+    acc: T.Any,
+) -> T.Any$[] =
+    (
+        scan(((found, ix) => func(found[1], ix)), ixs, T.cast(T.Any, (None, acc)))$[1:]
+        |> map$(.[0])
+    )
+
+
+def unfoldlS_[A, E](sz: SomeSize, func: A -> (A; E), acc: A) -> Array[T.Any, E] =
+    """
+    unfoldlS_ :: Index ix => Sz ix -> (a -> (a, e)) -> a -> Array DL ix e
+    -- starts with the last element
+    """
+    iunfoldlS_(sz, (_, x) => func(x), acc)
+
+
+def iunfoldlS_[A, E](
+    sz: SomeSize,
+    func: (T.Any, A) -> (A; E),
+    acc: A,
+) -> Array[T.Any, E] =
+    """
+    iunfoldlS_ :: Index ix => Sz ix -> (ix -> a -> (a, e)) -> a -> Array DL ix e
+    """
+    pushed(Seq(), sz, () => tuple(_unfolded(
+        (x, ix) => _swapped(func(ix, x)), tuple(indices(sz))[::-1], acc
+    ))[::-1])
+
+
+def _swapped(pair: T.Any) -> T.Any = (pair[1], pair[0])
+
+
+# Ranges:
+
+
+def \range(comp: Comp, start: Ix, stop: Ix) -> Array[T.Any, T.Any] =
+    """
+    range :: Index ix => Comp -> ix -> ix -> Array D ix ix
+    -- all indices from one to another, without the last one. Haskell's (..:), if comp is Seq()
+    """
+    rangeSize(comp, start, Sz(*toDims(liftIndex2((-), stop, start))))
+
+
+def rangeStep_(comp: Comp, start: Ix, step: Ix, stop: Ix) -> Array[T.Any, T.Any]:
+    """
+    rangeStep' :: Index ix => Comp -> ix -> ix -> ix -> Array D ix ix
+    """
+    if 0 in toDims(step):
+        raise IndexZeroException(step)
+    return rangeStepSize(comp, start, step, Sz(*toDims(sizes))) where:
+        sizes = liftIndex2(
+            ((n, k) => -(-n // k)), liftIndex2((-), stop, start), step
+        )
+
+
+rangeStepM = throwing(rangeStep_)
+
+
+def rangeInclusive(comp: Comp, start: Ix, stop: Ix) -> Array[T.Any, T.Any] =
+    """
+    rangeInclusive :: Index ix => Comp -> ix -> ix -> Array D ix ix
+    -- with the last one. Haskell's (...), if comp is Seq()
+    """
+    range(comp, start, liftIndex((.+1), stop))
+
+
+def rangeStepInclusive_(
+    comp: Comp,
+    start: Ix,
+    step: Ix,
+    stop: Ix,
+) -> Array[T.Any, T.Any] =
+    """
+    rangeStepInclusive' :: Index ix => Comp -> ix -> ix -> ix -> Array D ix ix
+    """
+    rangeStep_(comp, start, step, liftIndex((.+1), stop))
+
+
+rangeStepInclusiveM = throwing(rangeStepInclusive_)
+
+
+def rangeSize(comp: Comp, start: Ix, sz: SomeSize) -> Array[T.Any, T.Any] =
+    """
+    rangeSize :: Index ix => Comp -> ix -> Sz ix -> Array D ix ix
+    """
+    makeArray(comp, sz, liftIndex2$((+), start))
+
+
+def rangeStepSize(comp: Comp, start: Ix, step: Ix, sz: SomeSize) -> Array[T.Any, T.Any] =
+    """
+    rangeStepSize :: Index ix => Comp -> ix -> ix -> Sz ix -> Array D ix ix
+    """
+    makeArray(comp, sz, (ix) => liftIndex2((+), start, liftIndex2((*), ix, step)))
+
+
+def enumFromN(comp: Comp, start: T.Any, n: int) -> Vector[T.Any] =
+    """
+    enumFromN :: Num e => Comp -> e -> Sz1 -> Vector D e
+    """
+    makeArray(comp, n, (start+.))
+
+
+def enumFromStepN(comp: Comp, start: T.Any, step: T.Any, n: int) -> Vector[T.Any] =
+    """
+    enumFromStepN :: Num e => Comp -> e -> e -> Sz1 -> Vector D e
+    """
+    makeArray(comp, n, i => start + i * step)
+
+
+# From smaller arrays:
+
+
+def expandWithin_[A, E](
+    dim: Dim,
+    n: int,
+    func: (A, int) -> E,
+    arr: Array[T.Any, A],
+) -> Array[T.Any, E] =
+    """
+    expandWithin' :: (Index ix, Manifest r a) => Dim -> Sz1 -> (a -> Ix1 -> b) -> Array r (Lower ix) a -> Array D ix b
+    -- a new dimension, along which each element becomes n others
+    """
+    makeArray(
+        arr.comp, insertSz_(arr.size, dim, n), ix => expanded(*pullOutDim_(ix, dim))
+    ) where:
+        expanded = (i, ix) => func(arr.at(ix), i)
+
+
+expandWithin = expandWithin_
+expandWithinM = throwing(expandWithin_)
+
+
+def expandOuter[A, E](
+    n: int,
+    func: (A, int) -> E,
+    arr: Array[T.Any, A],
+) -> Array[T.Any, E] =
+    """
+    expandOuter :: (Index ix, Manifest r a) => Sz1 -> (a -> Ix1 -> b) -> Array r (Lower ix) a -> Array D ix b
+    """
+    expandWithin_(arr.size.dimensions + 1, n, func, arr)
+
+
+def expandInner[A, E](
+    n: int,
+    func: (A, int) -> E,
+    arr: Array[T.Any, A],
+) -> Array[T.Any, E] =
+    """
+    expandInner :: (Index ix, Manifest r a) => Sz1 -> (a -> Ix1 -> b) -> Array r (Lower ix) a -> Array D ix b
+    """
+    expandWithin_(1, n, func, arr)
+
+
+# From actions and generators:
+
+
+def makeArrayA(sz: SomeSize, func: T.Any -> T.Any) -> T.Any =
+    """
+    makeArrayA :: (Manifest r e, Index ix, Applicative f) => Sz ix -> (ix -> f e) -> f (Array r ix e)
+    """
+    makeArrayAR(B, sz, func)
+
+
+def makeArrayAR(rep: Representation, sz: SomeSize, func: T.Any -> T.Any) -> T.Any =
+    """
+    makeArrayAR :: (Manifest r e, Index ix, Applicative f) => r -> Sz ix -> (ix -> f e) -> f (Array r ix e)
+    """
+    traverse(func, list(indices(sz))) |> fmap$(manifest$(rep, Seq(), sz))
+
+
+def makeArrayLinearA(sz: SomeSize, func: int -> T.Any) -> T.Any =
+    """
+    makeArrayLinearA :: (Manifest r e, Index ix, Applicative f) => Sz ix -> (Int -> f e) -> f (Array r ix e)
+    """
+    traverse(func, list(_range(toSz(sz).totalElem))) |> fmap$(manifest$(B, Seq(), sz))
+
+
+def randomArrayS[G, E](gen: G, sz: SomeSize, func: G -> (E; G)) -> (G; Array[T.Any, E]) =
+    """
+    randomArrayS :: (Manifest r e, Index ix) => g -> Sz ix -> (g -> (e, g)) -> (g, Array r ix e)
+    -- an array of random numbers, and the generator for others:
+    --  randomArrayS(mkStdGen(1), (2, 3), random$(float))
+    """
+    (found[-1][1], manifest(B, Seq(), sz, [x for x, _ in found[1:]])) where:
+        found: T.List[T.Any] = list(
+            scan(((last, _) => func(last[1])), indices(sz), T.cast(T.Any, (None, gen)))
+        )
+
+
+def randomArray[G, E](
+    gen: G,
+    split: G -> (G; G),
+    func: G -> (E; G),
+    comp: Comp,
+    sz: SomeSize,
+) -> Array[T.Any, E] =
+    """
+    randomArray :: Index ix => g -> (g -> (g, g)) -> (g -> (e, g)) -> Comp -> Sz ix -> Array DL ix e
+    -- the same numbers each time that it's computed
+    """
+    pushed(comp, sz, () => _seeded(gen, split, func, comp, toSz(sz).totalElem))
+
+
+def _seeded(gen: T.Any, split: T.Any, func: T.Any, comp: Comp, total: int) -> T.Any$[] =
+    """Each thread's part of the elements has a generator of its own, as in Haskell."""
+    flatten([
+        _unfolded((g, _) => func(g), _range(n), one) for n, one in zip(sizes, gens)
+    ]) where:
+        from prelude.Data.Massiv.Core import numWorkers
+        workers = numWorkers(comp)
+        each, rest = divmod(total, workers)
+        sizes = [*([each] * workers), rest]
+        gens = [
+            one for one, _ in scan(
+                ((found, _) => split(found[1])), _range(workers), split(gen)
+            )
+        ]
+
+
+__all__ = [
+    "empty",
+    "enumFromN",
+    "enumFromStepN",
+    "expandInner",
+    "expandOuter",
+    "expandWithin",
+    "expandWithin_",
+    "expandWithinM",
+    "iiterateN",
+    "iterateN",
+    "iunfoldlS_",
+    "iunfoldrS_",
+    "makeArray",
+    "makeArrayA",
+    "makeArrayAR",
+    "makeArrayLinear",
+    "makeArrayLinearA",
+    "makeArrayLinearR",
+    "makeArrayR",
+    "makeVectorR",
+    "randomArray",
+    "randomArrayS",
+    "range",
+    "rangeInclusive",
+    "rangeSize",
+    "rangeStep_",
+    "rangeStepInclusive_",
+    "rangeStepInclusiveM",
+    "rangeStepM",
+    "rangeStepSize",
+    "replicate",
+    "resized",
+    "singleton",
+    "unfoldlS_",
+    "unfoldrS_",
+]

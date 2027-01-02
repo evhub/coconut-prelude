@@ -1,0 +1,300 @@
+"""
+Data.SBV.Control: asking a solver questions while a problem is being described, whose answers can
+decide what to ask next. A query is an action like those that make variables and constraints, and
+runSMT runs all of them.
+"""
+
+import typing as T
+from inspect import signature
+
+from prelude.base.io import putStrLn
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.classes import pure
+from prelude.base.types import error, Just, Maybe, nothing, Unit
+from prelude.Data.SBV.Core.Data import ArrayModel, make, SBV
+from prelude.Data.SBV.Core.Kind import kindOfType
+from prelude.Data.SBV.Core.Model import Condition, condition, sNot, sOr
+from prelude.Data.SBV.Core.Symbolic import (
+    constrain, io, namedConstraint, Query, softConstrain, State, Symbolic, withState,
+)
+from prelude.Data.SBV.Core.Symbolic import free as freshVar, free_ as freshVar_
+from prelude.Data.SBV.Provers import coreOf, modelOf, resultOf, SMTModel, SMTResult
+
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+
+union CheckSatResult:
+    """
+    data CheckSatResult = Sat | DSat (Maybe String) | Unsat | Unk
+    -- whether the constraints can be true
+    """
+    data Sat()
+    data Unsat()
+    data Unk()
+
+
+case def _answer:
+    type(answer: str) -> CheckSatResult
+    case("sat") = Sat()
+    case("unsat") = Unsat()
+    case(_) = Unk()
+
+
+def query[A](m: Query[A]) -> Symbolic[A] =
+    """
+    query :: Query a -> Symbolic a
+    -- where questions begin. They're the same kind of action here as what describes the problem, so
+    --  this only says so to readers
+    """
+    m
+
+
+#: checkSat :: Query CheckSatResult
+checkSat: Query[CheckSatResult] = withState(state => _answer(state.check()))
+
+
+def checkSatAssuming(xs: Condition$[]) -> Query[CheckSatResult] =
+    """
+    checkSatAssuming :: [SBool] -> Query CheckSatResult
+    -- whether the constraints can be true together with some more, only for this question
+    """
+    withState(state => _answer(state.check(list(map(condition, xs)))))
+
+
+def checkSatAssumingWithUnsatisfiableSet(
+    xs: SBV[bool]$[],
+) -> Query[(CheckSatResult; Maybe[T.List[SBV[bool]]])] =
+    """
+    checkSatAssumingWithUnsatisfiableSet :: [SBool] -> Query (CheckSatResult, Maybe [SBool])
+    -- the same, and which of them can't be true together with the constraints
+    """
+    withState(_check_assuming$(list(xs)))
+
+
+def _check_assuming(
+    xs: T.List[SBV[bool]],
+    state: State,
+) -> (CheckSatResult; Maybe[T.List[SBV[bool]]]):
+    answer = state.check(xs)
+    blamed = [x for x in xs if any(x is y for y in state.started().blamed)]
+    return (_answer(answer), Just(blamed) if answer == "unsat" else nothing)
+
+
+#: ensureSat :: Query ()
+#: -- an error unless the constraints can be true
+ensureSat: Query[Unit] = withState(state => _ensure(state.check()))
+
+
+def _ensure(answer: str) -> Unit = () if answer == "sat" else error(
+    f"ensureSat: expected a solution, but the solver says {answer}"
+)
+
+
+def getValue[A](x: SBV[A]) -> Query[A] =
+    """
+    getValue :: SymVal a => SBV a -> Query a
+    -- what something is in the solution that was found last
+    """
+    withState(state => _solution(state).value(x))
+
+
+def _solution(state: State) -> T.Any =
+    state.model() ?? error("there's no solution to look at: checkSat comes first")
+
+
+def getFunction(name: str, tp: T.Any) -> Query[ArrayModel] =
+    """
+    getFunction :: SMTFunction fun a r => fun -> Query (Either (String, (Bool, Maybe [String], SMTFunc)) ([(a, r)], r))
+    -- a function in the solution, by its name and type, as an array of tuples of arguments
+    """
+    withState(state => _solution(state).functions.get((name, kind.args, kind.result)) ?? (
+        ArrayModel((), _solution(state).value(make(
+            "app", (name, kind.args, kind.result), (), kind.result
+        )))
+    )) where:
+        kind: T.Any = kindOfType(tp)
+
+
+#: getModel :: Query SMTModel
+getModel: Query[SMTModel] = withState(state => modelOf(state, _solution(state)))
+
+#: getSMTResult :: Query SMTResult
+#: -- the answer and the solution together
+getSMTResult: Query[SMTResult] = withState(state => resultOf(state, state.check()))
+
+#: getUnsatCore :: Query [String]
+#: -- the names of constraints that can't all be true, after an Unsat
+getUnsatCore: Query[T.List[str]] = withState(list <.. coreOf)
+
+#: getUnknownReason :: Query SMTReasonUnknown
+getUnknownReason: Query[str] = withState(state => state.started().reasonUnknown())
+
+#: getAssertionStackDepth :: Query Int
+getAssertionStackDepth: Query[int] = withState(state => len(state.levels))
+
+
+def push(n: int) -> Query[Unit] =
+    """
+    push :: Int -> Query ()
+    -- start levels of constraints that can be taken back together
+    """
+    withState(_push$(n))
+
+
+def _push(n: int, state: State) -> Unit:
+    consume(state.push() for _ in range(n))
+    return ()
+
+
+def \pop(n: int) -> Query[Unit] =
+    """
+    pop :: Int -> Query ()
+    """
+    withState(_pop$(n))
+
+
+def _pop(n: int, state: State) -> Unit:
+    if n > len(state.levels):
+        return error(f"pop: there are only {len(state.levels)} levels, not {n}")
+    consume(state.pop() for _ in range(n))
+    return ()
+
+
+@do
+async def inNewAssertionStack[A](m: Query[A]) -> Query[A]:
+    """
+    inNewAssertionStack :: Query a -> Query a
+    -- a query whose constraints are taken back at the end
+    """
+    await push(1)
+    result = await m
+    await \pop(1)
+    return pure(result)
+
+
+@do
+async def caseSplit(
+    printing: bool,
+    cases: (str; Condition)[],
+) -> Query[Maybe[(str; SMTResult)]]:
+    """
+    caseSplit :: Bool -> [(String, SBool)] -> Query (Maybe (String, SMTResult))
+    -- look for a solution one case after another, and at last in none of them, which can be much
+    --  easier for a solver; it can say how it's going
+    """
+    return _first_case(printing, [*cases, ("Coverage", sNot(sOr(x for _, x in cases)))])
+
+
+@do
+async def _first_case(
+    printing: bool,
+    cases: (str; Condition)[],
+) -> Query[Maybe[(str; SMTResult)]]:
+    if not cases:
+        return pure(nothing)
+    (name, x), *rest = cases
+    say = text => putStrLn(f"Case {name}: {text}") if printing else pure(())
+    await io(say("Starting"))
+    await push(1)
+    await constrain(x)
+    answer = await checkSat
+    if answer == Unsat():
+        await io(say("Unsatisfiable"))
+        await \pop(1)
+        return _first_case(printing, rest)
+    await io(say("Satisfiable" if answer == Sat() else "Unknown"))
+    result = await withState(
+        state => resultOf(state, "sat" if answer == Sat() else "unknown")
+    )
+    return pure(Just((name, result)))
+
+
+# Several variables at once:
+
+
+def create[A](tp: TypeForm[A], name: str? = None) -> Query[A]:
+    """
+    create :: Queriable m a => QueryT m a
+    -- new variables for everything in a type: a symbolic value, a tuple of them, or a data type
+    --  whose fields they are
+    """
+    origin, args = type_parts(tp)
+    if origin is SBV:
+        return T.cast(
+            T.Any, freshVar_(args[0]) if name is None else freshVar(args[0], name)
+        )
+    fields = (
+        {str(i): arg for i, arg in enumerate(args)} if origin is tuple
+        else field_types(origin, args, origin)
+    )
+    if not fields:
+        return error(f"create: there are no symbolic values in {tp!r}")
+    return traverse(_create_field$(name), list(fields.items())).__fmap__(
+        tuple if origin is tuple else (xs => origin(*xs))
+    )
+
+
+def _create_field(owner: str?, field: (str; T.Any)) -> Query[T.Any] =
+    create(field[1], None if owner is None else f"{owner}.{field[0]}")
+
+
+def project(x: T.Any) -> Query[T.Any] =
+    """
+    project :: Queriable m a => a -> QueryT m (QueryResult a)
+    -- what all of the symbolic values in something are in the solution
+    """
+    withState(state => _projected(_solution(state), x))
+
+
+def _projected(model: T.Any, x: T.Any) -> T.Any = (
+    model.value(x) if x `isinstance` SBV
+    else [_projected(model, y) for y in x] if x `isinstance` list
+    else tuple(_projected(model, y) for y in x) if type(x) is tuple
+    else type(x)(*(_projected(model, y) for y in x)) if x `isinstance` tuple
+    else x
+)
+
+
+def argumentType(func: T.Any) -> T.Any:
+    """The type of a function's first argument, which its annotation says."""
+    hints = T.get_type_hints(func)
+    name = next(iter(signature(func).parameters))
+    return hints[name] if name in hints else error(
+        f"the parameter {name} needs an annotation that says what a state is"
+    )
+
+
+__all__ = [
+    "argumentType",
+    "caseSplit",
+    "checkSat",
+    "checkSatAssuming",
+    "checkSatAssumingWithUnsatisfiableSet",
+    "CheckSatResult",
+    "constrain",
+    "create",
+    "ensureSat",
+    "freshVar",
+    "freshVar_",
+    "getAssertionStackDepth",
+    "getFunction",
+    "getModel",
+    "getSMTResult",
+    "getUnknownReason",
+    "getUnsatCore",
+    "getValue",
+    "inNewAssertionStack",
+    "io",
+    "namedConstraint",
+    "pop",
+    "project",
+    "push",
+    "Query",
+    "query",
+    "Sat",
+    "softConstrain",
+    "Unk",
+    "Unsat",
+]

@@ -1,0 +1,287 @@
+"""
+Copilot.Language.Reify: what a specification's streams are made of, as a
+Copilot.Core.Spec, where a stream that's used in several places, or by itself, is only
+there once. This is also where mistakes are found that types can't show (what
+Copilot.Language.Analyze does in Haskell).
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.inttree import insert, lookup, Tree
+from prelude.base.io import IO
+from prelude.Control.Monad.State import get, modify, put, runState, State
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import CopilotError, showPython
+from prelude.Copilot.Language import Operators as _O
+from prelude.Copilot.Language.Operators import Stream
+from prelude.Copilot.Language.Spec import (
+    Exists,
+    Forall,
+    Observer,
+    observers,
+    Prop,
+    properties,
+    Property,
+    runSpec,
+    Spec,
+    Trigger,
+    triggers,
+)
+
+
+class AnalyzeException(CopilotError):
+    """data AnalyzeException -- what's wrong with a specification"""
+    about = ""
+
+    def __init__(self, *args: T.Any):
+        super().__init__(f"Copilot error: {self.about.format(*args)}")
+
+
+class DropAppliedToNonAppend(AnalyzeException):
+    about = "Drop applied to non-append operation!"
+
+
+class DropIndexOverflow(AnalyzeException):
+    about = "Drop index overflow!"
+
+
+class DropMaxViolation(AnalyzeException):
+    about = "Maximum drop violation (4294967295)!"
+
+
+class TooMuchRecursion(AnalyzeException):
+    about = (
+        "You have exceeded the limit of {} streams in a specification. Likely, you have a function that "
+        + "makes another stream each time it's called, and calls itself, like\n\n"
+        + "  def nats() = [Word32(0)] ++ (() => nats() + 1)\n\n"
+        + "where the stream has to be made only once, like\n\n"
+        + "  nats: Stream[Word32] = [Word32(0)] ++ (() => nats + 1)"
+    )
+
+
+class DifferentTypes(AnalyzeException):
+    about = (
+        "The external symbol '{}' has been declared to have two different types ({} and {})!"
+    )
+
+
+maxRecursion = 10000
+
+
+data _Found(
+    nextId: int = 0,
+    # (by the id of each stream, which is kept with its number, so that no other gets that id)
+    ids: Tree = None,
+    externs: T.Mapping[str, T.Any] = fd{},
+    streams: T.Any = (),
+):
+    """What has been found so far: streams are in pairs of the last one and those before it."""
+
+
+type _Reify[A] = State[_Found, A]
+
+
+@do
+async def _new_id() -> _Reify[int]:
+    found = await get
+    await put(found._replace(nextId=found.nextId + 1))
+    return pure(found.nextId)
+
+
+@do
+async def _expr(stream: Stream[T.Any], names: T.Mapping[object, str]) -> _Reify[_C.Expr]:
+    """mkExpr, where names has those of local streams."""
+    return _node(stream, stream.streamType, stream.streamNode, names)
+
+
+case def _node:
+    type(
+        stream: Stream[T.Any],
+        tp: T.Any,
+        node: _O.Node,
+        names: T.Mapping[object, str],
+    ) -> _Reify[_C.Expr]
+    case(stream, tp, _O.Append(_, _) as node, _) = _stream(stream, tp, node).__fmap__(
+        number => _C.Drop(tp, 0, number)
+    )
+    case(_, tp, _O.Const(value), _) = pure(_C.Const(tp, value))
+    case(_, tp, _O.Drop(amount, stream), _) = _dropped(
+        tp, amount, stream, stream.streamNode
+    )
+    case(_, tp, _O.Extern(name, samples), _) = _extern(tp, name, samples)
+    case(_, tp, _O.Local(bound, token, body), names) = _local(
+        tp, bound, token, body, names
+    )
+    case(_, tp, _O.Var(token), names) = pure(_C.Var(tp, names[token]))
+    case(_, _, _O.Op1(op, x), names) = _expr(x, names).__fmap__(a => _C.Op1(op, a))
+    case(_, _, _O.Op2(op, x, y), names) = _op2(op, x, y, names)
+    case(_, _, _O.Op3(op, x, y, z), names) = _op3(op, x, y, z, names)
+    case(_, tp, _O.Label(text, x), names) = (
+        _expr(x, names).__fmap__(a => _C.Label(tp, text, a))
+    )
+
+
+@do
+async def _op2(
+    op: T.Any,
+    x: Stream[T.Any],
+    y: Stream[T.Any],
+    names: T.Mapping[object, str],
+) -> _Reify[_C.Expr]:
+    a = await _expr(x, names)
+    b = await _expr(y, names)
+    return pure(_C.Op2(op, a, b))
+
+
+@do
+async def _op3(
+    op: T.Any,
+    x: Stream[T.Any],
+    y: Stream[T.Any],
+    z: Stream[T.Any],
+    names: T.Mapping[object, str],
+) -> _Reify[_C.Expr]:
+    a = await _expr(x, names)
+    b = await _expr(y, names)
+    c = await _expr(z, names)
+    return pure(_C.Op3(op, a, b, c))
+
+
+@do
+async def _local(
+    tp: T.Any,
+    bound: Stream[T.Any],
+    token: object,
+    body: Stream[T.Any],
+    names: T.Mapping[object, str],
+) -> _Reify[_C.Expr]:
+    number = await _new_id()
+    a = await _expr(bound, names)
+    b = await _expr(body, frozendict({**names, token: f"local_{number}"}))
+    return pure(_C.Local(bound.streamType, tp, f"local_{number}", a, b))
+
+
+case def _dropped:
+    type(tp: T.Any, amount: int, stream: Stream[T.Any], node: _O.Node) -> _Reify[_C.Expr]
+    case(
+        tp,
+        amount,
+        stream,
+        _O.Append(buffer, _) as node,
+    ) = _stream(stream, tp, node).__fmap__(
+        number => _C.Drop(tp, amount, number)
+    ) where:
+        if amount >= len(buffer):
+            raise DropIndexOverflow()
+        if amount > 0xFFFFFFFF:
+            raise DropMaxViolation()
+    case(_, _, _, _):
+        raise DropAppliedToNonAppend()
+
+
+@do
+async def _extern(tp: T.Any, name: str, samples: T.Any) -> _Reify[_C.Expr]:
+    found = await get
+    before = found.externs.get(name, tp)
+    if before != tp:
+        raise DifferentTypes(name, showPython(before), showPython(tp))
+    await put(found._replace(externs=frozendict({**found.externs, name: tp})))
+    return pure(_C.ExternVar(tp, name, samples))
+
+
+@do
+async def _stream(stream: Stream[T.Any], tp: T.Any, node: T.Any) -> _Reify[int]:
+    """mkStream: the number of a stream, which is found first if it isn't known yet."""
+    found = await get
+    known = lookup(id(stream), found.ids)
+    if known is not None:
+        return pure(known[0])
+    if found.nextId >= maxRecursion:
+        raise TooMuchRecursion(maxRecursion)
+    number = found.nextId
+    await put(found._replace(
+        nextId=number + 1,
+        ids=insert(id(stream), (number, stream), found.ids),
+    ))
+    expr = await _expr(node.rest(), fd{})
+    await modify(now => now._replace(
+        streams=(_C.Stream(number, node.buffer, expr, tp), now.streams),
+    ))
+    return pure(number)
+
+
+@do
+async def _trigger(trigger: Trigger) -> _Reify[_C.Trigger]:
+    guard = await _expr(trigger.triggerGuard, fd{})
+    args = await traverse(_arg, list(trigger.triggerArgs))
+    return pure(_C.Trigger(trigger.triggerName, guard, args))
+
+
+def _arg(stream: Stream[T.Any]) -> _Reify[_C.UExpr] =
+    _expr(stream, fd{}).__fmap__(expr => _C.UExpr(stream.streamType, expr))
+
+
+def _observer(observer: Observer) -> _Reify[_C.Observer] =
+    _expr(stream, fd{}).__fmap__(
+        expr => _C.Observer(name, expr, stream.streamType)
+    ) where:
+        name, stream = observer.observerName, observer.observerStream
+
+
+def _property(prop: Property) -> _Reify[_C.Property] =
+    _prop(prop.propertyProp).__fmap__(found => _C.Property(prop.propertyName, found))
+
+
+case def _prop:
+    type(prop: Prop) -> _Reify[_C.Prop]
+    case(Forall(stream)) = _expr(stream, fd{}).__fmap__(_C.Forall)
+    case(Exists(stream)) = _expr(stream, fd{}).__fmap__(_C.Exists)
+
+
+case def _in_order:
+    """A list from pairs of the last one and those before."""
+    type(pairs: T.Any, after: T.Any) -> T.Any
+    case(==(), after) = list(after)
+    case((x, before), after) = _in_order(before, (x,) :: after)
+
+
+@do
+async def _spec(spec: Spec) -> _Reify[_C.Spec]:
+    items = runSpec(spec)
+    coreTriggers = await traverse(_trigger, triggers(items))
+    coreObservers = await traverse(_observer, observers(items))
+    coreProperties = await traverse(_property, properties(items))
+    found = await get
+    return pure(
+        _C.Spec(
+            _in_order(found.streams, ()), coreObservers, coreTriggers, coreProperties
+        )
+    )
+
+
+def reified(spec: Spec) -> _C.Spec =
+    """What reify gives, if it isn't wanted in IO."""
+    runState(_spec(spec), _Found())[0]
+
+
+def reify(spec: Spec) -> IO[_C.Spec] =
+    """
+    reify :: Spec' a -> IO Core.Spec
+    """
+    IO(() => reified(spec))
+
+
+__all__ = [
+    "AnalyzeException",
+    "DifferentTypes",
+    "DropAppliedToNonAppend",
+    "DropIndexOverflow",
+    "DropMaxViolation",
+    "maxRecursion",
+    "reified",
+    "reify",
+    "TooMuchRecursion",
+]

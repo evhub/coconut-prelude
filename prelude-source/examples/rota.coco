@@ -1,0 +1,224 @@
+"""
+A café's rota for a week (Data.SBV): who works when, with as few shifts as possible
+that somebody would rather not have, and then as fairly as possible. If there's no such
+rota, it says which of the rules can't all be kept.
+
+    python -m prelude.examples.rota people.txt
+
+Each line has somebody's name, how many shifts they can have at most, and the days or
+shifts when they can't work (`!sat`), or would rather not (`?mon-early`):
+
+    Ana 4 !sat !sun ?mon-early
+    Ben 3 ?fri-late
+
+Two people are needed for every shift, and nobody has a late shift before an early one.
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Data.SBV import (
+    constrain,
+    free,
+    getModelValue,
+    ite,
+    Lexicographic,
+    literal,
+    minimize,
+    namedConstraint,
+    optimize,
+    OptimizeResult,
+    runSMT,
+    SBool,
+    sBool,
+    SInteger,
+    sNot,
+    sOr,
+    Symbolic,
+)
+from prelude.Data.SBV.Control import checkSat, getUnsatCore, query, Unsat
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Environment import getArgs, getProgName
+from prelude.System.Exit import die
+
+_TIMES = ("early", "late")
+_DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+_SHIFTS = tuple(f"{day}-{time}" for day in _DAYS for time in _TIMES)
+_NEEDED = 2
+
+data Person(name: str, most: int, cannot: str[], ratherNot: str[])
+
+#: whether somebody has a shift, by their name and the shift's
+type Plan = T.Mapping[(str; str), SBool]
+
+
+def parse(text: str) -> Person[]? =
+    """The people in a text, or None if it isn't one of them."""
+    None if None in people else T.cast(type Person[], people) where:
+        people = [_person(line.split()) for line in text.splitlines() if line.strip()]
+
+
+case def _person:
+    type(words: T.List[str]) -> Person?
+    case(
+        [name, most] + wishes,
+        if most.isdecimal() and all(map(_is_wish, wishes))
+    ) = Person(
+        name,
+        int(most),
+        [x[1:] for x in wishes if x[0] == "!"],
+        [x[1:] for x in wishes if x[0] == "?"],
+    )
+    case(_) = None
+
+
+def _is_wish(word: str) -> bool = word[0] in "!?" and word[1:] in (*_DAYS, *_SHIFTS)
+
+
+def _at(plan: Plan, name: str, when: str) -> T.List[SBool] =
+    """Whether somebody has each of a day's shifts, or one that's named."""
+    [x for (who, shift), x in plan.items() if who == name and shift.startswith(when)]
+
+
+# What's true of a rota:
+
+
+@do
+async def planned(people: Person[]) -> Symbolic[Plan]:
+    keys = [(person.name, shift) for person in people for shift in _SHIFTS]
+    found = await mapM(key => sBool(" ".join(key)), keys)
+    return pure(dict(zip(keys, found)))
+
+
+def rules(people: Person[], plan: Plan) -> T.List[(str; SBool)] = [
+    *(
+        (f"{shift} needs {_NEEDED} people", _how_many(
+            plan[person.name, shift] for person in people
+        ) >= _NEEDED)
+        for shift in _SHIFTS
+    ),
+    *(
+        (f"{name}'s limit is {most}", _how_many(_at(plan, name, "")) <= most)
+        for name, most, _, _ in people
+    ),
+    *(
+        (f"{person.name} can't work on {when}", sNot(sOr(_at(plan, person.name, when))))
+        for person in people
+        for when in person.cannot
+    ),
+    *(
+        (f"{person.name} can't have {late} and then {early}", sNot(
+            plan[person.name, late] & plan[person.name, early]
+        ))
+        for person in people
+        for late, early in groupsof(2, _SHIFTS[1:-1])
+    ),
+]
+
+
+def _how_many(conditions: SBool$[]) -> SInteger =
+    sum((ite(x, literal(1), literal(0)) for x in conditions), literal(0))
+
+
+def fair(
+    people: Person[],
+    plan: Plan,
+    least: SInteger,
+    most: SInteger,
+) -> T.List[SBool] =
+    """That everybody has at least and at most so many shifts."""
+    [
+        bound
+        for person in people
+        for shifts in [_how_many(_at(plan, person.name, ""))]
+        for bound in (least <= shifts, shifts <= most)
+    ]
+
+
+@do
+async def best(people: Person[]) -> Symbolic[Unit]:
+    """The fewest shifts that somebody would rather not have, and then the fairest rota."""
+    plan = await planned(people)
+    least = await free(int, "least")
+    most = await free(int, "most")
+    await mapM_(constrain, [
+        *map(.[1], rules(people, plan)), *fair(people, plan, least, most)
+    ])
+    await minimize("unwanted", _how_many(
+        x for person in people for when in person.ratherNot
+        for x in _at(plan, person.name, when)
+    ))
+    return minimize("difference", most - least)
+
+
+@do
+async def conflict(people: Person[]) -> Symbolic[T.List[str]]:
+    """Rules that can't all be kept, if there are any."""
+    plan = await planned(people)
+    await mapM_(rule => namedConstraint(*rule), rules(people, plan))
+    answer = await query(checkSat)
+    return query(getUnsatCore) if answer == Unsat() else pure([])
+
+
+# Showing it:
+
+
+def shown(people: Person[], found: OptimizeResult) -> str:
+    """A rota, with a line for each day."""
+    value = name => fromMaybe(0, getModelValue(name, found))
+    working = shift => [p.name for p in people if value(f"{p.name} {shift}")]
+    width = max(len(", ".join(working(shift))) for shift in _SHIFTS)
+    lines = [
+        f"{day}   {names[0]:{width}}   {names[1]}".rstrip()
+        for day in _DAYS
+        for names in [[", ".join(working(f"{day}-{time}")) for time in _TIMES]]
+    ]
+    unwanted = value("unwanted")
+    return "\n".join([
+        f"      {_TIMES[0]:{width}}   {_TIMES[1]}",
+        *lines,
+        "",
+        "Nobody has a shift that they'd rather not have." if unwanted == 0
+        else f"Shifts that somebody would rather not have: {unwanted}",
+        "",
+    ])
+
+
+@do
+async def report(people: Person[]) -> IO[str]:
+    broken = await runSMT(conflict(people))
+    return pure("".join([
+        "There's no such rota, because these can't all be true:\n\n",
+        *(f"  {rule}\n" for rule in broken),
+    ])) if broken else optimize(Lexicographic(), best(people)).__fmap__(shown$(people))
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    name = await getProgName
+    path = await (pure(args[0]) if len(args) == 1 else die(f"usage: {name} people.txt"))
+    people = parse(await readFile(path))
+    return putStr(await report(people)) if people else (
+        die(
+            "each line has a name, a number of shifts, and wishes like !sat or ?mon-early"
+        )
+    )
+
+
+if __name__ == "__main__":
+    unIO(main())
+
+__all__ = [
+    "best",
+    "conflict",
+    "fair",
+    "main",
+    "parse",
+    "Person",
+    "Plan",
+    "planned",
+    "report",
+    "rules",
+    "shown",
+]

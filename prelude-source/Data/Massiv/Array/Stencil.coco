@@ -1,0 +1,431 @@
+"""
+Data.Massiv.Array.Stencil: arrays where each element depends on those around one of another array.
+
+    blur = avgStencil((3, 3))
+    computeAs(P, mapStencil(Edge(), blur, image))
+
+A stencil is a function that gets another one, which finds what's next to an element: for a
+matrix, get((0, 1)) is the one to the right. It also has a size, and says where in it the element
+itself is, so that only what's near the border has to be checked, where a Border says what there
+is outside.
+
+    life = makeStencil((3, 3), (1, 1), get => (...))
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.Data.Massiv.Core import (
+    Array,
+    Border,
+    borderIndex,
+    DW,
+    Edge,
+    fromDims,
+    indices,
+    isSafeIndex,
+    liftIndex,
+    liftIndex2,
+    liftSz2,
+    oneSz,
+    pulled,
+    relabeled,
+    SomeSize,
+    Sz,
+    toDims,
+    toLinearIndex,
+    toSz,
+    zeroIndex,
+    zeroSz,
+)
+
+
+data Stencil[E, A](size: Sz, center: T.Any, func: (T.Any -> E) -> A):
+    """
+    data Stencil ix e a
+    -- also a Functor, and stencils can be added, multiplied, and so on
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Stencil[E, B] =
+        Stencil(self.size, self.center, get => func(self.func(get)))
+
+    def __contramap__(self, func: T.Any -> E) -> Stencil[T.Any, A] = lmapStencil(
+        func, self
+    )
+
+    def __dimap__(self, before: T.Any -> E, after: A -> T.Any) -> Stencil[T.Any, T.Any] =
+        dimapStencil(before, after, self)
+
+    def __ap__(self, other: Stencil[T.Any, T.Any]) -> Stencil[E, T.Any] =
+        _both((f, x) => T.cast(T.Any, f)(x), self, other)
+
+    def __add__(self, other: T.Any) -> T.Any = _both((+), self, other)
+    def __radd__(self, other: T.Any) -> T.Any = self.__fmap__((other+.))
+    def __sub__(self, other: T.Any) -> T.Any = _both((-), self, other)
+    def __rsub__(self, other: T.Any) -> T.Any = self.__fmap__((other-.))
+    def __mul__(self, other: T.Any) -> T.Any = _both((*), self, other)
+    def __rmul__(self, other: T.Any) -> T.Any = self.__fmap__((other*.))
+    def __truediv__(self, other: T.Any) -> T.Any = _both((/), self, other)
+    def __neg__(self) -> T.Any = self.__fmap__(x => -T.cast(T.Any, x))
+
+
+def _both(
+    func: (T.Any, T.Any) -> T.Any,
+    a: Stencil[T.Any, T.Any],
+    b: T.Any,
+) -> Stencil[T.Any, T.Any]:
+    """Two stencils at once, which need room for both; or one and a constant."""
+    if not b `isinstance` Stencil:
+        return a.__fmap__(func$(?, b))
+    center = liftIndex2(max, a.center, b.center)
+    after = liftIndex2(
+        max,
+        liftIndex2((-), a.size.unSz, a.center),
+        liftIndex2((-), b.size.unSz, b.center),
+    )
+    return Stencil(
+        toSz(liftIndex2((+), center, after)),
+        center,
+        get => func(a.func(get), b.func(get)),
+    )
+
+
+def makeStencil[A](
+    sz: SomeSize,
+    center: T.Any,
+    func: (T.Any -> T.Any) -> A,
+) -> Stencil[T.Any, A] =
+    """
+    makeStencil :: Index ix => Sz ix -> ix -> ((ix -> e) -> a) -> Stencil ix e a
+    """
+    Stencil(toSz(sz), center, func)
+
+
+def getStencilSize(stencil: Stencil[T.Any, T.Any]) -> Sz = stencil.size
+def getStencilCenter(stencil: Stencil[T.Any, T.Any]) -> T.Any = stencil.center
+
+
+data Padding[E](
+    paddingFromOrigin: SomeSize,
+    paddingFromBottom: SomeSize,
+    paddingWithElement: Border[E],
+):
+    """
+    data Padding ix e = Padding
+      { paddingFromOrigin :: Sz ix, paddingFromBottom :: Sz ix, paddingWithElement :: Border e }
+    -- how much to add before and after an array, where 0 is none along any dimension
+    """
+
+
+#: noPadding :: Index ix => Padding ix e
+noPadding: Padding[T.Any] = Padding(0, 0, Edge())
+
+
+def samePadding[E](stencil: Stencil[E, T.Any], border: Border[E]) -> Padding[E] =
+    """
+    samePadding :: Index ix => Stencil ix e a -> Border e -> Padding ix e
+    -- as much as it takes for the result to be as large as the array
+    """
+    Padding(
+        toSz(stencil.center),
+        toSz(liftIndex2((size, i) => size - i - 1, stencil.size.unSz, stencil.center)),
+        border,
+    )
+
+
+def mapStencil[Ix, E, A](
+    border: Border[E],
+    stencil: Stencil[E, A],
+    arr: Array[Ix, E],
+) -> Array[Ix, A] =
+    """
+    mapStencil :: (Index ix, Manifest r e) => Border e -> Stencil ix e a -> Array r ix e -> Array DW ix a
+    """
+    applyStencil(samePadding(stencil, border), stencil, arr)
+
+
+def applyStencil[Ix, E, A](
+    padding: Padding[E],
+    stencil: Stencil[E, A],
+    arr: Array[Ix, E],
+) -> Array[Ix, A]:
+    """
+    applyStencil :: (Index ix, Manifest r e) => Padding ix e -> Stencil ix e a -> Array r ix e -> Array DW ix a
+    """
+    dimensions = arr.size.dimensions
+    before, after = [
+        zeroSz(dimensions) if sz == 0 else toSz(sz)
+        for sz in (padding.paddingFromOrigin, padding.paddingFromBottom)
+    ]
+    inside = liftSz2((size, step) => size - step + 1, arr.size, stencil.size)
+    sz = Sz(*(
+        a + n + b - k + 1
+        for a, n, b, k in zip(
+            tuple(before), tuple(arr.size), tuple(after), tuple(stencil.size)
+        )
+    ))
+    # Where in the array the element for an index is:
+    offset = liftIndex2((-), stencil.center, before.unSz)
+    values, func = arr.values, stencil.func
+
+    # How far apart two elements are if all of both's surroundings are inside:
+    distance = memoize(None)(toLinearIndex$(arr.size))
+
+    def near(ix: T.Any) -> A =
+        """An element near the border."""
+        func(
+            step => borderIndex(
+                padding.paddingWithElement, arr, liftIndex2((+), at, step)
+            )
+        ) where:
+            at = liftIndex2((+), ix, offset)
+
+    def within(place: int) -> A = func(step => values[place + distance(step)])
+
+    def at(ix: T.Any) -> A = (
+        within(toLinearIndex(arr.size, liftIndex2((+), ix, offset)))
+        if isSafeIndex(inside, liftIndex2((-), ix, before.unSz))
+        else near(ix)
+    )
+
+    *outer, width = tuple(sz)
+    start = tuple(before)[-1]
+    stop = start + tuple(inside)[-1]
+
+    def row(ix: T.Any) -> A$[] =
+        """A row of elements, in the middle of which only the place changes."""
+        (
+            map(near, whole) if stop == start or not all(
+                0 <= i - a < n for i, a, n in zip(ix, tuple(before), tuple(inside))
+            )
+            else flatten([
+                map(near, whole[:start]),
+                map(within, range(first, first + stop - start)),
+                map(near, whole[stop:]),
+            ])
+        ) where:
+            whole = [fromDims((*ix, i)) for i in range(width)]
+            first = toLinearIndex(
+                arr.size, liftIndex2((+), fromDims((*ix, start)), offset)
+            )
+
+    return relabeled(DW, pulled(
+        arr.comp,
+        sz,
+        at,
+        () => flatten(
+            map(row, [toDims(ix) for ix in indices(Sz(*outer))] if outer else [()])
+        ),
+    ))
+
+
+def makeWindowedArray[Ix, E](
+    arr: Array[Ix, E],
+    start: Ix,
+    sz: SomeSize,
+    func: Ix -> E,
+) -> Array[Ix, E] =
+    """
+    makeWindowedArray :: (Index ix, Source r e) => Array r ix e -> ix -> Sz ix -> (ix -> e) -> Array DW ix e
+    -- an array with other elements inside of a window
+    """
+    relabeled(DW, pulled(arr.comp, arr.size, ix => (
+        func(ix) if isSafeIndex(sz, liftIndex2((-), ix, start)) else arr.at(ix)
+    )))
+
+
+# Stencils for folding, whose first element is the one that they're for:
+
+
+def idStencil(dimensions: int = 2) -> Stencil[T.Any, T.Any] =
+    """
+    idStencil :: Index ix => Stencil ix e e
+    """
+    Stencil(oneSz(dimensions), zeroIndex(dimensions), get => get(zeroIndex(dimensions)))
+
+
+def foldlStencil[A, E](func: (A, E) -> A, acc: A, sz: SomeSize) -> Stencil[E, A] =
+    """
+    foldlStencil :: Index ix => (a -> e -> a) -> a -> Sz ix -> Stencil ix e a
+    """
+    _folding(sz, xs => reduce(func, xs, acc))
+
+
+def foldrStencil[A, E](func: (E, A) -> A, acc: A, sz: SomeSize) -> Stencil[E, A] =
+    """
+    foldrStencil :: Index ix => (e -> a -> a) -> a -> Sz ix -> Stencil ix e a
+    """
+    _folding(sz, xs => reduce((x, y) => func(y, x), reversed(tuple(xs)), acc))
+
+
+def _folding(sz: SomeSize, func: T.Any$[] -> T.Any) -> Stencil[T.Any, T.Any] =
+    Stencil(
+        toSz(sz), zeroIndex(toSz(sz).dimensions), get => func(map(get, places))
+    ) where:
+        places = list(indices(sz))
+
+
+def foldStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    foldStencil :: (Monoid e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    foldlStencil(mappend, mempty, sz)
+
+
+def maxStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    maxStencil :: (Bounded e, Ord e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    _folding(sz, max)
+
+
+def minStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    minStencil :: (Bounded e, Ord e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    _folding(sz, min)
+
+
+def sumStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    sumStencil :: (Num e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    _folding(sz, xs => reduce((+), xs))
+
+
+def productStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    productStencil :: (Num e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    _folding(sz, xs => reduce((*), xs))
+
+
+def avgStencil(sz: SomeSize) -> Stencil[T.Any, T.Any] =
+    """
+    avgStencil :: (Fractional e, Index ix) => Sz ix -> Stencil ix e e
+    """
+    sumStencil(sz) / toSz(sz).totalElem
+
+
+def dimapStencil[A, B, C, D](
+    before: A -> B,
+    after: C -> D,
+    stencil: Stencil[B, C],
+) -> Stencil[A, D] =
+    """
+    dimapStencil :: (c -> d) -> (a -> b) -> Stencil ix d a -> Stencil ix c b
+    """
+    Stencil(
+        stencil.size,
+        stencil.center,
+        get => after(stencil.func(step => before(get(step)))),
+    )
+
+
+def lmapStencil[A, B, C](func: A -> B, stencil: Stencil[B, C]) -> Stencil[A, C] =
+    """
+    lmapStencil :: (c -> d) -> Stencil ix d a -> Stencil ix c a
+    """
+    dimapStencil(func, ident, stencil)
+
+
+def rmapStencil[A, B, C](func: B -> C, stencil: Stencil[A, B]) -> Stencil[A, C] =
+    """
+    rmapStencil :: (a -> b) -> Stencil ix e a -> Stencil ix e b
+    """
+    stencil.__fmap__(func)
+
+
+# Convolution, whose kernels are turned around, and correlation, which goes as they are:
+
+
+def makeConvolutionStencil(
+    sz: SomeSize,
+    center: T.Any,
+    func: ((T.Any, T.Any, T.Any) -> T.Any, T.Any) -> T.Any,
+) -> Stencil[T.Any, T.Any] =
+    """
+    makeConvolutionStencil :: (Index ix, Num e) => Sz ix -> ix -> ((ix -> e -> e -> e) -> e -> e) -> Stencil ix e e
+    -- the function gets another one, which adds an element times a number to what there is already:
+    --  makeConvolutionStencil((3, 3), (1, 1), (f, acc) => f((1, 0), 4, f((0, 1), 2, acc)))
+    """
+    Stencil(toSz(sz), liftIndex2((n, i) => n - 1 - i, toSz(sz).unSz, center), get => (
+        func((step, k, acc) => get(liftIndex((i) => -i, step)) * k + acc, 0)
+    ))
+
+
+def makeCorrelationStencil(
+    sz: SomeSize,
+    center: T.Any,
+    func: ((T.Any, T.Any, T.Any) -> T.Any, T.Any) -> T.Any,
+) -> Stencil[T.Any, T.Any] =
+    """
+    makeCorrelationStencil :: (Index ix, Num e) => Sz ix -> ix -> ((ix -> e -> e -> e) -> e -> e) -> Stencil ix e e
+    """
+    Stencil(toSz(sz), center, get => func((step, k, acc) => get(step) * k + acc, 0))
+
+
+def makeConvolutionStencilFromKernel(
+    kernel: Array[T.Any, T.Any],
+) -> Stencil[T.Any, T.Any] =
+    """
+    makeConvolutionStencilFromKernel :: (Manifest r e, Index ix, Num e) => Array r ix e -> Stencil ix e e
+    -- its center is the kernel's, or the element after that if a size is even
+    """
+    _from_kernel(kernel, liftIndex2((n, i) => n - 1 - i, kernel.size.unSz, middle), (
+        ix => liftIndex2((-), middle, ix)
+    )) where:
+        middle = liftIndex((.//2), kernel.size.unSz)
+
+
+def makeCorrelationStencilFromKernel(
+    kernel: Array[T.Any, T.Any],
+) -> Stencil[T.Any, T.Any] =
+    """
+    makeCorrelationStencilFromKernel :: (Manifest r e, Index ix, Num e) => Array r ix e -> Stencil ix e e
+    """
+    _from_kernel(kernel, middle, ix => liftIndex2((-), ix, middle)) where:
+        middle = liftIndex((.//2), kernel.size.unSz)
+
+
+def _from_kernel(
+    kernel: Array[T.Any, T.Any],
+    center: T.Any,
+    place: T.Any -> T.Any,
+) -> Stencil[T.Any, T.Any] =
+    Stencil(
+        kernel.size, center, get => reduce((+), (get(step) * k for step, k in found))
+    ) where:
+        found = [
+            (place(ix), k) for ix, k in zip(indices(kernel.size), kernel.elements())
+        ]
+
+
+__all__ = [
+    "applyStencil",
+    "avgStencil",
+    "dimapStencil",
+    "foldlStencil",
+    "foldrStencil",
+    "foldStencil",
+    "getStencilCenter",
+    "getStencilSize",
+    "idStencil",
+    "lmapStencil",
+    "makeConvolutionStencil",
+    "makeConvolutionStencilFromKernel",
+    "makeCorrelationStencil",
+    "makeCorrelationStencilFromKernel",
+    "makeStencil",
+    "makeWindowedArray",
+    "mapStencil",
+    "maxStencil",
+    "minStencil",
+    "noPadding",
+    "Padding",
+    "productStencil",
+    "rmapStencil",
+    "samePadding",
+    "Stencil",
+    "sumStencil",
+]

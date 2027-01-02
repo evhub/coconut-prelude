@@ -1,0 +1,312 @@
+"""
+Data.SBV.Solver.Simplex: whether linear inequalities can all be true, by the simplex method as
+SMT solvers have it (Dutertre and de Moura, A Fast Linear-Arithmetic Solver for DPLL(T)):
+bounds can be added and taken back, and when they contradict each other, it's known which of
+them do.
+"""
+
+import typing as T
+from fractions import Fraction
+
+
+#: a number, and how many times something that's smaller than any number to add to it, so that
+#: x < 3 is that x is at most (3, -1)
+type Near = (T.Any; T.Any)
+
+#: a bound of a variable, and the literal that's true because of which there is one
+type _Bound = (Near; int)
+
+#: a sum of variables with their factors
+type Linear = T.Dict[int, T.Any]
+
+#: the literals of bounds that can't all be true
+type Conflict = T.List[int]
+
+
+def exact(x: T.Any) -> T.Any =
+    """A number as an int if it's one, which is faster."""
+    x.numerator if x.denominator == 1 else x
+
+
+def ratio(x: T.Any, y: T.Any) -> T.Any =
+    exact(Fraction(x, 1) / y)
+
+
+def near(x: T.Any, by: int = 0) -> Near = (x, by)
+
+
+def _moved(x: Near, factor: T.Any, y: Near) -> Near =
+    """x + factor * y"""
+    (exact(x[0] + factor * y[0]), exact(x[1] + factor * y[1]))
+
+
+class Simplex:
+    """
+    Variables, some of which are sums of the others, and bounds of them. The sums' variables (the
+    basic ones) change all the time.
+    """
+
+    def __init__(self) -> None:
+        #: what each variable is now, which is always within its bounds for those that aren't basic
+        self.values: T.List[Near] = []  # NOQA (initialization)
+        self.lower: T.List[_Bound?] = []  # NOQA (initialization)
+        self.upper: T.List[_Bound?] = []  # NOQA (initialization)
+        #: each basic variable, as a sum of others
+        self.rows: T.Dict[int, Linear] = {}  # NOQA (initialization)
+        #: which rows each variable is in
+        self.columns: T.List[T.Set[int]] = []  # NOQA (initialization)
+        #: the bounds that were there before the newer ones, and which literal each of those is from
+        self.changes: T.List[(int; bool; _Bound?; int)] = []  # NOQA (initialization)
+        #: the basic variables that could be outside of their bounds
+        self.suspects: T.Set[int] = set()  # NOQA (initialization)
+
+    def variable(self) -> int:
+        """A new variable."""
+        self.values.append((0, 0))  # NOQA (a solver's state)
+        self.lower.append(None)  # NOQA (a solver's state)
+        self.upper.append(None)  # NOQA (a solver's state)
+        self.columns.append(set())  # NOQA (a solver's state)
+        return len(self.values) - 1
+
+    def sum(self, parts: Linear) -> int:
+        """A new variable that's a sum of others."""
+        new = self.variable()
+        row: Linear = {}
+
+        def add(var: int, factor: T.Any) -> None:
+            if var in self.rows:
+                self.add_to(row, factor, self.rows[var])
+            else:
+                self.add_to(row, factor, {var: 1})
+
+        consume(starmap(add, parts.items()))
+        self.put_row(new, row)
+        self.values[new] = self.worth(row)  # NOQA (a solver's state)
+        return new
+
+    def add_to(self, row: Linear, factor: T.Any, other: Linear) -> None:
+        """Add a multiple of a sum to another one, in place."""
+        consume(starmap(self.add_part$(row, factor), other.items()))
+
+    def add_part(self, row: Linear, factor: T.Any, var: int, part: T.Any) -> None:
+        total = exact(row.get(var, 0) + factor * part)
+        if total:
+            row[var] = total  # NOQA (a solver's state)
+        else:
+            row.pop(var, None)  # NOQA (a solver's state)
+
+    def put_row(self, var: int, row: Linear) -> None:
+        self.rows[var] = row  # NOQA (a solver's state)
+        consume(self.columns[x].add(var) for x in row)
+
+    def worth(self, row: Linear) -> Near =
+        """What a sum is now."""
+        (
+            exact(sum(factor * self.values[x][0] for x, factor in row.items())),
+            exact(sum(factor * self.values[x][1] for x, factor in row.items())),
+        )
+
+    # Bounds:
+
+    def at_most(self, var: int, limit: Near, literal: int) -> Conflict?:
+        """Add that a variable is at most so much; or what that contradicts."""
+        now, other = self.upper[var], self.lower[var]
+        if now is not None and now[0] <= limit:
+            return None
+        if other is not None and limit < other[0]:
+            return [literal, other[1]]
+        self.changes.append((var, True, now, literal))  # NOQA (a solver's state)
+        self.upper[var] = (limit, literal)  # NOQA (a solver's state)
+        self.noticed(var, limit if self.values[var] > limit else None)
+        return None
+
+    def at_least(self, var: int, limit: Near, literal: int) -> Conflict?:
+        now, other = self.lower[var], self.upper[var]
+        if now is not None and now[0] >= limit:
+            return None
+        if other is not None and limit > other[0]:
+            return [literal, other[1]]
+        self.changes.append((var, False, now, literal))  # NOQA (a solver's state)
+        self.lower[var] = (limit, literal)  # NOQA (a solver's state)
+        self.noticed(var, limit if self.values[var] < limit else None)
+        return None
+
+    def noticed(self, var: int, limit: Near?) -> None:
+        """A variable has to be somewhere else, if it isn't a basic one that waits for a check."""
+        if limit is not None:
+            if var in self.rows:
+                self.suspects.add(var)  # NOQA (a solver's state)
+            else:
+                self.move(var, _moved(limit, -1, self.values[var]))
+
+    def take_back(self, size: int) -> None:
+        """Take the newest changes back, until there are so many left."""
+        while len(self.changes) > size:
+            self.undo(*self.changes.pop())  # NOQA (a solver's state)
+
+    def undo(self, var: int, is_upper: bool, before: _Bound?, _literal: int) -> None:
+        if is_upper:
+            self.upper[var] = before  # NOQA (a solver's state)
+        else:
+            self.lower[var] = before  # NOQA (a solver's state)
+
+    # Solving:
+
+    def move(self, var: int, by: Near) -> None:
+        """Add to a variable that isn't basic, and so to those that are sums with it."""
+        self.values[var] = _moved(self.values[var], 1, by)  # NOQA (a solver's state)
+        consume(self.follow(row, self.rows[row][var], by) for row in self.columns[var])
+
+    def follow(self, row: int, factor: T.Any, by: Near) -> None:
+        self.values[row] = _moved(self.values[row], factor, by)  # NOQA (a solver's state)
+        self.suspects.add(row)  # NOQA (a solver's state)
+
+    def pivot(self, basic: int, other: int) -> None:
+        """Swap a basic variable with one of its row: that one is the sum now."""
+        row = self.rows.pop(basic)  # NOQA (a solver's state)
+        factor = row.pop(other)  # NOQA (a solver's state)
+        consume(self.columns[x].discard(basic) for x in (*row, other))
+        new: Linear = {
+            basic: ratio(1, factor), **{x: ratio(-y, factor) for x, y in row.items()}
+        }
+        users = list(self.columns[other])
+        consume(self.replace(user, other, new) for user in users)
+        self.columns[other] = set()  # NOQA (a solver's state)
+        self.put_row(other, new)
+
+    def replace(self, user: int, var: int, new: Linear) -> None:
+        """Put a sum in the place of a variable, in another sum."""
+        row = self.rows[user]
+        factor = row.pop(var)  # NOQA (a solver's state)
+        before = [x for x in new if x in row]
+        self.add_to(row, factor, new)
+        consume(self.columns[x].add(user) for x in new if x in row)
+        consume(self.columns[x].discard(user) for x in before if x not in row)
+
+    def outside(self, var: int) -> (bool; Near)?:
+        """Whether a variable is above or below its bounds (and the bound), or neither."""
+        value, low, high = self.values[var], self.lower[var], self.upper[var]
+        return (
+            (False, low[0]) if low is not None and value < low[0]
+            else (True, high[0]) if high is not None and value > high[0]
+            else None
+        )
+
+    def check(self) -> Conflict?:
+        """Find values within all bounds, or the literals of bounds that contradict each other."""
+        conflict: T.List[Conflict] = []
+        while self.suspects and not conflict:
+            conflict.extend(self.repair(min(self.suspects)))  # NOQA (only used here)
+        return conflict[0] if conflict else None
+
+    def repair(self, basic: int) -> T.List[Conflict]:
+        """Bring a basic variable back within its bounds."""
+        problem = self.outside(basic) if basic in self.rows else None
+        if problem is None:
+            self.suspects.discard(basic)  # NOQA (a solver's state)
+            return []
+        above, limit = problem
+        row = self.rows[basic]
+        # (always the first one that can move, so that this ends)
+        other = min(
+            (x for x, y in row.items() if self.can_move(x, (y > 0) != above)),
+            default=None,
+        )
+        if other is None:
+            bound = self.upper[basic] if above else self.lower[basic]
+            return [[
+                T.cast(T.Any, bound)[1],
+                *(
+                    T.cast(T.Any, self.upper[x] if (y > 0) != above else self.lower[x])[
+                        1
+                    ]
+                    for x, y in row.items()
+                ),
+            ]]
+        factor = row[other]
+        gap = _moved(limit, -1, self.values[basic])
+        by = (ratio(gap[0], factor), ratio(gap[1], factor))
+        self.move(other, by)
+        self.pivot(basic, other)
+        self.suspects.add(other)  # NOQA (a solver's state)
+        return []
+
+    def can_move(self, var: int, up: bool) -> bool =
+        """Whether a variable isn't at the end of its bounds."""
+        (bound is None or self.values[var] < bound[0]) if up else (
+            bound is None or self.values[var] > bound[0]
+        ) where:
+            bound = self.upper[var] if up else self.lower[var]
+
+    def maximize(self, var: int) -> Near?:
+        """
+        Move the variables so that one of them is as large as it can be while all of the bounds
+        hold (which they have to already), or None if there's no limit.
+        """
+        if var not in self.rows:
+            if not self.columns[var]:
+                end = self.upper[var]
+                if end is not None:
+                    self.move(var, _moved(end[0], -1, self.values[var]))
+                return None if end is None else end[0]
+            # (as a sum, it can be followed while others change)
+            self.pivot(min(self.columns[var]), var)
+        row = self.rows[var]
+        other = min((x for x, y in row.items() if self.can_move(x, y > 0)), default=None)
+        if other is None:
+            return self.values[var]
+        up = row[other] > 0
+        own = self.upper[other] if up else self.lower[other]
+        steps = [
+            *([] if own is None else [(_distance(self.values[other], own[0], 1), -1)]),
+            *(
+                (_distance(self.values[user], bound[0], factor), user)
+                for user in self.columns[other]
+                for factor in (self.rows[user][other],)
+                for bound in (
+                    self.upper[user] if (factor > 0) == up else self.lower[user],
+                )
+                if bound is not None
+            ),
+        ]
+        if not steps:
+            return None
+        far = min(steps, key=(found => ((abs_(found[0])), found[1])))
+        self.move(other, far[0])
+        if far[1] == var:
+            return self.values[var]
+        if far[1] >= 0:
+            self.pivot(far[1], other)
+        return self.maximize(var)
+
+    def smallest(self) -> Fraction:
+        """A number that's small enough to stand for what's smaller than any number."""
+        limits = [
+            Fraction(exact(a[0] - b[0])) / (b[1] - a[1])
+            for var, value in enumerate(self.values)
+            for a, b in (
+                *(
+                    []
+                    if self.lower[var] is None
+                    else [(value, T.cast(T.Any, self.lower[var])[0])]
+                ),
+                *(
+                    []
+                    if self.upper[var] is None
+                    else [(T.cast(T.Any, self.upper[var])[0], value)]
+                ),
+            )
+            if a[1] < b[1]
+        ]
+        return min([Fraction(1), *limits])
+
+
+def _distance(now: Near, limit: Near, factor: T.Any) -> Near =
+    (ratio(gap[0], factor), ratio(gap[1], factor)) where:
+        gap = _moved(limit, -1, now)
+
+
+def abs_(x: Near) -> Near = (-x[0], -x[1]) if x < (0, 0) else x
+
+
+__all__ = ["Conflict", "Linear", "Near", "Simplex", "exact", "near", "ratio"]

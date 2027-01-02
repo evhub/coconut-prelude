@@ -1,0 +1,702 @@
+"""
+Data.Massiv.Array.Numeric: arithmetic with whole arrays.
+
+The operators with ! raise a SizeMismatchException if the sizes differ, and those with dots at
+both ends give it to any MonadThrow (Maybe, Either, IO, …). A dot at one end says where the array
+is, and the other argument is a number. They have to be imported by name:
+
+    from prelude.Data.Massiv.Array import operator !+!, operator .*, operator !><!
+    a !+! (b .* 2)
+    a !><! b    # matrix multiplication
+
+Python's own operators work too, element by element: a + b * 2.
+"""
+
+import math as _math
+import operator as _operator
+import typing as T
+
+from prelude.base import num as _num
+from prelude.base.foldable import toList
+from prelude.Data.Massiv.Array.Ops.Construct import makeArray
+from prelude.Data.Massiv.Core import (
+    Array,
+    B,
+    Comp,
+    DL,
+    likeIt,
+    manifest,
+    mapped,
+    Matrix,
+    P,
+    pulled,
+    relabeled,
+    Seq,
+    SizeMismatchException,
+    Sz,
+    throwing,
+    Vector,
+    zipped,
+)
+
+
+type _Any = Array[T.Any, T.Any]
+
+
+_zippedM = throwing(zipped)
+
+
+operator !+!
+operator .+.
+operator .+
+operator +.
+operator !-!
+operator .-.
+operator .-
+operator -.
+operator !*!
+operator .*.
+operator .*
+operator *.
+operator !/!
+operator ./.
+operator ./
+operator /.
+operator .^
+operator .^^
+operator .**
+
+
+def (a: _Any) !+! (b: _Any) -> _Any =
+    """
+    (!+!) :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e -> Array r ix e
+    """
+    zipped((+), a, b)
+
+
+def (a: _Any) .+. (b: _Any) -> T.Any =
+    """
+    (.+.) :: (Index ix, Numeric r e, MonadThrow m) => Array r ix e -> Array r ix e -> m (Array r ix e)
+    """
+    _zippedM((+), a, b)
+
+
+def (a: _Any) .+ (x: T.Any) -> _Any =
+    """
+    (.+) :: (Index ix, Numeric r e) => Array r ix e -> e -> Array r ix e
+    """
+    mapped((. + x), a)
+
+
+def (x: T.Any) +. (a: _Any) -> _Any =
+    """
+    (+.) :: (Index ix, Numeric r e) => e -> Array r ix e -> Array r ix e
+    """
+    mapped((x + .), a)
+
+
+def (a: _Any) !-! (b: _Any) -> _Any =
+    """
+    (!-!) :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e -> Array r ix e
+    """
+    zipped((-), a, b)
+
+
+def (a: _Any) .-. (b: _Any) -> T.Any =
+    """
+    (.-.) :: (Index ix, Numeric r e, MonadThrow m) => Array r ix e -> Array r ix e -> m (Array r ix e)
+    """
+    _zippedM((-), a, b)
+
+
+def (a: _Any) .- (x: T.Any) -> _Any =
+    """
+    (.-) :: (Index ix, Numeric r e) => Array r ix e -> e -> Array r ix e
+    """
+    mapped((. - x), a)
+
+
+def (x: T.Any) -. (a: _Any) -> _Any =
+    """
+    (-.) :: (Index ix, Numeric r e) => e -> Array r ix e -> Array r ix e
+    """
+    mapped((x - .), a)
+
+
+def (a: _Any) !*! (b: _Any) -> _Any =
+    """
+    (!*!) :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e -> Array r ix e
+    """
+    zipped((*), a, b)
+
+
+def (a: _Any) .*. (b: _Any) -> T.Any =
+    """
+    (.*.) :: (Index ix, Numeric r e, MonadThrow m) => Array r ix e -> Array r ix e -> m (Array r ix e)
+    """
+    _zippedM((*), a, b)
+
+
+def (a: _Any) .* (x: T.Any) -> _Any =
+    """
+    (.*) :: (Index ix, Numeric r e) => Array r ix e -> e -> Array r ix e
+    """
+    mapped((. * x), a)
+
+
+def (x: T.Any) *. (a: _Any) -> _Any =
+    """
+    (*.) :: (Index ix, Numeric r e) => e -> Array r ix e -> Array r ix e
+    """
+    mapped((x * .), a)
+
+
+def (a: _Any) !/! (b: _Any) -> _Any =
+    """
+    (!/!) :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e -> Array r ix e
+    """
+    zipped((/), a, b)
+
+
+def (a: _Any) ./. (b: _Any) -> T.Any =
+    """
+    (./.) :: (Index ix, NumericFloat r e, MonadThrow m) => Array r ix e -> Array r ix e -> m (Array r ix e)
+    """
+    _zippedM((/), a, b)
+
+
+def (a: _Any) ./ (x: T.Any) -> _Any =
+    """
+    (./) :: (Index ix, NumericFloat r e) => Array r ix e -> e -> Array r ix e
+    """
+    mapped((. / x), a)
+
+
+def (x: T.Any) /. (a: _Any) -> _Any =
+    """
+    (/.) :: (Index ix, NumericFloat r e) => e -> Array r ix e -> Array r ix e
+    """
+    mapped((x / .), a)
+
+
+def (a: _Any) .^ (n: int) -> _Any =
+    """
+    (.^) :: (Index ix, Numeric r e) => Array r ix e -> Int -> Array r ix e
+    """
+    mapped((. ** n), a)
+
+
+def (a: _Any) .^^ (n: int) -> _Any =
+    """
+    (.^^) :: (Index ix, Numeric r e, Fractional e, Integral b) => Array r ix e -> b -> Array r ix e
+    """
+    mapped((x => x**n if n >= 0 else 1 / x**-n), a)
+
+
+def (a: _Any) .** (b: _Any) -> _Any =
+    """
+    (.**) :: (Source r1 e, Source r2 e, Index ix, Floating e) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped((**), a, b)
+
+
+def _together(func: (T.Any, T.Any) -> T.Any, arrs: T.Any, dimensions: int) -> _Any =
+    """All arrays, element by element, in the representation of the first one."""
+    (
+        manifest(P, Seq(), (0,) * dimensions, ()) if not found
+        else _reduced(found) if found[0].isManifest
+        else reduce(zipped$(func), found)
+    ) where:
+        found: T.List[_Any] = list(toList(arrs))
+        _reduced = xs => likeIt(xs[0], reduce(zipped$(func), xs))
+
+
+def sumArrays_(arrs: T.Any, dimensions: int = 1) -> _Any =
+    """
+    sumArrays' :: (Foldable t, Load r ix e, Numeric r e) => t (Array r ix e) -> Array r ix e
+    -- dimensions are those of the empty array that there is if there are no arrays
+    """
+    _together((+), arrs, dimensions)
+
+
+def productArrays_(arrs: T.Any, dimensions: int = 1) -> _Any =
+    """
+    productArrays' :: (Foldable t, Load r ix e, Numeric r e) => t (Array r ix e) -> Array r ix e
+    """
+    _together((*), arrs, dimensions)
+
+
+sumArraysM = throwing(sumArrays_)
+productArraysM = throwing(productArrays_)
+
+
+# Vectors and matrices:
+
+
+def _dot(xs: T.Any$[], ys: T.Any$[]) -> T.Any = reduce((+), map((*), xs, ys), 0)
+
+
+def dot_(a: Vector[T.Any], b: Vector[T.Any]) -> T.Any:
+    """What !.! does."""
+    if a.size != b.size:
+        raise SizeMismatchException(a.size, b.size)
+    return _dot(a.elements(), b.elements())
+
+
+dotM = throwing(dot_)
+
+
+def _rows(m: Matrix[T.Any]) -> T.List[T.Tuple[T.Any, ...]] =
+    [values[i * n : (i + 1) * n] for i in range(tuple(m.size)[0])] where:
+        values, n = m.values, tuple(m.size)[1]
+
+
+def _columns(m: Matrix[T.Any]) -> T.List[T.Tuple[T.Any, ...]] =
+    [values[j::n] for j in range(n)] where:
+        values, n = m.values, tuple(m.size)[1]
+
+
+def multiplyMatrixByVector_(m: Matrix[T.Any], v: Vector[T.Any]) -> Vector[T.Any]:
+    """What !>< does."""
+    if tuple(m.size)[1] != len(v):
+        raise SizeMismatchException(m.size, Sz(len(v), 1))
+    return likeIt(
+        m, manifest(B, m.comp, len(_rows(m)), [_dot(row, v.values) for row in _rows(m)])
+    )
+
+
+def multiplyVectorByMatrix_(v: Vector[T.Any], m: Matrix[T.Any]) -> Vector[T.Any]:
+    """What ><! does."""
+    if tuple(m.size)[0] != len(v):
+        raise SizeMismatchException(Sz(1, len(v)), m.size)
+    return likeIt(
+        m,
+        manifest(
+            B,
+            m.comp,
+            tuple(m.size)[1],
+            [_dot(v.values, column) for column in _columns(m)],
+        ),
+    )
+
+
+def multiplyMatrices_(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]:
+    """What !><! does."""
+    if tuple(a.size)[1] != tuple(b.size)[0]:
+        raise SizeMismatchException(a.size, b.size)
+    columns = _columns(b)
+    return likeIt(a, manifest(
+        B,
+        a.comp.__mappend__(b.comp),
+        (tuple(a.size)[0], tuple(b.size)[1]),
+        [_dot(row, column) for row in _rows(a) for column in columns],
+    ))
+
+
+def multiplyMatricesTransposed(a: Matrix[T.Any], b: Matrix[T.Any]) -> T.Any =
+    """
+    multiplyMatricesTransposed :: (Numeric r e, Manifest r e, MonadThrow m) => Matrix r e -> Matrix r e -> m (Matrix D e)
+    -- a times the transpose of b, which is a little faster than transposing it first
+    """
+    throwing(_times_transposed)(a, b)
+
+
+def _times_transposed(a: Matrix[T.Any], b: Matrix[T.Any]) -> Matrix[T.Any]:
+    if tuple(a.size)[1] != tuple(b.size)[1]:
+        raise SizeMismatchException(a.size, Sz(*tuple(b.size)[::-1]))
+    rows, others = _rows(a), _rows(b)
+    return pulled(
+        a.comp.__mappend__(b.comp),
+        (len(rows), len(others)),
+        def ((i, j)) => _dot(rows[i], others[j])
+    )
+
+
+multiplyMatrixByVector = throwing(multiplyMatrixByVector_)
+multiplyVectorByMatrix = throwing(multiplyVectorByMatrix_)
+multiplyMatrices = throwing(multiplyMatrices_)
+
+
+operator !.!
+operator .><
+operator !><
+operator ><.
+operator ><!
+operator .><.
+operator !><!
+
+
+def (a: Vector[T.Any]) !.! (b: Vector[T.Any]) -> T.Any =
+    """
+    (!.!) :: (Numeric r e, Source r e) => Vector r e -> Vector r e -> e
+    """
+    dot_(a, b)
+
+
+def (m: Matrix[T.Any]) .>< (v: Vector[T.Any]) -> T.Any =
+    """
+    (.><) :: (MonadThrow m, Source (R r) e, Manifest r' e, Numeric r e) => Matrix r e -> Vector r' e -> m (Vector D e)
+    """
+    multiplyMatrixByVector(m, v)
+
+
+def (m: Matrix[T.Any]) !>< (v: Vector[T.Any]) -> Vector[T.Any] =
+    """
+    (!><) :: (Numeric r e, Source r e) => Matrix r e -> Vector r e -> Vector D e
+    """
+    multiplyMatrixByVector_(m, v)
+
+
+def (v: Vector[T.Any]) ><. (m: Matrix[T.Any]) -> T.Any =
+    """
+    (><.) :: (MonadThrow m, Numeric r e, Manifest r e) => Vector r e -> Matrix r e -> m (Vector r e)
+    """
+    multiplyVectorByMatrix(v, m)
+
+
+def (v: Vector[T.Any]) ><! (m: Matrix[T.Any]) -> Vector[T.Any] =
+    """
+    (><!) :: (Numeric r e, Manifest r e) => Vector r e -> Matrix r e -> Vector r e
+    """
+    multiplyVectorByMatrix_(v, m)
+
+
+def (a: Matrix[T.Any]) .><. (b: Matrix[T.Any]) -> T.Any =
+    """
+    (.><.) :: (Numeric r e, Manifest r e, MonadThrow m) => Matrix r e -> Matrix r e -> m (Matrix r e)
+    """
+    multiplyMatrices(a, b)
+
+
+def (a: Matrix[T.Any]) !><! (b: Matrix[T.Any]) -> Matrix[T.Any] =
+    """
+    (!><!) :: (Numeric r e, Manifest r e) => Matrix r e -> Matrix r e -> Matrix r e
+    """
+    multiplyMatrices_(a, b)
+
+
+def normL2(arr: _Any) -> float =
+    """
+    normL2 :: (FoldNumeric r e, Floating e) => Array r ix e -> e
+    """
+    _math.sqrt(_dot(arr.elements(), arr.elements()))
+
+
+def identityMatrix(n: int) -> Matrix[T.Any] =
+    """
+    identityMatrix :: Num e => Sz1 -> Matrix DL e
+    """
+    relabeled(DL, makeArray(Seq(), (n, n), def ((i, j)) => 1 if i == j else 0))
+
+
+def lowerTriangular(comp: Comp, n: int, func: (int; int) -> T.Any) -> Matrix[T.Any] =
+    """
+    lowerTriangular :: Num e => Comp -> Sz1 -> (Ix2 -> e) -> Matrix DL e
+    -- with 0 above the diagonal
+    """
+    relabeled(DL, makeArray(comp, (n, n), ix => func(ix) if ix[1] <= ix[0] else 0))
+
+
+def upperTriangular(comp: Comp, n: int, func: (int; int) -> T.Any) -> Matrix[T.Any] =
+    """
+    upperTriangular :: Num e => Comp -> Sz1 -> (Ix2 -> e) -> Matrix DL e
+    """
+    relabeled(DL, makeArray(comp, (n, n), ix => func(ix) if ix[0] <= ix[1] else 0))
+
+
+# Functions of each element:
+
+
+def negateA(a: _Any) -> _Any =
+    """
+    negateA :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_operator.neg, a)
+
+
+def absA(a: _Any) -> _Any =
+    """
+    absA :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e
+    """
+    mapped(abs, a)
+
+
+def signumA(a: _Any) -> _Any =
+    """
+    signumA :: (Index ix, Numeric r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.signum, a)
+
+
+def recipA(a: _Any) -> _Any =
+    """
+    recipA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped((1 / .), a)
+
+
+def expA(a: _Any) -> _Any =
+    """
+    expA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.exp, a)
+
+
+def logA(a: _Any) -> _Any =
+    """
+    logA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.log, a)
+
+
+def sqrtA(a: _Any) -> _Any =
+    """
+    sqrtA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.sqrt, a)
+
+
+def sinA(a: _Any) -> _Any =
+    """
+    sinA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.sin, a)
+
+
+def cosA(a: _Any) -> _Any =
+    """
+    cosA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.cos, a)
+
+
+def tanA(a: _Any) -> _Any =
+    """
+    tanA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.tan, a)
+
+
+def asinA(a: _Any) -> _Any =
+    """
+    asinA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.asin, a)
+
+
+def acosA(a: _Any) -> _Any =
+    """
+    acosA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.acos, a)
+
+
+def atanA(a: _Any) -> _Any =
+    """
+    atanA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.atan, a)
+
+
+def sinhA(a: _Any) -> _Any =
+    """
+    sinhA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.sinh, a)
+
+
+def coshA(a: _Any) -> _Any =
+    """
+    coshA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.cosh, a)
+
+
+def tanhA(a: _Any) -> _Any =
+    """
+    tanhA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.tanh, a)
+
+
+def asinhA(a: _Any) -> _Any =
+    """
+    asinhA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.asinh, a)
+
+
+def acoshA(a: _Any) -> _Any =
+    """
+    acoshA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.acosh, a)
+
+
+def atanhA(a: _Any) -> _Any =
+    """
+    atanhA :: (Index ix, NumericFloat r e) => Array r ix e -> Array r ix e
+    """
+    mapped(_num.atanh, a)
+
+
+def truncateA(a: _Any) -> _Any =
+    """
+    truncateA :: (Index ix, Source r a, RealFrac a, Integral e) => Array r ix a -> Array D ix e
+    """
+    mapped(_num.truncate, a)
+
+
+def roundA(a: _Any) -> _Any =
+    """
+    roundA :: (Index ix, Source r a, RealFrac a, Integral e) => Array r ix a -> Array D ix e
+    """
+    mapped(_num.round, a)
+
+
+def ceilingA(a: _Any) -> _Any =
+    """
+    ceilingA :: (Index ix, Source r a, RealFrac a, Integral e) => Array r ix a -> Array D ix e
+    """
+    mapped(_num.ceiling, a)
+
+
+def floorA(a: _Any) -> _Any =
+    """
+    floorA :: (Index ix, Source r a, RealFrac a, Integral e) => Array r ix a -> Array D ix e
+    """
+    mapped(_num.floor, a)
+
+
+def quotA(a: _Any, b: _Any) -> _Any =
+    """
+    quotA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped(_num.quot, a, b)
+
+
+def remA(a: _Any, b: _Any) -> _Any =
+    """
+    remA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped(_num.rem, a, b)
+
+
+def divA(a: _Any, b: _Any) -> _Any =
+    """
+    divA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped((//), a, b)
+
+
+def modA(a: _Any, b: _Any) -> _Any =
+    """
+    modA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped((%), a, b)
+
+
+def quotRemA(a: _Any, b: _Any) -> _Any =
+    """
+    quotRemA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix (e, e)
+    """
+    zipped(_num.quotRem, a, b)
+
+
+def divModA(a: _Any, b: _Any) -> _Any =
+    """
+    divModA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix (e, e)
+    """
+    zipped(divmod, a, b)
+
+
+def logBaseA(a: _Any, b: _Any) -> _Any =
+    """
+    logBaseA :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped(_num.logBase, a, b)
+
+
+def atan2A(a: _Any, b: _Any) -> _Any =
+    """
+    atan2A :: (Source r1 e, Source r2 e, Index ix) => Array r1 ix e -> Array r2 ix e -> Array D ix e
+    """
+    zipped(_num.atan2, a, b)
+
+
+__all__ = [
+    "absA",
+    "acosA",
+    "acoshA",
+    "asinA",
+    "asinhA",
+    "atan2A",
+    "atanA",
+    "atanhA",
+    "ceilingA",
+    "cosA",
+    "coshA",
+    "divA",
+    "divModA",
+    "dot_",
+    "dotM",
+    "expA",
+    "floorA",
+    "identityMatrix",
+    "logA",
+    "logBaseA",
+    "lowerTriangular",
+    "modA",
+    "multiplyMatrices",
+    "multiplyMatrices_",
+    "multiplyMatricesTransposed",
+    "multiplyMatrixByVector",
+    "multiplyMatrixByVector_",
+    "multiplyVectorByMatrix",
+    "multiplyVectorByMatrix_",
+    "negateA",
+    "normL2",
+    "productArrays_",
+    "productArraysM",
+    "quotA",
+    "quotRemA",
+    "recipA",
+    "remA",
+    "roundA",
+    "signumA",
+    "sinA",
+    "sinhA",
+    "sqrtA",
+    "sumArrays_",
+    "sumArraysM",
+    "tanA",
+    "tanhA",
+    "truncateA",
+    "upperTriangular",
+    (!+!).__name__,
+    (.*).__name__,
+    (!><!).__name__,
+    (.+.).__name__,
+    (.+).__name__,
+    (+.).__name__,
+    (!-!).__name__,
+    (.-.).__name__,
+    (.-).__name__,
+    (-.).__name__,
+    (!*!).__name__,
+    (.*.).__name__,
+    (*.).__name__,
+    (!/!).__name__,
+    (./.).__name__,
+    (./).__name__,
+    (/.).__name__,
+    (.^).__name__,
+    (.^^).__name__,
+    (.**).__name__,
+    (!.!).__name__,
+    (.><).__name__,
+    (!><).__name__,
+    (><.).__name__,
+    (><!).__name__,
+    (.><.).__name__,
+]

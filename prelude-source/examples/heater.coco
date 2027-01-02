@@ -1,0 +1,123 @@
+"""
+A heater's monitor, as streams of values (Copilot): it reads a sensor once a second, and calls a
+function when the heater should be turned on or off, or when the sensor seems to be broken. The
+same description is tried out here, proved to do what it should, and turned into C for
+the heater.
+
+    python -m prelude.examples.heater run 90 100 110 121 125 90 90 90 90
+    python -m prelude.examples.heater prove
+    python -m prelude.examples.heater compile build
+
+The last one writes build/heater.c and two headers. The program for the heater sets the variable
+sensor, calls step() once a second, and defines turn_on, turn_off, and broken.
+"""
+
+import sys
+import typing as T
+
+from prelude import bind, IO, mapM_, pure, putStr, putStrLn, unIO
+from prelude.base.do_notation import do
+from prelude.Copilot.Compile.C99 import compileWith, CSettings
+from prelude.Copilot.Interpret import interpret, Table
+from prelude.Copilot.Language import reify, Spec, Stream
+from prelude.Copilot.Theorem import (
+    InvalidCex, proveWithCounterExample, SatResultCex, UnknownCex, ValidCex,
+)
+from prelude.Ersatz.Solver import cdcl
+from prelude.Language.Copilot import (
+    arg,
+    externW8,
+    forAll,
+    mux,
+    not_,
+    prop,
+    trigger,
+    unsafeCast,
+    Word8,
+    operator ++,
+    operator &&,
+    operator ==>,
+)
+
+
+PATIENCE = 3
+
+
+def monitor(samples: int[]? = None) -> Spec:
+    """The monitor, for what the sensor says in C, or for these samples."""
+    sensor = externW8("sensor", None if samples is None else [Word8(x) for x in samples])
+    # (0 is -50 degrees for this sensor, and 255 is 100 degrees)
+    celsius = unsafeCast(float, sensor) * (150 / 255) - 50
+    cold, hot = celsius < 18, celsius > 21
+
+    wasOn: Stream[bool] = [False] ++ (() => on)
+    on: Stream[bool] = mux(cold, True, mux(hot, False, wasOn))
+
+    # How often in a row the sensor has said the same, up to PATIENCE:
+    last: Stream[Word8] = [Word8(0)] ++ sensor
+    same: Stream[Word8] = [Word8(0)] ++ (() => repeated)
+    repeated: Stream[Word8] = mux(
+        sensor == last, mux(same < PATIENCE, same + 1, same), 0
+    )
+    turnOn, turnOff = on && not_(wasOn), not_(on) && wasOn
+
+    @do
+    async def spec() -> Spec:
+        await trigger("turn_on", turnOn, [arg(celsius)])
+        await trigger("turn_off", turnOff, [arg(celsius)])
+        await trigger("broken", repeated == PATIENCE, [arg(sensor)])
+        await prop("never turned on and off at once", forAll(not_(turnOn && turnOff)))
+        await prop("off when it's hot", forAll(hot ==> not_(on)))
+        await prop("never more patient than that", forAll(repeated <= PATIENCE))
+        await prop("only turned on when it's cold", forAll(turnOn ==> cold))
+        await prop("always off", forAll(not_(on)))
+        return pure(())
+
+    return spec()
+
+
+def run(samples: int[]) -> IO[T.Any] =
+    """What the monitor does for some samples."""
+    reify(monitor(samples)) `bind` (
+        spec => putStr(interpret(Table(), len(samples), spec))
+    )
+
+
+def prove() -> IO[T.Any] =
+    """Whether it does what it should. One of the properties isn't true, to show what that's like."""
+    (
+        reify(monitor())
+        `bind` proveWithCounterExample$(cdcl)
+        `bind` mapM_$(def ((name, result)) => putStrLn(f"{name}: {explained(result)}"))
+    )
+
+
+case def explained:
+    type(result: SatResultCex) -> str
+    case(ValidCex()) = "always"
+    case(UnknownCex()) = "unknown"
+    case(InvalidCex(found)) = (
+        f"not in step {found.failingStep} if " + ", ".join(
+            f"{name} is {' '.join(map(str, values))}"
+            for name, values in found.concreteExternValues.items()
+        )
+    )
+
+
+def \compile(directory: str) -> IO[T.Any] =
+    """Writes the C."""
+    reify(monitor()) `bind` compileWith$(
+        CSettings(cSettingsOutputDirectory=directory), "heater"
+    )
+
+
+case def main:
+    type(args: str[]) -> IO[T.Any]
+    case(["run"] + samples) = run([int(x) for x in samples])
+    case(["prove"]) = prove()
+    case(["compile", directory]) = compile(directory)
+    case(_) = putStrLn((__doc__ ?? "").strip())
+
+
+if __name__ == "__main__":
+    unIO(main(sys.argv[1:]))

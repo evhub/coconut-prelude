@@ -1,0 +1,36 @@
+"""
+Tests of Data.Text.Normalize.
+"""
+
+import pytest
+
+from prelude.base.show import show
+from prelude.Data.Text.Normalize import (
+    NFC,
+    NFD,
+    NFKC,
+    NFKD,
+    NormalizationMode,
+    normalize,
+)
+
+
+@pytest.mark.parametrize("text, decomposed, composed, plain, joined", [
+    ("é", "e\u0301", "é", "e\u0301", "é"),
+    ("ﬁ①", "ﬁ①", "ﬁ①", "fi1", "fi1"),
+    # Accents in another order are the same, and the one below goes first:
+    ("a\u0301\u0323", "a\u0323\u0301", "ạ\u0301", "a\u0323\u0301", "ạ\u0301"),
+    # A Hangul syllable, and the sign for Ångström:
+    ("각", "\u1100\u1161\u11a8", "각", "\u1100\u1161\u11a8", "각"),
+    ("\u212b", "A\u030a", "\u00c5", "A\u030a", "\u00c5"),
+    ("", "", "", "", ""),
+])
+def test_normalize(text: str, decomposed: str, composed: str, plain: str, joined: str):
+    modes: NormalizationMode[] = [NFD(), NFC(), NFKD(), NFKC()]
+    found = [normalize(mode, text) for mode in modes]
+    assert found == [decomposed, composed, plain, joined]
+    assert [normalize(mode, x) for mode, x in zip(modes, found)] == found
+
+
+def test_show():
+    assert show(NFKC()) == "NFKC"

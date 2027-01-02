@@ -40,6 +40,7 @@ from prelude.examples import (
     expenses,
     fleet,
     guestbook,
+    heater,
     imports,
     jobs,
     language,
@@ -49,6 +50,7 @@ from prelude.examples import (
     orders,
     pendulum,
     recipes,
+    rota,
     site,
     snake,
     sudoku,
@@ -777,6 +779,42 @@ def test_sudoku(tmp_path, capsys) -> None:
     )
 
 
+_PEOPLE = """
+Ana 4 !sat !sun ?mon-early
+Ben 5 ?fri-late
+Cleo 6 !mon ?sun
+Dev 5 !wed-late ?sat-late
+Eli 5 ?mon !tue-early
+Fay 6 !thu ?sat ?sun
+"""
+
+
+def test_rota(tmp_path, capsys) -> None:
+    people = tmp_path / "people.txt"
+    people.write_text(_PEOPLE)
+    unIO(withArgs([str(people)], rota.main()))
+    _, *days, _, wishes = capsys.readouterr().out.splitlines()
+    assert wishes == "Nobody has a shift that they'd rather not have."
+    shifts = [re.findall(r"\w+, \w+", day) for day in days]
+    assert [len(x) for x in shifts] == [2] * 7
+    counted = [
+        " ".join(sum(shifts, [])).count(x)
+        for x in ("Ana", "Ben", "Cleo", "Dev", "Eli", "Fay")
+    ]
+    assert sum(counted) == 28 and max(counted) - min(counted) == 1
+    assert (
+        "Ana" not in days[5] + days[6] and "Cleo" not in days[0] and "Fay" not in days[3]
+    )
+
+
+def test_rotas_that_arent() -> None:
+    assert rota.parse("Ana 4 sat") is None and rota.parse("Ana") is None
+    few = rota.parse("Ana 9 !sat-late\nBen 9") ?? []
+    answer = unIO(rota.report(few))
+    assert answer.startswith("There's no such rota")
+    assert "sat-late needs 2 people" in answer or "Ana's limit is 9" in answer
+
+
 _ORDERS = """day,region,product,price,amount
 2026-01-02,north,tea,4.5,3
 2026-01-02,south,coffee,,2
@@ -1036,3 +1074,26 @@ def test_translate_something_else(
     path.write_text("x = 1\n", encoding="utf-8")
     unIO(withArgs([str(path)], translate.main()))
     assert capsys.readouterr().out.endswith("x = 1\n")
+
+
+def test_heater(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(heater.main(["run", "90", "125", "90", "90", "90", "90"]))
+    table = [line.split() for line in capsys.readouterr().out.splitlines()]
+    assert table[0] == ["turn_on:", "turn_off:", "broken:"]
+    assert [[x != "--" for x in line] for line in table[1:]] == [
+        [True, False, False],
+        [False, True, False],
+        [True, False, False],
+        *[[False, False, False]] * 2,
+        [False, False, True],
+    ]
+    unIO(heater.main(["prove"]))
+    *proved, wrong = capsys.readouterr().out.splitlines()
+    assert len(proved) == 4 and all(line.endswith(": always") for line in proved)
+    assert wrong.startswith("always off: not in step 0 if sensor is ")
+    unIO(heater.main(["compile", str(tmp_path)]))
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "heater.c", "heater.h", "heater_types.h",
+    ]
+    unIO(heater.main([]))
+    assert "turned into C" in capsys.readouterr().out

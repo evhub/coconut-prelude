@@ -1,0 +1,80 @@
+"""
+Data.SBV.Solver.Default: the solver that's used if there's no other wish: the prelude's own, and
+Z3 for what that one can't decide, if Z3 is installed.
+"""
+
+import shutil as _shutil
+import typing as T
+
+from prelude.Data.SBV.Core.Data import SBV
+from prelude.Data.SBV.SMTLib import ProgramSolver
+from prelude.Data.SBV.Solver.Own import Model, Optimum, OwnSolver
+from prelude.Data.SBV.Solver.Search import Undecided
+
+
+class DefaultSolver:
+    """Two solvers that are told the same, of which the second is only asked if it has to be."""
+
+    def __init__(self, first: OwnSolver, second: ProgramSolver?):
+        self.first = first  # NOQA (initialization)
+        self.second = second  # NOQA (initialization)
+        self.found: Model? = None  # NOQA (initialization)
+        self.blamed: T.List[SBV[bool]] = []  # NOQA (initialization)
+        self.why = ""  # NOQA (initialization)
+
+    def constrain(self, x: SBV[bool]) -> None:
+        consume(solver.constrain(x) for solver in self.solvers())
+
+    def push(self) -> None:
+        consume(solver.push() for solver in self.solvers())
+
+    def pop(self) -> None:
+        consume(solver.pop() for solver in self.solvers())
+
+    def solvers(self) -> T.List[T.Any] =
+        [self.first] if self.second is None else [self.first, self.second]
+
+    def check(self, assumed: SBV[bool][] = ()) -> str:
+        """Whether there's a solution: "sat", "unsat", or "unknown"."""
+        for_certain = self.first.check(assumed)
+        asked = for_certain == "unknown" and self.second is not None
+        solver: T.Any = self.second if asked else self.first
+        answer = solver.check(assumed) if asked else for_certain
+        self.found, self.blamed = solver.found, solver.blamed  # NOQA (a solver's state)
+        self.why = (  # NOQA (a solver's state)
+            "" if answer != "unknown"
+            else solver.reasonUnknown() if asked
+            else f"{solver.reasonUnknown()} (Z3 isn't installed, which may know more)"
+        )
+        return answer
+
+    def reasonUnknown(self) -> str = self.why
+
+    def maximize(self, x: SBV[T.Any]) -> Optimum?:
+        """The most that something can be while all constraints hold, or None if they can't."""
+        try:
+            best = self.first.maximize(x)
+            self.found = self.first.found  # NOQA (a solver's state)
+            return best
+        except Undecided:
+            if self.second is None:
+                raise
+            other = self.second.maximize(x)
+            self.found = self.second.found  # NOQA (a solver's state)
+            return other
+
+
+def defaultSolver(command: str?) -> DefaultSolver =
+    """The prelude's own solver, and Z3 if there's a command that runs it."""
+    DefaultSolver(
+        OwnSolver(),
+        None if command is None else ProgramSolver(command, ["-in", "-smt2"]),
+    )
+
+
+def findZ3(command: str) -> str? =
+    """Where Z3 is, if it's installed."""
+    _shutil.which(command)
+
+
+__all__ = ["DefaultSolver", "defaultSolver", "findZ3"]

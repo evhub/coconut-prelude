@@ -1,0 +1,872 @@
+"""
+Copilot.Language.Operators: streams, and everything that works on them
+(Copilot.Language.Stream and Copilot.Language.Operators.* in Haskell).
+
+A stream has a value of one type at each step. Arithmetic and comparisons work
+on streams, and so do exp, sin, and the Prelude's other functions of numbers;
+a plain number, or a bool, is a stream that's always the same:
+
+    temp = externW8("temperature", nothing)
+    celsius = unsafeCast(Float, temp) * (150.0 / 255.0) - 50.0
+    tooCold = celsius < 18.0    # a stream of bools
+
+xs ++ ys starts with the values of a list, and goes on with a stream. A stream
+that's defined by itself needs a function there, since Python isn't lazy, and
+numbers that say what type they're from:
+
+    nats: Stream[Word32] = [Word32(0)] ++ (() => nats + 1)
+
+Coconut's operators from Haskell (++, &&, ||, ==>) all have the same precedence, lower than
+Python's own: a == b && c == d needs no parentheses, but [True] ++ (a && b) does.
+
+What's [] and # in Haskell is Python's: xs[i] is an array's element, and
+battery.volts a struct's field. To change one, (xs !! i) =. y and
+(battery !! "volts") =. y are the array and struct with y there, and =$ gives
+what was there to a function.
+"""
+
+import typing as T
+
+from prelude.base.num import FloatingNumber
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import (
+    asType,
+    badUsage,
+    conformed,
+    Float,
+    isArray,
+    isFloating,
+    isIntegral,
+    isStruct,
+    showPython,
+    structFields,
+    typeOf,
+)
+from prelude.Data.Int import Int16, Int32, Int64, Int8
+from prelude.Data.Word import Word16, Word32, Word64, Word8
+from prelude.typevars import TypeForm
+
+
+operator ++
+operator &&
+operator ||
+operator ==>
+operator !!
+operator =.
+operator =$
+
+
+class Stream[A](FloatingNumber):
+    """
+    data Stream a
+    -- what a stream has at each step is worked out when it's interpreted, or by the C
+    --  that it's compiled to, so x == y isn't True or False, but a stream of them
+    """
+    __slots__ = ("streamType", "streamNode")
+
+    def __init__(self, streamType: T.Any, streamNode: "Node"):
+        object.__setattr__(self, "streamType", streamType)  # NOQA (initialization)
+        object.__setattr__(self, "streamNode", streamNode)  # NOQA (initialization)
+
+    def __add__(self, other: T.Any) -> Stream[A] = _add(self, other)
+    def __radd__(self, other: T.Any) -> Stream[A] = _add(other, self)
+    def __sub__(self, other: T.Any) -> Stream[A] = _sub(self, other)
+    def __rsub__(self, other: T.Any) -> Stream[A] = _sub(other, self)
+    def __mul__(self, other: T.Any) -> Stream[A] = _mul(self, other)
+    def __rmul__(self, other: T.Any) -> Stream[A] = _mul(other, self)
+    def __truediv__(self, other: T.Any) -> Stream[A] = _fdiv(self, other)
+    def __rtruediv__(self, other: T.Any) -> Stream[A] = _fdiv(other, self)
+    def __mod__(self, other: T.Any) -> Stream[A] = mod(self, other)
+    def __rmod__(self, other: T.Any) -> Stream[A] = mod(other, self)
+    def __pow__(self, other: T.Any) -> Stream[A] = _power(self, other)
+    def __rpow__(self, other: T.Any) -> Stream[A] = _power(other, self)
+    def __neg__(self) -> Stream[A] = _sub(0, self)
+    def __pos__(self) -> Stream[A] = self
+    def __abs__(self) -> Stream[A] = _abs(self)
+    def __signum__(self) -> Stream[A] = _signum(self)
+
+    def __and__(self, other: T.Any) -> Stream[A] = _bits(_C.BwAnd, self, other)
+    def __rand__(self, other: T.Any) -> Stream[A] = _bits(_C.BwAnd, other, self)
+    def __or__(self, other: T.Any) -> Stream[A] = _bits(_C.BwOr, self, other)
+    def __ror__(self, other: T.Any) -> Stream[A] = _bits(_C.BwOr, other, self)
+    def __xor__(self, other: T.Any) -> Stream[A] = _bits(_C.BwXor, self, other)
+    def __rxor__(self, other: T.Any) -> Stream[A] = _bits(_C.BwXor, other, self)
+    def __invert__(self) -> Stream[A] = complement(self)
+    def __lshift__(self, other: T.Any) -> Stream[A] = _shift(_C.BwShiftL, self, other)
+    def __rlshift__(self, other: T.Any) -> Stream[A] = _shift(_C.BwShiftL, other, self)
+    def __rshift__(self, other: T.Any) -> Stream[A] = _shift(_C.BwShiftR, self, other)
+    def __rrshift__(self, other: T.Any) -> Stream[A] = _shift(_C.BwShiftR, other, self)
+
+    def __eq__(self, other: T.Any) -> Stream[bool] = _compared(_C.Eq, (==), self, other)  # type: ignore[override]
+    def __ne__(self, other: T.Any) -> Stream[bool] = _compared(_C.Ne, (!=), self, other)  # type: ignore[override]
+    def __lt__(self, other: T.Any) -> Stream[bool] = _compared(_C.Lt, (<), self, other)
+    def __le__(self, other: T.Any) -> Stream[bool] = _compared(_C.Le, (<=), self, other)
+    def __gt__(self, other: T.Any) -> Stream[bool] = _compared(_C.Gt, (>), self, other)
+    def __ge__(self, other: T.Any) -> Stream[bool] = _compared(_C.Ge, (>=), self, other)
+    def __hash__(self) -> int = object.__hash__(self)
+
+    def __exp__(self) -> Stream[A] = _floating(_C.Exp, self)
+    def __sqrt__(self) -> Stream[A] = _floating(_C.Sqrt, self)
+    def __log__(self) -> Stream[A] = _floating(_C.Log, self)
+    def __sin__(self) -> Stream[A] = _floating(_C.Sin, self)
+    def __tan__(self) -> Stream[A] = _floating(_C.Tan, self)
+    def __cos__(self) -> Stream[A] = _floating(_C.Cos, self)
+    def __asin__(self) -> Stream[A] = _floating(_C.Asin, self)
+    def __atan__(self) -> Stream[A] = _floating(_C.Atan, self)
+    def __acos__(self) -> Stream[A] = _floating(_C.Acos, self)
+    def __sinh__(self) -> Stream[A] = _floating(_C.Sinh, self)
+    def __tanh__(self) -> Stream[A] = _floating(_C.Tanh, self)
+    def __cosh__(self) -> Stream[A] = _floating(_C.Cosh, self)
+    def __asinh__(self) -> Stream[A] = _floating(_C.Asinh, self)
+    def __atanh__(self) -> Stream[A] = _floating(_C.Atanh, self)
+    def __acosh__(self) -> Stream[A] = _floating(_C.Acosh, self)
+    def __ceil__(self) -> Stream[A] = _floating(_C.Ceiling, self)
+    def __floor__(self) -> Stream[A] = _floating(_C.Floor, self)
+    def __atan2__(self, other: T.Any) -> Stream[A] = _floating2(_C.Atan2, self, other)
+    def __ratan2__(self, other: T.Any) -> Stream[A] = _floating2(_C.Atan2, other, self)
+
+    def __getitem__(self, i: T.Any) -> Stream[T.Any] = _element(self, i)
+    def __getattr__(self, name: str) -> Stream[T.Any] = _field(self, name)
+
+    def __bool__(self) -> bool:
+        raise TypeError(
+            "a stream isn't true or false: use &&, ||, not_, and mux rather than and, or, not, and if"
+        )
+
+    def __iter__(self) -> T.Any:
+        raise TypeError("a stream's elements aren't known yet")
+
+    def __contains__(self, x: T.Any) -> T.Any:
+        raise TypeError("a stream's elements aren't known yet")
+
+    def __repr__(self) -> str = f"<Stream of {showPython(self.streamType)}>"
+
+
+union Node:
+    """What a stream is made of: the constructors of Haskell's Stream."""
+    data Append(buffer: T.Any[], rest: () -> Stream[T.Any])
+    data Const(value: T.Any)
+    data Drop(amount: int, stream: Stream[T.Any])
+    data Extern(name: str, samples: T.Any)
+    data Local(bound: Stream[T.Any], token: object, body: Stream[T.Any])
+    data Var(token: object)
+    data Op1(op: _C.AnyOp1, x: Stream[T.Any])
+    data Op2(op: _C.AnyOp2, x: Stream[T.Any], y: Stream[T.Any])
+    data Op3(op: _C.AnyOp3, x: Stream[T.Any], y: Stream[T.Any], z: Stream[T.Any])
+    data Label(text: str, stream: Stream[T.Any])
+
+
+case def asStream:
+    """A stream of a type: one that has to be already, or one that's always the same."""
+    type(tp: T.Any, x: T.Any) -> Stream[T.Any]
+    case(tp, x `isinstance` Stream if x.streamType == tp) = x
+    case(tp, x `isinstance` Stream) = badUsage(
+        f"this needs a stream of {showPython(tp)}, rather than of "
+        + f"{showPython(x.streamType)}; cast and unsafeCast make one from another"
+    )
+    case(tp, x) = Stream(tp, Const(conformed(tp, x)))
+
+
+case def _together:
+    """Two streams of the same type, one of which can be a value."""
+    type(x: T.Any, y: T.Any) -> (Stream[T.Any]; Stream[T.Any])
+    case(x `isinstance` Stream, y) = (x, asStream(x.streamType, y))
+    case(x, y `isinstance` Stream) = (asStream(y.streamType, x), y)
+    case(x, y) = _together(constant(x), y)
+
+
+case def _constant_of:
+    """The value of a stream that's always the same, or None."""
+    type(x: Stream[T.Any]) -> T.Any
+    case(x if x.streamNode `isinstance` Const) = T.cast(T.Any, x.streamNode).value
+    case(x) = None
+
+
+def _check(ok: T.Any -> bool, what: str, x: Stream[T.Any]) -> T.Any:
+    if not ok(x.streamType):
+        badUsage(f"{what} isn't for streams of {showPython(x.streamType)}")
+    return x.streamType
+
+
+def _isNumber(tp: T.Any) -> bool = isIntegral(tp) or isFloating(tp)
+
+
+# Arithmetic, which is done here already if it's known what to do it with:
+
+
+def _add(a: T.Any, b: T.Any) -> Stream[T.Any] = (
+    y if p is not None and q is None and p == 0
+    else x if q is not None and p is None and q == 0
+    else _op2(tp, _C.Add(tp), x, y, (+))
+) where:
+    x, y = _together(a, b)
+    tp = _check(_isNumber, "+", x)
+    p, q = _constant_of(x), _constant_of(y)
+
+
+def _sub(a: T.Any, b: T.Any) -> Stream[T.Any] = (
+    x if q is not None and p is None and q == 0
+    else _op2(tp, _C.Sub(tp), x, y, (-))
+) where:
+    x, y = _together(a, b)
+    tp = _check(_isNumber, "-", x)
+    p, q = _constant_of(x), _constant_of(y)
+
+
+def _mul(a: T.Any, b: T.Any) -> Stream[T.Any] = (
+    _op2(tp, _C.Mul(tp), x, y, (*)) if (p is None) == (q is None)
+    else x if p == 0 or q == 1
+    else y if q == 0 or p == 1
+    else _op2(tp, _C.Mul(tp), x, y, (*))
+) where:
+    x, y = _together(a, b)
+    tp = _check(_isNumber, "*", x)
+    p, q = _constant_of(x), _constant_of(y)
+
+
+def _op2(
+    tp: T.Any,
+    op: T.Any,
+    x: Stream[T.Any],
+    y: Stream[T.Any],
+    known: (T.Any, T.Any) -> T.Any,
+) -> Stream[T.Any] =
+    """An operator, unless both of its arguments are known."""
+    (
+        Stream(tp, Op2(op, x, y)) if p is None or q is None
+        else Stream(tp, Const(tp(known(p, q))))
+    ) where:
+        p, q = _constant_of(x), _constant_of(y)
+
+
+def _op1(op: T.Any, x: Stream[T.Any], known: T.Any -> T.Any) -> Stream[T.Any] = (
+    Stream(x.streamType, Op1(op, x)) if (value := _constant_of(x)) is None
+    else Stream(x.streamType, Const(x.streamType(known(value))))
+)
+
+
+def _fdiv(a: T.Any, b: T.Any) -> Stream[T.Any] =
+    Stream(tp, Op2(_C.Fdiv(tp), x, y)) where:
+        x, y = _together(a, b)
+        tp = _check(isFloating, "/", x)
+
+
+def _abs(x: Stream[T.Any]) -> Stream[T.Any] = _op1(
+    _C.Abs(_check(_isNumber, "abs", x)), x, abs
+)
+
+
+def _signum(x: Stream[T.Any]) -> Stream[T.Any] = _op1(
+    _C.Sign(_check(_isNumber, "signum", x)),
+    x,
+    (value => 1 if value > 0 else -1 if value < 0 else value),
+)
+
+
+def recip[A](x: Stream[A]) -> Stream[A] =
+    """
+    recip :: Stream a -> Stream a
+    """
+    (
+        Stream(tp, Op1(_C.Recip(tp), x)) if _constant_of(x) is None or _constant_of(x) == 0
+        else Stream(tp, Const(tp(1 / _constant_of(x))))
+    ) where:
+        tp = _check(isFloating, "recip", x)
+
+
+def _floating(op: T.Any, x: Stream[T.Any]) -> Stream[T.Any] =
+    Stream(tp, Op1(op(tp), x)) where:
+        tp = _check(isFloating, op.__name__.lower(), x)
+
+
+def _floating2(op: T.Any, a: T.Any, b: T.Any) -> Stream[T.Any] =
+    Stream(tp, Op2(op(tp), x, y)) where:
+        x, y = _together(a, b)
+        tp = _check(isFloating, op.__name__.lower(), x)
+
+
+def logBase(base: T.Any, x: T.Any) -> Stream[T.Any] =
+    """
+    logBase :: Stream a -> Stream a -> Stream a
+    """
+    _floating2(_C.Logb, base, x)
+
+
+def div(a: T.Any, b: T.Any) -> Stream[T.Any]:
+    """
+    div :: Stream a -> Stream a -> Stream a
+    -- rounds toward 0, as C does (and not down, as Haskell's own div would)
+    """
+    x, y = _together(a, b)
+    tp = _check(isIntegral, "div", x)
+    p, q = _constant_of(x), _constant_of(y)
+    if q is not None and q == 0:
+        badUsage("in div: division by zero.")
+    return (
+        x if p is not None and p == 0
+        else x if q is not None and q == 1
+        else Stream(tp, Op2(_C.Div(tp), x, y))
+    )
+
+
+def mod(a: T.Any, b: T.Any) -> Stream[T.Any]:
+    """
+    mod :: Stream a -> Stream a -> Stream a
+    -- also x % y. The result has the sign of y
+    """
+    x, y = _together(a, b)
+    tp = _check(isIntegral, "mod", x)
+    p, q = _constant_of(x), _constant_of(y)
+    if q is not None and q == 0:
+        badUsage("in mod: division by zero.")
+    return x if p is not None and p == 0 else _op2(tp, _C.Mod(tp), x, y, (%))
+
+
+case def _power:
+    """(**) for numbers with a fraction, and (^) for others."""
+    type(a: T.Any, b: T.Any) -> Stream[T.Any]
+    case(a `isinstance` Stream, b if isFloating(a.streamType)) = _floating2(_C.Pow, a, b)
+    case(a, b `isinstance` Stream if isFloating(b.streamType)) = _floating2(_C.Pow, a, b)
+    case(a `isinstance` Stream, b) = _int_power(a, _constant_of(a), b)
+    case(a, b) = _int_power(constant(typed), typed, b) where:
+        typed = b.streamType(a) if type(a) is int else a
+
+
+case def _int_power:
+    type(x: Stream[T.Any], value: T.Any, n: T.Any) -> Stream[T.Any]
+    case(x, value, n `isinstance` int) = (
+        reduce((*), [x] * n, asStream(x.streamType, 1)) if value is None
+        else Stream(x.streamType, Const(x.streamType(value**n)))
+    )
+    case(x, value, n if _constant_of(n) is not None) = (
+        _int_power(x, value, int(_constant_of(n)))
+    )
+    case(x, ==0, n) = mux(n == 0, asStream(x.streamType, 1), 0)
+    case(x, ==1, _) = x
+    case(x, ==2, n) = asStream(x.streamType, 1) << n
+    case(_, _, _) = badUsage(
+        "in **: in x ** y, either x must be the constant 2, or y must be a constant, unless "
+        + "they're streams of numbers with fractions."
+    )
+
+
+# Bits:
+
+
+def _bits(op: T.Any, a: T.Any, b: T.Any) -> Stream[T.Any] =
+    Stream(tp, Op2(op(tp), x, y)) where:
+        x, y = _together(a, b)
+        tp = _check((tp => tp is bool or isIntegral(tp)), "working on bits", x)
+
+
+def _shift(op: T.Any, a: T.Any, b: T.Any) -> Stream[T.Any] =
+    Stream(tp, Op2(op(tp, n.streamType), x, n)) where:
+        x = a if a `isinstance` Stream else constant(a)
+        tp = _check(isIntegral, "shifting", x)
+        n = (
+            b
+            if b `isinstance` Stream
+            else asStream(tp, b)
+            if type(b) is int
+            else constant(b)
+        )
+        _ = _check(isIntegral, "a number of bits", n)  # NOQA (checked)
+
+
+def \ceiling[A](x: Stream[A]) -> Stream[A] =
+    """
+    ceiling :: (Typed a, RealFrac a) => Stream a -> Stream a
+    """
+    x.__ceil__()
+
+
+def \floor[A](x: Stream[A]) -> Stream[A] =
+    """
+    floor :: (Typed a, RealFrac a) => Stream a -> Stream a
+    """
+    x.__floor__()
+
+
+def complement[A](x: Stream[A]) -> Stream[A] =
+    """
+    complement :: Stream a -> Stream a
+    -- also ~x
+    """
+    (
+        T.cast(Stream[A], not_(x))
+        if x.streamType is bool
+        else Stream(tp, Op1(_C.BwNot(tp), x))
+    ) where:
+        tp = x.streamType if x.streamType is bool else _check(isIntegral, "~", x)
+
+
+# Comparisons, and bools:
+
+
+def _compared(
+    op: T.Any,
+    known: (T.Any, T.Any) -> bool,
+    a: T.Any,
+    b: T.Any,
+) -> Stream[bool]:
+    x, y = _together(a, b)
+    tp = x.streamType
+    if isArray(tp) or isStruct(tp) or (tp is bool and op not in (_C.Eq, _C.Ne)):
+        badUsage(f"streams of {showPython(tp)} can't be compared like this")
+    return _op2(bool, op(tp), x, y, known)
+
+
+true: Stream[bool] = Stream(bool, Const(True))
+false: Stream[bool] = Stream(bool, Const(False))
+
+
+def (a: T.Any) && (b: T.Any) -> Stream[bool] = and_(a, b)
+
+
+def (a: T.Any) || (b: T.Any) -> Stream[bool] = or_(a, b)
+
+
+def (a: T.Any) ==> (b: T.Any) -> Stream[bool] = or_(not_(a), b)
+
+
+def and_(a: T.Any, b: T.Any) -> Stream[bool] =
+    """
+    (&&) :: Stream Bool -> Stream Bool -> Stream Bool
+    """
+    (
+        false if p is False or q is False
+        else y if p
+        else x if q
+        else Stream(bool, Op2(_C.And(), x, y))
+    ) where:
+        x, y = asStream(bool, a), asStream(bool, b)
+        p, q = _constant_of(x), _constant_of(y)
+
+
+def or_(a: T.Any, b: T.Any) -> Stream[bool] =
+    """
+    (||) :: Stream Bool -> Stream Bool -> Stream Bool
+    """
+    (
+        true if p or q
+        else y if p is False
+        else x if q is False
+        else Stream(bool, Op2(_C.Or(), x, y))
+    ) where:
+        x, y = asStream(bool, a), asStream(bool, b)
+        p, q = _constant_of(x), _constant_of(y)
+
+
+def not_(a: T.Any) -> Stream[bool] = _op1(_C.Not(), asStream(bool, a), (not))
+
+
+def xor(a: T.Any, b: T.Any) -> Stream[bool] =
+    """
+    xor :: Stream Bool -> Stream Bool -> Stream Bool
+    """
+    (not_(a) && b) || (a && not_(b))
+
+
+def mux(cond: T.Any, whenTrue: T.Any, whenFalse: T.Any) -> Stream[T.Any] =
+    """
+    mux :: Stream Bool -> Stream a -> Stream a -> Stream a
+    -- Haskell's if on streams
+    """
+    (
+        Stream(x.streamType, Op3(_C.Mux(x.streamType), test, x, y)) if known is None
+        else x if known
+        else y
+    ) where:
+        test = asStream(bool, cond)
+        known = _constant_of(test)
+        x, y = _together(whenTrue, whenFalse)
+
+
+ifThenElse = mux
+
+
+# Time:
+
+
+def append[A](buffer: A$[], rest: Stream[A] | (() -> Stream[A])) -> Stream[A] =
+    """
+    (++) :: [a] -> Stream a -> Stream a
+    """
+    _appended(tuple(buffer), rest)
+
+
+case def _appended:
+    type(buffer: T.Any[], rest: T.Any) -> Stream[T.Any]
+    case(==(), _) = badUsage("a stream needs something to start with")
+    case(buffer, rest `isinstance` Stream) = (
+        Stream(tp, Append(tuple(map(conformed$(tp), buffer)), () => rest))
+    ) where:
+        tp = rest.streamType
+    case(buffer, rest) = Stream(tp, Append(
+        tuple(map(conformed$(tp), buffer)),
+        memoize()(() => asStream(tp, rest())),
+    )) where:
+        tp = typeOf(buffer[0])
+
+
+def (buffer: T.Any$[]) ++ (rest: T.Any) -> Stream[T.Any] = append(buffer, rest)
+
+
+case def drop[A]:
+    """
+    drop :: Int -> Stream a -> Stream a
+    -- a stream from some steps later on, which only works if it starts with values that
+    --  are known for as long, or is made from streams that do
+    """
+    type(n: int, xs: Stream[A]) -> Stream[A]
+    case(==0, xs) = xs
+    case(n, xs) = _dropped(n, xs, xs.streamNode)
+
+
+case def _dropped:
+    type(n: int, xs: Stream[T.Any], node: T.Any) -> Stream[T.Any]
+    case(_, xs, _ `isinstance` Const) = xs
+    case(n, xs, Drop(m, stream)) = Stream(xs.streamType, Drop(n + m, stream))
+    case(n, xs, Op1(op, x)) = Stream(xs.streamType, Op1(op, drop(n, x)))
+    case(n, xs, Op2(op, x, y)) = Stream(xs.streamType, Op2(op, drop(n, x), drop(n, y)))
+    case(n, xs, Op3(op, x, y, z)) = (
+        Stream(xs.streamType, Op3(op, drop(n, x), drop(n, y), drop(n, z)))
+    )
+    case(n, xs, _) = Stream(xs.streamType, Drop(n, xs))
+
+
+# Streams from nothing:
+
+
+def constant[A](x: A) -> Stream[A] =
+    """
+    constant :: Typed a => a -> Stream a
+    """
+    Stream(tp, Const(conformed(tp, x))) where:
+        tp = typeOf(x)
+
+
+def constB(x: bool) -> Stream[bool] = asStream(bool, x)
+def constW8(x: int) -> Stream[Word8] = asStream(Word8, x)
+def constW16(x: int) -> Stream[Word16] = asStream(Word16, x)
+def constW32(x: int) -> Stream[Word32] = asStream(Word32, x)
+def constW64(x: int) -> Stream[Word64] = asStream(Word64, x)
+def constI8(x: int) -> Stream[Int8] = asStream(Int8, x)
+def constI16(x: int) -> Stream[Int16] = asStream(Int16, x)
+def constI32(x: int) -> Stream[Int32] = asStream(Int32, x)
+def constI64(x: int) -> Stream[Int64] = asStream(Int64, x)
+def constF(x: float) -> Stream[Float] = asStream(Float, x)
+def constD(x: float) -> Stream[float] = asStream(float, x)
+
+
+case def _samples:
+    type(given: T.Any) -> T.Any
+    case(Nothing()) = None
+    case(Just(xs)) = _samples(xs)
+    case(None) = None
+    case(xs) = reiterable(xs)
+
+
+def extern[A](
+    tp: TypeForm[A],
+    name: str,
+    samples: Maybe[A$[]] | A$[]? = None,
+) -> Stream[A] =
+    """
+    extern :: Typed a => String -> Maybe [a] -> Stream a
+    -- a variable of the program that's watched, and values of it to try the
+    --  specification with (which can go on forever)
+    """
+    Stream(asType(tp), Extern(name, _samples(samples)))
+
+
+type Samples[A] = Maybe[A$[]] | A$[]?
+
+
+def externB(
+    name: str,
+    samples: Samples[bool] = None,
+) -> Stream[bool] = extern(bool, name, samples)
+
+
+def externW8(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Word8] = _extern(Word8, name, samples)
+
+
+def externW16(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Word16] = _extern(Word16, name, samples)
+
+
+def externW32(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Word32] = _extern(Word32, name, samples)
+
+
+def externW64(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Word64] = _extern(Word64, name, samples)
+
+
+def externI8(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Int8] = _extern(Int8, name, samples)
+
+
+def externI16(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Int16] = _extern(Int16, name, samples)
+
+
+def externI32(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Int32] = _extern(Int32, name, samples)
+
+
+def externI64(
+    name: str,
+    samples: Samples[int] = None,
+) -> Stream[Int64] = _extern(Int64, name, samples)
+
+
+def externF(
+    name: str,
+    samples: Samples[float] = None,
+) -> Stream[Float] = _extern(Float, name, samples)
+
+
+def externD(
+    name: str,
+    samples: Samples[float] = None,
+) -> Stream[float] = _extern(float, name, samples)
+
+
+_extern: T.Any = extern
+
+
+# Names for streams:
+
+
+def local[A, B](x: Stream[A], func: Stream[A] -> Stream[B]) -> Stream[B] =
+    """
+    local :: Stream a -> (Stream a -> Stream b) -> Stream b
+    -- what's used more than once in func's result is only worked out once
+    """
+    Stream(body.streamType, Local(x, token, body)) where:
+        token = object()
+        body = func(Stream(x.streamType, Var(token)))
+
+
+def label[A](text: str, x: Stream[A]) -> Stream[A] =
+    """
+    label :: String -> Stream a -> Stream a
+    -- a comment, for what prints a specification
+    """
+    Stream(x.streamType, Label(text, x))
+
+
+# Casts:
+
+
+def _holds(tp: T.Any, other: T.Any) -> bool =
+    """Whether a type of whole numbers has everything that another has."""
+    (
+        tp.__minBound__() <= int(other.__minBound__())
+        and int(other.__maxBound__()) <= tp.__maxBound__()
+    )
+
+
+def cast[A](tp: TypeForm[A], x: Stream[T.Any]) -> Stream[A] =
+    """
+    cast :: Cast a b => Stream a -> Stream b
+    -- to a type that has all the numbers of the other
+    """
+    _cast(asType(tp), x.streamType, x)
+
+
+case def _cast:
+    type(tp: T.Any, found: T.Any, x: Stream[T.Any]) -> Stream[T.Any]
+    case(tp, found, x if tp is found) = x
+    case(tp, found, x if found is bool and isIntegral(tp)) = (
+        mux(x, asStream(tp, 1), 0)
+    )
+    case(tp, found, x if isIntegral(tp) and isIntegral(found) and _holds(tp, found)) = (
+        _converted(tp, x)
+    )
+    case(tp, found, _) = badUsage(
+        f"{showPython(found)} can't always be turned into {showPython(tp)}: there's unsafeCast"
+    )
+
+
+def unsafeCast[A](tp: TypeForm[A], x: Stream[T.Any]) -> Stream[A] =
+    """
+    unsafeCast :: UnsafeCast a b => Stream a -> Stream b
+    -- between any types of whole numbers, and from them to Float and float: numbers that
+    --  don't fit wrap around, or are rounded
+    """
+    (
+        _converted(found, x)
+        if isIntegral(x.streamType) and (isIntegral(found) or isFloating(found))
+        else _cast(found, x.streamType, x)
+    ) where:
+        found = asType(tp)
+
+
+def _converted(tp: T.Any, x: Stream[T.Any]) -> Stream[T.Any] = (
+    x if x.streamType is tp
+    else Stream(tp, Op1(_C.Cast(x.streamType, tp), x)) if value is None
+    else Stream(tp, Const(tp(value)))
+) where:
+    value = _constant_of(x)
+
+
+# Arrays and structs:
+
+
+def _element(xs: Stream[T.Any], i: T.Any) -> Stream[T.Any]:
+    """
+    (!) :: Stream (Array n t) -> Stream Word32 -> Stream t
+    """
+    tp = _check(isArray, "[]", xs)
+    size, element = _C.arrayParts(tp)
+    if i `isinstance` int and not 0 <= i < size:
+        raise IndexError(f"copilot: there's no element {i} in an array of {size}")
+    return Stream(element, Op2(_C.Index(tp), xs, asStream(Word32, i)))
+
+
+def _field(x: Stream[T.Any], name: str) -> Stream[T.Any]:
+    """
+    (#) :: Stream s -> (s -> Field f t) -> Stream t
+    """
+    if name.startswith("__") or not isStruct(x.streamType):
+        raise AttributeError(f"a stream of {showPython(x.streamType)} has no {name!r}")
+    fields = structFields(x.streamType)
+    if name not in fields:
+        raise AttributeError(f"{showPython(x.streamType)} has no field {name!r}")
+    return Stream(fields[name], Op1(_C.GetField(x.streamType, fields[name], name), x))
+
+
+data Projection(projected: Stream[T.Any], position: T.Any):
+    """
+    data Projection d s t
+    -- a part of a stream's arrays or structs, to change
+    """
+
+
+def (xs: Stream[T.Any]) !! (position: T.Any) -> Projection = Projection(xs, position)
+
+
+case def (=.):
+    """
+    (=:) :: Projectable d s t => Projection d s t -> Stream t -> Stream d
+    """
+    type(place: Projection, x: T.Any) -> Stream[T.Any]
+    case(Projection(xs, name `isinstance` str), x) = Stream(
+        xs.streamType,
+        Op2(_C.UpdateField(xs.streamType, tp, name), xs, asStream(tp, x)),
+    ) where:
+        tp = _field(xs, name).streamType
+    case(Projection(xs, i), x) = Stream(
+        xs.streamType,
+        Op3(
+            _C.UpdateArray(xs.streamType),
+            xs,
+            asStream(Word32, i),
+            asStream(_element(xs, i).streamType, x),
+        ),
+    )
+
+
+def (place: Projection) =$ (func: T.Any) -> Stream[T.Any] =
+    """
+    (=$) :: Projectable d s t => Projection d s t -> (Stream t -> Stream t) -> Stream d
+    """
+    place =. func(projected(place))
+
+
+case def projected:
+    """What's in a place now."""
+    type(place: Projection) -> Stream[T.Any]
+    case(Projection(xs, name `isinstance` str)) = _field(xs, name)
+    case(Projection(xs, i)) = _element(xs, i)
+
+
+__all__ = [
+    "and_",
+    "append",
+    "Append",
+    "asStream",
+    "cast",
+    "ceiling",
+    "complement",
+    "Const",
+    "constant",
+    "constB",
+    "constD",
+    "constF",
+    "constI16",
+    "constI32",
+    "constI64",
+    "constI8",
+    "constW16",
+    "constW32",
+    "constW64",
+    "constW8",
+    "div",
+    "Drop",
+    "drop",
+    "extern",
+    "Extern",
+    "externB",
+    "externD",
+    "externF",
+    "externI16",
+    "externI32",
+    "externI64",
+    "externI8",
+    "externW16",
+    "externW32",
+    "externW64",
+    "externW8",
+    "false",
+    "floor",
+    "ifThenElse",
+    "Label",
+    "label",
+    "local",
+    "Local",
+    "logBase",
+    "mod",
+    "mux",
+    "Node",
+    "not_",
+    "Op1",
+    "Op2",
+    "Op3",
+    "or_",
+    "projected",
+    "Projection",
+    "recip",
+    "Samples",
+    "Stream",
+    "true",
+    "unsafeCast",
+    "Var",
+    "xor",
+    (++).__name__,
+    (&&).__name__,
+    (||).__name__,
+    (==>).__name__,
+    (!!).__name__,
+    (=.).__name__,
+    (=$).__name__,
+]

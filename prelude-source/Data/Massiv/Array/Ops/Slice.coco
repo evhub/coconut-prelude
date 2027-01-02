@@ -1,0 +1,144 @@
+"""
+Data.Massiv.Array.Ops.Slice: arrays of one dimension less, such as the rows and columns of a matrix.
+
+Custom operators have to be imported by name:
+
+    from prelude.Data.Massiv.Array import operator !>, operator <!
+    m !> 0    # the first row
+    m <! 0    # the first column
+"""
+
+import typing as T
+
+from prelude.Data.Massiv.Core import (
+    Array,
+    Dim,
+    fromDims,
+    IndexOutOfBoundsException,
+    insertDim_,
+    manifest,
+    pulled,
+    pullOutSz_,
+    throwing,
+    unconsSz,
+    Vector,
+)
+
+
+operator !>
+operator <!
+operator <!>
+operator !?>
+operator <!?
+operator <!?>
+
+
+def slice_[E](dim: Dim, i: int, arr: Array[T.Any, E]) -> Array[T.Any, E]:
+    """What there is at one place along a dimension: Haskell's (<!>)."""
+    n, rest = pullOutSz_(arr.size, dim)
+    if not 0 <= i < tuple(n)[0]:
+        raise IndexOutOfBoundsException(n, i)
+    if dim == arr.size.dimensions:
+        return _outer(i, arr)
+    return pulled(arr.comp, fromDims(tuple(rest)), ix => arr.at(insertDim_(ix, dim, i)))
+
+
+def _outer(i: int, arr: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    """Outer slices are next to each other in memory."""
+    (
+        manifest(
+            arr.representation, arr.comp, rest, arr.values[i * step : (i + 1) * step]
+        )
+        if arr.isManifest
+        else pulled(arr.comp, rest, ix => arr.at(insertDim_(ix, arr.size.dimensions, i)))
+    ) where:
+        rest = unconsSz(arr.size)[1]
+        step = rest.totalElem
+
+
+def (arr: Array[T.Any, T.Any]) !> (i: int) -> Array[T.Any, T.Any] =
+    """
+    (!>) :: (Index ix, Source r e) => Array r ix e -> Int -> Array r (Lower ix) e
+    """
+    slice_(arr.size.dimensions, i, arr)
+
+
+def (arr: Array[T.Any, T.Any]) <! (i: int) -> Array[T.Any, T.Any] =
+    """
+    (<!) :: (Index ix, Source r e) => Array r ix e -> Int -> Array D (Lower ix) e
+    """
+    slice_(1, i, arr)
+
+
+def (arr: Array[T.Any, T.Any]) <!> (at: (Dim; int)) -> Array[T.Any, T.Any] =
+    """
+    (<!>) :: (Index ix, Source r e) => Array r ix e -> (Dim, Int) -> Array D (Lower ix) e
+    """
+    slice_(*at, arr)
+
+
+_sliceM = throwing(slice_)
+
+
+def (arr: Array[T.Any, T.Any]) !?> (i: int) -> T.Any =
+    """
+    (!?>) :: (MonadThrow m, Index ix, Source r e) => Array r ix e -> Int -> m (Array r (Lower ix) e)
+    """
+    _sliceM(arr.size.dimensions, i, arr)
+
+
+def (arr: Array[T.Any, T.Any]) <!? (i: int) -> T.Any =
+    """
+    (<!?) :: (MonadThrow m, Index ix, Source r e) => Array r ix e -> Int -> m (Array D (Lower ix) e)
+    """
+    _sliceM(1, i, arr)
+
+
+def (arr: Array[T.Any, T.Any]) <!?> (at: (Dim; int)) -> T.Any =
+    """
+    (<!?>) :: (MonadThrow m, Index ix, Source r e) => Array r ix e -> (Dim, Int) -> m (Array D (Lower ix) e)
+    """
+    _sliceM(*at, arr)
+
+
+def withinSlices(dim: Dim, arr: Array[T.Any, T.Any]) -> Vector[Array[T.Any, T.Any]] =
+    """
+    withinSlices' :: (Index ix, Source r e) => Dim -> Array r ix e -> Array D Ix1 (Array D (Lower ix) e)
+    -- all slices along a dimension
+    """
+    pulled(arr.comp, n.unSz, i => slice_(dim, i, arr)) where:
+        n = pullOutSz_(arr.size, dim)[0]
+
+
+withinSlicesM = throwing(withinSlices)
+
+
+def outerSlices(arr: Array[T.Any, T.Any]) -> Vector[Array[T.Any, T.Any]] =
+    """
+    outerSlices :: (Index ix, Source r e) => Array r ix e -> Array D Ix1 (Array r (Lower ix) e)
+    -- the rows of a matrix
+    """
+    withinSlices(arr.size.dimensions, arr)
+
+
+def innerSlices(arr: Array[T.Any, T.Any]) -> Vector[Array[T.Any, T.Any]] =
+    """
+    innerSlices :: (Index ix, Source r e) => Array r ix e -> Array D Ix1 (Array D (Lower ix) e)
+    -- the columns of a matrix
+    """
+    withinSlices(1, arr)
+
+
+__all__ = [
+    "innerSlices",
+    "outerSlices",
+    "slice_",
+    "withinSlices",
+    "withinSlicesM",
+    (!>).__name__,
+    (<!).__name__,
+    (<!>).__name__,
+    (!?>).__name__,
+    (<!?).__name__,
+    (<!?>).__name__,
+]

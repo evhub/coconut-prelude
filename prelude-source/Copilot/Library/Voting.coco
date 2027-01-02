@@ -1,0 +1,70 @@
+"""
+Copilot.Library.Voting: what most of several streams say, by the algorithm of Boyer and Moore.
+"""
+
+import typing as T
+
+from prelude.Copilot.Core import badUsage
+from prelude.Copilot.Language.Operators import (
+    constant,
+    constW32,
+    local,
+    mux,
+    Stream,
+    operator ||,
+)
+from prelude.Data.Word import Word32
+
+
+def majority[A](votes: Stream[A][]) -> Stream[A] =
+    """
+    majority :: (Eq a, Typed a) => [Stream a] -> Stream a
+    -- what more than half of the streams have, if there's such a value, or any one of theirs
+    """
+    _majority(votes[1:], votes[0], constW32(1)) if votes else badUsage(
+        "majority: empty list not allowed"
+    )
+
+
+case def _majority:
+    type(
+        votes: Stream[T.Any][],
+        candidate: Stream[T.Any],
+        counted: Stream[Word32],
+    ) -> Stream[T.Any]
+    case([], candidate, _) = candidate
+    case([x] + rest, candidate, counted) = local(counted == 0, zero => local(
+        mux(zero, x, candidate),
+        chosen => chosen if not rest else local(
+            mux(zero || (x == candidate), counted + 1, counted - 1),
+            now => _majority(rest, chosen, now),
+        ),
+    ))
+
+
+def aMajority[A](votes: Stream[A][], candidate: Stream[A]) -> Stream[bool] =
+    """
+    aMajority :: (Eq a, Typed a) => [Stream a] -> Stream a -> Stream Bool
+    -- whether more than half of the streams have this
+    """
+    _votes(constant(Word32(0)), votes, candidate) * 2 > len(votes) if votes else badUsage(
+        "aMajority: empty list not allowed"
+    )
+
+
+case def _votes:
+    type(
+        counted: Stream[Word32],
+        votes: Stream[T.Any][],
+        candidate: Stream[T.Any],
+    ) -> Stream[Word32]
+    case(counted, [], _) = counted
+    case(counted, [x] + rest, candidate) = local(
+        mux(x == candidate, counted + 1, counted), now => _votes(now, rest, candidate)
+    )
+
+
+__all__ = [
+    "aMajority",
+    "majority",
+]

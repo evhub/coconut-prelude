@@ -1,0 +1,44 @@
+"""
+Data.Text.Normalize (the unicode-transforms package): the same text, always
+written in the same way.
+
+    normalize(NFC(), "e\\u0301") == "\\u00e9"     # é, as one character
+    normalize(NFKD(), "ﬁ①") == "fi1"
+
+Python's unicodedata does the work, so the version of Unicode is Python's.
+"""
+
+import typing as T
+import unicodedata
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union NormalizationMode:
+    """
+    data NormalizationMode = NFD | NFKD | NFC | NFKC
+    -- whether to take characters apart or to put them together, and K also takes away
+    --  differences that are only in how something looks
+    """
+    data NFD()
+    data NFKD()
+    data NFC()
+    data NFKC()
+
+
+def normalize(mode: NormalizationMode, text: str) -> str =
+    """
+    normalize :: NormalizationMode -> Text -> Text
+    """
+    unicodedata.normalize(T.cast(T.Any, type(mode).__name__), text)
+
+
+__all__ = [
+    "NFC",
+    "NFD",
+    "NFKC",
+    "NFKD",
+    "NormalizationMode",
+    "normalize",
+]

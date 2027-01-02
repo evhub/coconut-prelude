@@ -1,0 +1,323 @@
+"""
+Data.Massiv.Array.Ops.Map: functions and actions for each element.
+
+What goes over a whole array without an action gives a delayed one: nothing is calculated before
+it's computed (or folded, or shown), and then only once for a chain of maps. The functions whose
+names start with i also get the index.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse, mapM_ as _mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Data.Massiv.Core import (
+    Array,
+    B,
+    computeAs,
+    indices,
+    manifest,
+    mapped,
+    numWorkers,
+    pulled,
+    Representation,
+    Seq,
+    zippedWith,
+)
+
+
+_map: T.Any = map
+_zip: T.Any = zip
+
+
+def \map[Ix, A, B_](func: A -> B_, arr: Array[Ix, A]) -> Array[Ix, B_] =
+    """
+    map :: (Index ix, Source r e') => (e' -> e) -> Array r ix e' -> Array D ix e
+    """
+    mapped(func, arr)
+
+
+def imap[Ix, A, B_](func: (Ix, A) -> B_, arr: Array[Ix, A]) -> Array[Ix, B_] =
+    """
+    imap :: (Index ix, Source r e) => (ix -> e -> a) -> Array r ix e -> Array D ix a
+    """
+    pulled(
+        arr.comp,
+        arr.size,
+        ix => func(ix, arr.at(ix)),
+        () => _map(func, indices(arr.size), arr.elements()),
+    )
+
+
+# Several arrays at once, as far as all of them go:
+
+
+def \zip(a: Array[T.Any, T.Any], b: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    """
+    zip :: (Index ix, Source r1 e1, Source r2 e2) => Array r1 ix e1 -> Array r2 ix e2 -> Array D ix (e1, e2)
+    """
+    zippedWith((,), a, b)
+
+
+def zip3(
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+    c: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] = zippedWith((*xs) => xs, a, b, c)
+
+
+def zip4(
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+    c: Array[T.Any, T.Any],
+    d: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] = zippedWith((*xs) => xs, a, b, c, d)
+
+
+def unzip(arr: Array[T.Any, T.Any]) -> (Array[T.Any, T.Any]; Array[T.Any, T.Any]) =
+    """
+    unzip :: (Index ix, Source r (e1, e2)) => Array r ix (e1, e2) -> (Array D ix e1, Array D ix e2)
+    """
+    (mapped(.[0], arr), mapped(.[1], arr))
+
+
+def unzip3(
+    arr: Array[T.Any, T.Any],
+) -> (Array[T.Any, T.Any]; Array[T.Any, T.Any]; Array[T.Any, T.Any]) =
+    (mapped(.[0], arr), mapped(.[1], arr), mapped(.[2], arr))
+
+
+def zipWith[A, B_, C](
+    func: (A, B_) -> C,
+    a: Array[T.Any, A],
+    b: Array[T.Any, B_],
+) -> Array[T.Any, C] =
+    """
+    zipWith :: (Index ix, Source r1 e1, Source r2 e2) => (e1 -> e2 -> e) -> Array r1 ix e1 -> Array r2 ix e2 -> Array D ix e
+    """
+    zippedWith(func, a, b)
+
+
+def zipWith3(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+    c: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] = zippedWith(func, a, b, c)
+
+
+def zipWith4(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+    c: Array[T.Any, T.Any],
+    d: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] = zippedWith(func, a, b, c, d)
+
+
+def izipWith(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] =
+    """
+    izipWith :: (Index ix, Source r1 e1, Source r2 e2) => (ix -> e1 -> e2 -> e) -> Array r1 ix e1 -> Array r2 ix e2 -> Array D ix e
+    """
+    imap(((ix, xs) => func(ix, *xs)), zip(a, b))
+
+
+def izipWith3(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+    c: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any] = imap(((ix, xs) => func(ix, *xs)), zip3(a, b, c))
+
+
+def zipWithA(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+) -> T.Any =
+    """
+    zipWithA :: (Source r1 e1, Source r2 e2, Applicative f, Manifest r e, Index ix) => (e1 -> e2 -> f e) -> Array r1 ix e1 -> Array r2 ix e2 -> f (Array r ix e)
+    """
+    traverseA(ident, zippedWith(func, a, b))
+
+
+def izipWithA(
+    func: (...) -> T.Any,
+    a: Array[T.Any, T.Any],
+    b: Array[T.Any, T.Any],
+) -> T.Any = traverseA(ident, izipWith(func, a, b))
+
+
+# Actions, one after another:
+
+
+def itraverseAR(
+    rep: Representation,
+    func: (T.Any, T.Any) -> T.Any,
+    arr: Array[T.Any, T.Any],
+) -> T.Any =
+    """traverseA, but the function gets the index too, and the result's representation is given."""
+    (
+        traverse(
+            (def ((ix, x)) => func(ix, x)), list(_zip(indices(arr.size), arr.elements()))
+        )
+        |> fmap$(manifest$(rep, arr.comp, arr.size))
+    )
+
+
+def traverseA(func: T.Any -> T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    traverseA :: (Source r' a, Manifest r b, Index ix, Applicative f) => (a -> f b) -> Array r' ix a -> f (Array r ix b)
+    """
+    itraverseAR(B, (_, x) => func(x), arr)
+
+
+def itraverseA(func: (T.Any, T.Any) -> T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    itraverseA :: (Source r' a, Manifest r b, Index ix, Applicative f) => (ix -> a -> f b) -> Array r' ix a -> f (Array r ix b)
+    """
+    itraverseAR(B, func, arr)
+
+
+def traverseA_(func: T.Any -> T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    traverseA_ :: (Index ix, Source r a, Applicative f) => (a -> f b) -> Array r ix a -> f ()
+    """
+    _mapM_(func, list(arr.elements()))
+
+
+def itraverseA_(func: (T.Any, T.Any) -> T.Any, arr: Array[T.Any, T.Any]) -> T.Any =
+    """
+    itraverseA_ :: (Index ix, Source r a, Applicative f) => (ix -> a -> f b) -> Array r ix a -> f ()
+    """
+    _mapM_(
+        (def ((ix, x)) => func(ix, x)), list(_zip(indices(arr.size), arr.elements()))
+    )
+
+
+def sequenceA(arr: Array[T.Any, T.Any]) -> T.Any = traverseA(ident, arr)
+def sequenceA_(arr: Array[T.Any, T.Any]) -> T.Any = traverseA_(ident, arr)
+
+
+mapM = traverseA
+mapM_ = traverseA_
+imapM = itraverseA
+imapM_ = itraverseA_
+
+
+def forM(arr: Array[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any = traverseA(func, arr)
+
+
+def forM_(
+    arr: Array[T.Any, T.Any],
+    func: T.Any -> T.Any,
+) -> T.Any = traverseA_(func, arr)
+
+
+def iforM(
+    arr: Array[T.Any, T.Any],
+    func: (T.Any, T.Any) -> T.Any,
+) -> T.Any = itraverseA(func, arr)
+
+
+def iforM_(arr: Array[T.Any, T.Any], func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    itraverseA_(func, arr)
+
+
+# Actions in IO, several at a time if the array's computation isn't Seq():
+
+
+def imapIO[Ix, A, E](func: (Ix, A) -> IO[E], arr: Array[Ix, A]) -> IO[Array[Ix, E]] =
+    """
+    imapIO :: (Source r a, Manifest r' b, MonadUnliftIO m, PrimMonad m) => (ix -> a -> m b) -> Array r ix a -> m (Array r' ix b)
+    """
+    itraverseA(func, arr) if arr.comp == Seq() else IO(
+        () => computeAs(B, imap((ix, x) => unIO(func(ix, x)), arr))
+    ) if numWorkers(arr.comp) > 1 and arr.isPull else itraverseA(func, arr)
+
+
+def mapIO[Ix, A, E](func: A -> IO[E], arr: Array[Ix, A]) -> IO[Array[Ix, E]] =
+    """
+    mapIO :: (Source r a, Manifest r' b, MonadUnliftIO m, PrimMonad m) => (a -> m b) -> Array r ix a -> m (Array r' ix b)
+    """
+    imapIO((_, x) => func(x), arr)
+
+
+def imapIO_(func: (T.Any, T.Any) -> IO[T.Any], arr: Array[T.Any, T.Any]) -> IO[Unit] =
+    """
+    imapIO_ :: (Load r ix e, MonadUnliftIO m) => (ix -> e -> m a) -> Array r ix e -> m ()
+    """
+    imapIO(func, arr).__fmap__(const(()))
+
+
+def mapIO_(func: T.Any -> IO[T.Any], arr: Array[T.Any, T.Any]) -> IO[Unit] =
+    """
+    mapIO_ :: (Load r ix e, MonadUnliftIO m) => (e -> m b) -> Array r ix e -> m ()
+    """
+    mapIO(func, arr).__fmap__(const(()))
+
+
+def forIO[Ix, A, E](
+    arr: Array[Ix, A],
+    func: A -> IO[E],
+) -> IO[Array[Ix, E]] = mapIO(func, arr)
+
+
+def forIO_(
+    arr: Array[T.Any, T.Any],
+    func: T.Any -> IO[T.Any],
+) -> IO[Unit] = mapIO_(func, arr)
+
+
+def iforIO[Ix, A, E](arr: Array[Ix, A], func: (Ix, A) -> IO[E]) -> IO[Array[Ix, E]] =
+    imapIO(func, arr)
+
+
+def iforIO_(arr: Array[T.Any, T.Any], func: (T.Any, T.Any) -> IO[T.Any]) -> IO[Unit] =
+    imapIO_(func, arr)
+
+
+__all__ = [
+    "forIO",
+    "forIO_",
+    "forM",
+    "forM_",
+    "iforIO",
+    "iforIO_",
+    "iforM",
+    "iforM_",
+    "imap",
+    "imapIO",
+    "imapIO_",
+    "imapM",
+    "imapM_",
+    "itraverseA",
+    "itraverseA_",
+    "itraverseAR",
+    "izipWith",
+    "izipWith3",
+    "izipWithA",
+    "map",
+    "mapIO",
+    "mapIO_",
+    "mapM",
+    "mapM_",
+    "sequenceA",
+    "sequenceA_",
+    "traverseA",
+    "traverseA_",
+    "unzip",
+    "unzip3",
+    "zip",
+    "zip3",
+    "zip4",
+    "zipWith",
+    "zipWith3",
+    "zipWith4",
+    "zipWithA",
+]

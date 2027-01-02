@@ -1,0 +1,423 @@
+"""
+Copilot.Interpret: what a specification does, without compiling it
+(the copilot-interpreter package).
+
+Its numbers are those of C: whole ones wrap around, and dividing a number with
+a fraction by 0 gives an infinity. Only what C would work out is worked out
+here, so mux(y == 0, 0, div(x, y)) is fine (Haskell's interpreter stops there).
+"""
+
+import math as _math
+import typing as T
+from itertools import islice as _islice
+
+from prelude.base import num as _num
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import (
+    arrayUpdate, CopilotError, Float, showWithType, Spec, updateField,
+)
+
+
+class InterpException(CopilotError):
+    """data InterpException -- what can go wrong while interpreting"""
+    about = ""
+
+    def __init__(self, *args: T.Any):
+        super().__init__(f"Copilot error: {self.about.format(*args)}")
+
+
+class ArrayIdxOutofBounds(InterpException):
+    about = (
+        "you gave an index of {} where the size of the array is {}; the size must be strictly "
+        + "greater than the index."
+    )
+
+
+class DivideByZero(InterpException):
+    about = "divide by zero."
+
+
+class NotEnoughValues(InterpException):
+    about = "on the {1}th iteration, we ran out of values for simulating the external element {0}."
+
+
+class NoExtsInterp(InterpException):
+    about = (
+        "there are no values for the external symbol {}, so it can't be interpreted. In your "
+        + "declaration of it, give some: extern(Word8, 'temperature', [18, 19, 20])."
+    )
+
+
+# What operators do:
+
+
+def _floating(func: T.Any) -> T.Any -> T.Any:
+    """A function of numbers that gives what C's does where Python's raises an exception."""
+
+    def found(x: T.Any) -> T.Any:
+        if x != x:
+            return x
+        result = safe_call(func, float(x))
+        return type(x)(result.result if result.error is None else _limit(func, float(x)))
+
+    return found
+
+
+def _limit(func: T.Any, x: float) -> float = (
+    float("-inf") if func is _num.log and x == 0
+    else _math.copysign(_math.inf, x) if func is _num.atanh and abs(x) == 1
+    else _math.inf if func in (_num.exp, _num.cosh) and abs(x) < _math.inf
+    else _math.copysign(_math.inf, x) if func is _num.sinh
+    else _math.nan
+)
+
+
+def _whole(func: T.Any) -> T.Any -> T.Any = (
+    # (which is -0.0 for a small negative number)
+    x => type(x)(_math.copysign(func(x), x)) if _math.isfinite(x) else x
+)
+
+
+def _divided(x: T.Any, y: T.Any) -> T.Any = (
+    x / y if y != 0
+    else type(x)(_math.nan) if x == 0 or x != x
+    else type(x)(_math.copysign(1, x) * _math.copysign(_math.inf, y))
+)
+
+
+def _power(x: T.Any, y: T.Any) -> T.Any =
+    type(x)(
+        found.result if found.error is None
+        else _math.nan if x < 0 and y != _math.floor(y)
+        else _math.copysign(_math.inf, x if y % 2 == 1 else 1)
+    ) where:
+        found = safe_call(_math.pow, float(x), float(y))
+
+
+def _log_base(base: T.Any, x: T.Any) -> T.Any =
+    _divided(log(x), log(base)) where:
+        log = _floating(_num.log)
+
+
+def _nonzero(func: T.Any) -> (T.Any, T.Any) -> T.Any:
+    def found(x: T.Any, y: T.Any) -> T.Any:
+        if y == 0:
+            raise DivideByZero()
+        return type(x)(func(int(x), int(y)))
+
+    return found
+
+
+def _shifted(func: T.Any) -> (T.Any, T.Any) -> T.Any =
+    (x, n) => func(x, min(int(n), 64))
+
+
+def _at(xs: T.Any, i: T.Any) -> T.Any:
+    if i >= len(xs):
+        raise ArrayIdxOutofBounds(int(i), len(xs))
+    return xs[int(i)]
+
+
+def converted(tp: T.Any, x: T.Any) -> T.Any =
+    """A whole number as one of another type, as C's casts do it."""
+    (
+        tp(x) if tp is not Float or extra <= 0
+        # (rounding only once: the bits that aren't there any more only say which way)
+        else Float(
+            _math.ldexp(
+                (-1 if x < 0 else 1) * (size >> extra | bool(size % (1 << extra))), extra
+            )
+        )
+    ) where:
+        size = abs(int(x))
+        extra = size.bit_length() - 40
+
+
+def _sign(x: T.Any) -> T.Any =
+    """-1, 0, or 1, or for -0.0 and NaN what they are, as in C."""
+    type(x)(1) if x > 0 else type(x)(-1) if x < 0 else x
+
+
+_OP1: T.Dict[T.Any, T.Any] = {
+    _C.Not: (not),
+    _C.Abs: abs,
+    _C.Sign: _sign,
+    _C.Recip: (x => _divided(type(x)(1), x)),
+    _C.Exp: _floating(_num.exp),
+    _C.Sqrt: _floating(_num.sqrt),
+    _C.Log: _floating(_num.log),
+    _C.Sin: _floating(_num.sin),
+    _C.Tan: _floating(_num.tan),
+    _C.Cos: _floating(_num.cos),
+    _C.Asin: _floating(_num.asin),
+    _C.Atan: _floating(_num.atan),
+    _C.Acos: _floating(_num.acos),
+    _C.Sinh: _floating(_num.sinh),
+    _C.Tanh: _floating(_num.tanh),
+    _C.Cosh: _floating(_num.cosh),
+    _C.Asinh: _floating(_num.asinh),
+    _C.Atanh: _floating(_num.atanh),
+    _C.Acosh: _floating(_num.acosh),
+    _C.Ceiling: _whole(_math.ceil),
+    _C.Floor: _whole(_math.floor),
+    _C.BwNot: (~),
+}
+
+_OP2: T.Dict[T.Any, T.Any] = {
+    _C.Add: (+),
+    _C.Sub: (-),
+    _C.Mul: (*),
+    _C.Mod: _nonzero((%)),
+    _C.Div: _nonzero(_num.quot),
+    _C.Fdiv: _divided,
+    _C.Pow: _power,
+    _C.Logb: _log_base,
+    _C.Atan2: ((y, x) => type(y)(_math.atan2(y, x))),
+    _C.Eq: (==),
+    _C.Ne: (!=),
+    _C.Le: (<=),
+    _C.Ge: (>=),
+    _C.Lt: (<),
+    _C.Gt: (>),
+    _C.BwAnd: (&),
+    _C.BwOr: (|),
+    _C.BwXor: (^),
+    _C.BwShiftL: _shifted((<<)),
+    _C.BwShiftR: _shifted((>>)),
+    _C.Index: _at,
+}
+
+
+# Each expression becomes a function from a step, and the local streams' values then:
+
+
+type _Evaluator = (int, T.Mapping[str, T.Any]) -> T.Any
+type _Buffers = T.Mapping[int, T.List[T.Any]]
+
+
+case def _evaluator:
+    type(steps: int, buffers: _Buffers, expr: _C.Expr) -> _Evaluator
+    case(_, _, _C.Const(_, value)) = (_k, _names) => value
+    case(_, buffers, _C.Drop(_, amount, number)) = (
+        (k, _names) => buffer[k + amount]
+    ) where:
+        buffer = buffers[number]
+    case(steps, buffers, _C.Local(_, _, name, a, b)) = (
+        (k, names) => body(k, {**names, name: bound(k, names)})
+    ) where:
+        bound = _evaluator(steps, buffers, a)
+        body = _evaluator(steps, buffers, b)
+    case(_, _, _C.Var(_, name)) = (_k, names) => names[name]
+    case(steps, _, _C.ExternVar(tp, name, samples)) = _sampled(tp, name, values) where:
+        values = None if samples is None else tuple(_islice(samples, steps))
+    case(steps, buffers, _C.Op1(op, a)) = (k, names) => func(x(k, names)) where:
+        x = _evaluator(steps, buffers, a)
+        func = _function1(op)
+    case(steps, buffers, _C.Op2(op, a, b)) = _lazily(
+        op, _evaluator(steps, buffers, a), _evaluator(steps, buffers, b)
+    )
+    case(steps, buffers, _C.Op3(_C.Mux(_), a, b, c)) = (
+        (k, names) => (x if test(k, names) else y)(k, names)
+    ) where:
+        test = _evaluator(steps, buffers, a)
+        x = _evaluator(steps, buffers, b)
+        y = _evaluator(steps, buffers, c)
+    case(steps, buffers, _C.Op3(_C.UpdateArray(_), a, b, c)) = (
+        (k, names) => _updated(xs(k, names), i(k, names), x(k, names))
+    ) where:
+        xs = _evaluator(steps, buffers, a)
+        i = _evaluator(steps, buffers, b)
+        x = _evaluator(steps, buffers, c)
+    case(steps, buffers, _C.Label(_, _, a)) = _evaluator(steps, buffers, a)
+    case(_, _, _) = _C.impossible("_evaluator", "copilot-interpreter")
+
+
+case def _function1:
+    type(op: _C.AnyOp1) -> T.Any -> T.Any
+    case(_C.Cast(_, tp)) = converted$(tp)
+    case(_C.GetField(_, _, name)) = x => getattr(x, name)
+    case(op) = _OP1[type(op)]
+
+
+case def _lazily:
+    type(op: _C.AnyOp2, x: _Evaluator, y: _Evaluator) -> _Evaluator
+    case(_C.And(), x, y) = (k, names) => x(k, names) and y(k, names)
+    case(_C.Or(), x, y) = (k, names) => x(k, names) or y(k, names)
+    case(_C.UpdateField(_, _, name), x, y) = (
+        (k, names) => updateField(x(k, names), name, y(k, names))
+    )
+    case(op, x, y) = (k, names) => func(x(k, names), y(k, names)) where:
+        func = _OP2[type(op)]
+
+
+def _updated(xs: T.Any, i: T.Any, x: T.Any) -> T.Any:
+    if i >= len(xs):
+        raise ArrayIdxOutofBounds(int(i), len(xs))
+    return arrayUpdate(xs, int(i), x)
+
+
+def _sampled(tp: T.Any, name: str, values: T.Any[]?) -> _Evaluator:
+    def found(k: int, _names: T.Any) -> T.Any:
+        if values is None:
+            raise NoExtsInterp(name)
+        if k >= len(values):
+            raise NotEnoughValues(name, k)
+        return _C.conformed(tp, values[k])
+
+    return found
+
+
+data ExecTrace[A](
+    interpTriggers: (str; Maybe[A[]][])[],
+    interpObservers: (str; A[])[],
+):
+    """
+    data ExecTrace = ExecTrace
+      { interpTriggers :: [(String, [Maybe [Output]])], interpObservers :: [(String, [Output])] }
+    -- for each step, a trigger's arguments if it was called, and what an observer saw
+    """
+
+
+def evaluate(steps: int, spec: Spec) -> ExecTrace[T.Any]:
+    """What a specification does in some steps, as values rather than text."""
+    buffers = {stream.streamId: list(stream.streamBuffer) for stream in spec.specStreams}
+    evaluator = _evaluator$(steps, buffers)
+    nexts = [
+        (buffers[stream.streamId], evaluator(stream.streamExpr))
+        for stream in spec.specStreams
+    ]
+
+    def advance(k: int) -> None:
+        values = [func(k, {}) for _, func in nexts]
+        consume(buffer.append(value) for (buffer, _), value in zip(nexts, values))  # NOQA (they grow together)
+
+    consume(map(advance, range(steps)))
+    return ExecTrace(
+        [
+            (trigger.triggerName, _calls(steps, evaluator, trigger))
+            for trigger in spec.specTriggers
+        ],
+        [
+            (observer.observerName, [func(k, {}) for k in range(steps)])
+            for observer in spec.specObservers
+            for func in (evaluator(observer.observerExpr),)
+        ],
+    )
+
+
+def _calls(steps: int, evaluator: T.Any, trigger: _C.Trigger) -> T.List[Maybe[T.Any[]]] =
+    [
+        Just([func(k, {}) for func in args]) if guard(k, {}) else nothing
+        for k in range(steps)
+    ] where:
+        guard = evaluator(trigger.triggerGuard)
+        args = [evaluator(arg.uExprExpr) for arg in trigger.triggerArgs]
+
+
+def \eval(steps: int, spec: Spec) -> ExecTrace[str] =
+    """
+    eval :: ShowType -> Int -> Spec -> ExecTrace
+    -- (always with Haskell's true and false, rather than C's 1 and 0)
+    """
+    ExecTrace(
+        [
+            (
+                name,
+                [
+                    args.__fmap__(
+                        _shown$([arg.uExprType for arg in trigger.triggerArgs])
+                    )
+                    for args in calls
+                ],
+            )
+            for (name, calls), trigger in zip(trace.interpTriggers, spec.specTriggers)
+        ],
+        [
+            (name, [showWithType(observer.observerExprType, value) for value in values])
+            for (name, values), observer in zip(
+                trace.interpObservers, spec.specObservers
+            )
+        ],
+    ) where:
+        trace = evaluate(steps, spec)
+
+
+def _shown(types: T.Any[], values: T.Any[]) -> str[] = [
+    *map(showWithType, types, values)
+]
+
+
+# Showing what happened:
+
+
+union Format:
+    """data Format = Table | CSV"""
+    data Table()
+    data CSV()
+
+
+case def interpret:
+    """
+    interpret :: Format -> Int -> Spec -> String
+    """
+    type(form: Format, steps: int, spec: Spec) -> str
+    case(Table(), steps, spec) = renderAsTable(eval(steps, spec))
+    case(CSV(), steps, spec) = renderAsCSV(eval(steps, spec))
+
+
+def renderAsTable(trace: ExecTrace[str]) -> str =
+    """
+    renderAsTable :: ExecTrace -> String
+    """
+    "".join(
+        " ".join(cell.ljust(width) + " " for cell in row) + "\n" for row in rows
+    ) where:
+        columns = [
+            *([f"{name}:", *map(_call, calls)] for name, calls in trace.interpTriggers),
+            *([f"{name}:", *values] for name, values in trace.interpObservers),
+        ]
+        rows = list(zip(*columns))
+        width = max((len(cell) for column in columns for cell in column), default=0)
+
+
+def _call(args: Maybe[str[]]) -> str =
+    f"({','.join(args.x)})" if args `isinstance` Just else "--"
+
+
+def renderAsCSV(trace: ExecTrace[str]) -> str =
+    """
+    renderAsCSV :: ExecTrace -> String
+    -- the triggers that were called at each step, which starts with a #
+    """
+    "".join(
+        "".join(line + "\n" for line in ["#", *_lines(names, calls)])
+        for calls in zip(*(calls for _, calls in trace.interpTriggers))
+    ) where:
+        names = [name for name, _ in trace.interpTriggers]
+
+
+def _lines(names: str[], calls: Maybe[str[]][]) -> str[] =
+    [
+        f"{name},{','.join(args.x)}"
+        for name, args in zip(names, calls)
+        if args `isinstance` Just
+    ]
+
+
+__all__ = [
+    "ArrayIdxOutofBounds",
+    "converted",
+    "CSV",
+    "DivideByZero",
+    "evaluate",
+    "ExecTrace",
+    "Format",
+    "InterpException",
+    "interpret",
+    "NoExtsInterp",
+    "NotEnoughValues",
+    "renderAsCSV",
+    "renderAsTable",
+    "Table",
+]

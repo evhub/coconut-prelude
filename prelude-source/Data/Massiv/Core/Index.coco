@@ -1,0 +1,496 @@
+"""
+Data.Massiv.Core.Index: the sizes and indices of arrays.
+
+An index is an int for a vector, and a tuple of ints for arrays with more
+dimensions, such as (row, column) for a matrix: Haskell's i :. j. A size is a Sz, which has
+as many numbers, but where a size is an argument, the ints do too:
+
+    Sz(2, 3).totalElem == 6
+    toLinearIndex(Sz(2, 3), (1, 0)) == 3
+
+Dimensions are numbered from the inner one, which is 1: for a matrix, 1 goes along a row, and 2
+goes from row to row.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.Control.Monad.Catch import throwM
+
+
+type Ix0 = (;)
+type Ix = T.Any
+type Ix1 = int
+type Ix2 = (int; int)
+type Ix3 = (int; int; int)
+type Ix4 = (int; int; int; int)
+type Ix5 = (int; int; int; int; int)
+type Dims = T.Tuple[int, ...]
+type Dim = int
+
+
+@deriving(Ord)
+data Sz(*dims: int):
+    """
+    newtype Sz ix
+    -- the size of an array, along each dimension. What's less than 0 is 0
+    """
+
+    def __new__(cls, *dims: int) -> T.Self =
+        makedata(cls, *(max(0, n) for n in dims))  # type: ignore
+
+    @property
+    def totalElem(self) -> int = _math.prod(tuple(self))
+
+    @property
+    def dimensions(self) -> int = len(tuple(self))
+
+    @property
+    def unSz(self) -> T.Any =
+        """The size as an index: an int for a vector's, or else a tuple."""
+        fromDims(tuple(self))
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 0, showString(
+            f"Sz1 {tuple(self)[0]}"
+            if self.dimensions == 1
+            else f"Sz ({_shown(tuple(self))})"
+        ))
+
+    def __repr__(self) -> str = self.__showsPrec__(0)("")
+
+
+def _shown(dims: Dims) -> str =
+    "" if not dims else " :. ".join([" :> ".join(map(str, dims[:-1])), str(dims[-1])])
+
+
+type SomeSize = Sz | int | Dims
+
+
+case def toSz:
+    """A size from what can stand for one."""
+    type(sz: SomeSize) -> Sz
+    case(sz `isinstance` Sz) = sz
+    case(n `isinstance` int) = Sz(n)
+    case(dims) = Sz(*dims)
+
+
+def toDims(ix: T.Any) -> Dims = (ix,) if ix `isinstance` int else tuple(ix)
+
+
+def fromDims(dims: Dims) -> T.Any =
+    """The index that has these numbers."""
+    dims[0] if len(dims) == 1 else dims
+
+
+def Sz1(n: int) -> Sz = Sz(n)
+def Sz2(m: int, n: int) -> Sz = Sz(m, n)
+def Sz3(l: int, m: int, n: int) -> Sz = Sz(l, m, n)
+
+
+# Errors:
+
+
+class MassivException(Exception):
+    """What's wrong with a size or an index, as in Haskell."""
+
+    def __eq__(self, other: object) -> bool =
+        type(self) is type(other) and self.args == T.cast(Exception, other).args
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class IndexException(MassivException):
+    """data IndexException"""
+
+
+class IndexZeroException(IndexException):
+    def __str__(self) -> str = f"a step of {_at(self.args[0])}"
+
+
+class IndexDimensionException(IndexException):
+    def __str__(self) -> str = f"(Dim {self.args[1]}) for {_at(self.args[0])}"
+
+
+class IndexOutOfBoundsException(IndexException):
+    def __str__(self) -> str = f"{_at(self.args[1])} is not safe for ({self.args[0]})"
+
+
+def _at(ix: T.Any) -> str = showsPrec(1, ix)("")
+
+
+class SizeException(MassivException):
+    """data SizeException"""
+
+
+class SizeMismatchException(SizeException):
+    def __str__(self) -> str = f"({self.args[0]}) vs ({self.args[1]})"
+
+
+class SizeElementsMismatchException(SizeException):
+    def __str__(self) -> str = f"({self.args[0]}) vs ({self.args[1]})"
+
+
+class SizeSubregionException(SizeException):
+    def __str__(self) -> str =
+        f"({self.args[0]}) is too small for {_at(self.args[1])} ({self.args[2]})"
+
+
+class SizeEmptyException(SizeException):
+    def __str__(self) -> str = f"({self.args[0]}) corresponds to an empty array"
+
+
+class ShapeException(MassivException):
+    """data ShapeException"""
+
+
+class DimTooShortException(ShapeException):
+    def __str__(self) -> str =
+        f"for (Dim {self.args[0]}): expected ({self.args[1]}), got ({self.args[2]})"
+
+
+class DimTooLongException(ShapeException):
+    def __str__(self) -> str =
+        f"for (Dim {self.args[0]}): expected ({self.args[1]}), got ({self.args[2]})"
+
+
+def throwing(func: (...) -> T.Any) -> (...) -> T.Any:
+    """
+    Haskell's two versions of a function: from one that raises an exception (whose name ends in
+    an underscore here, for a prime), the one whose name ends in M, for any MonadThrow.
+    """
+
+    def safely(*args: T.Any) -> T.Any:
+        try:
+            return pure(func(*args))
+        except MassivException as exc:
+            return throwM(exc)
+
+    safely.__name__ = safely.__qualname__ = f"{func.__name__.rstrip('_')}M"  # NOQA (for help)
+    safely.__doc__ = func.__doc__  # NOQA (for help)
+    return safely
+
+
+# Sizes:
+
+
+def zeroSz(n: int) -> Sz = Sz(*([0] * n))
+
+
+def oneSz(n: int) -> Sz = Sz(*([1] * n))
+
+
+def isZeroSz(sz: SomeSize) -> bool =
+    """
+    isZeroSz :: Index ix => Sz ix -> Bool
+    -- whether there's nothing in an array of this size
+    """
+    0 in tuple(toSz(sz))
+
+
+def isNotZeroSz(sz: SomeSize) -> bool = not isZeroSz(sz)
+
+
+def liftSz(func: int -> int, sz: SomeSize) -> Sz = Sz(*map(func, tuple(toSz(sz))))
+
+
+def liftSz2(func: (int, int) -> int, a: SomeSize, b: SomeSize) -> Sz =
+    Sz(*map(func, tuple(toSz(a)), tuple(toSz(b))))
+
+
+def consSz(n: SomeSize, sz: SomeSize) -> Sz = Sz(*tuple(toSz(n)), *tuple(toSz(sz)))
+
+
+def snocSz(sz: SomeSize, n: SomeSize) -> Sz = Sz(*tuple(toSz(sz)), *tuple(toSz(n)))
+
+
+def unconsSz(sz: SomeSize) -> (Sz; Sz) =
+    (Sz(n), Sz(*rest)) where:
+        n, *rest = tuple(toSz(sz))
+
+
+def unsnocSz(sz: SomeSize) -> (Sz; Sz) =
+    (Sz(*rest), Sz(n)) where:
+        *rest, n = tuple(toSz(sz))
+
+
+def setSz_(sz: SomeSize, dim: Dim, n: SomeSize) -> Sz = toSz(
+    setDim_(toSz(sz).unSz, dim, toSz(n).unSz)
+)
+
+
+def insertSz_(sz: SomeSize, dim: Dim, n: SomeSize) -> Sz =
+    toSz(insertDim_(toSz(sz).unSz, dim, toSz(n).unSz))
+
+
+def pullOutSz_(sz: SomeSize, dim: Dim) -> (Sz; Sz) =
+    (Sz(n), toSz(rest)) where:
+        n, rest = pullOutDim_(toSz(sz).unSz, dim)
+
+
+setSzM = throwing(setSz_)
+insertSzM = throwing(insertSz_)
+pullOutSzM = throwing(pullOutSz_)
+
+
+# Indices:
+
+
+def zeroIndex(n: int) -> T.Any = fromDims((0,) * n)
+def oneIndex(n: int) -> T.Any = fromDims((1,) * n)
+
+
+def liftIndex(func: int -> int, ix: T.Any) -> T.Any = (
+    ix
+    |> toDims
+    |> map$(func)
+    |> tuple
+    |> fromDims
+)
+
+
+def liftIndex2(func: (int, int) -> int, a: T.Any, b: T.Any) -> T.Any =
+    fromDims(tuple(map(func, toDims(a), toDims(b))))
+
+
+def isSafeIndex(sz: SomeSize, ix: T.Any) -> bool =
+    """
+    isSafeIndex :: Index ix => Sz ix -> ix -> Bool
+    """
+    dims.dimensions == len(toDims(ix)) and all(
+        0 <= i < n for i, n in zip(toDims(ix), tuple(dims))
+    ) where:
+        dims = toSz(sz)
+
+
+def toLinearIndex(sz: SomeSize, ix: T.Any) -> int =
+    """
+    toLinearIndex :: Index ix => Sz ix -> ix -> Int
+    -- which element this is, if they're counted one row after another
+    """
+    ix if ix `isinstance` int else reduce(
+        (def (total, (i, n)) => total * n + i), zip(ix, tuple(toSz(sz))), 0,
+    )
+
+
+def fromLinearIndex(sz: SomeSize, i: int) -> T.Any =
+    """
+    fromLinearIndex :: Index ix => Sz ix -> Int -> ix
+    """
+    fromDims(reduce(
+        (def ((rest, *found), n) => (rest // n, rest % n, *found)),
+        tuple(toSz(sz))[:0:-1],
+        (i,),
+    ))
+
+
+def indices(sz: SomeSize) -> T.Any$[] =
+    """All indices of an array of this size, in order."""
+    range(dims[0]) if len(dims) == 1 else cartesian_product(*map(range, dims)) where:
+        dims = tuple(toSz(sz))
+
+
+def _place(ix: T.Any, dim: Dim, more: int = 0) -> int:
+    """Where a dimension is in an index."""
+    if not 1 <= dim <= len(toDims(ix)) + more:
+        raise IndexDimensionException(ix, dim)
+    return len(toDims(ix)) - dim
+
+
+def getDim_(ix: T.Any, dim: Dim) -> int = toDims(ix)[_place(ix, dim)]
+
+
+def setDim_(ix: T.Any, dim: Dim, n: int) -> T.Any = modifyDim_(ix, dim, const(n))[1]
+
+
+def modifyDim_(ix: T.Any, dim: Dim, func: int -> int) -> (int; T.Any) =
+    """
+    modifyDim' :: Index ix => ix -> Dim -> (Int -> Int) -> (Int, ix)
+    -- what there was along a dimension, and the index with what a function makes of it
+    """
+    (dims[i], fromDims((*dims[:i], func(dims[i]), *dims[i + 1 :]))) where:
+        i, dims = _place(ix, dim), toDims(ix)
+
+
+def pullOutDim_(ix: T.Any, dim: Dim) -> (int; T.Any) =
+    """
+    pullOutDim' :: Index ix => ix -> Dim -> (Int, Lower ix)
+    """
+    (dims[i], fromDims((*dims[:i], *dims[i + 1 :]))) where:
+        i, dims = _place(ix, dim), toDims(ix)
+
+
+def dropDim_(ix: T.Any, dim: Dim) -> T.Any = pullOutDim_(ix, dim)[1]
+
+
+def insertDim_(ix: T.Any, dim: Dim, n: int) -> T.Any =
+    """
+    insertDim' :: Index ix => Lower ix -> Dim -> Int -> ix
+    """
+    fromDims((*dims[:i], n, *dims[i:])) where:
+        i, dims = _place(ix, dim, 1) + 1, toDims(ix)
+
+
+getDimM = throwing(getDim_)
+setDimM = throwing(setDim_)
+modifyDimM = throwing(modifyDim_)
+pullOutDimM = throwing(pullOutDim_)
+dropDimM = throwing(dropDim_)
+insertDimM = throwing(insertDim_)
+
+
+def headDim(ix: T.Any) -> int = toDims(ix)[0]
+def lastDim(ix: T.Any) -> int = toDims(ix)[-1]
+def tailDim(ix: T.Any) -> T.Any = fromDims(toDims(ix)[1:])
+def initDim(ix: T.Any) -> T.Any = fromDims(toDims(ix)[:-1])
+
+
+# Borders and strides:
+
+
+union Border[E]:
+    """
+    data Border e
+    -- what's outside of an array, for the array 1 2 3 4:
+    --  Fill(0):      0 0 0 0 | 1 2 3 4 | 0 0 0 0
+    --  Wrap():       1 2 3 4 | 1 2 3 4 | 1 2 3 4
+    --  Edge():       1 1 1 1 | 1 2 3 4 | 4 4 4 4
+    --  Reflect():    4 3 2 1 | 1 2 3 4 | 4 3 2 1
+    --  Continue():   1 4 3 2 | 1 2 3 4 | 3 2 1 4
+    """
+    data Fill(x: E)
+    data Wrap()
+    data Edge()
+    data Reflect()
+    data Continue()
+
+
+def handleBorderIndex[E](
+    border: Border[E],
+    sz: SomeSize,
+    get: T.Any -> E,
+    ix: T.Any,
+) -> E =
+    """
+    handleBorderIndex :: Index ix => Border e -> Sz ix -> (ix -> e) -> ix -> e
+    -- what's at an index, which can be outside of the array
+    """
+    (
+        get(ix) if isSafeIndex(sz, ix)
+        else border.x if border `isinstance` Fill
+        else get(fromDims(tuple(map(_repaired$(border), toDims(ix), tuple(toSz(sz))))))
+    )
+
+
+case def _repaired:
+    type(border: Border[T.Any], i: int, n: int) -> int
+    case(_, i, n if 0 <= i < n) = i
+    case(Edge(), i, n) = 0 if i < 0 else n - 1
+    case(Reflect(), i, n) = (-i - 1) % n
+    case(Continue(), i, n) = (-i if i < 0 else -i - 2) % n
+    case(_, i, n) = i % n
+
+
+type Stride = int | Dims
+
+
+def strideSize(stride: Stride, sz: SomeSize) -> Sz =
+    """
+    strideSize :: Index ix => Stride ix -> Sz ix -> Sz ix
+    -- how large an array is of which only one in so many elements is taken
+    """
+    Sz(*((n - 1) // k + 1 for n, k in zip(dims, strides(stride, len(dims))))) where:
+        dims = tuple(toSz(sz))
+
+
+def strides(stride: Stride, n: int) -> Dims =
+    """A stride along each dimension: the same for all of them if it's an int."""
+    (stride,) * n if stride `isinstance` int else stride
+
+
+__all__ = [
+    "Border",
+    "consSz",
+    "Continue",
+    "Dim",
+    "Dims",
+    "DimTooLongException",
+    "DimTooShortException",
+    "dropDim_",
+    "dropDimM",
+    "Edge",
+    "Fill",
+    "fromDims",
+    "fromLinearIndex",
+    "getDim_",
+    "getDimM",
+    "handleBorderIndex",
+    "headDim",
+    "IndexDimensionException",
+    "IndexException",
+    "IndexOutOfBoundsException",
+    "IndexZeroException",
+    "indices",
+    "initDim",
+    "insertDim_",
+    "insertDimM",
+    "insertSz_",
+    "insertSzM",
+    "isNotZeroSz",
+    "isSafeIndex",
+    "isZeroSz",
+    "Ix",
+    "Ix0",
+    "Ix1",
+    "Ix2",
+    "Ix3",
+    "Ix4",
+    "Ix5",
+    "lastDim",
+    "liftIndex",
+    "liftIndex2",
+    "liftSz",
+    "liftSz2",
+    "MassivException",
+    "modifyDim_",
+    "modifyDimM",
+    "oneIndex",
+    "oneSz",
+    "pullOutDim_",
+    "pullOutDimM",
+    "pullOutSz_",
+    "pullOutSzM",
+    "Reflect",
+    "setDim_",
+    "setDimM",
+    "setSz_",
+    "setSzM",
+    "ShapeException",
+    "SizeElementsMismatchException",
+    "SizeEmptyException",
+    "SizeException",
+    "SizeMismatchException",
+    "SizeSubregionException",
+    "snocSz",
+    "SomeSize",
+    "Stride",
+    "strides",
+    "strideSize",
+    "Sz",
+    "Sz1",
+    "Sz2",
+    "Sz3",
+    "tailDim",
+    "throwing",
+    "toDims",
+    "toLinearIndex",
+    "toSz",
+    "unconsSz",
+    "unsnocSz",
+    "Wrap",
+    "zeroIndex",
+    "zeroSz",
+]

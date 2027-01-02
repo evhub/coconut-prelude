@@ -1,0 +1,90 @@
+"""
+Copilot.Language: streams, specifications, and trying them out (the copilot-language package).
+
+Types are Python's: bool, Int8 and the others of Data.Int and Data.Word, Float, float,
+Array[T.Literal[3], Word8], and data types with Struct as a base class.
+"""
+
+from prelude.base.do_notation import do  # NOQA (re-exported)
+from prelude.base.io import IO, putStr
+from prelude.base.types import Unit
+from prelude.Copilot.Core import (  # NOQA (re-exported)
+    Array, array, arrayElems, arrayUpdate, CopilotError, Float, Struct,
+)
+from prelude.Copilot.Interpret import Format, CSV, interpret as _interpret, Table
+from prelude.Copilot.Language import Operators as _Operators
+from prelude.Copilot.Language.Operators import *  # NOQA (re-exported)
+from prelude.Copilot.Language.Operators import (  # NOQA (re-exported)
+    operator ++, operator &&, operator ||, operator ==>, operator !!, operator =., operator =$,
+)
+from prelude.Copilot.Language.Reify import reified, reify  # NOQA (re-exported)
+from prelude.Copilot.Language.Spec import (  # NOQA (re-exported)
+    Arg,
+    arg,
+    exists,
+    extractProp,
+    forAll,
+    notProp,
+    observer,
+    Prop,
+    prop,
+    PropRef,
+    Spec,
+    trigger,
+)
+from prelude.Data.Int import Int16, Int32, Int64, Int8  # NOQA (re-exported)
+from prelude.Data.Word import Word16, Word32, Word64, Word8  # NOQA (re-exported)
+
+
+def _interpreted(form: Format, steps: int, spec: Spec) -> IO[Unit] =
+    IO(() => reified(spec)).__bind__(found => putStr(_interpret(form, steps, found)))
+
+
+def interpret(steps: int, spec: Spec) -> IO[Unit] =
+    """
+    interpret :: Integer -> Spec -> IO ()
+    -- prints a table of what it does in some steps
+    """
+    _interpreted(Table(), steps, spec)
+
+
+def csv(steps: int, spec: Spec) -> IO[Unit] =
+    """
+    csv :: Integer -> Spec -> IO ()
+    """
+    putStr("Note: CSV format does not output observers.\n").__bind__(
+        _ => _interpreted(CSV(), steps, spec)
+    )
+
+
+__all__ = [
+    "do",
+    "Array",
+    "array",
+    "arrayElems",
+    "arrayUpdate",
+    "CopilotError",
+    "Float",
+    "Struct",
+    "reified",
+    "reify",
+    "Arg",
+    "arg",
+    "exists",
+    "extractProp",
+    "forAll",
+    "notProp",
+    "observer",
+    "Prop",
+    "prop",
+    "PropRef",
+    "Spec",
+    "trigger",
+    "Int16",
+    "Int32",
+    "Int64",
+    "Int8",
+    "Word16",
+    "Word32", "Word64", "Word8", "interpret", "csv",
+]
+__all__.extend(_Operators.__all__)  # NOQA (re-exported; pyright reads this form)

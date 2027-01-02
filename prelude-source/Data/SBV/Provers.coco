@@ -1,0 +1,976 @@
+"""
+Data.SBV.Provers: asking solvers about problems: whether something is always true (prove), when it
+is (sat and allSat), what the best solution is (optimize), and whether nothing goes wrong (safe).
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import error, Just, Maybe, nothing, Nothing
+from prelude.Data.SBV.Core.Data import (
+    ArrayModel,
+    FALSE,
+    inOrder,
+    literalOf,
+    make,
+    sameAs,
+    SBool,
+    SBV,
+    showValue,
+    toValue,
+    TRUE,
+    variable,
+)
+from prelude.Data.SBV.Core.Kind import (
+    isEnumeration,
+    KBounded,
+    KFunction,
+    Kind,
+    KReal,
+    showBaseKind,
+)
+from prelude.Data.SBV.Core.Model import ite, sAnd, sOr
+from prelude.Data.SBV.Core.Symbolic import (
+    defaultSMTCfg,
+    described,
+    Goal,
+    metricOf,
+    Objective,
+    problem,
+    runSymbolic,
+    SMTConfig,
+    State,
+)
+from prelude.Data.SBV.SMTLib import ProgramSolver
+from prelude.Data.SBV.Solver.Own import Model, Optimum
+from prelude.Data.SBV.Solver.Search import Undecided
+
+# What there is at the end:
+
+
+data SMTModel(
+    objectives: T.Tuple[(str; Kind; Optimum), ...],
+    assocs: T.Tuple[(str; Kind; T.Any), ...],
+    functions: T.Tuple[(str; KFunction; ArrayModel), ...],
+    hidden: T.FrozenSet[str] = frozenset(),
+):
+    """
+    data SMTModel
+    -- a solution: what was optimized, the variables' values, and the functions; and the names of
+    --  the variables that aren't shown
+    """
+
+
+union SMTResult:
+    """
+    data SMTResult = Unsatisfiable .. | Satisfiable .. | SatExtField .. | Unknown ..
+    -- there's no solution (and maybe the names of constraints that can't be true together), or
+    --  there's one; or the best one is infinite, or as close as wanted to something; or the solver
+    --  doesn't know, for a reason
+    """
+    data Unsatisfiable(core: T.Tuple[str, ...]?)
+    data Satisfiable(model: SMTModel)
+    data SatExtField(model: SMTModel)
+    data Unknown(reason: str)
+
+
+def showModel(model: SMTModel, extended: bool = False) -> str:
+    """
+    showModel :: SMTConfig -> SMTModel -> String
+    """
+    lines = [
+        line for name, kind, x in model.assocs if name not in model.hidden
+        for line in [(name, _shown(kind, x))]
+    ] if not extended else []
+    best = [(name, _shown_optimum(kind, x)) for name, kind, x in model.objectives]
+    functions = (
+        "\n\n".join(_shown_function(*f) for f in model.functions) if not extended else ""
+    )
+    variables = _aligned([*lines, *best])
+    return "\n\n".join(filter(None, [variables, functions])) or (
+        "[There are no variables bound by the model.]" if not model.assocs
+        else "[There are no model-variables bound by the model.]"
+    )
+
+
+def _aligned(lines: T.List[(str; str)]) -> str =
+    """Names and values, both of which end at the same place."""
+    "\n".join(
+        f"  {name.ljust(width)} = {' ' * (size - _before_type(x))}{x}"
+        for name, x in lines
+    ) where:
+        width = max([0, *(len(name) for name, _ in lines)])
+        size = max([0, *(_before_type(x) for _, x in lines)])
+
+
+def _before_type(x: str) -> int = len(x.rpartition(" :: ")[0])
+
+
+def _shown(kind: Kind, x: T.Any) -> str = f"{showValue(kind, x)} :: {showBaseKind(kind)}"
+
+
+def _shown_optimum(kind: Kind, best: Optimum) -> str =
+    f"{text} :: {showBaseKind(kind)}" where:
+        small = Fraction(best.beside)
+        size = showValue(KReal(), abs(small))
+        part = "epsilon" if abs(small) == 1 else f"({size} * epsilon)"
+        text = (
+            ("-oo" if best.infinite < 0 else "oo") if best.infinite
+            else showValue(kind, toValue(kind, best.value)) if not small
+            else ("-" if small < 0 else "") + part if best.value == 0
+            else f"{showValue(kind, toValue(kind, best.value))} {'-' if small < 0 else '+'} {part}"
+        )
+
+
+def _shown_function(name: str, kind: KFunction, table: ArrayModel) -> str:
+    """A function, one line for each argument at which it's not the same as elsewhere."""
+    rows = [
+        *(
+            ([_argument(k, x) for k, x in zip(kind.args, args)], y)
+            for args, y in table.assocs
+        ),
+        (["_" for _ in kind.args], table.default),
+    ]
+    widths = [max(len(args[i]) for args, _ in rows) for i in range(len(kind.args))]
+    results = [showValue(kind.result, y) for _, y in rows]
+    width = max(map(len, results))
+    return "\n".join([
+        f"  {name} :: {' -> '.join(map(showBaseKind, (*kind.args, kind.result)))}",
+        *(
+            f"  {name} {' '.join(x.ljust(n) for x, n in zip(args, widths))} = {y.rjust(width)}"
+            for (args, _), y in zip(rows, results)
+        ),
+    ])
+
+
+def _argument(kind: Kind, x: T.Any) -> str = (
+    f"({text})" if text[0] == "-" else text
+) where:
+    text = showValue(kind, x)
+
+
+case def _shown_result:
+    """A result, given what to call each kind of it."""
+    type(
+        none: str,
+        unknown: str,
+        empty: str,
+        some: str,
+        extended: str,
+        result: SMTResult,
+    ) -> str
+    case(none, _, _, _, _, Unsatisfiable(core)) = none if core is None else "\n".join(
+        [f"{none}. Unsat core:", *(f"    {name}" for name in core)]
+    )
+    case(_, _, empty, some, _, Satisfiable(model)) = (
+        empty if not model.assocs and not model.functions and not model.objectives
+        else some + showModel(model)
+    )
+    case(_, _, _, _, extended, SatExtField(model)) = extended + showModel(model, True)
+    case(_, unknown, _, _, _, Unknown(reason)) = f"{unknown}.\n  Reason: {reason}"
+
+
+data ThmResult(result: SMTResult):
+    """
+    newtype ThmResult = ThmResult SMTResult
+    -- what prove gives: show says Q.E.D., or has a counter-example
+    """
+
+    def __show__(self) -> str = _shown_result(
+        "Q.E.D.",
+        "Unknown",
+        "Falsifiable",
+        "Falsifiable. Counter-example:\n",
+        "Falsifiable in an extension field:\n",
+        self.result,
+    )
+
+    def __repr__(self) -> str = show(self)
+
+
+data SatResult(result: SMTResult):
+    """
+    newtype SatResult = SatResult SMTResult
+    """
+
+    def __show__(self) -> str = _shown_result(
+        "Unsatisfiable",
+        "Unknown",
+        "Satisfiable",
+        "Satisfiable. Model:\n",
+        "Satisfiable in an extension field. Model:\n",
+        self.result,
+    )
+
+    def __repr__(self) -> str = show(self)
+
+
+data SafeResult(place: str?, name: str, result: SMTResult):
+    """
+    newtype SafeResult = SafeResult (Maybe String, String, SMTResult)
+    """
+
+    def __show__(self) -> str =
+        _shown_result(
+            f"{start}No violations detected",
+            f"{start}Unknown",
+            f"{start}Violated",
+            f"{start}Violated. Model:\n",
+            f"{start}Violated in an extension field:\n",
+            self.result,
+        ) where:
+            start = f"{'' if self.place is None else f'{self.place}: '}{self.name}: "
+
+    def __repr__(self) -> str = show(self)
+
+
+data AllSatResult(results: T.Tuple[SMTResult, ...], limited: bool, unknown: str?):
+    """
+    data AllSatResult
+    -- all solutions, or as many as were asked for; or as were found before the solver didn't know
+    """
+
+    def __show__(self) -> str =
+        "\n".join([
+            *(
+                _shown_result("", "", f"{head}Satisfiable", head, head, x)
+                for i, x in enumerate(self.results) for head in [f"Solution #{i + 1}:\n"]
+            ),
+            (
+                "Search stopped since model count request was reached." if self.limited
+                else "No solutions found." if size == 0
+                else f"This is the only solution.{warning}" if size == 1
+                else f"Found {size} different solutions.{warning}"
+            ),
+        ]) where:
+            size = len(self.results)
+            warning = "" if self.unknown is None else (
+                " (Search stopped since solver has returned unknown.)"
+            )
+
+    def __repr__(self) -> str = show(self)
+
+
+union OptimizeResult:
+    """
+    data OptimizeResult = LexicographicResult SMTResult
+                        | ParetoResult (Bool, [SMTResult])
+                        | IndependentResult [(String, SMTResult)]
+    """
+    data LexicographicResult(result: SMTResult)
+    data ParetoResult(limited: bool, results: T.Tuple[SMTResult, ...])
+    data IndependentResult(results: T.Tuple[(str; SMTResult), ...])
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(LexicographicResult(result)) = _shown_optimal("", result)
+            case(IndependentResult(results)) = "\n".join(
+                _shown_optimal(f"Objective {show(name)}: ", x) for name, x in results
+            ) or "There are no objectives to display models for."
+            case(ParetoResult(False, (only,))) = _shown_optimal(
+                "Unique pareto front: ", only
+            )
+            case(ParetoResult(limited, results)) = (
+                "\n".join(
+                    _shown_optimal(f"Pareto front #{i + 1}: ", x)
+                    for i, x in enumerate(results)
+                )
+                or "There are no pareto optimal values to display models for."
+            ) + (
+                "\n*** Note: Pareto-front extraction was terminated as requested by the user."
+                + "\n***       There might be many other results!"
+                if limited else ""
+            )
+
+        def __repr__(self) -> str = show(self)
+
+
+def _shown_optimal(start: str, result: SMTResult) -> str = _shown_result(
+    f"{start}Unsatisfiable.",
+    f"{start}Unknown.",
+    f"{start}Optimal with no assignments.",
+    f"{start}Optimal model:\n",
+    f"{start}Optimal in an extension field:\n",
+    result,
+)
+
+
+# Finding out:
+
+
+def modelOf(
+    state: State,
+    model: Model,
+    best: T.Tuple[(str; Kind; Optimum), ...] = (),
+) -> SMTModel:
+    """A solution of a problem."""
+    everything = state.everything()
+    used = [
+        (name, KFunction(args, result)) for name, args, result in dict.fromkeys(
+            x.info for x in everything if x.op == "app"
+        )
+    ]
+    return SMTModel(
+        best,
+        (
+            *((name, x.kind, model.value(x)) for name, x in state.inputs),
+            *((x.info, x.kind, model.value(x)) for x in everything if x.op == "label"),
+        ),
+        tuple(
+            (name, kind, model.functions.get((name, kind.args, kind.result)) ?? ArrayModel(
+                (), _nothing_known(model, kind.result)
+            ))
+            for name, kind in used
+        ),
+        frozenset(name for name, _ in state.inputs if state.config.isNonModelVar(name)),
+    )
+
+
+def _nothing_known(model: Model, kind: Kind) -> T.Any = model.value(
+    variable(kind, "nothing!")
+)
+
+
+def resultOf(state: State, answer: str) -> SMTResult = (
+    Satisfiable(modelOf(state, state.model())) if answer == "sat"
+    else Unsatisfiable(coreOf(state) if state.named else None) if answer == "unsat"
+    else Unknown(state.started().reasonUnknown())
+)
+
+
+def coreOf(state: State) -> T.Tuple[str, ...]:
+    """The names of constraints that can't all be true."""
+    blamed = set(map(id, state.started().blamed))
+    return tuple(name for name, x in state.named if id(x) in blamed)
+
+
+def _described(config: SMTConfig, goal: Goal) -> (State; SBool):
+    """What a goal says, and what it wants to be true."""
+    state = State(config)
+    return (state, unIO(runSymbolic(state, problem(goal))))
+
+
+def satWith(config: SMTConfig, goal: Goal) -> IO[SatResult] =
+    """
+    satWith :: Satisfiable a => SMTConfig -> a -> IO SatResult
+    """
+    IO(_sat$(config, goal))
+
+
+def _sat(config: SMTConfig, goal: Goal) -> SatResult:
+    state, wanted = _described(config, goal)
+    state.require(wanted)
+    return SatResult(resultOf(state, state.check()))
+
+
+def sat(goal: Goal) -> IO[SatResult] =
+    """
+    sat :: Satisfiable a => a -> IO SatResult
+    -- values that make something true
+    """
+    satWith(defaultSMTCfg, goal)
+
+
+def proveWith(config: SMTConfig, goal: Goal) -> IO[ThmResult] =
+    """
+    proveWith :: Provable a => SMTConfig -> a -> IO ThmResult
+    """
+    IO(_prove$(config, goal))
+
+
+def _prove(config: SMTConfig, goal: Goal) -> ThmResult:
+    state, wanted = _described(config, goal)
+    state.require(~wanted)
+    return ThmResult(resultOf(state, state.check()))
+
+
+def prove(goal: Goal) -> IO[ThmResult] =
+    """
+    prove :: Provable a => a -> IO ThmResult
+    -- whether something is always true, or values for which it isn't
+    """
+    proveWith(defaultSMTCfg, goal)
+
+
+def isTheoremWith(config: SMTConfig, goal: Goal) -> IO[bool] =
+    """
+    isTheoremWith :: Provable a => SMTConfig -> a -> IO Bool
+    """
+    proveWith(config, goal).__fmap__(found => not _certainly(found.result))
+
+
+def isTheorem(goal: Goal) -> IO[bool] =
+    """
+    isTheorem :: Provable a => a -> IO Bool
+    """
+    isTheoremWith(defaultSMTCfg, goal)
+
+
+def isSatisfiableWith(config: SMTConfig, goal: Goal) -> IO[bool] =
+    """
+    isSatisfiableWith :: Satisfiable a => SMTConfig -> a -> IO Bool
+    """
+    satWith(config, goal).__fmap__(found => _certainly(found.result))
+
+
+def isSatisfiable(goal: Goal) -> IO[bool] =
+    """
+    isSatisfiable :: Satisfiable a => a -> IO Bool
+    """
+    isSatisfiableWith(defaultSMTCfg, goal)
+
+
+case def _certainly:
+    """Whether there's a solution, which is an error if the solver doesn't know."""
+    type(result: SMTResult) -> bool
+    case(Unsatisfiable(_)) = False
+    case(Satisfiable(_) or SatExtField(_)) = True
+    case(Unknown(reason)) = error(f"the solver doesn't know: {reason}")
+
+
+def isVacuousProofWith(config: SMTConfig, goal: Goal) -> IO[bool] =
+    """
+    isVacuousProofWith :: Provable a => SMTConfig -> a -> IO Bool
+    """
+    IO(() => _described(config, goal)[0].check() == "unsat")
+
+
+def isVacuousProof(goal: Goal) -> IO[bool] =
+    """
+    isVacuousProof :: Provable a => a -> IO Bool
+    -- whether something can only be proved because its constraints can't be true
+    """
+    isVacuousProofWith(defaultSMTCfg, goal)
+
+
+def allSatWith(config: SMTConfig, goal: Goal) -> IO[AllSatResult] =
+    """
+    allSatWith :: Satisfiable a => SMTConfig -> a -> IO AllSatResult
+    """
+    IO(_all_sat$(config, goal))
+
+
+def _all_sat(config: SMTConfig, goal: Goal) -> AllSatResult:
+    state, wanted = _described(config, goal)
+    state.require(wanted)
+    results: T.List[SMTResult] = []
+    limit = config.allSatMaxModelCount
+    while (limit is None or len(results) < limit) and state.check() == "sat":
+        results.append(resultOf(state, "sat"))  # NOQA (only used here)
+        state.require(another(state, state.model()))
+    reason = state.started().reasonUnknown()
+    return AllSatResult(
+        tuple(results), limit is not None and len(results) >= limit, reason or None
+    )
+
+
+def another(state: State, model: Model) -> SBool:
+    """That a solution differs from this one, in a variable that's shown or a function."""
+    different = [
+        ~sameAs(x, literalOf(x.kind, model.value(x))) for name, x in state.inputs
+        if not state.config.isNonModelVar(name)
+    ]
+    functions = dict.fromkeys(x.info for x in state.everything() if x.op == "app")
+    return sOr([
+        *different,
+        *(
+            _differs(info, table) for info in functions
+            for table in [model.functions.get(info)] if table is not None
+        ),
+    ])
+
+
+def _differs(info: T.Any, table: ArrayModel) -> SBool:
+    """That a function isn't the same as one in a solution, for some arguments."""
+    name, kinds, result = info
+    args = tuple(
+        variable(kind, f"elsewhere!{name}!{i}!{id(table)}")
+        for i, kind in enumerate(kinds)
+    )
+    known = reduce(
+        (rest, item) => ite(
+            sAnd(sameAs(x, literalOf(x.kind, y)) for x, y in zip(args, item[0])),
+            literalOf(result, item[1]),
+            rest,
+        ),
+        table.assocs[::-1],
+        literalOf(result, table.default),
+    )
+    return ~sameAs(make("app", info, args, result), known)
+
+
+def allSat(goal: Goal) -> IO[AllSatResult] =
+    """
+    allSat :: Satisfiable a => a -> IO AllSatResult
+    -- all solutions, which can take forever if there are infinitely many: set the config's
+    --  allSatMaxModelCount for only some of them
+    """
+    allSatWith(defaultSMTCfg, goal)
+
+
+# Whether anything goes wrong:
+
+
+def safeWith(config: SMTConfig, goal: Goal) -> IO[T.List[SafeResult]] =
+    """
+    safeWith :: SExecutable IO a => SMTConfig -> a -> IO [SafeResult]
+    """
+    IO(_safe$(config, goal))
+
+
+def _safe(config: SMTConfig, goal: Goal) -> T.List[SafeResult]:
+    state, wanted = _result_of(config, goal)
+    found = reached([*state.everything(), *wanted])
+
+    def violated(x: SBV[T.Any], when: SBool) -> SafeResult:
+        state.push()
+        state.require(when & ~x.args[0])
+        result = resultOf(state, state.check())
+        state.pop()  # NOQA (a state of the solver)
+        return SafeResult(x.info[1], x.info[0], result)
+
+    return [violated(x, when) for x, when in found if x.op == "assert"]
+
+
+def _result_of(config: SMTConfig, goal: Goal) -> (State; T.List[SBV[T.Any]]):
+    """What a function or description gives, which needn't be a condition here."""
+    kept: T.List[SBV[T.Any]] = []
+
+    def keep(x: T.Any) -> SBool:
+        kept.extend([x] if x `isinstance` SBV else x if x `isinstance` (list, tuple) else [])  # NOQA (only used here)
+        return TRUE
+
+    state = State(config)
+    unIO(runSymbolic(state, described(goal).__fmap__(keep)))
+    return (state, kept)
+
+
+def reached(xs: SBV[T.Any]$[]) -> T.List[(SBV[T.Any]; SBool)]:
+    """
+    Everything that some values are made of, with when it matters: what's only in a branch of
+    an ite doesn't if the other one is taken.
+    """
+    everything = inOrder(xs)
+    when: T.Dict[SBV[T.Any], SBool] = {x: TRUE for x in xs}
+
+    def visit(x: SBV[T.Any]) -> None:
+        now = when.get(x) ?? FALSE
+        conditions = (
+            [now, now & x.args[0], now & ~x.args[0]]
+            if x.op == "ite"
+            else [now for _ in x.args]
+        )
+        when.update(  # NOQA (only used here)
+            (y, (when.get(y) ?? FALSE) | test) for y, test in zip(x.args, conditions)
+        )
+
+    (
+        everything
+        |> reversed
+        |> map$(visit)
+        |> consume
+    )
+    return [(x, when[x]) for x in everything]
+
+
+def safe(goal: Goal) -> IO[T.List[SafeResult]] =
+    """
+    safe :: SExecutable IO a => a -> IO [SafeResult]
+    -- whether anything that sAssert says can be wrong
+    """
+    safeWith(defaultSMTCfg, goal)
+
+
+def isSafe(x: SafeResult) -> bool =
+    """
+    isSafe :: SafeResult -> Bool
+    """
+    x.result `isinstance` Unsatisfiable
+
+
+# The best solutions:
+
+
+union OptimizeStyle:
+    """
+    data OptimizeStyle = Lexicographic | Independent | Pareto (Maybe Int)
+    -- each objective as well as possible without making one before it worse; each by itself; or
+    --  all solutions in which no objective can be better unless another one is worse, or some of
+    --  them
+    """
+    data Lexicographic()
+    data Independent()
+    data Pareto(limit: Maybe[int] = nothing)
+
+
+def optimizeWith(
+    config: SMTConfig,
+    style: OptimizeStyle,
+    goal: Goal,
+) -> IO[OptimizeResult] =
+    """
+    optimizeWith :: Satisfiable a => SMTConfig -> OptimizeStyle -> a -> IO OptimizeResult
+    """
+    IO(_optimize$(config, style, goal))
+
+
+def optimize(style: OptimizeStyle, goal: Goal) -> IO[OptimizeResult] =
+    """
+    optimize :: Satisfiable a => OptimizeStyle -> a -> IO OptimizeResult
+    """
+    optimizeWith(defaultSMTCfg, style, goal)
+
+
+def _optimize(config: SMTConfig, style: OptimizeStyle, goal: Goal) -> OptimizeResult:
+    state, wanted = _described(config, goal)
+    state.require(wanted)
+    consume(state.require(x) for _, x in state.named)
+    if not state.objectives:
+        return error(
+            "optimize: there's nothing to optimize, which minimize and maximize say"
+        )
+    return _optimized(style, state)
+
+
+case def _optimized:
+    type(style: OptimizeStyle, state: State) -> OptimizeResult
+    case(Lexicographic(), state) = LexicographicResult(
+        _or_unknown(_lexicographic, state)
+    )
+    case(Independent(), state) = IndependentResult(_independent(state))
+    case(Pareto(limit), state) = _pareto(state, maybe_int(limit))
+
+
+case def maybe_int:
+    type(x: Maybe[int]) -> int?
+    case(Just(n)) = n
+    case(Nothing()) = None
+
+
+def _or_unknown(func: State -> SMTResult, state: State) -> SMTResult:
+    try:
+        return func(state)
+    except Undecided as exc:
+        return Unknown(str(exc))
+
+
+def _larger_is_better(objective: Objective) -> SBV[T.Any] =
+    """A number that's larger when an objective is better."""
+    (
+        x if not objective.smallest
+        else ~x if x.kind `isinstance` KBounded
+        else -x
+    ) where:
+        x = metricOf(objective.value)
+
+
+def _best(state: State, objective: Objective) -> Optimum?:
+    """The best that an objective can be."""
+    best = state.started().maximize(_larger_is_better(objective))
+    if (
+        best is None
+        or not objective.smallest
+        or metricOf(objective.value).kind `isinstance` KBounded
+    ):
+        return best if best is None else Optimum(
+            state.model().value(metricOf(objective.value)) if best.value is not None and not best.beside
+            else best.value,
+            best.infinite,
+            best.beside,
+        )
+    return Optimum(
+        None if best.value is None else -best.value, -best.infinite, -best.beside
+    )
+
+
+def _fixed(objective: Objective, best: Optimum) -> SBool =
+    """That an objective is as good as it can be, if there's a best solution."""
+    TRUE if best.infinite or best.beside else sameAs(
+        metricOf(objective.value), literalOf(metricOf(objective.value).kind, best.value)
+    )
+
+
+def _named_optima(
+    state: State,
+    found: T.List[Optimum],
+    model: Model?,
+) -> T.Tuple[(str; Kind; Optimum), ...] =
+    """Objectives with their values, and for enumerations also with the numbers that they stand for."""
+    tuple(
+        line for objective, best in zip(state.objectives, found)
+        for line in (
+            [
+                (
+                    f"{showBaseKind(objective.value.kind)}AsWord8({objective.name})",
+                    metricOf(objective.value).kind,
+                    best,
+                ),
+                (
+                    objective.name,
+                    objective.value.kind,
+                    Optimum(model.value(objective.value), 0, 0),
+                ),
+            ]
+            if isEnumeration(objective.value.kind) and model is not None
+            else [(objective.name, objective.value.kind, best)]
+        )
+    )
+
+
+def _with_optima(state: State, found: T.List[Optimum], model: Model) -> SMTResult =
+    """A solution, unless one of the objectives has no best value."""
+    (SatExtField if any(x.infinite or x.beside for x in found) else Satisfiable)(
+        modelOf(state, model, _named_optima(state, found, model))
+    )
+
+
+def _lexicographic(state: State) -> SMTResult:
+    found: T.List[Optimum] = []
+
+    def improve(objective: Objective) -> bool:
+        best = _best(state, objective)
+        if best is None:
+            return False
+        found.append(best)  # NOQA (only used here)
+        state.require(_fixed(objective, best))
+        return True
+
+    if not all(map(improve, state.objectives)):
+        return Unsatisfiable(None)
+    answer = state.check()
+    return _with_optima(state, found, state.model()) if answer == "sat" else (
+        resultOf(state, answer)
+    )
+
+
+def _independent(state: State) -> T.Tuple[(str; SMTResult), ...]:
+    """The best of each objective, where each solution is the best for one of them."""
+
+    def best_alone(objective: Objective) -> (Optimum?; Model):
+        best = _best(state, objective)
+        return (best, state.model())
+
+    try:
+        each = [best_alone(x) for x in state.objectives]
+    except Undecided as exc:
+        return tuple((x.name, Unknown(str(exc))) for x in state.objectives)
+    found = [best for best, _ in each if best is not None]
+    return tuple(
+        (
+            objective.name,
+            Unsatisfiable(None) if best is None else _with_optima(state, found, model),
+        )
+        for objective, (best, model) in zip(state.objectives, each)
+    )
+
+
+def _pareto(state: State, limit: int?) -> OptimizeResult:
+    """Solutions that aren't worse than any other in every way."""
+    goals = [_larger_is_better(x) for x in state.objectives]
+    results: T.List[SMTResult] = []
+
+    def better(model: Model, strict: bool) -> SBool:
+        now = [literalOf(x.kind, model.value(x)) for x in goals]
+        more = sOr(x > y for x, y in zip(goals, now))
+        return more if strict else more & sAnd(x >= y for x, y in zip(goals, now))
+
+    def improved(model: Model) -> Model:
+        state.require(better(model, False))
+        return improved(state.model()) if state.check() == "sat" else model
+
+    def add_best(first: Model) -> None:
+        state.push()
+        best = improved(first)
+        state.pop()  # NOQA (a state of the solver)
+        results.append(_with_optima(state, [  # NOQA (only used here)
+            Optimum(best.value(metricOf(x.value)), 0, 0) for x in state.objectives
+        ], best))
+        state.require(better(best, True))
+
+    while (limit is None or len(results) < limit) and state.check() == "sat":
+        add_best(state.model())
+    return ParetoResult(limit is not None and len(results) >= limit, tuple(results))
+
+
+# Looking at solutions:
+
+
+case def _model_in:
+    """The solution in any kind of result."""
+    type(x: T.Any) -> SMTModel?
+    case(Satisfiable(model)) = model
+    case(x `isinstance` (SatResult, ThmResult, SafeResult, LexicographicResult)) = (
+        _model_in(x.result)
+    )
+    case(_) = None
+
+
+def modelExists(x: T.Any) -> bool =
+    """
+    modelExists :: Modelable a => a -> Bool
+    """
+    _model_in(x) is not None
+
+
+def getModelDictionary(x: T.Any) -> T.Mapping[str, T.Any] =
+    """
+    getModelDictionary :: Modelable a => a -> Map String CV
+    -- the values of all variables in a solution, by their names
+    """
+    (
+        frozendict({name: value for name, _, value in model.assocs})
+        if model is not None
+        else {}
+    ) where:
+        model = _model_in(x)
+
+
+def getModelValue(name: str, x: T.Any) -> Maybe[T.Any] =
+    """
+    getModelValue :: (Modelable a, SymVal b) => String -> a -> Maybe b
+    """
+    Just(values[name]) if name in values else nothing where:
+        values = getModelDictionary(x)
+
+
+def getModelObjectives(x: T.Any) -> T.Mapping[str, Optimum] =
+    """
+    getModelObjectives :: Modelable a => a -> Map String GeneralizedCV
+    -- the best values of what was optimized
+    """
+    (
+        frozendict({name: best for name, _, best in model.objectives})
+        if model is not None
+        else {}
+    ) where:
+        model = x.model if x `isinstance` SatExtField else (
+            x.result.model if x `isinstance` LexicographicResult and x.result `isinstance` SatExtField
+            else _model_in(x)
+        )
+
+
+def getModelUIFuns(x: T.Any) -> T.Mapping[str, ArrayModel] =
+    """
+    getModelUIFuns :: Modelable a => a -> Map String (Bool, SBVType, Either String ([([CV], CV)], CV))
+    -- the functions in a solution, as arrays of tuples of arguments
+    """
+    (
+        frozendict({name: table for name, _, table in model.functions})
+        if model is not None
+        else {}
+    ) where:
+        model = _model_in(x)
+
+
+def extractModel(x: T.Any) -> Maybe[T.Any] =
+    """
+    extractModel :: (Modelable a, SatModel b) => a -> Maybe b
+    -- the values of all variables in a solution, as a tuple if there are several
+    """
+    nothing if model is None else Just(values[0] if len(values) == 1 else values) where:
+        model = _model_in(x)
+        values = () if model is None else tuple(value for _, _, value in model.assocs)
+
+
+def extractModels(x: AllSatResult) -> T.List[T.Any] =
+    """
+    extractModels :: SatModel a => AllSatResult -> [a]
+    """
+    [found.x for found in map(extractModel, x.results) if found `isinstance` Just]
+
+
+def getModelDictionaries(x: AllSatResult) -> T.List[T.Mapping[str, T.Any]] =
+    """
+    getModelDictionaries :: AllSatResult -> [Map String CV]
+    """
+    list(map(getModelDictionary, x.results))
+
+
+def getModelValues(name: str, x: AllSatResult) -> T.List[Maybe[T.Any]] =
+    """
+    getModelValues :: SymVal b => String -> AllSatResult -> [Maybe b]
+    """
+    list(map(getModelValue$(name), x.results))
+
+
+def generateSMTBenchmarkSat(goal: Goal) -> IO[str] =
+    """
+    generateSMTBenchmarkSat :: Satisfiable a => a -> IO String
+    -- a script in SMT-LIB's language that asks a solver for a solution
+    """
+    IO(() => _benchmark(goal, False))
+
+
+def generateSMTBenchmarkProof(goal: Goal) -> IO[str] =
+    """
+    generateSMTBenchmarkProof :: Provable a => a -> IO String
+    -- one that asks for a counter-example
+    """
+    IO(() => _benchmark(goal, True))
+
+
+def _benchmark(goal: Goal, negated: bool) -> str:
+    state, wanted = _described(defaultSMTCfg, goal)
+    solver = ProgramSolver("")
+    consume(map(solver.constrain, [*state.constraints, ~wanted if negated else wanted]))
+    return "\n".join([*solver.script([])[1], "(check-sat)", "(get-model)", ""])
+
+
+__all__ = [
+    "allSat",
+    "AllSatResult",
+    "allSatWith",
+    "another",
+    "coreOf",
+    "extractModel",
+    "extractModels",
+    "generateSMTBenchmarkProof",
+    "generateSMTBenchmarkSat",
+    "getModelDictionaries",
+    "getModelDictionary",
+    "getModelObjectives",
+    "getModelUIFuns",
+    "getModelValue",
+    "getModelValues",
+    "Independent",
+    "IndependentResult",
+    "isSafe",
+    "isSatisfiable",
+    "isSatisfiableWith",
+    "isTheorem",
+    "isTheoremWith",
+    "isVacuousProof",
+    "isVacuousProofWith",
+    "Lexicographic",
+    "LexicographicResult",
+    "maybe_int",
+    "modelExists",
+    "modelOf",
+    "optimize",
+    "OptimizeResult",
+    "OptimizeStyle",
+    "optimizeWith",
+    "Pareto",
+    "ParetoResult",
+    "prove",
+    "proveWith",
+    "reached",
+    "resultOf",
+    "safe",
+    "SafeResult",
+    "safeWith",
+    "sat",
+    "SatExtField",
+    "Satisfiable",
+    "SatResult",
+    "satWith",
+    "showModel",
+    "SMTModel",
+    "SMTResult",
+    "ThmResult",
+    "Unknown",
+    "Unsatisfiable",
+]

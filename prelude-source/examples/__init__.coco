@@ -29,4 +29,5 @@ Complete programs that use the prelude:
 - recipes: a book of recipes, as a web application (Scotty) whose pages, styles,
   and scripts are templates (Hamlet, Lucius, Julius)
 - imports: a drawing of what a package's modules import (Data.GraphViz)
+- rota: a café's fairest rota for a week, or why there's none (Data.SBV)
 """

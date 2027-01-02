@@ -1,0 +1,175 @@
+"""
+Copilot.Library.Utils: folds and scans of a stream's next few values, and a few other
+functions that are like the Prelude's for lists.
+"""
+
+import typing as T
+
+from prelude.Copilot.Core import badUsage
+from prelude.Copilot.Language.Operators import drop, mux, Stream, operator ++
+
+
+def take[A](n: int, stream: Stream[A]) -> T.List[Stream[A]] =
+    """
+    take :: (Integral a, Typed b) => a -> Stream b -> [Stream b]
+    -- the stream, and the same from 1, 2, ... steps later
+    """
+    [drop(i, stream) for i in range(n)]
+
+
+def tails[A](stream: Stream[A]) -> Stream[A]$[] =
+    """
+    tails :: Typed a => Stream a -> [Stream a]
+    """
+    count() |> map$(i => drop(i, stream))
+
+
+def \cycle[A](values: A[]) -> Stream[A]:
+    """
+    cycle :: Typed a => [a] -> Stream a
+    """
+    stream: Stream[A] = values ++ (() => stream)
+    return stream
+
+
+def nfoldl[A, B](
+    n: int,
+    func: (Stream[A], Stream[B]) -> Stream[A],
+    start: Stream[A],
+    stream: Stream[B],
+) -> Stream[A] =
+    """
+    nfoldl :: (Typed a, Typed b)
+           => Int -> (Stream a -> Stream b -> Stream a) -> Stream a -> Stream b -> Stream a
+    """
+    nscanl(n, func, start, stream)[-1]
+
+
+def nfoldl1[A](
+    n: int,
+    func: (Stream[A], Stream[A]) -> Stream[A],
+    stream: Stream[A],
+) -> Stream[A] =
+    """
+    nfoldl1 :: Typed a => Int -> (Stream a -> Stream a -> Stream a) -> Stream a -> Stream a
+    """
+    nscanl1(n, func, stream)[-1]
+
+
+def nfoldr[A, B](
+    n: int,
+    func: (Stream[A], Stream[B]) -> Stream[B],
+    start: Stream[B],
+    stream: Stream[A],
+) -> Stream[B] =
+    """
+    nfoldr :: (Typed a, Typed b)
+           => Int -> (Stream a -> Stream b -> Stream b) -> Stream b -> Stream a -> Stream b
+    """
+    nscanr(n, func, start, stream)[0]
+
+
+def nfoldr1[A](
+    n: int,
+    func: (Stream[A], Stream[A]) -> Stream[A],
+    stream: Stream[A],
+) -> Stream[A] =
+    """
+    nfoldr1 :: Typed a => Int -> (Stream a -> Stream a -> Stream a) -> Stream a -> Stream a
+    """
+    nscanr1(n, func, stream)[0]
+
+
+def nscanl[A, B](
+    n: int,
+    func: (Stream[A], Stream[B]) -> Stream[A],
+    start: Stream[A],
+    stream: Stream[B],
+) -> T.List[Stream[A]] =
+    """
+    nscanl :: (Typed a, Typed b)
+           => Int -> (Stream a -> Stream b -> Stream a) -> Stream a -> Stream b -> [Stream a]
+    """
+    list(scan(T.cast(T.Any, func), take(n, stream), start))
+
+
+def nscanr[A, B](
+    n: int,
+    func: (Stream[A], Stream[B]) -> Stream[B],
+    start: Stream[B],
+    stream: Stream[A],
+) -> T.List[Stream[B]] =
+    """
+    nscanr :: Typed a
+           => Int -> (Stream a -> Stream b -> Stream b) -> Stream b -> Stream a -> [Stream b]
+    """
+    list(scan(T.cast(T.Any, flip(func)), take(n, stream)[::-1], start))[::-1]
+
+
+def nscanl1[A](
+    n: int,
+    func: (Stream[A], Stream[A]) -> Stream[A],
+    stream: Stream[A],
+) -> T.List[Stream[A]] =
+    """
+    nscanl1 :: Typed a => Int -> (Stream a -> Stream a -> Stream a) -> Stream a -> [Stream a]
+    """
+    list(scan(func, _some(n, stream)))
+
+
+def nscanr1[A](
+    n: int,
+    func: (Stream[A], Stream[A]) -> Stream[A],
+    stream: Stream[A],
+) -> T.List[Stream[A]] =
+    """
+    nscanr1 :: Typed a => Int -> (Stream a -> Stream a -> Stream a) -> Stream a -> [Stream a]
+    """
+    list(scan(T.cast(T.Any, flip(func)), _some(n, stream)[::-1]))[::-1]
+
+
+def _some[A](n: int, stream: Stream[A]) -> T.List[Stream[A]] =
+    take(n, stream) if n > 0 else badUsage("this needs at least one value of a stream")
+
+
+def case_(predicates: Stream[bool][], alternatives: T.Any[]) -> Stream[T.Any]:
+    """
+    case' :: Typed a => [Stream Bool] -> [Stream a] -> Stream a
+    -- the alternative of the first predicate that's true, or the last one
+    """
+    if len(alternatives) != len(predicates) + 1:
+        badUsage(
+            "in case_: there has to be one more alternative than there are predicates"
+        )
+    return reduce(
+        (def (rest, (test, x)) => mux(test, x, rest)),
+        list(zip(predicates, alternatives))[::-1],
+        alternatives[-1],
+    )
+
+
+def select[A](streams: Stream[A][], n: Stream[T.Any]) -> Stream[A]:
+    """
+    (!!!) :: (Typed a, Eq b, Num b, Typed b) => [Stream a] -> Stream b -> Stream a
+    -- the stream that a stream of numbers says, or the last one if there are fewer
+    """
+    if not streams:
+        badUsage("indexing the empty list isn't defined")
+    return case_([n == i for i in range(len(streams) - 1)], streams)
+
+
+__all__ = [
+    "case_",
+    "cycle",
+    "nfoldl",
+    "nfoldl1",
+    "nfoldr",
+    "nfoldr1",
+    "nscanl",
+    "nscanl1",
+    "nscanr",
+    "nscanr1",
+    "select",
+    "tails",
+    "take",
+]

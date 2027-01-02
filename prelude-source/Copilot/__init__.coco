@@ -1,0 +1,9 @@
+"""
+Copilot: a language of streams for monitors, small programs that watch a
+system while it runs (the packages copilot-core, copilot-language,
+copilot-interpreter, copilot-c99, copilot-prettyprinter, and
+copilot-libraries). A specification can be tried out here, and compiled to C
+that needs neither memory from the heap nor more than a fixed time for a step.
+
+Programs import Language.Copilot, and Compile.C99.
+"""

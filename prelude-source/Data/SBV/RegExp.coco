@@ -1,0 +1,311 @@
+"""
+Data.SBV.RegExp: regular expressions for symbolic strings.
+
+    from prelude.Data.SBV.RegExp import decimal, match
+
+    match("42", decimal)  # True :: SBool
+"""
+
+import typing as T
+
+import prelude.Data.Char as _Char
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import also_evaluates, literal, make, SBool, SBV
+from prelude.Data.SBV.Core.Kind import KBool, KChar
+from prelude.Data.SBV.List import singleton
+
+
+union RegExp:
+    """
+    data RegExp = Literal String | All | AllChar | None | Range Char Char | Conc [RegExp]
+                | KStar RegExp | KPlus RegExp | Opt RegExp | Comp RegExp | Diff RegExp RegExp
+                | Loop Int Int RegExp | Power Int RegExp | Union [RegExp] | Inter RegExp RegExp
+    -- a string, any string, any character, nothing, characters between two others, several
+    --  expressions one after another, any number of times, at least once, or at most once, what
+    --  doesn't match, a difference, between two numbers of times, one number of times, any of
+    --  several, or both of two. Nothing is None_ here; + is for alternatives, * for sequences,
+    --  - for differences, and ** for powers, also with strings
+    """
+    data Literal(text: str)
+    data All()
+    data AllChar()
+    data None_()
+    data Range(first: str, last: str)
+    data Conc(parts: T.Tuple[RegExp, ...])
+    data KStar(inner: RegExp)
+    data KPlus(inner: RegExp)
+    data Opt(inner: RegExp)
+    data Comp(inner: RegExp)
+    data Diff(x: RegExp, y: RegExp)
+    data Loop(low: int, high: int, inner: RegExp)
+    data Power(n: int, inner: RegExp)
+    data Union(parts: T.Tuple[RegExp, ...])
+    data Inter(x: RegExp, y: RegExp)
+
+    with:
+        def __add__(self, other: T.Any) -> T.Any = Union((
+            *(self.parts if self `isinstance` Union else (self,)), _lifted(other)
+        ))
+
+        def __radd__(self, other: T.Any) -> T.Any = _lifted(other) + self
+
+        def __mul__(self, other: T.Any) -> T.Any = Conc((
+            *(self.parts if self `isinstance` Conc else (self,)), _lifted(other)
+        ))
+
+        def __rmul__(self, other: T.Any) -> T.Any = _lifted(other) * self
+        def __sub__(self, other: T.Any) -> T.Any = Diff(self, _lifted(other))
+        def __rsub__(self, other: T.Any) -> T.Any = Diff(_lifted(other), self)
+        def __pow__(self, n: int) -> T.Any = Power(n, self)
+        def __invert__(self) -> T.Any = Comp(self)
+
+        def __show__(self) -> str = _text(show, self)
+
+        def __smt__(self) -> str =
+            """The expression in SMT-LIB's language."""
+            _text(_smt_string, self)
+
+
+def _lifted(x: T.Any) -> T.Any = Literal(x) if x `isinstance` str else x
+
+
+def _smt_string(s: str) -> str =
+    f'"{chars}"' where:
+        chars = "".join(
+            '""' if c == '"' else c if " " <= c <= "~" and c != "\\" else f"\\u{{{ord(c):x}}}"
+            for c in s
+        )
+
+
+case def _text:
+    """An expression as Haskell shows it, which is also how solvers read it."""
+    type(of: str -> str, x: RegExp) -> str
+    case(of, Literal(s)) = f"(str.to_re {of(s)})"
+    case(_, All()) = "re.all"
+    case(_, AllChar()) = "re.allchar"
+    case(_, None_()) = "re.nostr"
+    case(of, Range(a, b)) = f"(re.range {of(a)} {of(b)})"
+    case(of, Conc(==())) = _text(of, Literal(""))
+    case(of, Conc(xs)) = _all_of("re.++", of, xs)
+    case(of, KStar(x)) = f"(re.* {_text(of, x)})"
+    case(of, KPlus(x)) = f"(re.+ {_text(of, x)})"
+    case(of, Opt(x)) = f"(re.opt {_text(of, x)})"
+    case(of, Comp(x)) = f"(re.comp {_text(of, x)})"
+    case(of, Diff(x, y)) = f"(re.diff {_text(of, x)} {_text(of, y)})"
+    case(_, Loop(low, high, _) if not 0 <= low <= high) = error(
+        f"Invalid regular-expression Loop with arguments: {(low, high)}"
+    )
+    case(of, Loop(low, high, x)) = f"((_ re.loop {low} {high}) {_text(of, x)})"
+    case(_, Power(n, _) if n < 0) = error(
+        f"Invalid regular-expression Power with arguments: {n}"
+    )
+    case(of, Power(n, x)) = _text(of, Loop(n, n, x))
+    case(_, Union(==())) = "re.nostr"
+    case(of, Union(xs)) = _all_of("re.union", of, xs)
+    case(of, Inter(x, y)) = f"(re.inter {_text(of, x)} {_text(of, y)})"
+
+
+def _all_of(op: str, of: str -> str, xs: T.Tuple[RegExp, ...]) -> str =
+    _text(of, xs[0]) if len(xs) == 1 else f"({op} {' '.join(_text(of, x) for x in xs)})"
+
+
+def \match(x: SBV[T.Any] | str, pattern: T.Any) -> SBool =
+    """
+    match :: RegExpMatchable a => a -> RegExp -> SBool
+    -- whether all of a string (or a character) is what an expression describes
+    """
+    make("matches", _lifted(pattern), (string,), KBool()) where:
+        given: T.Any = x if x `isinstance` SBV else literal(x)
+        string = singleton(given) if given.kind == KChar() else given
+
+
+case def _ends:
+    """Where what an expression matches can end in a string, if it starts at one of some places."""
+    type(x: RegExp, s: str, starts: T.FrozenSet[int]) -> T.FrozenSet[int]
+    case(Literal(text), s, starts) = frozenset(
+        i + len(text) for i in starts if s.startswith(text, i)
+    )
+    case(All(), s, starts) = (
+        frozenset(range(min(starts), len(s) + 1)) if starts else starts
+    )
+    case(AllChar(), s, starts) = frozenset(i + 1 for i in starts if i < len(s))
+    case(None_(), _, _) = frozenset()
+    case(Range(a, b), s, starts) = frozenset(
+        i + 1 for i in starts if i < len(s) and a <= s[i] <= b
+    )
+    case(Conc(xs), s, starts) = reduce((now, x) => _ends(x, s, now), xs, starts)
+    case(KStar(x), s, starts) = _repeated(x, s, starts, starts)
+    case(KPlus(x), s, starts) = _ends(Conc((x, KStar(x))), s, starts)
+    case(Opt(x), s, starts) = starts | _ends(x, s, starts)
+    case(Loop(low, high, x), s, starts) = _ends(
+        Conc((*((x,) * low), *((Opt(x),) * (high - low)))), s, starts
+    )
+    case(Power(n, x), s, starts) = _ends(Loop(n, n, x), s, starts)
+    case(Union(xs), s, starts) = frozenset().union(*(_ends(x, s, starts) for x in xs))
+    case(x, s, starts) = frozenset(
+        end for start in starts for end in _ends_apart(x, s, start)
+    )
+
+
+case def _ends_apart:
+    """The same for what depends on which start goes with which end."""
+    type(x: RegExp, s: str, start: int) -> T.FrozenSet[int]
+    case(Comp(x), s, start) = (
+        frozenset(range(start, len(s) + 1)) - _ends(x, s, frozenset((start,)))
+    )
+    case(Diff(x, y), s, start) = (
+        _ends(x, s, frozenset((start,))) - _ends(y, s, frozenset((start,)))
+    )
+    case(Inter(x, y), s, start) = (
+        _ends(x, s, frozenset((start,))) & _ends(y, s, frozenset((start,)))
+    )
+    case(x, s, start) = _ends(x, s, frozenset((start,)))
+
+
+def _repeated(
+    x: RegExp,
+    s: str,
+    new: T.FrozenSet[int],
+    found: T.FrozenSet[int],
+) -> T.FrozenSet[int]:
+    """Every place that can be reached by any number of matches."""
+    more = _ends(x, s, new) - found if new else new
+    return _repeated(x, s, more, found | more) if more else found
+
+
+also_evaluates(fd{
+    "matches": (pattern, _kind, x) => len(x.info) in _ends(
+        pattern, x.info, frozenset((0,))
+    ),
+})
+
+
+# Regular expressions for common things:
+
+#: everything :: RegExp
+everything: RegExp = All()
+
+#: nothing :: RegExp
+nothing: RegExp = None_()
+
+#: anyChar :: RegExp
+anyChar: RegExp = AllChar()
+
+
+def exactly(s: str) -> RegExp =
+    """
+    exactly :: String -> RegExp
+    """
+    Literal(s)
+
+
+def oneOf(chars: str$[]) -> RegExp =
+    """
+    oneOf :: String -> RegExp
+    -- any of some characters
+    """
+    Union(tuple(map(Literal, chars)))
+
+
+def _latin(pred: str -> bool) -> RegExp = (
+    range(256)
+    |> map$(chr)
+    |> filter$(pred)
+    |> oneOf
+)
+
+
+#: newline :: RegExp
+newline: RegExp = oneOf("\n\r\f")
+
+#: tab :: RegExp
+tab: RegExp = oneOf("\t")
+
+#: whiteSpaceNoNewLine :: RegExp
+whiteSpaceNoNewLine: RegExp = _latin(c => _Char.isSpace(c) and c != "\n")
+
+#: whiteSpace :: RegExp
+whiteSpace: RegExp = _latin(_Char.isSpace)
+
+#: punctuation :: RegExp
+punctuation: RegExp = _latin(_Char.isPunctuation)
+
+#: asciiLower :: RegExp
+asciiLower: RegExp = Range("a", "z")
+
+#: asciiUpper :: RegExp
+asciiUpper: RegExp = Range("A", "Z")
+
+#: asciiLetter :: RegExp
+asciiLetter: RegExp = asciiLower + asciiUpper
+
+#: digit :: RegExp
+digit: RegExp = Range("0", "9")
+
+#: octDigit :: RegExp
+octDigit: RegExp = Range("0", "7")
+
+#: hexDigit :: RegExp
+hexDigit: RegExp = digit + Range("a", "f") + Range("A", "F")
+
+#: decimal :: RegExp
+decimal: RegExp = KPlus(digit)
+
+#: octal :: RegExp
+octal: RegExp = (Literal("0o") + "0O") * KPlus(octDigit)
+
+#: hexadecimal :: RegExp
+hexadecimal: RegExp = (Literal("0x") + "0X") * KPlus(hexDigit)
+
+_exponent: RegExp = (Literal("e") + "E") * Opt(oneOf("+-")) * decimal
+
+#: floating :: RegExp
+#: -- a number with a fraction, an exponent, or both
+floating: RegExp = decimal * "." * decimal * Opt(_exponent) + decimal * _exponent
+
+#: identifier :: RegExp
+#: -- a name of Haskell's variables
+identifier: RegExp = asciiLower * KStar(asciiLetter + digit + "_" + "'")
+
+
+__all__ = [
+    "All",
+    "AllChar",
+    "anyChar",
+    "asciiLetter",
+    "asciiLower",
+    "asciiUpper",
+    "Comp",
+    "Conc",
+    "decimal",
+    "Diff",
+    "digit",
+    "everything",
+    "exactly",
+    "floating",
+    "hexadecimal",
+    "hexDigit",
+    "identifier",
+    "Inter",
+    "KPlus",
+    "KStar",
+    "Literal",
+    "Loop",
+    "match",
+    "newline",
+    "None_",
+    "nothing",
+    "octal",
+    "octDigit",
+    "oneOf",
+    "Opt",
+    "Power",
+    "punctuation",
+    "Range",
+    "RegExp",
+    "tab",
+    "Union",
+    "whiteSpace",
+    "whiteSpaceNoNewLine",
+]

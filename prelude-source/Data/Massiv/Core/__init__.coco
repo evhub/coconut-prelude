@@ -1,0 +1,516 @@
+"""
+Data.Massiv.Core: the type of arrays, and how they're computed.
+
+An array has a representation, which says what it is and what show calls it. A manifest one
+(P, U, S, B, BN) has its elements in memory. They're all the same in Python, and B is the one to
+take if nothing else says so. The others are delayed: D is a function from indices to elements, DW
+one that has an easier function for what's inside of it, DL what's put together from other arrays,
+and DS a stream of elements, whose number isn't known before all of them are there.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import liftA2, mappend, pure
+from prelude.base.show import showParen, show, showsPrec, showString
+from prelude.Data.Massiv.Core import Index as _Index
+from prelude.Data.Massiv.Core.Index import *  # NOQA (re-exported)
+
+
+# How to compute:
+
+
+union Comp:
+    """
+    data Comp = Seq | ParOn [Int] | ParN Word16
+    -- Par is for as many threads as there are processors. In Python, threads only make things
+    --  faster if the elements wait for something, or there's no global interpreter lock
+    """
+    data Seq()
+    data ParOn(cores: int[])
+    data ParN(workers: int)
+
+    with:
+        case def __showsPrec__:
+            type(self, d: int) -> str -> str
+            case(Seq(), _) = showString("Seq")
+            case(ParN(n), d) = showParen(d > 10, showString(f"ParN {n}"))
+            case(ParOn(cores), d) = (
+                showParen(d > 10, showString(f"ParOn {show(list(cores))}")) if cores
+                else showString("Par")
+            )
+
+        def __mempty__(self) -> Comp = Seq()
+
+        def __mappend__(self, other: Comp) -> Comp = (
+            other if self == Seq()
+            else self if other == Seq()
+            else ParN(max(numWorkers(self), numWorkers(other)))
+        )
+
+
+Par: Comp = ParOn(())
+
+
+case def numWorkers:
+    """How many threads to use."""
+    type(comp: Comp) -> int
+    case(Seq()) = 1
+    case(ParN(n) if n > 0) = n
+    case(ParOn(cores) if cores) = len(cores)
+    case(_) = _os.cpu_count() ?? 1
+
+
+data Representation(name: str):
+    """Haskell's types of arrays: P, U, S, B, BN, D, DW, DL, DS, and DI."""
+    def __repr__(self) -> str = self.name
+    def __showsPrec__(self, _d: int) -> str -> str = showString(self.name)
+
+    @property
+    def isManifest(self) -> bool = not self.name.startswith("D")
+
+
+P = Representation("P")
+U = Representation("U")
+S = Representation("S")
+B = Representation("B")
+BN = Representation("BN")
+D = Representation("D")
+DW = Representation("DW")
+DL = Representation("DL")
+DS = Representation("DS")
+DI = Representation("DI")
+
+
+# Arrays:
+
+
+class Array[Ix, E]:
+    """
+    data family Array r ix e
+    -- an array of elements of the type E, with indices of the type Ix. arr[i, j] is an
+    --  element (Haskell's arr ! i :. j), and arithmetic goes element by element
+    """
+
+    # An array has one or two ways to get its elements, and one that's manifest has both: a
+    # function from an index, and one (without arguments) that gives all of them in order. Going
+    # from one array to the next by the second is much faster, as long as the order stays the same.
+    def __init__(
+        self,
+        representation: Representation,
+        comp: Comp,
+        sz: Sz?,
+        at: (T.Any -> T.Any)?,
+        elements: (() -> T.Any$[])?,
+        values: T.Tuple[T.Any, ...]? = None,
+    ):
+        self.representation = representation
+        self.comp = comp
+        self._sz = sz
+        self._at = at
+        self._elements = elements
+        self._values = values
+
+    @property
+    def size(self) -> Sz = self._sz ?? Sz(len(self.values))
+
+    @property
+    def values(self) -> T.Tuple[E, ...]:
+        """All elements, which are kept."""
+        if self._values is None:
+            self._values = tuple(self.elements())  # NOQA (a cache)
+        return self._values ?? ()
+
+    @property
+    def isManifest(self) -> bool = self.representation.isManifest
+
+    @property
+    def isPull(self) -> bool =
+        """Whether single elements can be found without all others."""
+        self._at is not None
+
+    def elements(self) -> E$[] =
+        """All elements in order, calculated as they're needed."""
+        (
+            self._values if self._values is not None
+            else self._elements() if self._elements is not None
+            else map(self.at, indices(self.size))
+        )
+
+    def at(self, ix: T.Any) -> E =
+        """An element, without checking the index."""
+        (
+            self._at(ix) if self._values is None and self._at is not None
+            else self.values[ix if ix `isinstance` int else toLinearIndex(self.size, ix)]
+        )
+
+    def __getitem__(self, ix: Ix) -> E:
+        if not isSafeIndex(self.size, ix):
+            raise IndexOutOfBoundsException(self.size, ix)
+        return self.at(ix)
+
+    def __iter__(self) -> T.Iterator[E] = iter(self.elements())
+    def __len__(self) -> int = self.size.totalElem
+    def __contains__(self, x: object) -> bool = T.cast(T.Any, x) in self.elements()
+    def __toList__(self) -> E[] = self.values
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Array
+        and self.size == other.size
+        and self.values == other.values
+    )
+
+    def __hash__(self) -> int = hash((tuple(self.size), self.values))
+
+    def __lt__(self, other: Array[T.Any, T.Any]) -> bool =
+        (tuple(self.size), self.values) < (tuple(other.size), other.values)
+
+    def __repr__(self) -> str = show(self)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        rest => "".join([
+            "(" if d > 0 else "",
+            f"Array {self.representation} {showsPrec(11, self.comp)('')}",
+            f" ({self.size})\n  {_laid_out(tuple(self.size), self.values, '  ')}",
+            "\n)" if d > 0 else "",
+            rest,
+        ])
+
+    def __fmap__[F](self, func: E -> F) -> Array[Ix, F] = mapped(func, self)
+
+    def __traverse__(self, func: E -> T.Any) -> T.Any =
+        reduce(
+            liftA2$((xs, x) => (*xs, x)), map(func, self.elements()), pure(())
+        ) |> fmap$(xs => manifest(B, self.comp, self.size, xs))
+
+    # Arithmetic:
+
+    def _with(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> Array[Ix, T.Any] = (
+        zipped(func, self, other)
+        if other `isinstance` Array
+        else mapped(func$(?, other), self)
+    )
+
+    def __add__(self, other: T.Any) -> Array[Ix, T.Any] = self._with((+), other)
+    def __sub__(self, other: T.Any) -> Array[Ix, T.Any] = self._with((-), other)
+    def __mul__(self, other: T.Any) -> Array[Ix, T.Any] = self._with((*), other)
+    def __truediv__(self, other: T.Any) -> Array[Ix, T.Any] = self._with((/), other)
+    def __pow__(self, n: T.Any) -> Array[Ix, T.Any] = self._with((**), n)
+    def __radd__(self, x: T.Any) -> Array[Ix, T.Any] = mapped((x+.), self)
+    def __rsub__(self, x: T.Any) -> Array[Ix, T.Any] = mapped((y) => x - y, self)
+    def __rmul__(self, x: T.Any) -> Array[Ix, T.Any] = mapped((x*.), self)
+    def __rtruediv__(self, x: T.Any) -> Array[Ix, T.Any] = mapped((x/.), self)
+    def __neg__(self) -> Array[Ix, T.Any] = mapped((y) => -T.cast(T.Any, y), self)
+    def __abs__(self) -> Array[Ix, T.Any] = mapped((y) => abs(T.cast(T.Any, y)), self)
+
+
+type Vector[E] = Array[int, E]
+type Matrix[E] = Array[(int; int), E]
+
+
+case def _laid_out:
+    """The elements as show has them, in nested brackets."""
+    type(dims: Dims, values: T.Tuple[T.Any, ...], indent: str) -> str
+    case(_, values, _ if not values) = "[  ]"
+    case((_,), values, _) = f"[ {', '.join(showsPrec(0, x)('') for x in values)} ]"
+    case((n, *dims), values, indent) = f"[ {between.join(rows)}\n{indent}]" where:
+        between, step = f"\n{indent}, ", len(values) // n
+        rows = [
+            _laid_out(tuple(dims), values[i : i + step], indent + "  ")
+            for i in range(0, len(values), step)
+        ]
+
+
+# Making them:
+
+
+def manifest(
+    rep: Representation,
+    comp: Comp,
+    sz: SomeSize,
+    values: T.Any$[],
+) -> Array[T.Any, T.Any] =
+    """An array that's in memory."""
+    Array(rep if rep.isManifest else B, comp, toSz(sz), None, None, tuple(values))
+
+
+def pulled(
+    comp: Comp,
+    sz: SomeSize,
+    at: T.Any -> T.Any,
+    elements: (() -> T.Any$[])? = None,
+) -> Array[T.Any, T.Any] =
+    """An array from a function of an index, and perhaps a faster way to get all elements."""
+    Array(D, comp, toSz(sz), at, elements)
+
+
+def pushed(comp: Comp, sz: SomeSize, elements: () -> T.Any$[]) -> Array[T.Any, T.Any] =
+    """An array whose elements are only known one after another."""
+    Array(DL, comp, toSz(sz), None, elements)
+
+
+def streamed(
+    elements: () -> T.Any$[],
+    comp: Comp = Seq(),
+    sz: Sz? = None,
+) -> Array[int, T.Any] =
+    """A vector of any length, which could also be infinite as long as only some of it is taken."""
+    Array(DS, comp, sz, None, elements)
+
+
+def relabeled[Ix, E](rep: Representation, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """The same array, as another kind of delayed array."""
+    Array(rep, arr.comp, arr._sz, arr._at, arr._elements, arr._values)
+
+
+def mapped[Ix, A, B](func: A -> B, arr: Array[Ix, A]) -> Array[Ix, B] =
+    Array(
+        DS if arr.representation == DS else D,
+        arr.comp,
+        arr._sz,
+        (ix => func(arr.at(ix))) if arr.isPull or arr.isManifest else None,
+        () => map(func, arr.elements()),
+    )
+
+
+def zipped(
+    func: (...) -> T.Any,
+    *arrs: Array[T.Any, T.Any],
+) -> Array[T.Any, T.Any]:
+    """Elements at the same index of arrays that have to have the same size."""
+    sizes = [arr.size for arr in arrs]
+    wrong = [sz for sz in sizes if sz != sizes[0]]
+    if wrong:
+        raise SizeMismatchException(sizes[0], wrong[0])
+    return zippedWith(func, *arrs)
+
+
+def zippedWith(func: (...) -> T.Any, *arrs: Array[T.Any, T.Any]) -> Array[T.Any, T.Any] =
+    """Elements at the same index, as far as all of the arrays go."""
+    Array(
+        D,
+        comp,
+        sz,
+        at,
+        (() => map(func, *(arr.elements() for arr in arrs))) if same else None,
+    ) where:
+        comp = reduce(mappend, [arr.comp for arr in arrs])
+        sz = reduce(liftSz2$(min), [arr.size for arr in arrs])
+        same = all(arr.size == sz for arr in arrs)
+        at = ix => func(*(arr.at(ix) for arr in arrs))
+
+
+# Computing them:
+
+
+def computeAs[Ix, E](rep: Representation, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    computeAs :: (Load r ix e, Manifest r' e) => r' -> Array r ix e -> Array r' ix e
+    -- an array in memory with the elements of another one
+    """
+    manifest(rep, arr.comp, sz ?? len(values), values) where:
+        sz = arr._sz
+        values = (
+            _in_parallel(arr) if numWorkers(arr.comp) > 1 and arr.isPull else arr.values
+        )
+
+
+def _in_parallel(arr: Array[T.Any, T.Any]) -> T.Tuple[T.Any, ...] =
+    tuple(x for part in thread_map(computed, parts) for x in part) where:
+        total, sz = arr.size.totalElem, arr.size
+        size = max(1, -(-total // numWorkers(arr.comp)))
+        parts = [range(i, min(total, i + size)) for i in range(0, total, size)]
+
+        def computed(part: range) -> T.List[T.Any] =
+            [arr.at(fromLinearIndex(sz, i)) for i in part]
+
+
+def compute[Ix, E](arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    compute :: (Manifest r e, Load r' ix e) => Array r' ix e -> Array r ix e
+    -- computeAs, for boxed elements, which can be anything
+    """
+    computeAs(B, arr)
+
+
+def computeS[Ix, E](arr: Array[Ix, E]) -> Array[Ix, E] = computeAs(
+    B, setComp(Seq(), arr)
+)
+
+
+def computeP[Ix, E](arr: Array[Ix, E]) -> Array[Ix, E] = computeAs(B, setComp(Par, arr))
+
+
+def computeWithStrideAs[Ix, E](
+    rep: Representation,
+    stride: Stride,
+    arr: Array[Ix, E],
+) -> Array[Ix, E] =
+    """
+    computeWithStrideAs :: (Manifest r e, StrideLoad r' ix e) => r -> Stride ix -> Array r' ix e -> Array r ix e
+    -- computes only one in so many elements along each dimension
+    """
+    computeAs(rep, pulled(arr.comp, strideSize(stride, arr.size), (ix) => arr.at(
+        liftIndex2((*), ix, fromDims(steps))
+    ))) where:
+        steps = strides(stride, arr.size.dimensions)
+
+
+def computeWithStride[Ix, E](stride: Stride, arr: Array[Ix, E]) -> Array[Ix, E] =
+    computeWithStrideAs(B, stride, arr)
+
+
+def clone[Ix, E](arr: Array[Ix, E]) -> Array[Ix, E] = computeAs(arr.representation, arr)
+
+
+def convertAs[Ix, E](
+    rep: Representation,
+    arr: Array[Ix, E],
+) -> Array[Ix, E] = computeAs(rep, arr)
+
+
+def likeIt[Ix, E](arr: Array[T.Any, T.Any], other: Array[Ix, E]) -> Array[Ix, E] =
+    """Another array in the representation of the first one, which is B if that's delayed."""
+    computeAs(arr.representation if arr.isManifest else B, other)
+
+
+def delay[Ix, E](arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    delay :: (Index ix, Source r e) => Array r ix e -> Array D ix e
+    """
+    pulled(arr.comp, arr.size, arr.at, arr.elements)
+
+
+def getComp(arr: Array[T.Any, T.Any]) -> Comp =
+    """
+    getComp :: Strategy r => Array r ix e -> Comp
+    """
+    arr.comp
+
+
+def setComp[Ix, E](comp: Comp, arr: Array[Ix, E]) -> Array[Ix, E] =
+    """
+    setComp :: Strategy r => Comp -> Array r ix e -> Array r ix e
+    """
+    Array(arr.representation, comp, arr._sz, arr._at, arr._elements, arr._values)
+
+
+def appComp[Ix, E](comp: Comp, arr: Array[Ix, E]) -> Array[Ix, E] =
+    setComp(arr.comp.__mappend__(comp), arr)
+
+
+# Looking at them:
+
+
+def size(arr: Array[T.Any, T.Any]) -> Sz = arr.size
+
+
+def elemsCount(arr: Array[T.Any, T.Any]) -> int =
+    """
+    elemsCount :: (Index ix, Size r) => Array r ix e -> Int
+    """
+    len(arr)
+
+
+def isEmpty(arr: Array[T.Any, T.Any]) -> bool = len(arr) == 0
+def isNotEmpty(arr: Array[T.Any, T.Any]) -> bool = not isEmpty(arr)
+
+
+def isNull(arr: Array[T.Any, T.Any]) -> bool =
+    """
+    isNull :: Shape r ix => Array r ix e -> Bool
+    -- isEmpty, which only looks at the first element of a stream
+    """
+    all(False for _ in arr.elements()) if arr._sz is None else isEmpty(arr)
+
+
+def isNotNull(arr: Array[T.Any, T.Any]) -> bool = not isNull(arr)
+
+
+def index[Ix, E](arr: Array[Ix, E], ix: Ix) -> T.Any =
+    """
+    index :: (Index ix, Manifest r e) => Array r ix e -> ix -> Maybe e
+    -- or any other MonadThrow. Haskell's (!?) and indexM
+    """
+    indexM(arr, ix)
+
+
+def index_[Ix, E](arr: Array[Ix, E], ix: Ix) -> E = arr[ix]
+
+
+indexM = throwing(index_)
+evaluate_ = index_
+evaluateM = throwing(index_)
+
+
+def defaultIndex[Ix, E](x: E, arr: Array[Ix, E], ix: Ix) -> E =
+    """
+    defaultIndex :: (Index ix, Manifest r e) => e -> Array r ix e -> ix -> e
+    """
+    borderIndex(Fill(x), arr, ix)
+
+
+def borderIndex[Ix, E](border: Border[E], arr: Array[Ix, E], ix: Ix) -> E =
+    """
+    borderIndex :: (Index ix, Manifest r e) => Border e -> Array r ix e -> ix -> e
+    """
+    handleBorderIndex(border, arr.size, arr.at, ix)
+
+
+__all__ = [
+    "appComp",
+    "Array",
+    "B",
+    "BN",
+    "borderIndex",
+    "clone",
+    "Comp",
+    "compute",
+    "computeAs",
+    "computeP",
+    "computeS",
+    "computeWithStride",
+    "computeWithStrideAs",
+    "convertAs",
+    "D",
+    "defaultIndex",
+    "delay",
+    "DI",
+    "DL",
+    "DS",
+    "DW",
+    "elemsCount",
+    "evaluate_",
+    "evaluateM",
+    "getComp",
+    "index",
+    "index_",
+    "indexM",
+    "isEmpty",
+    "isNotEmpty",
+    "isNotNull",
+    "isNull",
+    "likeIt",
+    "manifest",
+    "mapped",
+    "Matrix",
+    "numWorkers",
+    "P",
+    "Par",
+    "ParN",
+    "ParOn",
+    "pulled",
+    "pushed",
+    "relabeled",
+    "Representation",
+    "S",
+    "Seq",
+    "setComp",
+    "size",
+    "streamed",
+    "U",
+    "Vector",
+    "zipped",
+    "zippedWith",
+]
+__all__.extend(_Index.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,287 @@
+"""
+Copilot.Library.RegExp: regular expressions that a stream is matched with as it goes on.
+
+What's in angle brackets is a value: "<1>+(<2>|<3>)*". Streams of bools have t and f (or
+true and false, or 1 and 0), without brackets, and copilotRegexpB has names of streams of bools
+there. A dot is any value; *, +, ?, |, and parentheses are as usual.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <|>
+from prelude.base.types import Left, Right
+from prelude.Copilot.Core import badUsage
+from prelude.Copilot.Language.Operators import (
+    false, mux, Stream, true, operator &&, operator ++, operator ||,
+)
+from prelude.Text.Parsec import (
+    between,
+    chainl1,
+    char,
+    digit,
+    eof,
+    lazy,
+    letter,
+    many,
+    many1,
+    oneOf,
+    option,
+    optional,
+    parse,
+    Parsec,
+    string,
+)
+
+
+union _RegExp:
+    """A regular expression, whose symbols have numbers once it's been read."""
+    data Epsilon()
+    data Symbol(value: T.Any, number: int)
+    data Or(left: _RegExp, right: _RegExp)
+    data Concat(left: _RegExp, right: _RegExp)
+    data Star(inner: _RegExp)
+
+
+_ANY = object()
+
+
+# Reading them:
+
+
+def _word(text: str) -> Parsec[T.Any] =
+    """A word in any case."""
+    reduce(
+        ((p, c) => p.__bind__(_ => char(c) <|> char(c.upper()))), text, pure(()),
+    )
+
+
+def _true_or_false() -> Parsec[T.Any] =
+    ((_word("t").__bind__(_ => optional(_word("rue"))) `_as` True)
+    <|> (_word("f").__bind__(_ => optional(_word("alse"))) `_as` False)
+    <|> (string("1") `_as` True)
+    <|> (string("0") `_as` False))
+
+
+def _as(p: Parsec[T.Any], x: T.Any) -> Parsec[T.Any] = p.__fmap__(_ => x)
+
+
+@do
+async def _numeral() -> Parsec[int]:
+    sign = await option("", string("-"))
+    digits = await many1(digit)
+    return pure(int(sign + "".join(digits)))
+
+
+@do
+async def _name() -> Parsec[str]:
+    start = await (letter <|> char("_"))
+    rest = await many(letter <|> digit <|> char("_"))
+    return pure(start + "".join(rest))
+
+
+def _quoted(p: Parsec[T.Any]) -> Parsec[T.Any] = between(char("<"), char(">"), p)
+
+
+def _regexp(symbol: Parsec[T.Any]) -> Parsec[_RegExp] = chainl1(
+    _term(symbol), char("|") `_as` Or
+)
+
+
+def _term(symbol: Parsec[T.Any]) -> Parsec[_RegExp] =
+    many(_factor(symbol)).__fmap__(
+        parts => reduce(Concat, parts) if parts else Epsilon()
+    )
+
+
+@do
+async def _factor(symbol: Parsec[T.Any]) -> Parsec[_RegExp]:
+    inner = await (
+        between(char("("), char(")"), lazy(() => _regexp(symbol)))
+        <|> (char(".") `_as` Symbol(_ANY, 0))
+        <|> symbol.__fmap__(value => Symbol(value, 0))
+    )
+    suffixes = await many(oneOf("*+?"))
+    return pure(reduce(_suffixed, suffixes, inner))
+
+
+case def _suffixed:
+    type(inner: _RegExp, suffix: str) -> _RegExp
+    case(inner, "*") = Star(inner)
+    case(inner, "+") = Concat(inner, Star(inner))
+    case(inner, _) = Or(inner, Epsilon())
+
+
+# What's in them, as in Glushkov's construction of automata:
+
+
+case def _numbered:
+    """The expression with its symbols counted, and the next number."""
+    type(exp: _RegExp, n: int) -> (_RegExp; int)
+    case(Symbol(value, _), n) = (Symbol(value, n), n + 1)
+    case(Or(a, b), n) = (Or(x, y), end) where:
+        x, between_ = _numbered(a, n)
+        y, end = _numbered(b, between_)
+    case(Concat(a, b), n) = (Concat(x, y), end) where:
+        x, between_ = _numbered(a, n)
+        y, end = _numbered(b, between_)
+    case(Star(a), n) = (Star(x), end) where:
+        x, end = _numbered(a, n)
+    case(Epsilon(), n) = (Epsilon(), n)
+
+
+case def _has_epsilon:
+    type(exp: _RegExp) -> bool
+    case(Epsilon()) = True
+    case(Symbol(_, _)) = False
+    case(Or(a, b)) = _has_epsilon(a) or _has_epsilon(b)
+    case(Concat(a, b)) = _has_epsilon(a) and _has_epsilon(b)
+    case(Star(_)) = True
+
+
+case def _symbols:
+    type(exp: _RegExp) -> T.List[Symbol]
+    case(Symbol(_, _) as symbol) = [symbol]
+    case(Or(a, b)) = _symbols(a) + _symbols(b)
+    case(Concat(a, b)) = _symbols(a) + _symbols(b)
+    case(Star(a)) = _symbols(a)
+    case(Epsilon()) = []
+
+
+case def _first:
+    """The numbers of the symbols that a match can start with."""
+    type(exp: _RegExp) -> T.FrozenSet[int]
+    case(Epsilon()) = fs{}
+    case(Symbol(_, n)) = fs{n}
+    case(Or(a, b)) = _first(a) | _first(b)
+    case(Concat(a, b)) = _first(a) | _first(b) if _has_epsilon(a) else _first(a)
+    case(Star(a)) = _first(a)
+
+
+case def _reversed:
+    type(exp: _RegExp) -> _RegExp
+    case(Or(a, b)) = Or(_reversed(a), _reversed(b))
+    case(Concat(a, b)) = Concat(_reversed(b), _reversed(a))
+    case(Star(a)) = Star(_reversed(a))
+    case(exp) = exp
+
+
+case def _follow:
+    """The numbers of those that can come after a symbol."""
+    type(exp: _RegExp, n: int) -> T.FrozenSet[int]
+    case(Or(a, b), n) = _follow(a, n) | _follow(b, n)
+    case(Concat(a, b), n) = (
+        _follow(a, n)
+        | _follow(b, n)
+        | (_first(b) if n in _first(_reversed(a)) else fs{})
+    )
+    case(Star(a), n) = _follow(a, n) | (_first(a) if n in _first(_reversed(a)) else fs{})
+    case(_, _) = fs{}
+
+
+case def _has_finite_path:
+    type(exp: _RegExp) -> bool
+    case(Or(a, b)) = _has_finite_path(a) or _has_finite_path(b)
+    case(Concat(_, b)) = _has_finite_path(b)
+    case(Star(_)) = False
+    case(_) = True
+
+
+def _read(symbol: Parsec[T.Any], text: str) -> _RegExp:
+    match parse(_regexp(symbol).__bind__(exp => eof `_as` exp), text, text):
+        case Left(problem):
+            return badUsage(f"parsing regular exp: {problem}")
+        case Right(exp):
+            if _has_finite_path(exp):
+                badUsage(
+                    "The regular expression contains a finite path which is something that will "
+                    + "fail to match since we do not have a distinct end-of-input symbol on "
+                    + "infinite streams."
+                )
+            if _has_epsilon(exp):
+                badUsage(
+                    "The regular expression matches a language that contains epsilon. This cannot "
+                    + "be handled on infinite streams, since we do not have a distinct "
+                    + "end-of-input symbol."
+                )
+            return _numbered(exp, 0)[0]
+
+
+def _automaton(
+    exp: _RegExp,
+    matches: T.Any -> Stream[bool],
+    reset: Stream[bool],
+) -> Stream[bool]:
+    """A stream for each symbol, of whether it has just been matched."""
+    symbols = _symbols(exp)
+    first = _first(exp)
+    backwards = _reversed(exp)
+    start: Stream[bool] = [True] ++ false
+
+    def matched(symbol: Symbol) -> Stream[bool] =
+        true if symbol.value is _ANY else matches(symbol.value)
+
+    def reached(symbol: Symbol) -> Stream[bool] = reduce((||), [
+        *([start] if symbol.number in first else []),
+        *(streams[i] for i in sorted(_follow(backwards, symbol.number))),
+    ], false)
+
+    def delayed(symbol: Symbol) -> Stream[bool] = mux(
+        reset,
+        [False] ++ (matched(symbol) && (symbol.number in first)),
+        [False] ++ (() => matched(symbol) && reached(symbol)),
+    )
+
+    streams: T.List[Stream[bool]] = list(map(delayed, symbols))
+    return reduce((||), streams, start)
+
+
+def copilotRegexp(
+    stream: Stream[T.Any],
+    text: str,
+    reset: Stream[bool],
+) -> Stream[bool] =
+    """
+    copilotRegexp :: (Typed t, SymbolParser t, Eq t)
+                  => Stream t -> SourceName -> Stream Bool -> Stream Bool
+    -- whether what the stream had until the step before this one is matched, since the last
+    --  time that reset was true
+    """
+    _automaton(
+        _read(
+            _true_or_false() if stream.streamType is bool else _quoted(_numeral()), text
+        ),
+        (value => stream if value is True else stream == value),
+        reset,
+    )
+
+
+def copilotRegexpB(
+    text: str,
+    named: T.Mapping[str, Stream[bool]] | (str; Stream[bool])[],
+    reset: Stream[bool],
+) -> Stream[bool]:
+    """
+    copilotRegexpB :: SourceName -> [(StreamName, Stream Bool)] -> Stream Bool -> Stream Bool
+    -- the same, where the symbols are streams of bools, which can be true at the same time
+    """
+    streams = dict(named)
+    return _automaton(
+        _read(_quoted(_name()), text),
+        (name => streams[name] if name in streams else badUsage(
+            f"boolean stream {name} is not defined"
+        )),
+        reset,
+    )
+
+
+__all__ = [
+    "Concat",
+    "copilotRegexp",
+    "copilotRegexpB",
+    "Epsilon",
+    "Or",
+    "Star",
+    "Symbol",
+]

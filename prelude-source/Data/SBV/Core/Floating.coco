@@ -1,0 +1,609 @@
+"""
+Data.SBV.Core.Floating: operations on symbolic floating point numbers, with any way of rounding.
+
+On values that are known, they give exactly what IEEE 754 says. The prelude's own solver doesn't
+know about floating point numbers, so questions about symbolic ones need Z3.
+"""
+
+import enum as _enum
+import math as _math
+import struct as _struct
+import typing as T
+from fractions import Fraction
+
+from prelude.Data.SBV.Core.Data import (
+    also_evaluates, lifted, literal, literalOf, make, SBool, SBV,
+)
+from prelude.Data.SBV.Core.Kind import (
+    KBool, KBounded, KDouble, KFloat, Kind, kindOfType, KReal,
+)
+from prelude.Data.SBV.Core.Model import ite, sNot
+from prelude.Data.SBV.Core.Symbolic import SDouble, SFloat, SWord32, SWord64
+from prelude.typevars import TypeForm
+
+
+class RoundingMode(_enum.Enum):
+    """
+    data RoundingMode = RoundNearestTiesToEven | RoundNearestTiesToAway | RoundTowardPositive
+                      | RoundTowardNegative | RoundTowardZero
+    """
+    RoundNearestTiesToEven = "RNE"
+    RoundNearestTiesToAway = "RNA"
+    RoundTowardPositive = "RTP"
+    RoundTowardNegative = "RTN"
+    RoundTowardZero = "RTZ"
+
+
+#: sRNE :: SRoundingMode
+sRNE: RoundingMode = RoundingMode.RoundNearestTiesToEven
+
+#: sRNA :: SRoundingMode
+sRNA: RoundingMode = RoundingMode.RoundNearestTiesToAway
+
+#: sRTP :: SRoundingMode
+sRTP: RoundingMode = RoundingMode.RoundTowardPositive
+
+#: sRTN :: SRoundingMode
+sRTN: RoundingMode = RoundingMode.RoundTowardNegative
+
+#: sRTZ :: SRoundingMode
+sRTZ: RoundingMode = RoundingMode.RoundTowardZero
+
+
+# What a rounded result is:
+
+
+def _carried(mode: str, negative: bool, whole: int, rest: Fraction) -> int =
+    """Whether what's cut off makes a number's last digit one more."""
+    int(
+        rest > half or (rest == half and whole % 2 == 1) if mode == "RNE"
+        else rest >= half if mode == "RNA"
+        else rest > 0 and not negative if mode == "RTP"
+        else rest > 0 and negative if mode == "RTN"
+        else False
+    ) where:
+        half = Fraction(1, 2)
+
+
+def _exponent(x: Fraction) -> int =
+    """The exponent of the largest power of two that isn't more than a positive number."""
+    guess if Fraction(2) ** guess <= x else guess - 1 where:
+        guess = x.numerator.bit_length() - x.denominator.bit_length()
+
+
+def rounded(kind: Kind, mode: str, x: Fraction) -> float:
+    """The floating point number of a kind for an exact one, which isn't zero."""
+    digits, lowest, highest = (24, -149, 128) if kind == KFloat() else (53, -1074, 1024)
+    negative = x < 0
+    place = max(_exponent(abs(x)) - digits + 1, lowest)
+    exact = abs(x) / Fraction(2) ** place
+    whole = _math.floor(exact)
+    found = Fraction(2) ** place * (
+        whole + _carried(mode, negative, whole, exact - whole)
+    )
+    largest = Fraction(2) ** highest - Fraction(2) ** (highest - digits)
+    stays = mode == "RTZ" or mode == ("RTP" if negative else "RTN")
+    size = (
+        float(found) if found <= largest else float(largest) if stays else _math.inf
+    )
+    return -size if negative else size
+
+
+def _zero(negative: bool) -> float = -0.0 if negative else 0.0
+
+
+def _is_negative(x: float) -> bool = _math.copysign(1, x) < 0
+
+
+def _finite(*xs: float) -> bool = all(map(_math.isfinite, xs))
+
+
+def _added(mode: str, kind: Kind, x: float, y: float) -> float:
+    if not _finite(x, y):
+        return x + y
+    total = Fraction(x) + Fraction(y)
+    return (
+        rounded(kind, mode, total) if total
+        else x if x == 0 and _is_negative(x) == _is_negative(y)
+        else _zero(mode == "RTN")
+    )
+
+
+def _product(mode: str, kind: Kind, x: float, y: float) -> float = (
+    x * y if not _finite(x, y)
+    else rounded(kind, mode, exact) if exact
+    else _zero(_is_negative(x) != _is_negative(y))
+) where:
+    exact = Fraction(x) * Fraction(y) if _finite(x, y) else Fraction(0)
+
+
+def _quotient(mode: str, kind: Kind, x: float, y: float) -> float:
+    negative = _is_negative(x) != _is_negative(y)
+    if _math.isnan(x) or _math.isnan(y) or (x == 0 and y == 0) or (
+        _math.isinf(x) and _math.isinf(y)
+    ):
+        return _math.nan
+    if _math.isinf(x) or y == 0:
+        return -_math.inf if negative else _math.inf
+    if _math.isinf(y) or x == 0:
+        return _zero(negative)
+    return rounded(kind, mode, Fraction(x) / Fraction(y))
+
+
+def _fused(mode: str, kind: Kind, x: float, y: float, z: float) -> float:
+    if not _finite(x, y):
+        return x * y + z
+    if not _finite(z):
+        return z
+    exact = Fraction(x) * Fraction(y)
+    return (
+        rounded(kind, mode, exact + Fraction(z)) if exact + Fraction(z)
+        else _added(
+            mode, kind, _zero(_is_negative(x) != _is_negative(y)), z
+        ) if not exact
+        else _zero(mode == "RTN")
+    )
+
+
+def _root(mode: str, kind: Kind, x: float) -> float:
+    if _math.isnan(x) or x == 0 or x == _math.inf:
+        return x
+    if x < 0:
+        return _math.nan
+    # (with many more digits than there's room for, and one at the end if it isn't exact)
+    square = Fraction(x) * 4**700
+    root = _math.isqrt(_math.floor(square))
+    return rounded(
+        kind, mode, Fraction(2 * root + int(root * root != square), 2**701)
+    )
+
+
+def _integral(mode: str, x: float) -> float = (
+    x if not _finite(x) or x == whole
+    else _math.copysign(
+        float(
+            whole + _carried(mode, _is_negative(x), whole, Fraction(abs(x)) - whole)
+        ),
+        x,
+    )
+) where:
+    whole = _math.floor(abs(x)) if _finite(x) else 0
+
+
+def _remainder(x: float, y: float) -> float =
+    _math.nan if _math.isnan(x) or _math.isnan(y) or _math.isinf(x) or y == 0 else (
+        _math.remainder(x, y)
+    )
+
+
+def _smaller(x: float, y: float) -> float =
+    y if _math.isnan(x) else x if _math.isnan(y) or x < y else y
+
+
+def _larger(x: float, y: float) -> float =
+    y if _math.isnan(x) else x if _math.isnan(y) or x > y else y
+
+
+_TESTS: T.Mapping[str, (Kind, float) -> bool] = fd{
+    "Normal": (kind, x) => _finite(x) and abs(x) >= _least_normal(kind),
+    "Subnormal": (kind, x) => 0 < abs(x) < _least_normal(kind),
+    "Zero": (_kind, x) => x == 0,
+    "Infinite": (_kind, x) => _math.isinf(x),
+    "NaN": (_kind, x) => _math.isnan(x),
+    "Negative": (_kind, x) => _is_negative(x) and not _math.isnan(x),
+    "Positive": (_kind, x) => not _is_negative(x) and not _math.isnan(x),
+}
+
+
+def _least_normal(kind: Kind) -> float = 2.0 ** (-126 if kind == KFloat() else -1022)
+
+
+def _packed(kind: Kind) -> (str; str) = (
+    ("<f", "<I") if kind == KFloat() else ("<d", "<Q")
+)
+
+
+def _repacked(formats: str[], x: T.Any) -> T.Any =
+    _struct.unpack(formats[1], _struct.pack(formats[0], x))[0]
+
+
+def _mode(info: T.Any) -> str = info ?? "RNE"
+
+
+def _arithmetic(func: (...) -> float) -> (...) -> float =
+    (info, kind, *args) => func(_mode(info), kind, *map(.info, args))
+
+
+def _without_rounding(func: (...) -> float) -> (...) -> float =
+    (_info, _kind, *args) => func(*map(.info, args))
+
+
+also_evaluates(fd{
+    "fp.add": _arithmetic(_added),
+    "fp.sub": _arithmetic((mode, kind, x, y) => _added(mode, kind, x, -y)),
+    "fp.mul": _arithmetic(_product),
+    "fp.div": _arithmetic(_quotient),
+    "fp.fma": _arithmetic(_fused),
+    "fp.sqrt": _arithmetic(_root),
+    "fp.round": (info, _kind, x) => _integral(info, x.info),
+    "fp.rem": _without_rounding(_remainder),
+    "fp.min": _without_rounding(_smaller),
+    "fp.max": _without_rounding(_larger),
+    "fp.is": (info, _kind, x) => _TESTS[info](x.kind, x.info),
+    "fp.convert": (info, kind, x) => _conversion(info, kind, x.info),
+    "fp.toBits": (_info, _kind, x) => _repacked(_packed(x.kind), x.info),
+    "fp.fromBits": (_info, kind, x) => _repacked(_packed(kind)[::-1], int(x.info)),
+})
+
+
+# Arithmetic:
+
+
+def _with_mode(op: str, mode: RoundingMode, x: SBV[T.Any], *rest: T.Any) -> SBV[T.Any] =
+    make(op, mode.value, (x, *(lifted(x.kind, y) for y in rest)), x.kind)
+
+
+def fpAbs[A](x: SBV[A]) -> SBV[A] =
+    """
+    fpAbs :: IEEEFloating a => SBV a -> SBV a
+    """
+    abs(x)
+
+
+def fpNeg[A](x: SBV[A]) -> SBV[A] =
+    """
+    fpNeg :: IEEEFloating a => SBV a -> SBV a
+    """
+    -x
+
+
+def fpAdd[A](mode: RoundingMode, x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpAdd :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a -> SBV a
+    """
+    _with_mode("fp.add", mode, x, y)
+
+
+def fpSub[A](mode: RoundingMode, x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpSub :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a -> SBV a
+    """
+    _with_mode("fp.sub", mode, x, y)
+
+
+def fpMul[A](mode: RoundingMode, x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpMul :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a -> SBV a
+    """
+    _with_mode("fp.mul", mode, x, y)
+
+
+def fpDiv[A](mode: RoundingMode, x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpDiv :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a -> SBV a
+    """
+    _with_mode("fp.div", mode, x, y)
+
+
+def fpFMA[A](
+    mode: RoundingMode,
+    x: SBV[A],
+    y: SBV[A] | A,
+    z: SBV[A] | A,
+) -> SBV[A] =
+    """
+    fpFMA :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a -> SBV a -> SBV a
+    -- x * y + z, which is rounded only once
+    """
+    _with_mode("fp.fma", mode, x, y, z)
+
+
+def fpSqrt[A](mode: RoundingMode, x: SBV[A]) -> SBV[A] =
+    """
+    fpSqrt :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a
+    """
+    _with_mode("fp.sqrt", mode, x)
+
+
+def fpRem[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpRem :: IEEEFloating a => SBV a -> SBV a -> SBV a
+    -- x - y * n, for the n that's closest to x / y
+    """
+    make("fp.rem", None, (x, lifted(x.kind, y)), x.kind)
+
+
+def fpRoundToIntegral[A](mode: RoundingMode, x: SBV[A]) -> SBV[A] =
+    """
+    fpRoundToIntegral :: IEEEFloating a => SRoundingMode -> SBV a -> SBV a
+    """
+    _with_mode("fp.round", mode, x)
+
+
+def fpMin[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpMin :: IEEEFloating a => SBV a -> SBV a -> SBV a
+    -- of zeros with different signs, it's the second one
+    """
+    _lesser("fp.min", x, lifted(x.kind, y))
+
+
+def fpMax[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    fpMax :: IEEEFloating a => SBV a -> SBV a -> SBV a
+    """
+    _lesser("fp.max", x, lifted(x.kind, y))
+
+
+def _lesser(op: str, x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any] =
+    ite(fpIsZero(x) & fpIsZero(y), y, make(op, None, (x, y), x.kind))
+
+
+# What kind of number one is:
+
+
+def _test(name: str, x: SBV[T.Any]) -> SBool = make("fp.is", name, (x,), KBool())
+
+
+def fpIsEqualObject[A](x: SBV[A], y: SBV[A] | A) -> SBool =
+    """
+    fpIsEqualObject :: IEEEFloating a => SBV a -> SBV a -> SBool
+    -- whether two numbers are the same, which NaNs are, but not 0 and -0
+    """
+    (fpIsNaN(x) & fpIsNaN(other)) | (
+        (x == other) & (fpIsNegative(x) == fpIsNegative(other))
+    ) where:
+        other: SBV[T.Any] = lifted(x.kind, y)
+
+
+def fpIsNormal(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsNormal :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Normal", x)
+
+
+def fpIsSubnormal(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsSubnormal :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Subnormal", x)
+
+
+def fpIsZero(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsZero :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Zero", x)
+
+
+def fpIsInfinite(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsInfinite :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Infinite", x)
+
+
+def fpIsNaN(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsNaN :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("NaN", x)
+
+
+def fpIsNegative(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsNegative :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Negative", x)
+
+
+def fpIsPositive(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsPositive :: IEEEFloating a => SBV a -> SBool
+    """
+    _test("Positive", x)
+
+
+def fpIsNegativeZero(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsNegativeZero :: IEEEFloating a => SBV a -> SBool
+    """
+    fpIsZero(x) & fpIsNegative(x)
+
+
+def fpIsPositiveZero(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsPositiveZero :: IEEEFloating a => SBV a -> SBool
+    """
+    fpIsZero(x) & fpIsPositive(x)
+
+
+def fpIsPoint(x: SBV[T.Any]) -> SBool =
+    """
+    fpIsPoint :: IEEEFloating a => SBV a -> SBool
+    -- whether it's a number on the line of numbers, neither infinite nor NaN
+    """
+    sNot(fpIsNaN(x) | fpIsInfinite(x))
+
+
+# Conversions:
+
+
+def toSFloat(mode: RoundingMode, x: SBV[T.Any]) -> SFloat =
+    """
+    toSFloat :: IEEEFloatConvertible a => SRoundingMode -> SBV a -> SFloat
+    """
+    _converted(mode, KFloat(), x)
+
+
+def toSDouble(mode: RoundingMode, x: SBV[T.Any]) -> SDouble =
+    """
+    toSDouble :: IEEEFloatConvertible a => SRoundingMode -> SBV a -> SDouble
+    """
+    _converted(mode, KDouble(), x)
+
+
+def fromSFloat[A](mode: RoundingMode, tp: TypeForm[A], x: SFloat) -> SBV[A] =
+    """
+    fromSFloat :: IEEEFloatConvertible a => SRoundingMode -> SFloat -> SBV a
+    -- the type to convert to comes second. A number that doesn't fit gives anything
+    """
+    _converted(mode, kindOfType(tp), x)
+
+
+def fromSDouble[A](mode: RoundingMode, tp: TypeForm[A], x: SDouble) -> SBV[A] =
+    """
+    fromSDouble :: IEEEFloatConvertible a => SRoundingMode -> SDouble -> SBV a
+    """
+    _converted(mode, kindOfType(tp), x)
+
+
+def _converted(mode: RoundingMode, kind: Kind, x: SBV[T.Any]) -> SBV[T.Any] =
+    x if x.kind == kind else make("fp.convert", mode.value, (x,), kind)
+
+
+case def _conversion:
+    """What a number is as one of another kind."""
+    type(mode: str, kind: Kind, x: T.Any) -> T.Any
+    case(mode, (KFloat() or KDouble()) as kind, x) = (
+        x if x `isinstance` float and (x == 0 or not _finite(x))
+        else rounded(kind, mode, Fraction(x)) if x
+        else 0.0
+    )
+    case(_, _, x if not x `isinstance` float) = x
+    case(_, _, x if not _finite(x)) = 0
+    case(_, KReal(), x) = Fraction(x)
+    case(mode, _, x) = int(_integral(mode, x))
+
+
+# Numbers as their bits:
+
+
+def _to_bits(size: int, kind: Kind, x: SBV[T.Any]) -> SBV[T.Any] =
+    make("fp.toBits", None, (lifted(kind, x),), KBounded(False, size))
+
+
+def sFloatAsSWord32(x: SFloat) -> SWord32 =
+    """
+    sFloatAsSWord32 :: SFloat -> SWord32
+    -- a number's bits. For a NaN, that could be any of several
+    """
+    _to_bits(32, KFloat(), x)
+
+
+def sDoubleAsSWord64(x: SDouble) -> SWord64 =
+    """
+    sDoubleAsSWord64 :: SDouble -> SWord64
+    """
+    _to_bits(64, KDouble(), x)
+
+
+def sWord32AsSFloat(x: SWord32) -> SFloat =
+    """
+    sWord32AsSFloat :: SWord32 -> SFloat
+    """
+    make("fp.fromBits", None, (x,), KFloat())
+
+
+def sWord64AsSDouble(x: SWord64) -> SDouble =
+    """
+    sWord64AsSDouble :: SWord64 -> SDouble
+    """
+    make("fp.fromBits", None, (x,), KDouble())
+
+
+def _comparable(x: SBV[T.Any], bits: SBV[T.Any], top: int) -> SBV[T.Any] =
+    ite(
+        fpIsNegativeZero(x),
+        literalOf(bits.kind, top),
+        ite((bits & top) == 0, bits ^ top, ~bits),
+    )
+
+
+def _from_comparable(x: SBV[T.Any], top: int) -> SBV[T.Any] =
+    ite((x & top) == 0, ~x, x ^ top)
+
+
+def sFloatAsComparableSWord32(x: SFloat) -> SWord32 =
+    """
+    sFloatAsComparableSWord32 :: SFloat -> SWord32
+    -- words that are in the same order as the numbers, if none is NaN
+    """
+    _comparable(x, sFloatAsSWord32(x), 2**31)
+
+
+def sDoubleAsComparableSWord64(x: SDouble) -> SWord64 =
+    """
+    sDoubleAsComparableSWord64 :: SDouble -> SWord64
+    """
+    _comparable(x, sDoubleAsSWord64(x), 2**63)
+
+
+def sComparableSWord32AsSFloat(x: SWord32) -> SFloat =
+    """
+    sComparableSWord32AsSFloat :: SWord32 -> SFloat
+    """
+    sWord32AsSFloat(_from_comparable(x, 2**31))
+
+
+def sComparableSWord64AsSDouble(x: SWord64) -> SDouble =
+    """
+    sComparableSWord64AsSDouble :: SWord64 -> SDouble
+    """
+    sWord64AsSDouble(_from_comparable(x, 2**63))
+
+
+#: nan :: Floating a => a
+nan: SDouble = literal(_math.nan)
+
+#: infinity :: Floating a => a
+infinity: SDouble = literal(_math.inf)
+
+
+__all__ = [
+    "fpAbs",
+    "fpAdd",
+    "fpDiv",
+    "fpFMA",
+    "fpIsEqualObject",
+    "fpIsInfinite",
+    "fpIsNaN",
+    "fpIsNegative",
+    "fpIsNegativeZero",
+    "fpIsNormal",
+    "fpIsPoint",
+    "fpIsPositive",
+    "fpIsPositiveZero",
+    "fpIsSubnormal",
+    "fpIsZero",
+    "fpMax",
+    "fpMin",
+    "fpMul",
+    "fpNeg",
+    "fpRem",
+    "fpRoundToIntegral",
+    "fpSqrt",
+    "fpSub",
+    "fromSDouble",
+    "fromSFloat",
+    "infinity",
+    "nan",
+    "rounded",
+    "RoundingMode",
+    "sComparableSWord32AsSFloat",
+    "sComparableSWord64AsSDouble",
+    "sDoubleAsComparableSWord64",
+    "sDoubleAsSWord64",
+    "sFloatAsComparableSWord32",
+    "sFloatAsSWord32",
+    "sRNA",
+    "sRNE",
+    "sRTN",
+    "sRTP",
+    "sRTZ",
+    "sWord32AsSFloat",
+    "sWord64AsSDouble",
+    "toSDouble",
+    "toSFloat",
+]

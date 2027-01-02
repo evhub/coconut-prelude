@@ -1,0 +1,564 @@
+"""
+Data.Massiv.Array.Mutable: arrays that can be changed, by actions in IO.
+
+    @do
+    async def sieve(n: int) -> IO[Array[int, bool]]:
+        marr = await newMArray(n, True)
+        await write_(marr, 0, False)
+        return freezeS(marr)
+
+What ends in M (writeM, swapM, …) raises an IndexOutOfBoundsException if there's nothing at an
+index, which the others tell by what they return, or ignore if they end in an underscore.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Data.Massiv.Array.Ops.Map import imapIO
+from prelude.Data.Massiv.Core import (
+    Array,
+    B,
+    Comp,
+    computeAs,
+    indices,
+    IndexOutOfBoundsException,
+    isSafeIndex,
+    manifest,
+    pulled,
+    pushed,
+    Representation,
+    Seq,
+    SizeElementsMismatchException,
+    SizeMismatchException,
+    SomeSize,
+    Sz,
+    toDims,
+    toLinearIndex,
+    toSz,
+    unconsSz,
+    Vector,
+)
+
+
+class Uninitialized(Exception):
+    """data Uninitialized: what reading an element of a boxed array raises that was never written"""
+
+
+class MArray[Ix, E]:
+    """
+    data family MArray s r ix e
+    -- an array that can be changed. Its slices share its elements
+    """
+
+    def __init__(
+        self,
+        representation: Representation,
+        size: Sz,
+        buffer: T.List[T.Any],
+        start: int = 0,
+    ):
+        self.representation = representation
+        self.size = size
+        self._buffer = buffer
+        self._start = start
+
+    def place(self, ix: Ix) -> int = self._start + toLinearIndex(self.size, ix)
+
+    def checked(self, ix: Ix) -> int:
+        """Where an index is, if it's safe."""
+        if not isSafeIndex(self.size, ix):
+            raise IndexOutOfBoundsException(self.size, ix)
+        return self.place(ix)
+
+    def get(self, place: int) -> E:
+        found = self._buffer[place]
+        if found is Uninitialized:
+            raise Uninitialized()
+        return found
+
+    def put(self, place: int, x: T.Any) -> None:
+        self._buffer[place] = x  # NOQA (arrays that can be changed are what this is for)
+
+    def values(self) -> T.List[E]:
+        stop = self._start + self.size.totalElem
+        found = self._buffer[self._start : stop]
+        if any(x is Uninitialized for x in found):
+            raise Uninitialized()
+        return found
+
+    def __repr__(self) -> str = f"<MArray {self.representation} ({self.size})>"
+
+
+type _Mutable = MArray[T.Any, T.Any]
+
+
+def sizeOfMArray(marr: _Mutable) -> Sz = marr.size
+
+
+def newMArray[E](sz: SomeSize, x: E, rep: Representation = B) -> IO[MArray[T.Any, E]] =
+    """
+    newMArray :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> e -> m (MArray (PrimState m) r ix e)
+    """
+    IO(() => MArray(rep, toSz(sz), [x] * toSz(sz).totalElem))
+
+
+def newMArray_(sz: SomeSize, rep: Representation = B) -> IO[_Mutable] =
+    """
+    newMArray' :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> m (MArray (PrimState m) r ix e)
+    -- full of zeros, or of nothing at all if it's boxed
+    """
+    newMArray(sz, Uninitialized if rep.name.startswith("B") else 0, rep)
+
+
+def thaw[Ix, E](arr: Array[Ix, E]) -> IO[MArray[Ix, E]] =
+    """
+    thaw :: (Manifest r e, Index ix, MonadIO m) => Array r ix e -> m (MArray RealWorld r ix e)
+    -- a copy, which can be changed
+    """
+    IO(() => MArray(
+        arr.representation if arr.isManifest else B,
+        arr.size,
+        list(computeAs(B, arr).values),
+    ))
+
+
+def freeze[Ix, E](comp: Comp, marr: MArray[Ix, E]) -> IO[Array[Ix, E]] =
+    """
+    freeze :: (Manifest r e, Index ix, MonadIO m) => Comp -> MArray RealWorld r ix e -> m (Array r ix e)
+    """
+    IO(() => manifest(marr.representation, comp, marr.size, marr.values()))
+
+
+def thawS[Ix, E](arr: Array[Ix, E]) -> IO[MArray[Ix, E]] = thaw(arr)
+def freezeS[Ix, E](marr: MArray[Ix, E]) -> IO[Array[Ix, E]] = freeze(Seq(), marr)
+
+
+def makeMArray[E](
+    sz: SomeSize,
+    func: T.Any -> IO[E],
+    rep: Representation = B,
+) -> IO[MArray[T.Any, E]] =
+    """
+    makeMArray :: (PrimMonad m, MonadUnliftIO m, Index ix, Manifest r e) => Comp -> Sz ix -> (ix -> m e) -> m (MArray (PrimState m) r ix e)
+    """
+    IO(() => MArray(rep, toSz(sz), [unIO(func(ix)) for ix in indices(sz)]))
+
+
+def resizeMArrayM(sz: SomeSize, marr: _Mutable) -> IO[_Mutable] =
+    """
+    resizeMArrayM :: (Manifest r e, Index ix', Index ix, MonadThrow m) => Sz ix' -> MArray s r ix e -> m (MArray s r ix' e)
+    -- the same elements, which are still shared
+    """
+    IO(_resized$(toSz(sz), marr))
+
+
+def _resized(sz: Sz, marr: _Mutable) -> _Mutable:
+    if sz.totalElem != marr.size.totalElem:
+        raise SizeElementsMismatchException(marr.size, sz)
+    return MArray(marr.representation, sz, marr._buffer, marr._start)
+
+
+def outerSliceMArray_(marr: _Mutable, i: int) -> _Mutable:
+    """A row of a matrix, or what there is in any outer dimension, which shares its elements."""
+    n, rest = unconsSz(marr.size)
+    if not isSafeIndex(n, i):
+        raise IndexOutOfBoundsException(n, i)
+    return MArray(
+        marr.representation, rest, marr._buffer, marr._start + i * rest.totalElem
+    )
+
+
+def outerSliceMArrayM(marr: _Mutable, i: int) -> IO[_Mutable] =
+    """
+    outerSliceMArrayM :: (MonadThrow m, Index (Lower ix), Index ix, Manifest r e) => MArray s r ix e -> Ix1 -> m (MArray s r (Lower ix) e)
+    """
+    IO(() => outerSliceMArray_(marr, i))
+
+
+def outerSlicesMArray(comp: Comp, marr: _Mutable) -> Vector[_Mutable] =
+    """
+    outerSlicesMArray :: (Index (Lower ix), Index ix, Manifest r e) => Comp -> MArray s r ix e -> Vector D (MArray s r (Lower ix) e)
+    """
+    pulled(comp, toDims(marr.size.unSz)[0], outerSliceMArray_$(marr))
+
+
+# Single elements:
+
+
+def read[Ix, E](marr: MArray[Ix, E], ix: Ix) -> IO[Maybe[E]] =
+    """
+    read :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> ix -> m (Maybe e)
+    """
+    IO(() => Just(marr.get(marr.place(ix))) if isSafeIndex(marr.size, ix) else nothing)
+
+
+def readM[Ix, E](marr: MArray[Ix, E], ix: Ix) -> IO[E] =
+    """
+    readM :: (Manifest r e, Index ix, PrimMonad m, MonadThrow m) => MArray (PrimState m) r ix e -> ix -> m e
+    """
+    IO(() => marr.get(marr.checked(ix)))
+
+
+def write[Ix, E](marr: MArray[Ix, E], ix: Ix, x: E) -> IO[bool] =
+    """
+    write :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> ix -> e -> m Bool
+    -- whether there's such an index
+    """
+    IO(
+        () => marr.put(marr.place(ix), x) is None if isSafeIndex(
+            marr.size, ix
+        ) else False
+    )
+
+
+def write_[Ix, E](marr: MArray[Ix, E], ix: Ix, x: E) -> IO[Unit] =
+    """
+    write_ :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> ix -> e -> m ()
+    """
+    write(marr, ix, x).__fmap__(const(()))
+
+
+def writeM[Ix, E](marr: MArray[Ix, E], ix: Ix, x: E) -> IO[Unit] =
+    """
+    writeM :: (Manifest r e, Index ix, PrimMonad m, MonadThrow m) => MArray (PrimState m) r ix e -> ix -> e -> m ()
+    """
+    IO(() => marr.put(marr.checked(ix), x) ?? ())
+
+
+def modifyM[Ix, E](marr: MArray[Ix, E], func: E -> IO[E], ix: Ix) -> IO[E] =
+    """
+    modifyM :: (Manifest r e, Index ix, PrimMonad m, MonadThrow m) => MArray (PrimState m) r ix e -> (e -> m e) -> ix -> m e
+    -- what there was before
+    """
+    IO(() => _modified(marr, func, marr.checked(ix)))
+
+
+def _modified[E](marr: MArray[T.Any, E], func: E -> IO[E], place: int) -> E:
+    before = marr.get(place)
+    marr.put(place, unIO(func(before)))
+    return before
+
+
+def modify[Ix, E](marr: MArray[Ix, E], func: E -> IO[E], ix: Ix) -> IO[Maybe[E]] =
+    """
+    modify :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> (e -> m e) -> ix -> m (Maybe e)
+    """
+    (
+        modifyM(marr, func, ix).__fmap__(Just)
+        if isSafeIndex(marr.size, ix)
+        else IO(() => nothing)
+    )
+
+
+def modify_[Ix, E](marr: MArray[Ix, E], func: E -> IO[E], ix: Ix) -> IO[Unit] =
+    modify(marr, func, ix).__fmap__(const(()))
+
+
+def modifyM_[Ix, E](marr: MArray[Ix, E], func: E -> IO[E], ix: Ix) -> IO[Unit] =
+    modifyM(marr, func, ix).__fmap__(const(()))
+
+
+def swapM[Ix, E](marr: MArray[Ix, E], i: Ix, j: Ix) -> IO[(E; E)] =
+    """
+    swapM :: (Manifest r e, Index ix, PrimMonad m, MonadThrow m) => MArray (PrimState m) r ix e -> ix -> ix -> m (e, e)
+    -- what there was at both places
+    """
+    IO(() => _swapped(marr, marr.checked(i), marr, marr.checked(j)))
+
+
+def _swapped[E](a: MArray[T.Any, E], i: int, b: MArray[T.Any, E], j: int) -> (E; E):
+    x, y = a.get(i), b.get(j)
+    a.put(i, y)
+    b.put(j, x)
+    return (x, y)
+
+
+def swap[Ix, E](marr: MArray[Ix, E], i: Ix, j: Ix) -> IO[Maybe[(E; E)]] =
+    """
+    swap :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> ix -> ix -> m (Maybe (e, e))
+    """
+    (
+        swapM(marr, i, j).__fmap__(Just)
+        if isSafeIndex(marr.size, i) and isSafeIndex(marr.size, j)
+        else IO(() => nothing)
+    )
+
+
+def swap_[Ix, E](marr: MArray[Ix, E], i: Ix, j: Ix) -> IO[Unit] =
+    swap(marr, i, j).__fmap__(const(()))
+
+
+def swapM_[Ix, E](marr: MArray[Ix, E], i: Ix, j: Ix) -> IO[Unit] =
+    swapM(marr, i, j).__fmap__(const(()))
+
+
+def zipSwapM_[Ix, E](start: Ix, a: MArray[Ix, E], b: MArray[Ix, E]) -> IO[Unit] =
+    """
+    zipSwapM_ :: (MonadPrim s m, Manifest r2 e, Manifest r1 e, Index ix) => ix -> MArray s r1 ix e -> MArray s r2 ix e -> m ()
+    -- swaps what two arrays have at the same places, from an index on
+    """
+    mapM_(ix => IO(() => _swapped(a, a.place(ix), b, b.place(ix))), [
+        ix for ix in indices(a.size)
+        if isSafeIndex(b.size, ix)
+        and all(i >= k for i, k in zip(toDims(ix), toDims(start)))
+    ]) `bind` (_ => IO(() => ()))
+
+
+# Going through all of them:
+
+
+def iforPrimM_(marr: _Mutable, func: (T.Any, T.Any) -> IO[T.Any]) -> IO[Unit] =
+    """
+    iforPrimM_ :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> (ix -> e -> m ()) -> m ()
+    """
+    mapM_(ix => readM(marr, ix) `bind` func$(ix), list(indices(marr.size)))
+
+
+def iforPrimM(marr: _Mutable, func: (T.Any, T.Any) -> IO[T.Any]) -> IO[Unit] =
+    """
+    iforPrimM :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> (ix -> e -> m e) -> m ()
+    -- changes each element to what an action gives for it
+    """
+    mapM_(ix => modifyM_(marr, func$(ix), ix), list(indices(marr.size)))
+
+
+def forPrimM(marr: _Mutable, func: T.Any -> IO[T.Any]) -> IO[Unit] =
+    """
+    forPrimM :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> (e -> m e) -> m ()
+    """
+    iforPrimM(marr, (_, x) => func(x))
+
+
+def forPrimM_(marr: _Mutable, func: T.Any -> IO[T.Any]) -> IO[Unit] =
+    """
+    forPrimM_ :: (Manifest r e, Index ix, PrimMonad m) => MArray (PrimState m) r ix e -> (e -> m ()) -> m ()
+    """
+    iforPrimM_(marr, (_, x) => func(x))
+
+
+# Arrays from actions:
+
+
+def createArrayS[E, A](
+    sz: SomeSize,
+    action: MArray[T.Any, E] -> IO[A],
+    rep: Representation = B,
+) -> IO[(A; Array[T.Any, E])] =
+    """
+    createArrayS :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> (MArray (PrimState m) r ix e -> m a) -> m (a, Array r ix e)
+    -- what an action writes into a new array, and the action's result
+    """
+    newMArray_(sz, rep) `bind` (marr => (
+        action(marr) `bind` (x => freezeS(marr).__fmap__((,)$(x)))
+    ))
+
+
+def createArrayS_(
+    sz: SomeSize,
+    action: _Mutable -> IO[T.Any],
+    rep: Representation = B,
+) -> IO[Array[T.Any, T.Any]] = createArrayS(sz, action, rep).__fmap__(.[1])
+
+
+def makeLoadArrayS[E](
+    sz: SomeSize,
+    x: E,
+    func: ((T.Any, E) -> IO[bool]) -> IO[T.Any],
+) -> Array[T.Any, E] =
+    """
+    makeLoadArrayS :: Index ix => Sz ix -> e -> (forall m. Monad m => (ix -> e -> m Bool) -> m ()) -> Array DL ix e
+    -- x everywhere, except where an action writes something else, by way of a function that it gets
+    """
+    pushed(Seq(), sz, () => (
+        unIO(
+            newMArray(sz, x)
+            `bind` (marr => func(write$(marr)) `bind` (_ => freezeS(marr)))
+        ).values
+    ))
+
+
+def withMArrayS[Ix, E, A](
+    arr: Array[Ix, E],
+    action: MArray[Ix, E] -> IO[A],
+) -> IO[(A; Array[Ix, E])] =
+    """
+    withMArrayS :: (Manifest r e, Index ix, PrimMonad m) => Array r ix e -> (MArray (PrimState m) r ix e -> m a) -> m (a, Array r ix e)
+    -- an array with the changes that an action makes
+    """
+    thawS(arr) `bind` (
+        marr => action(marr) `bind` (x => freezeS(marr).__fmap__((,)$(x)))
+    )
+
+
+def withMArrayS_[Ix, E](
+    arr: Array[Ix, E],
+    action: MArray[Ix, E] -> IO[T.Any],
+) -> IO[Array[Ix, E]] = withMArrayS(arr, action).__fmap__(.[1])
+
+
+def generateArray[E](
+    comp: Comp,
+    sz: SomeSize,
+    func: T.Any -> IO[E],
+) -> IO[Array[T.Any, E]] =
+    """
+    generateArray :: (MonadUnliftIO m, Manifest r e, Index ix) => Comp -> Sz ix -> (ix -> m e) -> m (Array r ix e)
+    -- several actions run at a time if comp says so
+    """
+    imapIO((ix, _) => func(ix), pulled(comp, sz, const(())))
+
+
+def generateArrayS[E](sz: SomeSize, func: T.Any -> IO[E]) -> IO[Array[T.Any, E]] =
+    """
+    generateArrayS :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> (ix -> m e) -> m (Array r ix e)
+    """
+    generateArray(Seq(), sz, func)
+
+
+def unfoldrPrimM[A, E](
+    sz: SomeSize,
+    func: A -> IO[(E; A)],
+    acc: A,
+) -> IO[(A; Array[T.Any, E])] =
+    """
+    unfoldrPrimM :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> (a -> m (e, a)) -> a -> m (a, Array r ix e)
+    """
+    _unfolded(sz, func, acc).__fmap__(
+        def ((last, xs)) => (last, manifest(B, Seq(), sz, xs))
+    )
+
+
+def unfoldrPrimM_[A, E](
+    sz: SomeSize,
+    func: A -> IO[(E; A)],
+    acc: A,
+) -> IO[Array[T.Any, E]] = unfoldrPrimM(sz, func, acc).__fmap__(.[1])
+
+
+def unfoldlPrimM[A, E](
+    sz: SomeSize,
+    func: A -> IO[(A; E)],
+    acc: A,
+) -> IO[(A; Array[T.Any, E])] =
+    """
+    unfoldlPrimM :: (Manifest r e, Index ix, PrimMonad m) => Sz ix -> (a -> m (a, e)) -> a -> m (a, Array r ix e)
+    -- starts with the last element
+    """
+    _unfolded(sz, x => func(x).__fmap__(.[::-1]), acc).__fmap__(
+        def ((last, xs)) => (last, manifest(B, Seq(), sz, xs[::-1]))
+    )
+
+
+def unfoldlPrimM_[A, E](
+    sz: SomeSize,
+    func: A -> IO[(A; E)],
+    acc: A,
+) -> IO[Array[T.Any, E]] = unfoldlPrimM(sz, func, acc).__fmap__(.[1])
+
+
+def _unfolded(
+    sz: SomeSize,
+    func: T.Any -> IO[T.Any],
+    acc: T.Any,
+) -> IO[(T.Any; T.List[T.Any])] =
+    IO(() => list(scan(
+        ((last, _) => unIO(func(last[1]))),
+        range(toSz(sz).totalElem),
+        T.cast(T.Any, (None, acc)),
+    ))).__fmap__(found => (found[-1][1], [x for x, _ in found[1:]]))
+
+
+def unstablePartitionM[E](marr: MArray[int, E], pred: E -> IO[bool]) -> IO[int] =
+    """
+    unstablePartitionM :: (Manifest r e, PrimMonad m) => MVector (PrimState m) r e -> (e -> m Bool) -> m Ix1
+    -- moves the elements that a condition holds for to the start, and gives how many there are
+    """
+    IO(() => _partitioned(marr, pred, 0, marr.size.totalElem))
+
+
+def _partitioned(marr: _Mutable, pred: T.Any -> IO[bool], start: int, stop: int) -> int =
+    """Swaps the first element that should be later with the last one that shouldn't."""
+    (
+        start if first is None
+        else first if last is None
+        else _swapped(marr, marr.place(first), marr, marr.place(last))
+        and _partitioned(marr, pred, first + 1, last)
+    ) where:
+        holds = (i) => unIO(pred(marr.get(marr.place(i))))
+        first = next((i for i in range(start, stop) if not holds(i)), None)
+        last = next(
+            (
+                i
+                for i in range(stop - 1, stop if first is None else first, -1)
+                if holds(i)
+            ),
+            None,
+        )
+
+
+def computeInto(marr: _Mutable, arr: Array[T.Any, T.Any]) -> IO[Unit] =
+    """
+    computeInto :: (Load r' ix' e, Manifest r e, Index ix, MonadIO m) => MArray RealWorld r ix e -> Array r' ix' e -> m ()
+    -- writes all elements of one array over those of another
+    """
+    IO(_computed_into$(marr, arr))
+
+
+def _computed_into(marr: _Mutable, arr: Array[T.Any, T.Any]) -> Unit:
+    if arr.size.totalElem != marr.size.totalElem:
+        raise SizeMismatchException(arr.size, marr.size)
+    values = list(computeAs(B, arr).values)
+    marr._buffer[marr._start : marr._start + len(values)] = values  # NOQA (see put)
+    return ()
+
+
+__all__ = [
+    "computeInto",
+    "createArrayS",
+    "createArrayS_",
+    "forPrimM",
+    "forPrimM_",
+    "freeze",
+    "freezeS",
+    "generateArray",
+    "generateArrayS",
+    "iforPrimM",
+    "iforPrimM_",
+    "makeLoadArrayS",
+    "makeMArray",
+    "MArray",
+    "modify",
+    "modify_",
+    "modifyM",
+    "modifyM_",
+    "newMArray",
+    "newMArray_",
+    "outerSliceMArray_",
+    "outerSliceMArrayM",
+    "outerSlicesMArray",
+    "read",
+    "readM",
+    "resizeMArrayM",
+    "sizeOfMArray",
+    "swap",
+    "swap_",
+    "swapM",
+    "swapM_",
+    "thaw",
+    "thawS",
+    "unfoldlPrimM",
+    "unfoldlPrimM_",
+    "unfoldrPrimM",
+    "unfoldrPrimM_",
+    "Uninitialized",
+    "unstablePartitionM",
+    "withMArrayS",
+    "withMArrayS_",
+    "write",
+    "write_",
+    "writeM",
+    "zipSwapM_",
+]

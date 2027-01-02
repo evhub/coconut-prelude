@@ -1,0 +1,60 @@
+"""
+Data.Massiv.Array.Unsafe: what doesn't check whether indices and sizes fit.
+"""
+
+import typing as T
+
+from prelude.Data.Massiv.Array.Ops.Transform import resized
+from prelude.Data.Massiv.Core import Array, liftIndex2, pulled, SomeSize, Sz, toSz
+
+
+def unsafeIndex[E](arr: Array[T.Any, E], ix: T.Any) -> E = arr.at(ix)
+
+
+def unsafeBackpermute[E](
+    sz: SomeSize,
+    func: T.Any -> T.Any,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] =
+    """
+    unsafeBackpermute :: (Source r' e, Index ix', Index ix) => Sz ix -> (ix -> ix') -> Array r' ix' e -> Array D ix e
+    """
+    pulled(arr.comp, sz, ix => arr.at(func(ix)))
+
+
+def unsafeResize[E](
+    sz: SomeSize,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] = resized(toSz(sz), arr)
+
+
+def unsafeExtract[E](
+    start: T.Any,
+    sz: SomeSize,
+    arr: Array[T.Any, E],
+) -> Array[T.Any, E] =
+    """
+    unsafeExtract :: (Source r e, Index ix) => ix -> Sz ix -> Array r ix e -> Array D ix e
+    """
+    pulled(arr.comp, sz, ix => arr.at(liftIndex2((+), start, ix)))
+
+
+def unsafeTransform[A, E](
+    getSize: Sz -> (SomeSize; T.Any),
+    getElem: (T.Any, T.Any -> A, T.Any) -> E,
+    arr: Array[T.Any, A],
+) -> Array[T.Any, E] =
+    """
+    unsafeTransform :: (Source r' e', Index ix', Index ix) => (Sz ix' -> (Sz ix, a)) -> (a -> (ix' -> e') -> ix -> e) -> Array r' ix' e' -> Array D ix e
+    """
+    pulled(arr.comp, sz, getElem$(found, arr.at)) where:
+        sz, found = getSize(arr.size)
+
+
+__all__ = [
+    "unsafeBackpermute",
+    "unsafeExtract",
+    "unsafeIndex",
+    "unsafeResize",
+    "unsafeTransform",
+]

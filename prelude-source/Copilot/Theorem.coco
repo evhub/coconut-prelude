@@ -1,0 +1,629 @@
+"""
+Copilot.Theorem: proving the properties of a specification, for everything that its external
+variables could be (the copilot-theorem package, which has SMT solvers do this).
+
+    @do
+    async def spec() -> Spec:
+        counter: Stream[Word8] = [Word8(0)] ++ (() => mux(counter < 9, counter + 1, 0))
+        return prop("bounded", forAll(counter < 10)).__fmap__(const(()))
+
+    unIO(reify(spec()).__bind__(prove$(cdcl)))    # [("bounded", Valid())]
+
+This is k-induction, as in Haskell: a property is valid if it's true in the first k steps,
+and always true in a step if it was in the k steps before. Here k goes up until that's
+so, or there's a step where it isn't true, or the depth is reached, which makes it Unknown. So
+Invalid always means that it can be false (in Haskell it only means that it couldn't
+be proved), and proveWithCounterExample tells what the variables are then.
+
+Steps become a formula for Ersatz's solvers, such as cdcl, which is the prelude's own. Whole
+numbers, bools, and comparisons are exact; about the other functions of Float and float it's only
+known that they always give the same for the same. Products of variables are hard for solvers.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Monad.State import get, put, State
+from prelude.Copilot import Core as _C
+from prelude.Copilot.Core import (
+    CopilotError, Float, isArray, isFloating, isStruct, Property, Spec,
+)
+from prelude.Copilot.Interpret import evaluate, InterpException
+from prelude.Ersatz.Bit import (
+    and_ as _every, assert_, Bit, choose, false, or_ as _some, true, Var,
+)
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Solution import Satisfied, Unsatisfied
+from prelude.Ersatz.Solver import solveWith
+
+
+class ProveException(CopilotError):
+    """data ProveException"""
+
+
+class UnexpectedExistentialProposition(ProveException):
+    """What there is if a property is made with exists, rather than forAll."""
+
+    def __init__(self, name: str):
+        super().__init__(f"the property {name!r} is existential, and can't be proved")
+
+
+union SatResult:
+    """data SatResult = Valid | Invalid | Unknown"""
+    data Valid()
+    data Invalid()
+    data Unknown()
+
+
+data CounterExample(failingStep: int, concreteExternValues: T.Mapping[str, T.Any[]]):
+    """
+    data CounterExample
+    -- a step when a property isn't true (the first is 0), and the values that external
+    --  variables have until then
+    """
+
+
+union SatResultCex:
+    """data SatResultCex = ValidCex | InvalidCex CounterExample | UnknownCex"""
+    data ValidCex()
+    data InvalidCex(counterExample: CounterExample)
+    data UnknownCex()
+
+
+# What an expression has is a Bit for a bool, and for a number its bits, from the lowest (those
+# of a Float or a float are how it's in memory); and for an array or a struct its parts:
+
+
+type _Number = Bit[]
+
+
+def _equal(xs: _Number, ys: _Number) -> Bit = _every([~(x ^ y) for x, y in zip(xs, ys)])
+
+
+def _sum(xs: _Number, ys: _Number, carry: Bit = false) -> (_Number; Bit) =
+    """A sum that wraps around, and what's carried out of it."""
+    ([x ^ y ^ c for x, y, c in zip(xs, ys, carries)], carries[-1]) where:
+        carries = list(scan(
+            (def (c, (x, y)) => (x & y) | (c & (x ^ y))), list(zip(xs, ys)), carry,
+        ))
+
+
+def _difference(xs: _Number, ys: _Number) -> (_Number; Bit) =
+    """A difference, and whether it isn't negative, for numbers without a sign."""
+    _sum(xs, [~y for y in ys], true)
+
+
+def _negated(xs: _Number) -> _Number = _difference([false] * len(xs), xs)[0]
+
+
+def _product(xs: _Number, ys: _Number) -> _Number =
+    reduce(
+        ((total, i) => _sum(
+            total, [*([false] * i), *(x & ys[i] for x in xs[: len(xs) - i])]
+        )[0] if ys[i] is not false else total),
+        range(len(ys)),
+        [false] * len(xs),
+    )
+
+
+def _quotient(xs: _Number, ys: _Number) -> (_Number; _Number) =
+    """Division by hand, for numbers without a sign: the quotient and the remainder."""
+    reduce(step, xs[::-1], ([], [false] * len(xs))) where:
+        wide = [*ys, false]
+
+        def step(found: (_Number; _Number), x: Bit) -> (_Number; _Number) =
+            ([fits, *quotient], _chosen(fits, left, now)[: len(ys)]) where:
+                quotient, rest = found
+                now = [x, *rest]
+                left, fits = _difference(now, wide)
+
+
+def _shifted(xs: _Number, by: _Number, left: bool, fill: Bit) -> _Number =
+    """A shift, for any number of bits, one of whose bits after another is looked at."""
+    reduce(
+        (def (now, (i, bit)) => _chosen(bit, moved(now, 2**i), now)),
+        list(enumerate(by)),
+        xs,
+    ) where:
+        def moved(now: _Number, n: int) -> _Number = (
+            [fill] * len(xs) if n >= len(xs)
+            else [*([fill] * n), *now[:-n]] if left
+            else [*now[n:], *([fill] * n)]
+        )
+
+
+def _chosen(test: Bit, yes: T.Any, no: T.Any) -> T.Any =
+    """What's in both of two branches, part by part."""
+    (
+        yes if test is true or yes is no
+        else no if test is false
+        else choose(no, yes, test) if yes `isinstance` Bit
+        else [_chosen(test, y, n) for y, n in zip(yes, no)]
+    )
+
+
+def _is_signed(tp: T.Any) -> bool = tp.__name__.startswith("Int")
+
+
+def _as_unsigned(xs: _Number) -> _Number =
+    """What numbers with a sign are compared as: the sign's bit is the other way round."""
+    [*xs[:-1], ~xs[-1]]
+
+
+# Numbers with a fraction, as in IEEE 754:
+
+
+def _fraction_size(xs: _Number) -> int = 23 if len(xs) == 32 else 52
+
+
+def _is_nan(xs: _Number) -> Bit =
+    _every(xs[size:-1]) & _some(xs[:size]) where:
+        size = _fraction_size(xs)
+
+
+def _is_zero(xs: _Number) -> Bit = ~_some(xs[:-1])
+
+
+def _comparable(xs: _Number) -> _Number =
+    """A number without a sign that's in the same order, also for the two zeros."""
+    _chosen(
+        _is_zero(xs),
+        [*([false] * (len(xs) - 1)), true],
+        _chosen(xs[-1], [*(~x for x in xs[:-1]), false], [*xs[:-1], true]),
+    )
+
+
+# Values:
+
+
+case def _constant:
+    type(tp: T.Any, x: T.Any) -> T.Any
+    case(tp, x if tp is bool) = true if x else false
+    case(tp, x if isArray(tp)) = [_constant(_C.arrayParts(tp)[1], y) for y in x]
+    case(tp, x if isStruct(tp)) = [_constant(part, y) for part, _, y in _C.toValues(x)]
+    case(tp, x if isFloating(tp)) = _constant_bits(
+        size * 8, int.from_bytes(packed, "little")
+    ) where:
+        size = 4 if tp is Float else 8
+        packed = _struct.pack("<f" if tp is Float else "<d", float(x))
+    case(tp, x) = _constant_bits(tp._bits, int(x))
+
+
+def _constant_bits(size: int, x: int) -> _Number =
+    [true if x >> i & 1 else false for i in range(size)]
+
+
+case def _decoded:
+    """The value that bools are, as _constant made Bits from one."""
+    type(tp: T.Any, x: T.Any) -> T.Any
+    case(tp, x if tp is bool) = x
+    case(tp, x if isArray(tp)) = _C.Array(
+        *(_decoded(_C.arrayParts(tp)[1], y) for y in x)
+    )
+    case(tp, x if isStruct(tp)) = tp(*map(_decoded, _C.structFields(tp).values(), x))
+    case(tp, x if isFloating(tp)) = tp(
+        _struct.unpack(
+            "<f" if tp is Float else "<d", number.to_bytes(len(x) // 8, "little")
+        )[0]
+    ) where:
+        number = sum(1 << i for i, bit in enumerate(x) if bit)
+    case(tp, x) = tp(sum(1 << i for i, bit in enumerate(x) if bit))
+
+
+case def _key:
+    """An expression as something to find it in a table by."""
+    type(x: T.Any) -> T.Any
+    case(_C.ExternVar(tp, name, _)) = ("extern", tp, name)
+    case(x if x `isinstance` _EXPR) = (type(x), *map(_key, tuple(x)))
+    case(x) = x
+
+
+_EXPR: T.Any = _C.Expr
+
+
+class _Unrolled:
+    """
+    The steps of a specification, from the first one, or from any one: then its
+    streams could have started with anything.
+    """
+
+    def __init__(self, spec: Spec, literals: T.Iterator[int], fromStart: bool):
+        self.literals = literals
+        self.externs: T.Dict[(str; int), (T.Any; T.Any)] = {}
+        self.known: T.Dict[T.Any, T.Any] = {}
+        self.streams = {stream.streamId: stream for stream in spec.specStreams}
+        self.fromStart = fromStart
+        self.locals: T.Dict[str, _C.Expr] = {
+            x.name: x.bound for expr in _expressions(spec) for x in _locals(expr)
+        }
+
+    def remembered(self, key: T.Any, make: () -> T.Any) -> T.Any:
+        if key not in self.known:
+            self.known[key] = make()  # NOQA (a cache)
+        return self.known[key]
+
+    def fresh(self, tp: T.Any) -> T.Any =
+        """A value that could be anything."""
+        (
+            self.variable() if tp is bool
+            else [self.fresh(_C.arrayParts(tp)[1]) for _ in range(_C.typeLength(tp))]
+            if isArray(tp)
+            else [self.fresh(part) for part in _C.structFields(tp).values()] if isStruct(
+                tp
+            )
+            else [
+                self.variable()
+                for _ in range({Float: 32, float: 64}.get(tp) ?? tp._bits)
+            ]
+        )
+
+    def variable(self) -> Bit = Var(Literal(next(self.literals)))
+
+    def extern(self, tp: T.Any, name: str, step: int) -> T.Any:
+        if (name, step) not in self.externs:
+            self.externs[name, step] = (tp, self.fresh(tp))  # NOQA (a cache)
+        return self.externs[name, step][1]
+
+    def stream(self, number: int, step: int) -> T.Any =
+        self.remembered(
+            ("stream", number, step), () => self.streamed(self.streams[number], step)
+        )
+
+    def streamed(self, stream: _C.Stream, step: int) -> T.Any = (
+        self.value(stream.streamExpr, step - size) if step >= size
+        else _constant(
+            stream.streamExprType, stream.streamBuffer[step]
+        ) if self.fromStart
+        else self.fresh(stream.streamExprType)
+    ) where:
+        size = len(stream.streamBuffer)
+
+    def value(self, expr: _C.Expr, step: int) -> T.Any =
+        """What an expression has in a step: the same object each time, so that it's solved once."""
+        self.remembered((_key(expr), step), () => self.found(expr, step))
+
+    case def found:
+        type(self, expr: _C.Expr, step: int) -> T.Any
+        case(_, _C.Const(tp, x), _) = _constant(tp, x)
+        case(self, _C.Drop(_, amount, number), step) = self.stream(number, step + amount)
+        case(self, _C.ExternVar(tp, name, _), step) = self.extern(tp, name, step)
+        case(self, _C.Local(_, _, _, _, body), step) = self.value(body, step)
+        case(self, _C.Var(_, name), step) = self.value(self.locals[name], step)
+        case(self, _C.Label(_, _, x), step) = self.value(x, step)
+        case(self, _C.Op1(op, x) as expr, step) = (
+            self.unary(op, self.value(x, step), () => self.fresh(_resultOf(op)))
+        )
+        case(self, _C.Op2(op, x, y), step) = (
+            self.binary(op, self.value(x, step), self.value(y, step))
+        )
+        case(self, _C.Op3(_C.Mux(_), test, x, y), step) = (
+            _chosen(self.value(test, step), self.value(x, step), self.value(y, step))
+        )
+        case(self, _C.Op3(_, xs, i, x), step) = [
+            _chosen(_equal(at, _constant_bits(len(at), n)), new, old)
+            for n, old in enumerate(self.value(xs, step))
+        ] where:
+            at, new = self.value(i, step), self.value(x, step)
+
+    case def unary:
+        type(self, op: _C.AnyOp1, x: T.Any, anything: () -> T.Any) -> T.Any
+        case(_, _C.Not(), x, _) = ~x
+        case(_, _C.BwNot(_), x, _) = [~bit for bit in x]
+        case(_, _C.GetField(tp, _, name), x, _) = x[
+            list(_C.structFields(tp)).index(name)
+        ]
+        case(_, _C.Cast(tp, to), x, anything) = (
+            anything() if isFloating(to)
+            else [*x, *([x[-1] if _is_signed(tp) else false] * 64)][: to._bits]
+        )
+        case(_, _C.Abs(tp), x, _) = (
+            [*x[:-1], false] if isFloating(tp)
+            else _chosen(x[-1], _negated(x), x) if _is_signed(tp)
+            else x
+        )
+        case(_, _C.Sign(tp), x, _) = (
+            _chosen(
+                _is_zero(x) | _is_nan(x),
+                x,
+                _chosen(x[-1], _constant(tp, -1), _constant(tp, 1)),
+            )
+            if isFloating(tp)
+            else [_some(x), *([x[-1] if _is_signed(tp) else false] * (len(x) - 1))]
+        )
+        case(_, _, _, anything) = anything()
+
+    case def binary:
+        type(self, op: _C.AnyOp2, x: T.Any, y: T.Any) -> T.Any
+        case(_, _C.And(), x, y) = x & y
+        case(_, _C.Or(), x, y) = x | y
+        case(_, _C.Eq(tp), x, y) = _are_equal(tp, x, y)
+        case(_, _C.Ne(tp), x, y) = ~_are_equal(tp, x, y)
+        case(_, _C.Lt(tp), x, y) = _is_less(tp, x, y)
+        case(_, _C.Gt(tp), x, y) = _is_less(tp, y, x)
+        case(_, _C.Le(tp), x, y) = _is_less(tp, x, y) | _are_equal(tp, x, y)
+        case(_, _C.Ge(tp), x, y) = _is_less(tp, y, x) | _are_equal(tp, x, y)
+        case(_, _C.BwAnd(_), x, y) = _bitwise((&), x, y)
+        case(_, _C.BwOr(_), x, y) = _bitwise((|), x, y)
+        case(_, _C.BwXor(_), x, y) = _bitwise((^), x, y)
+        case(_, _C.BwShiftL(_, _), x, y) = _shifted(x, y, True, false)
+        case(_, _C.BwShiftR(tp, _), x, y) = _shifted(
+            x, y, False, x[-1] if _is_signed(tp) else false
+        )
+        case(self, _C.Index(tp), xs, i) = reduce(
+            (rest, n) => _chosen(_equal(i, _constant_bits(len(i), n)), xs[n], rest),
+            range(len(xs)),
+            self.fresh(_C.arrayParts(tp)[1]),
+        )
+        case(_, _C.UpdateField(tp, _, name), x, y) = [
+            y if field == name else old for field, old in zip(_C.structFields(tp), x)
+        ]
+        case(self, op, x, y) = (
+            self.fresh(tp) if isFloating(tp) else self.arithmetic(op, tp, x, y)
+        ) where:
+            tp = T.cast(T.Any, op).opType
+
+    case def arithmetic:
+        type(self, op: _C.AnyOp2, tp: T.Any, x: _Number, y: _Number) -> _Number
+        case(_, _C.Add(_), _, x, y) = _sum(x, y)[0]
+        case(_, _C.Sub(_), _, x, y) = _difference(x, y)[0]
+        case(_, _C.Mul(_), _, x, y) = _product(x, y)
+        # (nothing is known about what there is if it's divided by 0)
+        case(self, _C.Div(_), tp, x, y) = _chosen(
+            _some(y), _divided(tp, x, y)[0], self.fresh(tp)
+        )
+        case(self, _, tp, x, y) = _chosen(
+            _some(y), _divided(tp, x, y)[1], self.fresh(tp)
+        )
+
+
+def _bitwise(op: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    op(x, y) if x `isinstance` Bit else [op(a, b) for a, b in zip(x, y)]
+
+
+def _are_equal(tp: T.Any, x: T.Any, y: T.Any) -> Bit = (
+    ~(x ^ y) if tp is bool
+    else ~_is_nan(x) & ~_is_nan(y) & _equal(
+        _comparable(x), _comparable(y)
+    ) if isFloating(tp)
+    else _equal(x, y)
+)
+
+
+def _is_less(tp: T.Any, x: _Number, y: _Number) -> Bit = (
+    ~_is_nan(x) & ~_is_nan(y) & less(_comparable(x), _comparable(y)) if isFloating(tp)
+    else less(_as_unsigned(x), _as_unsigned(y)) if _is_signed(tp)
+    else less(x, y)
+) where:
+    less = (a, b) => ~_difference(a, b)[1]
+
+
+def _divided(tp: T.Any, x: _Number, y: _Number) -> (_Number; _Number) =
+    """Haskell's quot and mod: the quotient is rounded toward 0, and the remainder is y's side of 0."""
+    _quotient(x, y) if not _is_signed(tp) else (
+        _chosen(x[-1] ^ y[-1], _negated(quotient), quotient),
+        _chosen((x[-1] ^ y[-1]) & _some(rest), _sum(rest, y)[0], rest),
+    ) where:
+        absolute = z => _chosen(z[-1], _negated(z), z)
+        quotient, positive = _quotient(absolute(x), absolute(y))
+        rest = _chosen(x[-1], _negated(positive), positive)
+
+
+case def _resultOf:
+    type(op: _C.AnyOp1) -> T.Any
+    case(_C.Cast(_, to)) = to
+    case(op) = T.cast(T.Any, op).opType
+
+
+def _expressions(spec: Spec) -> T.List[_C.Expr] =
+    [
+        *(stream.streamExpr for stream in spec.specStreams),
+        *(_C.extractProp(found.propertyProp) for found in spec.specProperties),
+    ]
+
+
+def _locals(expr: _C.Expr) -> T.List[_C.Local] =
+    [
+        *([expr] if expr `isinstance` _C.Local else []),
+        *(y for x in _C.children(expr) for y in _locals(x)),
+    ]
+
+
+# Solving:
+
+
+def _solved(
+    solver: T.Any,
+    literals: T.Iterator[int],
+    formula: Bit,
+    wanted: T.Any,
+) -> IO[T.Any]:
+    """Whether a formula can be true, and what the values that are wanted are then."""
+
+    @do
+    async def problem() -> State[T.Any, T.Any]:
+        start = await get
+        # (the variables are made before this, which is the only state that they need)
+        await put(start._replace(lastAtom=next(literals)))
+        await assert_(formula)
+        return pure(wanted)
+
+    return solveWith(solver, problem())
+
+
+def _failing(
+    solver: T.Any,
+    spec: Spec,
+    expr: _C.Expr,
+    step: int,
+) -> IO[Maybe[CounterExample]?]:
+    """
+    A way for a property to be false in a step for the first time: None if there isn't any, or
+    Nothing if it's only because not everything is known about the functions that it uses.
+    """
+    literals = iter(count(2))
+    steps = _Unrolled(spec, literals, True)
+    formula = ~steps.value(expr, step) & _every(
+        [steps.value(expr, i) for i in range(step)]
+    )
+    keys = list(steps.externs)
+    return _solved(solver, literals, formula, [steps.externs[key][1] for key in keys]).__fmap__(
+        found => _confirmed(spec, expr, step, {
+            key: _decoded(steps.externs[key][0], value)
+            for key, value in zip(keys, found[1].x if found[1] `isinstance` Just else [])
+        }) if found[0] == Satisfied() else None if found[0] == Unsatisfied() else nothing
+    )
+
+
+def _confirmed(
+    spec: Spec,
+    expr: _C.Expr,
+    step: int,
+    values: T.Dict[(str; int), T.Any],
+) -> Maybe[CounterExample]:
+    """A counterexample, if the interpreter says so as well."""
+    externs = {
+        name: [values.get((name, i)) ?? _zero(tp) for i in range(step + 1)]
+        for x in _expressions(spec)
+        for name, tp in _externs(x)
+    }
+    tried = safe_call(evaluate, step + 1, spec._replace(
+        specStreams=[
+            stream._replace(streamExpr=_sampled(externs, stream.streamExpr))
+            for stream in spec.specStreams
+        ],
+        specObservers=[_C.Observer("property", _sampled(externs, expr), bool)],
+        specTriggers=[],
+    ))
+    if tried.error is not None:
+        if tried.error `isinstance` InterpException:
+            return nothing
+        raise tried.error
+    trace: T.Any = tried.result
+    return nothing if trace.interpObservers[0][1][-1] else (
+        Just(CounterExample(step, {
+            name: samples for name, samples in externs.items()
+            if any((name, i) in values for i in range(step + 1))
+        }))
+    )
+
+
+def _externs(expr: _C.Expr) -> T.List[(str; T.Any)] =
+    [
+        *([(expr.name, expr.exprType)] if expr `isinstance` _C.ExternVar else []),
+        *(y for x in _C.children(expr) for y in _externs(x)),
+    ]
+
+
+case def _sampled:
+    """An expression with other values for its external variables."""
+    type(values: T.Mapping[str, T.Any], expr: _C.Expr) -> _C.Expr
+    case(values, _C.ExternVar(tp, name, _)) = _C.ExternVar(tp, name, values[name])
+    case(values, expr) = T.cast(T.Any, type(expr))(*(
+        _sampled(values, x) if x `isinstance` _EXPR else x for x in tuple(expr)
+    ))
+
+
+case def _zero:
+    type(tp: T.Any) -> T.Any
+    case(tp if isArray(tp)) = _C.Array(*([_zero(element)] * size)) where:
+        size, element = _C.arrayParts(tp)
+    case(tp if isStruct(tp)) = tp(*map(_zero, _C.structFields(tp).values()))
+    case(tp) = tp(0)
+
+
+def _inductive(solver: T.Any, spec: Spec, expr: _C.Expr, k: int) -> IO[bool] =
+    """Whether a property is always true in a step if it was in the k steps before."""
+    _solved(solver, literals, formula, ()).__fmap__(
+        found => found[0] == Unsatisfied()
+    ) where:
+        literals = iter(count(2))
+        steps = _Unrolled(spec, literals, False)
+        formula = ~steps.value(expr, k) & _every(
+            [steps.value(expr, i) for i in range(k)]
+        )
+
+
+def _prove(solver: T.Any, spec: Spec, depth: int, expr: _C.Expr) -> IO[SatResultCex] =
+    from_step(0) where:
+        longest = max(
+            (len(stream.streamBuffer) for stream in spec.specStreams), default=1
+        )
+        last = max(depth, longest)
+
+        @do
+        async def from_step(step: int) -> IO[SatResultCex]:
+            match await _failing(solver, spec, expr, step):
+                case Just(found):
+                    return pure(InvalidCex(found))
+                case Nothing():
+                    return pure(UnknownCex())
+                case None:
+                    # (before that there are streams that the induction knows nothing about)
+                    done = step + 1 >= longest and (
+                        await _inductive(solver, spec, expr, step + 1)
+                    )
+                    return (
+                        pure(ValidCex()) if done
+                        else pure(UnknownCex()) if step + 1 >= last
+                        else from_step(step + 1)
+                    )
+
+
+def proveWithCounterExample(
+    solver: T.Any,
+    spec: Spec,
+    depth: int = 16,
+) -> IO[(str; SatResultCex)[]] =
+    """
+    proveWithCounterExample :: Solver -> Spec -> IO [(Name, SatResultCex)]
+    -- tries no more steps than depth says, unless there are streams that start with more values
+    """
+    traverse(prove_one, list(spec.specProperties)) where:
+        case def prove_one:
+            type(found: Property) -> IO[(str; SatResultCex)]
+            case(_C.Property(name, _C.Forall(expr))) = (
+                _prove(solver, spec, depth, expr).__fmap__(result => (name, result))
+            )
+            case(_C.Property(name, _)) = IO(
+                () => (raise)(UnexpectedExistentialProposition(name))
+            )
+
+
+def prove(solver: T.Any, spec: Spec, depth: int = 16) -> IO[(str; SatResult)[]] =
+    """
+    prove :: Solver -> Spec -> IO [(Name, SatResult)]
+    -- whether each of a specification's properties is always true. The solver is one of
+    --  Ersatz's: cdcl, or if it's installed minisat, kissat, ...
+    """
+    proveWithCounterExample(solver, spec, depth).__fmap__(
+        found => [(name, _without(result)) for name, result in found]
+    )
+
+
+case def _without:
+    type(result: SatResultCex) -> SatResult
+    case(ValidCex()) = Valid()
+    case(InvalidCex(_)) = Invalid()
+    case(UnknownCex()) = Unknown()
+
+
+__all__ = [
+    "CounterExample",
+    "Invalid",
+    "InvalidCex",
+    "prove",
+    "ProveException",
+    "proveWithCounterExample",
+    "SatResult",
+    "SatResultCex",
+    "UnexpectedExistentialProposition",
+    "Unknown",
+    "UnknownCex",
+    "Valid",
+    "ValidCex",
+]

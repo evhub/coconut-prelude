@@ -1,0 +1,52 @@
+"""
+Copilot.Library.PTLTL: linear temporal logic over the past.
+"""
+
+from prelude.Copilot.Language.Operators import (
+    Stream,
+    operator &&,
+    operator ++,
+    operator ==>,
+    operator ||,
+)
+
+
+def previous(s: Stream[bool]) -> Stream[bool] =
+    """
+    previous :: Stream Bool -> Stream Bool
+    -- whether s was true in the step before this
+    """
+    [False] ++ s
+
+
+def alwaysBeen(s: Stream[bool]) -> Stream[bool]:
+    """
+    alwaysBeen :: Stream Bool -> Stream Bool
+    """
+    so_far: Stream[bool] = [True] ++ (() => s && so_far)
+    return s && so_far
+
+
+def eventuallyPrev(s: Stream[bool]) -> Stream[bool]:
+    """
+    eventuallyPrev :: Stream Bool -> Stream Bool
+    -- whether s is true, or ever has been
+    """
+    so_far: Stream[bool] = [False] ++ (() => s || so_far)
+    return s || so_far
+
+
+def since(s1: Stream[bool], s2: Stream[bool]) -> Stream[bool] =
+    """
+    since :: Stream Bool -> Stream Bool -> Stream Bool
+    -- this is defined as in Haskell, where it's true as soon as s2 has been false
+    """
+    eventuallyPrev(s2 ==> alwaysBeen(s1))
+
+
+__all__ = [
+    "alwaysBeen",
+    "eventuallyPrev",
+    "previous",
+    "since",
+]

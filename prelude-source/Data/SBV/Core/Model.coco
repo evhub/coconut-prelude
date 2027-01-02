@@ -1,0 +1,1327 @@
+"""
+Data.SBV.Core.Model: what there is to do with symbolic values: conditions, comparisons of anything
+that holds them, choices, divisions, bits, arrays, and functions that aren't known.
+
+The operators are Haskell's, except that == and the others also work as they are. All of Coconut's
+own operators have the same precedence, lower than that of ==, so a few more parentheses are needed
+than in Haskell: (x .> 3) .&& (y .== x + 1), or (x > 3) & (y == x + 1).
+"""
+
+import itertools as _itertools
+import typing as T
+from fractions import Fraction
+
+from prelude.base.types import error
+from prelude.Data.SBV.Core.Data import (
+    ArrayModel,
+    choose,
+    compared,
+    construct,
+    FALSE,
+    field_of,
+    isSymbolic,
+    lifted,
+    literal,
+    literalOf,
+    made_with,
+    make,
+    sameAs,
+    SBool,
+    SBV,
+    SBVTypeError,
+    TRUE,
+    variable,
+)
+from prelude.Data.SBV.Core.Kind import (
+    symbolicKind,
+    ArrayOf,
+    constructors,
+    KArray,
+    KBool,
+    KBounded,
+    KFunction,
+    Kind,
+    kindOfType,
+    KTuple,
+    KUnbounded,
+)
+from prelude.typevars import TypeForm
+
+# Conditions:
+
+
+sTrue: SBool = TRUE
+sFalse: SBool = FALSE
+
+
+type Condition = SBool | bool
+
+
+def condition(x: Condition) -> SBool =
+    """A condition that's symbolic, or may be known."""
+    x if x `isinstance` SBV else literalOf(KBool(), x)
+
+
+def sNot(x: Condition) -> SBool =
+    """
+    sNot :: SBool -> SBool
+    """
+    ~condition(x)
+
+
+def sAnd(xs: Condition$[]) -> SBool =
+    """
+    sAnd :: [SBool] -> SBool
+    """
+    reduce((&), map(condition, xs), TRUE)
+
+
+def sOr(xs: Condition$[]) -> SBool =
+    """
+    sOr :: [SBool] -> SBool
+    """
+    reduce((|), map(condition, xs), FALSE)
+
+
+def sAny[A](pred: A -> Condition, xs: A$[]) -> SBool =
+    """
+    sAny :: (a -> SBool) -> [a] -> SBool
+    """
+    sOr(map(pred, xs))
+
+
+def sAll[A](pred: A -> Condition, xs: A$[]) -> SBool =
+    """
+    sAll :: (a -> SBool) -> [a] -> SBool
+    """
+    sAnd(map(pred, xs))
+
+
+def fromBool(x: bool) -> SBool =
+    """
+    fromBool :: Bool -> SBool
+    """
+    literalOf(KBool(), x)
+
+
+def oneIf[A](tp: TypeForm[A], x: Condition) -> SBV[A] =
+    """
+    oneIf :: (Ord a, Num a, SymVal a) => SBool -> SBV a
+    -- 1 if something is true, and 0 otherwise. The type of the number comes first
+    """
+    choose(condition(x), literalOf(kind, 1), literalOf(kind, 0)) where:
+        kind = kindOfType(tp)
+
+
+operator .&&
+
+
+def (x: Condition) .&& (y: Condition) =
+    """
+    (.&&) :: SBool -> SBool -> SBool
+    """
+    condition(x) & condition(y)
+
+
+operator .||
+
+
+def (x: Condition) .|| (y: Condition) =
+    """
+    (.||) :: SBool -> SBool -> SBool
+    """
+    condition(x) | condition(y)
+
+
+operator .<+>
+
+
+def (x: Condition) .<+> (y: Condition) =
+    """
+    (.<+>) :: SBool -> SBool -> SBool
+    -- exclusive or
+    """
+    condition(x) ^ condition(y)
+
+
+operator .~&
+
+
+def (x: Condition) .~& (y: Condition) =
+    """
+    (.~&) :: SBool -> SBool -> SBool
+    """
+    ~(condition(x) & condition(y))
+
+
+operator .~|
+
+
+def (x: Condition) .~| (y: Condition) =
+    """
+    (.~|) :: SBool -> SBool -> SBool
+    """
+    ~(condition(x) | condition(y))
+
+
+operator .=>
+
+
+def (x: Condition) .=> (y: Condition) =
+    """
+    (.=>) :: SBool -> SBool -> SBool
+    """
+    ~condition(x) | condition(y)
+
+
+operator .<=>
+
+
+def (x: Condition) .<=> (y: Condition) =
+    """
+    (.<=>) :: SBool -> SBool -> SBool
+    """
+    sameAs(condition(x), condition(y))
+
+
+# Comparisons of anything that holds symbolic values:
+
+
+def _parts(x: T.Any) -> T.List[T.Any]? =
+    """What's in something that holds symbolic values."""
+    (
+        list(x.values())
+        if x `isinstance` dict
+        else list(x)
+        if x `isinstance` (tuple, list)
+        else None
+    )
+
+
+def sEqual(x: T.Any, y: T.Any) -> SBool =
+    """
+    (.==) :: EqSymbolic a => a -> a -> SBool
+    -- Haskell's .== as a function: whether symbolic values are equal, or lists, tuples, or values
+    --  of data types that hold them
+    """
+    (
+        x == y if x `isinstance` SBV
+        else y == x if y `isinstance` SBV
+        else literalOf(KBool(), x == y) if parts is None or others is None
+        else FALSE if type(x) is not type(y) or len(parts) != len(others)
+        else sAnd(map(sEqual, parts, others))
+    ) where:
+        parts = _parts(x)
+        others = _parts(y)
+
+
+def _before(strict: bool, x: T.Any, y: T.Any) -> SBool =
+    """x < y, or x <= y if it's not strict, in lexicographic order."""
+    (
+        compared("<" if strict else "<=", x, lifted(x.kind, y)) if x `isinstance` SBV
+        else compared(
+            "<" if strict else "<=", lifted(y.kind, x), y
+        ) if y `isinstance` SBV
+        else literalOf(
+            KBool(), x < y if strict else x <= y
+        ) if parts is None or others is None
+        else literalOf(KBool(), bool(others) or not strict) if not parts
+        else FALSE if not others
+        else _before(True, parts[0], others[0]) | (
+            sEqual(parts[0], others[0]) & _before(strict, parts[1:], others[1:])
+        )
+    ) where:
+        parts = _parts(x)
+        others = _parts(y)
+
+
+operator .==
+
+
+def (x: T.Any) .== (y: T.Any) =
+    """
+    (.==) :: EqSymbolic a => a -> a -> SBool
+    """
+    sEqual(x, y)
+
+
+operator ./=
+
+
+def (x: T.Any) ./= (y: T.Any) =
+    """
+    (./=) :: EqSymbolic a => a -> a -> SBool
+    """
+    ~sEqual(x, y)
+
+
+operator .===
+
+
+def (x: T.Any) .=== (y: T.Any) =
+    """
+    (.===) :: EqSymbolic a => a -> a -> SBool
+    -- whether two values are the same object, which only differs from .== for floating point
+    --  numbers: NaN is the same as itself, and 0 isn't the same as -0
+    """
+    _strongly_equal(x, y)
+
+
+operator ./==
+
+
+def (x: T.Any) ./== (y: T.Any) =
+    """
+    (./==) :: EqSymbolic a => a -> a -> SBool
+    """
+    ~_strongly_equal(x, y)
+
+
+def _strongly_equal(x: T.Any, y: T.Any) -> SBool =
+    sameAs(x, lifted(x.kind, y)) if x `isinstance` SBV else sEqual(x, y)
+
+
+operator .<
+
+
+def (x: T.Any) .< (y: T.Any) =
+    """
+    (.<) :: OrdSymbolic a => a -> a -> SBool
+    """
+    _before(True, x, y)
+
+
+operator .<=
+
+
+def (x: T.Any) .<= (y: T.Any) =
+    """
+    (.<=) :: OrdSymbolic a => a -> a -> SBool
+    """
+    _before(False, x, y)
+
+
+operator .>
+
+
+def (x: T.Any) .> (y: T.Any) =
+    """
+    (.>) :: OrdSymbolic a => a -> a -> SBool
+    """
+    _before(True, y, x)
+
+
+operator .>=
+
+
+def (x: T.Any) .>= (y: T.Any) =
+    """
+    (.>=) :: OrdSymbolic a => a -> a -> SBool
+    """
+    _before(False, y, x)
+
+
+def smin[A](x: A, y: A) -> A =
+    """
+    smin :: OrdSymbolic a => a -> a -> a
+    """
+    ite(_before(False, x, y), x, y)
+
+
+def smax[A](x: A, y: A) -> A =
+    """
+    smax :: OrdSymbolic a => a -> a -> a
+    """
+    ite(_before(False, x, y), y, x)
+
+
+def inRange(x: T.Any, bounds: (T.Any; T.Any)) -> SBool =
+    """
+    inRange :: OrdSymbolic a => a -> (a, a) -> SBool
+    """
+    _before(False, bounds[0], x) & _before(False, x, bounds[1])
+
+
+def distinct(xs: T.Any$[]) -> SBool =
+    """
+    distinct :: EqSymbolic a => [a] -> SBool
+    """
+    sAnd(~sEqual(x, y) for x, y in _itertools.combinations(xs, 2))
+
+
+def distinctExcept(xs: T.Any$[], ignored: T.Any[]) -> SBool =
+    """
+    distinctExcept :: EqSymbolic a => [a] -> [a] -> SBool
+    -- whether all elements that aren't among the ignored ones differ
+    """
+    sAnd(
+        ~sEqual(x, y) | sOr(map(sEqual$(x), ignored))
+        for x, y in _itertools.combinations(xs, 2)
+    )
+
+
+def allEqual(xs: T.Any[]) -> SBool =
+    """
+    allEqual :: EqSymbolic a => [a] -> SBool
+    """
+    sAnd(map(sEqual$(xs[0]), xs[1:])) if xs else TRUE
+
+
+def sElem(x: T.Any, xs: T.Any$[]) -> SBool =
+    """
+    sElem :: EqSymbolic a => a -> [a] -> SBool
+    """
+    sOr(map(sEqual$(x), xs))
+
+
+def sNotElem(x: T.Any, xs: T.Any$[]) -> SBool =
+    """
+    sNotElem :: EqSymbolic a => a -> [a] -> SBool
+    """
+    ~sElem(x, xs)
+
+
+# Choices:
+
+
+def symbolicMerge(test: SBool, yes: T.Any, no: T.Any) -> T.Any:
+    """
+    symbolicMerge :: Mergeable a => Bool -> SBool -> a -> a -> a
+    -- anything that holds symbolic values, chosen between one by one; functions are chosen between
+    --  when they're called. A type of your own can have a method __symbolicMerge__(self, test, no)
+    """
+    if yes is no:
+        return yes
+    if yes `isinstance` SBV or no `isinstance` SBV:
+        kind = T.cast(T.Any, yes if yes `isinstance` SBV else no).kind
+        return choose(test, lifted(kind, yes), lifted(kind, no))
+    if type(yes) is not type(no):
+        raise SBVTypeError(f"can't choose between {yes!r} and {no!r}")
+    if hasattr(yes, "__symbolicMerge__"):
+        return yes.__symbolicMerge__(test, no)
+    if callable(yes) and not yes `isinstance` tuple:
+        return (*args) => symbolicMerge(test, yes(*args), no(*args))
+    if yes `isinstance` dict and yes.keys() == no.keys():
+        return type(yes)(
+            {key: symbolicMerge(test, x, no[key]) for key, x in yes.items()}
+        )
+    if yes `isinstance` (list, tuple) and len(yes) == len(no):
+        merged = [symbolicMerge(test, x, y) for x, y in zip(yes, no)]
+        return type(yes)(merged) if type(yes) in (list, tuple) else type(yes)(*merged)
+    if yes `isinstance` (list, tuple, dict):
+        raise SBVTypeError(
+            f"can't choose between values of different sizes: {yes!r} and {no!r}"
+        )
+    return yes if type(yes) is type(no) and yes == no else symbolicMerge(
+        test, literal(yes), literal(no)
+    )
+
+
+def ite[A](test: Condition, yes: A, no: A) -> A:
+    """
+    ite :: Mergeable a => SBool -> a -> a -> a
+    -- if, for conditions that aren't known: also for lists, tuples, data types, and functions of
+    --  symbolic values
+    """
+    sure = condition(test)
+    return (
+        symbolicMerge(sure, yes, no)
+        if sure.op != "literal"
+        else yes
+        if sure.info
+        else no
+    )
+
+
+def iteLazy[A](test: Condition, yes: () -> A, no: () -> A) -> A:
+    """
+    iteLazy :: Mergeable a => SBool -> a -> a -> a
+    -- the same, but if the condition is known, only what's needed is worked out: the branches are
+    --  functions without arguments
+    """
+    sure = condition(test)
+    return (
+        symbolicMerge(sure, yes(), no())
+        if sure.op != "literal"
+        else yes()
+        if sure.info
+        else no()
+    )
+
+
+def select[A](xs: A[], otherwise: A, index: SBV[T.Any] | int) -> A =
+    """
+    select :: (Mergeable a, Ord b, SymVal b, Num b) => [a] -> a -> SBV b -> a
+    -- an element by an index that isn't known, or something else if there's none
+    """
+    reduce(
+        (rest, item) => ite(sEqual(index, item[0]), item[1], rest),
+        [
+            (i, x) for i, x in enumerate(xs)
+            if index `isinstance` int or not index.kind `isinstance` KBounded
+            or i < 2 ** (index.kind.size - int(index.kind.signed))
+        ][::-1],
+        otherwise,
+    )
+
+
+# Data types:
+
+
+def _number_of(kind: Kind, con: T.Any) -> int:
+    found = [i for i, known in enumerate(constructors(kind)) if known.make is con]
+    if not found:
+        raise SBVTypeError(f"{con!r} isn't a constructor of {kind}")
+    return found[0]
+
+
+def sMake[A](tp: TypeForm[A], con: T.Any, *args: T.Any) -> SBV[A] =
+    """
+    A value of a data type, from one of its constructors and symbolic fields, for which Haskell's
+    mkSymbolic makes functions: sMake(Maybe[int], Just, x).
+    """
+    construct(
+        kind,
+        number,
+        [
+            lifted(field, x)
+            for (_, field), x in zip(constructors(kind)[number].fields, args)
+        ],
+    ) where:
+        kind = kindOfType(tp)
+        number = _number_of(kind, con)
+
+
+def sIs(con: T.Any, x: SBV[T.Any]) -> SBool =
+    """
+    Whether a value was made with a constructor, such as Haskell's isJust for Just.
+    """
+    made_with(x, _number_of(x.kind, con))
+
+
+def sGet(con: T.Any, name: str | int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    A field of a value, by its name or number, such as Haskell's getJust_1. It could be anything if
+    the value was made with another constructor.
+    """
+    field_of(
+        x, number, name if name `isinstance` int else [
+            field for field, _ in constructors(x.kind)[number].fields
+        ].index(name)
+    ) where:
+        number = _number_of(x.kind, con)
+
+
+def sCase[A](
+    x: SBV[T.Any],
+    cases: T.Mapping[T.Any, (...) -> A],
+    otherwise: (() -> A)? = None,
+) -> A:
+    """
+    What the function for a value's constructor gives for its fields, like Haskell's [sCase|...|]:
+    sCase(m, {Nothing: () => 0, Just: n => n + 1}).
+    """
+    cons = constructors(x.kind)
+    missing = [con.name for con in cons if con.make not in cases]
+    if missing and otherwise is None:
+        raise SBVTypeError(f"there's no case for {', '.join(missing)}")
+    branches: T.List[(SBool; (() -> A))] = [
+        (made_with(x, i), _apply$(cases[con.make], x, i, len(con.fields)))
+        for i, con in enumerate(cons) if con.make in cases
+    ]
+    (first, last) = (
+        (branches, otherwise) if missing else (branches[:-1], branches[-1][1])
+    )
+    return reduce(
+        (rest, branch) => (() => iteLazy(branch[0], branch[1], rest)),
+        first[::-1],
+        T.cast(T.Any, last),
+    )()
+
+
+def _apply(func: T.Any, x: SBV[T.Any], con: int, size: int) -> T.Any =
+    func(*(field_of(x, con, i) for i in range(size)))
+
+
+def tuple_(*xs: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    tuple :: (SBV a, SBV b) -> SBV (a, b)
+    """
+    construct(KTuple(tuple(x.kind for x in xs)), 0, xs)
+
+
+def untuple(x: SBV[T.Any]) -> T.Tuple[SBV[T.Any], ...] =
+    """
+    untuple :: STuple a b -> (SBV a, SBV b)
+    """
+    tuple(field_of(x, 0, i) for i in range(len(T.cast(KTuple, x.kind).parts)))
+
+
+# Divisions:
+
+
+def sQuotRem[A](x: SBV[A], other: SBV[A] | A) -> (SBV[A]; SBV[A]) =
+    """
+    sQuotRem :: SDivisible a => a -> a -> (a, a)
+    -- division that's rounded toward 0. Dividing x by 0 gives (0, x), as with the others
+    """
+    _divided(x, lifted(x.kind, other), down=False)
+
+
+def sDivMod[A](x: SBV[A], other: SBV[A] | A) -> (SBV[A]; SBV[A]) =
+    """
+    sDivMod :: SDivisible a => a -> a -> (a, a)
+    -- division that's rounded down
+    """
+    _divided(x, lifted(x.kind, other), down=True)
+
+
+case def _divided:
+    type(x: SBV[T.Any], y: SBV[T.Any], down: bool) -> (SBV[T.Any]; SBV[T.Any])
+    case(x, y, down if x.kind == KUnbounded()) = (
+        ite(both, (q + shift, r - shift * y), (q, r))
+    ) where:
+        q = make("ediv", None, (x, y), x.kind)
+        r = make("emod", None, (x, y), x.kind)
+        # (the remainder has to have the sign of the divisor, or of what's divided)
+        both = ~(r == 0) & (y < 0 if down else x < 0) & ~(y == 0)
+        shift = (
+            literalOf(x.kind, -1)
+            if down
+            else ite(y < 0, literalOf(x.kind, -1), literalOf(x.kind, 1))
+        )
+    case(x, y, down if x.kind `isinstance` KBounded) = ite(
+        y == 0,
+        (literalOf(x.kind, 0), x),
+        ite(~(r == 0) & ((r < 0) ^ (y < 0)), (q - 1, r + y), (q, r))
+        if down and x.kind.signed else (q, r),
+    ) where:
+        q = make("quot", None, (x, y), x.kind)
+        r = make("rem", None, (x, y), x.kind)
+    case(x, _, _) = error(
+        f"{symbolicKind(x.kind)} values have no division with a remainder"
+    )
+
+
+def sQuot[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    sQuot :: SDivisible a => a -> a -> a
+    """
+    sQuotRem(x, y)[0]
+
+
+def sRem[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    sRem :: SDivisible a => a -> a -> a
+    """
+    sQuotRem(x, y)[1]
+
+
+def sDiv[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    sDiv :: SDivisible a => a -> a -> a
+    """
+    sDivMod(x, y)[0]
+
+
+def sMod[A](x: SBV[A], y: SBV[A] | A) -> SBV[A] =
+    """
+    sMod :: SDivisible a => a -> a -> a
+    """
+    sDivMod(x, y)[1]
+
+
+def sEDivMod(x: SBV[int], other: SBV[int] | int) -> (SBV[int]; SBV[int]) =
+    """
+    sEDivMod :: SInteger -> SInteger -> (SInteger, SInteger)
+    -- division whose remainder is never negative
+    """
+    (make("ediv", None, (x, y), x.kind), make("emod", None, (x, y), x.kind)) where:
+        y = lifted(x.kind, other)
+
+
+def sEDiv(x: SBV[int], y: SBV[int] | int) -> SBV[int] =
+    """
+    sEDiv :: SInteger -> SInteger -> SInteger
+    """
+    sEDivMod(x, y)[0]
+
+
+def sEMod(x: SBV[int], y: SBV[int] | int) -> SBV[int] =
+    """
+    sEMod :: SInteger -> SInteger -> SInteger
+    """
+    sEDivMod(x, y)[1]
+
+
+def sDivides(n: int, x: SBV[int]) -> SBool =
+    """
+    sDivides :: Integer -> SInteger -> SBool
+    """
+    sEMod(x, n) == 0
+
+
+def sPow[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A]:
+    """
+    (.^) :: (Mergeable b, Num b, SIntegral e) => b -> SBV e -> b
+    -- a power, whose exponent can be a word that isn't known
+    """
+    one = literalOf(x.kind, 1)
+    if n `isinstance` SBV and n.op != "literal":
+        if not n.kind `isinstance` KBounded or n.kind.signed:
+            raise SBVTypeError(
+                "only words without a sign can be exponents that aren't known"
+            )
+        return reduce(
+            (result, bit) => result * result * ite(bit, x, one),
+            blastBE(n),
+            one,
+        )
+    return reduce((*), [x] * int(n.info if n `isinstance` SBV else n), one)
+
+
+operator .^
+
+
+def (x: SBV[T.Any]) .^ (n: T.Any) =
+    """
+    (.^) :: (Mergeable b, Num b, SIntegral e) => b -> SBV e -> b
+    """
+    sPow(x, n)
+
+
+# Conversions:
+
+
+def sFromIntegral[A](tp: TypeForm[A], x: SBV[T.Any]) -> SBV[A] =
+    """
+    sFromIntegral :: (Integral a, SymVal a, Num b, SymVal b) => SBV a -> SBV b
+    -- a number of another type, which wraps around if it doesn't fit. The type comes first
+    """
+    make("convert", None, (x,), kindOfType(tp)) if kindOfType(tp) != x.kind else x
+
+
+def sRealToSInteger(x: SBV[Fraction]) -> SBV[int] =
+    """
+    sRealToSInteger :: SReal -> SInteger
+    -- rounded down
+    """
+    make("convert", None, (x,), KUnbounded())
+
+
+def sRealToSIntegerCeiling(x: SBV[Fraction]) -> SBV[int] =
+    """
+    sRealToSIntegerCeiling :: SReal -> SInteger
+    """
+    -sRealToSInteger(-x)
+
+
+def sRealToSIntegerTruncate(x: SBV[Fraction]) -> SBV[int] =
+    """
+    sRealToSIntegerTruncate :: SReal -> SInteger
+    """
+    ite(x < 0, sRealToSIntegerCeiling(x), sRealToSInteger(x))
+
+
+# Bits:
+
+
+def _word(x: SBV[T.Any]) -> KBounded = (
+    x.kind
+    if x.kind `isinstance` KBounded
+    else error(f"{symbolicKind(x.kind)} values have no bits")
+)
+
+
+def _shifted(op: str, x: SBV[T.Any], n: SBV[T.Any] | int, far: SBV[T.Any]) -> SBV[T.Any]:
+    """A shift, by any kind of number. Numbers that are negative don't shift at all."""
+    size = _word(x).size
+    amount = n if n `isinstance` SBV else literalOf(KUnbounded(), n)
+    by = make("convert", None, (amount,), x.kind) if amount.kind != x.kind else amount
+    return ite(
+        amount < 0, x, ite(amount >= size, far, make(op, None, (x, by), x.kind))
+    ) if _holds(amount.kind, size) else ite(amount < 0, x, make(op, None, (x, by), x.kind))
+
+
+def _holds(kind: Kind, n: int) -> bool =
+    """Whether a kind has room for a number."""
+    not kind `isinstance` KBounded or n < 2 ** (kind.size - int(kind.signed))
+
+
+def sShiftLeft[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A] =
+    """
+    sShiftLeft :: (SFiniteBits a, SIntegral b) => SBV a -> SBV b -> SBV a
+    """
+    _shifted("shl", x, n, literalOf(x.kind, 0))
+
+
+def sShiftRight[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A] =
+    """
+    sShiftRight :: (SFiniteBits a, SIntegral b) => SBV a -> SBV b -> SBV a
+    -- a number with a sign keeps it
+    """
+    _shifted("shr", x, n, (
+        ite(x < 0, literalOf(x.kind, -1), literalOf(x.kind, 0)) if _word(x).signed
+        else literalOf(x.kind, 0)
+    ))
+
+
+def sSignedShiftArithRight[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A] =
+    """
+    sSignedShiftArithRight :: (SFiniteBits a, SIntegral b) => SBV a -> SBV b -> SBV a
+    -- what comes in from the left is the highest bit, even if the number has no sign
+    """
+    ite(msb(x), ~sShiftRight(~x, n), sShiftRight(x, n))
+
+
+def rotateL[A](x: SBV[A], n: int) -> SBV[A] =
+    """
+    rotateL :: Bits a => a -> Int -> a
+    """
+    make("rotate", n % _word(x).size, (x,), x.kind) if n % _word(x).size else x
+
+
+def rotateR[A](x: SBV[A], n: int) -> SBV[A] =
+    """
+    rotateR :: Bits a => a -> Int -> a
+    """
+    rotateL(x, -n)
+
+
+def sRotateLeft[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A] =
+    """
+    sRotateLeft :: (SIntegral a, SIntegral b) => SBV a -> SBV b -> SBV a
+    """
+    rotateL(x, n) if n `isinstance` int else select(
+        [rotateL(x, i) for i in range(size)], x, _modulo(n, size)
+    ) where:
+        size = _word(x).size
+
+
+def sRotateRight[A](x: SBV[A], n: SBV[T.Any] | int) -> SBV[A] =
+    """
+    sRotateRight :: (SIntegral a, SIntegral b) => SBV a -> SBV b -> SBV a
+    """
+    rotateR(x, n) if n `isinstance` int else select(
+        [rotateR(x, i) for i in range(size)], x, _modulo(n, size)
+    ) where:
+        size = _word(x).size
+
+
+def _modulo(n: SBV[T.Any], size: int) -> SBV[T.Any] =
+    sMod(n, size) if _holds(n.kind, size) else n
+
+
+def bvExtract(high: int, low: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    bvExtract :: proxy i -> proxy j -> SBV (bv n) -> SBV (bv (i - j + 1))
+    -- the bits from one to another, both of which are included
+    """
+    make("extract", (high, low), (x,), KBounded(kind.signed, high - low + 1)) where:
+        kind = _word(x)
+
+
+def bvConcat(x: SBV[T.Any], y: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    (#) :: SBV (bv n) -> SBV (bv m) -> SBV (bv (n + m))
+    -- the bits of one word, and then those of another
+    """
+    make("join", None, (x, y), KBounded(_word(x).signed, _word(x).size + _word(y).size))
+
+
+def zeroExtend(size: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    zeroExtend :: SBV (bv n) -> SBV (bv m)
+    -- a word with more bits, that many in all
+    """
+    bvConcat(literalOf(KBounded(_word(x).signed, size - _word(x).size), 0), x)
+
+
+def signExtend(size: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    signExtend :: SBV (bv n) -> SBV (bv m)
+    """
+    make("convert", None, (
+        make("convert", None, (x,), KBounded(True, _word(x).size)) if not _word(
+            x
+        ).signed else x,
+    ), KBounded(_word(x).signed, size))
+
+
+def bvDrop(n: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    bvDrop :: proxy i -> SBV (bv n) -> SBV (bv (n - i))
+    -- without the highest bits
+    """
+    bvExtract(_word(x).size - n - 1, 0, x)
+
+
+def bvTake(n: int, x: SBV[T.Any]) -> SBV[T.Any] =
+    """
+    bvTake :: proxy i -> SBV (bv n) -> SBV (bv i)
+    -- only the highest bits
+    """
+    bvExtract(_word(x).size - 1, _word(x).size - n, x)
+
+
+def sTestBit(x: SBV[T.Any], i: int) -> SBool =
+    """
+    sTestBit :: SBV a -> Int -> SBool
+    """
+    make("extract", (i, i), (x,), KBounded(False, 1)) == 1
+
+
+def sExtractBits(x: SBV[T.Any], places: int$[]) -> T.List[SBool] =
+    """
+    sExtractBits :: SBV a -> [Int] -> [SBool]
+    """
+    list(map(sTestBit$(x), places))
+
+
+def blastLE(x: SBV[T.Any]) -> T.List[SBool] =
+    """
+    blastLE :: SBV a -> [SBool]
+    -- all the bits, from the lowest
+    """
+    sExtractBits(x, range(_word(x).size))
+
+
+def blastBE(x: SBV[T.Any]) -> T.List[SBool] =
+    """
+    blastBE :: SBV a -> [SBool]
+    """
+    blastLE(x)[::-1]
+
+
+def fromBitsBE[A](tp: TypeForm[A], bits: Condition[]) -> SBV[A]:
+    """
+    fromBitsBE :: SFiniteBits a => [SBool] -> SBV a
+    -- a word from its bits, of which there have to be as many as the type has
+    """
+    kind = kindOfType(tp)
+    bit = KBounded(False, 1)
+    if not kind `isinstance` KBounded or kind.size != len(bits):
+        raise SBVTypeError(f"{len(bits)} bits don't make an {symbolicKind(kind)}")
+    word = reduce(
+        bvConcat,
+        [choose(condition(x), literalOf(bit, 1), literalOf(bit, 0)) for x in bits],
+    )
+    return make("convert", None, (word,), kind) if word.kind != kind else word
+
+
+def fromBitsLE[A](tp: TypeForm[A], bits: Condition[]) -> SBV[A] =
+    """
+    fromBitsLE :: SFiniteBits a => [SBool] -> SBV a
+    """
+    fromBitsBE(tp, bits[::-1])
+
+
+def setBitTo[A](x: SBV[A], i: int, bit: Condition) -> SBV[A] =
+    """
+    setBitTo :: SBV a -> Int -> SBool -> SBV a
+    """
+    choose(condition(bit), x | (1 << i), x & ~(1 << i))
+
+
+def msb(x: SBV[T.Any]) -> SBool =
+    """
+    msb :: SBV a -> SBool
+    """
+    sTestBit(x, _word(x).size - 1)
+
+
+def lsb(x: SBV[T.Any]) -> SBool =
+    """
+    lsb :: SBV a -> SBool
+    """
+    sTestBit(x, 0)
+
+
+def sPopCount[A](tp: TypeForm[A], x: SBV[T.Any]) -> SBV[A] =
+    """
+    sPopCount :: SBV a -> SWord8
+    -- how many bits are 1, as a number of any type, which comes first
+    """
+    (
+        x
+        |> blastLE
+        |> map$(oneIf$(tp))
+        |> reduce$((+))
+    )
+
+
+def sCountLeadingZeros[A](tp: TypeForm[A], x: SBV[T.Any]) -> SBV[A] =
+    """
+    sCountLeadingZeros :: SBV a -> SWord8
+    """
+    _zeros(tp, blastBE(x))
+
+
+def sCountTrailingZeros[A](tp: TypeForm[A], x: SBV[T.Any]) -> SBV[A] =
+    """
+    sCountTrailingZeros :: SBV a -> SWord8
+    """
+    _zeros(tp, blastLE(x))
+
+
+def _zeros(tp: T.Any, bits: T.List[SBool]) -> SBV[T.Any] = reduce(
+    (rest, item) => choose(item[1], literalOf(kind, item[0]), rest),
+    list(enumerate(bits))[::-1],
+    literalOf(kind, len(bits)),
+) where:
+    kind = kindOfType(tp)
+
+
+def fullAdder[A](x: SBV[A], y: SBV[A]) -> (SBool; SBV[A]) =
+    """
+    fullAdder :: SFiniteBits a => SBV a -> SBV a -> (SBool, SBV a)
+    -- a sum of words, and whether something was carried over
+    """
+    (total < x, total) where:
+        total = x + y
+
+
+def fullMultiplier[A](x: SBV[A], y: SBV[A]) -> (SBV[A]; SBV[A]) =
+    """
+    fullMultiplier :: SFiniteBits a => SBV a -> SBV a -> (SBV a, SBV a)
+    -- the higher and lower half of a product
+    """
+    (bvExtract(2 * size - 1, size, product), bvExtract(size - 1, 0, product)) where:
+        size = _word(x).size
+        product = zeroExtend(2 * size, x) * zeroExtend(2 * size, y)
+
+
+def toBytes(x: SBV[T.Any]) -> T.List[SBV[T.Any]] =
+    """
+    toBytes :: ByteConverter a => a -> [SWord 8]
+    -- a word's bytes, from the highest
+    """
+    [
+        make("extract", (8 * i + 7, 8 * i), (x,), KBounded(False, 8))
+        for i in range(_word(x).size // 8)
+    ][::-1]
+
+
+def fromBytes(xs: SBV[T.Any][]) -> SBV[T.Any] =
+    """
+    fromBytes :: ByteConverter a => [SWord 8] -> a
+    """
+    reduce(bvConcat, xs)
+
+
+# Counting:
+
+
+def pbLe(weighed: (int; Condition)$[], limit: int) -> SBool =
+    """
+    pbLe :: [(Int, SBool)] -> Int -> SBool
+    -- whether the weights of the conditions that are true add up to at most so much
+    """
+    _weighed("<=", weighed, limit)
+
+
+def pbGe(weighed: (int; Condition)$[], limit: int) -> SBool =
+    """
+    pbGe :: [(Int, SBool)] -> Int -> SBool
+    """
+    _weighed(">=", weighed, limit)
+
+
+def pbEq(weighed: (int; Condition)$[], total: int) -> SBool =
+    """
+    pbEq :: [(Int, SBool)] -> Int -> SBool
+    """
+    _weighed("==", weighed, total)
+
+
+def _weighed(op: str, weighed: (int; Condition)$[], limit: int) -> SBool =
+    make("weighed", (op, tuple(w for w, _ in pairs), limit), tuple(
+        condition(x) for _, x in pairs
+    ), KBool()) where:
+        pairs = list(weighed)
+
+
+def pbAtMost(xs: Condition$[], n: int) -> SBool =
+    """
+    pbAtMost :: [SBool] -> Int -> SBool
+    -- whether at most so many conditions are true
+    """
+    pbLe([(1, x) for x in xs], n)
+
+
+def pbAtLeast(xs: Condition$[], n: int) -> SBool =
+    """
+    pbAtLeast :: [SBool] -> Int -> SBool
+    """
+    pbGe([(1, x) for x in xs], n)
+
+
+def pbExactly(xs: Condition$[], n: int) -> SBool =
+    """
+    pbExactly :: [SBool] -> Int -> SBool
+    """
+    pbEq([(1, x) for x in xs], n)
+
+
+def pbMutexed(xs: Condition$[]) -> SBool =
+    """
+    pbMutexed :: [SBool] -> SBool
+    -- whether at most one condition is true
+    """
+    pbAtMost(xs, 1)
+
+
+def pbStronglyMutexed(xs: Condition$[]) -> SBool =
+    """
+    pbStronglyMutexed :: [SBool] -> SBool
+    -- whether exactly one condition is true
+    """
+    pbExactly(xs, 1)
+
+
+# Arrays:
+
+
+def readArray[K, V](array: SBV[ArrayOf[K, V]], key: SBV[K] | K) -> SBV[V] =
+    """
+    readArray :: (Eq key, SymVal key, SymVal val) => SArray key val -> SBV key -> SBV val
+    """
+    make("select", None, (array, lifted(kind.key, key)), kind.value) where:
+        kind = T.cast(KArray, array.kind)
+
+
+def writeArray[K, V](
+    array: SBV[ArrayOf[K, V]],
+    key: SBV[K] | K,
+    value: SBV[V] | V,
+) -> SBV[ArrayOf[K, V]] =
+    """
+    writeArray :: SArray key val -> SBV key -> SBV val -> SArray key val
+    """
+    make(
+        "store", None, (array, lifted(kind.key, key), lifted(kind.value, value)), kind
+    ) where:
+        kind = T.cast(KArray, array.kind)
+
+
+def constArray[K, V](tp: TypeForm[K], value: SBV[V]) -> SBV[ArrayOf[K, V]] =
+    """
+    constArray :: (SymVal key, SymVal val) => SBV val -> SArray key val
+    -- an array with the same value everywhere. The type of its keys comes first
+    """
+    make("array", None, (value,), KArray(kindOfType(tp), value.kind))
+
+
+_bound_names: T.Iterator[int] = _itertools.count(1)
+
+
+def lambdaArray[K, V](tp: TypeForm[K], func: SBV[K] -> SBV[V]) -> SBV[ArrayOf[K, V]] =
+    """
+    lambdaArray :: (SymVal a, SymVal b) => (SBV a -> SBV b) -> SArray a b
+    -- an array from what it holds for each key, whose type comes first
+    """
+    make("lambda", key, (body,), KArray(key.kind, body.kind)) where:
+        key = variable(kindOfType(tp), f"l!{next(_bound_names)}")
+        body = func(key)
+
+
+def listArray[K, V](pairs: (K; V)[], default: V) -> SBV[ArrayOf[K, V]] =
+    """
+    listArray :: [(a, b)] -> b -> SArray a b
+    -- an array from some of its values, and all others'
+    """
+    literalOf(
+        KArray(literal(pairs[0][0]).kind, literal(default).kind),
+        ArrayModel(tuple(pairs), default),
+    )
+
+
+# Functions that aren't known:
+
+
+def uninterpret(name: str, tp: T.Any) -> T.Any =
+    """
+    uninterpret :: SMTDefinable a => String -> a
+    -- something that nothing is known about, other than its type: a value, or a function that
+    --  gives the same for the same arguments
+
+    f = uninterpret("f", type int -> int)
+    f(literal(3)).kind  # KUnbounded()
+    """
+    (*args) => make("app", (name, kind.args, kind.result), tuple(
+        map(lifted, kind.args, args)
+    ), kind.result) if kind `isinstance` KFunction else variable(kind, name) where:
+        kind = kindOfType(tp)
+
+
+def observe[A](name: str, x: SBV[A]) -> SBV[A] =
+    """
+    observe :: SymVal a => String -> SBV a -> SBV a
+    -- the same value, which is also shown in solutions
+    """
+    make("label", name, (x,), x.kind) if isSymbolic(x) else _observed(name, x)
+
+
+def _observed(name: str, x: SBV[T.Any]) -> SBV[T.Any] =
+    make("label", name, (x,), x.kind)
+
+
+def sAssert[A](name: str, test: Condition, x: SBV[A], place: str? = None) -> SBV[A] =
+    """
+    sAssert :: HasKind a => Maybe CallStack -> String -> SBool -> SBV a -> SBV a
+    -- the same value, about which something has to be true whenever it's worked out, which safe
+    --  checks
+    """
+    make("assert", (name, place), (condition(test), x), x.kind)
+
+
+# Quantifiers:
+
+
+def quantified(op: str, tps: T.Any[], func: (...) -> Condition) -> SBool =
+    """What holds for all values of some types, or for any, by the quantifier's name."""
+    make(op, variables, (condition(func(*variables)),), KBool()) where:
+        variables = tuple(
+            variable(kindOfType(tp), f"b!{next(_bound_names)}") for tp in tps
+        )
+
+
+def forAll(*tps: T.Any) -> ((...) -> Condition) -> SBool =
+    """
+    quantifiedBool (\\(Forall x) -> ...)
+    -- what's true of all values of some types:
+    --  forAll(int, int)((x, y) => x + y == y + x)
+    """
+    quantified$("forall", tps)
+
+
+def exists(*tps: T.Any) -> ((...) -> Condition) -> SBool =
+    """
+    quantifiedBool (\\(Exists x) -> ...)
+    -- what's true of some value: exists(int)(x => x > 3)
+    """
+    quantified$("exists", tps)
+
+
+def existsUnique(*tps: T.Any) -> ((...) -> Condition) -> SBool =
+    """
+    quantifiedBool (\\(ExistsUnique x) -> ...)
+    -- what's true of exactly one value
+    """
+    func => exists(*tps)((*xs) => condition(func(*xs)) & forAll(*tps)(
+        (*ys) => ~condition(func(*ys)) | sAnd(map(sameAs, xs, ys))
+    ))
+
+
+__all__ = [
+    "allEqual",
+    "blastBE",
+    "blastLE",
+    "bvConcat",
+    "bvDrop",
+    "bvExtract",
+    "bvTake",
+    "Condition",
+    "condition",
+    "constArray",
+    "distinct",
+    "distinctExcept",
+    "exists",
+    "existsUnique",
+    "forAll",
+    "fromBitsBE",
+    "fromBitsLE",
+    "fromBool",
+    "fromBytes",
+    "fullAdder",
+    "fullMultiplier",
+    "inRange",
+    "ite",
+    "iteLazy",
+    "lambdaArray",
+    "listArray",
+    "lsb",
+    "msb",
+    "observe",
+    "oneIf",
+    "pbAtLeast",
+    "pbAtMost",
+    "pbEq",
+    "pbExactly",
+    "pbGe",
+    "pbLe",
+    "pbMutexed",
+    "pbStronglyMutexed",
+    "quantified",
+    "readArray",
+    "rotateL",
+    "rotateR",
+    "sAll",
+    "sAnd",
+    "sAny",
+    "sAssert",
+    "sCase",
+    "sCountLeadingZeros",
+    "sCountTrailingZeros",
+    "sDiv",
+    "sDivides",
+    "sDivMod",
+    "sEDiv",
+    "sEDivMod",
+    "select",
+    "sElem",
+    "sEMod",
+    "sEqual",
+    "setBitTo",
+    "sExtractBits",
+    "sFalse",
+    "sFromIntegral",
+    "sGet",
+    "signExtend",
+    "sIs",
+    "sMake",
+    "smax",
+    "smin",
+    "sMod",
+    "sNot",
+    "sNotElem",
+    "sOr",
+    "sPopCount",
+    "sPow",
+    "sQuot",
+    "sQuotRem",
+    "sRealToSInteger",
+    "sRealToSIntegerCeiling",
+    "sRealToSIntegerTruncate",
+    "sRem",
+    "sRotateLeft",
+    "sRotateRight",
+    "sShiftLeft",
+    "sShiftRight",
+    "sSignedShiftArithRight",
+    "sTestBit",
+    "sTrue",
+    "tuple_",
+    "symbolicMerge",
+    "toBytes",
+    "uninterpret",
+    "untuple",
+    "writeArray",
+    "zeroExtend",
+    (.&&).__name__,
+    (.||).__name__,
+    (.<+>).__name__,
+    (.~&).__name__,
+    (.~|).__name__,
+    (.=>).__name__,
+    (.<=>).__name__,
+    (.==).__name__,
+    (./=).__name__,
+    (.===).__name__,
+    (./==).__name__,
+    (.<).__name__,
+    (.<=).__name__,
+    (.>).__name__,
+    (.>=).__name__,
+    (.^).__name__,
+]
