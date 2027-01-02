@@ -1,0 +1,149 @@
+"""
+Network.GRPC.Common.Protobuf (the grapesy package): errors whose details are
+messages, as other implementations of gRPC have them too.
+
+    throwProtobufErrorHom(ProtobufError(
+        GrpcInvalidArgument(), Just("No such name"), [FieldViolation("name")]
+    ))
+"""
+
+import typing as T
+
+from prelude.base.deriving import Functor, deriving
+from prelude.base.foldable import traverse
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.GRPC.Spec.Status import (
+    GrpcError, GrpcException, fromGrpcError,
+)
+from prelude.Proto3.Suite.Class import fromByteString, nameOf, toLazyByteString
+from prelude.Proto3.Suite.Types import Any
+from prelude.typevars import TypeForm
+
+
+data Status(code: int = 0, message: str = "", details: Any[] = ()):
+    """google.rpc.Status: an error, as a message."""
+
+
+@deriving(Functor)
+data ProtobufError[A](
+    protobufErrorCode: GrpcError,
+    protobufErrorMessage: Maybe[str] = nothing,
+    protobufErrorDetails: A[] = (),
+):
+    """
+    data ProtobufError a = ProtobufError {
+        protobufErrorCode :: GrpcError,
+        protobufErrorMessage :: Maybe Text,
+        protobufErrorDetails :: [a]
+    }
+    """
+    __record_syntax__ = True
+
+
+_PREFIX = "type.googleapis.com/"
+
+
+def pack(x: T.Any, package: str = "") -> Any =
+    """
+    pack :: Message a => a -> Any
+    -- with the package that the message's type is in, if it has one
+    """
+    Any(
+        f"{_PREFIX}{package}{'.' if package else ''}{nameOf(type(x))}",
+        toLazyByteString(x),
+    )
+
+
+def unpack[A](tp: TypeForm[A], packed: Any) -> Either[str, A]:
+    """
+    unpack :: Message a => Any -> Either UnpackError a
+    """
+    name = packed.type_url.rpartition("/")[2].rpartition(".")[2]
+    if name != nameOf(tp):
+        return Left(f"Expected a {nameOf(tp)}, but this is a {packed.type_url}")
+    message: T.Any = fromByteString(tp, packed.value)
+    return Left(str(message.x)) if message `isinstance` Left else message
+
+
+def throwProtobufError(err: ProtobufError[Any]) -> IO[T.Any] =
+    """
+    throwProtobufError :: ProtobufError Any -> IO x
+    """
+    throwIO(GrpcException(
+        err.protobufErrorCode,
+        err.protobufErrorMessage,
+        Just(toLazyByteString(Status(
+            fromGrpcError(err.protobufErrorCode),
+            fromMaybe("", err.protobufErrorMessage),
+            tuple(err.protobufErrorDetails),
+        ))),
+    ))
+
+
+def throwProtobufErrorHom(err: ProtobufError[T.Any], package: str = "") -> IO[T.Any] =
+    """
+    throwProtobufErrorHom :: Message a => ProtobufError a -> IO x
+    -- with details that are all of one type
+    """
+    throwProtobufError(err._replace(
+        protobufErrorDetails=[pack(x, package) for x in err.protobufErrorDetails]
+    ))
+
+
+def toProtobufError(err: GrpcException) -> Either[str, ProtobufError[Any]]:
+    """
+    toProtobufError :: GrpcException -> Either String (ProtobufError Any)
+    """
+    encoded = err.grpcErrorDetails
+    if encoded `isinstance` Nothing:
+        return Right(ProtobufError(err.grpcError, err.grpcErrorMessage))
+    parsed: T.Any = fromByteString(Status, encoded.x)
+    if parsed `isinstance` Left:
+        return Left(str(parsed.x))
+    status = T.cast(Status, parsed.x)
+    return (
+        Right(ProtobufError(
+            err.grpcError,
+            Just(status.message) if status.message else err.grpcErrorMessage,
+            tuple(status.details),
+        ))
+        if status.code in (0, fromGrpcError(err.grpcError))
+        else Left("'Status.code' does not match 'grpc-status'")
+    )
+
+
+def toProtobufErrorHom[A](
+    tp: TypeForm[A],
+    err: GrpcException,
+) -> Either[str, ProtobufError[A]]:
+    """
+    toProtobufErrorHom :: Message a => GrpcException -> Either String (ProtobufError a)
+    """
+    found = toProtobufError(err)
+    if found `isinstance` Left:
+        return Left(found.x)
+    details: T.Any = traverse(
+        unpack$(tp), found.x.protobufErrorDetails
+    ) if found.x.protobufErrorDetails else Right(())
+    return (
+        Left(details.x)
+        if details `isinstance` Left
+        else Right(ProtobufError(
+            found.x.protobufErrorCode, found.x.protobufErrorMessage, details.x
+        ))
+    )
+
+
+__all__ = [
+    "pack",
+    "ProtobufError",
+    "Status",
+    "throwProtobufError",
+    "throwProtobufErrorHom",
+    "toProtobufError",
+    "toProtobufErrorHom",
+    "unpack",
+]

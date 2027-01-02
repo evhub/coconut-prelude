@@ -1,0 +1,99 @@
+"""
+Network.HTTP2.Client (the http2 package): HTTP/2's clients, which make any
+number of requests at once on one connection.
+
+    @do
+    async def client(send: SendRequest, aux: Aux) -> IO[bytes]:
+        return send(requestNoBody(methodGet, b"/", []), getResponseBodyChunk)
+
+    runTCPClient("localhost", "8080", s =>
+        allocSimpleConfig(s, 4096) `bind` (config => run(defaultClientConfig, config, client))
+    )
+"""
+
+import prelude.Network.HTTP.Semantics.Client as _Semantics
+
+from prelude.Network.HTTP.Semantics.Client import *  # NOQA (re-exported)
+from prelude.Network.HTTP2.Client.Internal import (
+    ClientConfig, defaultClientConfig, run, runWith,
+)
+from prelude.Network.HTTP2.Frame import (
+    Cancel,
+    CompressionError,
+    ConnectError,
+    EnhanceYourCalm,
+    ErrorCode,
+    FlowControlError,
+    FrameSizeError,
+    HTTP11Required,
+    InadequateSecurity,
+    InternalError,
+    NoError,
+    ProtocolError,
+    RefusedStream,
+    SettingsTimeout,
+    StreamClosed,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    BadThingHappen,
+    Config,
+    ConnectionErrorIsReceived,
+    ConnectionErrorIsSent,
+    ConnectionIsClosed,
+    ConnectionIsReset,
+    ConnectionIsTimeout,
+    HTTP2Error,
+    ReasonPhrase,
+    RequestIsUnprocessed,
+    Settings,
+    StreamErrorIsReceived,
+    StreamErrorIsSent,
+    allocSimpleConfig,
+    allocSimpleConfig_,
+    defaultSettings,
+    freeSimpleConfig,
+    isRetryable,
+)
+
+
+__all__ = [
+    "allocSimpleConfig",
+    "allocSimpleConfig_",
+    "BadThingHappen",
+    "Cancel",
+    "ClientConfig",
+    "CompressionError",
+    "Config",
+    "ConnectError",
+    "ConnectionErrorIsReceived",
+    "ConnectionErrorIsSent",
+    "ConnectionIsClosed",
+    "ConnectionIsReset",
+    "ConnectionIsTimeout",
+    "defaultClientConfig",
+    "defaultSettings",
+    "EnhanceYourCalm",
+    "ErrorCode",
+    "FlowControlError",
+    "FrameSizeError",
+    "freeSimpleConfig",
+    "HTTP11Required",
+    "HTTP2Error",
+    "InadequateSecurity",
+    "InternalError",
+    "isRetryable",
+    "NoError",
+    "ProtocolError",
+    "ReasonPhrase",
+    "RefusedStream",
+    "RequestIsUnprocessed",
+    "run",
+    "runWith",
+    "Settings",
+    "SettingsTimeout",
+    "StreamClosed",
+    "StreamErrorIsReceived",
+    "StreamErrorIsSent",
+]
+
+__all__.extend(_Semantics.__all__)  # NOQA (re-exported; pyright reads this form)

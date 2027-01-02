@@ -1,0 +1,411 @@
+"""
+Network.HPACK.HeaderBlock: header fields to bytes, and bytes to header fields.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import maybe
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import when
+from prelude.Data.IORef import readIORef, writeIORef
+from prelude.Network.HPACK.Huffman import decodeHuffman, encodeHuffman, huffmanSize
+from prelude.Network.HPACK.Table import (
+    DynamicTable,
+    Entry,
+    Table,
+    allowedSize,
+    entryAt,
+    getHeaderListSizeLimit,
+    inserted,
+    resized,
+    staticField,
+    staticName,
+    staticTableSize,
+    takeSizeUpdates,
+)
+from prelude.Network.HPACK.Types import (
+    EncodeStrategy,
+    HeaderBlockTruncated,
+    IllegalHeaderName,
+    IllegalTableSizeUpdate,
+    Linear,
+    Naive,
+    Size,
+    Static,
+    TooLargeHeader,
+    TooLargeInteger,
+    TooLargeTableSize,
+)
+from prelude.Network.HTTP.Semantics.Header import (
+    TokenHeader, TokenHeaderList, TokenHeaderTable, tokenHeaderTable,
+)
+from prelude.Network.HTTP.Semantics.Token import (
+    Token, isMaxTokenIx, isStaticToken, toToken, tokenCookie, tokenFoldedKey,
+)
+from prelude.Network.HTTP.Types.Header import Header
+
+
+class BufferOverrun(Exception):
+    """
+    data BufferOverrun = BufferOverrun
+    -- an exception: there's no room for all of it
+    """
+
+
+# Integers:
+
+#: integerLimit :: Int
+#: -- the largest that can be read
+integerLimit: int = 2**30 - 1
+
+
+def _integer(flags: int, n: int, i: int) -> bytes =
+    """A number after some flags, whose first byte has n bits for it."""
+    bytes([flags | i]) if i < most else bytes([flags | most, *_rest_of(i - most)]) where:
+        most = (1 << n) - 1
+
+
+def _rest_of(i: int) -> bytes = bytes(
+    [*map((.|128), unfold(x => (x & 127, x >> 7) if x > 127 else None, i)), _last_of(i)]
+)
+
+
+def _last_of(i: int) -> int = i if i < 128 else _last_of(i >> 7)
+
+
+def encodeInteger(n: int, i: int) -> bytes =
+    """
+    encodeInteger :: Int -> Int -> ByteString
+    -- with n bits of its first byte
+    """
+    _integer(0, n, i)
+
+
+def decodeInteger(n: int, first: int, rest: bytes) -> int =
+    """
+    decodeInteger :: Int -> Word8 -> ByteString -> Int
+    -- raises a DecodeError, if it's larger than integerLimit or ends too early
+    """
+    _read_integer(n, first, rest, 0)[0]
+
+
+def _read_integer(n: int, first: int, data: bytes, at: int) -> (int; int) =
+    """A number, and where what's after it starts."""
+    _read_more(data, at, 0, most) if first & most == most else (first & most, at) where:
+        most = (1 << n) - 1
+
+
+def _read_more(data: bytes, at: int, shift: int, so_far: int) -> (int; int):
+    if at >= len(data):
+        raise HeaderBlockTruncated()
+    byte = data[at]
+    total = so_far + ((byte & 127) << shift)
+    if total > integerLimit or shift > 28:
+        raise TooLargeInteger()
+    return _read_more(data, at + 1, shift + 7, total) if byte & 128 else (total, at + 1)
+
+
+# Encoding:
+
+
+def encodeString(huffman: bool, data: bytes) -> bytes =
+    """
+    encodeString :: Bool -> ByteString -> ByteString
+    -- by Huffman's code if it isn't longer that way
+    """
+    (
+        _integer(128, 7, huffmanSize(data)) + encodeHuffman(data)
+        if huffman and huffmanSize(data) <= len(data)
+        else _integer(0, 7, len(data)) + data
+    )
+
+
+case def _encoded:
+    """A field, and the table after it."""
+    type(strategy: EncodeStrategy, table: Table, field: TokenHeader) -> (bytes; Table)
+
+    case(EncodeStrategy(Naive(), huffman), table, (token, value)) = (
+        (_new_name(0, huffman, tokenFoldedKey(token), value), table)
+    )
+
+    case(EncodeStrategy(Static(), huffman), table, (token, value)) = (
+        (_by_static(huffman, tokenFoldedKey(token), value), table)
+    )
+
+    case(EncodeStrategy(Linear(), huffman), table, (token, value)) = (
+        _by_tables(huffman, table, token, tokenFoldedKey(token), value)
+    )
+
+
+def _new_name(flags: int, huffman: bool, name: bytes, value: bytes) -> bytes =
+    bytes([flags]) + encodeString(huffman, name) + encodeString(huffman, value)
+
+
+def _by_static(huffman: bool, name: bytes, value: bytes) -> bytes:
+    """Without adding it to the dynamic table."""
+    whole = staticField(name, value)
+    if whole is not None:
+        return _integer(128, 7, whole)
+    named = staticName(name)
+    if named is not None:
+        return _integer(0, 4, named) + encodeString(huffman, value)
+    return _new_name(0, huffman, name, value)
+
+
+def _by_tables(
+    huffman: bool,
+    table: Table,
+    token: Token,
+    name: bytes,
+    value: bytes,
+) -> (bytes; Table):
+    if not token.shouldBeIndexed and isStaticToken(token):
+        return (_by_static(huffman, name, value), table)
+    entry = (name, value, token)
+    if entry in table.entries:
+        return (
+            _integer(128, 7, staticTableSize + 1 + table.entries.index(entry)),
+            table,
+        )
+    whole = staticField(name, value)
+    if whole is not None:
+        return (_integer(128, 7, whole), table)
+    named = staticName(name)
+    return (
+        _new_name(64, huffman, name, value)
+        if named is None
+        else _integer(64, 6, named) + encodeString(huffman, value),
+        inserted(entry, table),
+    )
+
+
+def encodeHeader(
+    strategy: EncodeStrategy,
+    size: Size,
+    table: DynamicTable,
+    headers: Header[],
+) -> IO[bytes] =
+    """
+    encodeHeader :: EncodeStrategy -> Size -> DynamicTable -> [Header] -> IO ByteString
+    -- raises a BufferOverrun if it's longer than the size
+    """
+    encodeTokenHeader(size, strategy, True, table, fields).__bind__(_all_of) where:
+        fields: TokenHeaderList = [
+            (toToken(name.foldedCase), value) for name, value in headers
+        ]
+
+
+case def _all_of:
+    type(encoded: (bytes; TokenHeaderList)) -> IO[bytes]
+    case((data, rest) if not rest) = IO.__pure__(data)
+    case(_) = throwIO(BufferOverrun())
+
+
+@do
+async def encodeTokenHeader(
+    size: Size,
+    strategy: EncodeStrategy,
+    first: bool,
+    table: DynamicTable,
+    fields: TokenHeaderList,
+) -> IO[(bytes; TokenHeaderList)]:
+    """
+    encodeTokenHeader
+        :: Size -> EncodeStrategy -> Bool -> DynamicTable -> TokenHeaderList
+        -> IO (ByteString, TokenHeaderList)
+    -- as many as fit into the size, and the others; first says that no others
+    --  of the same block came before them
+    """
+    updates = await (takeSizeUpdates(table) if first else IO.__pure__([]))
+    before = await readIORef(table.contents)
+    start = b"".join([_integer(32, 5, limit) for limit in updates])
+    data, after, rest = _encode_all(
+        strategy,
+        size - len(start),
+        [start],
+        reduce(flip(resized), updates, before),
+        fields,
+        0,
+    )
+    await writeIORef(table.contents, after)
+    return IO.__pure__((data, rest))
+
+
+def _encode_all(
+    strategy: EncodeStrategy,
+    room: int,
+    so_far: T.List[bytes],
+    table: Table,
+    fields: TokenHeaderList,
+    at: int,
+) -> (bytes; Table; TokenHeaderList):
+    if at == len(fields):
+        return (b"".join(so_far), table, [])
+    data, after = _encoded(strategy, table, fields[at])
+    if len(data) > room:
+        return (b"".join(so_far), table, fields[at:])
+    so_far.append(data)  # NOQA (only encodeTokenHeader has this list)
+    return _encode_all(strategy, room - len(data), so_far, after, fields, at + 1)
+
+
+# Decoding:
+
+
+def _read_string(data: bytes, at: int) -> (bytes; int):
+    if at >= len(data):
+        raise HeaderBlockTruncated()
+    size, start = _read_integer(7, data[at], data, at + 1)
+    end = start + size
+    if end > len(data):
+        raise HeaderBlockTruncated()
+    found = data[start:end]
+    return (decodeHuffman(found) if data[at] & 128 else found, end)
+
+
+def _read_literal(table: Table, n: int, data: bytes, at: int) -> (Entry; int):
+    """A field whose value is written out, and whose name is a number of n bits, or is too."""
+    if data[at] & ((1 << n) - 1):
+        index, after = _read_integer(n, data[at], data, at + 1)
+        name, _, token = entryAt(table, index)
+        value, end = _read_string(data, after)
+        return ((name, value, token), end)
+    new_name, after_name = _read_string(data, at + 1)
+    new_value, new_end = _read_string(data, after_name)
+    return ((new_name, new_value, toToken(new_name)), new_end)
+
+
+def _read_fields(
+    table: Table,
+    so_far: T.List[TokenHeader],
+    data: bytes,
+    at: int,
+) -> (TokenHeader[]; Table):
+    """All of the fields from a place on."""
+    if at >= len(data):
+        return (so_far, table)
+    first = data[at]
+    if first & 128:
+        index, after = _read_integer(7, first, data, at + 1)
+        _, known, token = entryAt(table, index)
+        so_far.append((token, known))  # NOQA (only decoded has this list)
+        return _read_fields(table, so_far, data, after)
+    if first & 224 == 32:
+        raise IllegalTableSizeUpdate()
+    entry, end = _read_literal(table, 6 if first & 64 else 4, data, at)
+    so_far.append((entry[2], entry[1]))  # NOQA (only decoded has this list)
+    return _read_fields(
+        inserted(entry, table) if first & 64 else table, so_far, data, end
+    )
+
+
+def _read_updates(
+    allowed: Size,
+    limits: (Size; Size)?,
+    data: bytes,
+    at: int,
+) -> ((Size; Size)?; int):
+    """The smallest and the last of the table's sizes at the start, and where the fields are."""
+    if at >= len(data) or data[at] & 224 != 32:
+        return (limits, at)
+    size, after = _read_integer(5, data[at], data, at + 1)
+    if size > allowed:
+        raise TooLargeTableSize()
+    return _read_updates(
+        allowed, (size if limits is None else min(limits[0], size), size), data, after
+    )
+
+
+def _decoded(allowed: Size, table: Table, data: bytes) -> (TokenHeader[]; Table):
+    limits, start = _read_updates(allowed, None, data, 0)
+    return _read_fields(
+        table if limits is None else table |> resized$(limits[0]) |> resized$(limits[1]),
+        [],
+        data,
+        start,
+    )
+
+
+@do
+async def _decode(table: DynamicTable, data: bytes) -> IO[TokenHeaderList]:
+    allowed = await allowedSize(table)
+    before = await readIORef(table.contents)
+    fields, after = await IO(() => _decoded(allowed, before, data))
+    await writeIORef(table.contents, after)
+    return IO.__pure__(fields)
+
+
+def decodeHeader(table: DynamicTable, data: bytes) -> IO[Header[]] =
+    """
+    decodeHeader :: DynamicTable -> ByteString -> IO [Header]
+    -- raises a DecodeError
+    """
+    _decode(table, data).__fmap__(
+        fields => [(token.tokenKey, value) for token, value in fields]
+    )
+
+
+@do
+async def decodeTokenHeader(table: DynamicTable, data: bytes) -> IO[TokenHeaderTable]:
+    """
+    decodeTokenHeader :: DynamicTable -> ByteString -> IO TokenHeaderTable
+    -- as HTTP/2 wants them: the names that start with a colon first and once,
+    --  no upper case, and cookies in one field; raises a DecodeError, and then
+    --  the table is right for the next ones still
+    """
+    fields = await _decode(table, data)
+    limit = await getHeaderListSizeLimit(table)
+    await when(maybe(False, (_size_of(fields) > .), limit), throwIO(TooLargeHeader()))
+    return IO(() => _checked(fields))
+
+
+def _size_of(fields: TokenHeaderList) -> int = sum([
+    len(token.tokenKey.original) + len(value) + 32 for token, value in fields
+])
+
+
+#: -- of those without a colon
+_HEADER_LIMIT = 201
+
+
+def _checked(fields: TokenHeaderList) -> TokenHeaderTable:
+    pseudo = tuple(takewhile((def ((token, _)) => token.isPseudo), fields))
+    normal = fields[len(pseudo) :]
+    if (
+        any([isMaxTokenIx(token.tokenIx) for token, _ in pseudo])
+        or len(set([token.tokenIx for token, _ in pseudo])) < len(pseudo)
+        or any([_is_illegal(token) for token, _ in normal])
+    ):
+        raise IllegalHeaderName()
+    if len(normal) > _HEADER_LIMIT:
+        raise TooLargeHeader()
+    cookies = [value for token, value in normal if token is tokenCookie]
+    return tokenHeaderTable(
+        fields
+        if not cookies
+        else [
+            *pseudo,
+            (tokenCookie, b"; ".join(cookies)),
+            *[(token, value) for token, value in normal if token is not tokenCookie],
+        ]
+    )
+
+
+def _is_illegal(token: Token) -> bool = (
+    token.isPseudo or not name or (isMaxTokenIx(token.tokenIx) and name != name.lower())
+) where:
+    name = token.tokenKey.original
+
+
+__all__ = [
+    "BufferOverrun",
+    "decodeHeader",
+    "decodeInteger",
+    "decodeTokenHeader",
+    "encodeHeader",
+    "encodeInteger",
+    "encodeString",
+    "encodeTokenHeader",
+    "integerLimit",
+]

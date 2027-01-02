@@ -1,0 +1,97 @@
+"""
+Network.GRPC.Common.NextElem (the grapesy package): what's next in a stream
+of messages, if anything is. Its functions have names that others have too, so
+import them by name:
+
+    from prelude.Network.GRPC.Common.NextElem import mapM_ as sendEach
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.Network.GRPC.Common.StreamElem import (
+    AnyStreamElem, NoMoreElems, StreamElem,
+)
+
+
+union AnyNextElem[A]:
+    """
+    data NextElem a = NoNextElem | NextElem a
+    """
+    data NoNextElem()
+    data NextElem(elem: A)
+    with:
+        case def __fmap__[B]:
+            type(self, func: T.Any -> B) -> AnyNextElem[B]
+            case(NoNextElem(), _) = NoNextElem()
+            case(NextElem(x), func) = NextElem(func(x))
+
+
+case def toStreamElem[B, A]:
+    """
+    toStreamElem :: b -> NextElem a -> StreamElem b a
+    """
+    type(end: B, elem: AnyNextElem[A]) -> AnyStreamElem[B, A]
+    case(end, NoNextElem()) = NoMoreElems(end)
+    case(_, NextElem(x)) = StreamElem(x)
+
+
+case def mapM_[A]:
+    """
+    mapM_ :: Monad m => (NextElem a -> m ()) -> [a] -> m ()
+    -- each element, and then that there are no more
+    """
+    type(func: AnyNextElem[A] -> T.Any, xs: A$[]) -> T.Any
+    case(func, []) = func(NoNextElem())
+    case(func, [x] + xs) = func(NextElem(x)) `bind` (_ => mapM_(func, xs))
+    case(func, xs) = mapM_(func, T.cast(T.Any, list(xs)))
+
+
+def forM_[A](xs: A$[], func: AnyNextElem[A] -> T.Any) -> T.Any =
+    """
+    forM_ :: Monad m => [a] -> (NextElem a -> m ()) -> m ()
+    """
+    mapM_(func, xs)
+
+
+def whileNext_(receive: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whileNext_ :: Monad m => m (NextElem a) -> (a -> m ()) -> m ()
+    """
+    receive `bind` _with_next$(receive, func)
+
+
+case def _with_next:
+    type(receive: T.Any, func: T.Any -> T.Any, elem: T.Any) -> T.Any
+    case(_, _, NoNextElem()) = pure(())
+    case(receive, func, NextElem(x)) = (
+        func(x) `bind` (_ => receive `bind` _with_next$(receive, func))
+    )
+
+
+def collect(receive: T.Any) -> T.Any =
+    """
+    collect :: Monad m => m (NextElem a) -> m [a]
+    """
+    _collected(receive, ())
+
+
+def _collected(receive: T.Any, before: T.Tuple[T.Any, ...]) -> T.Any =
+    receive `bind` _collecting$(receive, before)
+
+
+case def _collecting:
+    type(receive: T.Any, before: T.Tuple[T.Any, ...], elem: T.Any) -> T.Any
+    case(_, before, NoNextElem()) = pure(list(before))
+    case(receive, before, NextElem(x)) = _collected(receive, before + (x,))
+
+
+__all__ = [
+    "AnyNextElem",
+    "collect",
+    "forM_",
+    "mapM_",
+    "NoNextElem",
+    "toStreamElem",
+    "whileNext_",
+]

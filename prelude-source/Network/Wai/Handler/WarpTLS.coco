@@ -29,9 +29,12 @@ def tlsSettings(cert_file: str, key_file: str) -> TLSSettings =
     TLSSettings(cert_file, key_file)
 
 
-def _context(tls: TLSSettings) -> _ssl.SSLContext:
+def _context(tls: TLSSettings, settings: Settings) -> _ssl.SSLContext:
     context = _ssl.create_default_context(_ssl.Purpose.CLIENT_AUTH)
     context.load_cert_chain(tls.certFile, tls.keyFile)
+    context.set_alpn_protocols(
+        ["h2", "http/1.1"] if settings.settingsHTTP2Enabled else ["http/1.1"]
+    )
     return context
 
 
@@ -44,7 +47,7 @@ def runTLSSocket(
     """
     runTLSSocket :: TLSSettings -> Settings -> Socket -> Application -> IO ()
     """
-    IO(() => _context(tls)).__bind__(context => _run_with(
+    IO(() => _context(tls, settings)).__bind__(context => _run_with(
         settings,
         sock,
         client => (

@@ -1,0 +1,542 @@
+"""
+Network.HTTP2.Server.Internal: servers that answer requests from wherever they
+like.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Exception import finally_, throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    newTVarIO,
+    orElse,
+    readTVar,
+    readTVarIO,
+    throwSTM,
+    writeTVar,
+)
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue, flushTQueue, newTQueueIO, readTQueue, writeTQueue,
+)
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromMaybeNone
+from prelude.Network.Control.Flow import WindowSize, defaultMaxData
+from prelude.Network.HTTP.Semantics.Server import (
+    Aux, PushPromise, Request, Response, Server,
+)
+from prelude.Network.HTTP.Semantics.Token import (
+    Token, tokenAuthority, tokenHost, tokenMethod, tokenPath, tokenScheme,
+)
+from prelude.Network.HTTP.Semantics.Types import InpObj, OutBodyBuilder, StreamTerminated
+from prelude.Network.HTTP2.Frame import (
+    InternalError,
+    NoError,
+    ProtocolError,
+    RefusedStream,
+    connectionPreface,
+)
+from prelude.Network.HTTP2.H2.Connection import (
+    failure, farewell, finish, isNormal, runConnection,
+)
+from prelude.Network.HTTP2.H2.Context import (
+    Context,
+    Fields,
+    Stream,
+    Table,
+    closeStream,
+    control,
+    goAway,
+    newContext,
+    openStream,
+    sendFields,
+    sendPing,
+    spawn,
+    stopReading,
+    within,
+)
+from prelude.Network.HTTP2.H2.Headers import tokenHeaders
+from prelude.Network.HTTP2.H2.Message import failed, sendInformational, sendMessage
+from prelude.Network.HTTP2.H2.Types import (
+    Config,
+    ConnectionIsClosed,
+    ConnectionIsTimeout,
+    HTTP2Error,
+    Settings,
+    StreamErrorIsSent,
+    defaultSettings,
+    readNGivingUp,
+)
+from prelude.Network.HTTP2.H2.Watchdog import (
+    Watchdog, appsChanged, limitDrain, newWatchdog, timedOutSTM, isTimedOut, watch,
+)
+
+
+data ServerConfig(
+    numberOfWorkers: int = 8,
+    connectionWindowSize: WindowSize = defaultMaxData,
+    settings: Settings = defaultSettings,
+    drainTimeout: int = 30_000_000,
+):
+    """
+    data ServerConfig = ServerConfig {
+        numberOfWorkers :: Int,             -- (isn't used any more)
+        connectionWindowSize :: WindowSize, -- how much can come before it's read
+        settings :: Settings,
+        drainTimeout :: Int
+            -- in microseconds: how long everything may stand still once the
+            --  server goes away
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultServerConfig :: ServerConfig
+defaultServerConfig: ServerConfig = ServerConfig()
+
+type Launch = (Context, Stream, InpObj) -> None
+
+
+# Connections:
+
+
+def _is_greeted(config: Config, watchdog: Watchdog, goAwayNow: STM[T.Any]) -> bool:
+    """Reads how HTTP/2 starts, and whether that's what came."""
+    preface = readNGivingUp(
+        config,
+        len(connectionPreface),
+        timedOutSTM(watchdog) `orElse` goAwayNow,
+    )
+    if preface is None and isTimedOut(watchdog):
+        raise ConnectionIsTimeout()
+    if preface is not None and preface != connectionPreface:
+        unIO(config.confSendAll(goAwayFrame(b"Preface mismatch")))
+    return preface == connectionPreface
+
+
+def goAwayFrame(reason: bytes) -> bytes = goAway(
+    T.cast(T.Any, None), 0, ProtocolError, reason
+)
+
+
+def serve(
+    sconfig: ServerConfig,
+    config: Config,
+    launch: Launch,
+    shutdown: Maybe[STM[T.Any]],
+    begin: Context -> None = const(None),
+    problem: () -> BaseException? = () => None,
+) -> None:
+    """Serves a connection until it's over, or until there's a problem."""
+    watchdog = newWatchdog(config.confTimeout, shutdown `isinstance` Just)
+    if not _is_greeted_in_time(config, watchdog, shutdown):
+        return
+    ctx = newContext(
+        True, config, sconfig.settings, sconfig.connectionWindowSize, watchdog, launch
+    )
+    begin(ctx)
+    if shutdown `isinstance` Just:
+        unIO(forkIO(_going_away(ctx, sconfig.drainTimeout, shutdown.x)))
+    runConnection(ctx, _conclude$(ctx, problem))
+
+
+def _is_greeted_in_time(
+    config: Config,
+    watchdog: Watchdog,
+    shutdown: Maybe[STM[T.Any]],
+) -> bool:
+    # (the connection's own watchdog starts with it)
+    guard = (
+        Just(unIO(forkIO(watch(watchdog, () => None))))
+        if config.confTimeout > 0
+        else nothing
+    )
+    try:
+        return _is_greeted(
+            config,
+            watchdog,
+            shutdown.x if shutdown `isinstance` Just else STM.__empty__(),
+        )
+    finally:
+        if guard `isinstance` Just:
+            unIO(killThread(guard.x))
+
+
+def _conclude(
+    ctx: Context,
+    problem: () -> BaseException?,
+    err: BaseException?,
+) -> Unit:
+    wrong = problem()
+    if wrong is not None:
+        farewell(ctx, InternalError, b"application failed")
+        raise wrong
+    if err is None or isNormal(ctx, err):
+        farewell(ctx, NoError, b"no error")
+        return ()
+    raise failure(ctx, err)
+
+
+def _stopping(ctx: Context) -> STM[T.Any] = readTVar(ctx.table).__bind__(
+    table => check(table.isStopping)
+)
+
+
+_GOING = b"goaway\0\0"
+_LAST_STREAM = 2**31 - 1
+
+
+@do
+async def _going_away(
+    ctx: Context,
+    drainTimeout: int,
+    shutdown: STM[T.Any],
+) -> IO[T.Any]:
+    """
+    Goes away once it's told to: first without saying where, so that what the
+    client has sent in the meantime is answered too, and then for good.
+    """
+    isTold = await atomically(
+        shutdown.__fmap__(const(True)) `orElse` _stopping(ctx).__fmap__(const(False))
+    )
+    if not isTold:
+        return IO.__pure__(())
+    await IO(() => limitDrain(ctx.watchdog, drainTimeout))
+    await atomically(control(
+        ctx, goAway(ctx, _LAST_STREAM, NoError, b"going away")
+    ).__bind__(_ => sendPing(ctx, _GOING)))
+    await IO(() => within(
+        1_000_000, readTVar(ctx.pingAcked).__bind__(opaque => check(opaque == _GOING))
+    ))
+    await atomically(_going(ctx))
+    return atomically(_gone(ctx).__bind__(_ => finish(ctx)) `orElse` _stopping(ctx))
+
+
+@do
+async def _going(ctx: Context) -> STM[T.Any]:
+    table = await readTVar(ctx.table)
+    await writeTVar(ctx.table, table._replace(myGoAway=Just(table.admitted)))
+    return control(ctx, goAway(ctx, table.admitted, NoError, b"going away"))
+
+
+def _gone(ctx: Context) -> STM[T.Any] = readTVar(ctx.table).__bind__(
+    table => check(all([sid % 2 == 0 for sid in table.streams]))
+)
+
+
+# Requests:
+
+
+@do
+async def _answering(
+    ctx: Context,
+    stream: Stream,
+    server: Server,
+    message: InpObj,
+) -> IO[T.Any]:
+    req = Request(message)
+    aux = Aux(
+        ctx.config.confMySockAddr,
+        ctx.config.confPeerSockAddr,
+        (status, headers) => sendInformational(ctx, stream, tokenHeaders([
+            (mk(b":status"), str(status.statusCode).encode()), *headers
+        ])),
+    )
+    result = await try_(
+        # (begun in here, since it can be a function that does things)
+        IO(() => server(req, aux, _respond$(ctx, stream, req))).__bind__(ident),
+        BaseException,
+    )
+    match result:
+        case Right(_):
+            return IO.__pure__(())
+        case Left(err):
+            await IO(() => failed(ctx, stream, err))
+            return (
+                IO.__pure__(())
+                if err `isinstance` HTTP2Error or err `isinstance` StreamTerminated
+                else throwIO(err)
+            )
+
+
+def _launched(server: Server, ctx: Context, stream: Stream, message: InpObj) -> None:
+    appsChanged(ctx.watchdog, 1)
+    spawn(
+        ctx,
+        _answering(ctx, stream, server, message) `finally_` IO(() => _left(ctx, stream)),
+    )
+
+
+def _left(ctx: Context, stream: Stream) -> None:
+    """What happens once nobody deals with a request any more."""
+    appsChanged(ctx.watchdog, -1)
+    unIO(atomically(stopReading(ctx, stream)))
+
+
+@do
+async def _respond(
+    ctx: Context,
+    stream: Stream,
+    req: Request,
+    res: Response,
+    pushes: PushPromise[],
+) -> IO[Unit]:
+    await IO(() => consume([_push(ctx, stream, req, push) for push in pushes]))
+    return sendMessage(ctx, stream, res.outObj)
+
+
+def _push(ctx: Context, parent: Stream, req: Request, push: PushPromise) -> None:
+    """Promises the response to a request that the client may make, and sends it."""
+    table = req.inpObj.inpObjHeaders[1]
+    def value(token: Token) -> bytes? = table.get(token.tokenKey)
+    scheme = value(tokenScheme)
+    authority = value(tokenAuthority) ?? value(tokenHost)
+    if scheme is None or authority is None:
+        return
+    promised = unIO(atomically(_promising(ctx, parent, [
+        (tokenMethod, b"GET"),
+        (tokenScheme, scheme),
+        (tokenAuthority, authority),
+        (tokenPath, push.promiseRequestPath),
+    ])))
+    if promised `isinstance` Just:
+        stream = promised.x
+        appsChanged(ctx.watchdog, 1)
+        spawn(
+            ctx,
+            _pushing(ctx, stream, push.promiseResponse)
+            `finally_` IO(() => appsChanged(ctx.watchdog, -1)),
+        )
+
+
+@do
+async def _pushing(ctx: Context, stream: Stream, res: Response) -> IO[T.Any]:
+    result = await try_(sendMessage(ctx, stream, res.outObj), BaseException)
+    return (
+        IO(() => failed(ctx, stream, result.x))
+        if result `isinstance` Left
+        else IO.__pure__(())
+    )
+
+
+def _has_room(table: Table) -> bool = (
+    table.peer.enablePush
+    and table.theirGoAway `isinstance` Nothing
+    and not table.isStopping
+    and table.next <= _LAST_STREAM
+    and (
+        table.peer.maxConcurrentStreams `isinstance` Nothing
+        or len(
+            [sid for sid in table.streams if sid % 2 == 0]
+        ) < table.peer.maxConcurrentStreams.x
+    )
+)
+
+
+@do
+async def _promising(
+    ctx: Context,
+    parent: Stream,
+    fields: T.Any[],
+) -> STM[Maybe[Stream]]:
+    table = await readTVar(ctx.table)
+    if not _has_room(table) or parent.streamNumber not in table.streams:
+        return STM.__pure__(nothing)
+    await writeTVar(ctx.table, table._replace(next=table.next + 2))
+    stream = await openStream(ctx, table.next, True, False)
+    await sendFields(
+        ctx, Fields(table.next, fields, False, True, Just(parent.streamNumber))
+    )
+    return STM.__pure__(Just(stream))
+
+
+def run(sconfig: ServerConfig, config: Config, server: Server) -> IO[Unit] =
+    """
+    run :: ServerConfig -> Config -> Server -> IO ()
+    -- serves a connection
+    """
+    IO(() => serve(sconfig, config, _launched$(server), nothing) ?? ())
+
+
+def runGracefully(
+    sconfig: ServerConfig,
+    config: Config,
+    server: Server,
+    shutdown: STM[T.Any],
+) -> IO[Unit] =
+    """
+    runGracefully :: ServerConfig -> Config -> Server -> STM () -> IO ()
+    -- until the STM doesn't retry any more: then what has been asked for is
+    --  still answered, but nothing else
+    """
+    IO(() => serve(
+        sconfig, config, _launched$(server), Just(shutdown)
+    ) ?? ())
+
+
+# Answering elsewhere:
+
+
+data ServerIO[A](
+    sioMySockAddr: T.Any,
+    sioPeerSockAddr: T.Any,
+    sioReadRequest: IO[(A; Request)],
+    sioWriteResponse: (A, Response) -> IO[Unit],
+    sioDone: IO[Unit],
+):
+    """
+    data ServerIO a = ServerIO {
+        sioMySockAddr :: SockAddr,
+        sioPeerSockAddr :: SockAddr,
+        sioReadRequest :: IO (a, Request),          -- waits for the next one
+        sioWriteResponse :: a -> Response -> IO (), -- only with a body from a Builder
+        sioDone :: IO ()                            -- refuses whatever else comes
+    }
+    """
+
+
+type Requests = TQueue[(Stream; Request)]
+
+
+data _Application(
+    requests: Requests,
+    isOver: TVar[bool],
+    failure: TVar[Maybe[BaseException]],
+)
+
+
+def _queued(app: _Application, ctx: Context, stream: Stream, message: InpObj) -> None:
+    if unIO(readTVarIO(app.isOver)):
+        _refuse(ctx, stream)
+    else:
+        appsChanged(ctx.watchdog, 1)
+        unIO(atomically(writeTQueue(app.requests, (stream, Request(message)))))
+
+
+def _refuse(ctx: Context, stream: Stream) -> None:
+    err = StreamErrorIsSent(RefusedStream, stream.streamNumber, b"runIO is done")
+    unIO(atomically(closeStream(ctx, stream, err, Just(RefusedStream))))
+
+
+@do
+async def _next_request(ctx: Context, app: _Application) -> STM[(Stream; Request)]:
+    table = await readTVar(ctx.table)
+    return (
+        throwSTM(table.end.x)
+        if table.end `isinstance` Just
+        else throwSTM(ConnectionIsClosed())
+        if table.isStopping
+        else readTQueue(app.requests)
+    )
+
+
+def _write(ctx: Context, stream: Stream, res: Response) -> IO[Unit]:
+    if not res.outObj.outObjBody `isinstance` OutBodyBuilder:
+        raise TypeError("Response other than OutBodyBuilder is not supported")
+    return sendMessage(ctx, stream, res.outObj) `finally_` IO(() => _left(ctx, stream))
+
+
+@do
+async def _done(ctx: Context, app: _Application) -> IO[Unit]:
+    """Refuses requests that nobody has read."""
+    await atomically(writeTVar(app.isOver, True))
+    left = await atomically(flushTQueue(app.requests))
+    return mapM_(request => IO(() => _refuse(ctx, request[0]) ?? ()), left)
+
+
+def _begun(
+    action: ServerIO[Stream] -> IO[IO[T.Any]],
+    app: _Application,
+    ctx: Context,
+) -> None:
+    main = unIO(action(ServerIO(
+        ctx.config.confMySockAddr,
+        ctx.config.confPeerSockAddr,
+        atomically(_next_request(ctx, app)),
+        _write$(ctx),
+        _done(ctx, app),
+    )))
+    appsChanged(ctx.watchdog, 1)
+    spawn(ctx, _application(ctx, app, main))
+
+
+@do
+async def _application(ctx: Context, app: _Application, main: IO[T.Any]) -> IO[T.Any]:
+    result = await try_(main, BaseException)
+    await IO(() => appsChanged(ctx.watchdog, -1))
+    if result `isinstance` Left:
+        await atomically(writeTVar(app.failure, Just(result.x)))
+        return atomically(finish(ctx))
+    await _done(ctx, app)
+    return atomically(_all_sent(ctx).__bind__(_ => finish(ctx)))
+
+
+def _all_sent(ctx: Context) -> STM[T.Any] = readTVar(ctx.outgoing).__bind__(out => check(
+    out.isDone
+    or not any([bool(body.chunks) for body in out.bodies.values()])
+))
+
+
+def runIO(
+    sconfig: ServerConfig,
+    config: Config,
+    action: ServerIO[Stream] -> IO[IO[T.Any]],
+) -> IO[Unit] =
+    """
+    runIO :: ServerConfig -> Config -> (ServerIO Stream -> IO (IO ())) -> IO ()
+    -- serves a connection with one program that reads requests and answers
+    --  them, in any order; the connection is over when it is
+    """
+    IO(() => _run_io(sconfig, config, action, nothing))
+
+
+def runIOGracefully(
+    sconfig: ServerConfig,
+    config: Config,
+    action: ServerIO[Stream] -> IO[IO[T.Any]],
+    shutdown: STM[T.Any],
+) -> IO[Unit] =
+    """
+    runIOGracefully
+        :: ServerConfig -> Config -> (ServerIO Stream -> IO (IO ())) -> STM () -> IO ()
+    """
+    IO(() => _run_io(sconfig, config, action, Just(shutdown)))
+
+
+def _run_io(
+    sconfig: ServerConfig,
+    config: Config,
+    action: ServerIO[Stream] -> IO[IO[T.Any]],
+    shutdown: Maybe[STM[T.Any]],
+) -> Unit:
+    app = _Application(
+        unIO(newTQueueIO), unIO(newTVarIO(False)), unIO(newTVarIO(nothing))
+    )
+    serve(
+        sconfig,
+        config,
+        _queued$(app),
+        shutdown,
+        _begun$(action, app),
+        () => fromMaybeNone(unIO(readTVarIO(app.failure))),
+    )
+    return ()
+
+
+__all__ = [
+    "defaultServerConfig",
+    "run",
+    "runGracefully",
+    "runIO",
+    "runIOGracefully",
+    "ServerConfig",
+    "ServerIO",
+    "Stream",
+]

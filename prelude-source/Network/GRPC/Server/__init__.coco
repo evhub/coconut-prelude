@@ -1,0 +1,127 @@
+"""
+Network.GRPC.Server (the grapesy package): servers of gRPC.
+
+    greeter = mkNonStreaming(
+        sayHello, request => IO.__pure__(HelloReply(f"Hello, {request.name}!"))
+    )
+
+    runServerWithHandlers(
+        defaultServerParams, ServerConfig(Just(InsecureConfig(nothing, 50051))), [greeter]
+    )
+
+Handlers made by mkRpcHandler send and receive one message at a time, with
+metadata. An exception in a handler ends its call: a GrpcException as it is, and
+any other as a GrpcUnknown.
+"""
+
+from prelude.Network.GRPC.Server.Call import (
+    Call,
+    CallSetupInvalidRequestHeaders,
+    ClientDisconnected,
+    defaultServerExceptionToClient,
+    defaultServerParams,
+    defaultServerTopLevel,
+    getRequestHeaders,
+    getRequestMetadata,
+    HandlerTerminated,
+    initiateResponse,
+    recvEndOfInput,
+    recvFinalInput,
+    recvInput,
+    recvInputWithMeta,
+    recvNextInput,
+    recvNextInputElem,
+    ResponseAlreadyInitiated,
+    sendFinalOutput,
+    sendGrpcException,
+    sendNextOutput,
+    sendOutput,
+    sendOutputWithMeta,
+    sendTrailers,
+    sendTrailersOnly,
+    serverExceptionToClientError,
+    ServerParams,
+    setResponseInitialMetadata,
+    setResponseInitialMetadataAndTrailers,
+)
+from prelude.Network.GRPC.Server.Handler import (
+    hoistRpcHandler,
+    mkGrpcServer,
+    mkRpcHandler,
+    RpcHandler,
+    SomeRpcHandler,
+)
+from prelude.Network.GRPC.Server.StreamType import (
+    mkBiDiStreaming,
+    mkClientStreaming,
+    mkNonStreaming,
+    mkServerStreaming,
+)
+from prelude.Network.GRPC.Server.Run import (
+    forkServer,
+    getInsecureSocket,
+    getSecureSocket,
+    getServerPort,
+    InsecureConfig,
+    RunningServer,
+    runServer,
+    runServerWithHandlers,
+    SecureConfig,
+    ServerConfig,
+    ServerTerminated,
+    waitServer,
+    waitServerSTM,
+)
+
+__all__ = [
+    "Call",
+    "CallSetupInvalidRequestHeaders",
+    "ClientDisconnected",
+    "defaultServerExceptionToClient",
+    "defaultServerParams",
+    "defaultServerTopLevel",
+    "forkServer",
+    "getInsecureSocket",
+    "getRequestHeaders",
+    "getRequestMetadata",
+    "getSecureSocket",
+    "getServerPort",
+    "HandlerTerminated",
+    "hoistRpcHandler",
+    "initiateResponse",
+    "InsecureConfig",
+    "mkBiDiStreaming",
+    "mkClientStreaming",
+    "mkGrpcServer",
+    "mkNonStreaming",
+    "mkRpcHandler",
+    "mkServerStreaming",
+    "recvEndOfInput",
+    "recvFinalInput",
+    "recvInput",
+    "recvInputWithMeta",
+    "recvNextInput",
+    "recvNextInputElem",
+    "ResponseAlreadyInitiated",
+    "RpcHandler",
+    "RunningServer",
+    "runServer",
+    "runServerWithHandlers",
+    "SecureConfig",
+    "sendFinalOutput",
+    "sendGrpcException",
+    "sendNextOutput",
+    "sendOutput",
+    "sendOutputWithMeta",
+    "sendTrailers",
+    "sendTrailersOnly",
+    "ServerConfig",
+    "serverExceptionToClientError",
+    "ServerParams",
+    "ServerTerminated",
+    "setResponseInitialMetadata",
+    "setResponseInitialMetadataAndTrailers",
+    "SomeRpcHandler",
+    "waitServer",
+    "waitServerSTM",
+]

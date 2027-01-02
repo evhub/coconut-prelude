@@ -1,0 +1,312 @@
+"""
+Network.HTTP.Semantics.Client (the http-semantics package): a client's
+requests and responses.
+
+    requestNoBody(methodGet, b"/", [(hAccept, b"text/plain")])
+    requestBuilder(methodPost, b"/", [], byteString(b"hello"))
+
+    def body(write, flush) = write(byteString(b"one")) `seqM` flush `seqM` write(byteString(b"two"))
+    requestStreaming(methodPost, b"/", [], body)
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Maybe, Right, Unit
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.STM import STM, atomically, orElse
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import readIORef
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable
+from prelude.Network.HTTP.Semantics.Status import getStatus
+from prelude.Network.HTTP.Semantics.Types import (
+    AnyNextTrailersMaker,
+    Authority,
+    ByteCount,
+    FileOffset,
+    FileSpec,
+    InpObj,
+    NextTrailersMaker,
+    OutBody,
+    OutBodyBuilder,
+    OutBodyFile,
+    OutBodyIface,
+    OutBodyNone,
+    OutBodyStreaming,
+    OutBodyStreamingIface,
+    OutObj,
+    Path,
+    Scheme,
+    StreamCancelled,
+    StreamOutOfScope,
+    StreamPushedFinal,
+    StreamTerminated,
+    Trailers,
+    TrailersMaker,
+    defaultTrailersMaker,
+)
+from prelude.Network.HTTP.Types.Header import RequestHeaders
+from prelude.Network.HTTP.Types.Method import Method
+from prelude.Network.HTTP.Types.Status import Status
+
+
+data Request(outObj: OutObj):
+    """
+    newtype Request
+    """
+
+
+data Response(inpObj: InpObj):
+    """
+    newtype Response
+    """
+
+
+#: type SendRequest = forall r. Request -> (Response -> IO r) -> IO r
+#: -- the function is called once the response's head is here, and what it
+#: --  doesn't read of the body isn't received
+type SendRequest = (Request, Response -> IO[T.Any]) -> IO[T.Any]
+
+
+data Aux(
+    auxPossibleClientStreams: IO[int],
+    auxSendPing: IO[Unit],
+    auxGoingAway: STM[T.Any] = STM.__empty__(),
+    auxIsDrained: STM[T.Any] = STM.__pure__(()),
+):
+    """
+    data Aux = Aux {
+        auxPossibleClientStreams :: IO Int,     -- how many more requests can be made at once
+        auxSendPing :: IO (),
+        auxGoingAway :: STM (),
+            -- (not Haskell's) retries until the server has said that it's
+            --  going away, or the connection is over, so that requests have
+            --  to go elsewhere
+        auxIsDrained :: STM ()      -- (not Haskell's) and until none is left
+    }
+    """
+
+
+#: defaultAux :: Aux
+defaultAux: Aux = Aux(IO.__pure__(0), IO.__pure__(()))
+
+#: type Client a = SendRequest -> Aux -> IO a
+type Client[A] = (SendRequest, Aux) -> IO[A]
+
+
+class RequestGivenUp(Exception):
+    """
+    data RequestGivenUp = RequestGivenUp
+    -- an exception: outObjGiveUp didn't retry any more
+    """
+
+
+def _request(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    body: OutBody,
+) -> Request = (
+    Request(OutObj([(mk(b":method"), method), (mk(b":path"), path), *headers], body))
+)
+
+
+def requestNoBody(method: Method, path: Path, headers: RequestHeaders) -> Request =
+    """
+    requestNoBody :: Method -> Path -> RequestHeaders -> Request
+    """
+    _request(method, path, headers, OutBodyNone())
+
+
+def requestFile(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    spec: FileSpec,
+) -> Request =
+    """
+    requestFile :: Method -> Path -> RequestHeaders -> FileSpec -> Request
+    """
+    _request(method, path, headers, OutBodyFile(spec))
+
+
+def requestBuilder(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    builder: Builder,
+) -> Request =
+    """
+    requestBuilder :: Method -> Path -> RequestHeaders -> Builder -> Request
+    """
+    _request(method, path, headers, OutBodyBuilder(builder))
+
+
+def requestStreaming(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    body: (Builder -> IO[Unit], IO[Unit]) -> IO[T.Any],
+) -> Request =
+    """
+    requestStreaming :: Method -> Path -> RequestHeaders -> ((Builder -> IO ()) -> IO () -> IO ()) -> Request
+    -- the body is given an action that adds to it, and one that sends what was added
+    """
+    _request(method, path, headers, OutBodyStreaming(body))
+
+
+def requestStreamingUnmask(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    body: (IO -> IO, Builder -> IO[Unit], IO[Unit]) -> IO[T.Any],
+) -> Request =
+    """
+    requestStreamingUnmask
+        :: Method -> Path -> RequestHeaders
+        -> ((forall x. IO x -> IO x) -> (Builder -> IO ()) -> IO () -> IO ())
+        -> Request
+    """
+    requestStreamingIface(
+        method,
+        path,
+        headers,
+        iface => body(iface.outBodyUnmask, iface.outBodyPush, iface.outBodyFlush),
+    )
+
+
+def requestStreamingIface(
+    method: Method,
+    path: Path,
+    headers: RequestHeaders,
+    body: OutBodyIface -> IO[T.Any],
+) -> Request =
+    """
+    requestStreamingIface :: Method -> Path -> RequestHeaders -> (OutBodyIface -> IO ()) -> Request
+    """
+    _request(method, path, headers, OutBodyStreamingIface(body))
+
+
+def setRequestTrailersMaker(req: Request, maker: TrailersMaker) -> Request =
+    """
+    setRequestTrailersMaker :: Request -> TrailersMaker -> Request
+    """
+    Request(req.outObj._replace(outObjTrailers=maker))
+
+
+def setRequestGiveUp(req: Request, giveUp: STM[T.Any]) -> Request =
+    """
+    setRequestGiveUp :: Request -> STM () -> Request
+    """
+    Request(req.outObj._replace(outObjGiveUp=giveUp))
+
+
+@do
+async def sendRequestWith[G, A](
+    send: SendRequest,
+    req: Request,
+    handler: Response -> IO[A],
+    giveUp: STM[G],
+) -> IO[Either[G, A]]:
+    """
+    sendRequestWith :: SendRequest -> Request -> (Response -> IO r) -> STM g -> IO (Either g r)
+    -- until the response has been dealt with, or the STM doesn't retry
+    """
+    result = await try_(send(setRequestGiveUp(req, giveUp), handler), RequestGivenUp)
+    match result:
+        case Right(x):
+            return IO.__pure__(Right(x))
+        case Left(err):
+            why = await atomically(giveUp.__fmap__(Left) `orElse` STM.__pure__(None))
+            return throwIO(err) if why is None else IO.__pure__(why)
+
+
+def responseStatus(res: Response) -> Maybe[Status] =
+    """
+    responseStatus :: Response -> Maybe Status
+    """
+    getStatus(res.inpObj.inpObjHeaders)
+
+
+def responseHeaders(res: Response) -> TokenHeaderTable =
+    """
+    responseHeaders :: Response -> TokenHeaderTable
+    """
+    res.inpObj.inpObjHeaders
+
+
+def responseBodySize(res: Response) -> Maybe[int] =
+    """
+    responseBodySize :: Response -> Maybe Int
+    -- what content-length says
+    """
+    res.inpObj.inpObjBodySize
+
+
+def getResponseBodyChunk(res: Response) -> IO[bytes] =
+    """
+    getResponseBodyChunk :: Response -> IO ByteString
+    -- b"" at the end
+    """
+    res.inpObj.inpObjBody.__fmap__(.[0])
+
+
+def getResponseBodyChunk_(res: Response) -> IO[(bytes; bool)] =
+    """
+    getResponseBodyChunk' :: Response -> IO (ByteString, Bool)
+    -- with whether it's the last
+    """
+    res.inpObj.inpObjBody
+
+
+def getResponseTrailers(res: Response) -> IO[Maybe[TokenHeaderTable]] =
+    """
+    getResponseTrailers :: Response -> IO (Maybe TokenHeaderTable)
+    -- once the body has been read
+    """
+    readIORef(res.inpObj.inpObjTrailers)
+
+
+__all__ = [
+    "AnyNextTrailersMaker",
+    "Authority",
+    "Aux",
+    "ByteCount",
+    "Client",
+    "defaultAux",
+    "defaultTrailersMaker",
+    "FileOffset",
+    "FileSpec",
+    "getResponseBodyChunk",
+    "getResponseBodyChunk_",
+    "getResponseTrailers",
+    "Method",
+    "NextTrailersMaker",
+    "OutBodyIface",
+    "Path",
+    "Request",
+    "requestBuilder",
+    "requestFile",
+    "RequestGivenUp",
+    "requestNoBody",
+    "requestStreaming",
+    "requestStreamingIface",
+    "requestStreamingUnmask",
+    "Response",
+    "responseBodySize",
+    "responseHeaders",
+    "responseStatus",
+    "Scheme",
+    "SendRequest",
+    "sendRequestWith",
+    "setRequestGiveUp",
+    "setRequestTrailersMaker",
+    "StreamCancelled",
+    "StreamOutOfScope",
+    "StreamPushedFinal",
+    "StreamTerminated",
+    "Trailers",
+    "TrailersMaker",
+]

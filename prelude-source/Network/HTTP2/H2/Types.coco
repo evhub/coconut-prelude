@@ -1,0 +1,427 @@
+"""
+Network.HTTP2.H2.Types: errors, settings, and how to read and write.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    nothing,
+)
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Exception import try_
+from prelude.Control.Monad.STM import STM, TVar, atomically, orElse, readTVar, writeTVar
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.Control.Flow import defaultMaxStreamData, defaultMaxStreams
+from prelude.Network.HPACK.Table import defaultDynamicTableSize
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable
+from prelude.Network.HTTP.Semantics.Types import (
+    PositionReadMaker,
+    defaultPositionReadMaker,
+)
+from prelude.Network.HTTP2.Frame import (
+    ErrorCode,
+    FlowControlError,
+    ProtocolError,
+    RefusedStream,
+    SettingsEnablePush,
+    SettingsInitialWindowSize,
+    SettingsKey,
+    SettingsList,
+    SettingsMaxConcurrentStreams,
+    SettingsMaxFrameSize,
+    SettingsMaxHeaderListSize,
+    SettingsTokenHeaderTableSize,
+    StreamId,
+    WindowSize,
+    defaultPayloadLength,
+    defaultWindowSize,
+    maxPayloadLength,
+    maxWindowSize,
+)
+from prelude.Network.Socket.ByteString import recvWith, sendAllWith
+from prelude.Network.Socket.Syscall import getPeerName, getSocketName
+from prelude.Network.Socket.Types import SockAddr, SockAddrInet, Socket
+
+
+#: type ReasonPhrase = ShortByteString
+type ReasonPhrase = bytes
+
+
+class HTTP2Error(Exception):
+    """
+    data HTTP2Error = ConnectionIsClosed
+                    | ConnectionIsTimeout
+                    | ConnectionIsReset
+                    | RequestIsUnprocessed (Maybe StreamId)
+                    | ConnectionErrorIsReceived ErrorCode StreamId ReasonPhrase
+                    | ConnectionErrorIsSent ErrorCode StreamId ReasonPhrase
+                    | StreamErrorIsReceived ErrorCode StreamId
+                    | StreamErrorIsSent ErrorCode StreamId ReasonPhrase
+                    | BadThingHappen SomeException
+    -- an exception
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(HTTP2Error, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class ConnectionIsClosed(HTTP2Error):
+    """ConnectionIsClosed :: HTTP2Error -- as it should be"""
+
+
+class ConnectionIsTimeout(HTTP2Error):
+    """ConnectionIsTimeout :: HTTP2Error -- the other side is gone, or doesn't send what it should"""
+
+
+class ConnectionIsReset(HTTP2Error):
+    """ConnectionIsReset :: HTTP2Error -- by the other side, or the network"""
+
+
+class RequestIsUnprocessed(HTTP2Error):
+    """
+    RequestIsUnprocessed :: Maybe StreamId -> HTTP2Error
+    -- by a server that's going away, so it can be sent again
+    """
+    __match_args__ = ("streamId",)
+
+    def __init__(self, streamId: Maybe[StreamId]):
+        super().__init__(streamId)
+        self.streamId = streamId  # NOQA (an exception is a class)
+
+
+class _WithReason(HTTP2Error):
+    __match_args__ = ("code", "streamId", "reason")
+
+    def __init__(self, code: ErrorCode, streamId: StreamId, reason: ReasonPhrase):
+        super().__init__(code, streamId, reason)
+        self.code = code  # NOQA (an exception is a class)
+        self.streamId = streamId  # NOQA (an exception is a class)
+        self.reason = reason  # NOQA (an exception is a class)
+
+
+class ConnectionErrorIsReceived(_WithReason):
+    """ConnectionErrorIsReceived :: ErrorCode -> StreamId -> ReasonPhrase -> HTTP2Error"""
+
+
+class ConnectionErrorIsSent(_WithReason):
+    """ConnectionErrorIsSent :: ErrorCode -> StreamId -> ReasonPhrase -> HTTP2Error"""
+
+
+class StreamErrorIsSent(_WithReason):
+    """StreamErrorIsSent :: ErrorCode -> StreamId -> ReasonPhrase -> HTTP2Error"""
+
+
+class StreamErrorIsReceived(HTTP2Error):
+    """StreamErrorIsReceived :: ErrorCode -> StreamId -> HTTP2Error"""
+    __match_args__ = ("code", "streamId")
+
+    def __init__(self, code: ErrorCode, streamId: StreamId):
+        super().__init__(code, streamId)
+        self.code = code  # NOQA (an exception is a class)
+        self.streamId = streamId  # NOQA (an exception is a class)
+
+
+class BadThingHappen(HTTP2Error):
+    """BadThingHappen :: SomeException -> HTTP2Error"""
+    __match_args__ = ("error",)
+
+    def __init__(self, error: BaseException):
+        super().__init__(error)
+        self.error = error  # NOQA (an exception is a class)
+        self.__cause__ = error  # NOQA (as above)
+
+
+case def isRetryable:
+    """
+    isRetryable :: HTTP2Error -> Bool
+    -- whether the other side didn't do anything about the request
+    """
+    type(err: BaseException) -> bool
+    case(RequestIsUnprocessed(_)) = True
+    case(StreamErrorIsReceived(==RefusedStream, _)) = True
+    case(_) = False
+
+
+# Settings:
+
+
+data Settings(
+    headerTableSize: int = defaultDynamicTableSize,
+    enablePush: bool = True,
+    maxConcurrentStreams: Maybe[int] = Just(defaultMaxStreams),
+    initialWindowSize: WindowSize = defaultMaxStreamData,
+    maxFrameSize: int = defaultPayloadLength,
+    maxHeaderListSize: Maybe[int] = Just(64 * 1024),
+    pingRateLimit: int = 10,
+    emptyFrameRateLimit: int = 4,
+    settingsRateLimit: int = 4,
+    rstRateLimit: int = 33,
+    rstBurstLimit: int = 100,
+):
+    """
+    data Settings = Settings {
+        headerTableSize :: Int,
+        enablePush :: Bool,
+        maxConcurrentStreams :: Maybe Int,
+        initialWindowSize :: WindowSize,
+        maxFrameSize :: Int,
+        maxHeaderListSize :: Maybe Int,
+        -- the rest isn't told to the other side: how many frames of a kind it
+        --  may send in a second, before the connection is closed
+        pingRateLimit :: Int,
+        emptyFrameRateLimit :: Int,
+        settingsRateLimit :: Int,
+        rstRateLimit :: Int,    -- and this many
+        rstBurstLimit :: Int    --  at once
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+#: baseSettings :: Settings
+#: -- which a side goes by as long as the other doesn't say anything else
+baseSettings: Settings = Settings(
+    maxConcurrentStreams=nothing,
+    initialWindowSize=defaultWindowSize,
+    maxHeaderListSize=nothing,
+)
+
+
+def headerListSizeLimit(settings: Settings) -> int = fromMaybe(
+    64 * 1024, settings.maxHeaderListSize
+)
+
+
+_FIELDS = {
+    SettingsTokenHeaderTableSize: ("headerTableSize", ident),
+    SettingsEnablePush: ("enablePush", (.>0)),
+    SettingsMaxConcurrentStreams: ("maxConcurrentStreams", Just),
+    SettingsInitialWindowSize: ("initialWindowSize", ident),
+    SettingsMaxFrameSize: ("maxFrameSize", ident),
+    SettingsMaxHeaderListSize: ("maxHeaderListSize", Just),
+}
+
+
+def _with_setting(settings: Settings, setting: (SettingsKey; int)) -> Settings:
+    key, value = setting
+    if key not in _FIELDS:
+        return settings
+    name, convert = _FIELDS[key]
+    return settings._replace(**{name: convert(value)})
+
+
+def fromSettingsList(settings: Settings, changes: SettingsList) -> Settings =
+    """
+    fromSettingsList :: Settings -> SettingsList -> Settings
+    """
+    reduce(_with_setting, changes, settings)
+
+
+case def _number:
+    type(value: T.Any) -> int
+    case(Just(n)) = n
+    case(Nothing()):
+        raise ValueError("a limit can't be taken back")
+    case(value) = int(value)
+
+
+def toSettingsList(settings: Settings, before: Settings) -> SettingsList =
+    """
+    toSettingsList :: Settings -> Settings -> SettingsList
+    -- what's different from before
+    """
+    [
+        (key, _number(getattr(settings, name)))
+        for key, (name, _) in _FIELDS.items()
+        if getattr(settings, name) != getattr(before, name)
+    ]
+
+
+case def checkSetting:
+    """Raises a ConnectionErrorIsSent if there's no such value of a setting."""
+    type(key: SettingsKey, value: int) -> None
+
+    case(==SettingsEnablePush, value if value > 1):
+        raise ConnectionErrorIsSent(ProtocolError, 0, b"enable push must be 0 or 1")
+
+    case(==SettingsInitialWindowSize, value if value > maxWindowSize):
+        raise ConnectionErrorIsSent(
+            FlowControlError, 0, b"Window size must be less than or equal to 65535"
+        )
+
+    case(
+        ==SettingsMaxFrameSize,
+        value,
+        if not defaultPayloadLength <= value <= maxPayloadLength
+    ):
+        raise ConnectionErrorIsSent(
+            ProtocolError, 0, b"Max frame size must be in between 16384 and 16777215"
+        )
+
+    case(_, _) = None
+
+
+# Reading and writing:
+
+
+def _ignored(_stream: StreamId, _table: TokenHeaderTable) -> IO[Unit] = IO.__pure__(())
+
+
+data Config(
+    confSendAll: bytes -> IO[Unit],
+    confReadN: int -> IO[bytes],
+    confSendAllWith: Maybe[(bytes, STM[T.Any]) -> IO[Either[T.Any, Unit]]] = nothing,
+    confReadNWith: Maybe[(int, STM[T.Any]) -> IO[Either[T.Any, bytes]]] = nothing,
+    confPositionReadMaker: PositionReadMaker = defaultPositionReadMaker,
+    confMySockAddr: SockAddr = SockAddrInet(0, 0),
+    confPeerSockAddr: SockAddr = SockAddrInet(0, 0),
+    confOnInformational: (StreamId, TokenHeaderTable) -> IO[Unit] = _ignored,
+    confTimeout: int = 0,
+):
+    """
+    data Config = Config {
+        confSendAll :: ByteString -> IO (),
+        confReadN :: Int -> IO ByteString,
+            -- as many bytes as asked for, or fewer at the end
+        confSendAllWith :: Maybe (ByteString -> STM () -> IO (Either () ())),
+        confReadNWith :: Maybe (Int -> STM () -> IO (Either () ByteString)),
+            -- those that stop as soon as the STM doesn't retry, if there are any
+        confPositionReadMaker :: PositionReadMaker,
+        confMySockAddr :: SockAddr,
+        confPeerSockAddr :: SockAddr,
+        confOnInformational :: StreamId -> TokenHeaderTable -> IO (),
+            -- what a client does about responses before the real one
+        confTimeout :: Int
+            -- in microseconds, or 0 for none
+    }
+    -- how a connection reads and writes
+    """
+
+
+class _Reading:
+    """Reads so many bytes at a time from a socket, which gives any number."""
+
+    def __init__(self, sock: Socket):
+        self.sock = sock  # NOQA (it's a class for what it has left)
+        self.left = b""  # NOQA (as above)
+
+    def read(self, n: int, giveUp: STM[T.Any]) -> Either[T.Any, bytes] = (
+        self._more(n, [self.left], len(self.left), giveUp)
+    )
+
+    def _more(
+        self,
+        n: int,
+        pieces: T.List[bytes],
+        size: int,
+        giveUp: STM[T.Any],
+    ) -> Either[T.Any, bytes]:
+        if size >= n:
+            return Right(self._taken(n, b"".join(pieces)))
+        match unIO(recvWith(self.sock, max(65536, n - size), giveUp)):
+            case Right(==b""):
+                return Right(self._taken(n, b"".join(pieces)))
+            case Right(piece):
+                return self._more(n, [*pieces, piece], size + len(piece), giveUp)
+            case stopped:
+                self._taken(0, b"".join(pieces))
+                return stopped
+
+    def _taken(self, n: int, data: bytes) -> bytes:
+        self.left = data[n:]  # NOQA (it's a class for this)
+        return data[:n]
+
+
+def allocSimpleConfig(sock: Socket, bufferSize: int) -> IO[Config] =
+    """
+    allocSimpleConfig :: Socket -> BufferSize -> IO Config
+    -- (there's no buffer here, whatever size is asked for)
+    """
+    allocSimpleConfig_(sock, bufferSize, 0)
+
+
+def allocSimpleConfig_(sock: Socket, _bufferSize: int, timeout: int) -> IO[Config] =
+    """
+    allocSimpleConfig' :: Socket -> BufferSize -> Int -> IO Config
+    -- with a timeout in microseconds
+    """
+    IO(() => configOf(sock, timeout))
+
+
+def configOf(sock: Socket, timeout: int) -> Config = Config(
+    data => sendAllWith(sock, data, _NEVER).__fmap__(_sent => ()),
+    n => IO(() => either(const(b""), ident, reading.read(n, _NEVER))),
+    Just(sendAllWith$(sock)),
+    Just((n, giveUp) => IO(() => reading.read(n, giveUp))),
+    confMySockAddr=unIO(getSocketName(sock)),
+    confPeerSockAddr=unIO(getPeerName(sock)),
+    confTimeout=timeout,
+) where:
+    reading = _Reading(sock)
+
+
+_NEVER: STM[T.Any] = STM.__empty__()
+
+
+def freeSimpleConfig(_config: Config) -> IO[Unit] =
+    """
+    freeSimpleConfig :: Config -> IO ()
+    -- (which does nothing here)
+    """
+    IO.__pure__(())
+
+
+def _given_up[A](action: IO[A], giveUp: STM[T.Any]) -> A?:
+    """Runs what can't give up in a thread of its own, which can be left behind."""
+    result: TVar[Maybe[Either[BaseException, A]]] = TVar(nothing)
+    thread = unIO(forkIO(try_(action, BaseException).__bind__(
+        outcome => atomically(writeTVar(result, Just(outcome)))
+    )))
+    match unIO(atomically(_result_of(result) `orElse` giveUp.__fmap__(const(None)))):
+        case None:
+            unIO(forkIO(killThread(thread)))
+            return None
+        case Left(err):
+            raise err
+        case Right(x):
+            return x
+
+
+@do
+async def _result_of(result: TVar[Maybe[T.Any]]) -> STM[T.Any]:
+    outcome = await readTVar(result)
+    return STM.__pure__(outcome.x) if outcome `isinstance` Just else STM.__empty__()
+
+
+def readNGivingUp(config: Config, n: int, giveUp: STM[T.Any]) -> bytes?:
+    """Reads, unless a transaction stops retrying first, which gives None."""
+    match config.confReadNWith:
+        case Just(readWith):
+            return either(const(None), ident, unIO(readWith(n, giveUp)))
+        case Nothing():
+            return _given_up(config.confReadN(n), giveUp)
+
+
+def sendAllGivingUp(config: Config, data: bytes, giveUp: STM[T.Any]) -> bool:
+    """Writes, and says whether it did, rather than giving up."""
+    match config.confSendAllWith:
+        case Just(sendWith):
+            return unIO(sendWith(data, giveUp)) `isinstance` Right
+        case Nothing():
+            return _given_up(config.confSendAll(data), giveUp) is not None

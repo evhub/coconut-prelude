@@ -1,0 +1,299 @@
+"""
+Network.HTTP.Semantics.Server (the http-semantics package): a server's
+requests and responses.
+
+    @do
+    async def server(req: Request, aux: Aux, respond: Respond) -> IO[Unit]:
+        body = await getRequestBodyChunk(req)
+        return respond(responseBuilder(ok200, [], byteString(body)), [])
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.IORef import readIORef
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable, getFieldValue
+from prelude.Network.HTTP.Semantics.Status import setStatus
+from prelude.Network.HTTP.Semantics.Token import (
+    Token, tokenAuthority, tokenMethod, tokenPath, tokenScheme,
+)
+from prelude.Network.HTTP.Semantics.Types import (
+    AnyNextTrailersMaker,
+    Authority,
+    ByteCount,
+    FileOffset,
+    FileSpec,
+    InpObj,
+    NextTrailersMaker,
+    OutBody,
+    OutBodyBuilder,
+    OutBodyFile,
+    OutBodyIface,
+    OutBodyNone,
+    OutBodyStreaming,
+    OutBodyStreamingIface,
+    OutObj,
+    Path,
+    Scheme,
+    StreamCancelled,
+    StreamOutOfScope,
+    StreamPushedFinal,
+    StreamTerminated,
+    Trailers,
+    TrailersMaker,
+    defaultTrailersMaker,
+)
+from prelude.Network.HTTP.Types.Header import ResponseHeaders
+from prelude.Network.HTTP.Types.Method import Method
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.Socket.Types import SockAddr, SockAddrInet
+
+
+data Request(inpObj: InpObj):
+    """
+    newtype Request
+    """
+
+
+data Response(outObj: OutObj):
+    """
+    newtype Response
+    """
+
+
+data PushPromise(promiseRequestPath: bytes, promiseResponse: Response):
+    """
+    data PushPromise = PushPromise {promiseRequestPath :: ByteString, promiseResponse :: Response}
+    -- an answer to a request that the client would make next
+    """
+
+
+data Aux(
+    auxMySockAddr: SockAddr,
+    auxPeerSockAddr: SockAddr,
+    auxSendInformational: (Status, ResponseHeaders) -> IO[Unit],
+):
+    """
+    data Aux = Aux {
+        auxMySockAddr :: SockAddr,
+        auxPeerSockAddr :: SockAddr,
+        auxSendInformational :: Status -> ResponseHeaders -> IO ()
+            -- a response before the real one, such as 103 Early Hints
+    }
+    """
+
+
+#: defaultAux :: Aux
+defaultAux: Aux = Aux(
+    SockAddrInet(0, 0), SockAddrInet(0, 0), (_status, _headers) => IO.__pure__(())
+)
+
+#: type Respond = Response -> [PushPromise] -> IO ()
+type Respond = (Response, PushPromise[]) -> IO[Unit]
+#: type Server = Request -> Aux -> (Response -> [PushPromise] -> IO ()) -> IO ()
+type Server = (Request, Aux, Respond) -> IO[T.Any]
+
+
+# Requests:
+
+
+def _field(token: Token, req: Request) -> Maybe[bytes] = getFieldValue(
+    token, req.inpObj.inpObjHeaders[1]
+)
+
+
+def requestMethod(req: Request) -> Maybe[Method] =
+    """
+    requestMethod :: Request -> Maybe Method
+    """
+    _field(tokenMethod, req)
+
+
+def requestPath(req: Request) -> Maybe[Path] =
+    """
+    requestPath :: Request -> Maybe Path
+    """
+    _field(tokenPath, req)
+
+
+def requestAuthority(req: Request) -> Maybe[Authority] =
+    """
+    requestAuthority :: Request -> Maybe Authority
+    """
+    _field(tokenAuthority, req).__fmap__(.decode("utf-8", "replace"))
+
+
+def requestScheme(req: Request) -> Maybe[Scheme] =
+    """
+    requestScheme :: Request -> Maybe Scheme
+    """
+    _field(tokenScheme, req)
+
+
+def requestHeaders(req: Request) -> TokenHeaderTable =
+    """
+    requestHeaders :: Request -> TokenHeaderTable
+    """
+    req.inpObj.inpObjHeaders
+
+
+def requestBodySize(req: Request) -> Maybe[int] =
+    """
+    requestBodySize :: Request -> Maybe Int
+    -- what content-length says
+    """
+    req.inpObj.inpObjBodySize
+
+
+def getRequestBodyChunk(req: Request) -> IO[bytes] =
+    """
+    getRequestBodyChunk :: Request -> IO ByteString
+    -- b"" at the end
+    """
+    req.inpObj.inpObjBody.__fmap__(.[0])
+
+
+def getRequestBodyChunk_(req: Request) -> IO[(bytes; bool)] =
+    """
+    getRequestBodyChunk' :: Request -> IO (ByteString, Bool)
+    -- with whether it's the last
+    """
+    req.inpObj.inpObjBody
+
+
+def getRequestTrailers(req: Request) -> IO[Maybe[TokenHeaderTable]] =
+    """
+    getRequestTrailers :: Request -> IO (Maybe TokenHeaderTable)
+    -- once the body has been read
+    """
+    readIORef(req.inpObj.inpObjTrailers)
+
+
+# Responses:
+
+
+def _response(
+    status: Status,
+    headers: ResponseHeaders,
+    body: OutBody,
+) -> Response = Response(
+    OutObj(setStatus(status, headers), body)
+)
+
+
+def responseNoBody(status: Status, headers: ResponseHeaders) -> Response =
+    """
+    responseNoBody :: Status -> ResponseHeaders -> Response
+    """
+    _response(status, headers, OutBodyNone())
+
+
+def responseFile(status: Status, headers: ResponseHeaders, spec: FileSpec) -> Response =
+    """
+    responseFile :: Status -> ResponseHeaders -> FileSpec -> Response
+    """
+    _response(status, headers, OutBodyFile(spec))
+
+
+def responseBuilder(
+    status: Status,
+    headers: ResponseHeaders,
+    builder: Builder,
+) -> Response =
+    """
+    responseBuilder :: Status -> ResponseHeaders -> Builder -> Response
+    """
+    _response(status, headers, OutBodyBuilder(builder))
+
+
+def responseStreaming(
+    status: Status,
+    headers: ResponseHeaders,
+    body: (Builder -> IO[Unit], IO[Unit]) -> IO[T.Any],
+) -> Response =
+    """
+    responseStreaming :: Status -> ResponseHeaders -> ((Builder -> IO ()) -> IO () -> IO ()) -> Response
+    -- the body is given an action that adds to it, and one that sends what was added
+    """
+    _response(status, headers, OutBodyStreaming(body))
+
+
+def responseStreamingIface(
+    status: Status,
+    headers: ResponseHeaders,
+    body: OutBodyIface -> IO[T.Any],
+) -> Response =
+    """
+    responseStreamingIface :: Status -> ResponseHeaders -> (OutBodyIface -> IO ()) -> Response
+    """
+    _response(status, headers, OutBodyStreamingIface(body))
+
+
+def responseBodySize(res: Response) -> Maybe[int] =
+    """
+    responseBodySize :: Response -> Maybe Int
+    -- a file's
+    """
+    Just(body.spec.size) if body `isinstance` OutBodyFile else nothing where:
+        body = res.outObj.outObjBody
+
+
+def setResponseTrailersMaker(res: Response, maker: TrailersMaker) -> Response =
+    """
+    setResponseTrailersMaker :: Response -> TrailersMaker -> Response
+    """
+    Response(res.outObj._replace(outObjTrailers=maker))
+
+
+def pushPromise(path: bytes, res: Response, _weight: int) -> PushPromise =
+    """
+    pushPromise :: ByteString -> Response -> Int -> PushPromise
+    """
+    PushPromise(path, res)
+
+
+__all__ = [
+    "AnyNextTrailersMaker",
+    "Authority",
+    "Aux",
+    "ByteCount",
+    "defaultAux",
+    "defaultTrailersMaker",
+    "FileOffset",
+    "FileSpec",
+    "getRequestBodyChunk",
+    "getRequestBodyChunk_",
+    "getRequestTrailers",
+    "Method",
+    "NextTrailersMaker",
+    "OutBodyIface",
+    "Path",
+    "pushPromise",
+    "PushPromise",
+    "Request",
+    "requestAuthority",
+    "requestBodySize",
+    "requestHeaders",
+    "requestMethod",
+    "requestPath",
+    "requestScheme",
+    "Respond",
+    "Response",
+    "responseBodySize",
+    "responseBuilder",
+    "responseFile",
+    "responseNoBody",
+    "responseStreaming",
+    "responseStreamingIface",
+    "Scheme",
+    "Server",
+    "setResponseTrailersMaker",
+    "StreamCancelled",
+    "StreamOutOfScope",
+    "StreamPushedFinal",
+    "StreamTerminated",
+    "Trailers",
+    "TrailersMaker",
+]

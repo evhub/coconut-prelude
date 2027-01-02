@@ -1,0 +1,87 @@
+"""
+Network.GRPC.Spec.Messages (the grpc-spec package's LengthPrefixed): messages
+as they're sent, after whether they're compressed and how long they are.
+"""
+
+import struct as _struct
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Network.GRPC.Spec.Compression import Compression
+
+
+data OutboundMeta(outboundEnableCompression: bool = True):
+    """
+    data OutboundMeta = OutboundMeta {outboundEnableCompression :: Bool}
+    -- whether a message may be compressed (which secrets next to what somebody
+    --  else has chosen shouldn't be)
+    """
+    __record_syntax__ = True
+
+
+data InboundMeta(inboundCompressedSize: Maybe[int], inboundUncompressedSize: int):
+    """
+    data InboundMeta = InboundMeta {
+        inboundCompressedSize :: Maybe Word32,  -- if it was compressed
+        inboundUncompressedSize :: Word32
+    }
+    """
+    __record_syntax__ = True
+
+
+_PREFIX = _struct.Struct(">BI")
+
+
+def buildMessage(compression: Compression, meta: OutboundMeta, message: bytes) -> bytes =
+    """
+    buildInput, buildOutput :: Compression -> (OutboundMeta, ByteString) -> ByteString
+    """
+    _PREFIX.pack(int(isShorter), len(sent)) + sent where:
+        compressed = (
+            compression.compress(message)
+            if meta.outboundEnableCompression
+            and compression.uncompressedSizeThreshold(len(message))
+            else message
+        )
+        isShorter = len(compressed) < len(message)
+        sent = compressed if isShorter else message
+
+
+def parseMessage(
+    compression: Compression,
+    received: bytes,
+) -> Maybe[(Either[str, (InboundMeta; bytes)]; bytes)]:
+    """
+    parseInput, parseOutput :: Compression -> Parser String (InboundMeta, ByteString)
+    -- the first message, and what's after it, once all of it is there
+    """
+    if len(received) < _PREFIX.size:
+        return nothing
+    isCompressed, size = _PREFIX.unpack_from(received)
+    end = _PREFIX.size + size
+    if len(received) < end:
+        return nothing
+    message = received[_PREFIX.size : end]
+    return Just((
+        _decompressed(compression, message) if isCompressed
+        else Right((InboundMeta(nothing, size), message)),
+        received[end:],
+    ))
+
+
+def _decompressed(
+    compression: Compression,
+    message: bytes,
+) -> Either[str, (InboundMeta; bytes)]:
+    try:
+        plain = compression.decompress(message)
+    except Exception as err:
+        return Left(f"{compression.compressionId}: {err}")
+    return Right((InboundMeta(Just(len(message)), len(plain)), plain))
+
+
+__all__ = [
+    "buildMessage",
+    "InboundMeta",
+    "OutboundMeta",
+    "parseMessage",
+]

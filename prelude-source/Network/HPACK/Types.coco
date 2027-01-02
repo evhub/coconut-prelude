@@ -1,0 +1,131 @@
+"""
+Network.HPACK.Types: what the rest of HPACK is about.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+
+
+#: type Index = Int
+type Index = int
+#: type Size = Int
+type Size = int
+
+
+@deriving(Ord)
+union HIndex:
+    """
+    data HIndex = SIndex Int | DIndex Int
+    -- a place in the static table, or in the dynamic one
+    """
+    data SIndex(index: int)
+    data DIndex(index: int)
+
+
+union CompressionAlgo:
+    """
+    data CompressionAlgo = Naive | Static | Linear
+    -- by no table, by the static one, or by both
+    """
+    data Naive()
+    data Static()
+    data Linear()
+
+
+data EncodeStrategy(compressionAlgo: CompressionAlgo, useHuffman: bool):
+    """
+    data EncodeStrategy = EncodeStrategy {compressionAlgo :: CompressionAlgo, useHuffman :: Bool}
+    """
+
+
+#: defaultEncodeStrategy :: EncodeStrategy
+#: -- EncodeStrategy(Linear(), False)
+defaultEncodeStrategy: EncodeStrategy = EncodeStrategy(Linear(), False)
+
+
+class DecodeError(Exception):
+    """
+    data DecodeError = IndexOverrun Index | EosInTheMiddle | IllegalEos | TooLongEos
+                     | TooLargeInteger | TooSmallTableSize | TooLargeTableSize
+                     | IllegalTableSizeUpdate | HeaderBlockTruncated | IllegalHeaderName
+                     | TooLargeHeader
+    -- an exception
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(DecodeError, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class IndexOverrun(DecodeError):
+    """IndexOverrun :: Index -> DecodeError -- there's nothing in the tables there"""
+
+
+class EosInTheMiddle(DecodeError):
+    """EosInTheMiddle :: DecodeError"""
+
+
+class IllegalEos(DecodeError):
+    """IllegalEos :: DecodeError -- a string that doesn't end in ones"""
+
+
+class TooLongEos(DecodeError):
+    """TooLongEos :: DecodeError -- a string that ends in more than 7 bits of padding"""
+
+
+class TooLargeInteger(DecodeError):
+    """TooLargeInteger :: DecodeError"""
+
+
+class TooSmallTableSize(DecodeError):
+    """TooSmallTableSize :: DecodeError"""
+
+
+class TooLargeTableSize(DecodeError):
+    """TooLargeTableSize :: DecodeError -- larger than this side allowed"""
+
+
+class IllegalTableSizeUpdate(DecodeError):
+    """IllegalTableSizeUpdate :: DecodeError -- one that isn't at the start"""
+
+
+class HeaderBlockTruncated(DecodeError):
+    """HeaderBlockTruncated :: DecodeError"""
+
+
+class IllegalHeaderName(DecodeError):
+    """IllegalHeaderName :: DecodeError"""
+
+
+class TooLargeHeader(DecodeError):
+    """TooLargeHeader :: DecodeError -- too many fields, or too large a list"""
+
+
+__all__ = [
+    "CompressionAlgo",
+    "DecodeError",
+    "defaultEncodeStrategy",
+    "DIndex",
+    "EncodeStrategy",
+    "EosInTheMiddle",
+    "HeaderBlockTruncated",
+    "HIndex",
+    "IllegalEos",
+    "IllegalHeaderName",
+    "IllegalTableSizeUpdate",
+    "Index",
+    "IndexOverrun",
+    "Linear",
+    "Naive",
+    "SIndex",
+    "Size",
+    "Static",
+    "TooLargeHeader",
+    "TooLargeInteger",
+    "TooLargeTableSize",
+    "TooLongEos",
+    "TooSmallTableSize",
+]

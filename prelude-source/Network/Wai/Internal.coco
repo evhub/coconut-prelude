@@ -63,12 +63,14 @@ data Request(
     requestBody: IO[bytes] = IO.__pure__(b""),
     vault: Vault = _no_vault,
     requestBodyLength: RequestBodyLength = KnownLength(0),
+    requestSendEarlyHints: ResponseHeaders -> IO[Unit] = const(IO.__pure__(())),
 ):
     """
     data Request = Request {requestMethod :: Method, rawPathInfo :: ByteString, pathInfo :: [Text], queryString :: Query, ...}
     -- pathInfo is the path's segments, decoded. requestBody gives the next
     --  piece of the body, or b"" at the end. The vault is for middleware to
-    --  put things in for the application.
+    --  put things in for the application. requestSendEarlyHints sends headers
+    --  before the response, such as links to what the page needs.
     """
 
     def _header(self, name: T.Any) -> Maybe[bytes] = lookup(name, self.requestHeaders)
@@ -91,6 +93,7 @@ data Request(
             shown = [
                 (name, hidden[name] if name in hidden else show(x))
                 for name, x in zip(self._fields, self)
+                if name != "requestSendEarlyHints"
             ]
 
     def __repr__(self) -> str = self.__show__()

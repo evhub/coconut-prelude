@@ -1,0 +1,382 @@
+"""
+Network.GRPC.Internal: the two halves of a call, which are the same for a
+client and a server (the grapesy package's Network.GRPC.Util.Session).
+
+Messages are sent by the thread that sends them, and read by the one that wants
+them, with what HTTP/2 gives a body's function and a request's handler. So
+those only keep the stream open, until everything is sent, or nobody wants any
+more of it.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
+from prelude.Control.Exception import mask_, throwIO
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    newTVarIO,
+    readTVar,
+    throwSTM,
+    writeTVar,
+)
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Network.GRPC.Spec.Compression import Compression
+from prelude.Network.GRPC.Spec.Messages import (
+    InboundMeta, OutboundMeta, buildMessage, parseMessage,
+)
+from prelude.Network.GRPC.Spec.Status import GrpcException, GrpcInternal
+from prelude.Network.HTTP.Semantics.Types import OutBodyIface
+
+
+# What goes wrong:
+
+
+class ProtocolException(Exception):
+    """
+    data ProtocolException rpc = TooFewInputs
+                               | TooManyInputs (Input rpc)
+                               | TooFewOutputs (ResponseTrailingMetadata rpc)
+                               | TooManyOutputs (Output rpc)
+                               | UnexpectedTrailersOnly (ResponseTrailingMetadata rpc)
+    -- an exception: there weren't as many messages as somebody counted on
+    """
+
+
+class TooFewInputs(ProtocolException):
+    """TooFewInputs :: ProtocolException rpc"""
+
+
+class TooManyInputs(ProtocolException):
+    """TooManyInputs :: Input rpc -> ProtocolException rpc"""
+
+
+class TooFewOutputs(ProtocolException):
+    """TooFewOutputs :: ResponseTrailingMetadata rpc -> ProtocolException rpc"""
+
+
+class TooManyOutputs(ProtocolException):
+    """TooManyOutputs :: Output rpc -> ProtocolException rpc"""
+
+
+class UnexpectedTrailersOnly(ProtocolException):
+    """UnexpectedTrailersOnly :: ResponseTrailingMetadata rpc -> ProtocolException rpc"""
+
+
+class SendAfterFinal(Exception):
+    """
+    data SendAfterFinal = SendAfterFinal
+    -- an exception: something was sent after what was said to be the last thing
+    """
+
+
+class RecvAfterFinal(Exception):
+    """
+    data RecvAfterFinal = RecvAfterFinal
+    -- an exception: something was read after the end
+    """
+
+
+class CallSetupUnsupportedCompression(Exception):
+    """
+    CallSetupUnsupportedCompression :: CompressionId -> CallSetupFailure
+    -- an exception: the other side compresses in a way that it wasn't offered
+    """
+
+
+# What's sent:
+
+
+data Outgoing(
+    # (what a body's function is given, once it's called)
+    iface: TVar[Maybe[OutBodyIface]],
+    isFinal: IORef[bool],
+    # (that the function can return, with whether everything was sent)
+    isOver: TVar[Maybe[bool]],
+)
+
+
+_NO_IFACE: Maybe[OutBodyIface] = Nothing()
+_NOT_OVER: Maybe[bool] = Nothing()
+
+
+@do
+async def newOutgoing() -> IO[Outgoing]:
+    iface = await newTVarIO(_NO_IFACE)
+    isFinal = await newIORef(False)
+    isOver = await newTVarIO(_NOT_OVER)
+    return IO.__pure__(Outgoing(iface, isFinal, isOver))
+
+
+@do
+async def sendingBody(out: Outgoing, iface: OutBodyIface) -> IO[T.Any]:
+    """The body's function: others send, for as long as it runs."""
+    await atomically(writeTVar(out.iface, Just(iface)))
+    isWhole = await atomically(_whether_over(out))
+    return IO.__pure__(()) if isWhole else iface.outBodyCancel(nothing)
+
+
+@do
+async def _whether_over(out: Outgoing) -> STM[bool]:
+    isOver = await readTVar(out.isOver)
+    return STM.__pure__(isOver.x) if isOver `isinstance` Just else STM.__empty__()
+
+
+@do
+async def stopSending(out: Outgoing, isWhole: bool) -> STM[T.Any]:
+    """Lets the body's function return, if nothing else did before."""
+    before = await readTVar(out.isOver)
+    return (
+        writeTVar(out.isOver, Just(isWhole))
+        if before `isinstance` Nothing
+        else STM.__pure__(())
+    )
+
+
+@do
+async def _sending_to(out: Outgoing, failed: STM[OutBodyIface]) -> STM[OutBodyIface]:
+    iface = await readTVar(out.iface)
+    return STM.__pure__(iface.x) if iface `isinstance` Just else failed
+
+
+@do
+async def sendBytes(
+    out: Outgoing,
+    failed: STM[T.Any],
+    data: bytes,
+    isLast: bool,
+) -> IO[Unit]:
+    """
+    Sends bytes, once it's possible, or the STM throws an exception. That it's
+    the last thing is noted before it's sent, since that can be interrupted.
+    """
+    if await readIORef(out.isFinal):
+        return throwIO(SendAfterFinal())
+    iface = await atomically(_sending_to(out, failed))
+    if not isLast:
+        return iface.outBodyPush(byteString(data))
+    await writeIORef(out.isFinal, True)
+    await iface.outBodyPushFinal(byteString(data))
+    await atomically(stopSending(out, True))
+    return IO.__pure__(())
+
+
+def sendMessage(
+    out: Outgoing,
+    failed: STM[T.Any],
+    compression: Compression,
+    meta: OutboundMeta,
+    message: bytes,
+    isLast: bool,
+) -> IO[Unit] = sendBytes(
+    out, failed, buildMessage(compression, meta, message), isLast
+)
+
+
+# What's received:
+
+
+data _Received(
+    # (pieces that haven't been put together, and how long they are)
+    pieces: T.Tuple[bytes, ...] = (),
+    size: int = 0,
+    isOver: bool = False,  # that nothing else comes
+    isTold: bool = False,  # that somebody has been told so
+)
+
+
+data Incoming[E](
+    compression: Compression,
+    chunk: IO[(bytes; bool)],
+    end: IO[E],  # what there is to know at the end
+    lock: MVar[Unit],
+    received: IORef[_Received],
+)
+
+
+@do
+async def newIncoming[E](
+    compression: Compression,
+    chunk: IO[(bytes; bool)],
+    end: IO[E],
+) -> IO[Incoming[E]]:
+    lock = await newMVar(())
+    received = await newIORef(_Received())
+    return IO.__pure__(Incoming(compression, chunk, end, lock, received))
+
+
+def _needed(received: _Received) -> int:
+    """How long the next message is, as far as that's known."""
+    start = received.pieces[0] if received.pieces else b""
+    return 5 + int.from_bytes(start[1:5], "big") if len(start) >= 5 else 5
+
+
+def _with_chunk(chunk: bytes, isLast: bool, received: _Received) -> _Received:
+    pieces = received.pieces + ((chunk,) if chunk else ())
+    # (so that the first one says how long a message is)
+    joined = (
+        (b"".join(pieces),) if len(pieces) > 1 and len(pieces[0]) < 5 else pieces
+    )
+    return _Received(joined, received.size + len(chunk), isLast, received.isTold)
+
+
+def _read(incoming: Incoming[T.Any]) -> IO[T.Any] =
+    # (an exception can't arrive after something has been taken off the stream,
+    #  and before it's here)
+    mask_(incoming.chunk.__bind__(read => modifyIORef(
+        incoming.received, _with_chunk$(read[0], read[1])
+    )))
+
+
+@do
+async def _next(incoming: Incoming[T.Any]) -> IO[Maybe[(InboundMeta; bytes)]]:
+    received = await readIORef(incoming.received)
+    if received.size < _needed(received) and not received.isOver:
+        await _read(incoming)
+        return _next(incoming)
+    if received.size == 0:
+        return IO.__pure__(nothing)
+    parsed = parseMessage(incoming.compression, b"".join(received.pieces))
+    if parsed `isinstance` Nothing:
+        return throwIO(GrpcException(
+            GrpcInternal(), Just("The stream ended in the middle of a message")
+        ))
+    result, rest = parsed.x
+    await writeIORef(incoming.received, received._replace(
+        pieces=(rest,) if rest else (), size=len(rest)
+    ))
+    match result:
+        case Right(message):
+            return IO.__pure__(Just(message))
+        case Left(reason):
+            return throwIO(GrpcException(
+                GrpcInternal(), Just(f"Could not decompress a message: {reason}")
+            ))
+
+
+@do
+async def _told(incoming: Incoming[T.Any]) -> IO[T.Any]:
+    """What there is to know at the end, which is only told once."""
+    if (await readIORef(incoming.received)).isTold:
+        return throwIO(RecvAfterFinal())
+    await modifyIORef(incoming.received, ._replace(isTold=True))
+    return incoming.end
+
+
+def recvEither[E](
+    incoming: Incoming[E],
+) -> IO[Either[E, (InboundMeta; bytes)]] =
+    """The next message, or the end."""
+    withMVar(incoming.lock, _ => _either(incoming))
+
+
+@do
+async def _either[E](incoming: Incoming[E]) -> IO[Either[E, (InboundMeta; bytes)]]:
+    message = await _next(incoming)
+    return (
+        IO.__pure__(Right(message.x))
+        if message `isinstance` Just
+        else _told(incoming).__fmap__(Left)
+    )
+
+
+@do
+async def _both[E](
+    incoming: Incoming[E],
+) -> IO[(Maybe[(InboundMeta; bytes)]; Maybe[E])]:
+    message = await _next(incoming)
+    received = await readIORef(incoming.received)
+    isEnd = message `isinstance` Nothing or received.isOver and received.size == 0
+    end = await (_told(incoming).__fmap__(Just) if isEnd else IO.__pure__(nothing))
+    return IO.__pure__((message, end))
+
+
+def recvBoth[E](
+    incoming: Incoming[E],
+) -> IO[(Maybe[(InboundMeta; bytes)]; Maybe[E])] =
+    """The next message and the end, if it's known to be the last one."""
+    withMVar(incoming.lock, _ => _both(incoming))
+
+
+@do
+async def skipAll(incoming: Incoming[T.Any]) -> IO[T.Any]:
+    """Reads all that's still coming, and throws it away."""
+    return withMVar(incoming.lock, _ => _skip(incoming))
+
+
+@do
+async def _skip(incoming: Incoming[T.Any]) -> IO[T.Any]:
+    if (await readIORef(incoming.received)).isOver:
+        return incoming.end
+    await _read(incoming)
+    await modifyIORef(incoming.received, ._replace(pieces=(), size=0))
+    return _skip(incoming)
+
+
+def isFinished(incoming: Incoming[T.Any]) -> IO[bool] =
+    """Whether there's nothing that hasn't been read."""
+    readIORef(incoming.received).__fmap__(
+        received => received.isTold or received.isOver and received.size == 0
+    )
+
+
+# Exceptions that end a call from the outside:
+
+
+type Failure = TVar[Maybe[BaseException]]
+
+_NO_FAILURE: Maybe[BaseException] = Nothing()
+
+
+def newFailure() -> IO[Failure] = newTVarIO(_NO_FAILURE)
+
+
+@do
+async def failWith(failure: Failure, err: BaseException) -> STM[T.Any]:
+    before = await readTVar(failure)
+    return (
+        writeTVar(failure, Just(err))
+        if before `isinstance` Nothing
+        else STM.__pure__(())
+    )
+
+
+@do
+async def unlessFailed(failure: Failure) -> STM[T.Any]:
+    """Waits until there's a failure, and throws it."""
+    err = await readTVar(failure)
+    return throwSTM(err.x) if err `isinstance` Just else STM.__empty__()
+
+
+__all__ = [
+    "CallSetupUnsupportedCompression",
+    "Failure",
+    "failWith",
+    "Incoming",
+    "isFinished",
+    "newFailure",
+    "newIncoming",
+    "newOutgoing",
+    "Outgoing",
+    "ProtocolException",
+    "RecvAfterFinal",
+    "recvBoth",
+    "recvEither",
+    "SendAfterFinal",
+    "sendBytes",
+    "sendingBody",
+    "sendMessage",
+    "skipAll",
+    "stopSending",
+    "TooFewInputs",
+    "TooFewOutputs",
+    "TooManyInputs",
+    "TooManyOutputs",
+    "UnexpectedTrailersOnly",
+    "unlessFailed",
+]

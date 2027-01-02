@@ -1,0 +1,348 @@
+"""
+Network.Wai.Handler.Warp.Settings: what can be chosen about a server.
+"""
+
+import socket as _socket
+import traceback as _traceback
+import typing as T
+
+from prelude.Control.Exception import SomeAsyncException
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types.Header import Header, ResponseHeaders, hContentType
+from prelude.Network.HTTP.Types.Status import (
+    Status,
+    badRequest400,
+    internalServerError500,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    BadThingHappen, ConnectionIsClosed, ConnectionIsReset, ConnectionIsTimeout,
+)
+from prelude.Network.Wai import Request, Response, SockAddr, responseLBS
+from prelude.System.IO import hPutStr, stderr
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+
+
+#: type Port = Int
+type Port = int
+#: type HostPreference
+#: -- a host or an address, or "*" or "*4" for any IPv4 one, or "*6" for any
+#: --  IPv6 one
+type HostPreference = str
+
+#: warpVersion :: String
+warpVersion: str = "3.4.7"
+
+
+class InvalidRequest(Exception):
+    """
+    data InvalidRequest = NotEnoughLines [String] | BadFirstLine String | NonHttp | IncompleteHeaders | OverLargeHeader | ...
+    -- what was received isn't a request, for the reason that it's given
+    """
+
+
+# Settings:
+
+
+def defaultShouldDisplayException(exc: BaseException) -> bool =
+    """
+    defaultShouldDisplayException :: SomeException -> Bool
+    -- not if it only says that the client went away, or sent something
+    --  that isn't a request
+    """
+    (
+        defaultShouldDisplayException(exc.error)
+        if exc `isinstance` BadThingHappen
+        else not exc `isinstance` (
+            SomeAsyncException,
+            InvalidRequest,
+            ConnectionError,
+            TimeoutError,
+            _socket.timeout,  # (the same from 3.10)
+            ConnectionIsClosed,
+            ConnectionIsTimeout,
+            ConnectionIsReset,
+        )
+    )
+
+
+def defaultOnException(req: Maybe[Request], exc: BaseException) -> IO[Unit] =
+    """
+    defaultOnException :: Maybe Request -> SomeException -> IO ()
+    -- prints it, with where it's from, to stderr
+    """
+    hPutStr(stderr, "".join(_traceback.format_exception(type(exc), exc, exc.__traceback__))) if (
+        defaultShouldDisplayException(exc)
+    ) else IO.__pure__(())
+
+
+def defaultOnExceptionResponse(exc: BaseException) -> Response =
+    """
+    defaultOnExceptionResponse :: SomeException -> Response
+    -- which doesn't say what went wrong, as that could be a secret
+    """
+    responseLBS(badRequest400, plainText, b"Bad Request") if exc `isinstance` InvalidRequest else (
+        responseLBS(internalServerError500, plainText, b"Something went wrong")
+    )
+
+
+def exceptionResponseForDebug(exc: BaseException) -> Response =
+    """
+    exceptionResponseForDebug :: SomeException -> Response
+    -- which does say
+    """
+    responseLBS(
+        internalServerError500,
+        plainText,
+        f"Exception: {type(exc).__name__}: {exc}".encode(),
+    )
+
+
+plainText: Header[] = [(hContentType, b"text/plain; charset=utf-8")]
+
+
+data Settings(
+    settingsPort: Port = 3000,
+    settingsHost: HostPreference = "*4",
+    settingsOnException: (Maybe[Request], BaseException) -> IO[
+        Unit
+    ] = defaultOnException,
+    settingsOnExceptionResponse: BaseException -> Response = defaultOnExceptionResponse,
+    settingsOnOpen: SockAddr -> IO[bool] = const(IO.__pure__(True)),
+    settingsOnClose: SockAddr -> IO[Unit] = const(IO.__pure__(())),
+    settingsTimeout: int = 30,
+    settingsBeforeMainLoop: IO[T.Any] = IO.__pure__(()),
+    settingsNoParsePath: bool = False,
+    settingsInstallShutdownHandler: IO[Unit] -> IO[T.Any] = const(IO.__pure__(())),
+    settingsServerName: bytes = b"Warp/" + warpVersion.encode(),
+    settingsMaximumBodyFlush: Maybe[int] = Just(8192),
+    settingsLogger: (Request, Status, Maybe[int]) -> IO[
+        T.Any
+    ] = (_, _status, _size) => IO.__pure__(()),
+    settingsGracefulShutdownTimeout: Maybe[int] = nothing,
+    settingsAltSvc: Maybe[bytes] = nothing,
+    settingsHTTP2Enabled: bool = True,
+    settingsServerPushLogger: (Request, bytes, int) -> IO[
+        T.Any
+    ] = (_, _path, _size) => IO.__pure__(()),
+):
+    """
+    data Settings
+    -- see defaultSettings, and the functions that change one: setPort, ...
+    """
+
+    def __repr__(self) -> str = f"<Settings {self.settingsHost}:{self.settingsPort}>"
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+
+def setPort(port: Port, settings: Settings) -> Settings =
+    """
+    setPort :: Port -> Settings -> Settings
+    -- 3000 by default
+    """
+    settings._replace(settingsPort=port)
+
+
+def setHost(host: HostPreference, settings: Settings) -> Settings =
+    """
+    setHost :: HostPreference -> Settings -> Settings
+    -- which addresses to listen on: "*4", the default, is all of them, and
+    --  "127.0.0.1" is only for this computer
+    """
+    settings._replace(settingsHost=host)
+
+
+def setOnException(
+    handler: (Maybe[Request], BaseException) -> IO[Unit],
+    settings: Settings,
+) -> Settings =
+    """
+    setOnException :: (Maybe Request -> SomeException -> IO ()) -> Settings -> Settings
+    """
+    settings._replace(settingsOnException=handler)
+
+
+def setOnExceptionResponse(
+    handler: BaseException -> Response,
+    settings: Settings,
+) -> Settings =
+    """
+    setOnExceptionResponse :: (SomeException -> Response) -> Settings -> Settings
+    """
+    settings._replace(settingsOnExceptionResponse=handler)
+
+
+def setOnOpen(handler: SockAddr -> IO[bool], settings: Settings) -> Settings =
+    """
+    setOnOpen :: (SockAddr -> IO Bool) -> Settings -> Settings
+    -- called for each connection, which is closed if it gives False
+    """
+    settings._replace(settingsOnOpen=handler)
+
+
+def setOnClose(handler: SockAddr -> IO[Unit], settings: Settings) -> Settings =
+    """
+    setOnClose :: (SockAddr -> IO ()) -> Settings -> Settings
+    """
+    settings._replace(settingsOnClose=handler)
+
+
+def setTimeout(seconds: int, settings: Settings) -> Settings =
+    """
+    setTimeout :: Int -> Settings -> Settings
+    -- how many seconds to wait for the client, 30 by default
+    """
+    settings._replace(settingsTimeout=seconds)
+
+
+def setBeforeMainLoop(action: IO[T.Any], settings: Settings) -> Settings =
+    """
+    setBeforeMainLoop :: IO () -> Settings -> Settings
+    -- what to do once it's listening
+    """
+    settings._replace(settingsBeforeMainLoop=action)
+
+
+def setNoParsePath(no_parse: bool, settings: Settings) -> Settings =
+    """
+    setNoParsePath :: Bool -> Settings -> Settings
+    -- leave requests' pathInfo empty
+    """
+    settings._replace(settingsNoParsePath=no_parse)
+
+
+def setInstallShutdownHandler(
+    install: IO[Unit] -> IO[T.Any],
+    settings: Settings,
+) -> Settings =
+    """
+    setInstallShutdownHandler :: (IO () -> IO ()) -> Settings -> Settings
+    -- given an action that has the server stop listening, and end once the
+    --  connections that there are do, or once setGracefulShutdownTimeout is up
+    """
+    settings._replace(settingsInstallShutdownHandler=install)
+
+
+def setGracefulShutdownTimeout(seconds: Maybe[int], settings: Settings) -> Settings =
+    """
+    setGracefulShutdownTimeout :: Maybe Int -> Settings -> Settings
+    """
+    settings._replace(settingsGracefulShutdownTimeout=seconds)
+
+
+def setServerName(name: bytes, settings: Settings) -> Settings =
+    """
+    setServerName :: ByteString -> Settings -> Settings
+    -- for the Server header, which there isn't one of if this is empty
+    """
+    settings._replace(settingsServerName=name)
+
+
+def setMaximumBodyFlush(size: Maybe[int], settings: Settings) -> Settings =
+    """
+    setMaximumBodyFlush :: Maybe Int -> Settings -> Settings
+    -- how much of a body that the application didn't read to skip over, so
+    --  that the connection can be used again
+    """
+    settings._replace(settingsMaximumBodyFlush=size)
+
+
+def setLogger(
+    logger: (Request, Status, Maybe[int]) -> IO[T.Any],
+    settings: Settings,
+) -> Settings =
+    """
+    setLogger :: (Request -> Status -> Maybe Integer -> IO ()) -> Settings -> Settings
+    -- called for each response, with the size of its file if it has one
+    """
+    settings._replace(settingsLogger=logger)
+
+
+def setAltSvc(value: bytes, settings: Settings) -> Settings =
+    """
+    setAltSvc :: ByteString -> Settings -> Settings
+    """
+    settings._replace(settingsAltSvc=Just(value))
+
+
+def altSvc(settings: Settings) -> ResponseHeaders =
+    """The header that setAltSvc asks for."""
+    maybe([], value => [(_ALT_SVC, value)], settings.settingsAltSvc)
+
+
+_ALT_SVC = mk(b"Alt-Svc")
+
+
+def setHTTP2Disabled(settings: Settings) -> Settings =
+    """
+    setHTTP2Disabled :: Settings -> Settings
+    """
+    settings._replace(settingsHTTP2Enabled=False)
+
+
+def setServerPushLogger(
+    logger: (Request, bytes, int) -> IO[T.Any],
+    settings: Settings,
+) -> Settings =
+    """
+    setServerPushLogger :: (Request -> ByteString -> Integer -> IO ()) -> Settings -> Settings
+    -- called for each file that's pushed, with its path and size
+    """
+    settings._replace(settingsServerPushLogger=logger)
+
+
+def getPort(settings: Settings) -> Port =
+    """
+    getPort :: Settings -> Port
+    """
+    settings.settingsPort
+
+
+def getHost(settings: Settings) -> HostPreference =
+    """
+    getHost :: Settings -> HostPreference
+    """
+    settings.settingsHost
+
+
+def tell(settings: Settings, req: Maybe[Request], exc: BaseException) -> Unit =
+    unIO(settings.settingsOnException(req, exc))
+
+
+__all__ = [
+    "altSvc",
+    "defaultOnException",
+    "defaultOnExceptionResponse",
+    "defaultSettings",
+    "defaultShouldDisplayException",
+    "exceptionResponseForDebug",
+    "getHost",
+    "getPort",
+    "HostPreference",
+    "InvalidRequest",
+    "plainText",
+    "Port",
+    "setAltSvc",
+    "setBeforeMainLoop",
+    "setGracefulShutdownTimeout",
+    "setHost",
+    "setHTTP2Disabled",
+    "setInstallShutdownHandler",
+    "setLogger",
+    "setMaximumBodyFlush",
+    "setNoParsePath",
+    "setOnClose",
+    "setOnException",
+    "setOnExceptionResponse",
+    "setOnOpen",
+    "setPort",
+    "setServerName",
+    "setServerPushLogger",
+    "setTimeout",
+    "Settings",
+    "tell",
+    "warpVersion",
+]

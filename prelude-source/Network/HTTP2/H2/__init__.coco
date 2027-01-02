@@ -1,0 +1,9 @@
+"""
+Network.HTTP2.H2: what the two ends of an HTTP/2 connection share.
+
+A connection has two threads: the Receiver, which reads frames and acts on
+them, and the Sender, which writes everything. What they and the threads of
+requests know together is in TVars: a Connection (every stream that's open,
+with what's waiting to be sent on it) and, for each stream, a Receiving (what
+has come on it). Both are immutable records, which pure functions change.
+"""

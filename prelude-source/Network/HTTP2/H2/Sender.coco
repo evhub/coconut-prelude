@@ -1,0 +1,274 @@
+"""
+Network.HTTP2.H2.Sender: writes everything that a connection sends.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.types import Either, Just, Left, Nothing, Right, nothing
+from prelude.Control.Monad.STM import (
+    STM, atomically, check, modifyTVar, orElse, readTVar, writeTVar,
+)
+from prelude.Network.HPACK.Table import setLimitForEncoding
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderList
+from prelude.Network.HTTP2.Frame import (
+    FrameData,
+    FrameHeader,
+    StreamId,
+    encodeFrameHeader,
+)
+from prelude.Network.HTTP2.H2.Context import (
+    Body, Context, Outgoing, Progress, Table, without,
+)
+from prelude.Network.HTTP2.H2.Headers import encodeHeaders
+from prelude.Network.HTTP2.H2.Types import (
+    ConnectionIsClosed,
+    ConnectionIsTimeout,
+    sendAllGivingUp,
+)
+from prelude.Network.HTTP2.H2.Watchdog import isTimedOut, sending, stalled, timedOutSTM
+
+
+data Piece(
+    streamId: StreamId,
+    chunks: T.Any[],  # bytes, or views of them
+    size: int,
+    trailers: TokenHeaderList?,  # at the end of the body
+):
+    """A frame of DATA."""
+
+
+data Plan(out: Outgoing, pieces: Piece[], window: int, bodies: T.Dict[StreamId, Body]):
+    """What's sent next, and what that leaves."""
+
+
+#: how much DATA is sent at once
+_BUDGET = 65536
+
+
+def _split(chunks: T.Any[], size: int) -> (T.Any[]; T.Any[]; int):
+    """As much of some chunks as fits, the rest, and how much that is."""
+    return _splitting(chunks, size, (), 0)
+
+
+def _splitting(
+    chunks: T.Any[],
+    size: int,
+    taken: T.Any[],
+    total: int,
+) -> (T.Any[]; T.Any[]; int):
+    if not chunks or total >= size:
+        return (taken, chunks, total)
+    chunk, rest = chunks[0], chunks[1:]
+    room = size - total
+    if len(chunk) <= room:
+        return _splitting(rest, size, (*taken, chunk), total + len(chunk))
+    view = memoryview(chunk)
+    return ((*taken, view[:room]), (view[room:], *rest), size)
+
+
+def _planned(out: Outgoing) -> Plan:
+    """Everything that can be sent now, a frame at a time from each stream."""
+    last = {fields.streamId for fields in out.fields if fields.isLast}
+    bodies = {sid: body for sid, body in out.bodies.items() if sid not in last}
+    ready = [
+        sid
+        for sid, body in bodies.items()
+        if body.chunks or body.trailers `isinstance` Just
+    ]
+    return _planning(out.maxFrame, ready, _BUDGET, Plan(out, (), out.window, bodies))
+
+
+def _planning(maxFrame: int, ready: StreamId[], budget: int, plan: Plan) -> Plan:
+    if not ready or budget <= 0:
+        return plan
+    sid, others = ready[0], ready[1:]
+    body = plan.bodies[sid]
+    chunks, rest, size = _split(
+        body.chunks, max(0, min(maxFrame, body.window, plan.window, budget))
+    )
+    trailers = body.trailers.x if body.trailers `isinstance` Just and not rest else None
+    if size == 0 and trailers is None:
+        return _planning(maxFrame, others, budget, plan)
+    left = {n: b for n, b in plan.bodies.items() if n != sid}
+    return _planning(
+        maxFrame,
+        [*others, sid] if rest else others,
+        budget - size,
+        Plan(
+            plan.out,
+            (*plan.pieces, Piece(sid, chunks, size, trailers)),
+            plan.window - size,
+            # (at the end, so that the others come first the next time)
+            left
+            if trailers is not None
+            else {**left, sid: body._replace(window=body.window - size, chunks=rest)},
+        ),
+    )
+
+
+def _is_empty(plan: Plan) -> bool = not (
+    plan.pieces
+    or plan.out.controls
+    or plan.out.fields
+    or plan.out.encoderLimit `isinstance` Just
+)
+
+
+def _gave_up(ctx: Context) -> STM[T.Any] = (
+    timedOutSTM(ctx.watchdog)
+    `orElse` readTVar(ctx.abandoned).__bind__(check)
+    `orElse` ctx.giveUp
+)
+
+
+@do
+async def _next(ctx: Context, wasStalled: bool) -> STM[Either[bool, Plan]]:
+    """What to send, or else whether it's only windows that are in the way, once that changes."""
+    out = await readTVar(ctx.outgoing)
+    plan = _planned(out)
+    if _is_empty(plan):
+        isStalled = any([bool(body.chunks) for body in out.bodies.values()])
+        await check(out.isDone or isStalled != wasStalled)
+        return STM.__pure__(Left(isStalled))
+    await writeTVar(ctx.outgoing, out._replace(
+        controls=(),
+        fields=(),
+        bodies=frozendict(plan.bodies),
+        window=plan.window,
+        encoderLimit=nothing,
+    ))
+    table = await readTVar(ctx.table)
+    ended = [
+        *[fields.streamId for fields in out.fields if fields.isLast],
+        *[piece.streamId for piece in plan.pieces if piece.trailers is not None],
+    ]
+    await _noted(ctx, table, ended, plan.pieces)
+    return STM.__pure__(Right(plan))
+
+
+def _noted(
+    ctx: Context,
+    table: Table,
+    ended: StreamId[],
+    pieces: Piece[],
+) -> STM[T.Any] =
+    """Says how far streams have got, and forgets those that are over."""
+    reduce(
+        (before, sid) => before.__bind__(
+            _ => _noting(ctx, table, sid, sizes[sid], sid in ended)
+        ),
+        sizes,
+        STM.__pure__(()),
+    ) where:
+        sizes = (
+            {sid: 0 for sid in ended}
+            | collectby(.streamId, pieces, .size, reduce_func=(+))
+        )
+
+
+@do
+async def _noting(
+    ctx: Context,
+    table: Table,
+    sid: StreamId,
+    size: int,
+    isEnded: bool,
+) -> STM[T.Any]:
+    if sid not in table.streams:
+        return STM.__pure__(())
+    stream = table.streams[sid]
+    await modifyTVar(stream.progress, _sent$(size, isEnded))
+    if isEnded and not (await readTVar(stream.incoming)).isOpen:
+        await modifyTVar(ctx.table, without$(?, sid))
+    return STM.__pure__(())
+
+
+def _sent(size: int, isEnded: bool, progress: Progress) -> Progress = progress._replace(
+    queued=progress.queued - size,
+    end=(
+        Just(Right(()))
+        if isEnded and progress.end `isinstance` Nothing
+        else progress.end
+    ),
+)
+
+
+def _encoded(ctx: Context, plan: Plan) -> bytes:
+    out = plan.out
+    if out.encoderLimit `isinstance` Just:
+        unIO(setLimitForEncoding(out.encoderLimit.x, ctx.encoder))
+    return b"".join([
+        *out.controls,
+        # (in this order, since the encoder's table changes with each)
+        *[
+            encodeHeaders(
+                ctx.encoder,
+                out.maxFrame,
+                fields.streamId if fields.parent `isinstance` Nothing else fields.parent.x,
+                fields.fields,
+                fields.isLast,
+                nothing if fields.parent `isinstance` Nothing else Just(fields.streamId),
+            )
+            for fields in out.fields
+        ],
+        *flatten([_data(ctx, out.maxFrame, piece) for piece in plan.pieces]),
+    ])
+
+
+def _data(ctx: Context, maxFrame: int, piece: Piece) -> T.Any[] = (
+    *(
+        (
+            encodeFrameHeader(
+                FrameData,
+                FrameHeader(piece.size, 1 if isLast else 0, piece.streamId),
+            ),
+            *piece.chunks,
+        )
+        if isLast or piece.size
+        else ()
+    ),
+    *(
+        (
+            encodeHeaders(
+                ctx.encoder, maxFrame, piece.streamId, piece.trailers, True, nothing
+            ),
+        )
+        if piece.trailers
+        else ()
+    ),
+) where:
+    isLast = piece.trailers is not None and not piece.trailers
+
+
+def send(ctx: Context) -> BaseException?:
+    """Writes until the connection is over, and says what went wrong, if anything."""
+    result = safe_call(_send, ctx, False)
+    return result.result if result.error is None else result.error
+
+
+def _send(ctx: Context, wasStalled: bool) -> BaseException?:
+    match unIO(atomically(
+        _gave_up(ctx).__fmap__(const(None)) `orElse` _next(ctx, wasStalled)
+    )):
+        case None:
+            return _reason(ctx)
+        case Left(isStalled):
+            if unIO(atomically(readTVar(ctx.outgoing))).isDone:
+                return None
+            stalled(ctx.watchdog, isStalled)
+            return _send(ctx, isStalled)
+        case Right(plan):
+            if wasStalled:
+                stalled(ctx.watchdog, False)
+            data = _encoded(ctx, plan)
+            isSent = sending(
+                ctx.watchdog, () => sendAllGivingUp(ctx.config, data, _gave_up(ctx))
+            )
+            return _send(ctx, False) if isSent else _reason(ctx)
+
+
+def _reason(ctx: Context) -> BaseException = (
+    ConnectionIsTimeout() if isTimedOut(ctx.watchdog) else ConnectionIsClosed()
+)

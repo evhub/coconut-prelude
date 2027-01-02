@@ -1,0 +1,342 @@
+"""
+Network.HTTP2.H2.Message: sends requests and responses on their streams.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Nothing, Unit, nothing
+from prelude.Control.Exception import finally_, throwIO
+from prelude.Control.Monad.STM import STM, atomically, modifyTVar, readTVar, throwSTM
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderList
+from prelude.Network.HTTP.Semantics.Types import (
+    AnyNextTrailersMaker,
+    Closer,
+    FileSpec,
+    NextTrailersMaker,
+    OutBody,
+    OutBodyBuilder,
+    OutBodyFile,
+    OutBodyIface,
+    OutBodyNone,
+    OutBodyStreaming,
+    OutBodyStreamingIface,
+    OutObj,
+    PositionRead,
+    Refresher,
+    Sentinel,
+    StreamCancelled,
+    StreamOutOfScope,
+    StreamPushedFinal,
+    StreamTerminated,
+    Trailers,
+    TrailersMaker,
+    defaultTrailersMaker,
+)
+from prelude.Network.HTTP2.Frame import Cancel, InternalError
+from prelude.Network.HTTP2.H2.Context import (
+    Body,
+    Context,
+    Fields,
+    Outgoing,
+    Stream,
+    closeStream,
+    endBody,
+    orGiveUp,
+    sendChunk,
+    sendFields,
+    untilSent,
+)
+from prelude.Network.HTTP2.H2.Headers import tokenHeaders
+from prelude.Network.HTTP2.H2.Types import Config
+
+
+union Content:
+    """A body, as far as it can be got ready before its header is sent."""
+    data Whole(chunks: bytes[], trailers: TokenHeaderList)
+    data Empty()
+    data Pieces(send: (Context, Stream) -> IO[T.Any])
+
+
+# Trailers:
+
+
+case def _next_maker:
+    type(maker: AnyNextTrailersMaker) -> TrailersMaker
+    case(NextTrailersMaker(maker)) = maker
+    case(Trailers(_)) = defaultTrailersMaker
+
+
+case def _fields_of:
+    type(maker: AnyNextTrailersMaker) -> TokenHeaderList
+    case(Trailers(fields)) = tokenHeaders(fields)
+    case(NextTrailersMaker(_)) = []
+
+
+@do
+async def _noted(maker: IORef[TrailersMaker], chunk: bytes) -> IO[Unit]:
+    """Tells what makes the trailers about a piece of the body."""
+    current = await readIORef(maker)
+    if current is defaultTrailersMaker or not chunk:
+        return IO.__pure__(())
+    return current(Just(chunk)).__bind__(new => writeIORef(maker, _next_maker(new)))
+
+
+def _trailers(maker: IORef[TrailersMaker]) -> IO[TokenHeaderList] =
+    readIORef(maker).__bind__(current => current(nothing)).__fmap__(_fields_of)
+
+
+# Bodies:
+
+
+case def prepared:
+    """Gets a body ready, which can go wrong before anything is sent."""
+    type(config: Config, body: OutBody, maker: TrailersMaker) -> IO[Content]
+
+    case(_, OutBodyNone(), _) = IO.__pure__(Empty())
+
+    case(_, OutBodyBuilder(builder), maker) = (
+        newIORef(maker).__bind__(ref => _whole(builder, ref))
+    )
+
+    case(config, OutBodyFile(FileSpec(path, offset, size)), maker):
+        @do
+        async def opened() -> IO[Content]:
+            readAt, sentinel = await config.confPositionReadMaker(path)
+            ref = await newIORef(maker)
+            return IO.__pure__(Pieces((ctx, stream) => (
+                _file(ctx, stream, ref, readAt, sentinel, offset, offset + size)
+                `finally_` _closed(sentinel)
+            )))
+
+        return opened()
+
+    case(config, OutBodyStreaming(body), maker) = prepared(
+        config,
+        OutBodyStreamingIface(iface => body(iface.outBodyPush, iface.outBodyFlush)),
+        maker,
+    )
+
+    case(_, OutBodyStreamingIface(body), maker) = (
+        newIORef(maker).__fmap__(
+            ref => Pieces((ctx, stream) => _streaming(ctx, stream, ref, body))
+        )
+    )
+
+
+@do
+async def _whole(builder: Builder, maker: IORef[TrailersMaker]) -> IO[Content]:
+    chunks = await IO(() => [chunk for chunk in builder.chunks() if chunk])
+    await mapM_(_noted$(maker), chunks)
+    return _trailers(maker).__fmap__(Whole$(chunks))
+
+
+@do
+async def _push(
+    ctx: Context,
+    stream: Stream,
+    maker: IORef[TrailersMaker],
+    chunk: bytes,
+) -> IO[Unit]:
+    await _noted(maker, chunk)
+    return (
+        atomically(orGiveUp(stream, sendChunk(ctx, stream, chunk)))
+        if chunk
+        else IO.__pure__(())
+    )
+
+
+@do
+async def _end(ctx: Context, stream: Stream, maker: IORef[TrailersMaker]) -> IO[Unit]:
+    trailers = await _trailers(maker)
+    return atomically(endBody(ctx, stream, trailers))
+
+
+#: how much of a file is read at a time
+_PIECE = 65536
+
+
+case def _closed:
+    type(sentinel: Sentinel) -> IO[Unit]
+    case(Closer(action)) = action
+    case(Refresher(_)) = IO.__pure__(())
+
+
+case def _refreshed:
+    type(sentinel: Sentinel) -> IO[Unit]
+    case(Refresher(action)) = action
+    case(Closer(_)) = IO.__pure__(())
+
+
+@do
+async def _file(
+    ctx: Context,
+    stream: Stream,
+    maker: IORef[TrailersMaker],
+    readAt: PositionRead,
+    sentinel: Sentinel,
+    offset: int,
+    end: int,
+) -> IO[Unit]:
+    chunk = await readAt(offset, min(_PIECE, end - offset)) if offset < end else b""
+    if not chunk:
+        return _end(ctx, stream, maker)
+    await _refreshed(sentinel)
+    await _push(ctx, stream, maker, chunk)
+    return _file(ctx, stream, maker, readAt, sentinel, offset + len(chunk), end)
+
+
+_OPEN: Maybe[StreamTerminated] = Nothing()
+
+
+@do
+async def _streaming(
+    ctx: Context,
+    stream: Stream,
+    maker: IORef[TrailersMaker],
+    body: OutBodyIface -> IO[T.Any],
+) -> IO[Unit]:
+    over = await newIORef(_OPEN)
+    await (
+        body(OutBodyIface(
+            outBodyUnmask=ident,
+            outBodyPush=_pushing$(ctx, stream, maker, over),
+            outBodyPushFinal=builder => (
+                _pushing(ctx, stream, maker, over, builder)
+                `seqM` writeIORef(over, Just(StreamPushedFinal()))
+                `seqM` _end(ctx, stream, maker)
+            ),
+            outBodyCancel=_cancel$(ctx, stream, over),
+            outBodyFlush=IO.__pure__(()),
+        ))
+        `finally_` _leave(over)
+    )
+    return (
+        _end(ctx, stream, maker)
+        if await readIORef(over) == Just(StreamOutOfScope())
+        else IO.__pure__(())
+    )
+
+
+@do
+async def _leave(over: IORef[Maybe[StreamTerminated]]) -> IO[Unit]:
+    """Says that a body's function has returned, if nothing else has ended it."""
+    before = await readIORef(over)
+    return (
+        writeIORef(over, Just(StreamOutOfScope()))
+        if before `isinstance` Nothing
+        else IO.__pure__(())
+    )
+
+
+@do
+async def _if_open(over: IORef[Maybe[StreamTerminated]]) -> IO[Unit]:
+    why = await readIORef(over)
+    return throwIO(why.x) if why `isinstance` Just else IO.__pure__(())
+
+
+@do
+async def _pushing(
+    ctx: Context,
+    stream: Stream,
+    maker: IORef[TrailersMaker],
+    over: IORef[Maybe[StreamTerminated]],
+    builder: Builder,
+) -> IO[Unit]:
+    await _if_open(over)
+    return mapM_(_push$(ctx, stream, maker), builder.chunks())
+
+
+@do
+async def _cancel(
+    ctx: Context,
+    stream: Stream,
+    over: IORef[Maybe[StreamTerminated]],
+    why: Maybe[BaseException],
+) -> IO[Unit]:
+    await _if_open(over)
+    await writeIORef(over, Just(StreamCancelled()))
+    return atomically(
+        closeStream(ctx, stream, why.x, Just(InternalError))
+        if why `isinstance` Just
+        else closeStream(ctx, stream, StreamCancelled(), Just(Cancel))
+    )
+
+
+# Messages:
+
+
+def sendHeader(
+    ctx: Context,
+    stream: Stream,
+    fields: TokenHeaderList,
+    content: Content,
+    isFirst: bool,
+) -> STM[Unit]:
+    """Sends a header, and the body too, if it's all there."""
+    sid = stream.streamNumber
+    isWhole = content `isinstance` Whole
+    first = Fields(sid, fields, content `isinstance` Empty, isFirst)
+    return (
+        sendFields(ctx, first).__bind__(
+            _ => modifyTVar(ctx.outgoing, _with_body$(sid, content))
+        ).__bind__(_ => modifyTVar(stream.progress, ._replace(queued=size)))
+        if isWhole
+        else sendFields(ctx, first)
+    ) where:
+        size = sum(map(len, T.cast(T.Any, content).chunks)) if isWhole else 0
+
+
+def _with_body(sid: int, content: T.Any, out: Outgoing) -> Outgoing:
+    if sid not in out.bodies:
+        return out
+    body = Body(out.bodies[sid].window, content.chunks, Just(content.trailers))
+    return out._replace(bodies=out.bodies | {sid: body})
+
+
+def sendPieces(ctx: Context, stream: Stream, content: Content) -> IO[T.Any] = (
+    content.send(ctx, stream) if content `isinstance` Pieces else IO.__pure__(())
+)
+
+
+@do
+async def _unless_over(ctx: Context, stream: Stream, stm: STM[Unit]) -> STM[Unit]:
+    progress = await readTVar(stream.progress)
+    match progress.end:
+        case Just(Left(err)):
+            return throwSTM(err)
+        case _:
+            return stm
+
+
+@do
+async def sendMessage(ctx: Context, stream: Stream, out: OutObj) -> IO[Unit]:
+    """Sends a whole message, and waits until it's sent."""
+    content = await prepared(ctx.config, out.outObjBody, out.outObjTrailers)
+    fields = tokenHeaders(out.outObjHeaders)
+    await atomically(
+        _unless_over(ctx, stream, sendHeader(ctx, stream, fields, content, False))
+    )
+    await sendPieces(ctx, stream, content)
+    return atomically(untilSent(ctx, stream))
+
+
+def sendInformational(
+    ctx: Context,
+    stream: Stream,
+    fields: TokenHeaderList,
+) -> IO[Unit] =
+    """Sends a header that isn't the message's."""
+    atomically(_unless_over(
+        ctx, stream, sendFields(ctx, Fields(stream.streamNumber, fields))
+    ))
+
+
+def failed(ctx: Context, stream: Stream, err: BaseException) -> None:
+    """Resets a stream for which something went wrong on this side."""
+    unIO(atomically(closeStream(ctx, stream, err, Just(InternalError))))

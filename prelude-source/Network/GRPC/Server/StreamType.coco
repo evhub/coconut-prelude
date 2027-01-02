@@ -1,0 +1,104 @@
+"""
+Network.GRPC.Server.StreamType (the grapesy package): handlers of each kind of
+procedure, which don't need to know about calls.
+
+    handlers = [
+        mkNonStreaming(sayHello, req => IO.__pure__(HelloReply("Hello " + req.name))),
+        mkServerStreaming(listFeatures, findFeatures),
+    ]
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Network.GRPC.Common.NextElem import AnyNextElem, toStreamElem
+from prelude.Network.GRPC.Server.Call import (
+    Call, recvFinalInput, recvNextInputElem, sendFinalOutput, sendOutput,
+)
+from prelude.Network.GRPC.Server.Handler import RpcHandler, mkRpcHandler
+from prelude.Network.GRPC.Spec.RPC import (
+    RPC,
+    BiDiStreaming,
+    ClientStreaming,
+    NonStreaming,
+    ServerStreaming,
+    checkStreamingType,
+)
+
+
+def _next[O](rpcCall: Call[T.Any, O]) -> AnyNextElem[O] -> IO[T.Any] = (
+    elem => sendOutput(rpcCall, toStreamElem((), elem))
+)
+
+
+def mkNonStreaming[I, O](rpc: RPC[I, O], handler: I -> IO[O]) -> RpcHandler[I, O]:
+    """
+    mkNonStreaming :: SupportsStreamingType rpc NonStreaming => (Input rpc -> m (Output rpc)) -> ServerHandler' NonStreaming m rpc
+    """
+    checkStreamingType(rpc, NonStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[T.Any]:
+        x = await recvFinalInput(rpcCall)
+        y = await handler(x)
+        return sendFinalOutput(rpcCall, y)
+
+    return mkRpcHandler(rpc, run)
+
+
+def mkClientStreaming[I, O](
+    rpc: RPC[I, O],
+    handler: IO[AnyNextElem[I]] -> IO[O],
+) -> RpcHandler[I, O]:
+    """
+    mkClientStreaming :: SupportsStreamingType rpc ClientStreaming => (IO (NextElem (Input rpc)) -> m (Output rpc)) -> ServerHandler' ClientStreaming m rpc
+    """
+    checkStreamingType(rpc, ClientStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[T.Any]:
+        y = await handler(recvNextInputElem(rpcCall))
+        return sendFinalOutput(rpcCall, y)
+
+    return mkRpcHandler(rpc, run)
+
+
+def mkServerStreaming[I, O](
+    rpc: RPC[I, O],
+    handler: (I, AnyNextElem[O] -> IO[T.Any]) -> IO[T.Any],
+) -> RpcHandler[I, O]:
+    """
+    mkServerStreaming :: SupportsStreamingType rpc ServerStreaming => (Input rpc -> (NextElem (Output rpc) -> IO ()) -> m ()) -> ServerHandler' ServerStreaming m rpc
+    -- which has to end by sending NoNextElem()
+    """
+    checkStreamingType(rpc, ServerStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[T.Any]:
+        x = await recvFinalInput(rpcCall)
+        return handler(x, _next(rpcCall))
+
+    return mkRpcHandler(rpc, run)
+
+
+def mkBiDiStreaming[I, O](
+    rpc: RPC[I, O],
+    handler: (IO[AnyNextElem[I]], AnyNextElem[O] -> IO[T.Any]) -> IO[T.Any],
+) -> RpcHandler[I, O]:
+    """
+    mkBiDiStreaming :: SupportsStreamingType rpc BiDiStreaming => (IO (NextElem (Input rpc)) -> (NextElem (Output rpc) -> IO ()) -> m ()) -> ServerHandler' BiDiStreaming m rpc
+    -- which has to end by sending NoNextElem()
+    """
+    checkStreamingType(rpc, BiDiStreaming())
+    return mkRpcHandler(
+        rpc, rpcCall => handler(recvNextInputElem(rpcCall), _next(rpcCall))
+    )
+
+
+__all__ = [
+    "mkBiDiStreaming",
+    "mkClientStreaming",
+    "mkNonStreaming",
+    "mkServerStreaming",
+]

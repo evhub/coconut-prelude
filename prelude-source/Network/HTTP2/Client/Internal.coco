@@ -1,0 +1,441 @@
+"""
+Network.HTTP2.Client.Internal: clients that deal with a connection's streams
+themselves.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Exception import bracket, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    modifyTVar,
+    newTVarIO,
+    orElse,
+    readTVar,
+    readTVarIO,
+    throwSTM,
+    writeTVar,
+)
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.Control.Flow import WindowSize, defaultMaxData
+from prelude.Network.HTTP.Semantics.Client import (
+    Authority,
+    Aux,
+    Client,
+    Request,
+    RequestGivenUp,
+    Response,
+    Scheme,
+)
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderList
+from prelude.Network.HTTP.Semantics.Types import OutObj, StreamCancelled
+from prelude.Network.HTTP2.Frame import Cancel, NoError, StreamId
+from prelude.Network.HTTP2.H2.Connection import (
+    asHTTP2Error, failure, farewell, finish, isNormal, runConnection,
+)
+from prelude.Network.HTTP2.H2.Context import (
+    Context,
+    Stream,
+    Table,
+    closeStream,
+    control,
+    endStreams,
+    newContext,
+    openStream,
+    orGiveUp,
+    sendPing,
+    spawn,
+    stopReading,
+)
+from prelude.Network.HTTP2.H2.Headers import tokenHeaders
+from prelude.Network.HTTP2.H2.Message import (
+    Content, Pieces, failed, prepared, sendHeader, sendPieces,
+)
+from prelude.Network.HTTP2.H2.Receiver import closeUnprocessed
+from prelude.Network.HTTP2.H2.Types import (
+    Config, ConnectionIsClosed, RequestIsUnprocessed, Settings, defaultSettings,
+)
+from prelude.Network.HTTP2.H2.Watchdog import appsChanged, newWatchdog
+
+
+data ClientConfig(
+    scheme: Scheme = b"http",
+    authority: Authority = "localhost",
+    cacheLimit: int = 64,
+    connectionWindowSize: WindowSize = defaultMaxData,
+    settings: Settings = defaultSettings,
+):
+    """
+    data ClientConfig = ClientConfig {
+        scheme :: Scheme,       -- b"https" with TLS
+        authority :: Authority, -- the server's name, and maybe its port
+        cacheLimit :: Int,      -- how many pushed responses to keep
+        connectionWindowSize :: WindowSize,
+        settings :: Settings
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultClientConfig :: ClientConfig
+defaultClientConfig: ClientConfig = ClientConfig()
+
+
+# Requests:
+
+
+def _isIPv6(authority: str) -> bool = ":" in authority and authority.count(":") > 1 and (
+    not authority.startswith("[")
+)
+
+
+def _authority_bytes(authority: str) -> bytes = (
+    f"[{authority}]" if _isIPv6(authority) else authority
+).encode()
+
+
+def _header(cconfig: ClientConfig, out: OutObj) -> TokenHeaderList = tokenHeaders([
+    *(
+        [(mk(b":authority"), _authority_bytes(cconfig.authority))]
+        if cconfig.authority
+        else []
+    ),
+    *([(mk(b":scheme"), cconfig.scheme)] if cconfig.scheme else []),
+    *out.outObjHeaders,
+])
+
+
+def _mine(table: Table) -> int = len([sid for sid in table.streams if sid % 2 == 1])
+
+
+@do
+async def _claimed(ctx: Context) -> STM[StreamId]:
+    """The number of a new stream, once the server takes another one."""
+    table = await readTVar(ctx.table)
+    if table.end `isinstance` Just:
+        return throwSTM(asHTTP2Error(table.end.x))
+    if table.theirGoAway `isinstance` Just or table.next >= 2**31:
+        return throwSTM(RequestIsUnprocessed(nothing))
+    limit = table.peer.maxConcurrentStreams
+    await check(limit `isinstance` Nothing or _mine(table) < limit.x)
+    await writeTVar(ctx.table, table._replace(next=table.next + 2))
+    return STM.__pure__(table.next)
+
+
+@do
+async def _opened(
+    ctx: Context,
+    method: bytes,
+    fields: TokenHeaderList,
+    content: Content,
+    giveUp: STM[T.Any],
+) -> STM[Stream]:
+    """A new stream, with a request on it."""
+    sid = await (_claimed(ctx) `orElse` giveUp.__bind__(_ => throwSTM(RequestGivenUp())))
+    stream = await openStream(ctx, sid, True, True, method)
+    await writeTVar(stream.giveUp, giveUp)
+    await sendHeader(ctx, stream, fields, content, True)
+    return STM.__pure__(stream)
+
+
+@do
+async def _pushed(ctx: Context, key: (bytes; bytes), giveUp: STM[T.Any]) -> STM[Stream]:
+    """The stream of a response that the server has pushed already."""
+    table = await readTVar(ctx.table)
+    await check(key in table.pushed)
+    await writeTVar(ctx.table, table._replace(
+        pushed=frozendict({k: s for k, s in table.pushed.items() if k != key})
+    ))
+    await writeTVar(table.pushed[key].giveUp, giveUp)
+    return STM.__pure__(table.pushed[key])
+
+
+def _method_and_path(out: OutObj) -> (bytes; bytes) =
+    (fields[b":method"], fields[b":path"]) where:
+        fields = {name.foldedCase: value for name, value in out.outObjHeaders}
+
+
+@do
+async def _asked(ctx: Context, cconfig: ClientConfig, req: Request) -> IO[Stream]:
+    """The stream of a request, which goes on being sent in another thread."""
+    out = req.outObj
+    key = _method_and_path(out)
+    ready = await atomically(
+        _pushed(ctx, key, out.outObjGiveUp).__fmap__(Just)
+        `orElse` STM.__pure__(nothing)
+    )
+    if ready `isinstance` Just:
+        return IO.__pure__(ready.x)
+    content = await prepared(ctx.config, out.outObjBody, out.outObjTrailers)
+    stream = await atomically(
+        _opened(ctx, key[0], _header(cconfig, out), content, out.outObjGiveUp)
+    )
+    if content `isinstance` Pieces:
+        await IO(() => spawn(ctx, _sending(ctx, stream, content)))
+    return IO.__pure__(stream)
+
+
+@do
+async def _sending(ctx: Context, stream: Stream, content: Content) -> IO[T.Any]:
+    result = await try_(sendPieces(ctx, stream, content), BaseException)
+    return (
+        IO(() => failed(ctx, stream, result.x))
+        if result `isinstance` Left
+        else IO.__pure__(())
+    )
+
+
+@do
+async def _message(stream: Stream) -> STM[Response]:
+    incoming = await readTVar(stream.incoming)
+    match incoming.message:
+        case Just(Right(message)):
+            return STM.__pure__(Response(message))
+        case Just(Left(err)):
+            return throwSTM(err)
+        case Nothing():
+            return STM.__empty__()
+
+
+def getResponse(stream: Stream) -> IO[Response] =
+    """Waits for a stream's response."""
+    atomically(orGiveUp(stream, _message(stream)))
+
+
+@do
+async def _dealt_with(ctx: Context, stream: Stream) -> STM[T.Any]:
+    """What happens once nobody wants any more of a response."""
+    incoming = await readTVar(stream.incoming)
+    if incoming.isOpen:
+        await closeStream(ctx, stream, StreamCancelled(), Just(Cancel))
+    return stopReading(ctx, stream)
+
+
+def _request(
+    ctx: Context,
+    cconfig: ClientConfig,
+    req: Request,
+    handler: Response -> IO[T.Any],
+) -> IO[T.Any]:
+    def change(by: int) -> IO[T.Any] = (
+        IO(() => appsChanged(ctx.watchdog, by)).__bind__(
+            _ => atomically(
+                modifyTVar(ctx.table, t => t._replace(running=t.running + by))
+            )
+        )
+    )
+
+    return bracket(
+        change(1),
+        _ => change(-1),
+        _ => bracket(
+            _asked(ctx, cconfig, req),
+            stream => atomically(_dealt_with(ctx, stream)),
+            stream => getResponse(stream).__bind__(handler),
+        ),
+    )
+
+
+def _possible(table: Table) -> int = (
+    limit.x if limit `isinstance` Just else 2**63 - 1
+) - _mine(table) where:
+    limit = table.peer.maxConcurrentStreams
+
+
+def _aux(ctx: Context) -> Aux = Aux(
+    readTVarIO(ctx.table).__fmap__(_possible),
+    atomically(sendPing(ctx, b"Haskell!")),
+    readTVar(ctx.table).__bind__(table => check(
+        table.theirGoAway `isinstance` Just or table.end `isinstance` Just
+    )),
+    readTVar(ctx.table).__bind__(table => check(table.running == 0)),
+)
+
+
+# Connections:
+
+
+type Outcome = TVar[Maybe[Either[BaseException, T.Any]]]
+
+
+def _new_context(cconfig: ClientConfig, config: Config, giveUp: STM[T.Any]) -> Context =
+    newContext(
+        False,
+        config,
+        cconfig.settings,
+        cconfig.connectionWindowSize,
+        newWatchdog(config.confTimeout, False),
+        (_ctx, _stream, _message) => None,
+        scheme=cconfig.scheme,
+        authority=_authority_bytes(cconfig.authority),
+        cacheLimit=cconfig.cacheLimit,
+        giveUp=giveUp,
+    )
+
+
+def _running(ctx: Context, action: IO[T.Any]) -> T.Any:
+    """Runs a client's action, for as long as the connection lasts."""
+    outcome: Outcome = unIO(newTVarIO(_NOT_YET))
+    spawn(ctx, try_(action, BaseException).__bind__(result => atomically(
+        writeTVar(outcome, Just(result)).__bind__(_ => finish(ctx))
+    )))
+    return runConnection(ctx, _conclude$(ctx, outcome))
+
+
+_NOT_YET: Maybe[Either[BaseException, T.Any]] = Nothing()
+
+
+def _conclude(ctx: Context, outcome: Outcome, err: BaseException?) -> T.Any:
+    match unIO(readTVarIO(outcome)):
+        case Just(result):
+            farewell(ctx, NoError, b"no error")
+            return _result(result)
+        case Nothing():
+            pass
+    reason = err ?? ConnectionIsClosed()
+    last = unIO(readTVarIO(ctx.table)).theirGoAway
+    if last `isinstance` Just and isNormal(ctx, reason):
+        # the server has said that it goes away, and what it still had to say;
+        #  whatever the action does with that isn't up to the connection
+        unIO(atomically(closeUnprocessed(ctx, last.x)))
+        unIO(atomically(endStreams(ctx, reason)))
+        farewell(ctx, NoError, b"no error")
+        return _result(unIO(atomically(_outcome(outcome) `orElse` _given_up(ctx))))
+    raise failure(ctx, reason)
+
+
+@do
+async def _outcome(outcome: Outcome) -> STM[Either[BaseException, T.Any]]:
+    result = await readTVar(outcome)
+    return STM.__pure__(result.x) if result `isinstance` Just else STM.__empty__()
+
+
+def _given_up(ctx: Context) -> STM[Either[BaseException, T.Any]] = ctx.giveUp.__bind__(
+    _ => throwSTM(ConnectionIsClosed())
+)
+
+
+def _result(result: Either[BaseException, T.Any]) -> T.Any:
+    match result:
+        case Right(x):
+            return x
+        case Left(err):
+            raise err
+
+
+def run[A](cconfig: ClientConfig, config: Config, client: Client[A]) -> IO[A] =
+    """
+    run :: ClientConfig -> Config -> Client a -> IO a
+    -- makes requests on a connection
+    """
+    IO(() => _run(cconfig, config, client, STM.__empty__()))
+
+
+def _run[A](
+    cconfig: ClientConfig,
+    config: Config,
+    client: Client[A],
+    giveUp: STM[T.Any],
+) -> A:
+    ctx = _new_context(cconfig, config, giveUp)
+    return _running(
+        ctx,
+        # (begun in its own thread, since it can be a function that does things)
+        IO(() => client(_request$(ctx, cconfig), _aux(ctx))).__bind__(ident),
+    )
+
+
+@do
+async def runWith[A, G](
+    cconfig: ClientConfig,
+    config: Config,
+    client: Client[A],
+    giveUp: STM[G],
+) -> IO[Either[G, A]]:
+    """
+    runWith :: ClientConfig -> Config -> Client a -> STM g -> IO (Either g a)
+    -- until the STM doesn't retry any more
+    """
+    result = await try_(IO(() => _run(cconfig, config, client, giveUp)))
+    match result:
+        case Right(x):
+            return IO.__pure__(Right(x))
+        case Left(err):
+            why = await atomically(giveUp.__fmap__(Left) `orElse` STM.__pure__(None))
+            return IO(() => _result(Left(err))) if why is None else IO.__pure__(why)
+
+
+# Dealing with streams:
+
+
+data ClientIO(
+    cioMySockAddr: T.Any,
+    cioPeerSockAddr: T.Any,
+    cioWriteRequest: Request -> IO[(StreamId; Stream)],
+    cioReadResponse: Stream -> IO[Response],
+    cioWriteBytes: bytes -> IO[Unit],
+    cioCreateStream: IO[(StreamId; Stream)],
+):
+    """
+    data ClientIO = ClientIO {
+        cioMySockAddr :: SockAddr,
+        cioPeerSockAddr :: SockAddr,
+        cioWriteRequest :: Request -> IO (StreamId, Stream),
+        cioReadResponse :: Stream -> IO Response,
+        cioWriteBytes :: ByteString -> IO (),   -- frames of one's own
+        cioCreateStream :: IO (StreamId, Stream)
+    }
+    """
+
+
+@do
+async def _created(ctx: Context) -> STM[(StreamId; Stream)]:
+    sid = await _claimed(ctx)
+    return openStream(ctx, sid, True, True).__fmap__(stream => (sid, stream))
+
+
+def runIO[A](
+    cconfig: ClientConfig,
+    config: Config,
+    action: ClientIO -> IO[IO[A]],
+) -> IO[A] =
+    """
+    runIO :: ClientConfig -> Config -> (ClientIO -> IO (IO a)) -> IO a
+    """
+    IO(() => _run_io(cconfig, config, action))
+
+
+def _run_io[A](
+    cconfig: ClientConfig,
+    config: Config,
+    action: ClientIO -> IO[IO[A]],
+) -> A:
+    ctx = _new_context(cconfig, config, STM.__empty__())
+    main = unIO(action(ClientIO(
+        config.confMySockAddr,
+        config.confPeerSockAddr,
+        req => _asked(ctx, cconfig, req).__fmap__(
+            stream => (stream.streamNumber, stream)
+        ),
+        getResponse,
+        data => atomically(control(ctx, data)),
+        atomically(_created(ctx)),
+    )))
+    return _running(ctx, main)
+
+
+__all__ = [
+    "ClientConfig",
+    "ClientIO",
+    "defaultClientConfig",
+    "run",
+    "runIO",
+    "runWith",
+    "Stream",
+]

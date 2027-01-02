@@ -1,0 +1,40 @@
+"""
+Network.GRPC.Common.HTTP2Settings (the grapesy package): how connections use
+HTTP/2, for clients and servers.
+"""
+
+
+data HTTP2Settings(
+    http2MaxConcurrentStreams: int = 128,
+    http2StreamWindowSize: int = 256 * 1024,
+    http2ConnectionWindowSize: int = 2 * 1024 * 1024,
+    http2PingRateLimit: int = 100,
+    http2EmptyFrameRateLimit: int = 4,
+    http2SettingsRateLimit: int = 4,
+    http2RstRateLimit: int = 100,
+):
+    """
+    data HTTP2Settings = HTTP2Settings {
+        http2MaxConcurrentStreams :: Word32,
+            -- how many calls there can be at once on a connection
+        http2StreamWindowSize :: Word32,
+            -- how many bytes can come for a call before they're read
+        http2ConnectionWindowSize :: Word32,    -- and for all of them together
+        http2PingRateLimit :: Int,
+        http2EmptyFrameRateLimit :: Int,
+        http2SettingsRateLimit :: Int,
+        http2RstRateLimit :: Int
+            -- how many of each the other side may send in a second
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultHTTP2Settings :: HTTP2Settings
+defaultHTTP2Settings: HTTP2Settings = HTTP2Settings()
+
+
+__all__ = [
+    "defaultHTTP2Settings",
+    "HTTP2Settings",
+]

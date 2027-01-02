@@ -23,12 +23,14 @@ from prelude.Codec.Picture import (
     writeGifAnimation,
 )
 from prelude.Control.Concurrent import threadDelay
-from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.Async import async_, wait, withAsync
+from prelude.Control.Exception import try_
 from prelude.examples import (
     bank,
     blog,
     board,
     bouncing,
+    auction,
     canon,
     chat,
     checks,
@@ -67,6 +69,10 @@ from prelude.Database.SQLite.Simple import withConnection
 from prelude.FRP.Yampa import deltaEncode, embed
 from prelude.System.Environment import withArgs
 from prelude.Data.Aeson import encode
+from prelude.Network.GRPC.Client import nonStreaming, serverStreaming
+from prelude.Network.GRPC.Common import GrpcException, defaultHTTP2Settings
+from prelude.Network.GRPC.Common.NextElem import collect
+from prelude.Network.GRPC.Server import forkServer, getServerPort
 from prelude.Network.HTTP.Simple import httpBS, parseRequest_
 from prelude.Network.Wai.Handler.Warp import (
     openFreePort,
@@ -84,6 +90,7 @@ from prelude.Data.SafeCopy import safeGet, safePut
 from prelude.Data.Serialize.Get import runGet
 from prelude.Data.Serialize.Put import runPut
 from prelude.Control.Monad.State import evalState
+from prelude.Proto3.Suite.DotProto import parseProto
 from prelude.tests.brick_helpers import press
 from prelude.tests.helpers import raised
 from prelude.tests.postgres_server import PostgresServer, can_run
@@ -862,3 +869,52 @@ def test_logo(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     unIO(logo.convert(str(source), str(target)))
     assert capsys.readouterr().out == f"{target}: 2046 lines\n"
     assert target.read_text(encoding="utf-8").count('stroke="green"') == 2046
+
+
+def test_auction() -> None:
+    @do
+    async def sale(conn: T.Any) -> IO[T.Any]:
+        ask = nonStreaming$(conn)
+        await ask(auction.sell, auction.Sale("clock", 0.5))
+        watcher = await async_(serverStreaming(
+            conn, auction.watch, auction.Thing("clock"), collect
+        ))
+        for_sale = auction.Offer$("clock")
+        results = await mapM(offer => try_(ask(auction.bid, offer), GrpcException), [
+            for_sale("Ann", 5),
+            for_sale("Bo", 5),
+            for_sale("Bo", 7),
+            auction.Offer("vase", "Bo", 1),
+        ])
+        seen = await wait(watcher)
+        late = await try_(ask(auction.bid, for_sale("Ann", 9)), GrpcException)
+        return pure((results, seen, late))
+
+    @do
+    async def running(server: T.Any) -> IO[T.Any]:
+        port = await getServerPort(server)
+        return auction.ask(sale, port)
+
+    results, seen, late = unIO(auction.auction().__bind__(
+        made => forkServer(defaultHTTP2Settings, auction.on_port(0), made, running)
+    ))
+    lot = auction.Lot$("clock")
+    message = (
+        result => result.x.grpcErrorMessage.x if result `isinstance` Left else result.x
+    )
+    assert [message(result) for result in (*results, late)] == [
+        lot("Ann", 5),
+        "Ann bids 5 already",
+        lot("Bo", 7),
+        "nobody sells vase",
+        "Bo got it",
+    ]
+    # (whoever watches can miss some of the bids, but not the last)
+    assert seen[-1] == lot("Bo", 7, True) and len(seen) == len(frozenset(seen))
+    assert auction.described(seen[-1]) == "clock: 7 from Bo, sold"
+
+
+def test_auction_proto_file() -> None:
+    parsed = parseProto(auction.proto_file())
+    assert parsed `isinstance` Right
+    assert "  rpc Watch (Thing) returns (stream Lot);\n" in auction.proto_file()

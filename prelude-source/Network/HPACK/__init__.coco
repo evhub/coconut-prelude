@@ -1,0 +1,80 @@
+"""
+Network.HPACK (from the http2 package): the compression of HTTP/2's headers.
+
+    @do
+    async def example() -> IO[Header[]]:
+        sent = await newDynamicTableForEncoding(defaultDynamicTableSize)
+        received = await newDynamicTableForDecoding(defaultDynamicTableSize)
+        headers = [(mk(b":method"), b"GET"), (mk(b"x-id"), b"17")]
+        data = await encodeHeader(defaultEncodeStrategy, 4096, sent, headers)
+        return decodeHeader(received, data)     # the same again
+
+Each side remembers what it sent or received, so that the next time a field
+takes one byte.
+"""
+
+from prelude.Data.CaseInsensitive import foldedCase, mk, original
+from prelude.Network.HPACK.HeaderBlock import (
+    BufferOverrun, decodeHeader, decodeTokenHeader, encodeHeader, encodeTokenHeader,
+)
+from prelude.Network.HPACK.Table import (
+    DynamicTable,
+    defaultDynamicTableSize,
+    getHeaderListSizeLimit,
+    newDynamicTableForDecoding,
+    newDynamicTableForEncoding,
+    setHeaderListSizeLimit,
+    setLimitForDecoding,
+    setLimitForEncoding,
+    withDynamicTableForDecoding,
+    withDynamicTableForEncoding,
+)
+from prelude.Network.HPACK.Types import *  # NOQA (re-exported)
+from prelude.Network.HTTP.Semantics.Header import (
+    FieldValue,
+    TokenHeader,
+    TokenHeaderList,
+    TokenHeaderTable,
+    ValueTable,
+    getFieldValue,
+    toTokenHeaderTable,
+)
+from prelude.Network.HTTP.Types.Header import Header
+
+
+__all__ = [
+    "BufferOverrun", "CompressionAlgo", "DecodeError", "DynamicTable", "EncodeStrategy",
+    "EosInTheMiddle", "FieldValue", "Header", "HeaderBlockTruncated", "IllegalEos",
+    "IllegalHeaderName",
+    "IllegalTableSizeUpdate",
+    "Index",
+    "IndexOverrun",
+    "Linear",
+    "Naive",
+    "Size",
+    "Static",
+    "TokenHeader",
+    "TokenHeaderList",
+    "TokenHeaderTable",
+    "TooLargeHeader",
+    "TooLargeInteger",
+    "TooLargeTableSize",
+    "TooLongEos",
+    "TooSmallTableSize",
+    "ValueTable",
+    "decodeHeader",
+    "decodeTokenHeader",
+    "defaultDynamicTableSize",
+    "defaultEncodeStrategy",
+    "encodeHeader",
+    "encodeTokenHeader",
+    "foldedCase",
+    "getFieldValue",
+    "getHeaderListSizeLimit",
+    "mk", "newDynamicTableForDecoding", "newDynamicTableForEncoding", "original",
+    "setHeaderListSizeLimit",
+    "setLimitForDecoding",
+    "setLimitForEncoding",
+    "toTokenHeaderTable",
+    "withDynamicTableForDecoding", "withDynamicTableForEncoding",
+]

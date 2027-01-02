@@ -23,7 +23,7 @@ from prelude.Test.QuickCheck import (
 from prelude.Text.Ginger import *  # NOQA (all of it is tested)
 from prelude.Text.Ginger import operator ~!, operator ~>
 from prelude.tests.ginger_examples import html_examples, text_examples
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import posix, raised
 from prelude.Text.Printf import printfString
 
 
@@ -37,7 +37,10 @@ def _template(
     options: ParserOptions -> ParserOptions = ident,
 ) -> Template[T.Any]:
     def resolver(name: str) -> IO[Maybe[str]] =
-        IO.__pure__(Just(includes[name]) if name in includes else nothing)
+        IO.__pure__(
+            # (on Windows, Haskell's </> puts a backslash in them)
+            Just(includes[posix(name)]) if posix(name) in includes else nothing
+        )
 
     return either(
         _raise,

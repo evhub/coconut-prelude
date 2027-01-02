@@ -1,0 +1,411 @@
+"""Tests for Network.HPACK, mostly from Haskell's http2."""
+
+import typing as T
+
+import pytest
+
+from prelude import *
+from prelude.base.io import unIO
+from prelude.Network.HPACK import *  # NOQA (all of it is tested)
+from prelude.Network.HPACK.Internal import (
+    decodeHuffman, decodeInteger, encodeHuffman, encodeInteger, integerLimit,
+)
+from prelude.Network.HPACK.Table import isDynamicTableEmpty
+from prelude.Test.QuickCheck import assertProperty, arbitrary, choose, forAll
+from prelude.tests.helpers import raised
+from prelude.tests.http2_examples import BLOCKS
+
+
+def _headers(*fields: (str; str)) -> Header[] =
+    [(mk(name.encode()), value.encode()) for name, value in fields]
+
+
+def _decoder(size: int = 4096) -> DynamicTable = unIO(newDynamicTableForDecoding(size))
+
+
+def _encoder(size: int = 4096) -> DynamicTable = unIO(newDynamicTableForEncoding(size))
+
+
+def _decode(
+    table: DynamicTable,
+    block: bytes,
+) -> Header[] = unIO(decodeHeader(table, block))
+
+
+def _decode_strictly(table: DynamicTable, block: bytes) -> Header[] = (
+    [
+        (token.tokenKey, value)
+        for token, value in unIO(decodeTokenHeader(table, block))[0]
+    ]
+)
+
+
+def _error_of(table: DynamicTable, block: bytes) -> BaseException? =
+    raised(() => unIO(decodeTokenHeader(table, block)))
+
+
+def _field(flags: int, name: bytes, value: bytes) -> bytes =
+    bytes([flags, len(name)]) + name + bytes([len(value)]) + value
+
+
+_literal = _field$(0)
+_incremental = _field$(64)
+
+
+def _size_update(size: int) -> bytes = bytes([32 | first]) + rest where:
+    first, rest = (encodeInteger(5, size)[0], encodeInteger(5, size)[1:])
+
+
+_ALGORITHMS = {
+    "haskell-http2-naive": Naive(),
+    "haskell-http2-static": Static(),
+    "haskell-http2-linear": Linear(),
+}
+
+
+@pytest.mark.parametrize("encoder", BLOCKS)
+def test_blocks_of_every_encoder(encoder: str) -> None:
+    def decoded(story: (str; (str; str)[])[]) -> Header[][] =
+        [_decode(table, bytes.fromhex(wire)) for wire, _ in story] where:
+            table = _decoder()
+
+    assert [decoded(story) for story in BLOCKS[encoder]] == [
+        [_headers(*fields) for _, fields in story] for story in BLOCKS[encoder]
+    ]
+
+
+@pytest.mark.parametrize("huffman", [False, True])
+@pytest.mark.parametrize("name", _ALGORITHMS)
+def test_the_same_blocks_as_haskell(name: str, huffman: bool) -> None:
+    strategy = EncodeStrategy(_ALGORITHMS[name], huffman)
+    stories = BLOCKS[name + ("-huffman" if huffman else "")]
+
+    def encoded(story: (str; (str; str)[])[]) -> str[] = (
+        [unIO(encodeHeader(strategy, 9999, table, _headers(*f))).hex() for _, f in story]
+    ) where:
+        table = _encoder()
+
+    assert [encoded(story) for story in stories] == [
+        [wire for wire, _ in story] for story in stories
+    ]
+
+
+# the examples of RFC 7541
+
+
+_REQUEST = [(":method", "GET"), (":scheme", "http"), (":path", "/")]
+_RESPONSE = [
+    ("cache-control", "private"),
+    ("date", "Mon, 21 Oct 2013 20:13:21 GMT"),
+    ("location", "https://www.example.com"),
+]
+
+
+def test_requests_of_the_rfc() -> None:
+    table = _decoder()
+    assert _decode(table, bytes.fromhex("828684418cf1e3c2e5f23a6ba0ab90f4ff")) == _headers(
+        *_REQUEST, (":authority", "www.example.com")
+    )
+    assert _decode(table, bytes.fromhex("828684be5886a8eb10649cbf")) == _headers(
+        *_REQUEST, (":authority", "www.example.com"), ("cache-control", "no-cache")
+    )
+    third = bytes.fromhex("828785bf408825a849e95ba97d7f8925a849e95bb8e8b4bf")
+    assert _decode(table, third) == _headers(
+        (":method", "GET"),
+        (":scheme", "https"),
+        (":path", "/index.html"),
+        (":authority", "www.example.com"),
+        ("custom-key", "custom-value"),
+    )
+
+
+def test_responses_of_the_rfc() -> None:
+    table = _decoder(256)
+    first = bytes.fromhex(
+        "488264025885aec3771a4b6196d07abe941054d444a8200595040b8166e082a62d1bff6e919d29ad171863"
+        + "c78f0b97c8e9ae82ae43d3"
+    )
+    assert _decode(table, first) == _headers((":status", "302"), *_RESPONSE)
+    assert _decode(table, bytes.fromhex("4883640effc1c0bf")) == _headers(
+        (":status", "307"), *_RESPONSE
+    )
+    third = bytes.fromhex(
+        "88c16196d07abe941054d444a8200595040b8166e084a62d1bffc05a839bd9ab77ad94e7821dd7f2e6c7b3"
+        + "35dfdfcd5b3960d5af27087f3672c1ab270fb5291f9587316065c003ed4ee5b1063d5007"
+    )
+    assert _decode(table, third) == _headers(
+        (":status", "200"),
+        ("cache-control", "private"),
+        ("date", "Mon, 21 Oct 2013 20:13:22 GMT"),
+        ("location", "https://www.example.com"),
+        ("content-encoding", "gzip"),
+        ("set-cookie", "foo=ASDJKHQKBZXOQWEOPIUAXQWEOIU; max-age=3600; version=1"),
+    )
+
+
+def test_a_size_update_to_0() -> None:
+    block = bytes.fromhex(
+        "2048033430337689aa6355e580ae1697076196e4593e940b2a612c6a08017d40b571b76e042a62d1bf5f87"
+        + "497ca589d34d1f5c03313639"
+    )
+    assert _decode(_decoder(256), block) == _headers(
+        (":status", "403"),
+        ("server", "nginx/1.14.0"),
+        ("date", "Wed, 13 Feb 2019 14:57:11 GMT"),
+        ("content-type", "text/html"),
+        ("content-length", "169"),
+    )
+
+
+# decoding
+
+
+def test_an_entry_larger_than_the_table() -> None:
+    sent, received = _encoder(64), _decoder(64)
+    headers = _headers(
+        ("custom-key", "custom-value"),
+        ("l" + "o" * 42 + "g-key", "l" + "o" * 42 + "g-value"),
+    )
+    block = unIO(encodeHeader(defaultEncodeStrategy, 4096, sent, headers))
+    assert _decode(received, block) == headers
+    assert unIO(isDynamicTableEmpty(sent))
+    assert unIO(isDynamicTableEmpty(received))
+
+
+def test_the_newest_entry_stays() -> None:
+    block = bytes([0x3F, 9, 0x40, 1, 0x61, 0, 0x40, 1, 0x62, 0, 0xBE])
+    assert _decode(_decoder(), block) == _headers(("a", ""), ("b", ""), ("b", ""))
+
+
+def test_truncated_blocks() -> None:
+    whole = _field(64, b"abc", b"def")
+    blocks = [
+        *[whole[:n] for n in range(1, len(whole))],
+        b"\x3f",  # a size update
+        b"\xff",  # an index
+        b"\x40\x81",  # a name of one byte, in Huffman's code
+        b"\x40\xff\x80\xff\xff\xff\x03\xff",  # one of 1 GB
+    ]
+    assert [type(_error_of(_decoder(), block)) for block in blocks] == (
+        [HeaderBlockTruncated] * len(blocks)
+    )
+
+
+@pytest.mark.parametrize("huffman", [False, True])
+def test_a_long_value(huffman: bool) -> None:
+    headers = _headers(("x-long", "a" * 5000))
+    strategy = EncodeStrategy(Linear(), huffman)
+    block = unIO(encodeHeader(strategy, 8192, _encoder(), headers))
+    assert _decode(_decoder(), block) == headers
+    assert _decode_strictly(_decoder(), block) == headers
+    small = raised(() => unIO(encodeHeader(strategy, 100, _encoder(), headers)))
+    assert small `isinstance` BufferOverrun
+
+
+def test_blocks_without_fields() -> None:
+    blocks = [b"", b"\x20", b"\x3f\xe1\x1f"]
+    assert [_decode(_decoder(), block) for block in blocks] == [[], [], []]
+    assert [_decode_strictly(_decoder(), block) for block in blocks] == [[], [], []]
+
+
+@pytest.mark.parametrize(
+    "fields, error",
+    [
+        (_literal(b"X-Upper", b"1"), IllegalHeaderName),
+        (_literal(b":unknown", b"1"), IllegalHeaderName),
+        (_literal(b":path", b"/") * 2, IllegalHeaderName),
+        (_literal(b"a", b"1") + _literal(b":path", b"/"), IllegalHeaderName),
+        (_literal(b"", b"1"), IllegalHeaderName),
+        (b"".join([_literal(b"f%d" % i, b"v") for i in range(1, 203)]), TooLargeHeader),
+    ],
+)
+def test_malformed_fields(fields: bytes, error: T.Any) -> None:
+    table = _decoder()
+    assert _error_of(table, fields + _incremental(b"x-after", b"2")) `isinstance` error
+    # the rest of the block counts all the same
+    assert _decode_strictly(table, b"\xbe") == _headers(("x-after", "2"))
+
+
+def test_errors() -> None:
+    assert _error_of(_decoder(), b"\xbe") == IndexOverrun(62)
+    assert _error_of(_decoder(), b"\x80") == IndexOverrun(0)
+    assert _error_of(_decoder(), _size_update(4097)) == TooLargeTableSize()
+    update_later = _literal(b"a", b"1") + _size_update(0)
+    assert _error_of(_decoder(), update_later) == IllegalTableSizeUpdate()
+
+
+def _big(name: str, n: int) -> Header[] = _headers(*[(name, "a" * 4000)] * n)
+
+
+def _limited(limit: int) -> DynamicTable = table where:
+    table = _decoder()
+    unIO(setHeaderListSizeLimit(Just(limit), table))
+
+
+def test_the_limit_of_a_list() -> None:
+    # (the second of these is 20 fields in little more than 4000 bytes)
+    blocks = [
+        unIO(encodeHeader(defaultEncodeStrategy, 131072, _encoder(), _big(name, 20)))
+        for name in ("cookie", "x-big")
+    ]
+    assert len(blocks[1]) < 4100
+    assert (
+        [_error_of(_limited(65536), block) for block in blocks] == [TooLargeHeader()] * 2
+    )
+    few = unIO(
+        encodeHeader(defaultEncodeStrategy, 131072, _encoder(), _big("cookie", 5))
+    )
+    assert _decode_strictly(_limited(65536), few) == _headers(
+        ("cookie", "; ".join(["a" * 4000] * 5))
+    )
+    assert len(_decode_strictly(_decoder(), blocks[0])) == 1
+    assert _error_of(_limited(100), _literal(b":path", b"a" * 80)) == TooLargeHeader()
+    two = _literal(b"x-a", b"1") + _literal(b"x-b", b"2")
+    assert _decode_strictly(_limited(72), two) == _headers(("x-a", "1"), ("x-b", "2"))
+    assert _error_of(_limited(71), two) == TooLargeHeader()
+    assert _error_of(_limited(0), _literal(b"x-a", b"1")) == TooLargeHeader()
+    assert unIO(getHeaderListSizeLimit(_limited(71))) == Just(71)
+
+
+def test_what_a_block_over_the_limit_adds() -> None:
+    table = _limited(100)
+    block = _literal(b"x-big", b"a" * 80) + _incremental(b"x-after", b"2")
+    assert _error_of(table, block) == TooLargeHeader()
+    assert _decode_strictly(table, b"\xbe") == _headers(("x-after", "2"))
+
+
+def test_size_updates_one_after_another() -> None:
+    table = _decoder()
+    unIO(decodeHeader(table, _incremental(b"aa", b"x") + _incremental(b"bb", b"y")))
+    updates = _size_update(40) + _size_update(4096)
+    assert _decode(table, updates + b"\xbe") == _headers(("bb", "y"))
+    assert _error_of(table, b"\xbf") == IndexOverrun(63)
+    unIO(decodeHeader(table, _incremental(b"cc", b"z")))
+    assert _decode(table, b"\xbe\xbf") == _headers(("cc", "z"), ("bb", "y"))
+    many = (_size_update(4095) + _size_update(4096)) * 1000
+    assert _decode(table, many + b"\xbe") == _headers(("cc", "z"))
+
+
+@pytest.mark.parametrize("size", [0, 33, 40, 63, 64, 100, 127, 1023])
+@pytest.mark.parametrize("huffman", [False, True])
+def test_small_tables(size: int, huffman: bool) -> None:
+    sent, received = _encoder(size), _decoder(size)
+    blocks = [
+        _headers(("aa", "x")),
+        _headers(("bb", "y")),
+        _headers(("aa", "x")),
+        _headers(("cc", ""), ("aa", "x")),
+        _headers(("dd", "z"), ("bb", "y"), ("cc", "")),
+        *[_headers((f"k{i}", "v")) for i in range(41)],
+    ] * 3
+
+    def sent_and_received(headers: Header[]) -> Header[] = _decode(
+        received, block
+    ) where:
+        block = unIO(
+            encodeHeader(EncodeStrategy(Linear(), huffman), 4096, sent, headers)
+        )
+
+    assert [sent_and_received(headers) for headers in blocks] == blocks
+
+
+# encoding
+
+
+_X_KEY = _incremental(b"x-key", b"value")
+
+
+@pytest.mark.parametrize(
+    "limits, updates",
+    [
+        ([0, 4096], [0, 4096]),  # the smallest of them, and the last
+        ([100, 0, 50], [0, 50]),
+        ([0], [0]),
+        ([4096, 0], [0]),
+        ([8192], [4096]),  # no more than its own size
+        ([0, 8192], [0, 4096]),
+        ([], []),
+    ],
+)
+def test_new_limits(limits: int[], updates: int[]) -> None:
+    table = _encoder()
+    consume(map(limit => unIO(setLimitForEncoding(limit, table)), limits))
+    encode = () => unIO(
+        encodeHeader(defaultEncodeStrategy, 99, table, _headers(("x-key", "value")))
+    )
+    assert encode() == b"".join(map(_size_update, updates)) + _X_KEY
+    assert encode() in (_X_KEY, b"\xbe")
+
+
+def test_what_a_limit_evicts() -> None:
+    sent, received = _encoder(), _decoder()
+    headers = _headers(("x-key", "value"))
+
+    def size() -> int:
+        block = unIO(encodeHeader(defaultEncodeStrategy, 99, sent, headers))
+        assert _decode(received, block) == headers
+        return len(block)
+
+    assert (size(), size()) == (len(_X_KEY), 1)
+    unIO(setLimitForEncoding(0, sent) `seqM` setLimitForEncoding(4096, sent))
+    assert (size(), size()) == (len(_X_KEY) + 4, 1)
+
+
+# strings and numbers
+
+
+@pytest.mark.parametrize(
+    "text, code",
+    [
+        (b"", ""),
+        (b"www.example.com", "f1e3c2e5f23a6ba0ab90f4ff"),
+        (b"no-cache", "a8eb10649cbf"),
+        (b"custom-key", "25a849e95ba97d7f"),
+        (b"private", "aec3771a4b"),
+        (
+            b"Mon, 21 Oct 2013 20:13:21 GMT",
+            "d07abe941054d444a8200595040b8166e082a62d1bff",
+        ),
+        (b"gzip", "9bd9ab"),
+        (b"\x09", "ffffea"),
+    ],
+)
+def test_huffman(text: bytes, code: str) -> None:
+    assert encodeHuffman(text).hex() == code
+    assert decodeHuffman(bytes.fromhex(code)) == text
+
+
+def test_huffman_both_ways() -> None:
+    assertProperty(
+        forAll(arbitrary(bytes), bs => decodeHuffman(encodeHuffman(bs)) == bs)
+    )
+    assert decodeHuffman(encodeHuffman(b"a" * 6000)) == b"a" * 6000
+
+
+def test_huffman_errors() -> None:
+    codes = ["ff", "ffffeaff", "ffffffff", "00"]
+    assert [raised(() => decodeHuffman(bytes.fromhex(code))) for code in codes] == (
+        [TooLongEos(), TooLongEos(), EosInTheMiddle(), IllegalEos()]
+    )
+
+
+def test_integers() -> None:
+    def both_ways(n: int) -> T.Any =
+        forAll(
+            choose((0, integerLimit)),
+            i => decodeInteger(n, *_split(encodeInteger(n, i))) == i,
+        )
+
+    consume(map((n) => assertProperty(both_ways(n)), range(1, 9)))
+    assert decodeInteger(7, *_split(encodeInteger(7, integerLimit))) == integerLimit
+    codes = [
+        encodeInteger(7, integerLimit + 1)[1:],
+        b"\x80" * 8 + b"\0",
+        b"\x83" + b"\xff" * 8 + b"\x01",
+    ]
+    assert [raised(() => decodeInteger(7, 127, code)) for code in codes] == (
+        [TooLargeInteger()] * 3
+    )
+
+
+def _split(code: bytes) -> (int; bytes) = (code[0], code[1:])

@@ -1,0 +1,135 @@
+"""
+Network.Control.LRUCache (the network-control package): a cache of so many
+things, which forgets whatever was used the longest ago. Import it qualified.
+
+    (
+        LRUCache.empty(2)
+        |> LRUCache.insert$("a", 1)
+        |> LRUCache.insert$("b", 2)
+        |> LRUCache.insert$("c", 3)
+        |> LRUCache.lookup$("a")
+    ) == nothing
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data import OrdPSQ as _PSQ
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+
+
+data LRUCache[K, V](
+    lcLimit: int,
+    lcTick: int,
+    lcQueue: _PSQ.OrdPSQ[K, int, V],
+):
+    """
+    data LRUCache k v
+    """
+
+
+def empty(capacity: int) -> LRUCache =
+    """
+    empty :: Int -> LRUCache k v
+    """
+    LRUCache(capacity, 0, _PSQ.empty)
+
+
+def _trimmed[K, V](cache: LRUCache[K, V]) -> LRUCache[K, V] = (
+    cache._replace(lcQueue=_PSQ.deleteMin(cache.lcQueue))
+    if _PSQ.size(cache.lcQueue) > cache.lcLimit
+    else cache
+)
+
+
+def insert[K, V](key: K, x: V, cache: LRUCache[K, V]) -> LRUCache[K, V] =
+    """
+    insert :: Ord k => k -> v -> LRUCache k v -> LRUCache k v
+    """
+    _trimmed(cache._replace(
+        lcTick=cache.lcTick + 1, lcQueue=_PSQ.insert(key, cache.lcTick, x, cache.lcQueue)
+    ))
+
+
+def delete[K, V](key: K, cache: LRUCache[K, V]) -> LRUCache[K, V] =
+    """
+    delete :: Ord k => k -> LRUCache k v -> LRUCache k v
+    """
+    cache._replace(lcQueue=_PSQ.delete(key, cache.lcQueue))
+
+
+def lookup[K, V](key: K, cache: LRUCache[K, V]) -> Maybe[V] =
+    """
+    lookup :: Ord k => k -> LRUCache k v -> Maybe v
+    -- without counting as using it
+    """
+    _PSQ.lookup(key, cache.lcQueue).__fmap__(.[1])
+
+
+def lookup_[K, V](key: K, cache: LRUCache[K, V]) -> Maybe[(V; LRUCache[K, V])] =
+    """
+    lookup' :: Ord k => k -> LRUCache k v -> Maybe (v, LRUCache k v)
+    """
+    lookup(key, cache).__fmap__(x => (x, insert(key, x, cache)))
+
+
+data LRUCacheRef[K, V](ref: IORef[LRUCache[K, V]]):
+    """
+    newtype LRUCacheRef k v
+    """
+
+
+def newLRUCacheRef(capacity: int) -> IO[LRUCacheRef] =
+    """
+    newLRUCacheRef :: Int -> IO (LRUCacheRef k v)
+    """
+    newIORef(empty(capacity)).__fmap__(LRUCacheRef)
+
+
+@do
+async def cached[K, V](cache: LRUCacheRef[K, V], key: K, action: IO[V]) -> IO[(V; bool)]:
+    """
+    cached :: Ord k => LRUCacheRef k v -> k -> IO v -> IO (v, Bool)
+    -- with whether it was there already
+    """
+    found = await cached_(cache, key)
+    match found:
+        case Just(known):
+            return IO.__pure__((known, True))
+        case Nothing():
+            x = await action
+            await atomicModifyIORef(cache.ref, now => (insert(key, x, now), ()))
+            return IO.__pure__((x, False))
+
+
+def cached_[K, V](cache: LRUCacheRef[K, V], key: K) -> IO[Maybe[V]] =
+    """
+    cached' :: Ord k => LRUCacheRef k v -> k -> IO (Maybe v)
+    """
+    atomicModifyIORef(cache.ref, _looked_up$(key))
+
+
+def _looked_up[K, V](key: K, cache: LRUCache[K, V]) -> (LRUCache[K, V]; Maybe[V]) =
+    maybe((cache, nothing), (def ((x, used)) => (used, Just(x))), lookup_(key, cache))
+
+
+def setLRUCapacity(cache: LRUCacheRef, limit: int) -> IO[Unit] =
+    """
+    setLRUCapacity :: LRUCacheRef k v -> Int -> IO ()
+    """
+    atomicModifyIORef(cache.ref, known => (known._replace(lcLimit=limit), ()))
+
+
+__all__ = [
+    "cached",
+    "cached_",
+    "delete",
+    "empty",
+    "insert",
+    "lookup",
+    "lookup_",
+    "LRUCache",
+    "LRUCacheRef",
+    "newLRUCacheRef",
+    "setLRUCapacity",
+]

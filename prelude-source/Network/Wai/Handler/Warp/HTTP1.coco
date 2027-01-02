@@ -1,0 +1,415 @@
+"""
+Network.Wai.Handler.Warp.HTTP1: requests and responses one after another on a connection.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.Control.Exception import SomeAsyncException
+from prelude.Data.ByteString.Builder import Builder, toLazyByteString
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import (
+    Header,
+    ResponseHeaders,
+    hConnection,
+    hContentLength,
+    hDate,
+    hServer,
+    hTransferEncoding,
+)
+from prelude.Network.HTTP.Types.Status import (
+    Status,
+    badRequest400,
+    requestHeaderFieldsTooLarge431,
+)
+from prelude.Network.HTTP.Types.URI import decodePathSegments, extractPath, parseQuery
+from prelude.Network.HTTP.Types.Version import HttpVersion, http10, http11
+from prelude.Network.Wai import (
+    Application,
+    ChunkedBody,
+    FilePart,
+    KnownLength,
+    Request,
+    Response,
+    ResponseBuilder,
+    ResponseFile,
+    ResponseRaw,
+    ResponseReceived,
+    ResponseStream,
+    SockAddr,
+    StreamingBody,
+    responseStatus,
+)
+from prelude.Network.Wai.Handler.Warp.File import (
+    addHeader,
+    answeredFile,
+    fileNotFound,
+    httpDate,
+    without,
+)
+from prelude.Network.Wai.Handler.Warp.Settings import (
+    InvalidRequest,
+    Settings,
+    altSvc,
+    plainText,
+    tell,
+)
+from prelude.Network.Wai.Internal import _pieces_of
+import prelude.base.http1 as _H
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+
+
+# Receiving requests:
+
+_BAD_LINE = _H.HttpError("the first line isn't that of a request")
+
+
+def _parse_request_line(line: bytes) -> (bytes; bytes; HttpVersion):
+    parts = line.split(b" ")
+    if (
+        len(parts) != 3
+        or not _H._NAME.fullmatch(parts[0])
+        or any(c <= 0x20 or c == 0x7f for c in parts[1])
+        or not parts[1]
+    ):
+        raise _BAD_LINE
+    major, dot, minor = (
+        parts[2].removeprefix(b"HTTP/").partition(b".")
+        if parts[2].startswith(b"HTTP/")
+        else (b"", b"", b"")
+    )
+    if not (dot and major == b"1" and minor.isdigit()):
+        raise _BAD_LINE
+    return (parts[0], parts[1], http10 if int(minor) == 0 else http11)
+
+
+def _body_pieces(connection: _H.Connection, headers: Header[]) -> (bytes$[]; T.Any):
+    """The pieces of a request's body, and how long it is."""
+    size = _H.content_length(headers)
+    if _H.header_values(b"transfer-encoding", headers):
+        # (with both, two servers could disagree about where the next request starts)
+        if size is not None or not _H.is_chunked(headers):
+            raise _H.HttpError("the body's length isn't clear")
+        return (_H.in_chunks(connection), ChunkedBody())
+    return (_H.with_length(connection, size or 0), KnownLength(size or 0))
+
+
+#: how HTTP/2's preface starts, as if it were a request
+PREFACE_LINE = b"PRI * HTTP/2.0"
+
+
+class StartsHTTP2(Exception):
+    """What was received is the start of HTTP/2, after this line of it."""
+
+
+class _Turn:
+    """One request on a connection, and what's happened to it."""
+    __slots__ = (
+        "connection",
+        "settings",
+        "request",
+        "pieces",
+        "started",
+        "keep",
+        "awaits_continue",
+    )
+
+    def __init__(
+        self,
+        connection: _H.Connection,
+        settings: Settings,
+        addr: SockAddr,
+        is_secure: bool,
+        mayUpgrade: bool,
+    ) -> None:
+        connection.set_timeout(settings.settingsTimeout)
+        # (an empty line before a request is ignored)
+        line = _H.read_line(connection) or _H.read_line(connection)
+        if mayUpgrade and line == PREFACE_LINE:
+            raise StartsHTTP2()
+        method, target, version = _parse_request_line(line)
+        headers = _H.read_headers(connection)
+        pieces, size = _body_pieces(connection, headers)
+        path, question, query = extractPath(target).partition(b"?")
+        options = _H.header_tokens(b"connection", headers)
+        self.connection = connection  # NOQA (a request's state)
+        self.settings = settings  # NOQA (a request's state)
+        self.pieces = iter(pieces)  # NOQA (a request's state)
+        self.started = False  # NOQA (whether there's been a response)
+        self.keep = b"close" not in options and (version == http11 or b"keep-alive" in options)  # NOQA (whether to go on)
+        self.awaits_continue = version == http11 and b"100-continue" in _H.header_tokens(b"expect", headers)  # NOQA (as above)
+        self.request = Request(  # NOQA (a request's state)
+            requestMethod=method,
+            httpVersion=version,
+            rawPathInfo=path,
+            rawQueryString=question + query,
+            requestHeaders=headers,
+            isSecure=is_secure,
+            remoteHost=addr,
+            pathInfo=[] if settings.settingsNoParsePath else decodePathSegments(path),
+            queryString=parseQuery(query),
+            requestBody=IO(self.read_body),
+            requestBodyLength=size,
+            requestSendEarlyHints=hints => IO(() => self.send_hints(hints) ?? ()),
+        )
+
+    def read_body(self) -> bytes:
+        """The next piece of the body, or b"" at the end."""
+        if self.awaits_continue and not self.started:
+            # (the client's waiting to be told whether to send it)
+            self.connection.send(b"HTTP/1.1 100 Continue\r\n\r\n")
+        self.awaits_continue = False  # NOQA (it only needs that once)
+        self.connection.set_timeout(self.settings.settingsTimeout)
+        return next(self.pieces, b"")
+
+    def send(self, data: bytes) -> None:
+        self.connection.set_timeout(self.settings.settingsTimeout)
+        self.connection.send(data)
+
+    def send_hints(self, hints: ResponseHeaders) -> None:
+        if self.request.httpVersion == http11 and not self.started:
+            self.send(b"HTTP/1.1 103 Early Hints\r\n" + _H.render_headers(hints))
+
+    def skip_body(self) -> bool:
+        """Skip what's left of the body, unless there's too much, returning whether it did."""
+        if self.awaits_continue:
+            return False
+        limit = maybe(float("inf"), ident, self.settings.settingsMaximumBodyFlush)
+        return self._skip(limit)
+
+    def _skip(self, left: float) -> bool:
+        piece = self.read_body()
+        return (
+            True
+            if not piece
+            else self._skip(left - len(piece))
+            if left >= len(piece)
+            else False
+        )
+
+
+# Sending responses:
+
+
+def _send_head(turn: _Turn, status: Status, headers: ResponseHeaders) -> None:
+    settings = turn.settings
+    version = turn.request.httpVersion
+    if b"close" in _H.header_tokens(b"connection", headers):
+        turn.keep = False  # NOQA (a request's state)
+    named = (
+        addHeader(hServer, settings.settingsServerName, headers)
+        if settings.settingsServerName
+        else headers
+    )
+    dated = addHeader(hDate, httpDate(_time.time()), named)
+    extras = [
+        *(
+            [(hConnection, b"close" if not turn.keep else b"keep-alive")]
+            if turn.keep == (version == http10)
+            else []
+        ),
+        *altSvc(settings),
+    ]
+    rendered = _H.render_headers(
+        [*dated, *(header for header in extras if lookup(header[0], headers) == nothing)]
+    )
+    message = bytes(c for c in status.statusMessage if c >= 0x20 and c != 0x7f)
+    turn.started = True  # NOQA (a request's state)
+    turn.send(
+        b"HTTP/%d.%d %03d %b\r\n" % (*version, status.statusCode, message) + rendered
+    )
+
+
+def _has_body(turn: _Turn, status: Status) -> bool = (
+    turn.request.requestMethod != b"HEAD"
+    and status.statusCode >= 200
+    and status.statusCode not in (204, 304)
+)
+
+
+def _allows_length(status: Status) -> bool = (
+    status.statusCode >= 200 and status.statusCode != 204
+)
+
+
+case def _send_response:
+    """Send a response."""
+    type(turn: _Turn, res: Response) -> None
+    case(turn, ResponseBuilder(status, headers, builder)):
+        body = toLazyByteString(builder)
+        framed = without((hTransferEncoding,), headers)
+        # (without a body, as for a HEAD, the application can say how long it would have been)
+        if _has_body(turn, status):
+            _send_head(
+                turn,
+                status,
+                [
+                    *without((hContentLength,), framed),
+                    (hContentLength, b"%d" % len(body)),
+                ],
+            )
+            turn.send(body)
+        else:
+            _send_head(
+                turn,
+                status,
+                addHeader(hContentLength, b"%d" % len(body), framed) if _allows_length(
+                    status
+                ) else framed,
+            )
+    case(turn, ResponseStream(status, headers, body)):
+        _send_stream(turn, status, without((hTransferEncoding,), headers), body)
+    case(turn, ResponseFile(status, headers, path, part)):
+        _send_file(turn, status, headers, path, part)
+    case(turn, ResponseRaw(raw, _)):
+        turn.started = True  # NOQA (a request's state)
+        turn.keep = False  # NOQA (a request's state)
+        turn.connection.set_timeout(None)
+        received = _H.until_closed(turn.connection) |> iter
+        unIO(
+            raw(
+                IO(() => next(received, b"")),
+                data => IO(() => turn.connection.send(data) ?? ()),
+            )
+        )
+
+
+def _send_stream(
+    turn: _Turn,
+    status: Status,
+    headers: ResponseHeaders,
+    body: StreamingBody,
+) -> None:
+    has_length = lookup(hContentLength, headers) != nothing
+    chunked = not has_length and turn.request.httpVersion == http11
+    if not has_length and not chunked:
+        # (the only way for HTTP/1.0 to say where it ends)
+        turn.keep = False  # NOQA (a request's state)
+    if not _has_body(turn, status):
+        return _send_head(turn, status, headers)
+    _send_head(
+        turn, status, [*headers, (hTransferEncoding, b"chunked")] if chunked else headers
+    )
+    framed = _H.as_chunk if chunked else ident
+
+    def write(data: Builder | bytes) -> IO[Unit] =
+        IO(
+            () => turn.send(
+                framed(data if data `isinstance` bytes else toLazyByteString(data))
+            ) ?? ()
+        )
+
+    # (everything's sent as soon as it's written)
+    unIO(body(write, IO.__pure__(())))
+    if chunked:
+        turn.send(_H.LAST_CHUNK)
+
+
+def _send_file(
+    turn: _Turn,
+    status: Status,
+    headers: ResponseHeaders,
+    path: str,
+    part: Maybe[FilePart],
+) -> None:
+    answer = answeredFile(turn.request, status, headers, path, part)
+    if answer is None:
+        return _send_response(turn, fileNotFound)
+    answered, given, chosen = answer
+    _send_head(turn, answered, given)
+    if chosen is not None and _has_body(turn, answered):
+        (
+            _pieces_of(path, Just(chosen))
+            |> map$(turn.send)
+            |> consume
+        )
+
+
+# One request:
+
+
+def _respond(turn: _Turn, res: Response) -> ResponseReceived:
+    if turn.started:
+        raise RuntimeError("the application responded more than once")
+    _send_response(turn, res)
+    size = (
+        res.part |> maybe$(nothing, part => Just(part.filePartByteCount))
+        if res `isinstance` ResponseFile
+        else nothing
+    )
+    unIO(turn.settings.settingsLogger(turn.request, responseStatus(res), size))
+    return ResponseReceived()
+
+
+def _refuse(connection: _H.Connection, settings: Settings, err: _H.HttpError) -> None:
+    """Say that what was received isn't a request."""
+    too_large = err `isinstance` (_H.LineTooLong, _H.TooManyHeaders)
+    exc = InvalidRequest(str(err) or type(err).__name__)
+    tell(settings, nothing, exc)
+    status, reason = (
+        (requestHeaderFieldsTooLarge431, b"Request Header Fields Too Large")
+        if too_large
+        else (badRequest400, b"Bad Request")
+    )
+    head = b"HTTP/1.1 %d %b\r\n" % (status.statusCode, status.statusMessage)
+    connection.set_timeout(settings.settingsTimeout)
+    connection.send(
+        head
+        + _H.render_headers(
+            [
+                *plainText,
+                (hContentLength, b"%d" % len(reason)),
+                (hConnection, b"close"),
+            ]
+        )
+        + reason
+    )
+
+
+def _answer(turn: _Turn, app: Application) -> None:
+    """Run the application on a request, dealing with whatever goes wrong."""
+    settings = turn.settings
+    try:
+        unIO(app(turn.request, res => IO(() => _respond(turn, res))))
+        if not turn.started:
+            raise RuntimeError("the application didn't respond")
+    except SomeAsyncException:
+        raise
+    except Exception as exc:
+        tell(settings, Just(turn.request), exc)
+        if turn.started:
+            # (it's too late to say so, except by ending early)
+            turn.keep = False  # NOQA (a request's state)
+        else:
+            _send_response(turn, settings.settingsOnExceptionResponse(exc))
+
+
+def serveOne(
+    connection: _H.Connection,
+    settings: Settings,
+    app: Application,
+    addr: SockAddr,
+    is_secure: bool,
+    mayUpgrade: bool,
+) -> bool:
+    """
+    Deal with a request, returning whether there can be another. If it's the
+    first, it may be HTTP/2's preface, which is a StartsHTTP2.
+    """
+    try:
+        turn = _Turn(connection, settings, addr, is_secure, mayUpgrade)
+    except _H.ClosedEarly:
+        return False
+    except _H.HttpError as err:
+        _refuse(connection, settings, err)
+        return False
+    _answer(turn, app)
+    return turn.keep and turn.skip_body()
+
+
+__all__ = [
+    "PREFACE_LINE",
+    "serveOne",
+    "StartsHTTP2",
+]

@@ -1,0 +1,251 @@
+"""
+An auction over gRPC: a server that takes bids, and clients that make them or
+watch how high they go. Whoever bids doesn't have to be a Coconut program, for
+`python -m prelude.examples.auction proto` writes what other languages need.
+
+    python -m prelude.examples.auction serve
+    python -m prelude.examples.auction sell "a clock" 60
+    python -m prelude.examples.auction watch "a clock"
+    python -m prelude.examples.auction bid "a clock" 20 Ann
+"""
+
+import sys
+import typing as T
+
+from prelude import (
+    do,
+    Either,
+    either,
+    IO,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    nothing,
+    pure,
+    unIO,
+)
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM, TVar, atomically, check, modifyTVar, newTVarIO, readTVar, writeTVar,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Text.IO.Utf8 import putStrLn
+from prelude.Network.GRPC.Client import (
+    Address,
+    Connection,
+    ServerInsecure,
+    defaultConnParams,
+    nonStreaming,
+    serverStreaming,
+    withConnection,
+)
+from prelude.Network.GRPC.Common import (
+    AnyNextElem,
+    GrpcAlreadyExists,
+    GrpcError,
+    GrpcException,
+    GrpcFailedPrecondition,
+    GrpcNotFound,
+    NextElem,
+    NoNextElem,
+    Protobuf,
+    ServerStreaming,
+    defaultHTTP2Settings,
+)
+from prelude.Network.GRPC.Common.NextElem import whileNext_
+import prelude.Network.GRPC.Server as GRPC
+from prelude.Network.HTTP2.Server import Server
+from prelude.Proto3.Suite.Class import definitions
+from prelude.Proto3.Suite.DotProto import packageFromDefs, toProtoFileDef
+
+
+# What clients and the server say to each other:
+
+
+data Sale(thing: str = "", seconds: float = 60.0)
+data Offer(thing: str = "", bidder: str = "", amount: int = 0)
+data Lot(thing: str = "", bidder: str = "", amount: int = 0, isSold: bool = False)
+data Thing(name: str = "")
+
+sell = Protobuf("auction.Auction", "Sell", Sale, Lot)
+bid = Protobuf("auction.Auction", "Bid", Offer, Lot)
+watch = Protobuf("auction.Auction", "Watch", Thing, Lot, ServerStreaming())
+
+_SERVICE = """service Auction {
+  rpc Sell (Sale) returns (Lot);
+  rpc Bid (Offer) returns (Lot);
+  rpc Watch (Thing) returns (stream Lot);
+}
+"""
+
+
+def proto_file() -> str =
+    """The same as a .proto file, which has the types' definitions from above."""
+    toProtoFileDef(packageFromDefs("auction", [
+        *definitions(Sale), *definitions(Offer), *definitions(Lot), *definitions(Thing)
+    ])) + _SERVICE
+
+
+# The server:
+
+
+type Lots = T.Mapping[str, Lot]
+
+
+def refused(err: GrpcError, why: str) -> Either[GrpcException, T.Any] =
+    Left(GrpcException(err, Just(why)))
+
+
+def find(lots: Lots, thing: str) -> Either[GrpcException, Lot] = (
+    Right(lots[thing]) if thing in lots
+    else refused(GrpcNotFound(), f"nobody sells {thing}")
+)
+
+
+def with_sale(lots: Lots, sale: Sale) -> Either[GrpcException, Lot] = (
+    refused(GrpcAlreadyExists(), f"{sale.thing} is for sale already")
+    if sale.thing in lots and not lots[sale.thing].isSold
+    else Right(Lot(sale.thing))
+)
+
+
+def with_bid(lots: Lots, offer: Offer) -> Either[GrpcException, Lot]:
+    found = find(lots, offer.thing)
+    match found:
+        case Right(lot) if lot.isSold:
+            return refused(GrpcFailedPrecondition(), f"{lot.bidder or 'nobody'} got it")
+        case Right(lot) if offer.amount <= lot.amount:
+            return refused(
+                GrpcFailedPrecondition(), f"{lot.bidder} bids {lot.amount} already"
+            )
+        case Right(lot):
+            return Right(lot._replace(bidder=offer.bidder, amount=offer.amount))
+        case _:
+            return found
+
+
+def changed(lots: TVar[Lots], change: Lots -> Either[GrpcException, Lot]) -> IO[Lot]:
+    """Changes one of the lots, unless there's something wrong with that."""
+
+    @do
+    async def transaction() -> STM[Either[GrpcException, Lot]]:
+        before = await readTVar(lots)
+        result = change(before)
+        await writeTVar(
+            lots, either(_ => before, lot => {**before, lot.thing: lot}, result)
+        )
+        return pure(result)
+
+    return atomically(transaction()).__bind__(either$(throwIO, pure))
+
+
+@do
+async def selling(lots: TVar[Lots], sale: Sale) -> IO[Lot]:
+    lot = await changed(lots, with_sale$(?, sale))
+    await forkIO(threadDelay(round(sale.seconds * 1_000_000)).__bind__(_ => atomically(
+        modifyTVar(lots, before => {
+            **before, sale.thing: before[sale.thing]._replace(isSold=True)
+        })
+    )))
+    return pure(lot)
+
+
+@do
+async def watching(
+    lots: TVar[Lots],
+    thing: str,
+    send: AnyNextElem[Lot] -> IO[T.Any],
+    last: Maybe[Either[GrpcException, Lot]] = nothing,
+) -> IO[T.Any]:
+    """Sends how a lot is now, and again whenever that changes, until it's sold."""
+
+    @do
+    async def news() -> STM[Either[GrpcException, Lot]]:
+        found = find(await readTVar(lots), thing)
+        await check(Just(found) != last)
+        return pure(found)
+
+    lot = await atomically(news()).__bind__(either$(throwIO, pure))
+    await send(NextElem(lot))
+    return send(NoNextElem()) if lot.isSold else watching(
+        lots, thing, send, Just(Right(lot))
+    )
+
+
+@do
+async def auction() -> IO[Server]:
+    lots: TVar[Lots] = await newTVarIO({})
+    return pure(GRPC.mkGrpcServer(GRPC.defaultServerParams, [
+        GRPC.mkNonStreaming(sell, selling$(lots)),
+        GRPC.mkNonStreaming(bid, offer => changed(lots, with_bid$(?, offer))),
+        GRPC.mkServerStreaming(watch, (which, send) => watching(lots, which.name, send)),
+    ]))
+
+
+def on_port(port: int) -> GRPC.ServerConfig = GRPC.ServerConfig(
+    Just(GRPC.InsecureConfig(Just("127.0.0.1"), port))
+)
+
+
+# The client:
+
+
+def described(lot: Lot) -> str = (
+    f"{lot.thing}: {lot.amount} from {lot.bidder}" if lot.bidder
+    else f"{lot.thing}: no bids"
+) + (", sold" if lot.isSold else "")
+
+
+def say(lot: Lot) -> IO[Unit] = putStrLn(described(lot))
+
+
+def ask(action: Connection -> IO[T.Any], port: int) -> IO[T.Any] =
+    withConnection(defaultConnParams, ServerInsecure(Address("127.0.0.1", port)), action)
+
+
+def show_lot(conn: Connection, thing: str) -> IO[T.Any] =
+    serverStreaming(conn, watch, Thing(thing), receive => whileNext_(receive, say))
+
+
+_PORT = 50051
+
+
+@do
+async def client(action: Connection -> IO[T.Any]) -> IO[T.Any]:
+    result = await try_(ask(action, _PORT), GrpcException)
+    return either(
+        err => putStrLn(fromMaybe("the server is gone", err.grpcErrorMessage)),
+        pure,
+        result,
+    )
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case ["proto"]:
+            print(proto_file(), end="")
+        case ["serve"]:
+            unIO(auction().__bind__(
+                GRPC.runServer$(defaultHTTP2Settings, on_port(_PORT))
+            ))
+        case ["sell", thing, seconds]:
+            unIO(client(
+                conn => nonStreaming(conn, sell, Sale(thing, float(seconds))).__bind__(
+                    say
+                )
+            ))
+        case ["bid", thing, amount, bidder]:
+            unIO(client(
+                conn => nonStreaming(
+                    conn, bid, Offer(thing, bidder, int(amount))
+                ).__bind__(say)
+            ))
+        case ["watch", thing]:
+            unIO(client(show_lot$(?, thing)))
+        case _:
+            sys.exit(
+                "usage: auction proto|serve|sell THING SECONDS|bid THING N NAME|watch THING"
+            )

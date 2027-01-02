@@ -1,0 +1,880 @@
+"""
+Network.HTTP2.Frame (from the http2 package): the frames that an HTTP/2
+connection is made of, and their bytes.
+
+    frame = encodeFrame(encodeInfo(setEndStream, 1), DataFrame(b"hello"))
+    frame == b"\\x00\\x00\\x05\\x00\\x01\\x00\\x00\\x00\\x01hello"
+    decodeFrame(frame) == Right(Frame(FrameHeader(5, 1, 1), DataFrame(b"hello")))
+"""
+
+import struct as _struct
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+
+
+def _shown(cls: str, names: str[], i: int) -> str =
+    names[i] if i < len(names) else f"{cls} {i}"
+
+
+# Errors:
+
+
+@deriving(Ord)
+data ErrorCode(code: int):
+    """
+    newtype ErrorCode = ErrorCode Word32
+    -- whose names (NoError, ProtocolError, …) are values here
+    """
+
+    def __show__(self) -> str = _shown("ErrorCode", _ERRORS, self.code)
+
+
+_ERRORS = (
+    "NoError",
+    "ProtocolError",
+    "InternalError",
+    "FlowControlError",
+    "SettingsTimeout",
+    "StreamClosed",
+    "FrameSizeError",
+    "RefusedStream",
+    "Cancel",
+    "CompressionError",
+    "ConnectError",
+    "EnhanceYourCalm",
+    "InadequateSecurity",
+    "HTTP11Required",
+)
+NoError: ErrorCode = ErrorCode(0)
+ProtocolError: ErrorCode = ErrorCode(1)
+InternalError: ErrorCode = ErrorCode(2)
+FlowControlError: ErrorCode = ErrorCode(3)
+SettingsTimeout: ErrorCode = ErrorCode(4)
+StreamClosed: ErrorCode = ErrorCode(5)
+FrameSizeError: ErrorCode = ErrorCode(6)
+RefusedStream: ErrorCode = ErrorCode(7)
+Cancel: ErrorCode = ErrorCode(8)
+CompressionError: ErrorCode = ErrorCode(9)
+ConnectError: ErrorCode = ErrorCode(10)
+EnhanceYourCalm: ErrorCode = ErrorCode(11)
+InadequateSecurity: ErrorCode = ErrorCode(12)
+HTTP11Required: ErrorCode = ErrorCode(13)
+
+
+def fromErrorCode(code: ErrorCode) -> int =
+    """
+    fromErrorCode :: ErrorCode -> Word32
+    """
+    code.code
+
+
+def toErrorCode(code: int) -> ErrorCode =
+    """
+    toErrorCode :: Word32 -> ErrorCode
+    """
+    ErrorCode(code)
+
+
+class FrameDecodeError(Exception):
+    """
+    data FrameDecodeError = FrameDecodeError ErrorCode StreamId ShortByteString
+    -- an exception
+    """
+    __match_args__ = ("code", "streamId", "reason")
+
+    def __init__(self, code: ErrorCode, streamId: int, reason: bytes):
+        super().__init__(code, streamId, reason)
+        self.code = code  # NOQA (an exception is a class)
+        self.streamId = streamId  # NOQA (an exception is a class)
+        self.reason = reason  # NOQA (an exception is a class)
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` FrameDecodeError and self.args == other.args
+    )
+
+    def __hash__(self) -> int = hash(self.args)
+
+
+# Settings:
+
+
+@deriving(Ord)
+data SettingsKey(key: int):
+    """
+    newtype SettingsKey = SettingsKey Word16
+    """
+
+    def __show__(self) -> str = _shown("SettingsKey", _SETTINGS, self.key)
+
+
+_SETTINGS = (
+    "SettingsKey 0",
+    "SettingsTokenHeaderTableSize",
+    "SettingsEnablePush",
+    "SettingsMaxConcurrentStreams",
+    "SettingsInitialWindowSize",
+    "SettingsMaxFrameSize",
+    "SettingsMaxHeaderListSize",
+)
+SettingsTokenHeaderTableSize: SettingsKey = SettingsKey(1)
+SettingsEnablePush: SettingsKey = SettingsKey(2)
+SettingsMaxConcurrentStreams: SettingsKey = SettingsKey(3)
+SettingsInitialWindowSize: SettingsKey = SettingsKey(4)
+SettingsMaxFrameSize: SettingsKey = SettingsKey(5)
+SettingsMaxHeaderListSize: SettingsKey = SettingsKey(6)
+
+
+def fromSettingsKey(key: SettingsKey) -> int =
+    """
+    fromSettingsKey :: SettingsKey -> Word16
+    """
+    key.key
+
+
+def toSettingsKey(key: int) -> SettingsKey =
+    """
+    toSettingsKey :: Word16 -> SettingsKey
+    """
+    SettingsKey(key)
+
+
+#: type SettingsValue = Int
+type SettingsValue = int
+#: type SettingsList = [(SettingsKey, SettingsValue)]
+type SettingsList = (SettingsKey; SettingsValue)[]
+
+
+# Streams:
+
+#: type StreamId = Int
+type StreamId = int
+#: type WindowSize = Int
+type WindowSize = int
+
+#: defaultWindowSize :: WindowSize
+defaultWindowSize: WindowSize = 65535
+#: maxWindowSize :: WindowSize
+maxWindowSize: WindowSize = 2**31 - 1
+
+
+def isWindowOverflow(window: WindowSize) -> bool =
+    """
+    isWindowOverflow :: WindowSize -> Bool
+    """
+    window > maxWindowSize
+
+
+#: recommendedConcurrency :: Int
+recommendedConcurrency: int = 100
+
+_EXCLUSIVE = 1 << 31
+
+
+def isControl(streamId: StreamId) -> bool =
+    """
+    isControl :: StreamId -> Bool
+    -- whether it's 0, the connection
+    """
+    streamId == 0
+
+
+def isClientInitiated(streamId: StreamId) -> bool =
+    """
+    isClientInitiated :: StreamId -> Bool
+    """
+    streamId & 1 == 1
+
+
+def isServerInitiated(streamId: StreamId) -> bool =
+    """
+    isServerInitiated :: StreamId -> Bool
+    """
+    streamId != 0 and streamId & 1 == 0
+
+
+def testExclusive(streamId: StreamId) -> bool =
+    """
+    testExclusive :: StreamId -> Bool
+    """
+    streamId & _EXCLUSIVE != 0
+
+
+def setExclusive(streamId: StreamId) -> StreamId =
+    """
+    setExclusive :: StreamId -> StreamId
+    """
+    streamId | _EXCLUSIVE
+
+
+def clearExclusive(streamId: StreamId) -> StreamId =
+    """
+    clearExclusive :: StreamId -> StreamId
+    """
+    streamId & ~_EXCLUSIVE
+
+
+#: type Weight = Int
+type Weight = int
+
+
+data Priority(exclusive: bool, streamDependency: StreamId, weight: Weight):
+    """
+    data Priority = Priority {exclusive :: Bool, streamDependency :: StreamId, weight :: Weight}
+    """
+    __record_syntax__ = True
+
+
+# Flags:
+
+#: type FrameFlags = Word8
+type FrameFlags = int
+#: defaultFlags :: FrameFlags
+defaultFlags: FrameFlags = 0
+
+
+def testEndStream(flags: FrameFlags) -> bool =
+    """
+    testEndStream :: FrameFlags -> Bool
+    """
+    flags & 1 != 0
+
+
+def testAck(flags: FrameFlags) -> bool =
+    """
+    testAck :: FrameFlags -> Bool
+    """
+    flags & 1 != 0
+
+
+def testEndHeader(flags: FrameFlags) -> bool =
+    """
+    testEndHeader :: FrameFlags -> Bool
+    """
+    flags & 4 != 0
+
+
+def testPadded(flags: FrameFlags) -> bool =
+    """
+    testPadded :: FrameFlags -> Bool
+    """
+    flags & 8 != 0
+
+
+def testPriority(flags: FrameFlags) -> bool =
+    """
+    testPriority :: FrameFlags -> Bool
+    """
+    flags & 32 != 0
+
+
+def setEndStream(flags: FrameFlags) -> FrameFlags =
+    """
+    setEndStream :: FrameFlags -> FrameFlags
+    """
+    flags | 1
+
+
+def setAck(flags: FrameFlags) -> FrameFlags =
+    """
+    setAck :: FrameFlags -> FrameFlags
+    """
+    flags | 1
+
+
+def setEndHeader(flags: FrameFlags) -> FrameFlags =
+    """
+    setEndHeader :: FrameFlags -> FrameFlags
+    """
+    flags | 4
+
+
+def setPadded(flags: FrameFlags) -> FrameFlags =
+    """
+    setPadded :: FrameFlags -> FrameFlags
+    """
+    flags | 8
+
+
+def setPriority(flags: FrameFlags) -> FrameFlags =
+    """
+    setPriority :: FrameFlags -> FrameFlags
+    """
+    flags | 32
+
+
+# Frames:
+
+
+@deriving(Ord)
+data FrameType(number: int):
+    """
+    newtype FrameType = FrameType Word8
+    """
+
+    def __show__(self) -> str = _shown("FrameType", _FRAMES, self.number)
+
+
+_FRAMES = (
+    "FrameData",
+    "FrameHeaders",
+    "FramePriority",
+    "FrameRSTStream",
+    "FrameSettings",
+    "FramePushPromise",
+    "FramePing",
+    "FrameGoAway",
+    "FrameWindowUpdate",
+    "FrameContinuation",
+)
+FrameData: FrameType = FrameType(0)
+FrameHeaders: FrameType = FrameType(1)
+FramePriority: FrameType = FrameType(2)
+FrameRSTStream: FrameType = FrameType(3)
+FrameSettings: FrameType = FrameType(4)
+FramePushPromise: FrameType = FrameType(5)
+FramePing: FrameType = FrameType(6)
+FrameGoAway: FrameType = FrameType(7)
+FrameWindowUpdate: FrameType = FrameType(8)
+FrameContinuation: FrameType = FrameType(9)
+#: minFrameType :: FrameType
+minFrameType: FrameType = FrameData
+#: maxFrameType :: FrameType
+maxFrameType: FrameType = FrameContinuation
+
+
+def fromFrameType(kind: FrameType) -> int =
+    """
+    fromFrameType :: FrameType -> Word8
+    """
+    kind.number
+
+
+def toFrameType(number: int) -> FrameType =
+    """
+    toFrameType :: Word8 -> FrameType
+    """
+    FrameType(number)
+
+
+#: frameHeaderLength :: Int
+frameHeaderLength: int = 9
+#: maxPayloadLength :: Int
+maxPayloadLength: int = 2**24 - 1
+#: defaultPayloadLength :: Int
+defaultPayloadLength: int = 2**14
+#: connectionPreface :: ByteString
+connectionPreface: bytes = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+#: connectionPrefaceLength :: Int
+connectionPrefaceLength: int = len(connectionPreface)
+
+
+data FrameHeader(payloadLength: int, flags: FrameFlags, streamId: StreamId):
+    """
+    data FrameHeader = FrameHeader {
+        payloadLength :: Int, flags :: FrameFlags, streamId :: StreamId
+    }
+    """
+    __record_syntax__ = True
+
+
+#: type HeaderBlockFragment = ByteString
+type HeaderBlockFragment = bytes
+#: type Padding = ByteString
+type Padding = bytes
+
+
+union FramePayload:
+    """
+    data FramePayload = DataFrame ByteString
+                      | HeadersFrame (Maybe Priority) HeaderBlockFragment
+                      | PriorityFrame Priority
+                      | RSTStreamFrame ErrorCode
+                      | SettingsFrame SettingsList
+                      | PushPromiseFrame StreamId HeaderBlockFragment
+                      | PingFrame ByteString
+                      | GoAwayFrame StreamId ErrorCode ByteString
+                      | WindowUpdateFrame WindowSize
+                      | ContinuationFrame HeaderBlockFragment
+                      | UnknownFrame FrameType ByteString
+    """
+    data DataFrame(body: bytes)
+    data HeadersFrame(priority: Maybe[Priority], fragment: HeaderBlockFragment)
+    data PriorityFrame(priority: Priority)
+    data RSTStreamFrame(error: ErrorCode)
+    data SettingsFrame(settings: SettingsList)
+    data PushPromiseFrame(promised: StreamId, fragment: HeaderBlockFragment)
+    data PingFrame(opaque: bytes)
+    data GoAwayFrame(last: StreamId, error: ErrorCode, debug: bytes)
+    data WindowUpdateFrame(window: WindowSize)
+    data ContinuationFrame(fragment: HeaderBlockFragment)
+    data UnknownFrame(kind: FrameType, body: bytes)
+
+
+data Frame(frameHeader: FrameHeader, framePayload: FramePayload):
+    """
+    data Frame = Frame {frameHeader :: FrameHeader, framePayload :: FramePayload}
+    """
+    __record_syntax__ = True
+
+
+_FRAME_TYPES = {
+    DataFrame: FrameData,
+    HeadersFrame: FrameHeaders,
+    PriorityFrame: FramePriority,
+    RSTStreamFrame: FrameRSTStream,
+    SettingsFrame: FrameSettings,
+    PushPromiseFrame: FramePushPromise,
+    PingFrame: FramePing,
+    GoAwayFrame: FrameGoAway,
+    WindowUpdateFrame: FrameWindowUpdate,
+    ContinuationFrame: FrameContinuation,
+}
+
+
+case def framePayloadToFrameType:
+    """
+    framePayloadToFrameType :: FramePayload -> FrameType
+    """
+    type(payload: FramePayload) -> FrameType
+    case(UnknownFrame(kind, _)) = kind
+    case(payload) = _FRAME_TYPES[type(payload)]
+
+
+case def isPaddingDefined:
+    """
+    isPaddingDefined :: FramePayload -> Bool
+    """
+    type(payload: FramePayload) -> bool
+    case(payload `isinstance` (DataFrame, HeadersFrame, PushPromiseFrame)) = True
+    case(_) = False
+
+
+# Encoding:
+
+
+data EncodeInfo(
+    encodeFlags: FrameFlags,
+    encodeStreamId: StreamId,
+    encodePadding: Maybe[Padding],
+):
+    """
+    data EncodeInfo = EncodeInfo {
+        encodeFlags :: FrameFlags, encodeStreamId :: StreamId, encodePadding :: Maybe Padding
+    }
+    """
+    __record_syntax__ = True
+
+
+def encodeInfo(setFlags: FrameFlags -> FrameFlags, streamId: StreamId) -> EncodeInfo =
+    """
+    encodeInfo :: (FrameFlags -> FrameFlags) -> Int -> EncodeInfo
+    """
+    EncodeInfo(setFlags(defaultFlags), streamId, nothing)
+
+
+def encodeFrame(info: EncodeInfo, payload: FramePayload) -> bytes =
+    """
+    encodeFrame :: EncodeInfo -> FramePayload -> ByteString
+    """
+    b"".join(encodeFrameChunks(info, payload))
+
+
+def encodeFrameChunks(info: EncodeInfo, payload: FramePayload) -> bytes[] =
+    """
+    encodeFrameChunks :: EncodeInfo -> FramePayload -> [ByteString]
+    """
+    [encodeFrameHeader(framePayloadToFrameType(payload), header), *chunks] where:
+        header, chunks = encodeFramePayload(info, payload)
+
+
+_HEADER = _struct.Struct(">BHBBI")
+
+
+def encodeFrameHeader(kind: FrameType, header: FrameHeader) -> bytes =
+    """
+    encodeFrameHeader :: FrameType -> FrameHeader -> ByteString
+    """
+    _HEADER.pack(size >> 16, size & 0xFFFF, kind.number, flags, streamId) where:
+        size, flags, streamId = header
+
+
+def encodeFramePayload(
+    info: EncodeInfo,
+    payload: FramePayload,
+) -> (FrameHeader; bytes[]) =
+    """
+    encodeFramePayload :: EncodeInfo -> FramePayload -> (FrameHeader, [ByteString])
+    """
+    (FrameHeader(sum(map(len, chunks)), flags, info.encodeStreamId), chunks) where:
+        flags, chunks = _padded(
+            info.encodePadding if isPaddingDefined(payload) else nothing,
+            info.encodeFlags | (32 if _has_priority(payload) else 0),
+            _chunks_of(payload),
+        )
+
+
+case def _has_priority:
+    type(payload: FramePayload) -> bool
+    case(HeadersFrame(Just(_), _)) = True
+    case(_) = False
+
+
+case def _padded:
+    type(
+        padding: Maybe[Padding],
+        flags: FrameFlags,
+        chunks: bytes[],
+    ) -> (FrameFlags; bytes[])
+    case(Nothing(), flags, chunks) = (flags, chunks)
+    case(Just(padding), flags, chunks) = (
+        (setPadded(flags), [bytes([len(padding)]), *chunks, padding])
+    )
+
+
+def _word(n: int) -> bytes = n.to_bytes(4, "big")
+
+
+case def _chunks_of:
+    type(payload: FramePayload) -> bytes[]
+    case(DataFrame(body)) = [body]
+    case(HeadersFrame(Nothing(), fragment)) = [fragment]
+    case(HeadersFrame(Just(priority), fragment)) = [_priority(priority), fragment]
+    case(PriorityFrame(priority)) = [_priority(priority)]
+    case(RSTStreamFrame(err)) = [_word(err.code)]
+    case(SettingsFrame(settings)) = (
+        [_struct.pack(">HI", key.key, value) for key, value in settings]
+    )
+    case(PushPromiseFrame(promised, fragment)) = [_word(promised), fragment]
+    case(PingFrame(opaque)) = [opaque]
+    case(GoAwayFrame(last, err, debug)) = [_word(last), _word(err.code), debug]
+    case(WindowUpdateFrame(window)) = [_word(window)]
+    case(ContinuationFrame(fragment)) = [fragment]
+    case(UnknownFrame(_, body)) = [body]
+
+
+case def _priority:
+    type(priority: Priority) -> bytes
+    case(Priority(exclusive, on, weight)) = (
+        _word(setExclusive(on) if exclusive else on) + bytes([weight - 1])
+    )
+
+
+# Decoding:
+
+
+def _trying[A](func: () -> A) -> Either[FrameDecodeError, A]:
+    try:
+        return Right(func())
+    except FrameDecodeError as err:
+        return Left(err)
+
+
+def decodeFrame(data: bytes) -> Either[FrameDecodeError, Frame] =
+    """
+    decodeFrame :: ByteString -> Either FrameDecodeError Frame
+    """
+    _trying(() => _whole_frame(data))
+
+
+def _whole_frame(data: bytes) -> Frame:
+    kind, header = checkedHeader(*decodeFrameHeader(data[:9]))
+    return Frame(header, framePayloadOf(kind, header, data[9:]))
+
+
+def decodeFrameHeader(data: bytes) -> (FrameType; FrameHeader) =
+    """
+    decodeFrameHeader :: ByteString -> (FrameType, FrameHeader)
+    """
+    (
+        FrameType(kind),
+        FrameHeader(high << 16 | low, flags, clearExclusive(streamId)),
+    ) where:
+        high, low, kind, flags, streamId = _HEADER.unpack(data)
+
+
+def checkFrameHeader(
+    typed: (FrameType; FrameHeader),
+) -> Either[FrameDecodeError, (FrameType; FrameHeader)] =
+    """
+    checkFrameHeader :: (FrameType, FrameHeader) -> Either FrameDecodeError (FrameType, FrameHeader)
+    """
+    _trying(() => checkedHeader(*typed))
+
+
+def checkedHeader(kind: FrameType, header: FrameHeader) -> (FrameType; FrameHeader):
+    """As checkFrameHeader, raising the error."""
+    size, _, streamId = header
+    if streamId == 0 and kind.number in (0, 1, 2, 3, 5, 9):
+        raise FrameDecodeError(ProtocolError, streamId, b"cannot used in control stream")
+    if streamId != 0 and kind.number in (4, 6, 7):
+        raise FrameDecodeError(
+            ProtocolError, streamId, b"cannot used in non-zero stream"
+        )
+    if kind == FramePushPromise and isServerInitiated(streamId):
+        raise FrameDecodeError(
+            ProtocolError,
+            streamId,
+            b"push promise must be used with an odd stream identifier",
+        )
+    problem = _size_problem(kind.number, testPadded(header.flags), header.flags, size)
+    if problem is not None:
+        raise FrameDecodeError(FrameSizeError, streamId, problem)
+    return (kind, header)
+
+
+case def _size_problem:
+    """What's wrong with the length of a frame, from its number and whether it's padded."""
+    type(kind: int, padded: bool, flags: FrameFlags, size: int) -> bytes?
+
+    case(0 or 1, True, _, 0) = b"insufficient payload for Pad Length"
+
+    case(1, padded, flags, size if testPriority(flags) and size < 5) = (
+        b"insufficient payload for priority fields"
+    )
+
+    case(1, True, flags, 5 if testPriority(flags)) = (
+        b"insufficient payload for Pad Length and priority fields"
+    )
+
+    case(2, _, _, size if size != 5) = b"payload length is not 5 in priority frame"
+
+    case(3, _, _, size if size != 4) = b"payload length is not 4 in rst stream frame"
+
+    case(4, _, _, size if size % 6 != 0) = (
+        b"payload length is not multiple of 6 in settings frame"
+    )
+
+    case(4, _, flags, size if testAck(flags) and size != 0) = (
+        b"payload length must be 0 if ack flag is set"
+    )
+
+    case(5, True, _, size if size < 5) = (
+        b"insufficient payload for Pad Length and promised stream id"
+    )
+
+    case(5, False, _, size if size < 4) = b"insufficient payload for promised stream id"
+
+    case(6, _, _, size if size != 8) = b"payload length is 8 in ping frame"
+
+    case(7, _, _, size if size < 8) = b"goaway body must be 8 bytes or larger"
+
+    case(8, _, _, size if size != 4) = b"payload length is 4 in window update frame"
+
+    case(_, _, _, _) = None
+
+
+def decodeFramePayload(
+    kind: FrameType,
+    header: FrameHeader,
+    data: bytes,
+) -> Either[FrameDecodeError, FramePayload] =
+    """
+    decodeFramePayload :: FrameType -> FrameHeader -> ByteString -> Either FrameDecodeError FramePayload
+    """
+    _trying(() => framePayloadOf(kind, header, data))
+
+
+# (how much there has to be, whatever the header says)
+_SMALLEST = (0, 0, 5, 4, 0, 0, 0, 8, 4, 0)
+
+
+def framePayloadOf(kind: FrameType, header: FrameHeader, data: bytes) -> FramePayload:
+    """As decodeFramePayload, raising the error."""
+    size, flags, streamId = header
+    n = kind.number
+    if len(data) < size or (n < 10 and len(data) < _SMALLEST[n]):
+        raise FrameDecodeError(FrameSizeError, streamId, b"payload is too short")
+    body = _unpadded(header, data) if testPadded(flags) and n in (0, 1, 5) else data
+    return _payload(n, header, body)
+
+
+def _unpadded(header: FrameHeader, data: bytes) -> bytes:
+    if not data:
+        raise FrameDecodeError(
+            FrameSizeError, header.streamId, b"insufficient payload for Pad Length"
+        )
+    size = header.payloadLength - data[0] - 1
+    if size < 0:
+        raise FrameDecodeError(ProtocolError, header.streamId, b"padding is not enough")
+    return data[1 : 1 + size]
+
+
+def _unword(data: bytes) -> int = int.from_bytes(data[:4], "big")
+
+
+def _read_priority(data: bytes) -> Priority =
+    Priority(testExclusive(word), clearExclusive(word), data[4] + 1) where:
+        word = _unword(data)
+
+
+case def _payload:
+    type(kind: int, header: FrameHeader, body: bytes) -> FramePayload
+    case(0, _, body) = DataFrame(body)
+
+    case(1, header, body if not testPriority(header.flags)) = HeadersFrame(nothing, body)
+
+    case(1, header, body):
+        if len(body) < 5:
+            raise FrameDecodeError(
+                FrameSizeError, header.streamId, b"no room for priority fields"
+            )
+        return HeadersFrame(Just(_read_priority(body)), body[5:])
+
+    case(2, _, body) = PriorityFrame(_read_priority(body))
+
+    case(3, _, body) = RSTStreamFrame(ErrorCode(_unword(body)))
+
+    case(4, header, body):
+        n = header.payloadLength // 6
+        if n > 10:
+            raise FrameDecodeError(
+                EnhanceYourCalm, header.streamId, b"Settings is too large"
+            )
+        return SettingsFrame([
+            (SettingsKey(key), value)
+            for key, value in _struct.iter_unpack(">HI", body[: 6 * n])
+        ])
+
+    case(5, header, body):
+        if len(body) < 4:
+            raise FrameDecodeError(
+                FrameSizeError, header.streamId, b"no room for the promised stream id"
+            )
+        promised = clearExclusive(_unword(body))
+        if not isServerInitiated(promised):
+            raise FrameDecodeError(
+                ProtocolError,
+                header.streamId,
+                b"a promised stream must have an even identifier",
+            )
+        return PushPromiseFrame(promised, body[4:])
+
+    case(6, _, body) = PingFrame(body)
+
+    case(7, _, body) = (
+        GoAwayFrame(
+            clearExclusive(_unword(body)), ErrorCode(_unword(body[4:])), body[8:]
+        )
+    )
+
+    case(8, header, body):
+        window = clearExclusive(_unword(body))
+        if window == 0:
+            raise FrameDecodeError(
+                ProtocolError, header.streamId, b"window update must not be 0"
+            )
+        return WindowUpdateFrame(window)
+
+    case(9, _, body) = ContinuationFrame(body)
+
+    case(kind, _, body) = UnknownFrame(FrameType(kind), body)
+
+
+__all__ = [
+    "Cancel",
+    "checkedHeader",
+    "checkFrameHeader",
+    "clearExclusive",
+    "CompressionError",
+    "ConnectError",
+    "connectionPreface",
+    "connectionPrefaceLength",
+    "ContinuationFrame",
+    "DataFrame",
+    "decodeFrame",
+    "decodeFrameHeader",
+    "decodeFramePayload",
+    "defaultFlags",
+    "defaultPayloadLength",
+    "defaultWindowSize",
+    "encodeFrame",
+    "encodeFrameChunks",
+    "encodeFrameHeader",
+    "encodeFramePayload",
+    "EncodeInfo",
+    "encodeInfo",
+    "EnhanceYourCalm",
+    "ErrorCode",
+    "FlowControlError",
+    "Frame",
+    "FrameContinuation",
+    "FrameData",
+    "FrameDecodeError",
+    "FrameFlags",
+    "FrameGoAway",
+    "FrameHeader",
+    "frameHeaderLength",
+    "FrameHeaders",
+    "FramePayload",
+    "framePayloadOf",
+    "framePayloadToFrameType",
+    "FramePing",
+    "FramePriority",
+    "FramePushPromise",
+    "FrameRSTStream",
+    "FrameSettings",
+    "FrameSizeError",
+    "FrameType",
+    "FrameWindowUpdate",
+    "fromErrorCode",
+    "fromFrameType",
+    "fromSettingsKey",
+    "GoAwayFrame",
+    "HeaderBlockFragment",
+    "HeadersFrame",
+    "HTTP11Required",
+    "InadequateSecurity",
+    "InternalError",
+    "isClientInitiated",
+    "isControl",
+    "isPaddingDefined",
+    "isServerInitiated",
+    "isWindowOverflow",
+    "maxFrameType",
+    "maxPayloadLength",
+    "maxWindowSize",
+    "minFrameType",
+    "NoError",
+    "Padding",
+    "PingFrame",
+    "Priority",
+    "PriorityFrame",
+    "ProtocolError",
+    "PushPromiseFrame",
+    "recommendedConcurrency",
+    "RefusedStream",
+    "RSTStreamFrame",
+    "setAck",
+    "setEndHeader",
+    "setEndStream",
+    "setExclusive",
+    "setPadded",
+    "setPriority",
+    "SettingsEnablePush",
+    "SettingsFrame",
+    "SettingsInitialWindowSize",
+    "SettingsKey",
+    "SettingsList",
+    "SettingsMaxConcurrentStreams",
+    "SettingsMaxFrameSize",
+    "SettingsMaxHeaderListSize",
+    "SettingsTimeout",
+    "SettingsTokenHeaderTableSize",
+    "SettingsValue",
+    "StreamClosed",
+    "StreamId",
+    "testAck",
+    "testEndHeader",
+    "testEndStream",
+    "testExclusive",
+    "testPadded",
+    "testPriority",
+    "toErrorCode",
+    "toFrameType",
+    "toSettingsKey",
+    "UnknownFrame",
+    "Weight",
+    "WindowSize",
+    "WindowUpdateFrame",
+]

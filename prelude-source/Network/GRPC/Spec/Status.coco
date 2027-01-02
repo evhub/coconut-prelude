@@ -1,0 +1,197 @@
+"""
+Network.GRPC.Spec.Status (the grpc-spec package): how a call ends.
+
+    throwIO(GrpcException(GrpcNotFound(), Just("There's no such feature.")))
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Network.GRPC.Spec.CustomMetadata import CustomMetadata
+
+
+@deriving(Ord, Read)
+union GrpcError:
+    """
+    data GrpcError = GrpcCancelled
+                   | GrpcUnknown
+                   | GrpcInvalidArgument
+                   | GrpcDeadlineExceeded
+                   | GrpcNotFound
+                   | GrpcAlreadyExists
+                   | GrpcPermissionDenied
+                   | GrpcResourceExhausted
+                   | GrpcFailedPrecondition
+                   | GrpcAborted
+                   | GrpcOutOfRange
+                   | GrpcUnimplemented
+                   | GrpcInternal
+                   | GrpcUnavailable
+                   | GrpcDataLoss
+                   | GrpcUnauthenticated
+    """
+    data GrpcCancelled()
+    data GrpcUnknown()
+    data GrpcInvalidArgument()
+    data GrpcDeadlineExceeded()
+    data GrpcNotFound()
+    data GrpcAlreadyExists()
+    data GrpcPermissionDenied()
+    data GrpcResourceExhausted()
+    data GrpcFailedPrecondition()
+    data GrpcAborted()
+    data GrpcOutOfRange()
+    data GrpcUnimplemented()
+    data GrpcInternal()
+    data GrpcUnavailable()
+    data GrpcDataLoss()
+    data GrpcUnauthenticated()
+
+
+#: data GrpcStatus = GrpcOk | GrpcError GrpcError   (here, Nothing is GrpcOk)
+type GrpcStatus = Maybe[GrpcError]
+
+_ERRORS: T.Tuple[GrpcError, ...] = (
+    GrpcCancelled(),
+    GrpcUnknown(),
+    GrpcInvalidArgument(),
+    GrpcDeadlineExceeded(),
+    GrpcNotFound(),
+    GrpcAlreadyExists(),
+    GrpcPermissionDenied(),
+    GrpcResourceExhausted(),
+    GrpcFailedPrecondition(),
+    GrpcAborted(),
+    GrpcOutOfRange(),
+    GrpcUnimplemented(),
+    GrpcInternal(),
+    GrpcUnavailable(),
+    GrpcDataLoss(),
+    GrpcUnauthenticated(),
+)
+
+
+def fromGrpcError(err: GrpcError) -> int =
+    """
+    fromGrpcError :: GrpcError -> Word
+    """
+    _ERRORS.index(err) + 1
+
+
+def toGrpcError(code: int) -> Maybe[GrpcError] =
+    """
+    toGrpcError :: Word -> Maybe GrpcError
+    """
+    Just(_ERRORS[code - 1]) if 1 <= code <= len(_ERRORS) else nothing
+
+
+case def fromGrpcStatus:
+    """
+    fromGrpcStatus :: GrpcStatus -> Word
+    """
+    type(status: GrpcStatus) -> int
+    case(Just(err)) = fromGrpcError(err)
+    case(Nothing()) = 0
+
+
+case def toGrpcStatus:
+    """
+    toGrpcStatus :: Word -> Maybe GrpcStatus
+    """
+    type(code: int) -> Maybe[GrpcStatus]
+    case(0) = Just(nothing)
+    case(code) = toGrpcError(code).__fmap__(Just)
+
+
+class GrpcException(Exception):
+    """
+    data GrpcException = GrpcException {
+        grpcError :: GrpcError,
+        grpcErrorMessage :: Maybe Text,
+        grpcErrorDetails :: Maybe ByteString,
+            -- by convention a google.rpc.Status, which Network.GRPC.Common.Protobuf
+            --  reads and writes
+        grpcErrorMetadata :: [CustomMetadata]
+    }
+    -- a handler that throws one gives it to the client, where it's thrown again
+    """
+    __match_args__ = (
+        "grpcError", "grpcErrorMessage", "grpcErrorDetails", "grpcErrorMetadata"
+    )
+
+    def __init__(
+        self,
+        grpcError: GrpcError,
+        grpcErrorMessage: Maybe[str] = nothing,
+        grpcErrorDetails: Maybe[bytes] = nothing,
+        grpcErrorMetadata: CustomMetadata[] = (),
+    ):
+        super().__init__(
+            grpcError, grpcErrorMessage, grpcErrorDetails, tuple(grpcErrorMetadata)
+        )
+        self.grpcError = grpcError  # NOQA (an exception's fields)
+        self.grpcErrorMessage = grpcErrorMessage  # NOQA (as above)
+        self.grpcErrorDetails = grpcErrorDetails  # NOQA (as above)
+        self.grpcErrorMetadata = tuple(grpcErrorMetadata)  # NOQA (as above)
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` GrpcException and self.args == other.args
+    )
+
+    def __hash__(self) -> int = hash(self.args)
+
+    def __str__(self) -> str = "\n".join([
+        f"gRPC exception {show(self.grpcError)} ({fromGrpcError(self.grpcError)})",
+        *(
+            ["Error message:", *(
+                f"| {line}" for line in self.grpcErrorMessage.x.splitlines()
+            )]
+            if self.grpcErrorMessage `isinstance` Just
+            else []
+        ),
+        *(
+            ["Additional details are available (see 'grpcErrorDetails')."]
+            if self.grpcErrorDetails `isinstance` Just
+            else []
+        ),
+        *map(show, self.grpcErrorMetadata),
+    ])
+
+
+def throwGrpcError(err: GrpcError) -> IO[T.Any] =
+    """
+    throwGrpcError :: GrpcError -> IO a
+    """
+    throwIO(GrpcException(err))
+
+
+__all__ = [
+    "fromGrpcError",
+    "fromGrpcStatus",
+    "GrpcAborted",
+    "GrpcAlreadyExists",
+    "GrpcCancelled",
+    "GrpcDataLoss",
+    "GrpcDeadlineExceeded",
+    "GrpcError",
+    "GrpcException",
+    "GrpcFailedPrecondition",
+    "GrpcInternal",
+    "GrpcInvalidArgument",
+    "GrpcNotFound",
+    "GrpcOutOfRange",
+    "GrpcPermissionDenied",
+    "GrpcResourceExhausted",
+    "GrpcStatus",
+    "GrpcUnauthenticated",
+    "GrpcUnavailable",
+    "GrpcUnimplemented",
+    "GrpcUnknown",
+    "throwGrpcError",
+    "toGrpcError",
+    "toGrpcStatus",
+]

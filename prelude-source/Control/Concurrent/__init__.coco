@@ -30,6 +30,7 @@ from prelude.System.Mem.Weak import Weak
 from prelude.base.masking import (
     _interruptible_point,
     _masked,
+    _start,
     _wait_for_start,
     _wait_until,
 )
@@ -83,7 +84,7 @@ def _fork(action: T.Any) -> ThreadId:
     thread = _threading.Thread(
         target=_run_thread$(unIO(getMaskingState), action), daemon=True
     )
-    thread.start()
+    _start(thread)
     _wait_for_start(thread)
     return ThreadId(thread)
 

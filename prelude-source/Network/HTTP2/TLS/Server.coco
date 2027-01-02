@@ -1,0 +1,415 @@
+"""
+Network.HTTP2.TLS.Server (the http2-tls package): servers of HTTP/2 over TLS
+(run), or over TCP (runH2C), and of anything else over TLS (runTLS).
+
+    def server(req: Request, aux: Aux, respond: Respond) -> IO[Unit] = respond(
+        responseBuilder(ok200, [], byteString(b"Hello!")), []
+    )
+
+    run(defaultSettings, Credentials("cert.pem", "key.pem"), "localhost", 8443, server)
+"""
+
+import ssl as _ssl
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Monad.STM import (
+    STM,
+    atomically,
+    check,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    Config,
+    ConnectionIsClosed,
+    ConnectionIsReset,
+    ConnectionIsTimeout,
+    defaultSettings as _http2Settings,
+)
+import prelude.Network.HTTP2.Server.Internal as _Server
+from prelude.Network.HTTP2.Server.Internal import Server, ServerConfig
+from prelude.Network.HTTP2.TLS.Internal import (
+    IOBackend, PortNumber, Talker,
+)
+from prelude.Network.Run.TCP import (
+    ServerSettings, runTCPServerWithSettings, runTCPServerWithSocketAndSettings,
+)
+from prelude.Network.Socket import HostName, Socket
+from prelude.Network.Socket.Types import SockAddr
+
+
+data Credentials(certFile: str, keyFile: str):
+    """
+    data Credentials
+    -- a file with a certificate (and any others between it and one that's
+    --  trusted), and one with its key
+    """
+
+
+data Settings(
+    settingsTimeout: int = 30,
+    settingsSlowlorisSize: int = 50,
+    settingsConcurrentStreams: int = 64,
+    settingsStreamWindowSize: int = 262144,
+    settingsConnectionWindowSize: int = 16777216,
+    settingsMaxHeaderListSize: int = 65536,
+    settingsPingRateLimit: int = 10,
+    settingsEmptyFrameRateLimit: int = 4,
+    settingsSettingsRateLimit: int = 4,
+    settingsRstRateLimit: int = 33,
+    settingsRstBurstLimit: int = 100,
+    settingsInstallShutdownHandler: IO[Unit] -> IO[T.Any] = _stop => IO.__pure__(()),
+    settingsGracefulShutdownTimeout: Maybe[int] = nothing,
+    settingsOnException: (Maybe[SockAddr], BaseException) -> IO[
+        T.Any
+    ] = (_peer, _err) => IO.__pure__(()),
+    settingsTLSContext: Credentials -> _ssl.SSLContext = creds => tlsContext(creds),
+):
+    """
+    data Settings = Settings {
+        settingsTimeout :: Int,       -- in seconds, or 0 for none
+        settingsSlowlorisSize :: Int,
+            -- receiving no more than this at once doesn't count as being alive
+            --  (to runTLS)
+        settingsConcurrentStreams :: Int,
+        settingsStreamWindowSize :: Int,
+        settingsConnectionWindowSize :: Int,
+        settingsMaxHeaderListSize :: Int,
+        settingsPingRateLimit, settingsEmptyFrameRateLimit,
+        settingsSettingsRateLimit, settingsRstRateLimit :: Int,
+            -- how many of each a client may send in a second
+        settingsRstBurstLimit :: Int,
+        settingsInstallShutdownHandler :: IO () -> IO (),
+            -- given what stops the server, once the requests that it has
+            --  are answered
+        settingsGracefulShutdownTimeout :: Maybe Int,  -- in seconds
+        settingsOnException :: Maybe SockAddr -> SomeException -> IO (),
+            -- told of what ends a connection, unless the client did
+        settingsTLSContext :: Credentials -> SSLContext
+            -- (here instead of Haskell's settings about sessions, early
+            --  data, and logging keys, which Python's ssl module decides)
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+
+def tlsContext(creds: Credentials) -> _ssl.SSLContext:
+    """What settingsTLSContext makes by default."""
+    context = _ssl.create_default_context(_ssl.Purpose.CLIENT_AUTH)
+    context.load_cert_chain(creds.certFile, creds.keyFile)
+    return context
+
+
+type _Listen = (ServerSettings, Socket -> IO[T.Any]) -> IO[Unit]
+
+
+def _on_address(host: HostName, port: PortNumber) -> _Listen = (
+    (settings, serve) => runTCPServerWithSettings(settings, Just(host), str(port), serve)
+)
+
+
+def _on_socket(sock: Socket) -> _Listen = (
+    (settings, serve) => runTCPServerWithSocketAndSettings(settings, sock, serve)
+)
+
+
+@do
+async def _listening(
+    listen: _Listen,
+    settings: Settings,
+    serve: (Socket, STM[T.Any]) -> T.Any,
+) -> IO[Unit]:
+    """Serves each connection, which is told when the server is to stop."""
+    stopping = await newTVarIO(False)
+
+    @do
+    async def install(stop: IO[Unit]) -> IO[T.Any]:
+        @do
+        async def stops() -> IO[Unit]:
+            await stop
+            return atomically(writeTVar(stopping, True))
+
+        return settings.settingsInstallShutdownHandler(stops())
+
+    return listen(ServerSettings(
+        settingsOnException=settings.settingsOnException,
+        settingsInstallShutdownHandler=install,
+        settingsGracefulShutdownTimeout=settings.settingsGracefulShutdownTimeout,
+    ), s => IO(() => serve(s, readTVar(stopping).__bind__(check))))
+
+
+def _serve_tls(
+    settings: Settings,
+    context: _ssl.SSLContext,
+    isHTTP2: bool,
+    serve: (Talker, STM[T.Any]) -> T.Any,
+    sock: Socket,
+    stopping: STM[T.Any],
+) -> None:
+    talker = Talker(
+        sock,
+        context,
+        settings.settingsTimeout,
+        settings.settingsSlowlorisSize,
+        {"server_side": True},
+    )
+    try:
+        match talker.handshake(stopping):
+            # (there's no HTTP/2 yet to say goodbye with)
+            case Left(_): return
+            case Right(_): pass
+        if isHTTP2:
+            talker.requireH2()
+        serve(talker, stopping)
+        talker.finish()
+    finally:
+        talker.close()
+
+
+def _run_tls(
+    listen: _Listen,
+    settings: Settings,
+    creds: Credentials,
+    alpn: str,
+    isHTTP2: bool,
+    serve: (Talker, STM[T.Any]) -> T.Any,
+) -> IO[Unit]:
+    def made() -> _ssl.SSLContext:
+        context = settings.settingsTLSContext(creds)
+        context.set_alpn_protocols([alpn])
+        return context
+
+    return IO(made).__bind__(context => _listening(
+        listen, settings, _serve_tls$(settings, context, isHTTP2, serve)
+    ))
+
+
+def _run_tcp(
+    listen: _Listen,
+    settings: Settings,
+    serve: (Talker, STM[T.Any]) -> T.Any,
+) -> IO[Unit]:
+    def connected(sock: Socket, stopping: STM[T.Any]) -> None:
+        talker = Talker(sock, None, settings.settingsTimeout)
+        serve(talker, stopping)
+        talker.finish()
+
+    return _listening(listen, settings, connected)
+
+
+def _sconfig(settings: Settings) -> ServerConfig = _Server.defaultServerConfig._replace(
+    connectionWindowSize=settings.settingsConnectionWindowSize,
+    settings=_http2Settings._replace(
+        initialWindowSize=settings.settingsStreamWindowSize,
+        maxConcurrentStreams=Just(settings.settingsConcurrentStreams),
+        maxHeaderListSize=Just(settings.settingsMaxHeaderListSize),
+        pingRateLimit=settings.settingsPingRateLimit,
+        emptyFrameRateLimit=settings.settingsEmptyFrameRateLimit,
+        settingsRateLimit=settings.settingsSettingsRateLimit,
+        rstRateLimit=settings.settingsRstRateLimit,
+        rstBurstLimit=settings.settingsRstBurstLimit,
+    ),
+)
+
+
+type _Run = (ServerConfig, Config, STM[T.Any]) -> IO[T.Any]
+
+
+def _serving(server: Server) -> _Run = (
+    (sconfig, config, stopping) => _Server.runGracefully(
+        sconfig, config, server, stopping
+    )
+)
+
+
+def _serving_io(action: T.Any) -> _Run = (
+    (sconfig, config, stopping) => _Server.runIOGracefully(
+        sconfig, config, action, stopping
+    )
+)
+
+
+def _http2(settings: Settings, run: _Run) -> (Talker, STM[T.Any]) -> T.Any:
+    def serve(talker: Talker, stopping: STM[T.Any]) -> None:
+        try:
+            unIO(run(_sconfig(settings), talker.config(), stopping))
+        except (ConnectionIsClosed, ConnectionIsReset, ConnectionIsTimeout):
+            # (the client went away)
+            pass
+
+    return serve
+
+
+def run(
+    settings: Settings,
+    creds: Credentials,
+    host: HostName,
+    port: PortNumber,
+    server: Server,
+) -> IO[Unit] =
+    """
+    run :: Settings -> Credentials -> HostName -> PortNumber -> Server -> IO ()
+    -- HTTP/2 over TLS, for clients that know it
+    """
+    _run_tls(
+        _on_address(host, port),
+        settings,
+        creds,
+        "h2",
+        True,
+        _http2(settings, _serving(server)),
+    )
+
+
+def runWithSocket(
+    settings: Settings,
+    creds: Credentials,
+    sock: Socket,
+    server: Server,
+) -> IO[Unit] =
+    """
+    runWithSocket :: Settings -> Credentials -> Socket -> Server -> IO ()
+    -- with a socket that's listening already
+    """
+    _run_tls(
+        _on_socket(sock), settings, creds, "h2", True, _http2(settings, _serving(server))
+    )
+
+
+def runH2C(
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    server: Server,
+) -> IO[Unit] =
+    """
+    runH2C :: Settings -> HostName -> PortNumber -> Server -> IO ()
+    -- HTTP/2 over TCP
+    """
+    _run_tcp(_on_address(host, port), settings, _http2(settings, _serving(server)))
+
+
+def runH2CWithSocket(settings: Settings, sock: Socket, server: Server) -> IO[Unit] =
+    """
+    runH2CWithSocket :: Settings -> Socket -> Server -> IO ()
+    """
+    _run_tcp(_on_socket(sock), settings, _http2(settings, _serving(server)))
+
+
+def runIO(
+    settings: Settings,
+    creds: Credentials,
+    sock: Socket,
+    action: T.Any,
+) -> IO[Unit] =
+    """
+    runIO :: Settings -> Credentials -> Socket -> (ServerIO Stream -> IO (IO ())) -> IO ()
+    """
+    _run_tls(
+        _on_socket(sock),
+        settings,
+        creds,
+        "h2",
+        True,
+        _http2(settings, _serving_io(action)),
+    )
+
+
+def runIOH2C(settings: Settings, sock: Socket, action: T.Any) -> IO[Unit] =
+    """
+    runIOH2C :: Settings -> Socket -> (ServerIO Stream -> IO (IO ())) -> IO ()
+    """
+    _run_tcp(_on_socket(sock), settings, _http2(settings, _serving_io(action)))
+
+
+def runTLS(
+    settings: Settings,
+    creds: Credentials,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: IOBackend -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    runTLS :: Settings -> Credentials -> HostName -> PortNumber -> ByteString -> (IOBackend -> IO ()) -> IO ()
+    -- any protocol over TLS, by the name that ALPN has for it
+    """
+    runTLSStoppable(
+        settings, creds, host, port, alpn, (backend, _stopping) => action(backend)
+    )
+
+
+def runTLSStoppable(
+    settings: Settings,
+    creds: Credentials,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: (IOBackend, STM[T.Any]) -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    runTLSStoppable :: Settings -> Credentials -> HostName -> PortNumber -> ByteString -> (IOBackend -> STM () -> IO ()) -> IO ()
+    -- also giving an STM that retries until the server is to stop
+    """
+    _run_tls(_on_address(host, port), settings, creds, alpn, False, _acting(action))
+
+
+def runTLSWithSocket(
+    settings: Settings,
+    creds: Credentials,
+    sock: Socket,
+    alpn: str,
+    action: IOBackend -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    runTLSWithSocket :: Settings -> Credentials -> Socket -> ByteString -> (IOBackend -> IO ()) -> IO ()
+    """
+    runTLSWithSocketStoppable(
+        settings, creds, sock, alpn, (backend, _stopping) => action(backend)
+    )
+
+
+def runTLSWithSocketStoppable(
+    settings: Settings,
+    creds: Credentials,
+    sock: Socket,
+    alpn: str,
+    action: (IOBackend, STM[T.Any]) -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    runTLSWithSocketStoppable :: Settings -> Credentials -> Socket -> ByteString -> (IOBackend -> STM () -> IO ()) -> IO ()
+    """
+    _run_tls(_on_socket(sock), settings, creds, alpn, False, _acting(action))
+
+
+def _acting(
+    action: (IOBackend, STM[T.Any]) -> IO[T.Any],
+) -> (Talker, STM[T.Any]) -> T.Any = (
+    (talker, stopping) => unIO(action(talker.backend(), stopping))
+)
+
+
+__all__ = [
+    "Credentials",
+    "defaultSettings",
+    "run",
+    "runH2C",
+    "runH2CWithSocket",
+    "runIO",
+    "runIOH2C",
+    "runTLS",
+    "runTLSStoppable",
+    "runTLSWithSocket",
+    "runTLSWithSocketStoppable",
+    "runWithSocket",
+    "Settings",
+    "tlsContext",
+]

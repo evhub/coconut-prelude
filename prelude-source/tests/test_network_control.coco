@@ -1,0 +1,95 @@
+"""Tests for Network.Control, mostly from Haskell's network-control."""
+
+import typing as T
+
+from prelude import *  # NOQA (only what's used)
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Data.Maybe import fromJust
+from prelude.Network.Control import *  # NOQA (all of it is tested)
+from prelude.Network.Control import LRUCache
+from prelude.Test.QuickCheck import assertProperty, arbitrary, choose, forAll
+
+
+def _after(flow: RxFlow, steps: (int; int)[]) -> RxFlow = reduce(_step, steps, flow)
+
+
+def _step(flow: RxFlow, step: (int; int)) -> RxFlow:
+    """Receives something, if it's within the limit, and consumes some of what's there."""
+    received, _ = checkRxLimit(step[0], flow)
+    waiting = received.rxfReceived - received.rxfConsumed
+    return maybeOpenRxWindow(min(step[1], waiting), FCTWindowUpdate(), received)[0]
+
+
+def test_what_flow_control_keeps() -> None:
+    def holds(window: int, steps: T.Any) -> bool:
+        flow = _after(newRxFlow(window), [(abs(a), abs(b)) for a, b in steps])
+        return (
+            flow.rxfConsumed <= flow.rxfReceived <= flow.rxfLimit
+            and flow.rxfLimit - flow.rxfConsumed <= flow.rxfBufSize
+            # (so that the other side never waits for good)
+            and flow.rxfBufSize - (flow.rxfLimit - flow.rxfConsumed) <= window // 2
+        )
+
+    assertProperty(
+        forAll(
+            choose((2, 100)),
+            window => forAll(
+                arbitrary(type (int; int)[]), steps => holds(window, steps)
+            ),
+        )
+    )
+
+
+def test_windows() -> None:
+    flow, ok = checkRxLimit(60, newRxFlow(100))
+    assert ok and rxWindowSize(flow) == 40
+    assert checkRxLimit(41, flow) == (flow, False)
+    little, nothing_yet = maybeOpenRxWindow(49, FCTWindowUpdate(), flow)
+    assert (rxWindowSize(little), nothing_yet) == (40, nothing)
+    assert maybeOpenRxWindow(1, FCTWindowUpdate(), little) == (
+        RxFlow(100, 50, 60, 150),
+        Just(50),
+    )
+    assert maybeOpenRxWindow(1, FCTMaxData(), little)[1] == Just(150)
+    assert txWindowSize(newTxFlow(10)._replace(txfSent=4)) == 6
+
+
+def test_lru_cache() -> None:
+    cache = (
+        LRUCache.empty(2)
+        |> LRUCache.insert$("a", 1)
+        |> LRUCache.insert$("b", 2)
+        |> LRUCache.insert$("c", 3)
+    )
+    assert [LRUCache.lookup(key, cache) for key in "abc"] == [nothing, Just(2), Just(3)]
+    used = fromJust(LRUCache.lookup_("b", cache))[1] |> LRUCache.insert$("d", 4)
+    assert [LRUCache.lookup(key, used) for key in "bcd"] == [Just(2), nothing, Just(4)]
+    assert LRUCache.lookup("b", LRUCache.delete("b", used)) == nothing
+
+
+def test_lru_cache_ref() -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        cache = await newLRUCacheRef(2)
+        first = await cached(cache, "a", return_(1))
+        again = await cached(cache, "a", return_(2))
+        await cached(cache, "b", return_(3))
+        await cached(cache, "c", return_(4))
+        evicted = await cached_(cache, "a")
+        await setLRUCapacity(cache, 3)
+        await cached(cache, "d", return_(5))
+        left = await cached_(cache, "b")
+        return pure((first, again, evicted, left))
+
+    assert unIO(program()) == ((1, False), (1, True), nothing, Just(3))
+
+
+def test_rate() -> None:
+    @do
+    async def program() -> IO[int]:
+        rate = await newRate
+        await addRate(rate, 3)
+        return getRate(rate)
+
+    assert unIO(program()) == 4

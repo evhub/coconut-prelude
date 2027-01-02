@@ -1,0 +1,367 @@
+"""
+Network.HTTP.Semantics.Token (the http-semantics package): the names of header
+fields, with what HPACK has to know about each.
+
+    toToken(b"content-type") == tokenContentType
+    getFieldValue(tokenContentType, table)
+"""
+
+from prelude.Data.CaseInsensitive import CI, mk
+
+
+data Token(tokenIx: int, shouldBeIndexed: bool, isPseudo: bool, tokenKey: CI[bytes]):
+    """
+    data Token = Token {
+        tokenIx :: Int,             -- its place among those that are known, or tokenMax's
+        shouldBeIndexed :: Bool,    -- whether its values are worth remembering
+        isPseudo :: Bool,           -- such as :path
+        tokenKey :: HeaderName
+    }
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Token and self.tokenKey == other.tokenKey
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.tokenKey)
+
+
+def tokenCIKey(token: Token) -> bytes =
+    """
+    tokenCIKey :: Token -> ByteString
+    """
+    token.tokenKey.original
+
+
+def tokenFoldedKey(token: Token) -> bytes =
+    """
+    tokenFoldedKey :: Token -> ByteString
+    """
+    token.tokenKey.foldedCase
+
+
+tokenAuthority: Token = Token(0, True, True, mk(b":authority"))
+tokenMethod: Token = Token(1, True, True, mk(b":method"))
+tokenPath: Token = Token(2, False, True, mk(b":path"))
+tokenScheme: Token = Token(3, True, True, mk(b":scheme"))
+tokenStatus: Token = Token(4, True, True, mk(b":status"))
+tokenAcceptCharset: Token = Token(5, True, False, mk(b"Accept-Charset"))
+tokenAcceptEncoding: Token = Token(6, True, False, mk(b"Accept-Encoding"))
+tokenAcceptLanguage: Token = Token(7, True, False, mk(b"Accept-Language"))
+tokenAcceptRanges: Token = Token(8, True, False, mk(b"Accept-Ranges"))
+tokenAccept: Token = Token(9, True, False, mk(b"Accept"))
+tokenAccessControlAllowOrigin: Token = Token(
+    10, True, False, mk(b"Access-Control-Allow-Origin")
+)
+tokenAge: Token = Token(11, True, False, mk(b"Age"))
+tokenAllow: Token = Token(12, True, False, mk(b"Allow"))
+tokenAuthorization: Token = Token(13, True, False, mk(b"Authorization"))
+tokenCacheControl: Token = Token(14, True, False, mk(b"Cache-Control"))
+tokenContentDisposition: Token = Token(15, True, False, mk(b"Content-Disposition"))
+tokenContentEncoding: Token = Token(16, True, False, mk(b"Content-Encoding"))
+tokenContentLanguage: Token = Token(17, True, False, mk(b"Content-Language"))
+tokenContentLength: Token = Token(18, False, False, mk(b"Content-Length"))
+tokenContentLocation: Token = Token(19, False, False, mk(b"Content-Location"))
+tokenContentRange: Token = Token(20, True, False, mk(b"Content-Range"))
+tokenContentType: Token = Token(21, True, False, mk(b"Content-Type"))
+tokenCookie: Token = Token(22, True, False, mk(b"Cookie"))
+tokenDate: Token = Token(23, True, False, mk(b"Date"))
+tokenEtag: Token = Token(24, False, False, mk(b"Etag"))
+tokenExpect: Token = Token(25, True, False, mk(b"Expect"))
+tokenExpires: Token = Token(26, True, False, mk(b"Expires"))
+tokenFrom: Token = Token(27, True, False, mk(b"From"))
+tokenHost: Token = Token(28, True, False, mk(b"Host"))
+tokenIfMatch: Token = Token(29, True, False, mk(b"If-Match"))
+tokenIfModifiedSince: Token = Token(30, True, False, mk(b"If-Modified-Since"))
+tokenIfNoneMatch: Token = Token(31, True, False, mk(b"If-None-Match"))
+tokenIfRange: Token = Token(32, True, False, mk(b"If-Range"))
+tokenIfUnmodifiedSince: Token = Token(33, True, False, mk(b"If-Unmodified-Since"))
+tokenLastModified: Token = Token(34, True, False, mk(b"Last-Modified"))
+tokenLink: Token = Token(35, True, False, mk(b"Link"))
+tokenLocation: Token = Token(36, True, False, mk(b"Location"))
+tokenMaxForwards: Token = Token(37, True, False, mk(b"Max-Forwards"))
+tokenProxyAuthenticate: Token = Token(38, True, False, mk(b"Proxy-Authenticate"))
+tokenProxyAuthorization: Token = Token(39, True, False, mk(b"Proxy-Authorization"))
+tokenRange: Token = Token(40, True, False, mk(b"Range"))
+tokenReferer: Token = Token(41, True, False, mk(b"Referer"))
+tokenRefresh: Token = Token(42, True, False, mk(b"Refresh"))
+tokenRetryAfter: Token = Token(43, True, False, mk(b"Retry-After"))
+tokenServer: Token = Token(44, True, False, mk(b"Server"))
+tokenSetCookie: Token = Token(45, False, False, mk(b"Set-Cookie"))
+tokenStrictTransportSecurity: Token = Token(
+    46, True, False, mk(b"Strict-Transport-Security")
+)
+tokenTransferEncoding: Token = Token(47, True, False, mk(b"Transfer-Encoding"))
+tokenUserAgent: Token = Token(48, True, False, mk(b"User-Agent"))
+tokenVary: Token = Token(49, True, False, mk(b"Vary"))
+tokenVia: Token = Token(50, True, False, mk(b"Via"))
+tokenWwwAuthenticate: Token = Token(51, True, False, mk(b"Www-Authenticate"))
+tokenConnection: Token = Token(52, False, False, mk(b"Connection"))
+tokenTE: Token = Token(53, False, False, mk(b"TE"))
+tokenAccessControlAllowCredentials: Token = Token(
+    54, True, False, mk(b"Access-Control-Allow-Credentials")
+)
+tokenAccessControlAllowHeaders: Token = Token(
+    55, True, False, mk(b"Access-Control-Allow-Headers")
+)
+tokenAccessControlAllowMethods: Token = Token(
+    56, True, False, mk(b"Access-Control-Allow-Methods")
+)
+tokenAccessControlExposeHeaders: Token = Token(
+    57, True, False, mk(b"Access-Control-Expose-Headers")
+)
+tokenAccessControlRequestHeaders: Token = Token(
+    58, True, False, mk(b"Access-Control-Request-Headers")
+)
+tokenAccessControlRequestMethod: Token = Token(
+    59, True, False, mk(b"Access-Control-Request-Method")
+)
+tokenAltSvc: Token = Token(60, True, False, mk(b"Alt-Svc"))
+tokenContentSecurityPolicy: Token = Token(
+    61, True, False, mk(b"Content-Security-Policy")
+)
+tokenEarlyData: Token = Token(62, True, False, mk(b"Early-Data"))
+tokenExpectCt: Token = Token(63, True, False, mk(b"Expect-Ct"))
+tokenForwarded: Token = Token(64, True, False, mk(b"Forwarded"))
+tokenOrigin: Token = Token(65, True, False, mk(b"Origin"))
+tokenPurpose: Token = Token(66, True, False, mk(b"Purpose"))
+tokenTimingAllowOrigin: Token = Token(67, True, False, mk(b"Timing-Allow-Origin"))
+tokenUpgradeInsecureRequests: Token = Token(
+    68, True, False, mk(b"Upgrade-Insecure-Requests")
+)
+tokenXContentTypeOptions: Token = Token(69, True, False, mk(b"X-Content-Type-Options"))
+tokenXForwardedFor: Token = Token(70, True, False, mk(b"X-Forwarded-For"))
+tokenXFrameOptions: Token = Token(71, True, False, mk(b"X-Frame-Options"))
+tokenXXssProtection: Token = Token(72, True, False, mk(b"X-Xss-Protection"))
+#: tokenMax :: Token
+#: -- for every other name
+tokenMax: Token = Token(73, True, False, mk(b"for other tokens"))
+
+
+_KNOWN = (
+    tokenAuthority,
+    tokenMethod,
+    tokenPath,
+    tokenScheme,
+    tokenStatus,
+    tokenAcceptCharset,
+    tokenAcceptEncoding,
+    tokenAcceptLanguage,
+    tokenAcceptRanges,
+    tokenAccept,
+    tokenAccessControlAllowOrigin,
+    tokenAge,
+    tokenAllow,
+    tokenAuthorization,
+    tokenCacheControl,
+    tokenContentDisposition,
+    tokenContentEncoding,
+    tokenContentLanguage,
+    tokenContentLength,
+    tokenContentLocation,
+    tokenContentRange,
+    tokenContentType,
+    tokenCookie,
+    tokenDate,
+    tokenEtag,
+    tokenExpect,
+    tokenExpires,
+    tokenFrom,
+    tokenHost,
+    tokenIfMatch,
+    tokenIfModifiedSince,
+    tokenIfNoneMatch,
+    tokenIfRange,
+    tokenIfUnmodifiedSince,
+    tokenLastModified,
+    tokenLink,
+    tokenLocation,
+    tokenMaxForwards,
+    tokenProxyAuthenticate,
+    tokenProxyAuthorization,
+    tokenRange,
+    tokenReferer,
+    tokenRefresh,
+    tokenRetryAfter,
+    tokenServer,
+    tokenSetCookie,
+    tokenStrictTransportSecurity,
+    tokenTransferEncoding,
+    tokenUserAgent,
+    tokenVary,
+    tokenVia,
+    tokenWwwAuthenticate,
+    tokenConnection,
+    tokenTE,
+    tokenAccessControlAllowCredentials,
+    tokenAccessControlAllowHeaders,
+    tokenAccessControlAllowMethods,
+    tokenAccessControlExposeHeaders,
+    tokenAccessControlRequestHeaders,
+    tokenAccessControlRequestMethod,
+    tokenAltSvc,
+    tokenContentSecurityPolicy,
+    tokenEarlyData,
+    tokenExpectCt,
+    tokenForwarded,
+    tokenOrigin,
+    tokenPurpose,
+    tokenTimingAllowOrigin,
+    tokenUpgradeInsecureRequests,
+    tokenXContentTypeOptions,
+    tokenXForwardedFor,
+    tokenXFrameOptions,
+    tokenXXssProtection,
+)
+
+#: minTokenIx :: Int
+minTokenIx: int = 0
+#: maxTokenIx :: Int
+maxTokenIx: int = tokenMax.tokenIx
+
+#: maxStaticTokenIx :: Int
+#: -- the last of those in HPACK's static table
+maxStaticTokenIx: int = tokenWwwAuthenticate.tokenIx
+
+_BY_NAME = (
+    _KNOWN
+    |> map$(token => (tokenFoldedKey(token), token))
+    |> frozendict
+)
+
+
+def isMaxTokenIx(ix: int) -> bool =
+    """
+    isMaxTokenIx :: Int -> Bool
+    """
+    ix == maxTokenIx
+
+
+#: cookieTokenIx :: Int
+cookieTokenIx: int = tokenCookie.tokenIx
+
+
+def isCookieTokenIx(ix: int) -> bool =
+    """
+    isCookieTokenIx :: Int -> Bool
+    """
+    ix == cookieTokenIx
+
+
+def isStaticTokenIx(ix: int) -> bool =
+    """
+    isStaticTokenIx :: Int -> Bool
+    """
+    ix <= maxStaticTokenIx
+
+
+def isStaticToken(token: Token) -> bool =
+    """
+    isStaticToken :: Token -> Bool
+    """
+    isStaticTokenIx(token.tokenIx)
+
+
+def toToken(name: bytes) -> Token =
+    """
+    toToken :: ByteString -> Token
+    -- (a known name has to be in lower case)
+    """
+    _BY_NAME.get(name) ?? _unknown(name)
+
+
+def _unknown(name: bytes) -> Token = tokenMax._replace(
+    isPseudo=name[:1] == b":", tokenKey=mk(name)
+)
+
+
+__all__ = [
+    "cookieTokenIx",
+    "isCookieTokenIx",
+    "isMaxTokenIx",
+    "isStaticToken",
+    "isStaticTokenIx",
+    "maxStaticTokenIx",
+    "maxTokenIx",
+    "minTokenIx",
+    "Token",
+    "tokenAccept",
+    "tokenAcceptCharset",
+    "tokenAcceptEncoding",
+    "tokenAcceptLanguage",
+    "tokenAcceptRanges",
+    "tokenAccessControlAllowCredentials",
+    "tokenAccessControlAllowHeaders",
+    "tokenAccessControlAllowMethods",
+    "tokenAccessControlAllowOrigin",
+    "tokenAccessControlExposeHeaders",
+    "tokenAccessControlRequestHeaders",
+    "tokenAccessControlRequestMethod",
+    "tokenAge",
+    "tokenAllow",
+    "tokenAltSvc",
+    "tokenAuthority",
+    "tokenAuthorization",
+    "tokenCacheControl",
+    "tokenCIKey",
+    "tokenConnection",
+    "tokenContentDisposition",
+    "tokenContentEncoding",
+    "tokenContentLanguage",
+    "tokenContentLength",
+    "tokenContentLocation",
+    "tokenContentRange",
+    "tokenContentSecurityPolicy",
+    "tokenContentType",
+    "tokenCookie",
+    "tokenDate",
+    "tokenEarlyData",
+    "tokenEtag",
+    "tokenExpect",
+    "tokenExpectCt",
+    "tokenExpires",
+    "tokenFoldedKey",
+    "tokenForwarded",
+    "tokenFrom",
+    "tokenHost",
+    "tokenIfMatch",
+    "tokenIfModifiedSince",
+    "tokenIfNoneMatch",
+    "tokenIfRange",
+    "tokenIfUnmodifiedSince",
+    "tokenLastModified",
+    "tokenLink",
+    "tokenLocation",
+    "tokenMax",
+    "tokenMaxForwards",
+    "tokenMethod",
+    "tokenOrigin",
+    "tokenPath",
+    "tokenProxyAuthenticate",
+    "tokenProxyAuthorization",
+    "tokenPurpose",
+    "tokenRange",
+    "tokenReferer",
+    "tokenRefresh",
+    "tokenRetryAfter",
+    "tokenScheme",
+    "tokenServer",
+    "tokenSetCookie",
+    "tokenStatus",
+    "tokenStrictTransportSecurity",
+    "tokenTE",
+    "tokenTimingAllowOrigin",
+    "tokenTransferEncoding",
+    "tokenUpgradeInsecureRequests",
+    "tokenUserAgent",
+    "tokenVary",
+    "tokenVia",
+    "tokenWwwAuthenticate",
+    "tokenXContentTypeOptions",
+    "tokenXForwardedFor",
+    "tokenXFrameOptions",
+    "tokenXXssProtection",
+    "toToken",
+]

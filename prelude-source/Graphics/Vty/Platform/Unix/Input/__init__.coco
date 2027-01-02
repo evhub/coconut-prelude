@@ -10,6 +10,7 @@ import threading as _threading
 import typing as T
 
 from prelude.base.io import IO, unIO
+from prelude.base.masking import _start  # NOQA (private)
 from prelude.base.types import Just, Nothing, Unit
 from prelude.Control.Concurrent.STM.TChan import newTChanIO, writeTChan
 from prelude.Control.Monad.STM import atomically
@@ -174,7 +175,7 @@ def _build_input(config: VtyUserConfig, settings: UnixSettings) -> Input:
         ),
         daemon=True,
     )
-    thread.start()
+    _start(thread)
 
     def shut_down() -> Unit:
         stop_signals()

@@ -1,0 +1,9 @@
+"""
+Network.GRPC.Common.Compression (the grapesy package): import it qualified.
+"""
+
+from prelude.Network.GRPC.Spec.Compression import *  # NOQA (re-exported)
+import prelude.Network.GRPC.Spec.Compression as _Compression
+
+__all__ = []
+__all__.extend(_Compression.__all__)  # NOQA (re-exported; pyright reads this form)

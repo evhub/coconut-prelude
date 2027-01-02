@@ -1,0 +1,50 @@
+"""
+Network.GRPC.Spec.PercentEncoding (the grpc-spec package): text as printable
+ASCII, which is how a status's message is sent.
+"""
+
+import re as _re
+
+from prelude.base.types import Either, Left, Right
+
+
+class DecodeException(ValueError):
+    """
+    data DecodeException = InvalidHexDigit Word8 | MissingHexDigits | InvalidUtf8 UnicodeException
+    """
+
+
+def encode(text: str) -> bytes =
+    """
+    encode :: Text -> ByteString
+    """
+    b"".join([
+        bytes([c]) if 0x20 <= c <= 0x7E and c != 0x25 else b"%%%02X" % c
+        for c in text.encode("utf-8", "replace")
+    ])
+
+
+def decode(value: bytes) -> Either[DecodeException, str]:
+    """
+    decode :: ByteString -> Either DecodeException Text
+    """
+    wrong = _re.search(rb"%(?![0-9A-Fa-f]{2})(.{0,2})", value, _re.DOTALL)
+    if wrong is not None:
+        return Left(DecodeException(
+            "'%' not followed by two hex digits"
+            if len(wrong[1]) < 2
+            else f"invalid hex digits {wrong[1]!r}"
+        ))
+    try:
+        return Right(_re.sub(
+            rb"%(..)", match => bytes.fromhex(match[1].decode()), value
+        ).decode())
+    except UnicodeDecodeError as err:
+        return Left(DecodeException(str(err)))
+
+
+__all__ = [
+    "decode",
+    "DecodeException",
+    "encode",
+]

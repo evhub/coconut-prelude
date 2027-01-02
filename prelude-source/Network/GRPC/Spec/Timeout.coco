@@ -1,0 +1,113 @@
+"""
+Network.GRPC.Spec.Timeout (the grpc-spec package): how long a call may take.
+
+    Timeout(Second(), 5)
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Either, Left, Right, error
+
+
+@deriving(Ord, Read)
+union TimeoutUnit:
+    """
+    data TimeoutUnit = Hour | Minute | Second | Millisecond | Microsecond | Nanosecond
+    """
+    data Hour()
+    data Minute()
+    data Second()
+    data Millisecond()
+    data Microsecond()
+    data Nanosecond()
+
+
+def isValidTimeoutValue(value: int) -> bool =
+    """
+    isValidTimeoutValue :: Word -> Bool
+    -- at most eight digits
+    """
+    0 <= value < 10**8
+
+
+@deriving(Ord, Read)
+data Timeout(timeoutUnit: TimeoutUnit, timeoutValue: int):
+    """
+    data Timeout = Timeout TimeoutUnit TimeoutValue
+    -- an error if the value has more than eight digits
+    """
+
+    def __new__(cls, timeoutUnit: TimeoutUnit, timeoutValue: int) -> Timeout = (
+        makedata(cls, timeoutUnit, timeoutValue)  # type: ignore
+        if isValidTimeoutValue(timeoutValue)
+        else error(f"invalid TimeoutValue: {timeoutValue}")
+    )
+
+
+# (the letter of each, and its nanoseconds)
+_UNITS: T.Mapping[TimeoutUnit, (bytes; int)] = fd{
+    Hour(): (b"H", 3600 * 10**9),
+    Minute(): (b"M", 60 * 10**9),
+    Second(): (b"S", 10**9),
+    Millisecond(): (b"m", 10**6),
+    Microsecond(): (b"u", 10**3),
+    Nanosecond(): (b"n", 1),
+}
+
+
+def timeoutToMicro(timeout: Timeout) -> int =
+    """
+    timeoutToMicro :: Timeout -> Integer
+    -- rounded up
+    """
+    -(-timeout.timeoutValue * _UNITS[timeout.timeoutUnit][1] // 1000)
+
+
+def timeoutFromMicro(micros: float) -> Timeout =
+    """The timeout that's that many microseconds, in the finest unit that it fits into, rounded up."""
+    Timeout(unit, value) where:
+        unit, value = [
+            (unit, n)
+            for unit, (_, nanos) in reversed(list(_UNITS.items()))
+            for n in [_math.ceil(max(0, micros) * 1000 / nanos)]
+            if isValidTimeoutValue(n)
+        ][0]
+
+
+def buildTimeout(timeout: Timeout) -> bytes =
+    """
+    buildTimeout :: Timeout -> ByteString
+    """
+    str(timeout.timeoutValue).encode() + _UNITS[timeout.timeoutUnit][0]
+
+
+def parseTimeout(value: bytes) -> Either[str, Timeout] =
+    """
+    parseTimeout :: ByteString -> Either String Timeout
+    """
+    (
+        Right(Timeout(units[0], int(digits)))
+        if units and digits.isdigit() and len(digits) <= 8
+        else Left(f"Could not parse timeout {value!r}")
+    ) where:
+        digits = value[:-1]
+        units = [unit for unit, (letter, _) in _UNITS.items() if letter == value[-1:]]
+
+
+__all__ = [
+    "buildTimeout",
+    "Hour",
+    "isValidTimeoutValue",
+    "Microsecond",
+    "Millisecond",
+    "Minute",
+    "Nanosecond",
+    "parseTimeout",
+    "Second",
+    "Timeout",
+    "timeoutFromMicro",
+    "timeoutToMicro",
+    "TimeoutUnit",
+]

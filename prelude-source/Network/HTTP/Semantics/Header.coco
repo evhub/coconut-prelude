@@ -1,0 +1,63 @@
+"""
+Network.HTTP.Semantics.Header (the http-semantics package): header fields, as
+a list and as a table of the last value of each name.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.CaseInsensitive import CI
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Semantics.Token import Token, toToken
+
+
+#: type FieldName = ByteString
+type FieldName = bytes
+#: type FieldValue = ByteString
+type FieldValue = bytes
+#: type ValueTable = Array Int (Maybe FieldValue)
+#: -- (here, also of the names that have no number)
+type ValueTable = T.Mapping[CI[bytes], FieldValue]
+#: type TokenHeader = (Token, FieldValue)
+type TokenHeader = (Token; FieldValue)
+#: type TokenHeaderList = [TokenHeader]
+type TokenHeaderList = TokenHeader[]
+#: type TokenHeaderTable = (TokenHeaderList, ValueTable)
+type TokenHeaderTable = (TokenHeaderList; ValueTable)
+
+
+def getFieldValue(token: Token, table: ValueTable) -> Maybe[FieldValue] =
+    """
+    getFieldValue :: Token -> ValueTable -> Maybe FieldValue
+    """
+    table.get(token.tokenKey) |> _if_any
+
+
+def _if_any[A](x: A?) -> Maybe[A] = nothing if x is None else Just(x)
+
+
+def tokenHeaderTable(fields: TokenHeaderList) -> TokenHeaderTable =
+    """
+    The table of a list of fields.
+    """
+    (fields, frozendict({token.tokenKey: value for token, value in fields}))
+
+
+def toTokenHeaderTable(headers: Header[]) -> TokenHeaderTable =
+    """
+    toTokenHeaderTable :: [Header] -> TokenHeaderTable
+    """
+    tokenHeaderTable([(toToken(name.foldedCase), value) for name, value in headers])
+
+
+__all__ = [
+    "FieldName",
+    "FieldValue",
+    "getFieldValue",
+    "TokenHeader",
+    "TokenHeaderList",
+    "tokenHeaderTable",
+    "TokenHeaderTable",
+    "toTokenHeaderTable",
+    "ValueTable",
+]

@@ -1,0 +1,131 @@
+"""
+Network.HPACK.Huffman: strings in HPACK's Huffman code, whose codes are
+canonical: those of each length count up, by byte, so that only the lengths
+have to be known (and that the end of a string is the longest).
+"""
+
+import typing as T
+
+from prelude.Network.HPACK.Types import EosInTheMiddle, IllegalEos, TooLongEos
+
+
+#: -- of the code of each byte, and then of the end of a string
+_LENGTHS = bytes.fromhex(
+    "0d171c1c1c1c1c1c1c181e1c1c1e1c1c1c1c1c1c1c1c1e1c1c1c1c1c1c1c1c1c"
+    + "060a0a0c0d06080b0a0a080b080606060505050606060606060607080f060c0a"
+    + "0d06070707070707070707070707070707070707070707070807080d130d0e06"
+    + "0f05060506050606060507070606060506070605050607070707070f0b0e0d1c"
+    + "1416141416161617161717171717181718181617181717171715161716171718"
+    + "1615141616171715171616181516171715151615171617171416161617161617"
+    + "1a1a1413161716191a1a1a1b1b1a181913151a1b1b1a1b1815151a1a1c1b1b1b"
+    + "14181415161515171616191918181a171a1b1a1a1b1b1b1b1b1c1b1b1b1b1b1a"
+    + "1e"
+)
+
+_EOS = 256
+
+
+def _numbered(previous: (int; int; int), symbol: (int; int)) -> (int; int; int):
+    """The code of a symbol, after that of the one before."""
+    length, code, _ = previous
+    size, sym = symbol
+    return (size, (code + 1) << (size - length), sym)
+
+
+_SYMBOLS = (
+    enumerate(_LENGTHS)
+    |> map$(def ((sym, size)) => (size, sym))
+    |> sorted
+    |> scan$(_numbered, ?, (0, -1, -1))
+    |> .$[1:]
+    |> tuple
+)
+
+# (each byte's code, and how many bits it has)
+_CODES = (
+    _SYMBOLS
+    |> map$(def ((size, code, sym)) => (sym, (code, size)))
+    |> frozendict
+)
+# (the other way round, with a 1 in front, so that the length is part of it)
+_BYTES = (
+    _SYMBOLS
+    |> map$(def ((size, code, sym)) => (1 << size | code, sym))
+    |> frozendict
+)
+
+
+def _append(bits: (int; int), byte: int) -> (int; int):
+    so_far, n = bits
+    code, size = _CODES[byte]
+    return (so_far << size | code, n + size)
+
+
+# (as adding to a number of any size takes longer the larger it is)
+def _bits_of(data: bytes) -> (int; int):
+    if len(data) <= 32:
+        return reduce(_append, data, (0, 0))
+    first, n = _bits_of(data[: len(data) // 2])
+    rest, m = _bits_of(data[len(data) // 2 :])
+    return (first << m | rest, n + m)
+
+
+def encodeHuffman(data: bytes) -> bytes =
+    """
+    encodeHuffman :: ByteString -> ByteString
+    """
+    (bits << pad | (1 << pad) - 1).to_bytes((used + pad) // 8, "big") where:
+        bits, used = _bits_of(data)
+        pad = -used % 8
+
+
+def huffmanSize(data: bytes) -> int =
+    """
+    How many bytes encodeHuffman gives.
+    """
+    (sum(map(_LENGTHS[], data)) + 7) // 8
+
+
+@memoize(None)
+def _after(code: int, byte: int) -> (int; bytes) =
+    """What's left of a code after another byte of a string, and what it has given by then."""
+    reduce(_after_bit, [byte >> i & 1 for i in range(7, -1, -1)], (code, b""))
+
+
+def _after_bit(so_far: (int; bytes), bit: int) -> (int; bytes):
+    code, found = so_far
+    longer = code << 1 | bit
+    sym = _BYTES.get(longer)
+    if sym is None:
+        return (longer, found)
+    if sym == _EOS:
+        raise EosInTheMiddle()
+    return (1, found + bytes([sym]))
+
+
+def _step(so_far: (int; T.List[bytes]), byte: int) -> (int; T.List[bytes]):
+    code, found = so_far
+    after, more = _after(code, byte)
+    found.append(more)  # NOQA (this list is only the fold's)
+    return (after, found)
+
+
+def decodeHuffman(data: bytes) -> bytes:
+    """
+    decodeHuffman :: ByteString -> ByteString
+    -- raises a DecodeError if it isn't any
+    """
+    left, found = reduce(_step, data, (1, []))
+    size = left.bit_length() - 1
+    if size > 7:
+        raise TooLongEos()
+    if left != (2 << size) - 1:
+        raise IllegalEos()
+    return b"".join(found)
+
+
+__all__ = [
+    "decodeHuffman",
+    "encodeHuffman",
+    "huffmanSize",
+]

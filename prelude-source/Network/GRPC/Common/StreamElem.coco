@@ -1,0 +1,119 @@
+"""
+Network.GRPC.Common.StreamElem (the grapesy package): what's next in a stream
+of messages, of which the last one can be known to be that. Its functions have
+names that others have too, so import them by name:
+
+    from prelude.Network.GRPC.Common.StreamElem import mapM_ as sendEach
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import Just, Maybe, nothing
+
+
+union AnyStreamElem[B, A]:
+    """
+    data StreamElem b a = StreamElem a | FinalElem a b | NoMoreElems b
+    -- FinalElem is StreamElem and then NoMoreElems, when that's known already
+    """
+    data StreamElem(elem: A)
+    data FinalElem(elem: A, trailers: B)
+    data NoMoreElems(trailers: B)
+    with:
+        case def __bimap__[C, D]:
+            type(self, onTrailers: T.Any -> C, onElem: T.Any -> D) -> AnyStreamElem[C, D]
+            case(StreamElem(x), _, f) = StreamElem(f(x))
+            case(FinalElem(x, y), g, f) = FinalElem(f(x), g(y))
+            case(NoMoreElems(y), g, _) = NoMoreElems(g(y))
+
+        def __fmap__(self, func: T.Any -> T.Any) -> T.Any = self.__bimap__(ident, func)
+
+
+case def value[A]:
+    """
+    value :: StreamElem b a -> Maybe a
+    """
+    type(elem: AnyStreamElem[T.Any, A]) -> Maybe[A]
+    case(StreamElem(x)) = Just(x)
+    case(FinalElem(x, _)) = Just(x)
+    case(NoMoreElems(_)) = nothing
+
+
+case def mapM_[B, A]:
+    """
+    mapM_ :: Monad m => (StreamElem b a -> m ()) -> [a] -> b -> m ()
+    -- each element, of which the last is known to be that
+    """
+    type(func: AnyStreamElem[B, A] -> T.Any, xs: A$[], end: B) -> T.Any
+    case(func, [], end) = func(NoMoreElems(end))
+    case(func, [x], end) = func(FinalElem(x, end))
+    case(func, [x] + xs, end) = func(StreamElem(x)) `bind` (_ => mapM_(func, xs, end))
+    case(func, xs, end) = mapM_(func, T.cast(T.Any, list(xs)), end)
+
+
+def forM_[B, A](
+    xs: A$[],
+    end: B,
+    func: AnyStreamElem[B, A] -> T.Any,
+) -> T.Any =
+    """
+    forM_ :: Monad m => [a] -> b -> (StreamElem b a -> m ()) -> m ()
+    """
+    mapM_(func, xs, end)
+
+
+def whileNext_(receive: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whileNext_ :: Monad m => m (StreamElem b a) -> (a -> m ()) -> m b
+    -- does something with each element, and gives what the stream ends with
+    """
+    receive `bind` _with_next$(receive, func)
+
+
+case def _with_next:
+    type(receive: T.Any, func: T.Any -> T.Any, elem: T.Any) -> T.Any
+    case(receive, func, StreamElem(x)) = (
+        func(x) `bind` (_ => receive `bind` _with_next$(receive, func))
+    )
+    case(_, func, FinalElem(x, end)) = func(x) `bind` (_ => pure(end))
+    case(_, _, NoMoreElems(end)) = pure(end)
+
+
+def collect(receive: T.Any) -> T.Any =
+    """
+    collect :: Monad m => m (StreamElem b a) -> m ([a], b)
+    """
+    _collected(receive, ())
+
+
+def _collected(receive: T.Any, before: T.Tuple[T.Any, ...]) -> T.Any =
+    receive `bind` _collecting$(receive, before)
+
+
+case def _collecting:
+    type(receive: T.Any, before: T.Tuple[T.Any, ...], elem: T.Any) -> T.Any
+    case(receive, before, StreamElem(x)) = _collected(receive, before + (x,))
+    case(_, before, FinalElem(x, end)) = pure(([*before, x], end))
+    case(_, before, NoMoreElems(end)) = pure((list(before), end))
+
+
+case def whenDefinitelyFinal[B]:
+    """
+    whenDefinitelyFinal :: Applicative m => StreamElem b a -> (b -> m ()) -> m ()
+    """
+    type(elem: AnyStreamElem[B, T.Any], func: B -> T.Any) -> T.Any
+    case(StreamElem(_), _) = pure(())
+    case(FinalElem(_, end), func) = func(end)
+    case(NoMoreElems(end), func) = func(end)
+
+
+__all__ = [
+    "AnyStreamElem",
+    "collect",
+    "forM_",
+    "mapM_",
+    "value",
+    "whenDefinitelyFinal",
+    "whileNext_",
+]

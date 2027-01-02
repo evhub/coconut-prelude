@@ -11,10 +11,11 @@ import select as _select
 import socket as _socket
 import ssl as _ssl
 import sys as _sys
+from threading import Lock as _Lock
 import time as _time
 import typing as T
 
-from prelude.base.masking import _interruptible_point
+from prelude.base.masking import _interruptible_point, _masked
 from prelude.Data.CaseInsensitive import CI, mk
 
 
@@ -31,6 +32,10 @@ class HttpError(Exception):
 
 class ClosedEarly(HttpError):
     """The connection was closed before anything was sent."""
+
+
+class GivenUp(HttpError):
+    """Whatever a connection was waiting for, it isn't any more."""
 
 
 class IncompleteHead(HttpError):
@@ -73,12 +78,22 @@ def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
     )
 
 
-def wait_for(sock: T.Any, writing: bool, deadline: float?) -> None:
+def _never() -> bool = False
+
+
+def wait_for(
+    sock: T.Any,
+    writing: bool,
+    deadline: float?,
+    is_given_up: () -> bool = _never,
+) -> None:
     """Wait until sock can be read from or written to; interruptible, as every blocking operation should be."""
     while not _is_ready(sock, writing, 0.05):
         _interruptible_point()
         if deadline is not None and _time.monotonic() > deadline:
             raise TimeoutError("timed out")
+        if is_given_up():
+            raise GivenUp()
 
 
 class _Incoming(_io.RawIOBase):
@@ -98,35 +113,75 @@ class _Incoming(_io.RawIOBase):
         return size
 
 
+class _Exclusive:
+    """A socket that only one thread at a time can do something with, as TLS needs."""
+
+    def __init__(self, sock: T.Any) -> None:
+        self._sock = sock  # NOQA (what it wraps)
+        self._lock = _Lock()  # NOQA (as above)
+
+    def _alone[A](self, operation: () -> A) -> A:
+        def run() -> A:
+            with self._lock:
+                return operation()
+
+        return _masked(run)
+
+    def recv_into(self, buffer: T.Any) -> int = self._alone(
+        () => self._sock.recv_into(buffer)
+    )
+
+    def send(self, data: T.Any) -> int = self._alone(() => self._sock.send(data))
+
+    def __getattr__(self, name: str) -> T.Any = getattr(self._sock, name)
+
+
 class Connection:
     """
     A socket, used without blocking, so that the thread that uses it can
     always be interrupted. The deadline (in terms of time.monotonic), if
     there's one, is for whatever's being waited for.
     """
-    __slots__ = ("sock", "reader", "deadline")
+    __slots__ = ("sock", "reader", "deadline", "is_read_given_up", "is_sent_given_up")
 
     def __init__(self, sock: T.Any) -> None:
         sock.setblocking(False)
         self.sock = sock  # NOQA (a connection's state)
         self.reader = _io.BufferedReader(_Incoming(self), _CHUNK)  # NOQA (a connection's state)
         self.deadline: float? = None  # NOQA (a connection's state)
+        self.is_read_given_up: () -> bool = _never  # NOQA (a connection's state)
+        self.is_sent_given_up: () -> bool = _never  # NOQA (a connection's state)
+
+    def share(self) -> None:
+        """Lets one thread read while another one sends."""
+        if self.sock `isinstance` _ssl.SSLSocket:
+            self.sock = _Exclusive(self.sock)  # NOQA (a connection's state)
+
+    def read_unless(self, n: int, is_given_up: () -> bool) -> bytes:
+        """So many bytes, or fewer at the end, or a GivenUp."""
+        self.is_read_given_up = is_given_up  # NOQA (a connection's state)
+        return self.reader.read(n) or b""
+
+    def send_unless(self, data: bytes, is_given_up: () -> bool) -> None:
+        self.is_sent_given_up = is_given_up  # NOQA (a connection's state)
+        self.send(data)
 
     def set_timeout(self, seconds: float?) -> None:
         self.deadline = None if seconds is None else _time.monotonic() + seconds  # NOQA (a connection's state)
 
     def _once_ready[A](self, writing: bool, operation: () -> A) -> A:
         """What the operation gives, waiting for the socket and trying again until it doesn't have to."""
+        is_given_up = self.is_sent_given_up if writing else self.is_read_given_up
         while True:
             try:
                 return operation()
             except BlockingIOError:
-                wait_for(self.sock, writing, self.deadline)
+                wait_for(self.sock, writing, self.deadline, is_given_up)
             # (with TLS, which way it has to wait can be the opposite of what it's doing)
             except _ssl.SSLWantReadError:
-                wait_for(self.sock, False, self.deadline)
+                wait_for(self.sock, False, self.deadline, is_given_up)
             except _ssl.SSLWantWriteError:
-                wait_for(self.sock, True, self.deadline)
+                wait_for(self.sock, True, self.deadline, is_given_up)
 
     def receive_into(self, buffer: T.Any) -> int = self._once_ready(
         False, () => self.sock.recv_into(buffer)

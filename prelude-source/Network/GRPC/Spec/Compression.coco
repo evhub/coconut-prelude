@@ -1,0 +1,141 @@
+"""
+Network.GRPC.Spec.Compression (the grpc-spec package): ways to make messages
+shorter.
+"""
+
+from prelude.base.types import error
+import prelude.Codec.Compression.GZip as _GZip
+import prelude.Codec.Compression.Zlib as _Zlib
+
+
+#: data CompressionId = Identity | GZip | Deflate | Snappy | Custom String
+#: -- (here, the name itself, such as "gzip")
+type CompressionId = str
+
+
+data Compression(
+    compressionId: CompressionId,
+    compress: bytes -> bytes,
+    decompress: bytes -> bytes,
+    uncompressedSizeThreshold: int -> bool = _ => True,
+):
+    """
+    data Compression = Compression {
+        compressionId :: CompressionId,
+        compress :: ByteString -> ByteString,
+        decompress :: ByteString -> ByteString,
+        uncompressedSizeThreshold :: Int64 -> Bool
+            -- whether it's worth it, for a message of that length
+    }
+    """
+
+    def __showsPrec__(self, _d: int) -> str -> str = (
+        f"<Compression {self.compressionId}>"+.
+    )
+
+
+#: noCompression :: Compression
+noCompression: Compression = Compression("identity", ident, ident, _ => False)
+
+#: gzip :: Compression
+gzip: Compression = Compression("gzip", _GZip.compress, _GZip.decompress, (.>=27))
+
+#: deflate :: Compression
+#: -- (which is zlib's format)
+deflate: Compression = Compression(
+    "deflate", _Zlib.compress, _Zlib.decompress, (.>=13)
+)
+
+
+def compressionIsIdentity(compression: Compression) -> bool =
+    """
+    compressionIsIdentity :: Compression -> Bool
+    """
+    compression.compressionId == noCompression.compressionId
+
+
+#: allSupportedCompression :: NonEmpty Compression
+allSupportedCompression: Compression[] = (gzip, deflate, noCompression)
+
+
+data Negotation(
+    offer: CompressionId[],
+    choose: CompressionId[] -> Compression,
+    supported: Compression[],
+):
+    """
+    data Negotation = Negotation {
+        offer :: NonEmpty CompressionId,    -- what the other side may use
+        choose :: NonEmpty CompressionId -> Compression,
+            -- from what the other side can read
+        supported :: [Compression]          -- what this side can read
+    }
+    -- (spelled as in Haskell)
+    """
+
+
+def getSupported(negotation: Negotation, name: CompressionId) -> Compression? =
+    """
+    getSupported :: Negotation -> CompressionId -> Maybe Compression
+    """
+    found[0] if found else None where:
+        found = [c for c in negotation.supported if c.compressionId == name]
+
+
+def chooseFirst(ours: Compression[]) -> Negotation =
+    """
+    chooseFirst :: NonEmpty Compression -> Negotation
+    -- the first of ours that the other side can read
+    """
+    (
+        Negotation(
+            [c.compressionId for c in ours],
+            theirs => (
+                [c for c in ours if c.compressionId in theirs] + [noCompression]
+            )[0],
+            ours,
+        )
+        if ours
+        else error("chooseFirst: none to choose from")
+    )
+
+
+def only(compression: Compression) -> Negotation =
+    """
+    only :: Compression -> Negotation
+    -- that, or none
+    """
+    chooseFirst((compression, noCompression))
+
+
+def insist(compression: Compression) -> Negotation =
+    """
+    insist :: Compression -> Negotation
+    -- also if the other side doesn't say that it can read it
+    """
+    Negotation([compression.compressionId], _ => compression, (compression,))
+
+
+#: none :: Negotation
+none: Negotation = insist(noCompression)
+
+#: defaultNegotation :: Negotation
+defaultNegotation: Negotation = chooseFirst(allSupportedCompression)
+
+
+__all__ = [
+    "allSupportedCompression",
+    "chooseFirst",
+    "Compression",
+    "CompressionId",
+    "compressionIsIdentity",
+    "defaultNegotation",
+    "deflate",
+    "getSupported",
+    "gzip",
+    "insist",
+    "Negotation",
+    "noCompression",
+    "none",
+    "only",
+]

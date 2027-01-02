@@ -1,0 +1,767 @@
+"""
+Network.GRPC.Spec.Headers (the grpc-spec package): what requests, responses,
+and their trailers say.
+
+In Haskell, each field of what was read can be an error instead. Here a record
+holds the fields that could be read, and the problems with the others.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.GRPC.Spec.Compression import CompressionId
+from prelude.Network.GRPC.Spec.CustomMetadata import (
+    CustomMetadata,
+    buildBinaryValue,
+    buildCustomMetadata,
+    parseBinaryValue,
+    parseCustomMetadata,
+)
+from prelude.Network.GRPC.Spec.RPC import RPC
+from prelude.Network.GRPC.Spec.Status import (
+    GrpcError,
+    GrpcException,
+    GrpcInternal,
+    GrpcPermissionDenied,
+    GrpcStatus,
+    GrpcUnauthenticated,
+    GrpcUnavailable,
+    GrpcUnimplemented,
+    GrpcUnknown,
+    fromGrpcStatus,
+    toGrpcStatus,
+)
+import prelude.Network.GRPC.Spec.PercentEncoding as _PercentEncoding
+from prelude.Network.GRPC.Spec.Timeout import Timeout, buildTimeout, parseTimeout
+from prelude.Network.GRPC.Spec.TraceContext import (
+    TraceContext, buildTraceContext, parseTraceContext,
+)
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Types.Status import (
+    Status, badRequest400, unsupportedMediaType415,
+)
+
+
+type AnyRPC = RPC[T.Any, T.Any]
+
+
+@deriving(Ord)
+union ContentType:
+    """
+    data ContentType = ContentTypeDefault | ContentTypeOverride ByteString
+    -- the procedure's, or another one
+    """
+    data ContentTypeDefault()
+    data ContentTypeOverride(contentType: bytes)
+
+
+@deriving(Ord)
+union MessageType:
+    """
+    data MessageType = MessageTypeDefault | MessageTypeOverride ByteString
+    """
+    data MessageTypeDefault()
+    data MessageTypeOverride(messageType: bytes)
+
+
+case def chooseContentType:
+    """
+    chooseContentType :: IsRPC rpc => Proxy rpc -> ContentType -> ByteString
+    """
+    type(rpc: AnyRPC, tp: ContentType) -> bytes
+    case(rpc, ContentTypeDefault()) = rpc.rpcContentType
+    case(_, ContentTypeOverride(tp)) = tp
+
+
+# Problems:
+
+
+union AnyInvalidHeader:
+    """
+    data InvalidHeader = InvalidHeader (Maybe Status) Header String
+                       | MissingHeader (Maybe Status) HeaderName
+                       | UnexpectedHeader HeaderName
+    -- (the status is for a response that says so)
+    """
+    data InvalidHeader(status: Maybe[Status], name: bytes, value: bytes, reason: str)
+    data MissingHeader(status: Maybe[Status], name: bytes)
+    data UnexpectedHeader(name: bytes)
+
+
+case def _pretty:
+    type(invalid: AnyInvalidHeader) -> bytes
+    case(InvalidHeader(_, name, value, reason)) = (
+        b"Invalid header '" + name + b"' with value '" + value + b"': " + reason.encode()
+    )
+    case(MissingHeader(_, name)) = b"Missing header '" + name + b"'"
+    case(UnexpectedHeader(name)) = b"Unexpected header '" + name + b"'"
+
+
+def prettyInvalidHeaders(invalid: AnyInvalidHeader[]) -> bytes =
+    """
+    prettyInvalidHeaders :: InvalidHeaders HandledSynthesized -> Builder
+    """
+    b"".join([_pretty(x) + b"\n" for x in invalid])
+
+
+def statusInvalidHeaders(invalid: AnyInvalidHeader[]) -> Status =
+    """
+    statusInvalidHeaders :: InvalidHeaders HandledSynthesized -> Status
+    """
+    [
+        *(
+            x.status.x
+            for x in invalid
+            if not x `isinstance` UnexpectedHeader and x.status `isinstance` Just
+        ),
+        badRequest400,
+    ][0]
+
+
+# Fields:
+
+
+data _Field(
+    name: bytes,
+    attribute: str,
+    # (what's sent, unless it's None; these are also given the procedure)
+    build: (AnyRPC, T.Any) -> bytes?,
+    parse: (AnyRPC, bytes) -> Either[str, T.Any],
+    status: Maybe[Status] = nothing,
+)
+
+
+def _trimmed(value: bytes) -> bytes = value.strip(b" \t")
+
+
+case def _parse_content_type:
+    type(rpc: AnyRPC, value: bytes) -> Either[str, ContentType]
+    case(rpc, value if value == rpc.rpcContentType) = Right(ContentTypeDefault())
+    case(rpc, value):
+        prefix = b"application/grpc"
+        reason = (
+            f'Missing "{prefix.decode()}" prefix.' if not value.startswith(prefix)
+            else "Unexpected parameter." if b";" in value
+            else "Invalid subtype." if value[len(prefix) :][:1] not in (b"", b"+")
+            else None
+        )
+        return (
+            Right(ContentTypeOverride(value))
+            if reason is None
+            else Left(
+                f'{reason} Expected "application/grpc" or "{rpc.rpcContentType.decode()}", '
+                + 'with "application/grpc+{other_format}" also accepted.'
+            )
+        )
+
+
+case def _build_message_type:
+    type(rpc: AnyRPC, tp: MessageType) -> bytes?
+    case(rpc, MessageTypeDefault()) = (
+        rpc.rpcMessageType.x if rpc.rpcMessageType `isinstance` Just else None
+    )
+    case(_, MessageTypeOverride(tp)) = tp
+
+
+def _parse_message_type(rpc: AnyRPC, value: bytes) -> Either[str, MessageType] = Right(
+    MessageTypeDefault()
+    if rpc.rpcMessageType == Just(value)
+    else MessageTypeOverride(value)
+)
+
+
+def _list(_rpc: AnyRPC, value: bytes) -> Either[str, T.Tuple[str, ...]] =
+    Right(names) if names else Left("Expected at least one name") where:
+        names = tuple([
+            name for name in map(.strip(), value.decode("latin-1").split(",")) if name
+        ])
+
+
+def _number(what: str, _rpc: AnyRPC, value: bytes) -> Either[str, int] = (
+    Right(int(value)) if value.isdigit() else Left(f"{what}: invalid {value!r}")
+)
+
+
+def _only[A](parse: bytes -> Either[T.Any, A]) -> (AnyRPC, bytes) -> Either[str, A] = (
+    (_rpc, value) => _as_text(parse(value))
+)
+
+
+case def _as_text:
+    type(result: Either[T.Any, T.Any]) -> Either[str, T.Any]
+    case(Left(err)) = Left(str(err))
+    case(result) = result
+
+
+def _just(build: T.Any -> bytes) -> (AnyRPC, T.Any) -> bytes = (_rpc, x) => build(x)
+
+
+_CONTENT_TYPE: str -> _Field = attribute => _Field(
+    b"content-type",
+    attribute,
+    chooseContentType,
+    _parse_content_type,
+    Just(unsupportedMediaType415),
+)
+
+_ENCODINGS: str -> T.Tuple[_Field, ...] = prefix => (
+    _Field(
+        b"grpc-encoding",
+        f"{prefix}Compression",
+        _just(.encode()),
+        _only(value => Right(value.decode("latin-1"))),
+    ),
+    _Field(
+        b"grpc-accept-encoding",
+        f"{prefix}AcceptCompression",
+        _just(names => ",".join(names).encode()),
+        _list,
+    ),
+)
+
+
+# Requests:
+
+
+data RequestHeaders(
+    requestTimeout: Maybe[Timeout] = nothing,
+    requestCompression: Maybe[CompressionId] = nothing,
+    requestAcceptCompression: Maybe[CompressionId[]] = nothing,
+    requestContentType: Maybe[ContentType] = nothing,
+    requestMessageType: Maybe[MessageType] = nothing,
+    requestUserAgent: Maybe[bytes] = nothing,
+    requestIncludeTE: bool = False,
+    requestTraceContext: Maybe[TraceContext] = nothing,
+    requestPreviousRpcAttempts: Maybe[int] = nothing,
+    requestMetadata: CustomMetadata[] = (),
+    requestInvalid: AnyInvalidHeader[] = (),
+):
+    """
+    data RequestHeaders = RequestHeaders {
+        requestTimeout :: Maybe Timeout,
+        requestCompression :: Maybe CompressionId,      -- of the inputs
+        requestAcceptCompression :: Maybe (NonEmpty CompressionId),
+        requestContentType :: Maybe ContentType,
+        requestMessageType :: Maybe MessageType,
+        requestUserAgent :: Maybe ByteString,
+        requestIncludeTE :: Bool,                       -- that it knows trailers
+        requestTraceContext :: Maybe TraceContext,
+        requestPreviousRpcAttempts :: Maybe Int,
+        requestMetadata :: [CustomMetadata],
+        requestInvalid :: [InvalidHeader]               -- (what couldn't be read)
+    }
+    """
+    __record_syntax__ = True
+
+
+_REQUEST: T.Tuple[_Field, ...] = (
+    _Field(b"grpc-timeout", "requestTimeout", _just(buildTimeout), _only(parseTimeout)),
+    _Field(
+        b"te",
+        "requestIncludeTE",
+        _just(_ => b"trailers"),
+        _only(value => (
+            Right(True) if value == b"trailers" else Left('Expected "trailers".')
+        )),
+    ),
+    _CONTENT_TYPE("requestContentType"),
+    _Field(
+        b"grpc-message-type",
+        "requestMessageType",
+        _build_message_type,
+        _parse_message_type,
+    ),
+    *_ENCODINGS("request"),
+    _Field(b"user-agent", "requestUserAgent", _just(ident), _only(Right)),
+    _Field(
+        b"grpc-trace-bin",
+        "requestTraceContext",
+        _just(buildTraceContext ..> buildBinaryValue),
+        _only(value => parseBinaryValue(value).__bind__(parseTraceContext)),
+    ),
+    _Field(
+        b"grpc-previous-rpc-attempts",
+        "requestPreviousRpcAttempts",
+        _just(n => str(n).encode()),
+        _number$("grpc-previous-rpc-attempts"),
+    ),
+)
+
+
+def _built(
+    fields: _Field[],
+    rpc: AnyRPC,
+    record: T.Any,
+    metadata: CustomMetadata[],
+) -> Header[] =
+    [
+        *(
+            (mk(field.name), value)
+            for field in fields
+            for given in [getattr(record, field.attribute)]
+            # (a status is a number here, also if it's 0)
+            if not given `isinstance` Nothing and given is not False
+            for value in [
+                field.build(rpc, given.x if given `isinstance` Just else given)
+            ]
+            if value is not None
+        ),
+        *map(buildCustomMetadata, metadata),
+    ]
+
+
+def buildRequestHeaders(rpc: AnyRPC, headers: RequestHeaders) -> Header[] =
+    """
+    buildRequestHeaders :: IsRPC rpc => Proxy rpc -> RequestHeaders -> [Header]
+    """
+    _built(_REQUEST, rpc, headers, headers.requestMetadata)
+
+
+data _Read(
+    fields: T.Mapping[str, T.Any],
+    metadata: T.Tuple[CustomMetadata, ...],
+    invalid: T.Tuple[AnyInvalidHeader, ...],
+)
+
+
+def _parsed(fields: _Field[], rpc: AnyRPC, headers: Header$[]) -> _Read =
+    reduce(_with_header$(known, rpc), headers, _Read(fd{}, (), ())) where:
+        known = {field.name: field for field in fields}
+
+
+def _with_header(
+    known: T.Mapping[bytes, _Field],
+    rpc: AnyRPC,
+    before: _Read,
+    header: Header,
+) -> _Read:
+    name = header[0].foldedCase
+    value = _trimmed(header[1])
+    field = known.get(name)
+    result = (
+        parseCustomMetadata((header[0], value)) if field is None
+        else field.parse(rpc, value)
+    )
+    match result:
+        case Left(reason):
+            status = nothing if field is None else field.status
+            return before._replace(
+                invalid=before.invalid + (InvalidHeader(status, name, value, reason),)
+            )
+        case Right(read):
+            return (
+                before._replace(metadata=before.metadata + (read,)) if field is None
+                else before._replace(fields={
+                    **before.fields,
+                    field.attribute: read if read is True else Just(read),
+                })
+            )
+
+
+def parseRequestHeaders(rpc: AnyRPC, headers: Header$[]) -> RequestHeaders =
+    """
+    parseRequestHeaders' :: IsRPC rpc => Proxy rpc -> [Header] -> RequestHeaders'
+    """
+    RequestHeaders(
+        **{"requestMessageType": Just(MessageTypeDefault()), **read.fields}
+        if rpc.rpcMessageType == nothing
+        else read.fields,
+        requestMetadata=read.metadata,
+        requestInvalid=read.invalid + (
+            () if _has(headers, b"content-type")
+            else (MissingHeader(Just(unsupportedMediaType415), b"content-type"),)
+        ),
+    ) where:
+        read = _parsed(_REQUEST, rpc, headers)
+
+
+def _has(headers: Header$[], name: bytes) -> bool = any(
+    header[0].foldedCase == name for header in headers
+)
+
+
+# Responses:
+
+
+data ResponseHeaders(
+    responseCompression: Maybe[CompressionId] = nothing,
+    responseAcceptCompression: Maybe[CompressionId[]] = nothing,
+    responseContentType: Maybe[ContentType] = nothing,
+    responseTrailerNames: Maybe[str[]] = nothing,
+    responseMetadata: CustomMetadata[] = (),
+    responseInvalid: AnyInvalidHeader[] = (),
+):
+    """
+    data ResponseHeaders = ResponseHeaders {
+        responseCompression :: Maybe CompressionId,     -- of the outputs
+        responseAcceptCompression :: Maybe (NonEmpty CompressionId),
+        responseContentType :: Maybe ContentType,
+        responseTrailerNames :: Maybe [HeaderName],
+        responseMetadata :: [CustomMetadata],
+        responseInvalid :: [InvalidHeader]              -- (what couldn't be read)
+    }
+    """
+    __record_syntax__ = True
+
+
+_RESPONSE: T.Tuple[_Field, ...] = (
+    _CONTENT_TYPE("responseContentType"),
+    *_ENCODINGS("response"),
+    _Field(
+        b"trailer",
+        "responseTrailerNames",
+        _just(names => ", ".join(names).encode()),
+        _list,
+    ),
+)
+
+
+def allPotentialTrailers(additional: str[]) -> str[] =
+    """
+    allPotentialTrailers :: [HeaderName] -> [HeaderName]
+    """
+    ["grpc-status", "grpc-message", "grpc-retry-pushback-ms", *additional]
+
+
+def buildResponseHeaders(rpc: AnyRPC, headers: ResponseHeaders) -> Header[] =
+    """
+    buildResponseHeaders :: SupportsServerRpc rpc => Proxy rpc -> ResponseHeaders -> [Header]
+    """
+    _built(_RESPONSE, rpc, headers, headers.responseMetadata)
+
+
+def checkContentType(
+    rpc: AnyRPC,
+    headers: Header$[],
+) -> Either[GrpcException, ContentType]:
+    """An exception if a response's headers don't say that it's to a call."""
+    values = [
+        _trimmed(value) for name, value in headers if name.foldedCase == b"content-type"
+    ]
+    found = (
+        _parse_content_type(rpc, values[0])
+        if values
+        else Left("Missing content-type header")
+    )
+    return (
+        Left(GrpcException(GrpcUnknown(), Just(found.x)))
+        if found `isinstance` Left
+        else Right(found.x)
+    )
+
+
+def parseResponseHeaders(
+    rpc: AnyRPC,
+    headers: Header$[],
+) -> Either[GrpcException, ResponseHeaders] =
+    """
+    parseResponseHeaders' :: IsRPC rpc => Proxy rpc -> [Header] -> Either GrpcException ResponseHeaders'
+    -- an exception if it isn't a response to a call at all
+    """
+    (
+        Left(tp.x)
+        if tp `isinstance` Left
+        else Right(ResponseHeaders(
+            **read.fields, responseMetadata=read.metadata, responseInvalid=read.invalid
+        ))
+    ) where:
+        tp = checkContentType(rpc, headers)
+        read = _parsed(_RESPONSE, rpc, headers)
+
+
+# Trailers:
+
+
+@deriving(Ord)
+union Pushback:
+    """
+    data Pushback = RetryAfter Word | DoNotRetry
+    -- when to try again, in milliseconds
+    """
+    data RetryAfter(millis: int)
+    data DoNotRetry()
+
+
+case def buildPushback:
+    """
+    buildPushback :: Pushback -> ByteString
+    """
+    type(pushback: Pushback) -> bytes
+    case(RetryAfter(n)) = str(n).encode()
+    case(DoNotRetry()) = b"-1"
+
+
+def parsePushback(value: bytes) -> Pushback =
+    """
+    parsePushback :: ByteString -> Pushback
+    -- anything but a number means not to
+    """
+    RetryAfter(int(value)) if value.isdigit() else DoNotRetry()
+
+
+data ProperTrailers(
+    properTrailersGrpcStatus: GrpcStatus = nothing,
+    properTrailersGrpcMessage: Maybe[str] = nothing,
+    properTrailersStatusDetails: Maybe[bytes] = nothing,
+    properTrailersPushback: Maybe[Pushback] = nothing,
+    properTrailersMetadata: CustomMetadata[] = (),
+    properTrailersInvalid: AnyInvalidHeader[] = (),
+):
+    """
+    data ProperTrailers = ProperTrailers {
+        properTrailersGrpcStatus :: GrpcStatus,
+        properTrailersGrpcMessage :: Maybe Text,
+        properTrailersStatusDetails :: Maybe ByteString,
+        properTrailersPushback :: Maybe Pushback,
+        properTrailersMetadata :: [CustomMetadata],
+        properTrailersInvalid :: [InvalidHeader]    -- (what couldn't be read)
+    }
+    -- how a call ended. Without any messages, these are in the head of the
+    --  response (which Haskell has another type for, TrailersOnly)
+    """
+    __record_syntax__ = True
+
+
+data _RawTrailers(
+    status: GrpcStatus,
+    message: Maybe[str],
+    details: Maybe[bytes],
+    pushback: Maybe[Pushback],
+    contentType: Maybe[ContentType] = nothing,
+)
+
+
+def _parse_status(_rpc: AnyRPC, value: bytes) -> Either[str, GrpcStatus] = (
+    Right(status.x)
+    if status `isinstance` Just
+    else Left(f"Invalid status: {value!r}")
+) where:
+    status = toGrpcStatus(int(value)) if value.isdigit() else nothing
+
+
+_TRAILERS: T.Tuple[_Field, ...] = (
+    _Field(
+        b"content-type",
+        "contentType",
+        chooseContentType,
+        _parse_content_type,
+    ),
+    _Field(
+        b"grpc-status", "status", _just(n => str(n).encode()), _parse_status
+    ),
+    _Field(
+        b"grpc-message",
+        "message",
+        _just(_PercentEncoding.encode),
+        _only(_PercentEncoding.decode),
+    ),
+    _Field(
+        b"grpc-status-details-bin",
+        "details",
+        _just(buildBinaryValue),
+        _only(parseBinaryValue),
+    ),
+    _Field(
+        b"grpc-retry-pushback-ms",
+        "pushback",
+        _just(buildPushback),
+        _only(value => Right(parsePushback(value))),
+    ),
+)
+
+
+def buildTrailers(
+    rpc: AnyRPC?,
+    contentType: Maybe[ContentType],
+    trailers: ProperTrailers,
+) -> Header[] =
+    """
+    buildTrailersOnly :: (ContentType -> Maybe ByteString) -> TrailersOnly -> [Header]
+    -- without a procedure (if there's none of that name), its type is gRPC's own
+    """
+    _built(
+        _TRAILERS,
+        T.cast(T.Any, rpc),
+        _RawTrailers(
+            T.cast(T.Any, fromGrpcStatus(trailers.properTrailersGrpcStatus)),
+            trailers.properTrailersGrpcMessage,
+            trailers.properTrailersStatusDetails,
+            trailers.properTrailersPushback,
+            (
+                Just(ContentTypeOverride(b"application/grpc"))
+                if rpc is None and contentType == Just(ContentTypeDefault())
+                else contentType
+            ),
+        ),
+        trailers.properTrailersMetadata,
+    )
+
+
+def buildProperTrailers(trailers: ProperTrailers) -> Header[] =
+    """
+    buildProperTrailers :: ProperTrailers -> [Header]
+    """
+    buildTrailers(None, nothing, trailers)
+
+
+def parseProperTrailers(rpc: AnyRPC, headers: Header$[]) -> ProperTrailers =
+    """
+    parseProperTrailers' :: IsRPC rpc => Proxy rpc -> [Header] -> ProperTrailers'
+    """
+    ProperTrailers(
+        fromMaybe(Just(GrpcUnknown()), read.fields.get("status", nothing)),
+        read.fields.get("message", nothing),
+        read.fields.get("details", nothing),
+        read.fields.get("pushback", nothing),
+        read.metadata,
+        read.invalid + (
+            () if _has(headers, b"grpc-status")
+            else (MissingHeader(nothing, b"grpc-status"),)
+        ),
+    ) where:
+        read = _parsed(_TRAILERS, rpc, headers)
+
+
+case def _wrong_name:
+    type(invalid: AnyInvalidHeader) -> bytes
+    case(InvalidHeader(_, name, _, _)) = name
+    case(MissingHeader(_, name)) = name
+    case(UnexpectedHeader(name)) = name
+
+
+def grpcClassifyTermination(
+    trailers: ProperTrailers,
+) -> Either[GrpcException, CustomMetadata[]]:
+    """
+    grpcClassifyTermination :: ProperTrailers' -> Either GrpcException GrpcNormalTermination
+    -- what a call ended with (here, the metadata itself)
+    """
+    wrong = [_wrong_name(x) for x in trailers.properTrailersInvalid]
+    metadata = trailers.properTrailersMetadata
+    if b"grpc-status" in wrong:
+        return Left(GrpcException(
+            GrpcUnknown(), Just("Invalid grpc-status"), nothing, metadata
+        ))
+    match trailers.properTrailersGrpcStatus:
+        case Just(err):
+            return Left(GrpcException(
+                err,
+                _message_of(trailers.properTrailersGrpcMessage, [
+                    name
+                    for name in (b"grpc-message", b"grpc-status-details-bin")
+                    if name in wrong
+                ]),
+                trailers.properTrailersStatusDetails,
+                metadata,
+            ))
+        case Nothing():
+            return Right(metadata)
+
+
+def _message_of(message: Maybe[str], wrong: bytes[]) -> Maybe[str] = (
+    Just("\n".join([
+        *([message.x] if message `isinstance` Just else []),
+        " and ".join(f"'{name.decode()}'" for name in wrong) + " invalid",
+    ]))
+    if wrong
+    else message
+)
+
+
+def grpcExceptionToTrailers(err: GrpcException) -> ProperTrailers =
+    """
+    grpcExceptionToTrailers :: GrpcException -> ProperTrailers
+    """
+    ProperTrailers(
+        Just(err.grpcError),
+        err.grpcErrorMessage,
+        err.grpcErrorDetails,
+        nothing,
+        err.grpcErrorMetadata,
+    )
+
+
+_BY_HTTP: T.Mapping[int, GrpcError] = fd{
+    400: GrpcInternal(),
+    401: GrpcUnauthenticated(),
+    403: GrpcPermissionDenied(),
+    404: GrpcUnimplemented(),
+    429: GrpcUnavailable(),
+    502: GrpcUnavailable(),
+    503: GrpcUnavailable(),
+    504: GrpcUnavailable(),
+}
+
+
+def classifyServerResponse(
+    rpc: AnyRPC,
+    status: Status,
+    headers: Header[],
+    body: bytes = b"",
+) -> Either[GrpcException, Either[ProperTrailers, ResponseHeaders]]:
+    """
+    classifyServerResponse :: IsRPC rpc => Proxy rpc -> Status -> [Header] -> Maybe ByteString -> Either TrailersOnly' ResponseHeaders'
+    -- the trailers if there won't be any messages, which are made up if it's
+    --  a response from something that doesn't know gRPC (the body tells what it
+    --  says)
+    """
+    if _has(headers, b"grpc-status"):
+        return Right(Left(parseProperTrailers(rpc, headers)))
+    if status.statusCode == 200:
+        return parseResponseHeaders(rpc, headers).__fmap__(Right)
+    said = parseProperTrailers(rpc, headers)
+    message = "".join([
+        f"Unexpected HTTP status code {status.statusCode}",
+        f" ({status.statusMessage.decode('utf-8', 'replace')})" if status.statusMessage else "",
+        "\nResponse body:\n" + body.decode("utf-8", "replace") if body else "",
+    ])
+    return Right(Left(said._replace(
+        properTrailersGrpcStatus=Just(
+            _BY_HTTP.get(status.statusCode, GrpcUnknown())
+        ),
+        properTrailersGrpcMessage=Just(
+            fromMaybe(message, said.properTrailersGrpcMessage)
+        ),
+        properTrailersInvalid=(),
+    )))
+
+
+__all__ = [
+    "allPotentialTrailers",
+    "AnyInvalidHeader",
+    "AnyRPC",
+    "buildProperTrailers",
+    "buildPushback",
+    "buildRequestHeaders",
+    "buildResponseHeaders",
+    "buildTrailers",
+    "checkContentType",
+    "chooseContentType",
+    "classifyServerResponse",
+    "ContentType",
+    "ContentTypeDefault",
+    "ContentTypeOverride",
+    "DoNotRetry",
+    "grpcClassifyTermination",
+    "grpcExceptionToTrailers",
+    "InvalidHeader",
+    "MessageType",
+    "MessageTypeDefault",
+    "MessageTypeOverride",
+    "MissingHeader",
+    "parseProperTrailers",
+    "parsePushback",
+    "parseRequestHeaders",
+    "parseResponseHeaders",
+    "prettyInvalidHeaders",
+    "ProperTrailers",
+    "Pushback",
+    "RequestHeaders",
+    "ResponseHeaders",
+    "RetryAfter",
+    "statusInvalidHeaders",
+    "UnexpectedHeader",
+]

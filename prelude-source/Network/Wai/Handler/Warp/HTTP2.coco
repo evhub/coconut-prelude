@@ -1,0 +1,400 @@
+"""
+Network.Wai.Handler.Warp.HTTP2: a connection on which any number of requests
+are answered at once.
+"""
+
+import os as _os
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+import prelude.base.http1 as _H
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit, maybe, nothing
+from prelude.Control.Exception import SomeAsyncException, throwIO, try_
+from prelude.Control.Monad.STM import STM
+from prelude.Data.ByteString.Builder import Builder, byteString, toLazyByteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Vault.Lazy import Key, empty, insert, lookup as _in_vault, newKey
+from prelude.Network.HTTP.Semantics.Header import getFieldValue
+import prelude.Network.HTTP.Semantics.Server as _S
+from prelude.Network.HTTP.Semantics.Token import (
+    tokenAuthority, tokenHost, tokenMethod, tokenPath,
+)
+from prelude.Network.HTTP.Semantics.Types import (
+    FileSpec, StreamCancelled, TrailersMaker, defaultTrailersMaker,
+)
+from prelude.Network.HTTP.Types.Header import (
+    ResponseHeaders,
+    hConnection,
+    hContentLength,
+    hDate,
+    hHost,
+    hServer,
+    hTransferEncoding,
+)
+from prelude.Network.HTTP.Types.Status import Status, mkStatus, ok200
+from prelude.Network.HTTP.Types.URI import decodePathSegments, extractPath, parseQuery
+from prelude.Network.HTTP.Types.Version import http20
+from prelude.Network.HTTP2.H2.Types import HTTP2Error
+from prelude.Network.HTTP2.Server.Internal import defaultServerConfig, runGracefully
+from prelude.Network.HTTP2.TLS.Internal import configOf
+from prelude.Network.Wai.Handler.Warp.File import (
+    addHeader, answeredFile, fileNotFound, httpDate, without,
+)
+from prelude.Network.Wai.Handler.Warp.Settings import Settings, altSvc, tell
+from prelude.Network.Wai.Internal import (
+    Application,
+    ChunkedBody,
+    KnownLength,
+    Request,
+    Response,
+    ResponseBuilder,
+    ResponseFile,
+    ResponseRaw,
+    ResponseReceived,
+    ResponseStream,
+    SockAddr,
+    responseStatus,
+)
+
+
+# What an application can say about a response besides the response:
+
+
+data PushPromise(
+    promisedPath: bytes = b"",
+    promisedFile: str = "",
+    promisedResponseHeaders: ResponseHeaders = [],
+    promisedWeight: int = 16,
+):
+    """
+    data PushPromise = PushPromise {
+        promisedPath :: ByteString,   -- where the client would ask for it
+        promisedFile :: FilePath,
+        promisedResponseHeaders :: ResponseHeaders,
+        promisedWeight :: Int
+    }
+    -- a file that's sent before it's asked for
+    """
+    __record_syntax__ = True
+
+
+#: defaultPushPromise :: PushPromise
+defaultPushPromise: PushPromise = PushPromise()
+
+
+data HTTP2Data(
+    http2dataPushPromise: PushPromise[] = [],
+    http2dataTrailers: TrailersMaker = defaultTrailersMaker,
+):
+    """
+    data HTTP2Data = HTTP2Data {
+        http2dataPushPromise :: [PushPromise],
+        http2dataTrailers :: TrailersMaker
+    }
+    """
+
+
+#: defaultHTTP2Data :: HTTP2Data
+defaultHTTP2Data: HTTP2Data = HTTP2Data()
+
+type _Data = IORef[Maybe[HTTP2Data]]
+
+_KEY: Key[_Data] = unIO(newKey())
+
+
+def getHTTP2Data(req: Request) -> IO[Maybe[HTTP2Data]] =
+    """
+    getHTTP2Data :: Request -> IO (Maybe HTTP2Data)
+    """
+    maybe(IO.__pure__(nothing), readIORef, _in_vault(_KEY, req.vault))
+
+
+def setHTTP2Data(req: Request, data: Maybe[HTTP2Data]) -> IO[Unit] =
+    """
+    setHTTP2Data :: Request -> Maybe HTTP2Data -> IO ()
+    -- what to send besides the response, if the request came by HTTP/2
+    """
+    modifyHTTP2Data(req, _before => data)
+
+
+def modifyHTTP2Data(
+    req: Request,
+    change: Maybe[HTTP2Data] -> Maybe[HTTP2Data],
+) -> IO[Unit] =
+    """
+    modifyHTTP2Data :: Request -> (Maybe HTTP2Data -> Maybe HTTP2Data) -> IO ()
+    """
+    maybe(
+        IO.__pure__(()),
+        ref => atomicModifyIORef(ref, before => (change(before), ())),
+        _in_vault(_KEY, req.vault),
+    )
+
+
+# Requests:
+
+
+def _request(
+    settings: Settings,
+    addr: SockAddr,
+    isSecure: bool,
+    data: _Data,
+    req: _S.Request,
+    aux: _S.Aux,
+) -> Request:
+    fields, table = _S.requestHeaders(req)
+    authority = getFieldValue(tokenAuthority, table)
+    # (a CONNECT has no path)
+    target = fromMaybe(
+        fromMaybe(b"", authority), getFieldValue(tokenPath, table)
+    )
+    path, question, query = target.partition(b"?")
+    rawPath = path if settings.settingsNoParsePath else extractPath(path)
+    return Request(
+        requestMethod=fromMaybe(b"", getFieldValue(tokenMethod, table)),
+        httpVersion=http20,
+        rawPathInfo=rawPath,
+        rawQueryString=question + query,
+        requestHeaders=[
+            *(
+                [(hHost, authority.x)]
+                if authority `isinstance` Just
+                and getFieldValue(tokenHost, table) `isinstance` Nothing
+                else []
+            ),
+            *((token.tokenKey, value) for token, value in fields),
+        ],
+        isSecure=isSecure,
+        remoteHost=addr,
+        pathInfo=[] if settings.settingsNoParsePath else decodePathSegments(rawPath),
+        queryString=parseQuery(query),
+        requestBody=_S.getRequestBodyChunk(req),
+        vault=insert(_KEY, data, empty),
+        requestBodyLength=maybe(ChunkedBody(), KnownLength, _S.requestBodySize(req)),
+        requestSendEarlyHints=aux.auxSendInformational$(_EARLY_HINTS),
+    )
+
+
+_EARLY_HINTS: Status = mkStatus(103, b"Early Hints")
+
+
+# Responses:
+
+
+#: headers that say how a message is sent on a connection, which HTTP/2 has other ways for
+_OF_CONNECTIONS = (
+    hConnection,
+    hTransferEncoding,
+    mk(b"Keep-Alive"),
+    mk(b"Proxy-Connection"),
+    mk(b"Upgrade"),
+)
+
+
+def _headers(
+    settings: Settings,
+    headers: ResponseHeaders,
+) -> ResponseHeaders = addHeader(
+    hDate, httpDate(_time.time()), (
+        addHeader(hServer, settings.settingsServerName, given)
+        if settings.settingsServerName
+        else given
+    )
+) where:
+    given = [*without(_OF_CONNECTIONS, headers), *altSvc(settings)]
+
+
+def _has_body(req: Request, status: Status) -> bool = (
+    req.requestMethod != b"HEAD"
+    and status.statusCode >= 200
+    and status.statusCode not in (204, 304)
+)
+
+
+case def _response:
+    """A response of HTTP/2's."""
+    type(settings: Settings, req: Request, res: Response) -> _S.Response
+
+    case(settings, req, ResponseBuilder(status, headers, builder)):
+        given = _headers(settings, headers)
+        if not _has_body(req, status):
+            return _S.responseNoBody(status, given)
+        body = toLazyByteString(builder)
+        return _S.responseBuilder(
+            status,
+            [*without((hContentLength,), given), (hContentLength, b"%d" % len(body))],
+            byteString(body),
+        )
+
+    case(settings, req, ResponseStream(status, headers, body)) = (
+        _S.responseStreaming(
+            status,
+            _headers(settings, headers),
+            (write, flush) => body(data => write(_builder(data)), flush),
+        )
+        if _has_body(req, status)
+        else _S.responseNoBody(status, _headers(settings, headers))
+    )
+
+    case(settings, req, ResponseFile(status, headers, path, part)):
+        answer = answeredFile(req, status, headers, path, part)
+        if answer is None:
+            return _response(settings, req, fileNotFound)
+        answered, given, chosen = answer
+        return (
+            _S.responseFile(answered, _headers(settings, given), FileSpec(
+                path, chosen.filePartOffset, chosen.filePartByteCount
+            ))
+            if chosen is not None and _has_body(req, answered)
+            else _S.responseNoBody(answered, _headers(settings, given))
+        )
+
+    # (HTTP/2 doesn't let anybody have the connection to themselves)
+    case(settings, req, ResponseRaw(_, instead)) = _response(settings, req, instead)
+
+
+def _builder(data: Builder | bytes) -> Builder = (
+    byteString(data) if data `isinstance` bytes else data
+)
+
+
+def _pushed(push: PushPromise) -> _S.PushPromise[]:
+    try:
+        size = _os.stat(push.promisedFile).st_size
+    except OSError:
+        return []
+    return [_S.pushPromise(
+        push.promisedPath,
+        _S.responseFile(
+            ok200, push.promisedResponseHeaders, FileSpec(push.promisedFile, 0, size)
+        ),
+        push.promisedWeight,
+    )]
+
+
+data _Sent(response: _S.Response, status: Status, pushes: _S.PushPromise[]):
+    """What has been answered."""
+
+
+@do
+async def _answer(
+    settings: Settings,
+    req: Request,
+    sent: IORef[Maybe[_Sent]],
+    data: _Data,
+    respond: T.Any,
+    res: Response,
+) -> IO[ResponseReceived]:
+    before = await readIORef(sent)
+    if before `isinstance` Just:
+        return throwIO(RuntimeError("the application responded more than once"))
+    plain = await IO(() => _response(settings, req, res))
+    more = fromMaybe(defaultHTTP2Data, await readIORef(data))
+    answer = _S.setResponseTrailersMaker(plain, more.http2dataTrailers)
+    pushes = [pushed for push in more.http2dataPushPromise for pushed in _pushed(push)]
+    status = responseStatus(res)
+    await writeIORef(sent, Just(_Sent(answer, status, pushes)))
+    await respond(answer, pushes)
+    return IO.__pure__(ResponseReceived())
+
+
+@do
+async def _logged(settings: Settings, req: Request, sent: _Sent) -> IO[T.Any]:
+    await settings.settingsLogger(req, sent.status, _S.responseBodySize(sent.response))
+    return mapM_(push => settings.settingsServerPushLogger(
+        req,
+        push.promiseRequestPath,
+        fromMaybe(0, _S.responseBodySize(push.promiseResponse)),
+    ), sent.pushes)
+
+
+@do
+async def _serving(
+    settings: Settings,
+    addr: SockAddr,
+    isSecure: bool,
+    app: Application,
+    req: _S.Request,
+    aux: _S.Aux,
+    respond: T.Any,
+) -> IO[T.Any]:
+    """An application as one of HTTP/2's servers."""
+    data = await newIORef(_NO_DATA)
+    sent = await newIORef(_NOT_SENT)
+    request = _request(settings, addr, isSecure, data, req, aux)
+    answer = _answer$(settings, request, sent, data, respond)
+    result = await try_(
+        IO(() => app(request, answer)).__bind__(ident), BaseException
+    )
+    answered = await readIORef(sent)
+    match (result, answered):
+        case (Right(_), Just(done)):
+            return _logged(settings, request, done)
+        case (Right(_), Nothing()):
+            return _failed(settings, request, answer, RuntimeError(
+                "the application didn't respond"
+            ))
+        case (Left(err), _) if err `isinstance` (SomeAsyncException, HTTP2Error):
+            # (with the latter, it's the client or the connection that's gone)
+            return throwIO(err)
+        case (Left(err), Nothing()):
+            return _failed(settings, request, answer, err)
+        case (Left(err), Just(done)):
+            # (it's too late to say so, except by ending early, if it isn't over)
+            await IO(() => tell(settings, Just(request), err))
+            await _logged(settings, request, done)
+            return throwIO(StreamCancelled())
+
+
+_NO_DATA: Maybe[HTTP2Data] = Nothing()
+_NOT_SENT: Maybe[_Sent] = Nothing()
+
+
+def _failed(
+    settings: Settings,
+    req: Request,
+    answer: Response -> IO[T.Any],
+    err: BaseException,
+) -> IO[T.Any] = (
+    IO(() => tell(settings, Just(req), err))
+    `seqM` IO(() => settings.settingsOnExceptionResponse(err))
+    `bind` answer
+)
+
+
+# Connections:
+
+
+def serveHTTP2(
+    connection: _H.Connection,
+    settings: Settings,
+    app: Application,
+    addr: SockAddr,
+    isSecure: bool,
+    isStopping: STM[T.Any],
+    before: bytes,
+) -> None:
+    """Serves a connection, of which the first bytes may have been read before."""
+    connection.set_timeout(None)
+    config = configOf(connection, settings.settingsTimeout * 1_000_000, before)
+    unIO(runGracefully(
+        defaultServerConfig, config, _serving$(settings, addr, isSecure, app), isStopping
+    ))
+
+
+__all__ = [
+    "defaultHTTP2Data",
+    "defaultPushPromise",
+    "getHTTP2Data",
+    "HTTP2Data",
+    "modifyHTTP2Data",
+    "PushPromise",
+    "serveHTTP2",
+    "setHTTP2Data",
+]

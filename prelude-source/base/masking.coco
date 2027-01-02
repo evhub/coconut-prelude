@@ -175,6 +175,15 @@ def _masked[A](func: () -> A) -> A =
     _with_mask(_stronger(_masking_state(), MaskedInterruptible()), func)
 
 
+def _start(thread: _threading.Thread) -> None =
+    """
+    Starts a thread, masked. Until Python 3.12, a thread that's starting has the ident of
+    the one that starts it for a moment, so an exception that's thrown to that one could
+    end the new one instead, before it has said that it's there, which start waits for.
+    """
+    _masked(thread.start)
+
+
 def _interruptible_point() -> None:
     """
     Raises the first exception thrown to this thread, unless it's masked
@@ -411,8 +420,12 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
     if thread is _threading.current_thread():
         raise exc
     tid = thread.ident
-    if tid is None:
-        return
+    if tid is not None and not _has_thrown(thread, tid, exc):
+        _start(_threading.Thread(target=_throw_next$(thread, tid, exc), daemon=True))
+
+
+def _has_thrown(thread: _threading.Thread, tid: int, exc: BaseException) -> bool:
+    """Throws exc, unless there's another on its way: Python only has room for one."""
     key = object()
     try:
         _throwing[key] = (tid, exc)  # NOQA (announcing the throw)
@@ -421,7 +434,7 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
             or getattr(exc, "_withdrawn", False)
             or not thread.is_alive()
         ):
-            pass
+            return True
         elif _mask_states.get(tid, Unmasked()) `isinstance` (
             MaskedInterruptible, MaskedUninterruptible
         ):
@@ -429,11 +442,12 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
             if wait is not None and not _pending.get(tid) and wait.is_over():
                 wait.won = True  # NOQA (it isn't blocked any more)
             _pending.setdefault(tid, _deque()).append(exc)  # NOQA (exceptions waiting for a masked thread)
+            return True
         elif _is_on_its_way(tid):
-            # (Python only has room for one)
-            _threading.Thread(target=_throw_next$(thread, tid, exc), daemon=True).start()
+            return False
         else:
             _async_raise(tid, exc)
+            return True
     finally:
         _throwing.pop(key, None)  # NOQA (the throw is done)
 

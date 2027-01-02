@@ -1,0 +1,2027 @@
+"""
+Wire data from the tests of Haskell's http2: header blocks of several encoders, and
+frames.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.Network.HTTP2.Frame import (
+    DataFrame, ErrorCode, GoAwayFrame, HeadersFrame, PingFrame, Priority,
+    PriorityFrame, RSTStreamFrame, SettingsFrame, SettingsKey,
+    WindowUpdateFrame, ContinuationFrame,
+)
+
+
+#: each encoder's blocks, in the order they were sent in, with their headers
+BLOCKS: T.Dict[str, (str; (str; str)[])[][]] = {
+    "go-hpack": [
+        [
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f88f439ce75c875fa5700",
+                    "84b958d33f8163",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f8cf1e3c2fe8739ceb90e",
+                    "bf4aff0084b958d33f8163",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f87eabfa35332fd2b0084",
+                    "b958d33f9b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "0085b8824e5a4b849d29ad1f0088b83b5339ec327d7f882f91d35d055c87a70084b958d33f81630085b9",
+                    "495339e483c5837f0087b505b161cc5a93879eb193aac92a13008421cfd4c587f3e7cf9f3e7c870086f2",
+                    "b4e5a283ff84f07b2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8824e5a4b849d29ad1f0088b83b5339ec327d7f882f91d35d055c87a70084b958d33f81630085b9",
+                    "495339e483c5837f0087b505b161cc5a93879eb193aac92a13008421cfd4c587f3e7cf9f3e7c8b",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "0085b8848d36a3826402008390692f96dc34fd280654d27eea0801128166e32fdc036a62d1bf0085416c",
+                    "ee5b3f8586b19272ff0086a0e41a4c7abf919d29aee30c78f1e17abd24d4950b90f4b1008a21ea496a4a",
+                    "d416a9933f82101d008721eaa8a4498f57842507417f008921ea496a4ac9f5597f95497ca589d34d1f6a",
+                    "1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a3821001008721eaa8a4498f57842507417f008390692f96dc34fd280654d27eea080112",
+                    "8166e32fdc036a62d1bf0085416cee5b3f8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74e",
+                    "ac8a5fddad4bdab6a9af7427535eebe753570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776",
+                    "b5f4e0df008cf2b0d15d454addcb620c7abf8712e05db03a277f008a21ea496a4ad416a9933f810f0089",
+                    "20c9395621ea4d87a385aec3771a4b008921ea496a4ac9f5597f92497ca58ae819aafb50938ec415305a",
+                    "99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a3821001008721eaa8a4498f57842507417f008390692f96dc34fd280654d27eea080112",
+                    "8166e32fdc036a62d1bf0085416cee5b3f8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74e",
+                    "ac8a5fddad4bdab6a9af7427535eebe753570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776",
+                    "b5f4e0df008cf2b0d15d454addcb620c7abf8712e05db03a277f008a21ea496a4ad416a9933f810f0089",
+                    "20c9395621ea4d87a385aec3771a4b008921ea496a4ac9f5597f92497ca58ae819aafb50938ec415305a",
+                    "99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a38210010085416cee5b3f8586b19272ff0087aaa21ca4498f57842507417f0084ee3b3d",
+                    "7f8b84842d695b05443c86aa6f0089a0684ad49e434a62c996df697e940094d444a820044a099b8cb371",
+                    "b754c5a37f008919085ad2b583aa62a3848fd24a8f008b21ea496a4ac5a88790d54d839bd9ab008a21ea",
+                    "496a4ad416a9933f83081b6b008921ea496a4ac9f5597f86497ca582211f008920c9395621ea4d87a38f",
+                    "aec3771a4bf4a523f2b0e62c02685f00852f9acd615196dc34fd280654d27eea0801128166e34cdc03ca",
+                    "62d1bf008390692f96dc34fd280654d27eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788ea",
+                    "52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a38210010085416cee5b3f8586b19272ff0087aaa21ca4498f57842507417f0084ee3b3d",
+                    "7f8b84842d695b05443c86aa6f0089a0684ad49e434a62c996dc34fd28069486d994100225041b817ee0",
+                    "1c53168dff008919085ad2b583aa62a3848fd24a8f008b21ea496a4ac5a88790d54d839bd9ab008a21ea",
+                    "496a4ad416a9933f837c2dff008725453d44498f57842507417f008921ea496a4ac9f5597f911d75d062",
+                    "0d263d4c795ba0fb8d04b0d5a7008920c9395621ea4d87a390aec3771a4bf4a523f2b0e62c0eb6d04500",
+                    "852f9acd615196dd6d5f4a01a5349fba820044a0417196ee36f298b46f008390692f96dc34fd280654d2",
+                    "7eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-linear": [
+        [
+            (
+                "8286410b7961686f6f2e636f2e6a7084",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286410f7777772e7961686f6f2e636f2e6a7084",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "828641096b2e79696d672e6a7004262f696d616765732f746f702f7370322f636d6e2f6c6f676f2d6e73",
+                    "2d3133303532382e706e67",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "87410b6578616d706c652e636f6d84827a0a687061636b2d74657374600878787878787878314007782d",
+                    "68656c6c6f05776f726c64",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87c18482c060087878787878787832",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "4803333032611d5361742c203033204e6f7620323031322031333a33393a303520474d54760641706163",
+                    "68656e17687474703a2f2f7777772e6e7974696d65732e636f6d2f0f0d03323037400a636f6e6e656374",
+                    "696f6e05636c6f73655f1d746578742f68746d6c3b20636861727365743d69736f2d383835392d31",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc276114d6963726f736f66742d4949532f362e3040037033702643503d224e4f492044535020434f",
+                    "52205053416f205053446f204f555220425553204f544322400c782d706f77657265642d627907415350",
+                    "2e4e45544010782d6173706e65742d76657273696f6e09322e302e35303732370f0d0131580770726976",
+                    "6174655f19746578742f706c61696e3b20636861727365743d7574662d38",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c8c3c2c1c00f0d0131bfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c7400a6e6e636f656374696f6e05636c6f73657b0f4163636570742d456e636f64696e676c1d547565",
+                    "2c203032204f637420323031322032333a33333a353720474d54520562797465735a04677a69700f0d04",
+                    "313035345f08746578742f6373735814707269766174652c206d61782d6167653d323432641d5361742c",
+                    "203033204e6f7620323031322031333a34333a303820474d54611d5361742c203033204e6f7620323031",
+                    "322031333a33393a303620474d54400a636f6e6e656374696f6e0a6b6565702d616c697665",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d1c7c66c1d5361742c2030342041756720323031322032313a31393a303620474d54c5c40f0d033931",
+                    "35400a636e656f6e6374696f6e05636c6f73655f186170706c69636174696f6e2f782d6a617661736372",
+                    "6970745816707269766174652c206d61782d6167653d3735343132641d53756e2c203034204e6f762032",
+                    "3031322031303a33353a353820474d54c4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-linear-huffman": [
+        [
+            (
+                "82864188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286418cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "82864187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "8741882f91d35d055c87a784827a879eb193aac92a136087f3e7cf9f3e7c874086f2b4e5a283ff84f07b",
+                    "2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87c18482c06087f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "488264026196dc34fd280654d27eea0801128166e32fdc036a62d1bf768586b19272ff6e919d29aee30c",
+                    "78f1e17abd24d4950b90f4b10f0d82101d408721eaa8a4498f57842507417f5f95497ca589d34d1f6a12",
+                    "71d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc2768dd06258741e54ad9326e61c5c1f4083ad9affa1bdae0fe74eac8a5fddad4bdab6a9af742753",
+                    "5eebe753570daa5de1b94d5bef7f3f4089f2b567f05b0b22d1fa868776b5f4e0df408cf2b0d15d454add",
+                    "cb620c7abf8712e05db03a277f0f0d810f5885aec3771a4b5f92497ca58ae819aafb50938ec415305a99",
+                    "567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c8c3c2c1c00f0d810fbfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c74087aaa21ca4498f57842507417f7b8b84842d695b05443c86aa6f6c96df697e940094d444a82004",
+                    "4a099b8cb371b754c5a37f52848fd24a8f5a839bd9ab0f0d83081b6b5f86497ca582211f588faec3771a",
+                    "4bf4a523f2b0e62c02685f6496dc34fd280654d27eea0801128166e34cdc03ca62d1bf6196dc34fd2806",
+                    "54d27eea0801128166e32fdc038a62d1bf408721eaa8a4498f5788ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d1c7c66c96dc34fd28069486d994100225041b817ee01c53168dffc5c40f0d837c2dff408725453d44",
+                    "498f57842507417f5f911d75d0620d263d4c795ba0fb8d04b0d5a75890aec3771a4bf4a523f2b0e62c0e",
+                    "b6d0456496dd6d5f4a01a5349fba820044a0417196ee36f298b46fc4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-naive": [
+        [
+            (
+                "".join([
+                    "00073a6d6574686f640347455400073a736368656d650468747470000a3a617574686f726974790b7961",
+                    "686f6f2e636f2e6a7000053a70617468012f",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a6d6574686f640347455400073a736368656d650468747470000a3a617574686f726974790f7777",
+                    "772e7961686f6f2e636f2e6a7000053a70617468012f",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a6d6574686f640347455400073a736368656d650468747470000a3a617574686f72697479096b2e",
+                    "79696d672e6a7000053a70617468262f696d616765732f746f702f7370322f636d6e2f6c6f676f2d6e73",
+                    "2d3133303532382e706e67",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "00073a736368656d65056874747073000a3a617574686f726974790b6578616d706c652e636f6d00053a",
+                    "70617468012f00073a6d6574686f6403474554000a757365722d6167656e740a687061636b2d74657374",
+                    "0006636f6f6b69650878787878787878310007782d68656c6c6f05776f726c64",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a736368656d65056874747073000a3a617574686f726974790b6578616d706c652e636f6d00053a",
+                    "70617468012f00073a6d6574686f6403474554000a757365722d6167656e740a687061636b2d74657374",
+                    "0006636f6f6b6965087878787878787832",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "00073a737461747573033330320004646174651d5361742c203033204e6f7620323031322031333a3339",
+                    "3a303520474d5400067365727665720641706163686500086c6f636174696f6e17687474703a2f2f7777",
+                    "772e6e7974696d65732e636f6d2f000e636f6e74656e742d6c656e67746803323037000a636f6e6e6563",
+                    "74696f6e05636c6f7365000c636f6e74656e742d747970651d746578742f68746d6c3b20636861727365",
+                    "743d69736f2d383835392d31",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a73746174757303323030000a636f6e6e656374696f6e05636c6f73650004646174651d5361742c",
+                    "203033204e6f7620323031322031333a33393a303520474d540006736572766572114d6963726f736f66",
+                    "742d4949532f362e3000037033702643503d224e4f492044535020434f52205053416f205053446f204f",
+                    "555220425553204f544322000c782d706f77657265642d6279074153502e4e45540010782d6173706e65",
+                    "742d76657273696f6e09322e302e3530373237000e636f6e74656e742d6c656e6774680131000d636163",
+                    "68652d636f6e74726f6c0770726976617465000c636f6e74656e742d7479706519746578742f706c6169",
+                    "6e3b20636861727365743d7574662d38",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a73746174757303323030000a636f6e6e656374696f6e05636c6f73650004646174651d5361742c",
+                    "203033204e6f7620323031322031333a33393a303520474d540006736572766572114d6963726f736f66",
+                    "742d4949532f362e3000037033702643503d224e4f492044535020434f52205053416f205053446f204f",
+                    "555220425553204f544322000c782d706f77657265642d6279074153502e4e45540010782d6173706e65",
+                    "742d76657273696f6e09322e302e3530373237000e636f6e74656e742d6c656e6774680131000d636163",
+                    "68652d636f6e74726f6c0770726976617465000c636f6e74656e742d7479706519746578742f706c6169",
+                    "6e3b20636861727365743d7574662d38",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a73746174757303323030000673657276657206417061636865000a6e6e636f656374696f6e0563",
+                    "6c6f73650004766172790f4163636570742d456e636f64696e67000d6c6173742d6d6f6469666965641d",
+                    "5475652c203032204f637420323031322032333a33333a353720474d54000d6163636570742d72616e67",
+                    "65730562797465730010636f6e74656e742d656e636f64696e6704677a6970000e636f6e74656e742d6c",
+                    "656e6774680431303534000c636f6e74656e742d7479706508746578742f637373000d63616368652d63",
+                    "6f6e74726f6c14707269766174652c206d61782d6167653d3234320007657870697265731d5361742c20",
+                    "3033204e6f7620323031322031333a34333a303820474d540004646174651d5361742c203033204e6f76",
+                    "20323031322031333a33393a303620474d54000a636f6e6e656374696f6e0a6b6565702d616c697665",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "00073a73746174757303323030000673657276657206417061636865000a6e6e636f656374696f6e0563",
+                    "6c6f73650004766172790f4163636570742d456e636f64696e67000d6c6173742d6d6f6469666965641d",
+                    "5361742c2030342041756720323031322032313a31393a303620474d54000d6163636570742d72616e67",
+                    "65730562797465730010636f6e74656e742d656e636f64696e6704677a6970000e636f6e74656e742d6c",
+                    "656e67746803393135000a636e656f6e6374696f6e05636c6f7365000c636f6e74656e742d7479706518",
+                    "6170706c69636174696f6e2f782d6a617661736372697074000d63616368652d636f6e74726f6c167072",
+                    "69766174652c206d61782d6167653d37353431320007657870697265731d53756e2c203034204e6f7620",
+                    "323031322031303a33353a353820474d540004646174651d5361742c203033204e6f7620323031322031",
+                    "333a33393a303620474d54000a636f6e6e656374696f6e0a6b6565702d616c697665",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-naive-huffman": [
+        [
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f88f439ce75c875fa5700",
+                    "84b958d33f8163",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f8cf1e3c2fe8739ceb90e",
+                    "bf4aff0084b958d33f8163",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b9495339e483c5837f0085b8824e5a4b839d29af0088b83b5339ec327d7f87eabfa35332fd2b0084",
+                    "b958d33f9b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "0085b8824e5a4b849d29ad1f0088b83b5339ec327d7f882f91d35d055c87a70084b958d33f81630085b9",
+                    "495339e483c5837f0087b505b161cc5a93879eb193aac92a13008421cfd4c587f3e7cf9f3e7c870086f2",
+                    "b4e5a283ff84f07b2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8824e5a4b849d29ad1f0088b83b5339ec327d7f882f91d35d055c87a70084b958d33f81630085b9",
+                    "495339e483c5837f0087b505b161cc5a93879eb193aac92a13008421cfd4c587f3e7cf9f3e7c8b",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "0085b8848d36a3826402008390692f96dc34fd280654d27eea0801128166e32fdc036a62d1bf0085416c",
+                    "ee5b3f8586b19272ff0086a0e41a4c7abf919d29aee30c78f1e17abd24d4950b90f4b1008a21ea496a4a",
+                    "d416a9933f82101d008721eaa8a4498f57842507417f008921ea496a4ac9f5597f95497ca589d34d1f6a",
+                    "1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a3821001008721eaa8a4498f57842507417f008390692f96dc34fd280654d27eea080112",
+                    "8166e32fdc036a62d1bf0085416cee5b3f8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74e",
+                    "ac8a5fddad4bdab6a9af7427535eebe753570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776",
+                    "b5f4e0df008cf2b0d15d454addcb620c7abf8712e05db03a277f008a21ea496a4ad416a9933f810f0089",
+                    "20c9395621ea4d87a385aec3771a4b008921ea496a4ac9f5597f92497ca58ae819aafb50938ec415305a",
+                    "99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a3821001008721eaa8a4498f57842507417f008390692f96dc34fd280654d27eea080112",
+                    "8166e32fdc036a62d1bf0085416cee5b3f8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74e",
+                    "ac8a5fddad4bdab6a9af7427535eebe753570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776",
+                    "b5f4e0df008cf2b0d15d454addcb620c7abf8712e05db03a277f008a21ea496a4ad416a9933f810f0089",
+                    "20c9395621ea4d87a385aec3771a4b008921ea496a4ac9f5597f92497ca58ae819aafb50938ec415305a",
+                    "99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a38210010085416cee5b3f8586b19272ff0087aaa21ca4498f57842507417f0084ee3b3d",
+                    "7f8b84842d695b05443c86aa6f0089a0684ad49e434a62c996df697e940094d444a820044a099b8cb371",
+                    "b754c5a37f008919085ad2b583aa62a3848fd24a8f008b21ea496a4ac5a88790d54d839bd9ab008a21ea",
+                    "496a4ad416a9933f83081b6b008921ea496a4ac9f5597f86497ca582211f008920c9395621ea4d87a38f",
+                    "aec3771a4bf4a523f2b0e62c02685f00852f9acd615196dc34fd280654d27eea0801128166e34cdc03ca",
+                    "62d1bf008390692f96dc34fd280654d27eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788ea",
+                    "52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "0085b8848d36a38210010085416cee5b3f8586b19272ff0087aaa21ca4498f57842507417f0084ee3b3d",
+                    "7f8b84842d695b05443c86aa6f0089a0684ad49e434a62c996dc34fd28069486d994100225041b817ee0",
+                    "1c53168dff008919085ad2b583aa62a3848fd24a8f008b21ea496a4ac5a88790d54d839bd9ab008a21ea",
+                    "496a4ad416a9933f837c2dff008725453d44498f57842507417f008921ea496a4ac9f5597f911d75d062",
+                    "0d263d4c795ba0fb8d04b0d5a7008920c9395621ea4d87a390aec3771a4bf4a523f2b0e62c0eb6d04500",
+                    "852f9acd615196dd6d5f4a01a5349fba820044a0417196ee36f298b46f008390692f96dc34fd280654d2",
+                    "7eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-static": [
+        [
+            (
+                "8286010b7961686f6f2e636f2e6a7084",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286010f7777772e7961686f6f2e636f2e6a7084",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "828601096b2e79696d672e6a7004262f696d616765732f746f702f7370322f636d6e2f6c6f676f2d6e73",
+                    "2d3133303532382e706e67",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "87010b6578616d706c652e636f6d84820f2b0a687061636b2d746573740f110878787878787878310007",
+                    "782d68656c6c6f05776f726c64",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87010b6578616d706c652e636f6d84820f2b0a687061636b2d746573740f11087878787878787832",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "08033330320f121d5361742c203033204e6f7620323031322031333a33393a303520474d540f27064170",
+                    "616368650f1f17687474703a2f2f7777772e6e7974696d65732e636f6d2f0f0d03323037000a636f6e6e",
+                    "656374696f6e05636c6f73650f101d746578742f68746d6c3b20636861727365743d69736f2d38383539",
+                    "2d31",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88000a636f6e6e656374696f6e05636c6f73650f121d5361742c203033204e6f7620323031322031333a",
+                    "33393a303520474d540f27114d6963726f736f66742d4949532f362e3000037033702643503d224e4f49",
+                    "2044535020434f52205053416f205053446f204f555220425553204f544322000c782d706f7765726564",
+                    "2d6279074153502e4e45540010782d6173706e65742d76657273696f6e09322e302e35303732370f0d01",
+                    "310f0907707269766174650f1019746578742f706c61696e3b20636861727365743d7574662d38",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88000a636f6e6e656374696f6e05636c6f73650f121d5361742c203033204e6f7620323031322031333a",
+                    "33393a303520474d540f27114d6963726f736f66742d4949532f362e3000037033702643503d224e4f49",
+                    "2044535020434f52205053416f205053446f204f555220425553204f544322000c782d706f7765726564",
+                    "2d6279074153502e4e45540010782d6173706e65742d76657273696f6e09322e302e35303732370f0d01",
+                    "310f0907707269766174650f1019746578742f706c61696e3b20636861727365743d7574662d38",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "880f2706417061636865000a6e6e636f656374696f6e05636c6f73650f2c0f4163636570742d456e636f",
+                    "64696e670f1d1d5475652c203032204f637420323031322032333a33333a353720474d540f0305627974",
+                    "65730f0b04677a69700f0d04313035340f1008746578742f6373730f0914707269766174652c206d6178",
+                    "2d6167653d3234320f151d5361742c203033204e6f7620323031322031333a34333a303820474d540f12",
+                    "1d5361742c203033204e6f7620323031322031333a33393a303620474d54000a636f6e6e656374696f6e",
+                    "0a6b6565702d616c697665",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "880f2706417061636865000a6e6e636f656374696f6e05636c6f73650f2c0f4163636570742d456e636f",
+                    "64696e670f1d1d5361742c2030342041756720323031322032313a31393a303620474d540f0305627974",
+                    "65730f0b04677a69700f0d03393135000a636e656f6e6374696f6e05636c6f73650f10186170706c6963",
+                    "6174696f6e2f782d6a6176617363726970740f0916707269766174652c206d61782d6167653d37353431",
+                    "320f151d53756e2c203034204e6f7620323031322031303a33353a353820474d540f121d5361742c2030",
+                    "33204e6f7620323031322031333a33393a303620474d54000a636f6e6e656374696f6e0a6b6565702d61",
+                    "6c697665",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "haskell-http2-static-huffman": [
+        [
+            (
+                "82860188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286018cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "82860187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "8701882f91d35d055c87a784820f2b879eb193aac92a130f1187f3e7cf9f3e7c870086f2b4e5a283ff84",
+                    "f07b2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "8701882f91d35d055c87a784820f2b879eb193aac92a130f1187f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "088264020f1296dc34fd280654d27eea0801128166e32fdc036a62d1bf0f278586b19272ff0f1f919d29",
+                    "aee30c78f1e17abd24d4950b90f4b10f0d82101d008721eaa8a4498f57842507417f0f1095497ca589d3",
+                    "4d1f6a1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88008721eaa8a4498f57842507417f0f1296dc34fd280654d27eea0801128166e32fdc036a62d1bf0f27",
+                    "8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74eac8a5fddad4bdab6a9af7427535eebe753",
+                    "570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776b5f4e0df008cf2b0d15d454addcb620c7a",
+                    "bf8712e05db03a277f0f0d810f0f0985aec3771a4b0f1092497ca58ae819aafb50938ec415305a99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88008721eaa8a4498f57842507417f0f1296dc34fd280654d27eea0801128166e32fdc036a62d1bf0f27",
+                    "8dd06258741e54ad9326e61c5c1f0083ad9affa1bdae0fe74eac8a5fddad4bdab6a9af7427535eebe753",
+                    "570daa5de1b94d5bef7f3f0089f2b567f05b0b22d1fa868776b5f4e0df008cf2b0d15d454addcb620c7a",
+                    "bf8712e05db03a277f0f0d810f0f0985aec3771a4b0f1092497ca58ae819aafb50938ec415305a99567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "880f278586b19272ff0087aaa21ca4498f57842507417f0f2c8b84842d695b05443c86aa6f0f1d96df69",
+                    "7e940094d444a820044a099b8cb371b754c5a37f0f03848fd24a8f0f0b839bd9ab0f0d83081b6b0f1086",
+                    "497ca582211f0f098faec3771a4bf4a523f2b0e62c02685f0f1596dc34fd280654d27eea0801128166e3",
+                    "4cdc03ca62d1bf0f1296dc34fd280654d27eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788",
+                    "ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "880f278586b19272ff0087aaa21ca4498f57842507417f0f2c8b84842d695b05443c86aa6f0f1d96dc34",
+                    "fd28069486d994100225041b817ee01c53168dff0f03848fd24a8f0f0b839bd9ab0f0d837c2dff008725",
+                    "453d44498f57842507417f0f10911d75d0620d263d4c795ba0fb8d04b0d5a70f0990aec3771a4bf4a523",
+                    "f2b0e62c0eb6d0450f1596dd6d5f4a01a5349fba820044a0417196ee36f298b46f0f1296dc34fd280654",
+                    "d27eea0801128166e32fdc038a62d1bf008721eaa8a4498f5788ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "nghttp2": [
+        [
+            (
+                "82864188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286418cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "82864187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "8741882f91d35d055c87a784827a879eb193aac92a136087f3e7cf9f3e7c874086f2b4e5a283ff84f07b",
+                    "2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87c18482c06087f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "488264026196dc34fd280654d27eea0801128166e32fdc036a62d1bf768586b19272ff0f1f919d29aee3",
+                    "0c78f1e17abd24d4950b90f4b10f0d82101d408721eaa8a4498f57842507417f5f95497ca589d34d1f6a",
+                    "1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc1768dd06258741e54ad9326e61c5c1f4003703370a1bdae0fe74eac8a5fddad4bdab6a9af742753",
+                    "5eebe753570daa5de1b94d5bef7f3f4089f2b567f05b0b22d1fa868776b5f4e0df408cf2b0d15d454add",
+                    "cb620c7abf8712e05db03a277f0f0d01315885aec3771a4b5f92497ca58ae819aafb50938ec415305a99",
+                    "567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c7c3c2c1c00f0d0131bfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c64087aaa21ca4498f57842507417f7b8b84842d695b05443c86aa6f6c96df697e940094d444a82004",
+                    "4a099b8cb371b754c5a37f52848fd24a8f5a839bd9ab0f0d83081b6b5f86497ca582211f588faec3771a",
+                    "4bf4a523f2b0e62c02685f6496dc34fd280654d27eea0801128166e34cdc03ca62d1bf6196dc34fd2806",
+                    "54d27eea0801128166e32fdc038a62d1bf7f0f88ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d0c7c66c96dc34fd28069486d994100225041b817ee01c53168dffc5c40f0d03393135408725453d44",
+                    "498f57842507417f5f911d75d0620d263d4c795ba0fb8d04b0d5a75890aec3771a4bf4a523f2b0e62c0e",
+                    "b6d0456496dd6d5f4a01a5349fba820044a0417196ee36f298b46fc4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "nghttp2-16384-4096": [
+        [
+            (
+                "3fe11f82864188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286418cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "82864187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "3fe11f8741882f91d35d055c87a784827a879eb193aac92a136087f3e7cf9f3e7c874086f2b4e5a283ff",
+                    "84f07b2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87c18482c06087f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "3fe11f488264026196dc34fd280654d27eea0801128166e32fdc036a62d1bf768586b19272ff0f1f919d",
+                    "29aee30c78f1e17abd24d4950b90f4b10f0d82101d408721eaa8a4498f57842507417f5f95497ca589d3",
+                    "4d1f6a1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc1768dd06258741e54ad9326e61c5c1f4003703370a1bdae0fe74eac8a5fddad4bdab6a9af742753",
+                    "5eebe753570daa5de1b94d5bef7f3f4089f2b567f05b0b22d1fa868776b5f4e0df408cf2b0d15d454add",
+                    "cb620c7abf8712e05db03a277f0f0d01315885aec3771a4b5f92497ca58ae819aafb50938ec415305a99",
+                    "567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c7c3c2c1c00f0d0131bfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c64087aaa21ca4498f57842507417f7b8b84842d695b05443c86aa6f6c96df697e940094d444a82004",
+                    "4a099b8cb371b754c5a37f52848fd24a8f5a839bd9ab0f0d83081b6b5f86497ca582211f588faec3771a",
+                    "4bf4a523f2b0e62c02685f6496dc34fd280654d27eea0801128166e34cdc03ca62d1bf6196dc34fd2806",
+                    "54d27eea0801128166e32fdc038a62d1bf7f0f88ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d0c7c66c96dc34fd28069486d994100225041b817ee01c53168dffc5c40f0d03393135408725453d44",
+                    "498f57842507417f5f911d75d0620d263d4c795ba0fb8d04b0d5a75890aec3771a4bf4a523f2b0e62c0e",
+                    "b6d0456496dd6d5f4a01a5349fba820044a0417196ee36f298b46fc4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "nghttp2-change-table-size": [
+        [
+            (
+                "82864188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "3fb60a8286418cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "".join([
+                    "3f8b1582864187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d5",
+                    "37",
+                ]),
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "3fb60a8741882f91d35d055c87a784827a879eb193aac92a136087f3e7cf9f3e7c874086f2b4e5a283ff",
+                    "84f07b2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "3f8b1587c18482c06087f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "488264026196dc34fd280654d27eea0801128166e32fdc036a62d1bf768586b19272ff0f1f919d29aee3",
+                    "0c78f1e17abd24d4950b90f4b10f0d82101d408721eaa8a4498f57842507417f5f95497ca589d34d1f6a",
+                    "1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc1768dd06258741e54ad9326e61c5c1f4003703370a1bdae0fe74eac8a5fddad4bdab6a9af742753",
+                    "5eebe753570daa5de1b94d5bef7f3f4089f2b567f05b0b22d1fa868776b5f4e0df408cf2b0d15d454add",
+                    "cb620c7abf8712e05db03a277f0f0d01315885aec3771a4b5f92497ca58ae819aafb50938ec415305a99",
+                    "567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c7c3c2c1c00f0d0131bfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c64087aaa21ca4498f57842507417f7b8b84842d695b05443c86aa6f6c96df697e940094d444a82004",
+                    "4a099b8cb371b754c5a37f52848fd24a8f5a839bd9ab0f0d83081b6b5f86497ca582211f588faec3771a",
+                    "4bf4a523f2b0e62c02685f6496dc34fd280654d27eea0801128166e34cdc03ca62d1bf6196dc34fd2806",
+                    "54d27eea0801128166e32fdc038a62d1bf7f0f88ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d0c7c66c96dc34fd28069486d994100225041b817ee01c53168dffc5c40f0d03393135408725453d44",
+                    "498f57842507417f5f911d75d0620d263d4c795ba0fb8d04b0d5a75890aec3771a4bf4a523f2b0e62c0e",
+                    "b6d0456496dd6d5f4a01a5349fba820044a0417196ee36f298b46fc4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+    "node-http2-hpack": [
+        [
+            (
+                "82864188f439ce75c875fa5784",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "8286418cf1e3c2fe8739ceb90ebf4aff84",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "www.yahoo.co.jp"),
+                    (":path", "/"),
+                ],
+            ),
+            (
+                "82864187eabfa35332fd2b049b60d48e62a1849eb611589825353141e63ad52160b206c4f2f5d537",
+                [
+                    (":method", "GET"),
+                    (":scheme", "http"),
+                    (":authority", "k.yimg.jp"),
+                    (":path", "/images/top/sp2/cmn/logo-ns-130528.png"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "8741882f91d35d055c87a784827a879eb193aac92a136087f3e7cf9f3e7c874086f2b4e5a283ff84f07b",
+                    "2893",
+                ]),
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx1"),
+                    ("x-hello", "world"),
+                ],
+            ),
+            (
+                "87c18482c06087f3e7cf9f3e7c8b",
+                [
+                    (":scheme", "https"),
+                    (":authority", "example.com"),
+                    (":path", "/"),
+                    (":method", "GET"),
+                    ("user-agent", "hpack-test"),
+                    ("cookie", "xxxxxxx2"),
+                ],
+            ),
+        ],
+        [
+            (
+                "".join([
+                    "488264026196dc34fd280654d27eea0801128166e32fdc036a62d1bf768586b19272ff0f1f919d29aee3",
+                    "0c78f1e17abd24d4950b90f4b10f0d82101d408721eaa8a4498f57842507417f5f95497ca589d34d1f6a",
+                    "1271d882a60320eb3cf36fac1f",
+                ]),
+                [
+                    (":status", "302"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Apache"),
+                    ("location", "http://www.nytimes.com/"),
+                    ("content-length", "207"),
+                    ("connection", "close"),
+                    ("content-type", "text/html; charset=iso-8859-1"),
+                ],
+            ),
+            (
+                "".join([
+                    "88bfc1768dd06258741e54ad9326e61c5c1f4083ad9affa1bdae0fe74eac8a5fddad4bdab6a9af742753",
+                    "5eebe753570daa5de1b94d5bef7f3f4089f2b567f05b0b22d1fa868776b5f4e0df408cf2b0d15d454add",
+                    "cb620c7abf8712e05db03a277f0f0d810f5885aec3771a4b5f92497ca58ae819aafb50938ec415305a99",
+                    "567b",
+                ]),
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "88c5c7c3c2c1c00f0d810fbfbe",
+                [
+                    (":status", "200"),
+                    ("connection", "close"),
+                    ("date", "Sat, 03 Nov 2012 13:39:05 GMT"),
+                    ("server", "Microsoft-IIS/6.0"),
+                    ("p3p", "CP=\"NOI DSP COR PSAo PSDo OUR BUS OTC\""),
+                    ("x-powered-by", "ASP.NET"),
+                    ("x-aspnet-version", "2.0.50727"),
+                    ("content-length", "1"),
+                    ("cache-control", "private"),
+                    ("content-type", "text/plain; charset=utf-8"),
+                ],
+            ),
+            (
+                "".join([
+                    "88c64087aaa21ca4498f57842507417f7b8b84842d695b05443c86aa6f6c96df697e940094d444a82004",
+                    "4a099b8cb371b754c5a37f52848fd24a8f5a839bd9ab0f0d83081b6b5f86497ca582211f588faec3771a",
+                    "4bf4a523f2b0e62c02685f6496dc34fd280654d27eea0801128166e34cdc03ca62d1bf6196dc34fd2806",
+                    "54d27eea0801128166e32fdc038a62d1bf7f0f88ea52d6b0e83772ff",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Tue, 02 Oct 2012 23:33:57 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "1054"),
+                    ("content-type", "text/css"),
+                    ("cache-control", "private, max-age=242"),
+                    ("expires", "Sat, 03 Nov 2012 13:43:08 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+            (
+                "".join([
+                    "88d0c7c66c96dc34fd28069486d994100225041b817ee01c53168dffc5c40f0d837c2dff408725453d44",
+                    "498f57842507417f5f911d75d0620d263d4c795ba0fb8d04b0d5a75890aec3771a4bf4a523f2b0e62c0e",
+                    "b6d0456496dd6d5f4a01a5349fba820044a0417196ee36f298b46fc4c3",
+                ]),
+                [
+                    (":status", "200"),
+                    ("server", "Apache"),
+                    ("nncoection", "close"),
+                    ("vary", "Accept-Encoding"),
+                    ("last-modified", "Sat, 04 Aug 2012 21:19:06 GMT"),
+                    ("accept-ranges", "bytes"),
+                    ("content-encoding", "gzip"),
+                    ("content-length", "915"),
+                    ("cneonction", "close"),
+                    ("content-type", "application/x-javascript"),
+                    ("cache-control", "private, max-age=75412"),
+                    ("expires", "Sun, 04 Nov 2012 10:35:58 GMT"),
+                    ("date", "Sat, 03 Nov 2012 13:39:06 GMT"),
+                    ("connection", "keep-alive"),
+                ],
+            ),
+        ],
+    ],
+}
+
+#: a frame's bytes, flags, stream, payload, and padding
+FRAMES = [
+    # normal continuation frame without header block fragment
+    (
+        "00000D090000000032746869732069732064756D6D79",
+        0,
+        50,
+        ContinuationFrame(b"this is dummy"),
+        nothing,
+    ),
+    # normal continuation frame without header block fragment
+    (
+        "000000090000000032",
+        0,
+        50,
+        ContinuationFrame(b""),
+        nothing,
+    ),
+    # normal data frame
+    (
+        "0000140008000000020648656C6C6F2C20776F726C6421486F77647921",
+        8,
+        2,
+        DataFrame(b"Hello, world!"),
+        Just(b"Howdy!"),
+    ),
+    # normal goaway frame
+    (
+        "0000170700000000000000001E00000009687061636B2069732062726F6B656E",
+        0,
+        0,
+        GoAwayFrame(30, ErrorCode(9), b"hpack is broken"),
+        nothing,
+    ),
+    # normal headers frame
+    (
+        "00000D010400000001746869732069732064756D6D79",
+        4,
+        1,
+        HeadersFrame(nothing, b"this is dummy"),
+        nothing,
+    ),
+    # normal headers frame including priority
+    (
+        "000023012C00000003108000001409746869732069732064756D6D79546869732069732070616464696E672E",
+        44,
+        3,
+        HeadersFrame(Just(Priority(True, 20, 10)), b"this is dummy"),
+        Just(b"This is padding."),
+    ),
+    # normal ping frame
+    (
+        "0000080600000000006465616462656566",
+        0,
+        0,
+        PingFrame(b"deadbeef"),
+        nothing,
+    ),
+    # normal priority frame
+    (
+        "0000050200000000090000000B07",
+        0,
+        9,
+        PriorityFrame(Priority(False, 11, 8)),
+        nothing,
+    ),
+    # normal rst stream frame
+    (
+        "00000403000000000500000008",
+        0,
+        5,
+        RSTStreamFrame(ErrorCode(8)),
+        nothing,
+    ),
+    # normal rst stream frame
+    (
+        "00000C040000000000000100002000000300001388",
+        0,
+        0,
+        SettingsFrame([(SettingsKey(1), 8192), (SettingsKey(3), 5000)]),
+        nothing,
+    ),
+    # normal window update frame
+    (
+        "000004080000000032000003E8",
+        0,
+        50,
+        WindowUpdateFrame(1000),
+        nothing,
+    ),
+]
+
+#: bytes that aren't a frame, and the errors they can be
+NO_FRAMES = [
+    # data frame with invalid amount of padding
+    ("00000400080000000104AAAAAA", [1]),
+    # data frame with frame size error
+    ("0080000008000000020648656C6C6F2C20776F726C6421686F77647921", [6]),
+    # data frame with invalid stream identifier
+    ("000001000000000000AA", [1]),
+    # goaway frame of an invalid length
+    ("00000407000000000000000002", [6]),
+    # goaway frame with invalid stream identifier
+    ("0000080700000000010000000200000003", [1]),
+    # headers frame with invalid amount of padding
+    ("00000401080000000104AAAAAA", [1]),
+    # headers frame with invalid stream identifier
+    ("000001010000000000AA", [1]),
+    # ping frame of an invalid length
+    ("000004060000000000AAAAAAAA", [6]),
+    # ping frame with invalid stream identifier
+    ("000008060100000001AAAAAAAAAAAAAAAA", [1]),
+    # priority frame of an invalid length
+    ("00000802000000000280000001FFAAAAAA", [6]),
+    # priority frame with invalid stream identifier
+    ("000005020000000000AAAAAAAABB", [1]),
+    # push_promise frame with invalid amount of padding
+    ("00000405080000000104AAAAAA", [1, 6]),
+    # push_promise frame with invalid (odd-numbered) promised stream identifier
+    ("00000405000000000100000001", [1]),
+    # push_promise frame with invalid (zero) promised stream identifier
+    ("00000405000000000100000000", [1]),
+    # push_promise frame with invalid stream identifier
+    ("00000405000000000077777777", [1]),
+    # rst_stream frame of an invalid length
+    ("000008030000000002AAAAAAAABBBBBBBB", [6]),
+    # rst_stream frame with invalid stream identifier
+    ("000004030000000000AAAAAAAA", [1]),
+    # settings ack frame of an invalid length
+    ("000006040100000000AAAABBBBBBBB", [6]),
+    # settings frame of an invalid length
+    ("000008040000000000AAAABBBBBBBBCCCC", [6]),
+    # settings frame with invalid stream identifier
+    ("000006040000000001AAAABBBBBBBB", [1]),
+    # window_update frame with invalid window size increment
+    ("00000408000000000100000000", [1]),
+    # window_update frame of an invalid length
+    ("0000020800000000015566", [6]),
+]

@@ -1,6 +1,8 @@
 """Helpers shared by the tests."""
 
 import os
+import shutil
+import subprocess
 import sys
 from types import ModuleType
 import typing as T
@@ -53,3 +55,16 @@ needs_posix_paths = pytest.mark.skipif(
 needs_sh = pytest.mark.skipif(
     os.name == "nt", reason="the commands are written for sh, which Windows doesn't have"
 )
+
+
+def certificate(folder: T.Any) -> (str; str):
+    """The files of a certificate for localhost, which nobody trusts, and its key."""
+    cert, key = str(folder / "cert.pem"), str(folder / "key.pem")
+    if shutil.which("openssl") is None:
+        pytest.skip("there's no openssl to make a certificate with")
+    subprocess.run([
+        *("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2"),
+        *("-keyout", key, "-out", cert, "-subj", "/CN=localhost"),
+        *("-addext", "subjectAltName=DNS:localhost"),
+    ], capture_output=True, check=True)
+    return (cert, key)

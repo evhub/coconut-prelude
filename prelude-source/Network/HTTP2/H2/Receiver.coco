@@ -1,0 +1,835 @@
+"""
+Network.HTTP2.H2.Receiver: reads frames, and acts on them.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Right, nothing
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad.STM import (
+    STM,
+    atomically,
+    check,
+    modifyTVar,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
+from prelude.Data.IORef import atomicModifyIORef, readIORef, writeIORef
+from prelude.Network.Control.Flow import RxFlow, checkRxLimit, rxWindowSize
+from prelude.Network.Control.Rate import Rate, getRate
+from prelude.Network.HPACK.Table import setLimitForDecoding
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable, ValueTable
+from prelude.Network.HTTP.Semantics.Token import (
+    Token,
+    tokenAuthority,
+    tokenContentLength,
+    tokenMethod,
+    tokenPath,
+    tokenScheme,
+    tokenStatus,
+)
+from prelude.Network.HTTP.Semantics.Types import InpObj
+from prelude.Network.HTTP2.Frame import (
+    Cancel,
+    ContinuationFrame,
+    DataFrame,
+    EnhanceYourCalm,
+    FlowControlError,
+    FrameContinuation,
+    FrameDecodeError,
+    FrameHeader,
+    FramePayload,
+    FramePriority,
+    FramePushPromise,
+    FrameRSTStream,
+    FrameSizeError,
+    FrameType,
+    FrameWindowUpdate,
+    GoAwayFrame,
+    HeadersFrame,
+    NoError,
+    PingFrame,
+    PriorityFrame,
+    ProtocolError,
+    PushPromiseFrame,
+    RSTStreamFrame,
+    RefusedStream,
+    SettingsFrame,
+    SettingsList,
+    StreamClosed,
+    StreamId,
+    WindowUpdateFrame,
+    checkedHeader,
+    decodeFrameHeader,
+    defaultWindowSize,
+    frameHeaderLength,
+    framePayloadOf,
+    isWindowOverflow,
+    maxFrameType,
+    testAck,
+    testEndHeader,
+    testEndStream,
+)
+from prelude.Network.HTTP2.H2.Context import (
+    Body,
+    Context,
+    Incoming,
+    Outgoing,
+    Stream,
+    Table,
+    closeStream,
+    closeStreams,
+    control,
+    credit,
+    creditConnection,
+    endIncoming,
+    frame,
+    isCreditedOnArrival,
+    nextChunk,
+    orGiveUp,
+    openStream,
+)
+from prelude.Network.HTTP2.H2.Headers import (
+    decodeHeaders, discardHeaders, isValidRequest, isValidResponse, isValidTrailer,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    ConnectionErrorIsReceived,
+    ConnectionErrorIsSent,
+    ConnectionIsClosed,
+    RequestIsUnprocessed,
+    Settings,
+    StreamErrorIsReceived,
+    StreamErrorIsSent,
+    checkSetting,
+    fromSettingsList,
+    headerListSizeLimit,
+    readNGivingUp,
+)
+from prelude.Network.HTTP2.H2.Watchdog import received, waitsChanged
+
+
+data Block(
+    streamId: StreamId,
+    isLast: bool,  # whether the stream ends with it
+    promised: Maybe[StreamId],
+    fragments: bytes[],
+):
+    """A header that's being received."""
+
+
+#: how many CONTINUATION frames a header can have
+_CONTINUATIONS = 10
+#: how many frames can wait to be sent in answer, before no more are read
+_ANSWERS = 1000
+
+_NO_BLOCK: Maybe[Block] = Nothing()
+
+
+def isPeers(ctx: Context, sid: StreamId) -> bool =
+    """Whether the other side opens streams with such numbers."""
+    (sid % 2 == 1) == ctx.isServer
+
+
+def _is_drained(ctx: Context, table: Table) -> bool:
+    """Whether nothing is left to do for a server or client that's going away."""
+    match table.theirGoAway:
+        case Nothing():
+            return False
+        case Just(last):
+            return table.running == 0 and all([
+                not isPeers(ctx, sid) and sid > last for sid in table.streams
+            ])
+
+
+def _stopped(ctx: Context) -> STM[T.Any] = readTVar(ctx.table).__bind__(
+    table => check(table.isStopping or _is_drained(ctx, table))
+)
+
+
+def receive(ctx: Context) -> BaseException:
+    """Reads until the connection is over, and says why it is."""
+    err = safe_call(_receive, ctx, _NO_BLOCK).error
+    return (
+        ConnectionErrorIsSent(err.code, err.streamId, err.reason)
+        if err `isinstance` FrameDecodeError
+        else err ?? ConnectionIsClosed()
+    )
+
+
+def _receive(ctx: Context, block: Maybe[Block]) -> T.NoReturn:
+    if len(unIO(readTVarIO(ctx.outgoing)).controls) > _ANSWERS:
+        unIO(atomically(_room(ctx)))
+    kind, header = decodeFrameHeader(_read(ctx, frameHeaderLength))
+    received(ctx.watchdog)
+    return _receive(ctx, _frame(ctx, kind, header, block))
+
+
+@do
+async def _room(ctx: Context) -> STM[T.Any]:
+    out = await readTVar(ctx.outgoing)
+    table = await readTVar(ctx.table)
+    return check(len(out.controls) <= _ANSWERS or table.isStopping)
+
+
+def _read(ctx: Context, n: int) -> bytes:
+    data = readNGivingUp(ctx.config, n, _stopped(ctx)) if n else b""
+    if data is None or len(data) < n:
+        raise ConnectionIsClosed()
+    return data
+
+
+def _frame(
+    ctx: Context,
+    kind: FrameType,
+    header: FrameHeader,
+    block: Maybe[Block],
+) -> Maybe[Block]:
+    """Does what a frame says, and gives the header that it leaves unfinished."""
+    sid = header.streamId
+    if block `isinstance` Just and (
+        sid != block.x.streamId or kind != FrameContinuation
+    ):
+        raise ConnectionErrorIsSent(
+            ProtocolError, sid, b"continuation frame must follow"
+        )
+    if kind.number <= maxFrameType.number:
+        if ctx.isServer and sid != 0 and sid % 2 == 0 and kind not in (
+            FramePriority, FrameRSTStream, FrameWindowUpdate
+        ):
+            raise ConnectionErrorIsSent(ProtocolError, sid, b"stream id should be odd")
+        if ctx.isServer and kind == FramePushPromise:
+            raise ConnectionErrorIsSent(
+                ProtocolError, sid, b"push promise is not allowed"
+            )
+        checkedHeader(kind, header)
+    if header.payloadLength > ctx.settings.maxFrameSize:
+        raise ConnectionErrorIsSent(FrameSizeError, sid, b"exceeds maximum frame size")
+    if kind == FramePushPromise and not ctx.settings.enablePush:
+        raise ConnectionErrorIsSent(ProtocolError, sid, b"push not enabled")
+    data = _read(ctx, header.payloadLength)
+    if kind.number > maxFrameType.number:
+        return block
+    payload = framePayloadOf(kind, header, data)
+    if sid == 0:
+        _control(ctx, header, payload)
+        return block
+    try:
+        return _on_stream(ctx, kind, header, payload, block)
+    except StreamErrorIsSent as err:
+        _reset(ctx, err)
+        return _NO_BLOCK
+
+
+def _reset(ctx: Context, err: StreamErrorIsSent) -> None:
+    """Resets a stream for what the other side has done."""
+    if err.code != RefusedStream:
+        _count_reset(ctx, err.streamId, b"too many stream errors")
+    unIO(atomically(_closing(ctx, err)))
+
+
+@do
+async def _closing(ctx: Context, err: StreamErrorIsSent) -> STM[T.Any]:
+    table = await readTVar(ctx.table)
+    return (
+        closeStream(ctx, table.streams[err.streamId], err, Just(err.code))
+        if err.streamId in table.streams
+        else control(ctx, frame(RSTStreamFrame(err.code), err.streamId))
+    )
+
+
+def _count_reset(ctx: Context, sid: StreamId, reason: bytes) -> None:
+    """Counts a stream that's reset, of which there can't be too many in a short time."""
+    settings = ctx.settings
+    size = max(settings.rstRateLimit, settings.rstBurstLimit)
+    if not unIO(atomicModifyIORef(
+        ctx.rates.resets, _taken$(size, settings.rstRateLimit, _time.monotonic())
+    )):
+        raise ConnectionErrorIsSent(EnhanceYourCalm, sid, reason)
+
+
+def _taken(
+    size: int,
+    rate: int,
+    now: float,
+    bucket: (float; float),
+) -> ((float; float); bool) = (
+    ((left - 1, now), True) if left >= 1 else ((left, now), False)
+) where:
+    tokens, before = bucket
+    left = size if tokens < 0 else min(size, tokens + (now - before) * rate)
+
+
+def _limit(rate: Rate, limit: int, sid: StreamId, reason: bytes) -> None:
+    if unIO(getRate(rate)) > limit:
+        raise ConnectionErrorIsSent(EnhanceYourCalm, sid, reason)
+
+
+# Frames of the whole connection:
+
+
+case def _control:
+    type(ctx: Context, header: FrameHeader, payload: FramePayload) -> None
+
+    case(ctx, header, SettingsFrame(settings)):
+        consume(starmap(checkSetting, settings))
+        if testAck(header.flags):
+            if settings:
+                raise ConnectionErrorIsSent(
+                    FrameSizeError, 0, b"ack settings has a body"
+                )
+            unIO(writeIORef(ctx.isAcked, True))
+            unIO(setLimitForDecoding(ctx.settings.headerTableSize, ctx.decoder))
+        else:
+            _limit(
+                ctx.rates.settings,
+                ctx.settings.settingsRateLimit,
+                0,
+                b"too many settings",
+            )
+            unIO(atomically(_with_settings(ctx, settings)))
+
+    case(ctx, header, PingFrame(opaque)):
+        if testAck(header.flags):
+            unIO(atomically(writeTVar(ctx.pingAcked, opaque)))
+        else:
+            _limit(ctx.rates.pings, ctx.settings.pingRateLimit, 0, b"too many ping")
+            unIO(atomically(control(ctx, frame(PingFrame(opaque), 0, 1))))
+
+    case(ctx, _, GoAwayFrame(last, ==NoError, _)):
+        unIO(atomically(_going_away(ctx, last)))
+
+    case(_, _, GoAwayFrame(last, code, reason)):
+        raise ConnectionErrorIsReceived(code, last, reason)
+
+    case(ctx, _, WindowUpdateFrame(n)):
+        unIO(atomically(modifyTVar(ctx.outgoing, _opened_window$(n))))
+
+    case(_, _, _) = None
+
+
+def _opened_window(n: int, out: Outgoing) -> Outgoing:
+    if isWindowOverflow(out.window + n):
+        raise ConnectionErrorIsSent(
+            FlowControlError, 0, b"connection window should be less than 2^31"
+        )
+    return out._replace(window=out.window + n)
+
+
+@do
+async def _with_settings(ctx: Context, changes: SettingsList) -> STM[T.Any]:
+    table = await readTVar(ctx.table)
+    new = fromSettingsList(table.peer, changes)
+    await writeTVar(ctx.table, table._replace(peer=new))
+    return modifyTVar(ctx.outgoing, _for_settings$(table.peer, new))
+
+
+def _for_settings(
+    old: Settings,
+    new: Settings,
+    out: Outgoing,
+) -> Outgoing = out._replace(
+    controls=(*out.controls, frame(SettingsFrame([]), 0, 1)),
+    bodies=(
+        frozendict({sid: _resized(sid, more, body) for sid, body in out.bodies.items()})
+        if more
+        else out.bodies
+    ),
+    maxFrame=new.maxFrameSize,
+    encoderLimit=Just(new.headerTableSize),
+) where:
+    more = new.initialWindowSize - old.initialWindowSize
+
+
+def _resized(sid: StreamId, more: int, body: Body) -> Body:
+    if isWindowOverflow(body.window + more):
+        raise ConnectionErrorIsSent(
+            FlowControlError, sid, b"stream window should be less than 2^31"
+        )
+    return body._replace(window=body.window + more)
+
+
+@do
+async def _going_away(ctx: Context, last: StreamId) -> STM[T.Any]:
+    table = await readTVar(ctx.table)
+    new = min(last, table.theirGoAway.x) if table.theirGoAway `isinstance` Just else last
+    await writeTVar(ctx.table, table._replace(theirGoAway=Just(new)))
+    return STM.__pure__(()) if ctx.isServer else closeUnprocessed(ctx, new)
+
+
+@do
+async def closeUnprocessed(ctx: Context, last: StreamId) -> STM[T.Any]:
+    """Ends the streams that the other side won't answer, because it's going away."""
+    table = await readTVar(ctx.table)
+    return reduce(
+        (before, stream) => before.__bind__(_ => closeStreams(
+            ctx, [stream], RequestIsUnprocessed(Just(stream.streamNumber))
+        )),
+        [s for sid, s in table.streams.items() if sid > last and not isPeers(ctx, sid)],
+        STM.__pure__(()),
+    )
+
+
+# Frames of a stream:
+
+
+case def _on_stream:
+    type(
+        ctx: Context,
+        kind: FrameType,
+        header: FrameHeader,
+        payload: FramePayload,
+        block: Maybe[Block],
+    ) -> Maybe[Block]
+
+    case(ctx, kind, header, HeadersFrame(_, fragment), _):
+        stream = _stream(ctx, kind, header.streamId)
+        _check_header(ctx, header, stream)
+        isLast = testEndStream(header.flags)
+        if not fragment and not isLast and not testEndHeader(header.flags):
+            _limit(
+                ctx.rates.empties,
+                ctx.settings.emptyFrameRateLimit,
+                header.streamId,
+                b"too many empty headers",
+            )
+        return _with_fragment(
+            ctx, header, fragment, Block(header.streamId, isLast, nothing, ())
+        )
+
+    case(ctx, _, header, PushPromiseFrame(promised, fragment), _):
+        if promised % 2 == 1:
+            raise ConnectionErrorIsSent(
+                ProtocolError,
+                header.streamId,
+                b"push promise must specify an even stream identifier",
+            )
+        return _with_fragment(
+            ctx, header, fragment, Block(header.streamId, False, Just(promised), ())
+        )
+
+    case(ctx, _, header, ContinuationFrame(fragment), Just(block)):
+        if not fragment and not testEndHeader(header.flags):
+            _limit(
+                ctx.rates.empties,
+                ctx.settings.emptyFrameRateLimit,
+                header.streamId,
+                b"too many empty continuation",
+            )
+            return Just(block)
+        return _with_fragment(ctx, header, fragment, block)
+
+    case(ctx, kind, header, ContinuationFrame(_), Nothing()):
+        _stream(ctx, kind, header.streamId)
+        raise ConnectionErrorIsSent(
+            ProtocolError, header.streamId, b"continue frame cannot come here"
+        )
+
+    case(ctx, kind, header, DataFrame(body), _):
+        match _stream(ctx, kind, header.streamId):
+            case Just(stream):
+                _data(ctx, stream, header, body)
+            case Nothing():
+                _ignored_data(ctx, header)
+        return _NO_BLOCK
+
+    case(ctx, kind, header, RSTStreamFrame(code), _):
+        found = _stream(ctx, kind, header.streamId)
+        if found `isinstance` Just:
+            _count_reset(ctx, header.streamId, b"too many rst_stream")
+            err = StreamErrorIsReceived(code, header.streamId)
+            unIO(atomically(closeStream(ctx, found.x, err, nothing)))
+        return _NO_BLOCK
+
+    case(ctx, kind, header, WindowUpdateFrame(n), _):
+        if _stream(ctx, kind, header.streamId) `isinstance` Just:
+            unIO(
+                atomically(modifyTVar(ctx.outgoing, _opened_stream$(header.streamId, n)))
+            )
+        return _NO_BLOCK
+
+    case(_, _, _, PriorityFrame(_), _) = _NO_BLOCK
+
+    case(_, _, _, _, _) = _NO_BLOCK
+
+
+def _opened_stream(sid: StreamId, n: int, out: Outgoing) -> Outgoing:
+    if sid not in out.bodies:
+        return out
+    body = out.bodies[sid]
+    if isWindowOverflow(body.window + n):
+        raise StreamErrorIsSent(
+            FlowControlError, sid, b"stream window should be less than 2^31"
+        )
+    return out._replace(
+        bodies=out.bodies | {sid: body._replace(window=body.window + n)}
+    )
+
+
+_IGNORED = (FrameType(0), FrameWindowUpdate, FrameRSTStream, FramePriority)
+
+
+def _stream(ctx: Context, kind: FrameType, sid: StreamId) -> Maybe[Stream]:
+    """The stream of a frame, which HEADERS can open, or Nothing if the frame is to be ignored."""
+    table = unIO(readTVarIO(ctx.table))
+    if sid in table.streams:
+        return Just(table.streams[sid])
+    if not ctx.isServer or sid % 2 == 0:
+        return nothing
+    if sid <= table.last:
+        if kind in _IGNORED or sid in table.resets:
+            return nothing
+        raise ConnectionErrorIsSent(
+            ProtocolError, sid, b"stream identifier must not decrease"
+        )
+    if kind == FramePriority:
+        return nothing
+    if kind.number != 1:
+        raise ConnectionErrorIsSent(
+            ProtocolError,
+            sid,
+            b"this frame is not allowed in an idle stream: " + repr(kind).encode(),
+        )
+    return Just(unIO(atomically(
+        modifyTVar(ctx.table, ._replace(last=sid)).__bind__(
+            _ => openStream(ctx, sid, True, True)
+        )
+    )))
+
+
+def _incoming(stream: Stream) -> Incoming = unIO(readTVarIO(stream.incoming))
+
+
+def _check_header(ctx: Context, header: FrameHeader, found: Maybe[Stream]) -> None:
+    """Raises an error if a header can't come now."""
+    if found `isinstance` Nothing:
+        return
+    incoming = _incoming(found.x)
+    if not incoming.isOpen:
+        raise ConnectionErrorIsSent(
+            StreamClosed,
+            header.streamId,
+            b"header must not be sent to half or fully closed stream",
+        )
+    if incoming.hasHeaders and not testEndStream(header.flags):
+        raise ConnectionErrorIsSent(
+            ProtocolError, header.streamId, b"trailers without END_STREAM"
+        )
+
+
+def _with_fragment(
+    ctx: Context,
+    header: FrameHeader,
+    fragment: bytes,
+    block: Block,
+) -> Maybe[Block]:
+    """Adds to a header, and does what it says if that's all of it."""
+    fragments = (*block.fragments, fragment)
+    sid = header.streamId
+    if len(fragments) > _CONTINUATIONS + 1:
+        raise ConnectionErrorIsSent(EnhanceYourCalm, sid, b"Header is too fragmented")
+    if sum(map(len, fragments)) > max(51200, headerListSizeLimit(ctx.settings)):
+        raise ConnectionErrorIsSent(EnhanceYourCalm, sid, b"Header is too big")
+    if not testEndHeader(header.flags):
+        return Just(block._replace(fragments=fragments))
+    data = b"".join(fragments)
+    found = unIO(readTVarIO(ctx.table)).streams.get(sid)
+    if block.promised `isinstance` Just:
+        _promise(ctx, sid, block.promised.x, data)
+    elif found is None:
+        discardHeaders(ctx.decoder, sid, data)
+    elif _incoming(found).hasHeaders:
+        _trailers(ctx, found, data)
+    else:
+        _message(ctx, found, data, block.isLast)
+    return _NO_BLOCK
+
+
+def _value(token: Token, table: ValueTable) -> bytes? = table.get(token.tokenKey)
+
+
+def _content_length(table: ValueTable) -> int? = (
+    int(value) if value is not None else None
+) where:
+    value = _value(tokenContentLength, table)
+
+
+def _has_no_content(ctx: Context, stream: Stream, table: ValueTable) -> bool = (
+    not ctx.isServer
+    and (
+        stream.method == b"HEAD"
+        or status in (b"204", b"304")
+        or (stream.method == b"CONNECT" and status[:1] == b"2")
+    )
+) where:
+    status = _value(tokenStatus, table) ?? b""
+
+
+def _message(ctx: Context, stream: Stream, data: bytes, isLast: bool) -> None:
+    """The header of a request or response."""
+    sid = stream.streamNumber
+    headers = decodeHeaders(
+        ctx.decoder,
+        sid,
+        data,
+        isValidRequest if ctx.isServer else isValidResponse,
+        b"illegal header",
+    )
+    fields = headers[1]
+    if (
+        not ctx.isServer
+        and not isLast
+        and (_value(tokenStatus, fields) ?? b"")[:1] == b"1"
+    ):
+        unIO(ctx.config.confOnInformational(sid, headers))
+        return
+    if ctx.isServer:
+        _check_room(ctx, sid)
+    isEmpty = _has_no_content(ctx, stream, fields)
+    length = _content_length(fields)
+    if isLast and not isEmpty and length:
+        raise StreamErrorIsSent(
+            ProtocolError, sid, b"no body but content-length is not zero"
+        )
+    size = 0 if isLast or isEmpty else length
+    message = InpObj(
+        headers,
+        nothing if size is None else Just(size),
+        readBody(ctx, stream),
+        stream.trailers,
+    )
+    change: Incoming -> Incoming = ._replace(
+        hasHeaders=True,
+        length=size,
+        message=Just(Right(message)),
+        end=Just(Right(())) if isLast else nothing,
+    )
+    unIO(atomically(
+        endIncoming(ctx, stream, change)
+        if isLast
+        else modifyTVar(stream.incoming, change)
+    ))
+    if ctx.isServer:
+        ctx.launch(ctx, stream, message)
+
+
+def readBody(ctx: Context, stream: Stream) -> IO[(bytes; bool)]:
+    """The next piece of a message, for which the other side is waited for."""
+    wait = atomically(_reading(ctx, stream))
+    return (
+        IO(() => waitsChanged(ctx.watchdog, 1)).__bind__(_ => wait)
+        `finally_` IO(() => waitsChanged(ctx.watchdog, -1))
+        if ctx.watchdog.isWatching
+        else wait
+    )
+
+
+@do
+async def _reading(ctx: Context, stream: Stream) -> STM[(bytes; bool)]:
+    return orGiveUp(stream, nextChunk(ctx, stream))
+
+
+def _check_room(ctx: Context, sid: StreamId) -> None:
+    """Raises an error if a request is one too many, or too late."""
+    table = unIO(readTVarIO(ctx.table))
+    limit = ctx.settings.maxConcurrentStreams
+    if limit `isinstance` Just and theirStreams(ctx, table) > limit.x:
+        raise StreamErrorIsSent(RefusedStream, sid, b"exceeds max concurrent")
+    if not unIO(atomically(_admitted(ctx, sid))):
+        raise StreamErrorIsSent(RefusedStream, sid, b"going away")
+
+
+def theirStreams(ctx: Context, table: Table) -> int =
+    """How many streams of the other side are open."""
+    len([sid for sid in table.streams if isPeers(ctx, sid)])
+
+
+@do
+async def _admitted(ctx: Context, sid: StreamId) -> STM[bool]:
+    table = await readTVar(ctx.table)
+    if table.myGoAway `isinstance` Just and sid > table.myGoAway.x:
+        return STM.__pure__(False)
+    await writeTVar(ctx.table, table._replace(admitted=max(sid, table.admitted)))
+    return STM.__pure__(True)
+
+
+def _trailers(ctx: Context, stream: Stream, data: bytes) -> None:
+    sid = stream.streamNumber
+    headers: TokenHeaderTable = decodeHeaders(
+        ctx.decoder, sid, data, isValidTrailer, b"illegal trailer"
+    )
+    incoming = _incoming(stream)
+    _check_length(sid, incoming, incoming.got, True)
+    unIO(writeIORef(stream.trailers, Just(headers)))
+    unIO(atomically(endIncoming(ctx, stream, _with_chunk$(b"", True))))
+
+
+def _check_length(sid: StreamId, incoming: Incoming, got: int, isLast: bool) -> None:
+    if incoming.length is not None and (
+        got > incoming.length or isLast and got < incoming.length
+    ):
+        raise StreamErrorIsSent(
+            ProtocolError, sid, b"actual body length is not the same as content-length"
+        )
+
+
+def _with_chunk(
+    body: bytes,
+    isLast: bool,
+    incoming: Incoming,
+) -> Incoming = incoming._replace(
+    got=incoming.got + len(body),
+    chunks=(
+        (*incoming.chunks, body)
+        if body and not incoming.isDiscarding
+        else incoming.chunks
+    ),
+    end=(
+        Just(Right(())) if isLast and incoming.end `isinstance` Nothing else incoming.end
+    ),
+)
+
+
+def _charged(ctx: Context, header: FrameHeader) -> None:
+    """Counts what has come against the connection's window."""
+    isWithin = unIO(atomically(_charging(ctx, header.payloadLength)))
+    if not isWithin:
+        raise ConnectionErrorIsSent(
+            EnhanceYourCalm, header.streamId, b"exceeds connection flow-control limit"
+        )
+
+
+@do
+async def _charging(ctx: Context, n: int) -> STM[bool]:
+    flow, isWithin = checkRxLimit(n, await readTVar(ctx.rxFlow))
+    await writeTVar(ctx.rxFlow, flow)
+    return STM.__pure__(isWithin)
+
+
+def _ignored_data(ctx: Context, header: FrameHeader) -> None:
+    _charged(ctx, header)
+    unIO(atomically(creditConnection(ctx, header.payloadLength)))
+
+
+def _unknown_window(ctx: Context) -> int =
+    """
+    How much more than its window the other side can send on a stream, since it
+    may not know yet that this is smaller than HTTP/2's own.
+    """
+    (
+        0
+        if unIO(readIORef(ctx.isAcked))
+        else max(0, defaultWindowSize - ctx.settings.initialWindowSize)
+    )
+
+
+def _received(size: int, flow: RxFlow) -> RxFlow = flow._replace(
+    rxfReceived=flow.rxfReceived + size
+)
+
+
+def _data(ctx: Context, stream: Stream, header: FrameHeader, body: bytes) -> None:
+    sid, size = stream.streamNumber, header.payloadLength
+    isLast = testEndStream(header.flags)
+    incoming = _incoming(stream)
+    if not incoming.isOpen or not incoming.hasHeaders:
+        _ignored_data(ctx, header)
+        raise StreamErrorIsSent(
+            StreamClosed if incoming.hasHeaders else ProtocolError,
+            sid,
+            b"illegal data frame for %d" % sid,
+        )
+    _charged(ctx, header)
+    if isCreditedOnArrival(ctx, stream):
+        unIO(atomically(creditConnection(ctx, size)))
+    if size and size > rxWindowSize(incoming.flow) + _unknown_window(ctx):
+        raise ConnectionErrorIsSent(
+            EnhanceYourCalm, sid, b"exceeds stream flow-control limit"
+        )
+    try:
+        _check_length(sid, incoming, incoming.got + len(body), isLast)
+    except StreamErrorIsSent:
+        if not isCreditedOnArrival(ctx, stream):
+            unIO(atomically(creditConnection(ctx, size)))
+        raise
+    if not body and not isLast:
+        _limit(
+            ctx.rates.empties,
+            ctx.settings.emptyFrameRateLimit,
+            sid,
+            b"too many empty data",
+        )
+    unIO(atomically(_delivering(ctx, stream, size, body, isLast)))
+
+
+@do
+async def _delivering(
+    ctx: Context,
+    stream: Stream,
+    size: int,
+    body: bytes,
+    isLast: bool,
+) -> STM[T.Any]:
+    incoming = await readTVar(stream.incoming)
+    arrived = incoming._replace(flow=_received(size, incoming.flow))
+    await writeTVar(stream.incoming, _with_chunk(body, isLast, arrived))
+    # what nobody is going to read, which includes padding, is as good as read
+    unread = size if arrived.isDiscarding else size - len(body)
+    if unread:
+        await credit(ctx, stream, unread)
+    return endIncoming(ctx, stream, ident) if isLast else STM.__pure__(())
+
+
+# What's pushed to a client:
+
+
+def _promise(ctx: Context, sid: StreamId, promised: StreamId, data: bytes) -> None:
+    if not data:
+        raise ConnectionErrorIsSent(
+            ProtocolError, sid, b"wrong header fragment for push promise"
+        )
+    headers = decodeHeaders(
+        ctx.decoder, promised, data, isValidRequest, b"illegal promise"
+    )
+    fields = headers[1]
+    table = unIO(readTVarIO(ctx.table))
+    limit = ctx.settings.maxConcurrentStreams
+    if (
+        _value(tokenAuthority, fields) != ctx.authority
+        or _value(tokenScheme, fields) != ctx.scheme
+    ):
+        raise StreamErrorIsSent(RefusedStream, promised, b"not for this server")
+    if limit `isinstance` Just and theirStreams(ctx, table) >= limit.x:
+        raise StreamErrorIsSent(RefusedStream, promised, b"exceeds max concurrent")
+    key = (_value(tokenMethod, fields) ?? b"", _value(tokenPath, fields) ?? b"")
+    unIO(atomically(_promising(ctx, promised, key)))
+
+
+@do
+async def _promising(ctx: Context, sid: StreamId, key: (bytes; bytes)) -> STM[T.Any]:
+    stream = await openStream(ctx, sid, False, True, key[0])
+    table = await readTVar(ctx.table)
+    pushed = {k: s for k, s in table.pushed.items() if k != key} | {key: stream}
+    size = len(pushed) - ctx.cacheLimit
+    isOld = [k for k in pushed][: max(0, size)]
+    await writeTVar(ctx.table, table._replace(
+        pushed=frozendict({k: s for k, s in pushed.items() if k not in isOld})
+    ))
+    forgotten = [
+        s
+        for k, s in (*table.pushed.items(), (key, stream))
+        if k in isOld or (k == key and s is not stream)
+    ]
+    return reduce(
+        (before, s) => before.__bind__(_ => closeStream(
+            ctx,
+            s,
+            StreamErrorIsSent(Cancel, s.streamNumber, b"nobody asked"),
+            Just(Cancel),
+        )),
+        forgotten,
+        STM.__pure__(()),
+    )

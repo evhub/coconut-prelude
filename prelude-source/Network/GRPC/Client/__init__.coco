@@ -1,0 +1,151 @@
+"""
+Network.GRPC.Client (the grapesy package): clients of gRPC.
+
+    sayHello = Protobuf("helloworld.Greeter", "SayHello", HelloRequest, HelloReply)
+
+    @do
+    async def main(conn: Connection) -> IO[Unit]:
+        reply = await nonStreaming(conn, sayHello, HelloRequest("you"))
+        return putStrLn(reply.message)
+
+    withConnection(defaultConnParams, ServerInsecure(Address("localhost", 50051)), main)
+
+A call goes wrong with a GrpcException. Those that go on longer, or need
+metadata, are made with withRPC, and send and receive one message at a time:
+
+    withRPC(conn, CallParams(callTimeout=Just(Timeout(Second(), 5))), chat, talk)
+"""
+
+from prelude.Network.GRPC.Client.Connection import (
+    Address,
+    AnyReconnectDecision,
+    closeConnection,
+    Connection,
+    ConnectionOutOfScope,
+    ConnParams,
+    defaultConnParams,
+    DontReconnect,
+    dontReconnect,
+    DoReconnect,
+    exponentialBackoff,
+    NoServerValidation,
+    openConnection,
+    Reconnect,
+    ReconnectPolicy,
+    ReconnectTo,
+    ReconnectToNew,
+    ReconnectToOriginal,
+    ReconnectToPrevious,
+    Server,
+    ServerInsecure,
+    ServerSecure,
+    ServerValidation,
+    ValidateServer,
+    withConnection,
+)
+from prelude.Network.GRPC.Client.Call import (
+    Call,
+    CallHasEnded,
+    CallParams,
+    CallSetupInvalidResponseHeaders,
+    defaultCallParams,
+    expectCancellation,
+    recvFinalOutput,
+    recvNextOutput,
+    recvNextOutputElem,
+    recvOutput,
+    recvOutputWithMeta,
+    recvResponseInitialMetadata,
+    recvResponseMetadata,
+    recvTrailers,
+    sendEndOfInput,
+    sendFinalInput,
+    sendInput,
+    sendInputWithMeta,
+    sendNextInput,
+    ServerDisconnected,
+    setOnCancellation,
+    waitForTrailers,
+    withRPC,
+)
+from prelude.Network.GRPC.Client.StreamType import (
+    biDiStreaming,
+    clientStreaming,
+    clientStreaming_,
+    nonStreaming,
+    serverStreaming,
+)
+from prelude.Network.GRPC.Spec.Timeout import (
+    Hour,
+    Microsecond,
+    Millisecond,
+    Minute,
+    Nanosecond,
+    Second,
+    Timeout,
+    TimeoutUnit,
+)
+
+__all__ = [
+    "Address",
+    "AnyReconnectDecision",
+    "biDiStreaming",
+    "Call",
+    "CallHasEnded",
+    "CallParams",
+    "CallSetupInvalidResponseHeaders",
+    "clientStreaming",
+    "clientStreaming_",
+    "closeConnection",
+    "Connection",
+    "ConnectionOutOfScope",
+    "ConnParams",
+    "defaultCallParams",
+    "defaultConnParams",
+    "DontReconnect",
+    "dontReconnect",
+    "DoReconnect",
+    "expectCancellation",
+    "exponentialBackoff",
+    "Hour",
+    "Microsecond",
+    "Millisecond",
+    "Minute",
+    "Nanosecond",
+    "nonStreaming",
+    "NoServerValidation",
+    "openConnection",
+    "Reconnect",
+    "ReconnectPolicy",
+    "ReconnectTo",
+    "ReconnectToNew",
+    "ReconnectToOriginal",
+    "ReconnectToPrevious",
+    "recvFinalOutput",
+    "recvNextOutput",
+    "recvNextOutputElem",
+    "recvOutput",
+    "recvOutputWithMeta",
+    "recvResponseInitialMetadata",
+    "recvResponseMetadata",
+    "recvTrailers",
+    "Second",
+    "sendEndOfInput",
+    "sendFinalInput",
+    "sendInput",
+    "sendInputWithMeta",
+    "sendNextInput",
+    "Server",
+    "ServerDisconnected",
+    "ServerInsecure",
+    "ServerSecure",
+    "serverStreaming",
+    "ServerValidation",
+    "Timeout",
+    "TimeoutUnit",
+    "setOnCancellation",
+    "ValidateServer",
+    "waitForTrailers",
+    "withConnection",
+    "withRPC",
+]

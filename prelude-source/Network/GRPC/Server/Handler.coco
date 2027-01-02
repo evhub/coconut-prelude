@@ -1,0 +1,209 @@
+"""
+Network.GRPC.Server.Handler (the grapesy package): what answers calls, and
+which requests are calls.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right
+from prelude.Control.Exception import throwIO, try_
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.GRPC.Internal import CallSetupUnsupportedCompression
+from prelude.Network.GRPC.Server.Call import (
+    Call,
+    CallSetupInvalidRequestHeaders,
+    ServerParams,
+    finishCall,
+    setupCall,
+)
+from prelude.Network.GRPC.Spec.Headers import (
+    buildTrailers,
+    grpcExceptionToTrailers,
+    prettyInvalidHeaders,
+    statusInvalidHeaders,
+)
+from prelude.Network.GRPC.Spec.RPC import RPC, rpcPath
+from prelude.Network.GRPC.Spec.Status import (
+    GrpcDeadlineExceeded, GrpcException, GrpcUnimplemented,
+)
+from prelude.Network.GRPC.Spec.Timeout import Timeout, timeoutToMicro
+from prelude.Network.HTTP.Semantics.Server import (
+    Aux,
+    Request,
+    Respond,
+    Response,
+    Server,
+    requestMethod,
+    requestPath,
+    responseBuilder,
+    responseNoBody,
+)
+from prelude.Network.HTTP.Types.Method import methodPost
+from prelude.Network.HTTP.Types.Status import badRequest400, methodNotAllowed405, ok200
+from prelude.System.Timeout import timeout
+
+
+data RpcHandler[I, O](
+    handlerRPC: RPC[I, O],
+    runRpcHandler: Call[I, O] -> IO[T.Any],
+):
+    """
+    data RpcHandler m rpc
+    -- (any of them go together in a list, so SomeRpcHandler is the same here)
+    """
+
+
+type SomeRpcHandler = RpcHandler[T.Any, T.Any]
+
+
+def mkRpcHandler[I, O](
+    rpc: RPC[I, O],
+    handler: Call[I, O] -> IO[T.Any],
+) -> RpcHandler[I, O] =
+    """
+    mkRpcHandler :: (Call rpc -> IO ()) -> RpcHandler IO rpc
+    -- the handler sends and receives messages in any order, and has to end
+    --  with a final output or trailers
+    """
+    RpcHandler(rpc, handler)
+
+
+def hoistRpcHandler[I, O](
+    func: IO[T.Any] -> IO[T.Any],
+    handler: RpcHandler[I, O],
+) -> RpcHandler[I, O] =
+    """
+    hoistRpcHandler :: (forall a. m a -> n a) -> RpcHandler m rpc -> RpcHandler n rpc
+    """
+    RpcHandler(handler.handlerRPC, rpcCall => func(handler.runRpcHandler(rpcCall)))
+
+
+def mkGrpcServer(params: ServerParams, handlers: RpcHandler[T.Any, T.Any]$[]) -> Server:
+    """
+    mkGrpcServer :: ServerParams -> [SomeRpcHandler IO] -> Server
+    -- (Haskell's is in IO)
+    """
+    table = frozendict({rpcPath(handler.handlerRPC): handler for handler in handlers})
+
+    def server(req: Request, _aux: Aux, respond: Respond) -> IO[T.Any] =
+        params.serverTopLevel(_request(params, table, req, respond))
+
+    return server
+
+
+@do
+async def _request(
+    params: ServerParams,
+    table: T.Mapping[bytes, RpcHandler[T.Any, T.Any]],
+    req: Request,
+    respond: Respond,
+) -> IO[T.Any]:
+    found = _handler(params, table, req)
+    match found:
+        case Left(response):
+            return respond(response, [])
+        case Right(handler):
+            started = await try_(setupCall(params, handler.handlerRPC, req, respond))
+            return (
+                _handled(started.x, handler)
+                if started `isinstance` Right
+                else _not_started(params, respond, started.x)
+            )
+
+
+def _plain(status: T.Any, headers: T.Any, body: bytes) -> Response = responseBuilder(
+    status, headers, byteString(body)
+)
+
+
+def _handler(
+    params: ServerParams,
+    table: T.Mapping[bytes, RpcHandler[T.Any, T.Any]],
+    req: Request,
+) -> Either[Response, RpcHandler[T.Any, T.Any]]:
+    method = fromMaybe(b"", requestMethod(req))
+    path = fromMaybe(b"", requestPath(req))
+    if method != methodPost:
+        return Left(_plain(methodNotAllowed405, [(mk(b"Allow"), b"POST")], (
+            b"Unexpected :method " + method
+            + b".\nThe only method supported by gRPC is POST.\n"
+        )))
+    parts = path.split(b"/")
+    if len(parts) != 3 or parts[0] or not (parts[1] and parts[2]):
+        return Left(_plain(badRequest400, [], b"Invalid path " + path))
+    return (
+        Right(table[path])
+        if path in table
+        else Left(responseNoBody(ok200, list(buildTrailers(
+            None,
+            params.serverContentType,
+            grpcExceptionToTrailers(GrpcException(GrpcUnimplemented(), Just(
+                f"Method {name(parts[1])}.{name(parts[2])} not implemented"
+            ))),
+        ))))
+    ) where:
+        name = .decode("utf-8", "replace")
+
+
+@do
+async def _not_started(
+    params: ServerParams,
+    respond: Respond,
+    err: BaseException,
+) -> IO[T.Any]:
+    await respond(_refusal(err), [])
+    return throwIO(err)
+
+
+case def _refusal:
+    type(err: BaseException) -> Response
+    case(CallSetupInvalidRequestHeaders(invalid)) = _plain(
+        statusInvalidHeaders(invalid), [], prettyInvalidHeaders(invalid)
+    )
+    case(err `isinstance` CallSetupUnsupportedCompression) = _plain(
+        badRequest400, [], f"Unsupported compression: {err}".encode()
+    )
+    case(err) = _raise(err)
+
+
+def _raise(err: BaseException) -> T.Any:
+    raise err
+
+
+@do
+async def _handled(
+    rpcCall: Call[T.Any, T.Any],
+    handler: RpcHandler[T.Any, T.Any],
+) -> IO[T.Any]:
+    result = await try_(
+        _within(rpcCall.callRequestHeaders.requestTimeout, IO(
+            () => handler.runRpcHandler(rpcCall)
+        ).__bind__(ident)),
+        BaseException,
+    )
+    return finishCall(rpcCall, result)
+
+
+case def _within:
+    type(limit: Maybe[Timeout], action: IO[T.Any]) -> IO[T.Any]
+    case(Nothing(), action) = action
+    case(Just(limit), action) = timeout(timeoutToMicro(limit), action).__bind__(
+        result => (
+            IO.__pure__(result.x)
+            if result `isinstance` Just
+            else throwIO(GrpcException(GrpcDeadlineExceeded()))
+        )
+    )
+
+
+__all__ = [
+    "hoistRpcHandler",
+    "mkGrpcServer",
+    "mkRpcHandler",
+    "RpcHandler",
+    "SomeRpcHandler",
+]

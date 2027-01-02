@@ -1,0 +1,163 @@
+"""
+Network.GRPC.Spec.CustomMetadata (the grpc-spec package): what a request or a
+response can say besides its messages.
+
+    CustomMetadata("x-request-id", b"17")
+    CustomMetadata("x-signature-bin", b"\\x00\\xff")
+
+A name that ends in "-bin" can have any bytes as its value; otherwise they're
+printable ASCII. Anything else is an error here, and the "safe" functions give
+Nothing for it.
+"""
+
+import base64 as _base64
+import binascii as _binascii
+import re as _re
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, error, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types.Header import Header
+
+
+#: type HeaderName = BinaryHeader | AsciiHeader   (which one is, here, up to how it ends)
+type HeaderName = str
+
+_RESERVED = ("user-agent", "content-type", "te", "trailer")
+
+
+def isBinaryHeader(name: HeaderName) -> bool =
+    """Whether a header's value can be any bytes, which are sent in base 64."""
+    name.endswith("-bin")
+
+
+def safeHeaderName(name: str) -> Maybe[HeaderName] =
+    """
+    safeHeaderName :: ByteString -> Maybe HeaderName
+    -- unless it has other characters than small letters, digits, _, -, and .,
+    --  or it's one of gRPC's or HTTP's own
+    """
+    Just(name) if isValid else nothing where:
+        isValid = (
+            _re.fullmatch(r"[0-9a-z_.-]+", name) is not None
+            and not name.startswith("grpc-")
+            and name not in _RESERVED
+        )
+
+
+def isValidAsciiValue(value: bytes) -> bool =
+    """
+    isValidAsciiValue :: ByteString -> Bool
+    """
+    all(0x20 <= c <= 0x7E for c in value)
+
+
+def _problem(name: str, value: bytes) -> str? = (
+    f"Invalid header name: {name!r}" if safeHeaderName(name) == nothing
+    else f"Invalid ASCII header: {value!r}"
+    if not isBinaryHeader(name) and not isValidAsciiValue(value)
+    else None
+)
+
+
+def _kept(name: str, value: bytes) -> bytes = (
+    value if isBinaryHeader(name) else value.strip(b" ")
+)
+
+
+data CustomMetadata(customMetadataName: HeaderName, customMetadataValue: bytes):
+    """
+    data CustomMetadata = CustomMetadata {
+        customMetadataName :: HeaderName,
+        customMetadataValue :: ByteString
+    }
+    -- spaces around an ASCII value aren't part of it
+    """
+
+    def __new__(
+        cls,
+        customMetadataName: HeaderName,
+        customMetadataValue: bytes,
+    ) -> CustomMetadata:
+        problem = _problem(customMetadataName, customMetadataValue)
+        return (
+            makedata(  # type: ignore
+                cls, customMetadataName, _kept(customMetadataName, customMetadataValue)
+            )
+            if problem is None
+            else error(problem)
+        )
+
+
+def safeCustomMetadata(name: HeaderName, value: bytes) -> Maybe[CustomMetadata] =
+    """
+    safeCustomMetadata :: HeaderName -> ByteString -> Maybe CustomMetadata
+    """
+    Just(CustomMetadata(name, value)) if _problem(name, value) is None else nothing
+
+
+# What's sent:
+
+
+def buildBinaryValue(value: bytes) -> bytes =
+    """
+    buildBinaryValue :: ByteString -> ByteString
+    -- in base 64, without padding
+    """
+    _base64.b64encode(value).rstrip(b"=")
+
+
+def parseBinaryValue(value: bytes) -> Either[str, bytes]:
+    """
+    parseBinaryValue :: ByteString -> Either String ByteString
+    -- with or without padding; values that were joined by a comma stay so
+    """
+    try:
+        return Right(b",".join([
+            _base64.b64decode(part + b"=" * (-len(part) % 4), validate=True)
+            for part in value.split(b",")
+        ]))
+    except (_binascii.Error, ValueError) as err:
+        return Left(str(err))
+
+
+def buildCustomMetadata(md: CustomMetadata) -> Header =
+    """
+    buildCustomMetadata :: CustomMetadata -> Header
+    """
+    (
+        mk(name.encode()),
+        buildBinaryValue(value) if isBinaryHeader(name) else value,
+    ) where:
+        name, value = md
+
+
+def parseCustomMetadata(header: Header) -> Either[str, CustomMetadata] =
+    """
+    parseCustomMetadata :: Header -> Either String CustomMetadata
+    """
+    (
+        parseBinaryValue(value) if isBinaryHeader(name) else Right(value)
+    ).__bind__(_checked$(name)) where:
+        name = header[0].foldedCase.decode("latin-1")
+        value = header[1]
+
+
+def _checked(name: str, value: bytes) -> Either[str, CustomMetadata] = (
+    Right(CustomMetadata(name, value))
+    if (problem := _problem(name, value)) is None
+    else Left(problem)
+)
+
+
+__all__ = [
+    "buildBinaryValue",
+    "buildCustomMetadata",
+    "CustomMetadata",
+    "HeaderName",
+    "isBinaryHeader",
+    "isValidAsciiValue",
+    "parseBinaryValue",
+    "parseCustomMetadata",
+    "safeCustomMetadata",
+    "safeHeaderName",
+]

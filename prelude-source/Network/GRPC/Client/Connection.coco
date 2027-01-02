@@ -1,0 +1,481 @@
+"""
+Network.GRPC.Client.Connection (the grapesy package): connections to servers,
+which are made again if they're lost, when there's a policy for that.
+"""
+
+import ssl as _ssl
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit, either, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Async import async_, waitCatchSTM
+from prelude.Control.Exception import bracket, try_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    newTVarIO,
+    orElse,
+    readTVar,
+    readTVarIO,
+    throwSTM,
+    writeTVar,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.GRPC.Common.HTTP2Settings import (
+    HTTP2Settings, defaultHTTP2Settings,
+)
+from prelude.Network.GRPC.Spec.Compression import (
+    Compression, Negotation, defaultNegotation, noCompression,
+)
+from prelude.Network.GRPC.Spec.Headers import (
+    ContentType, ContentTypeDefault, ResponseHeaders,
+)
+from prelude.Network.GRPC.Spec.Timeout import Timeout
+from prelude.Network.HTTP2.Client import Aux, SendRequest
+import prelude.Network.HTTP2.TLS.Client as _TLS
+from prelude.Network.HTTP2.TLS.Internal import HandshakeFailed
+from prelude.System.Random import randomRIO
+
+
+data Address(
+    addressHost: str,
+    addressPort: int,
+    addressAuthority: Maybe[str] = nothing,
+):
+    """
+    data Address = Address {
+        addressHost :: HostName,
+        addressPort :: PortNumber,
+        addressAuthority :: Maybe String
+            -- who the server is, if not the host (for :authority, and with TLS
+            --  also who its certificate has to be for)
+    }
+    """
+    __record_syntax__ = True
+
+
+union ServerValidation:
+    """
+    data ServerValidation = ValidateServer CertificateStoreSpec | NoServerValidation
+    -- whose certificates are believed: the system's authorities, or those in a file
+    """
+    data ValidateServer(authorities: Maybe[str] = nothing)
+    data NoServerValidation()
+
+
+union Server:
+    """
+    data Server = ServerInsecure Address | ServerSecure ServerValidation SslKeyLog Address
+    -- (Python's ssl module logs keys if the environment says so, by SSLKEYLOGFILE)
+    """
+    data ServerInsecure(address: Address)
+    data ServerSecure(validation: ServerValidation, address: Address)
+
+
+# When a connection is lost:
+
+
+union ReconnectTo:
+    """
+    data ReconnectTo = ReconnectToPrevious | ReconnectToOriginal | ReconnectToNew Server
+    """
+    data ReconnectToPrevious()
+    data ReconnectToOriginal()
+    data ReconnectToNew(server: Server)
+
+
+data ReconnectPolicy(runReconnectPolicy: IO[AnyReconnectDecision]):
+    """
+    newtype ReconnectPolicy = ReconnectPolicy {runReconnectPolicy :: IO ReconnectDecision}
+    -- which can take its time
+    """
+
+
+data Reconnect(
+    reconnectTo: ReconnectTo,
+    nextPolicy: ReconnectPolicy,
+    onReconnect: Maybe[IO[Unit]] = nothing,
+):
+    """
+    data Reconnect = Reconnect {
+        reconnectTo :: ReconnectTo,
+        nextPolicy :: ReconnectPolicy,
+            -- if that fails too (once it's connected, connReconnectPolicy
+            --  counts again)
+        onReconnect :: Maybe (IO ())
+    }
+    """
+
+
+union AnyReconnectDecision:
+    """
+    data ReconnectDecision = DontReconnect | DoReconnect Reconnect
+    """
+    data DontReconnect()
+    data DoReconnect(reconnect: Reconnect)
+
+
+#: dontReconnect :: ReconnectPolicy
+dontReconnect: ReconnectPolicy = ReconnectPolicy(IO.__pure__(DontReconnect()))
+
+
+def exponentialBackoff(
+    waitFor: int -> IO[T.Any],
+    factor: float,
+    bounds: (float; float),
+    attempts: int,
+) -> ReconnectPolicy =
+    """
+    exponentialBackoff :: (Int -> IO ()) -> Double -> (Double, Double) -> Word -> ReconnectPolicy
+    -- waits a time between the bounds, in seconds, which are multiplied after
+    --  each attempt (threadDelay is what usually waits, in microseconds)
+    """
+    dontReconnect if attempts <= 0 else ReconnectPolicy(
+        randomRIO((float(bounds[0]), float(bounds[1])))
+        .__bind__(delay => waitFor(round(delay * 1_000_000)))
+        .__fmap__(_ => DoReconnect(Reconnect(ReconnectToOriginal(), exponentialBackoff(
+            waitFor,
+            factor,
+            (bounds[0] * factor, bounds[1] * factor),
+            attempts - 1,
+        ))))
+    )
+
+
+data ConnParams(
+    connCompression: Negotation = defaultNegotation,
+    connInitCompression: Maybe[Compression] = nothing,
+    connDefaultTimeout: Maybe[Timeout] = nothing,
+    connReconnectPolicy: ReconnectPolicy = dontReconnect,
+    connOnConnection: IO[T.Any] = IO.__pure__(()),
+    connContentType: Maybe[ContentType] = Just(ContentTypeDefault()),
+    connVerifyHeaders: bool = False,
+    connHTTP2Settings: HTTP2Settings = defaultHTTP2Settings,
+    connKeepAlive: int = 0,
+):
+    """
+    data ConnParams = ConnParams {
+        connCompression :: Negotation,
+        connInitCompression :: Maybe Compression,
+            -- of inputs, until the server has said what it can read (without
+            --  one, they aren't compressed before that)
+        connDefaultTimeout :: Maybe Timeout,
+        connReconnectPolicy :: ReconnectPolicy,
+        connOnConnection :: IO (),          -- done each time it's connected
+        connContentType :: Maybe ContentType,
+        connVerifyHeaders :: Bool,
+            -- whether a response's head has to be right in every way
+        connHTTP2Settings :: HTTP2Settings,
+        connKeepAlive :: Int
+            -- how many seconds a server may be silent during a call, or 0 for
+            --  any time; after half of that, it's asked whether it's there
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultConnParams :: ConnParams
+defaultConnParams: ConnParams = ConnParams()
+
+
+# Connections:
+
+
+class ConnectionOutOfScope(Exception):
+    """
+    data ConnectionOutOfScope = ConnectionOutOfScope
+    -- an exception: a call on a connection that has been closed
+    """
+
+
+union _State:
+    data _NotReady()
+    data _Ready(send: SendRequest)
+    data _Abandoned(why: BaseException)
+
+
+data Connection(
+    connParams: ConnParams,
+    # (how to compress what's sent, once that's known)
+    outbound: TVar[Maybe[Compression]],
+    state: TVar[_State],
+    isClosed: TVar[bool],
+):
+    """
+    data Connection
+    """
+
+
+def withConnection[A](
+    params: ConnParams,
+    server: Server,
+    action: Connection -> IO[A],
+) -> IO[A] =
+    """
+    withConnection :: ConnParams -> Server -> (Connection -> IO a) -> IO a
+    -- doesn't wait until it's connected: the first call does
+    """
+    bracket(openConnection(params, server), closeConnection, action)
+
+
+_NOT_READY: _State = _NotReady()
+
+
+@do
+async def openConnection(params: ConnParams, server: Server) -> IO[Connection]:
+    """
+    openConnection :: ConnParams -> Server -> IO Connection
+    """
+    outbound = await newTVarIO(params.connInitCompression)
+    state = await newTVarIO(_NOT_READY)
+    isClosed = await newTVarIO(False)
+    conn = Connection(params, outbound, state, isClosed)
+    await forkIO(_stay_connected(
+        conn, server, server, params.connOnConnection, params.connReconnectPolicy
+    ))
+    return IO.__pure__(conn)
+
+
+def closeConnection(conn: Connection) -> IO[Unit] =
+    """
+    closeConnection :: Connection -> IO ()
+    """
+    atomically(
+        writeTVar(conn.isClosed, True)
+        .__bind__(_ => writeTVar(conn.state, _Abandoned(ConnectionOutOfScope())))
+    )
+
+
+def _until_closed(conn: Connection) -> STM[T.Any] = readTVar(conn.isClosed).__bind__(
+    check
+)
+
+
+@do
+async def _until_lost(conn: Connection, send: SendRequest) -> STM[T.Any]:
+    """Until a call has found out that there's nobody there any more."""
+    state = await readTVar(conn.state)
+    return check(not (state `isinstance` _Ready and state.send is send))
+
+
+@do
+async def _set_unless_closed(conn: Connection, state: _State) -> STM[T.Any]:
+    return (
+        STM.__pure__(())
+        if await readTVar(conn.isClosed)
+        else writeTVar(conn.state, state)
+    )
+
+
+@do
+async def _stay_connected(
+    conn: Connection,
+    original: Server,
+    server: Server,
+    onConnection: IO[T.Any],
+    policy: ReconnectPolicy,
+) -> IO[T.Any]:
+    wasReady = await newTVarIO(False)
+    isGoing = await newTVarIO(False)
+
+    @do
+    async def connected(send: SendRequest, aux: Aux) -> IO[T.Any]:
+        await atomically(writeTVar(wasReady, True))
+        await atomically(_set_unless_closed(conn, _Ready(send)))
+        await onConnection
+        # (calls that the server takes longer for don't keep others waiting for
+        #  a new connection)
+        await atomically(
+            _until_closed(conn)
+            `orElse` aux.auxGoingAway
+            `orElse` _until_lost(conn, send)
+        )
+        await atomically(noteDisconnected(conn, send))
+        await atomically(writeTVar(isGoing, True))
+        return atomically(_until_closed(conn) `orElse` aux.auxIsDrained)
+
+    connection = await async_(_connect(conn, server, connected))
+    ended = await atomically(
+        waitCatchSTM(connection)
+        `orElse` readTVar(isGoing).__bind__(check).__fmap__(Right)
+    )
+    if await readTVarIO(conn.isClosed):
+        return IO.__pure__(())
+    await atomically(_set_unless_closed(conn, _NotReady()))
+    current = (
+        conn.connParams.connReconnectPolicy if await readTVarIO(wasReady) else policy
+    )
+    # (who the server is won't change by trying again)
+    isFatal = ended `isinstance` Left and ended.x `isinstance` (
+        _ssl.SSLError, HandshakeFailed
+    )
+    decided = await try_(
+        IO.__pure__(DontReconnect()) if isFatal else current.runReconnectPolicy
+    )
+    match decided:
+        case Right(DoReconnect(Reconnect(to, nextPolicy, onReconnect))):
+            return _stay_connected(
+                conn,
+                original,
+                _target(to, original, server),
+                fromMaybe(conn.connParams.connOnConnection, onReconnect),
+                nextPolicy,
+            )
+        case Left(err):  # (something's wrong with the policy)
+            return atomically(_set_unless_closed(conn, _Abandoned(err)))
+        case Right(_):
+            return atomically(_set_unless_closed(conn, _Abandoned(
+                either(ident, _ => ConnectionOutOfScope(), ended)
+            )))
+
+
+case def _target:
+    type(to: ReconnectTo, original: Server, previous: Server) -> Server
+    case(ReconnectToPrevious(), _, previous) = previous
+    case(ReconnectToOriginal(), original, _) = original
+    case(ReconnectToNew(server), _, _) = server
+
+
+def _authority(address: Address) -> str = fromMaybe(
+    f"[{address.addressHost}]:{address.addressPort}"
+    if ":" in address.addressHost
+    else f"{address.addressHost}:{address.addressPort}",
+    address.addressAuthority,
+)
+
+
+case def _connect:
+    type(conn: Connection, server: Server, client: T.Any) -> IO[T.Any]
+    case(conn, ServerInsecure(address), client):
+        settings = _settings(conn.connParams)
+        return _TLS.runH2CWithConfig(
+            _TLS.defaultClientConfig(settings, _authority(address)),
+            settings,
+            address.addressHost,
+            address.addressPort,
+            client,
+        )
+    case(conn, ServerSecure(validation, address), client):
+        settings = _validating(_settings(conn.connParams), validation)
+        return _TLS.runWithConfig(
+            _TLS.defaultClientConfig(settings, _authority(address)),
+            settings,
+            address.addressHost,
+            address.addressPort,
+            client,
+        )
+
+
+def _settings(params: ConnParams) -> _TLS.Settings = _TLS.defaultSettings._replace(
+    settingsConcurrentStreams=http2.http2MaxConcurrentStreams,
+    settingsStreamWindowSize=http2.http2StreamWindowSize,
+    settingsConnectionWindowSize=http2.http2ConnectionWindowSize,
+    settingsPingRateLimit=http2.http2PingRateLimit,
+    settingsEmptyFrameRateLimit=http2.http2EmptyFrameRateLimit,
+    settingsSettingsRateLimit=http2.http2SettingsRateLimit,
+    settingsRstRateLimit=http2.http2RstRateLimit,
+    settingsTimeout=params.connKeepAlive,
+) where:
+    http2 = params.connHTTP2Settings
+
+
+case def _validating:
+    type(settings: _TLS.Settings, validation: ServerValidation) -> _TLS.Settings
+    case(settings, NoServerValidation()) = settings._replace(settingsValidateCert=False)
+    case(settings, ValidateServer(Nothing())) = settings
+    case(settings, ValidateServer(authorities)) = settings._replace(
+        settingsTLSContext=() => _ssl.create_default_context(
+            cafile=fromMaybe("", authorities)
+        )
+    )
+
+
+# For calls:
+
+
+@do
+async def getConnectionToServer(conn: Connection) -> STM[SendRequest]:
+    """
+    getConnectionToServer :: Connection -> STM ConnectionToServer
+    -- waits until it's connected, and throws why it can't be
+    """
+    state = await readTVar(conn.state)
+    match state:
+        case _NotReady():
+            return STM.__empty__()
+        case _Ready(send):
+            return STM.__pure__(send)
+        case _Abandoned(why):
+            return throwSTM(why)
+
+
+@do
+async def noteDisconnected(conn: Connection, send: SendRequest) -> STM[T.Any]:
+    """That this is of no use any more, which a call can know first."""
+    state = await readTVar(conn.state)
+    return (
+        writeTVar(conn.state, _NotReady())
+        if state `isinstance` _Ready and state.send is send
+        else STM.__pure__(())
+    )
+
+
+def getOutboundCompression(conn: Connection) -> IO[Compression] =
+    """
+    getOutboundCompression :: Connection -> IO (Maybe Compression)
+    """
+    readTVarIO(conn.outbound).__fmap__(fromMaybe$(noCompression))
+
+
+@do
+async def updateConnectionMeta(conn: Connection, headers: ResponseHeaders) -> STM[T.Any]:
+    """
+    updateConnectionMeta :: Connection -> ResponseHeaders' HandledSynthesized -> IO ()
+    -- notes what the server can read, when it says so for the first time
+    """
+    before = await readTVar(conn.outbound)
+    accepted = headers.responseAcceptCompression
+    return (
+        writeTVar(
+            conn.outbound, Just(conn.connParams.connCompression.choose(accepted.x))
+        )
+        if before `isinstance` Nothing and accepted `isinstance` Just
+        else STM.__pure__(())
+    )
+
+
+__all__ = [
+    "Address",
+    "AnyReconnectDecision",
+    "closeConnection",
+    "Connection",
+    "ConnectionOutOfScope",
+    "ConnParams",
+    "defaultConnParams",
+    "dontReconnect",
+    "DontReconnect",
+    "DoReconnect",
+    "exponentialBackoff",
+    "getConnectionToServer",
+    "getOutboundCompression",
+    "NoServerValidation",
+    "noteDisconnected",
+    "openConnection",
+    "Reconnect",
+    "ReconnectPolicy",
+    "ReconnectTo",
+    "ReconnectToNew",
+    "ReconnectToOriginal",
+    "ReconnectToPrevious",
+    "Server",
+    "ServerInsecure",
+    "ServerSecure",
+    "ServerValidation",
+    "updateConnectionMeta",
+    "ValidateServer",
+    "withConnection",
+]

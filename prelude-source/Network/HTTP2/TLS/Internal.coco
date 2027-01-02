@@ -1,0 +1,238 @@
+"""
+Network.HTTP2.TLS.Internal: what reads and writes TLS connections, for
+HTTP/2 or for anything else.
+"""
+
+import socket as _socket
+import ssl as _ssl
+import typing as T
+
+import prelude.base.http1 as _H
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Monad.STM import STM, atomically, orElse
+from prelude.Data.IORef import atomicModifyIORef, newIORef
+from prelude.Network.HTTP2.H2.Types import Config, HTTP2Error
+from prelude.Network.Socket import Socket
+from prelude.Network.Socket.Syscall import getPeerName, getSocketName
+from prelude.Network.Socket.Types import SockAddr, SockAddrInet
+
+
+#: type PortNumber = Int
+type PortNumber = int
+
+NEVER: STM[T.Any] = STM.__empty__()
+
+
+class HandshakeFailed(HTTP2Error):
+    """HandshakeFailed :: TLSError -> TLSException"""
+
+    def __init__(self, why: str):
+        super().__init__(why)
+        self.why = why  # NOQA (an exception is a class)
+
+
+class GivenUp(HTTP2Error):
+    """What was to be given up on has been."""
+
+
+data IOBackend(
+    send: bytes -> IO[Unit],
+    sendWith: (bytes, STM[T.Any]) -> IO[Either[T.Any, Unit]],
+    sendMany: bytes$[] -> IO[Unit],
+    sendManyWith: (bytes$[], STM[T.Any]) -> IO[Either[T.Any, Unit]],
+    recv: IO[bytes],
+    recvWith: STM[T.Any] -> IO[Either[T.Any, bytes]],
+    requestSock: Socket,
+    mySockAddr: SockAddr,
+    peerSockAddr: SockAddr,
+):
+    """
+    data IOBackend = IOBackend {
+        send :: ByteString -> IO (),
+        sendWith :: ByteString -> STM g -> IO (Either g ()),
+        sendMany :: [ByteString] -> IO (),
+        sendManyWith :: [ByteString] -> STM g -> IO (Either g ()),
+        recv :: IO ByteString,                     -- b"" at the end
+        recvWith :: STM g -> IO (Either g ByteString),
+        requestSock :: Socket,
+        mySockAddr :: SockAddr,
+        peerSockAddr :: SockAddr
+    }
+    -- how to talk on a connection. Each "With" stops, with what the STM
+    --  gives, once that doesn't retry any more
+    """
+
+
+def _fired(giveUp: STM[T.Any]) -> Maybe[T.Any] = unIO(atomically(
+    giveUp.__fmap__(Just) `orElse` STM.__pure__(nothing)
+))
+
+
+def _unless[A](giveUp: STM[T.Any], operation: (() -> bool) -> A) -> Either[T.Any, A]:
+    """An operation that's told whether it has been given up on."""
+    gave: T.List[T.Any] = []
+
+    def is_given_up() -> bool:
+        match _fired(giveUp):
+            case Just(why):
+                gave.append(why)  # NOQA (what the operation stops for)
+                return True
+            case Nothing():
+                return False
+
+    try:
+        return Right(operation(is_given_up))
+    except _H.GivenUp:
+        return Left(gave[0] if gave else ())
+
+
+def _addressed(sock: Socket) -> (SockAddr; SockAddr):
+    """This side's address, and the other one's."""
+    try:
+        return (unIO(getSocketName(sock)), unIO(getPeerName(sock)))
+    except OSError:
+        return (SockAddrInet(0, 0), SockAddrInet(0, 0))
+
+
+def _send_at_once(sock: Socket) -> None:
+    """Without waiting for what was sent to arrive before sending a bit more."""
+    try:
+        sock.sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    except OSError:
+        pass  # (it's not TCP, or it's already closed)
+
+
+class Talker:
+    """
+    A connection over TCP, or over TLS, whose handshake is yet to come. A
+    timeout is in seconds, and 0 is for none; it starts again with each thing
+    that's sent, and with each that's received if it's longer than `slowloris`.
+    """
+
+    def __init__(
+        self,
+        sock: Socket,
+        context: _ssl.SSLContext?,
+        timeout: int,
+        slowloris: int = 0,
+        options: T.Mapping[str, T.Any] = fd{},
+    ):
+        _send_at_once(sock)
+        self.sock = sock  # NOQA (it's a class for its connection)
+        self.addresses = _addressed(sock)  # NOQA (as above)
+        self.timeout = timeout  # NOQA (as above)
+        self.slowloris = slowloris  # NOQA (as above)
+        self.isSecure = context is not None  # NOQA (as above)
+        self.connection = _H.Connection(  # NOQA (as above)
+            sock.sock
+            if context is None
+            else context.wrap_socket(sock.sock, do_handshake_on_connect=False, **options)
+        )
+        self.restart()
+
+    def restart(self) -> None = self.connection.set_timeout(
+        self.timeout if self.timeout > 0 else None
+    )
+
+    def handshake(self, giveUp: STM[T.Any]) -> Either[T.Any, None]:
+        def shake(is_given_up: () -> bool) -> None:
+            self.connection.is_read_given_up = is_given_up  # NOQA (its state)
+            self.connection.handshake()
+
+        return _unless(giveUp, shake) if self.isSecure else Right(None)
+
+    def requireH2(self) -> None:
+        """An exception if it wasn't agreed on that this is HTTP/2."""
+        if self.isSecure and self.connection.sock.selected_alpn_protocol() != "h2":
+            raise HandshakeFailed("the other side doesn't speak HTTP/2")
+
+    def config(self, before: bytes = b"") -> Config:
+        """For HTTP/2, which has timeouts of its own."""
+        self.connection.set_timeout(None)
+        return configOf(self.connection, self.timeout * 1_000_000, before)._replace(
+            confMySockAddr=self.addresses[0], confPeerSockAddr=self.addresses[1]
+        )
+
+    def _received(self, is_given_up: () -> bool) -> bytes:
+        self.connection.is_read_given_up = is_given_up  # NOQA (its state)
+        piece = self.connection.reader.read1(16384)
+        if len(piece) > self.slowloris:
+            self.restart()
+        return piece
+
+    def _sent(self, data: bytes, is_given_up: () -> bool) -> Unit:
+        self.connection.send_unless(data, is_given_up)
+        self.restart()
+        return ()
+
+    def backend(self) -> IOBackend:
+        self.connection.share()
+
+        def sendWith(data: bytes, giveUp: STM[T.Any]) -> IO[Either[T.Any, Unit]] = IO(
+            () => _unless(giveUp, self._sent$(data))
+        )
+
+        def recvWith(giveUp: STM[T.Any]) -> IO[Either[T.Any, bytes]] = IO(
+            () => _unless(giveUp, self._received)
+        )
+
+        def send(data: bytes) -> IO[Unit] = sendWith(data, NEVER).__fmap__(_done => ())
+        return IOBackend(
+            send,
+            sendWith,
+            pieces => send(b"".join(pieces)),
+            (pieces, giveUp) => sendWith(b"".join(pieces), giveUp),
+            recvWith(NEVER).__fmap__(.x),
+            recvWith,
+            self.sock,
+            self.addresses[0],
+            self.addresses[1],
+        )
+
+    def close(self) -> None = self.connection.close()
+
+    def finish(self) -> None = self.connection.finish()
+
+
+def configOf(connection: _H.Connection, timeout: int, before: bytes = b"") -> Config:
+    """
+    What HTTP/2 needs of a connection, of which the first bytes may have been
+    read before. The timeout is in microseconds.
+    """
+    connection.share()
+    left = unIO(newIORef(before))
+
+    def read(n: int, is_given_up: () -> bool) -> bytes:
+        first = unIO(atomicModifyIORef(left, data => (data[n:], data[:n])))
+        rest = n - len(first)
+        return first + (connection.read_unless(rest, is_given_up) if rest else b"")
+
+    def readWith(n: int, giveUp: STM[T.Any]) -> IO[Either[T.Any, bytes]] = IO(
+        () => _unless(giveUp, read$(n))
+    )
+
+    def sendWith(data: bytes, giveUp: STM[T.Any]) -> IO[Either[T.Any, Unit]] = IO(
+        () => _unless(
+            giveUp, is_given_up => connection.send_unless(data, is_given_up) ?? ()
+        )
+    )
+
+    return Config(
+        data => sendWith(data, NEVER).__fmap__(_done => ()),
+        n => readWith(n, NEVER).__fmap__(.x),
+        Just(sendWith),
+        Just(readWith),
+        confTimeout=timeout,
+    )
+
+
+__all__ = [
+    "configOf",
+    "GivenUp",
+    "HandshakeFailed",
+    "IOBackend",
+    "NEVER",
+    "PortNumber",
+    "Talker",
+]

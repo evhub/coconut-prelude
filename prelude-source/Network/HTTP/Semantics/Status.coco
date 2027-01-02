@@ -1,0 +1,47 @@
+"""
+Network.HTTP.Semantics.Status (the http-semantics package): a response's
+status, which is one of its header fields.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable, getFieldValue
+from prelude.Network.HTTP.Semantics.Token import tokenStatus
+from prelude.Network.HTTP.Types.Header import ResponseHeaders
+from prelude.Network.HTTP.Types.Status import Status
+
+
+def getStatus(table: TokenHeaderTable) -> Maybe[Status] =
+    """
+    getStatus :: TokenHeaderTable -> Maybe Status
+    """
+    getFieldValue(tokenStatus, table[1]).__bind__(toStatus)
+
+
+def setStatus(status: Status, headers: ResponseHeaders) -> ResponseHeaders =
+    """
+    setStatus :: Status -> ResponseHeaders -> ResponseHeaders
+    """
+    [(mk(b":status"), fromStatus(status)), *headers]
+
+
+def fromStatus(status: Status) -> bytes =
+    """
+    fromStatus :: Status -> ByteString
+    """
+    b"%03d" % (status.statusCode % 1000)
+
+
+def toStatus(digits: bytes) -> Maybe[Status] =
+    """
+    toStatus :: ByteString -> Maybe Status
+    """
+    Just(Status.__toEnum__(int(digits))) if digits.isdigit() else nothing
+
+
+__all__ = [
+    "fromStatus",
+    "getStatus",
+    "setStatus",
+    "toStatus",
+]

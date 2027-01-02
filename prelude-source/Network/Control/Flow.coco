@@ -1,0 +1,126 @@
+"""
+Network.Control.Flow (the network-control package): how much each side of a
+connection may still send.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+#: defaultMaxStreams :: Int
+defaultMaxStreams: int = 64
+#: defaultMaxStreamData :: Int
+defaultMaxStreamData: int = 262144
+#: defaultMaxData :: Int
+defaultMaxData: int = defaultMaxStreamData * defaultMaxStreams
+
+#: type WindowSize = Int
+type WindowSize = int
+
+
+data TxFlow(txfSent: int, txfLimit: int):
+    """
+    data TxFlow = TxFlow {txfSent :: Int64, txfLimit :: Int64}
+    """
+
+
+def newTxFlow(window: int) -> TxFlow =
+    """
+    newTxFlow :: Int64 -> TxFlow
+    """
+    TxFlow(0, window)
+
+
+def txWindowSize(flow: TxFlow) -> int =
+    """
+    txWindowSize :: TxFlow -> Int64
+    -- what may still be sent
+    """
+    flow.txfLimit - flow.txfSent
+
+
+data RxFlow(rxfBufSize: int, rxfConsumed: int, rxfReceived: int, rxfLimit: int):
+    """
+    data RxFlow = RxFlow {
+        rxfBufSize :: Int64, rxfConsumed :: Int64, rxfReceived :: Int64, rxfLimit :: Int64
+    }
+    """
+
+
+def newRxFlow(window: int) -> RxFlow =
+    """
+    newRxFlow :: Int64 -> RxFlow
+    """
+    RxFlow(window, 0, 0, window)
+
+
+def rxWindowSize(flow: RxFlow) -> int =
+    """
+    rxWindowSize :: RxFlow -> Int64
+    -- what the other side may still send
+    """
+    flow.rxfLimit - flow.rxfReceived
+
+
+union FlowControlType:
+    """
+    data FlowControlType = FCTWindowUpdate | FCTMaxData
+    -- whether the other side is told how much more it may send (as HTTP/2
+    --  does), or how much it may have sent (as QUIC does)
+    """
+    data FCTWindowUpdate()
+    data FCTMaxData()
+
+
+def maybeOpenRxWindow(
+    consumed: int,
+    kind: FlowControlType,
+    flow: RxFlow,
+) -> (RxFlow; Maybe[int]) =
+    """
+    maybeOpenRxWindow :: Int64 -> FlowControlType -> RxFlow -> (RxFlow, Maybe Int64)
+    -- when something received has been dealt with: what to tell the other
+    --  side, once it's at least half of the window
+    """
+    (
+        (
+            flow._replace(rxfConsumed=total, rxfLimit=limit),
+            Just(more if kind `isinstance` FCTWindowUpdate else limit),
+        )
+        if more >= flow.rxfBufSize // 2
+        else (flow._replace(rxfConsumed=total), nothing)
+    ) where:
+        total = flow.rxfConsumed + consumed
+        limit = total + flow.rxfBufSize
+        more = total + flow.rxfBufSize - flow.rxfLimit
+
+
+def checkRxLimit(received: int, flow: RxFlow) -> (RxFlow; bool) =
+    """
+    checkRxLimit :: Int64 -> RxFlow -> (RxFlow, Bool)
+    -- whether something received was within the limit
+    """
+    (
+        (flow._replace(rxfReceived=total), True)
+        if total <= flow.rxfLimit
+        else (flow, False)
+    ) where:
+        total = flow.rxfReceived + received
+
+
+__all__ = [
+    "checkRxLimit",
+    "defaultMaxData",
+    "defaultMaxStreamData",
+    "defaultMaxStreams",
+    "FCTMaxData",
+    "FCTWindowUpdate",
+    "FlowControlType",
+    "maybeOpenRxWindow",
+    "newRxFlow",
+    "newTxFlow",
+    "RxFlow",
+    "rxWindowSize",
+    "TxFlow",
+    "txWindowSize",
+    "WindowSize",
+]

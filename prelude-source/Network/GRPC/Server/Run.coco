@@ -1,0 +1,285 @@
+"""
+Network.GRPC.Server.Run (the grapesy package): running servers.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Nothing, Unit, either, nothing,
+)
+from prelude.Control.Concurrent.Async import Async, waitCatchSTM, withAsync
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar, newEmptyTMVarIO, putTMVar, readTMVar,
+)
+from prelude.Control.Exception import bracket, throwIO
+from prelude.Control.Monad.STM import STM, atomically, orElse, throwSTM
+from prelude.Network.GRPC.Common.HTTP2Settings import (
+    HTTP2Settings, defaultHTTP2Settings,
+)
+from prelude.Network.GRPC.Server.Call import ServerParams
+from prelude.Network.GRPC.Server.Handler import RpcHandler, mkGrpcServer
+from prelude.Network.HTTP.Semantics.Server import Server
+import prelude.Network.HTTP2.TLS.Server as _TLS
+from prelude.Network.Run.TCP import openTCPServerSocket, resolve
+from prelude.Network.Socket import (
+    AI_PASSIVE, HostName, Socket, Stream, close, getSocketName,
+)
+from prelude.Network.Socket.Types import SockAddr
+
+
+data InsecureConfig(insecureHost: Maybe[HostName] = nothing, insecurePort: int = 50051):
+    """
+    data InsecureConfig = InsecureConfig {insecureHost :: Maybe HostName, insecurePort :: PortNumber}
+    -- (a port of 0 is any that's free, which getServerPort says)
+    """
+    __record_syntax__ = True
+
+
+data SecureConfig(
+    secureHost: HostName,
+    securePort: int,
+    # (and any certificates between it and one that's trusted, after it)
+    securePubCert: str,
+    securePrivKey: str,
+):
+    """
+    data SecureConfig = SecureConfig {
+        secureHost :: HostName,
+        securePort :: PortNumber,
+        securePubCert :: FilePath,
+        securePrivKey :: FilePath
+    }
+    """
+    __record_syntax__ = True
+
+
+data ServerConfig(
+    serverInsecure: Maybe[InsecureConfig] = nothing,
+    serverSecure: Maybe[SecureConfig] = nothing,
+):
+    """
+    data ServerConfig = ServerConfig {
+        serverInsecure :: Maybe InsecureConfig,
+        serverSecure :: Maybe SecureConfig
+    }
+    """
+    __record_syntax__ = True
+
+
+data RunningServer(
+    runningServerInsecure: Async[Unit],
+    runningServerSecure: Async[Unit],
+    runningSocketInsecure: TMVar[Socket],
+    runningSocketSecure: TMVar[Socket],
+):
+    """
+    data RunningServer
+    """
+
+
+class ServerTerminated(Exception):
+    """
+    data ServerTerminated = ServerTerminated
+    -- an exception: there's no server to ask for its socket
+    """
+
+
+def runServer(http2: HTTP2Settings, config: ServerConfig, server: Server) -> IO[Unit] =
+    """
+    runServer :: HTTP2Settings -> ServerConfig -> Server -> IO ()
+    """
+    forkServer(http2, config, server, waitServer)
+
+
+def runServerWithHandlers(
+    params: ServerParams,
+    config: ServerConfig,
+    handlers: RpcHandler[T.Any, T.Any]$[],
+) -> IO[Unit] =
+    """
+    runServerWithHandlers :: ServerParams -> ServerConfig -> [SomeRpcHandler IO] -> IO ()
+    """
+    runServer(defaultHTTP2Settings, config, mkGrpcServer(params, handlers))
+
+
+@do
+async def _running[A](
+    http2: HTTP2Settings,
+    config: ServerConfig,
+    server: Server,
+    action: RunningServer -> IO[A],
+) -> IO[A]:
+    insecure = await newEmptyTMVarIO
+    secure = await newEmptyTMVarIO
+    return withAsync(
+        _insecurely(http2, config.serverInsecure, insecure, server),
+        first => withAsync(
+            _securely(http2, config.serverSecure, secure, server),
+            second => action(RunningServer(first, second, insecure, secure)),
+        ),
+    )
+
+
+def forkServer[A](
+    http2: HTTP2Settings,
+    config: ServerConfig,
+    server: Server,
+    action: RunningServer -> IO[A],
+) -> IO[A] =
+    """
+    forkServer :: HTTP2Settings -> ServerConfig -> Server -> (RunningServer -> IO a) -> IO a
+    -- the server runs for as long as the action does
+    """
+    _running(http2, config, server, action)
+
+
+def _settings(http2: HTTP2Settings) -> _TLS.Settings = _TLS.defaultSettings._replace(
+    settingsTimeout=0,
+    settingsConcurrentStreams=http2.http2MaxConcurrentStreams,
+    settingsStreamWindowSize=http2.http2StreamWindowSize,
+    settingsConnectionWindowSize=http2.http2ConnectionWindowSize,
+    settingsPingRateLimit=http2.http2PingRateLimit,
+    settingsEmptyFrameRateLimit=http2.http2EmptyFrameRateLimit,
+    settingsSettingsRateLimit=http2.http2SettingsRateLimit,
+    settingsRstRateLimit=http2.http2RstRateLimit,
+)
+
+
+def _listening(
+    host: Maybe[HostName],
+    port: int,
+    told: TMVar[Socket],
+    serve: Socket -> IO[Unit],
+) -> IO[Unit] =
+    resolve(Stream, host, str(port), [AI_PASSIVE()]).__bind__(info => bracket(
+        openTCPServerSocket(info),
+        close,
+        sock => atomically(putTMVar(told, sock)).__bind__(_ => serve(sock)),
+    ))
+
+
+case def _insecurely:
+    type(
+        http2: HTTP2Settings,
+        config: Maybe[InsecureConfig],
+        told: TMVar[Socket],
+        server: Server,
+    ) -> IO[Unit]
+    case(_, Nothing(), _, _) = IO.__pure__(())
+    case(http2, Just(config), told, server) = _listening(
+        config.insecureHost,
+        config.insecurePort,
+        told,
+        sock => _TLS.runH2CWithSocket(_settings(http2), sock, server),
+    )
+
+
+case def _securely:
+    type(
+        http2: HTTP2Settings,
+        config: Maybe[SecureConfig],
+        told: TMVar[Socket],
+        server: Server,
+    ) -> IO[Unit]
+    case(_, Nothing(), _, _) = IO.__pure__(())
+    case(http2, Just(config), told, server) = _listening(
+        Just(config.secureHost),
+        config.securePort,
+        told,
+        sock => _TLS.runWithSocket(
+            _settings(http2),
+            _TLS.Credentials(config.securePubCert, config.securePrivKey),
+            sock,
+            server,
+        ),
+    )
+
+
+type _Result = Either[BaseException, Unit]
+
+
+def waitServerSTM(server: RunningServer) -> STM[(_Result; _Result)] =
+    """
+    waitServerSTM :: RunningServer -> STM (Either SomeException (), Either SomeException ())
+    """
+    waitCatchSTM(server.runningServerInsecure).__bind__(insecure => (
+        waitCatchSTM(server.runningServerSecure).__fmap__(secure => (insecure, secure))
+    ))
+
+
+@do
+async def waitServer(server: RunningServer) -> IO[Unit]:
+    """
+    waitServer :: RunningServer -> IO ()
+    """
+    insecure, secure = await atomically(waitServerSTM(server))
+    return either(
+        throwIO, _ => either(throwIO, _ => IO.__pure__(()), secure), insecure
+    )
+
+
+def _socket(running: Async[Unit], told: TMVar[Socket]) -> STM[Socket] = (
+    waitCatchSTM(running).__bind__(result => throwSTM(
+        result.x if result `isinstance` Left else ServerTerminated()
+    ))
+    `orElse` readTMVar(told)
+)
+
+
+def getInsecureSocket(server: RunningServer) -> STM[Socket] =
+    """
+    getInsecureSocket :: RunningServer -> STM Socket
+    -- once it's listening
+    """
+    _socket(server.runningServerInsecure, server.runningSocketInsecure)
+
+
+def getSecureSocket(server: RunningServer) -> STM[Socket] =
+    """
+    getSecureSocket :: RunningServer -> STM Socket
+    """
+    _socket(server.runningServerSecure, server.runningSocketSecure)
+
+
+def _port(addr: SockAddr) -> int = T.cast(T.Any, addr)[0]
+
+
+def getServerPort(server: RunningServer) -> IO[int] =
+    """
+    getServerPort :: RunningServer -> IO PortNumber
+    -- of a server with only one of both, or else the insecure one's
+    """
+    atomically(
+        readTMVar(server.runningSocketInsecure)
+        `orElse` readTMVar(server.runningSocketSecure)
+        `orElse` _ended(server)
+    ).__bind__(getSocketName).__fmap__(_port)
+
+
+@do
+async def _ended(server: RunningServer) -> STM[T.Any]:
+    insecure, secure = await waitServerSTM(server)
+    return throwSTM(
+        insecure.x if insecure `isinstance` Left
+        else secure.x if secure `isinstance` Left
+        else ServerTerminated()
+    )
+
+
+__all__ = [
+    "forkServer",
+    "getInsecureSocket",
+    "getSecureSocket",
+    "getServerPort",
+    "InsecureConfig",
+    "RunningServer",
+    "runServer",
+    "runServerWithHandlers",
+    "SecureConfig",
+    "ServerConfig",
+    "ServerTerminated",
+    "waitServer",
+    "waitServerSTM",
+]

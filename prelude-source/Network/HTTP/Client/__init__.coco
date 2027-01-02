@@ -708,7 +708,9 @@ def _final_head(connection: _H.Connection, hints: Header[]) -> (_Head; Header[])
 
 def _as_http_exception(req: Request, err: BaseException) -> BaseException =
     match err:
-        case TimeoutError() = HttpExceptionRequest(req, ResponseTimeoutException())
+        case TimeoutError() or _socket.timeout() = HttpExceptionRequest(
+            req, ResponseTimeoutException()
+        )
         case _H.ClosedEarly() = HttpExceptionRequest(req, NoResponseDataReceived())
         case _H.IncompleteHead() = HttpExceptionRequest(req, IncompleteHeaders())
         case _H.LineTooLong() = HttpExceptionRequest(req, OverlongHeaders())

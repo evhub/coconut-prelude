@@ -1,0 +1,700 @@
+"""
+Network.GRPC.Server.Call (the grapesy package): calls, as their handlers see
+them.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit
+from prelude.Control.Concurrent.Async import Async, async_, cancel, waitCatch, waitSTM
+from prelude.Control.Concurrent.MVar import MVar, modifyMVarMasked, newMVar, readMVar
+from prelude.Control.Exception import catch, throwIO
+from prelude.Control.Monad.STM import STM, atomically
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Network.GRPC.Common.NextElem import AnyNextElem, NextElem, NoNextElem
+from prelude.Network.GRPC.Common.StreamElem import (
+    AnyStreamElem, FinalElem, NoMoreElems, StreamElem,
+)
+from prelude.Network.GRPC.Internal import (
+    CallSetupUnsupportedCompression,
+    Incoming,
+    Outgoing,
+    TooFewInputs,
+    TooManyInputs,
+    newIncoming,
+    newOutgoing,
+    recvBoth,
+    recvEither,
+    sendBytes,
+    sendMessage,
+    sendingBody,
+    stopSending,
+)
+from prelude.Network.GRPC.Spec.Compression import (
+    Compression, Negotation, defaultNegotation, getSupported, noCompression,
+)
+from prelude.Network.GRPC.Spec.CustomMetadata import CustomMetadata
+from prelude.Network.GRPC.Spec.Headers import (
+    AnyInvalidHeader,
+    ContentType,
+    ContentTypeDefault,
+    ProperTrailers,
+    RequestHeaders,
+    ResponseHeaders,
+    allPotentialTrailers,
+    buildProperTrailers,
+    buildResponseHeaders,
+    buildTrailers,
+    grpcExceptionToTrailers,
+    parseRequestHeaders,
+    prettyInvalidHeaders,
+)
+from prelude.Network.GRPC.Spec.Messages import InboundMeta, OutboundMeta
+from prelude.Network.GRPC.Spec.RPC import RPC
+from prelude.Network.GRPC.Spec.Status import (
+    GrpcException, GrpcInternal, GrpcUnknown,
+)
+from prelude.Network.HTTP.Semantics.Server import (
+    Request,
+    Respond,
+    Response,
+    StreamTerminated,
+    Trailers,
+    getRequestBodyChunk_,
+    requestHeaders,
+    responseNoBody,
+    responseStreamingIface,
+    setResponseTrailersMaker,
+)
+from prelude.Network.HTTP.Semantics.Types import NextTrailersMaker
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Types.Status import ok200
+from prelude.Network.HTTP2.H2.Types import HTTP2Error
+from prelude.System.IO import hPutStrLn, stderr
+
+
+data ServerParams(
+    serverCompression: Negotation = defaultNegotation,
+    serverTopLevel: IO[T.Any] -> IO[T.Any] = handler => defaultServerTopLevel(handler),
+    serverExceptionToClient: BaseException -> IO[
+        Maybe[str]
+    ] = err => defaultServerExceptionToClient(err),
+    serverContentType: Maybe[ContentType] = Just(ContentTypeDefault()),
+    serverVerifyHeaders: bool = False,
+):
+    """
+    data ServerParams = ServerParams {
+        serverCompression :: Negotation,
+        serverTopLevel :: IO () -> IO (),
+            -- what runs each handler (by default, it prints exceptions)
+        serverExceptionToClient :: SomeException -> IO (Maybe Text),
+            -- what a client is told about an exception that isn't a GrpcException
+        serverContentType :: Maybe ContentType,
+        serverVerifyHeaders :: Bool
+            -- whether a request's head has to be right in every way
+    }
+    """
+    __record_syntax__ = True
+
+
+def defaultServerTopLevel(handler: IO[T.Any]) -> IO[T.Any]:
+    """
+    defaultServerTopLevel :: IO () -> IO ()
+    """
+
+    def shown(err: Exception) -> IO[T.Any] =
+        hPutStrLn(stderr, f"{type(err).__name__}: {err}")
+
+    return catch(handler, shown)
+
+
+def defaultServerExceptionToClient(err: BaseException) -> IO[Maybe[str]] =
+    """
+    defaultServerExceptionToClient :: SomeException -> IO (Maybe Text)
+    """
+    IO.__pure__(Just(f"Server-side exception: {err}"))
+
+
+#: defaultServerParams :: ServerParams
+defaultServerParams: ServerParams = ServerParams()
+
+
+# What goes wrong:
+
+
+class CallSetupInvalidRequestHeaders(Exception):
+    """
+    CallSetupInvalidRequestHeaders :: InvalidHeaders HandledSynthesized -> CallSetupFailure
+    """
+    __match_args__ = ("invalidHeaders",)
+
+    def __init__(self, invalidHeaders: AnyInvalidHeader[]):
+        super().__init__(prettyInvalidHeaders(invalidHeaders).decode("utf-8", "replace"))
+        self.invalidHeaders = invalidHeaders  # NOQA (an exception's field)
+
+
+class ClientDisconnected(Exception):
+    """
+    data ClientDisconnected = ClientDisconnected {clientDisconnectedException :: SomeException}
+    -- an exception: the client has cancelled the call, or is gone
+    """
+    __match_args__ = ("clientDisconnectedException",)
+
+    def __init__(self, clientDisconnectedException: BaseException):
+        super().__init__(clientDisconnectedException)
+        self.clientDisconnectedException = clientDisconnectedException  # NOQA (an exception's field)
+
+
+class HandlerTerminated(Exception):
+    """
+    data HandlerTerminated = HandlerTerminated
+    -- an exception: a handler ended without saying that there are no more outputs
+    """
+
+
+class ResponseAlreadyInitiated(Exception):
+    """
+    data ResponseAlreadyInitiated = ResponseAlreadyInitiated
+    -- an exception: it's too late for what was to be in a response's head
+    """
+
+
+# Calls:
+
+
+data _Started(responding: Async[T.Any], hasMessages: bool)
+
+data _Head(metadata: CustomMetadata[], trailers: Maybe[str[]])
+
+
+data Call[I, O](
+    callRPC: RPC[I, O],
+    callParams: ServerParams,
+    callRequestHeaders: RequestHeaders,
+    respond: Respond,
+    incoming: Incoming[Unit],
+    outgoing: Outgoing,
+    compression: Compression,
+    head: IORef[_Head],
+    trailers: IORef[Header[]],
+    started: MVar[Maybe[_Started]],
+):
+    """
+    data Call rpc
+    """
+
+
+_NOT_STARTED: Maybe[_Started] = Nothing()
+_NO_TRAILERS: Header[] = ()
+_ESSENTIAL = (b"grpc-timeout", b"grpc-encoding")
+
+
+def _essential(invalid: AnyInvalidHeader) -> bool = invalid.name in _ESSENTIAL
+
+
+@do
+async def setupCall[I, O](
+    params: ServerParams,
+    rpc: RPC[I, O],
+    req: Request,
+    respond: Respond,
+) -> IO[Call[I, O]]:
+    """
+    setupCall :: SupportsServerRpc rpc => ConnectionToClient -> ServerContext -> IO (Call rpc)
+    """
+    headers = parseRequestHeaders(
+        rpc, [(token.tokenKey, value) for token, value in requestHeaders(req)[0]
+            if not token.tokenKey.foldedCase.startswith(b":")]
+    )
+    invalid = [
+        x for x in headers.requestInvalid
+        if params.serverVerifyHeaders or _essential(x)
+    ]
+    if invalid:
+        return throwIO(CallSetupInvalidRequestHeaders(invalid))
+    decompression = await _decompressing(params, headers.requestCompression)
+    incoming = await newIncoming(
+        decompression, getRequestBodyChunk_(req), IO.__pure__(())
+    )
+    outgoing = await newOutgoing()
+    head = await newIORef(_Head((), Just(())))
+    trailers = await newIORef(_NO_TRAILERS)
+    started = await newMVar(_NOT_STARTED)
+    return IO.__pure__(Call(
+        rpc,
+        params,
+        headers,
+        respond,
+        incoming,
+        outgoing,
+        _compressing(params, headers.requestAcceptCompression),
+        head,
+        trailers,
+        started,
+    ))
+
+
+case def _decompressing:
+    type(params: ServerParams, name: Maybe[str]) -> IO[Compression]
+    case(_, Nothing()) = IO.__pure__(noCompression)
+    case(params, Just(name)):
+        found = getSupported(params.serverCompression, name)
+        return (
+            throwIO(CallSetupUnsupportedCompression(name))
+            if found is None
+            else IO.__pure__(found)
+        )
+
+
+case def _compressing:
+    type(params: ServerParams, accepted: Maybe[str[]]) -> Compression
+    case(_, Nothing()) = noCompression
+    case(params, Just(names)) = params.serverCompression.choose(names)
+
+
+# Starting a response:
+
+
+def _messages(rpcCall: Call[T.Any, T.Any], head: _Head) -> Response =
+    """A response with messages, and trailers after them."""
+    setResponseTrailersMaker(
+        responseStreamingIface(ok200, list(headers), sendingBody$(rpcCall.outgoing)),
+        trailersOf,
+    ) where:
+        headers = buildResponseHeaders(rpcCall.callRPC, ResponseHeaders(
+            Just(rpcCall.compression.compressionId),
+            Just(rpcCall.callParams.serverCompression.offer),
+            rpcCall.callParams.serverContentType,
+            head.trailers.__fmap__(allPotentialTrailers),
+            head.metadata,
+        ))
+
+        def trailersOf(piece: Maybe[bytes]) -> IO[T.Any] = (
+            IO.__pure__(NextTrailersMaker(trailersOf))
+            if piece `isinstance` Just
+            else readIORef(rpcCall.trailers).__fmap__(fields => Trailers(list(fields)))
+        )
+
+
+@do
+async def _start(
+    rpcCall: Call[T.Any, T.Any],
+    begin: _Head -> Response,
+    hasMessages: bool,
+) -> IO[bool]:
+    """Starts the response, unless it has been, which is the result."""
+
+    @do
+    async def starting(
+        before: Maybe[_Started],
+    ) -> IO[(Maybe[_Started]; bool)]:
+        if before `isinstance` Just:
+            return IO.__pure__((before, False))
+        head = await readIORef(rpcCall.head)
+        responding = await async_(rpcCall.respond(begin(head), []))
+        return IO.__pure__((Just(_Started(responding, hasMessages)), True))
+
+    return modifyMVarMasked(rpcCall.started, starting)
+
+
+def initiateResponse(rpcCall: Call[T.Any, T.Any]) -> IO[Unit] =
+    """
+    initiateResponse :: Call rpc -> IO ()
+    -- sends the response's head now, instead of with the first output
+    """
+    _start(rpcCall, _messages$(rpcCall), True).__fmap__(_ => ())
+
+
+def _trailers_only(rpcCall: Call[T.Any, T.Any], trailers: ProperTrailers) -> IO[bool] =
+    _start(
+        rpcCall,
+        _head => responseNoBody(ok200, list(buildTrailers(
+            rpcCall.callRPC, rpcCall.callParams.serverContentType, trailers
+        ))),
+        False,
+    )
+
+
+def sendTrailersOnly(
+    rpcCall: Call[T.Any, T.Any],
+    metadata: CustomMetadata[] = (),
+) -> IO[Unit] =
+    """
+    sendTrailersOnly :: Call rpc -> ResponseTrailingMetadata rpc -> IO ()
+    -- answers without any outputs
+    """
+    _trailers_only(rpcCall, ProperTrailers(
+        properTrailersMetadata=metadata
+    )).__bind__(
+        isFirst => IO.__pure__(()) if isFirst else throwIO(ResponseAlreadyInitiated())
+    )
+
+
+def getRequestHeaders(rpcCall: Call[T.Any, T.Any]) -> IO[RequestHeaders] =
+    """
+    getRequestHeaders :: Call rpc -> IO RequestHeaders'
+    """
+    IO.__pure__(rpcCall.callRequestHeaders)
+
+
+def getRequestMetadata(rpcCall: Call[T.Any, T.Any]) -> IO[CustomMetadata[]] =
+    """
+    getRequestMetadata :: Call rpc -> IO (RequestMetadata rpc)
+    """
+    IO.__pure__(rpcCall.callRequestHeaders.requestMetadata)
+
+
+def setResponseInitialMetadata(
+    rpcCall: Call[T.Any, T.Any],
+    metadata: CustomMetadata[],
+) -> IO[Unit] =
+    """
+    setResponseInitialMetadata :: Call rpc -> ResponseInitialMetadata rpc -> IO ()
+    -- before the first output
+    """
+    setResponseInitialMetadataAndTrailers(rpcCall, metadata, Just(()))
+
+
+@do
+async def setResponseInitialMetadataAndTrailers(
+    rpcCall: Call[T.Any, T.Any],
+    metadata: CustomMetadata[],
+    trailers: Maybe[str[]],
+) -> IO[Unit]:
+    """
+    setResponseInitialMetadataAndTrailers :: Call rpc -> ResponseInitialMetadata rpc -> Maybe [HeaderName] -> IO ()
+    -- also with the names of what there will be in the trailers (or Nothing, to
+    --  say nothing about trailers)
+    """
+    return (
+        throwIO(ResponseAlreadyInitiated())
+        if await readMVar(rpcCall.started) `isinstance` Just
+        else writeIORef(rpcCall.head, _Head(metadata, trailers))
+    )
+
+
+# Sending:
+
+
+@do
+async def _waited(rpcCall: Call[T.Any, T.Any]) -> IO[STM[T.Any]]:
+    """What throws an exception if the response fails before there are any messages."""
+    started = await readMVar(rpcCall.started)
+    return IO.__pure__(
+        waitSTM(started.x.responding).__bind__(_ => STM.__empty__())
+        if started `isinstance` Just
+        else STM.__empty__()
+    )
+
+
+def _explaining[A](action: IO[A]) -> IO[A]:
+    def handler(err: HTTP2Error | StreamTerminated | OSError) -> IO[A] = throwIO(
+        ClientDisconnected(err)
+    )
+
+    return catch(action, handler)
+
+
+@do
+async def _begun(rpcCall: Call[T.Any, T.Any]) -> IO[STM[T.Any]]:
+    await initiateResponse(rpcCall)
+    started = await readMVar(rpcCall.started)
+    return (
+        throwIO(ResponseAlreadyInitiated())
+        if started `isinstance` Just and not started.x.hasMessages
+        else _waited(rpcCall)
+    )
+
+
+@do
+async def _send[O](
+    rpcCall: Call[T.Any, O],
+    meta: OutboundMeta,
+    x: O,
+    isLast: bool,
+) -> IO[Unit]:
+    message = await IO(() => rpcCall.callRPC.rpcSerializeOutput(x))
+    failed = await _begun(rpcCall)
+    return _explaining(sendMessage(
+        rpcCall.outgoing, failed, rpcCall.compression, meta, message, isLast
+    ))
+
+
+@do
+async def _send_end(rpcCall: Call[T.Any, T.Any]) -> IO[Unit]:
+    failed = await _begun(rpcCall)
+    return _explaining(sendBytes(rpcCall.outgoing, failed, b"", True))
+
+
+def _set_trailers(
+    rpcCall: Call[T.Any, T.Any],
+    metadata: CustomMetadata[],
+) -> IO[Unit] = writeIORef(
+    rpcCall.trailers,
+    buildProperTrailers(ProperTrailers(properTrailersMetadata=metadata)),
+)
+
+
+case def sendOutputWithMeta[O]:
+    """
+    sendOutputWithMeta :: Call rpc -> StreamElem (ResponseTrailingMetadata rpc) (OutboundMeta, Output rpc) -> IO ()
+    """
+    type(
+        rpcCall: Call[T.Any, O],
+        elem: AnyStreamElem[CustomMetadata[], (OutboundMeta; O)],
+    ) -> IO[Unit]
+    case(rpcCall, StreamElem((meta, x))) = _send(rpcCall, meta, x, False)
+    case(rpcCall, FinalElem((meta, x), metadata)) = _set_trailers(
+        rpcCall, metadata
+    ).__bind__(_ => _send(rpcCall, meta, x, True))
+    case(rpcCall, NoMoreElems(metadata)) = _set_trailers(
+        rpcCall, metadata
+    ).__bind__(_ => _send_end(rpcCall))
+
+
+def sendOutput[O](
+    rpcCall: Call[T.Any, O],
+    elem: AnyStreamElem[CustomMetadata[], O],
+) -> IO[Unit] =
+    """
+    sendOutput :: Call rpc -> StreamElem (ResponseTrailingMetadata rpc) (Output rpc) -> IO ()
+    """
+    sendOutputWithMeta(rpcCall, elem.__fmap__(x => (OutboundMeta(), x)))
+
+
+def sendNextOutput[O](rpcCall: Call[T.Any, O], x: O) -> IO[Unit] =
+    """
+    sendNextOutput :: Call rpc -> Output rpc -> IO ()
+    """
+    _send(rpcCall, OutboundMeta(), x, False)
+
+
+def sendFinalOutput[O](
+    rpcCall: Call[T.Any, O],
+    x: O,
+    metadata: CustomMetadata[] = (),
+) -> IO[Unit] =
+    """
+    sendFinalOutput :: Call rpc -> (Output rpc, ResponseTrailingMetadata rpc) -> IO ()
+    """
+    sendOutput(rpcCall, FinalElem(x, metadata))
+
+
+def sendTrailers(
+    rpcCall: Call[T.Any, T.Any],
+    metadata: CustomMetadata[] = (),
+) -> IO[Unit] =
+    """
+    sendTrailers :: Call rpc -> ResponseTrailingMetadata rpc -> IO ()
+    """
+    sendOutput(rpcCall, NoMoreElems(metadata))
+
+
+@do
+async def _send_proper(
+    rpcCall: Call[T.Any, T.Any],
+    trailers: ProperTrailers,
+) -> IO[bool]:
+    """Ends a call, if it hasn't been."""
+    isFirst = await _trailers_only(rpcCall, trailers)
+    started = await readMVar(rpcCall.started)
+    isEnded = isFirst or await readIORef(rpcCall.outgoing.isFinal) or (
+        started `isinstance` Just and not started.x.hasMessages
+    )
+    if isEnded:
+        return IO.__pure__(isFirst)
+    await writeIORef(rpcCall.trailers, buildProperTrailers(trailers))
+    await _send_end(rpcCall)
+    return IO.__pure__(True)
+
+
+def sendGrpcException(rpcCall: Call[T.Any, T.Any], err: GrpcException) -> IO[Unit] =
+    """
+    sendGrpcException :: Call rpc -> GrpcException -> IO ()
+    """
+    _send_proper(rpcCall, grpcExceptionToTrailers(err)).__fmap__(_ => ())
+
+
+# Receiving:
+
+
+def _input[I](
+    rpcCall: Call[I, T.Any],
+    message: (InboundMeta; bytes),
+) -> IO[(InboundMeta; I)] = IO(
+    () => rpcCall.callRPC.rpcDeserializeInput(message[1])
+).__bind__(result => (
+    IO.__pure__((message[0], result.x))
+    if result `isinstance` Right
+    else throwIO(GrpcException(
+        GrpcInternal(), Just(f"Could not read an input: {result.x}")
+    ))
+))
+
+
+@do
+async def recvInputWithMeta[I](
+    rpcCall: Call[I, T.Any],
+) -> IO[AnyStreamElem[Unit, (InboundMeta; I)]]:
+    """
+    recvInputWithMeta :: Call rpc -> IO (StreamElem NoMetadata (InboundMeta, Input rpc))
+    """
+    message, end = await _explaining(recvBoth(rpcCall.incoming))
+    if message `isinstance` Nothing:
+        return IO.__pure__(NoMoreElems(()))
+    return _input(rpcCall, message.x).__fmap__(
+        x => FinalElem(x, ()) if end `isinstance` Just else StreamElem(x)
+    )
+
+
+def recvInput[I](rpcCall: Call[I, T.Any]) -> IO[AnyStreamElem[Unit, I]] =
+    """
+    recvInput :: Call rpc -> IO (StreamElem NoMetadata (Input rpc))
+    """
+    recvInputWithMeta(rpcCall).__fmap__(.__fmap__(.[1]))
+
+
+@do
+async def _next_input[I](rpcCall: Call[I, T.Any]) -> IO[Either[Unit, I]]:
+    message = await _explaining(recvEither(rpcCall.incoming))
+    return (
+        _input(rpcCall, message.x).__fmap__(x => Right(x[1]))
+        if message `isinstance` Right
+        else IO.__pure__(Left(()))
+    )
+
+
+def recvNextInputElem[I](rpcCall: Call[I, T.Any]) -> IO[AnyNextElem[I]] =
+    """
+    recvNextInputElem :: Call rpc -> IO (NextElem (Input rpc))
+    """
+    _next_input(rpcCall).__fmap__(
+        elem => NextElem(elem.x) if elem `isinstance` Right else NoNextElem()
+    )
+
+
+def recvNextInput[I](rpcCall: Call[I, T.Any]) -> IO[I] =
+    """
+    recvNextInput :: Call rpc -> IO (Input rpc)
+    """
+    _next_input(rpcCall).__bind__(elem => (
+        IO.__pure__(elem.x) if elem `isinstance` Right else throwIO(TooFewInputs())
+    ))
+
+
+def recvEndOfInput(rpcCall: Call[T.Any, T.Any]) -> IO[Unit] =
+    """
+    recvEndOfInput :: Call rpc -> IO ()
+    """
+    _next_input(rpcCall).__bind__(elem => (
+        throwIO(TooManyInputs(elem.x))
+        if elem `isinstance` Right
+        else IO.__pure__(())
+    ))
+
+
+@do
+async def recvFinalInput[I](rpcCall: Call[I, T.Any]) -> IO[I]:
+    """
+    recvFinalInput :: Call rpc -> IO (Input rpc)
+    """
+    first = await recvInput(rpcCall)
+    match first:
+        case NoMoreElems(_):
+            return throwIO(TooFewInputs())
+        case FinalElem(x, _):
+            return IO.__pure__(x)
+        case StreamElem(x):
+            return recvEndOfInput(rpcCall).__fmap__(_ => x)
+
+
+# The end:
+
+
+@do
+async def serverExceptionToClientError(
+    params: ServerParams,
+    err: BaseException,
+) -> IO[ProperTrailers]:
+    """
+    serverExceptionToClientError :: ServerParams -> SomeException -> IO ProperTrailers
+    """
+    if err `isinstance` GrpcException:
+        return IO.__pure__(grpcExceptionToTrailers(err))
+    message = await params.serverExceptionToClient(err)
+    return IO.__pure__(ProperTrailers(Just(GrpcUnknown()), message))
+
+
+@do
+async def finishCall(
+    rpcCall: Call[T.Any, T.Any],
+    result: Either[BaseException, T.Any],
+) -> IO[T.Any]:
+    """
+    Tells the client how its handler has ended, and throws an exception if that
+    wasn't as it should.
+    """
+    err = result.x if result `isinstance` Left else HandlerTerminated()
+    wasOpen = await (
+        serverExceptionToClientError(rpcCall.callParams, err).__bind__(
+            _telling$(rpcCall)
+        )
+        if err `isinstance` Exception
+        else IO.__pure__(False)
+    )
+    started = await readMVar(rpcCall.started)
+    await atomically(stopSending(rpcCall.outgoing, False))
+    if started `isinstance` Just:
+        # (an exception that's from another thread ends everything now)
+        await (
+            waitCatch(started.x.responding)
+            if err `isinstance` Exception
+            else cancel(started.x.responding)
+        )
+    return (
+        throwIO(err)
+        if result `isinstance` Left or wasOpen
+        else IO.__pure__(())
+    )
+
+
+def _telling(rpcCall: Call[T.Any, T.Any], trailers: ProperTrailers) -> IO[bool]:
+    """Whether there was still something to tell the client, which can be gone."""
+    def gone(_err: Exception) -> IO[bool] = IO.__pure__(False)
+    return catch(_send_proper(rpcCall, trailers), gone)
+
+
+__all__ = [
+    "Call",
+    "CallSetupInvalidRequestHeaders",
+    "ClientDisconnected",
+    "defaultServerExceptionToClient",
+    "defaultServerParams",
+    "defaultServerTopLevel",
+    "finishCall",
+    "getRequestHeaders",
+    "getRequestMetadata",
+    "HandlerTerminated",
+    "initiateResponse",
+    "recvEndOfInput",
+    "recvFinalInput",
+    "recvInput",
+    "recvInputWithMeta",
+    "recvNextInput",
+    "recvNextInputElem",
+    "ResponseAlreadyInitiated",
+    "sendFinalOutput",
+    "sendGrpcException",
+    "sendNextOutput",
+    "sendOutput",
+    "sendOutputWithMeta",
+    "sendTrailers",
+    "sendTrailersOnly",
+    "serverExceptionToClientError",
+    "ServerParams",
+    "setResponseInitialMetadata",
+    "setResponseInitialMetadataAndTrailers",
+    "setupCall",
+]

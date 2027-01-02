@@ -29,7 +29,8 @@ that has
 
 A oneof is a union too, whose constructors are called after the message, the oneof,
 and the field. A service is a record of functions from requests to IO actions, where
-streams are iterables.
+streams are iterables; and for clients and servers of gRPC (Network.GRPC), each of its
+procedures is a value too, such as Shop_Buy for the service Shop's Buy.
 """
 
 from pathlib import Path as _Path, PurePosixPath as _PurePosixPath
@@ -331,7 +332,10 @@ case def _definitions:
             ),
             ")" + (":" if comment else ""),
             *_docstring(comment),
-        ])]
+        ]), *(["\n".join([
+            _procedure(_Scope(names, scope, ""), identifierText(name), part.method)
+            for part in parts if part `isinstance` DotProtoServiceRPCMethod
+        ])] if any([part `isinstance` DotProtoServiceRPCMethod for part in parts]) else [])]
 
 
 def _tuple(items: str[]) -> str = f"({', '.join(items)}{',' if len(items) == 1 else ''})"
@@ -351,6 +355,34 @@ def _method(scope: _Scope, method: T.Any) -> str =
         response = called(
             method.rpcMethodResponseType, method.rpcMethodResponseStreaming
         )
+
+
+_STREAMING = {
+    (False, False): "NonStreaming",
+    (True, False): "ClientStreaming",
+    (False, True): "ServerStreaming",
+    (True, True): "BiDiStreaming",
+}
+
+
+def _procedure(scope: _Scope, service: str, method: T.Any) -> str =
+    """What Network.GRPC's clients and servers know one of a service's procedures by."""
+    "\n".join([
+        f"{name} = Protobuf(",
+        *(f"    {argument}," for argument in (
+            f'"{_join(scope.full, service)}"',
+            f'"{original}"',
+            called(method.rpcMethodRequestType),
+            called(method.rpcMethodResponseType),
+            _STREAMING[
+                method.rpcMethodRequestStreaming, method.rpcMethodResponseStreaming
+            ] + "()",
+        )),
+        ")",
+    ]) where:
+        original = identifierText(method.rpcMethodName)
+        name = f"{typeLikeName(service)}_{original}"
+        called = tp => _resolve(scope.names, scope.full, tp).name
 
 
 def _fields_of(part: DotProtoMessagePart) -> T.Tuple[DotProtoField, ...] =
@@ -475,6 +507,13 @@ def _import(module: str, names: T.List[str]) -> str =
 _ALWAYS: T.Tuple[(str; str), ...] = (
     ("prelude.base.io", "IO"),
     ("prelude.Proto3.Suite.Class", "protoNamed"),
+    *(("prelude.Network.GRPC.Spec.RPC", name) for name in (
+        "Protobuf",
+        "NonStreaming",
+        "ClientStreaming",
+        "ServerStreaming",
+        "BiDiStreaming",
+    )),
     *(("prelude.Proto3.Suite.Types", name) for name in (
         "ProtoField", "Enumerated", "float32", "int32", "uint32", "uint64", "sint32",
         "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64",

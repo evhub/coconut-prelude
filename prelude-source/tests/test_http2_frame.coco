@@ -1,0 +1,143 @@
+"""Tests for Network.HTTP2.Frame, mostly from Haskell's http2."""
+
+import typing as T
+
+import pytest
+
+from prelude import *
+from prelude.Network.HTTP.Semantics.Error import (
+    HTTP2,
+    ExcessiveLoad,
+    HTTPErrorCode,
+    NotAnError,
+    ProtocolViolation,
+    Refused,
+    TransportFailure,
+    UnknownCode,
+    http2ErrorCode,
+    http3ErrorCode,
+    quicTransportErrorCode,
+)
+from prelude.Network.HTTP2.Frame import *  # NOQA (all of it is tested)
+from prelude.tests.http2_examples import FRAMES, NO_FRAMES
+
+
+@pytest.mark.parametrize("wire, flags, stream, payload, padding", FRAMES)
+def test_frames(
+    wire: str,
+    flags: int,
+    stream: int,
+    payload: FramePayload,
+    padding: Maybe[bytes],
+) -> None:
+    data = bytes.fromhex(wire)
+    header = FrameHeader(len(data) - 9, flags, stream)
+    assert decodeFrame(data) == Right(Frame(header, payload))
+    assert encodeFrame(EncodeInfo(flags, stream, padding), payload) == data
+
+
+def _code_of(result: Either[FrameDecodeError, T.Any]) -> ErrorCode =
+    either(.code, const(NoError), result)
+
+
+@pytest.mark.parametrize("wire, codes", NO_FRAMES)
+def test_wrong_frames(wire: str, codes: int[]) -> None:
+    result = decodeFrame(bytes.fromhex(wire))
+    assert _code_of(result).code in codes
+
+
+@pytest.mark.parametrize(
+    "kind, header, payload",
+    [
+        (FrameData, FrameHeader(0, setPadded(defaultFlags), 1), b""),
+        (FramePushPromise, FrameHeader(0, setPadded(defaultFlags), 1), b""),
+        # padding where the priority or the promised stream should be
+        (
+            FrameHeaders,
+            FrameHeader(6, setPadded(setPriority(defaultFlags)), 1),
+            b"\x05\0\0\0\0\0",
+        ),
+        (FramePushPromise, FrameHeader(5, setPadded(defaultFlags), 1), b"\x04\0\0\0\0"),
+        # less than the header says
+        (FramePriority, FrameHeader(5, defaultFlags, 1), b""),
+        (FrameRSTStream, FrameHeader(4, defaultFlags, 1), b""),
+        (FrameWindowUpdate, FrameHeader(4, defaultFlags, 1), b""),
+        (FrameSettings, FrameHeader(6, defaultFlags, 0), b""),
+        # a header that lies
+        (FrameRSTStream, FrameHeader(0, defaultFlags, 1), b""),
+        (FrameWindowUpdate, FrameHeader(0, defaultFlags, 1), b""),
+        (FramePriority, FrameHeader(0, defaultFlags, 1), b""),
+        (FrameGoAway, FrameHeader(0, defaultFlags, 1), b""),
+    ],
+)
+def test_payloads_that_are_too_short(
+    kind: FrameType,
+    header: FrameHeader,
+    payload: bytes,
+) -> None:
+    result = decodeFramePayload(kind, header, payload)
+    assert _code_of(result) == FrameSizeError
+
+
+def test_headers() -> None:
+    header = FrameHeader(500, defaultFlags, 10)
+    assert decodeFrameHeader(encodeFrameHeader(FramePriority, header)) == (
+        FramePriority,
+        header,
+    )
+    large = FrameHeader(maxPayloadLength, 255, 2**31 - 1)
+    assert decodeFrameHeader(encodeFrameHeader(FrameType(200), large)) == (
+        FrameType(200),
+        large,
+    )
+
+
+def test_padding() -> None:
+    info = EncodeInfo(defaultFlags, 2, Just(b"padding!"))
+    wire = encodeFrame(info, DataFrame(b"Hello, world!"))
+    assert len(wire) == 9 + 1 + 13 + 8
+    assert decodeFrame(wire) == Right(
+        Frame(FrameHeader(22, 8, 2), DataFrame(b"Hello, world!"))
+    )
+    assert [isPaddingDefined(DataFrame(b"")), isPaddingDefined(PingFrame(b""))] == [
+        True,
+        False,
+    ]
+
+
+def test_names() -> None:
+    assert (
+        show([NoError, HTTP11Required, ErrorCode(99)])
+        == "[NoError,HTTP11Required,ErrorCode 99]"
+    )
+    assert (
+        show([SettingsMaxFrameSize, SettingsKey(9)])
+        == "[SettingsMaxFrameSize,SettingsKey 9]"
+    )
+    assert show([FrameGoAway, toFrameType(10)]) == "[FrameGoAway,FrameType 10]"
+    assert (
+        show(FrameHeader(5, 1, 1))
+        == "FrameHeader {payloadLength = 5, flags = 1, streamId = 1}"
+    )
+
+
+def test_streams_and_flags() -> None:
+    streams = [0, 1, 2, 3]
+    assert list(map(isControl, streams)) == [True, False, False, False]
+    assert list(map(isClientInitiated, streams)) == [False, True, False, True]
+    assert list(map(isServerInitiated, streams)) == [False, False, True, False]
+    assert testExclusive(setExclusive(5)) and clearExclusive(setExclusive(5)) == 5
+    flags = [setEndStream, setEndHeader, setPadded, setPriority, setAck]
+    assert [change(defaultFlags) for change in flags] == [1, 4, 8, 32, 1]
+    tests = [testEndStream, testEndHeader, testPadded, testPriority, testAck]
+    assert [check(4) for check in tests] == [False, True, False, False, False]
+
+
+def test_what_codes_mean() -> None:
+    assert http2ErrorCode(0x7) == HTTPErrorCode(Refused(), HTTP2(), 7)
+    assert http3ErrorCode(0x107).errorKind == ExcessiveLoad()
+    assert http3ErrorCode(0x10A).errorKind == ProtocolViolation()
+    assert http3ErrorCode(0x7).errorKind == UnknownCode()
+    assert [quicTransportErrorCode(n).errorKind for n in (0, 1)] == [
+        NotAnError(), TransportFailure()
+    ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8da83163
+# __coconut_hash__ = 0xcdd0e270
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/test_async_exceptions.coco by the Coconut compiler; edit that file rather than this one.
@@ -783,4 +783,24 @@ def test_two_exceptions_at_once_in_a_busy_thread() -> None:  #527 (line in Cocon
     said = [_throwing_two(busy, False) for _ in range(10)]  #529 (line in Coconut source)
     assert all((x in (["first", "_Second"], ["_Second",]) for x in said))  #530 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_two_exceptions_at_once_in_a_busy_thread)  #527 (line in Coconut source)
+
+
+def test_killing_a_thread_that_is_starting_others() -> None:  #533 (line in Coconut source)
+    """Until Python 3.12, the exception could end the new thread, and the old one waited for it."""  #534 (line in Coconut source)
+
+    @do  #536 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #537 (line in Coconut source)
+    async def go(_: int) -> IO[T.Any]:  #537 (line in Coconut source)
+        done = await newEmptyMVar  #538 (line in Coconut source)
+        tid = await forkFinally(forever(forkIO(pure(()))), _coconut_partial(putMVar, done))  #539 (line in Coconut source)
+        await threadDelay(2000)  #540 (line in Coconut source)
+        await killThread(tid)  #541 (line in Coconut source)
+        return timeout(10 * 10**6, takeMVar(done))  #542 (line in Coconut source)
+
+
+    ended: _coconut.typing.Sequence[T.Any] = [unIO(go(i)) for i in range(100)]  #544 (line in Coconut source)
+    assert all(((isinstance)(x, Just) and (isinstance)(x.x.x, ThreadKilled) for x in ended))  #545 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_killing_a_thread_that_is_starting_others)  #533 (line in Coconut source)

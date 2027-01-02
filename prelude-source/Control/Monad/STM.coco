@@ -21,7 +21,7 @@ import typing as T
 import threading as _threading
 
 from prelude.base.types import Unit
-from prelude.base.classes import Monadic, asActionOf, seqM, bind
+from prelude.base.classes import Monadic, asActionOf
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
 from prelude.Control.Exception import (
@@ -340,11 +340,12 @@ def stateTVar[S, A](tvar: TVar[S], func: S -> (A; S)) -> STM[A] =
     """
     stateTVar :: TVar s -> (s -> (a, s)) -> STM a
     """
-    readTVar(tvar) `bind` (
-        s => func(s) |> (
-            def ((a, new_s)) => writeTVar(tvar, new_s) `seqM` STM.__pure__(a)
-        )
-    )
+    STM(_state$(tvar, func))
+
+
+def _state(tvar: TVar, func: T.Any -> (T.Any; T.Any), log: _Log) -> (T.Any; _Log):
+    x, value = func(_read(tvar, log))
+    return (x, {**log, tvar: value})
 
 
 def swapTVar[A](tvar: TVar[A], value: A) -> STM[A] =

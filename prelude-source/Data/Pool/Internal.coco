@@ -10,6 +10,7 @@ import time as _time
 from prelude.base.classes import bind, join, pure
 from prelude.base.do_notation import do
 from prelude.base.io import IO, unIO
+from prelude.base.masking import _start  # NOQA (private)
 from prelude.base.foldable import mapM, mapM_
 from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
 from prelude.Control.Concurrent import getNumCapabilities
@@ -390,7 +391,7 @@ def _collector(local: LocalPool[T.Any], seconds: float) -> _threading.Timer:
 
 
 def _started(timer: _threading.Timer?) -> IO[None] = IO(
-    () => timer.start() if timer is not None else None
+    () => _start(timer) if timer is not None else None
 )
 
 

@@ -1,0 +1,500 @@
+"""
+Network.HTTP2.TLS.Client (the http2-tls package): clients of HTTP/2 over TLS
+(run), or over TCP (runH2C), and of anything else over TLS (runTLS).
+
+    @do
+    async def show_body(res: Response) -> IO[Unit]:
+        chunk = await getResponseBodyChunk(res)
+        return putStr(chunk.decode())
+
+    run(defaultSettings, "example.com", 443, (send, _aux) => (
+        send(requestNoBody(b"GET", b"/", []), show_body)
+    ))
+"""
+
+import ipaddress as _ipaddress
+import socket as _socket
+import ssl as _ssl
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Right, either, nothing,
+)
+from prelude.Control.Exception import try_
+from prelude.Control.Monad.STM import STM, atomically, orElse
+from prelude.Data.Maybe import fromMaybe
+import prelude.Network.HTTP2.Client.Internal as _Client
+from prelude.Network.HTTP2.Client.Internal import Client, ClientConfig
+from prelude.Network.HTTP.Semantics.Types import Authority
+from prelude.Network.HTTP2.H2.Types import (
+    ConnectionIsTimeout, defaultSettings as _http2Settings,
+)
+from prelude.Network.HTTP2.TLS.Internal import (
+    GivenUp, IOBackend, NEVER, PortNumber, Talker,
+)
+from prelude.Network.Run.Core import openClientSocketWith
+from prelude.Network.Socket import (
+    AI_ADDRCONFIG, AddrInfo, HostName, Socket, Stream, close, defaultHints, getAddrInfo,
+)
+
+from prelude.System.Timeout import timeout
+
+
+data Settings(
+    settingsValidateCert: bool = True,
+    settingsServerNameOverride: Maybe[HostName] = nothing,
+    settingsUseServerNameIndication: bool = True,
+    settingsCacheLimit: int = 64,
+    settingsConcurrentStreams: int = 64,
+    settingsStreamWindowSize: int = 262144,
+    settingsConnectionWindowSize: int = 16777216,
+    settingsMaxHeaderListSize: int = 65536,
+    settingsOpenClientSocket: (AddrInfo, STM[T.Any]) -> IO[
+        Either[T.Any, Socket]
+    ] = openClientSocketWith$([]),
+    settingsPingRateLimit: int = 10,
+    settingsEmptyFrameRateLimit: int = 4,
+    settingsSettingsRateLimit: int = 4,
+    settingsRstRateLimit: int = 33,
+    settingsRstBurstLimit: int = 100,
+    settingsTimeout: int = 0,
+    settingsTLSContext: () -> _ssl.SSLContext = _ssl.create_default_context,
+):
+    """
+    data Settings = Settings {
+        settingsValidateCert :: Bool,
+        settingsServerNameOverride :: Maybe HostName,
+            -- who the server has to be, if not who the authority says
+        settingsUseServerNameIndication :: Bool,
+            -- whether to tell the server who it has to be
+        settingsCacheLimit :: Int,    -- how many pushed responses to keep
+        settingsConcurrentStreams :: Int,
+        settingsStreamWindowSize :: Int,
+        settingsConnectionWindowSize :: Int,
+        settingsMaxHeaderListSize :: Int,
+        settingsOpenClientSocket :: AddrInfo -> STM g -> IO (Either g Socket),
+        settingsPingRateLimit, settingsEmptyFrameRateLimit,
+        settingsSettingsRateLimit, settingsRstRateLimit :: Int,
+            -- how many of each a server may send in a second
+        settingsRstBurstLimit :: Int,
+        settingsTimeout :: Int,       -- in seconds, or 0 for none
+        settingsTLSContext :: IO SSLContext
+            -- (here instead of Haskell's settings about certificates,
+            --  sessions, early data, and logging keys: for another authority,
+            --  () => ssl.create_default_context(cafile="ca.pem"))
+    }
+    """
+    __record_syntax__ = True
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+
+def defaultAuthority(host: HostName) -> Authority =
+    """
+    defaultAuthority :: HostName -> Authority
+    """
+    host
+
+
+def _authority_for(
+    standard: PortNumber,
+    host: HostName,
+    port: PortNumber,
+) -> Authority = (
+    defaultAuthority(host)
+    if port == standard
+    else f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+)
+
+
+def _host_of(authority: Authority) -> HostName:
+    """The host of an authority, without its port, or an IPv6 address's brackets."""
+    if authority.startswith("["):
+        return authority[1:].partition("]")[0]
+    host, _, port = authority.partition(":")
+    return authority if ":" in port else host
+
+
+def defaultClientConfig(settings: Settings, authority: Authority) -> ClientConfig =
+    """
+    defaultClientConfig :: Settings -> Authority -> ClientConfig
+    """
+    ClientConfig(
+        scheme=b"https",
+        authority=authority,
+        cacheLimit=settings.settingsCacheLimit,
+        connectionWindowSize=settings.settingsConnectionWindowSize,
+        settings=_http2Settings._replace(
+            maxConcurrentStreams=Just(settings.settingsConcurrentStreams),
+            initialWindowSize=settings.settingsStreamWindowSize,
+            maxHeaderListSize=Just(settings.settingsMaxHeaderListSize),
+            pingRateLimit=settings.settingsPingRateLimit,
+            emptyFrameRateLimit=settings.settingsEmptyFrameRateLimit,
+            settingsRateLimit=settings.settingsSettingsRateLimit,
+            rstRateLimit=settings.settingsRstRateLimit,
+            rstBurstLimit=settings.settingsRstBurstLimit,
+        ),
+    )
+
+
+# Connecting:
+
+
+def _connected(
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    stop: STM[T.Any],
+) -> Socket:
+    """A connection to the first of a host's addresses that accepts one."""
+    addresses = unIO(getAddrInfo(
+        Just(defaultHints._replace(addrFlags=[AI_ADDRCONFIG()], addrSocketType=Stream)),
+        Just(host),
+        Just(str(port)),
+    ))
+    return _any_of(settings, list(addresses), stop, nothing)
+
+
+def _any_of(
+    settings: Settings,
+    addresses: AddrInfo[],
+    stop: STM[T.Any],
+    failure: Maybe[OSError],
+) -> Socket:
+    opened = unIO(try_(settings.settingsOpenClientSocket(addresses[0], stop), OSError))
+    if opened `isinstance` Right:
+        return either(_raise, ident, opened.x)
+    # (if no address accepts it, how the first one failed is what's told)
+    first = fromMaybe(opened.x, failure)
+    if len(addresses) == 1:
+        raise first
+    return _any_of(settings, addresses[1:], stop, Just(first))
+
+
+def _is_address(host: HostName) -> bool:
+    try:
+        _ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
+def _context(settings: Settings, alpn: str, isNamed: bool) -> _ssl.SSLContext:
+    context = settings.settingsTLSContext()
+    if not (settings.settingsValidateCert and isNamed):
+        context.check_hostname = False  # NOQA (an SSLContext's options)
+    if not settings.settingsValidateCert:
+        context.verify_mode = _ssl.CERT_NONE  # NOQA (an SSLContext's options)
+    context.set_alpn_protocols([alpn])
+    return context
+
+
+def _opened(
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    giveUp: STM[T.Any],
+) -> Socket:
+    connecting = IO(() => _connected(settings, host, port, _stops(giveUp)))
+    if settings.settingsTimeout <= 0:
+        return unIO(connecting)
+    sock = unIO(timeout(settings.settingsTimeout * 1_000_000, connecting))
+    return sock.x if sock `isinstance` Just else _raise(ConnectionIsTimeout())
+
+
+def _raise(err: BaseException) -> T.Any:
+    raise err
+
+
+def _stops(giveUp: STM[T.Any]) -> STM[T.Any] = giveUp.__fmap__(_ => GivenUp())
+
+
+def _talking[A](
+    settings: Settings,
+    cconfig: ClientConfig,
+    host: HostName,
+    port: PortNumber,
+    alpn: str?,
+    giveUp: STM[T.Any],
+    action: Talker -> A,
+) -> A:
+    """Connects, by TLS if there's a name for the protocol, and runs an action."""
+    name = fromMaybe(
+        _host_of(cconfig.authority), settings.settingsServerNameOverride
+    )
+    # (without SNI, the ssl module can't check who the server is, unless by its address)
+    isNamed = settings.settingsUseServerNameIndication or _is_address(name)
+    context = None if alpn is None else _context(settings, alpn, isNamed)
+    sock = _opened(settings, host, port, giveUp)
+    try:
+        talker = Talker(
+            sock,
+            context,
+            settings.settingsTimeout,
+            options={"server_hostname": name} if isNamed else {},
+        )
+        try:
+            _shaken(talker, giveUp)
+            result = action(talker)
+            talker.finish()
+            return result
+        finally:
+            talker.close()
+    finally:
+        unIO(close(sock))
+
+
+def _shaken(talker: Talker, giveUp: STM[T.Any]) -> None:
+    try:
+        outcome = talker.handshake(giveUp)
+    except (TimeoutError, _socket.timeout) as err:  # (one and the same from 3.10)
+        raise ConnectionIsTimeout() from err
+    if outcome `isinstance` Left:
+        raise GivenUp()
+
+
+@do
+async def _giving_up[A, G](giveUp: STM[G], action: IO[A]) -> IO[Either[G, A]]:
+    """What the STM gave, if an action has been given up on for it."""
+    match await try_(action):
+        case Right(x):
+            return IO.__pure__(Right(x))
+        case Left(err):
+            why = await atomically(giveUp.__fmap__(Left) `orElse` STM.__pure__(None))
+            if why is None:
+                return IO(() => _raise(err))
+            return IO.__pure__(why)
+
+
+# HTTP/2:
+
+
+def _http2[A](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    isSecure: bool,
+    client: Client[A],
+    giveUp: STM[T.Any],
+) -> A:
+    schemed = cconfig._replace(scheme=b"https" if isSecure else b"http")
+
+    def act(talker: Talker) -> A:
+        talker.requireH2()
+        return either(
+            _gave => _raise(GivenUp()),
+            ident,
+            unIO(_Client.runWith(schemed, talker.config(), client, giveUp)),
+        )
+
+    return _talking(
+        settings, schemed, host, port, "h2" if isSecure else None, giveUp, act
+    )
+
+
+def run[A](
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+) -> IO[A] =
+    """
+    run :: Settings -> HostName -> PortNumber -> Client a -> IO a
+    -- HTTP/2 over TLS. It's a HandshakeFailed if the server doesn't know it
+    """
+    runWithConfig(
+        defaultClientConfig(settings, _authority_for(443, host, port)),
+        settings,
+        host,
+        port,
+        client,
+    )
+
+
+def runWithConfig[A](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+) -> IO[A] =
+    """
+    runWithConfig :: ClientConfig -> Settings -> HostName -> PortNumber -> Client a -> IO a
+    """
+    IO(() => _http2(cconfig, settings, host, port, True, client, NEVER))
+
+
+def runWith[A, G](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+    giveUp: STM[G],
+) -> IO[Either[G, A]] =
+    """
+    runWith :: ClientConfig -> Settings -> HostName -> PortNumber -> Client a -> STM g -> IO (Either g a)
+    -- until the STM doesn't retry any more, also while it connects
+    """
+    _giving_up(
+        giveUp, IO(() => _http2(cconfig, settings, host, port, True, client, giveUp))
+    )
+
+
+def runH2C[A](
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+) -> IO[A] =
+    """
+    runH2C :: Settings -> HostName -> PortNumber -> Client a -> IO a
+    -- HTTP/2 over TCP
+    """
+    runH2CWithConfig(
+        defaultClientConfig(settings, _authority_for(80, host, port)),
+        settings,
+        host,
+        port,
+        client,
+    )
+
+
+def runH2CWithConfig[A](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+) -> IO[A] =
+    """
+    runH2CWithConfig :: ClientConfig -> Settings -> HostName -> PortNumber -> Client a -> IO a
+    """
+    IO(() => _http2(cconfig, settings, host, port, False, client, NEVER))
+
+
+def runH2CWith[A, G](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    client: Client[A],
+    giveUp: STM[G],
+) -> IO[Either[G, A]] =
+    """
+    runH2CWith :: ClientConfig -> Settings -> HostName -> PortNumber -> Client a -> STM g -> IO (Either g a)
+    """
+    _giving_up(
+        giveUp, IO(() => _http2(cconfig, settings, host, port, False, client, giveUp))
+    )
+
+
+# Any protocol:
+
+
+def _tls[A](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: IOBackend -> IO[A],
+    giveUp: STM[T.Any],
+) -> IO[A] = IO(() => _talking(
+    settings, cconfig, host, port, alpn, giveUp, talker => unIO(action(talker.backend()))
+))
+
+
+def runTLS[A](
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: IOBackend -> IO[A],
+) -> IO[A] =
+    """
+    runTLS :: Settings -> HostName -> PortNumber -> ByteString -> (Context -> SockAddr -> SockAddr -> IO a) -> IO a
+    -- any protocol over TLS, by the name that ALPN has for it. (Here, an
+    --  IOBackend is what both clients and servers talk with)
+    """
+    runTLSWithConfig(
+        defaultClientConfig(settings, defaultAuthority(host)),
+        settings,
+        host,
+        port,
+        alpn,
+        action,
+    )
+
+
+def runTLSWithConfig[A](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: IOBackend -> IO[A],
+) -> IO[A] =
+    """
+    runTLSWithConfig :: ClientConfig -> Settings -> HostName -> PortNumber -> ByteString -> (Context -> SockAddr -> SockAddr -> IO a) -> IO a
+    """
+    _tls(cconfig, settings, host, port, alpn, action, NEVER)
+
+
+def runTLSWith[A, G](
+    cconfig: ClientConfig,
+    settings: Settings,
+    host: HostName,
+    port: PortNumber,
+    alpn: str,
+    action: IOBackend -> IO[A],
+    giveUp: STM[G],
+) -> IO[Either[G, A]] =
+    """
+    runTLSWith :: ClientConfig -> Settings -> HostName -> PortNumber -> ByteString -> (Context -> SockAddr -> SockAddr -> IO a) -> STM g -> IO (Either g a)
+    -- until the STM doesn't retry any more: also while it connects, and
+    --  while the action sends and receives
+    """
+    _giving_up(giveUp, _tls(
+        cconfig, settings, host, port, alpn, _stoppable$(giveUp, action), giveUp
+    ))
+
+
+def _stoppable[A](
+    giveUp: STM[T.Any],
+    action: IOBackend -> IO[A],
+    backend: IOBackend,
+) -> IO[A]:
+    """An action with a backend that gives up."""
+
+    def done(result: Either[T.Any, T.Any]) -> T.Any = either(
+        _gave => _raise(GivenUp()), ident, result
+    )
+
+    return action(backend._replace(
+        send=data => backend.sendWith(data, giveUp).__fmap__(done),
+        sendMany=pieces => backend.sendManyWith(pieces, giveUp).__fmap__(done),
+        recv=backend.recvWith(giveUp).__fmap__(done),
+    ))
+
+
+__all__ = [
+    "defaultAuthority",
+    "defaultClientConfig",
+    "defaultSettings",
+    "run",
+    "runH2C",
+    "runH2CWith",
+    "runH2CWithConfig",
+    "runTLS",
+    "runTLSWith",
+    "runTLSWithConfig",
+    "runWith",
+    "runWithConfig",
+    "Settings",
+]

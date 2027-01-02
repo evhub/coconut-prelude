@@ -1,0 +1,249 @@
+from prelude.base.types import ErrorCall, Just, Left, Right, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromJust
+import prelude.Network.GRPC.Spec.Compression as Compr
+from prelude.Network.GRPC.Spec.CustomMetadata import (
+    CustomMetadata,
+    buildCustomMetadata,
+    parseBinaryValue,
+    parseCustomMetadata,
+    safeCustomMetadata,
+    safeHeaderName,
+)
+from prelude.Network.GRPC.Spec.Headers import (
+    ContentTypeDefault,
+    ContentTypeOverride,
+    DoNotRetry,
+    MessageTypeDefault,
+    ProperTrailers,
+    RequestHeaders,
+    ResponseHeaders,
+    RetryAfter,
+    buildProperTrailers,
+    buildRequestHeaders,
+    buildResponseHeaders,
+    parseProperTrailers,
+    parseRequestHeaders,
+    parseResponseHeaders,
+    prettyInvalidHeaders,
+    statusInvalidHeaders,
+)
+from prelude.Network.GRPC.Spec.Messages import (
+    InboundMeta, OutboundMeta, buildMessage, parseMessage,
+)
+from prelude.Network.GRPC.Spec.PercentEncoding import decode, encode
+from prelude.Network.GRPC.Spec.RPC import Protobuf, RawRpc, rpcPath
+from prelude.Network.GRPC.Spec.Status import (
+    GrpcAborted,
+    GrpcUnauthenticated,
+    fromGrpcError,
+    fromGrpcStatus,
+    toGrpcError,
+    toGrpcStatus,
+)
+from prelude.Network.GRPC.Spec.Timeout import (
+    Hour,
+    Microsecond,
+    Millisecond,
+    Minute,
+    Nanosecond,
+    Second,
+    Timeout,
+    buildTimeout,
+    parseTimeout,
+    timeoutFromMicro,
+    timeoutToMicro,
+)
+from prelude.Network.GRPC.Spec.TraceContext import (
+    TraceContext, buildTraceContext, parseTraceContext,
+)
+from prelude.Test.QuickCheck import assertProperty, forAll, choose
+from prelude.tests.helpers import raised
+import pytest
+
+
+data Ping()
+
+
+rpc = Protobuf("test.Service", "Method", Ping, Ping)._replace(
+    rpcMessageType=Just(b"test.Ping")
+)
+
+
+def test_timeouts() -> None:
+    cases = [
+        (Timeout(Hour(), 1), b"1H", 3_600_000_000),
+        (Timeout(Minute(), 2), b"2M", 120_000_000),
+        (Timeout(Second(), 30), b"30S", 30_000_000),
+        (Timeout(Millisecond(), 5), b"5m", 5000),
+        (Timeout(Microsecond(), 7), b"7u", 7),
+        (Timeout(Nanosecond(), 1001), b"1001n", 2),
+    ]
+    assert [buildTimeout(t) for t, _, _ in cases] == [bs for _, bs, _ in cases]
+    assert [parseTimeout(bs) for _, bs, _ in cases] == [Right(t) for t, _, _ in cases]
+    assert [timeoutToMicro(t) for t, _, _ in cases] == [n for _, _, n in cases]
+    wrong = [b"", b"5", b"S", b"5X", b"-5S", b"123456789S", b"5 S"]
+    assert all([parseTimeout(bs) `isinstance` Left for bs in wrong])
+    assert raised(() => Timeout(Second(), 10**8)) `isinstance` ErrorCall
+
+
+def test_timeouts_from_microseconds() -> None:
+    def holds(micros: int) -> bool:
+        back = timeoutToMicro(timeoutFromMicro(micros))
+        return micros <= back <= micros * 1.0001 + 1
+
+    assertProperty(forAll(choose((0, 10**13)), holds))
+
+
+def test_percent_encoding() -> None:
+    cases = [("plain text!", b"plain text!"), ("100%", b"100%25"), ("é\n", b"%C3%A9%0A")]
+    assert [encode(text) for text, _ in cases] == [bs for _, bs in cases]
+    assert [decode(bs) for _, bs in cases] == [Right(text) for text, _ in cases]
+    assert decode(b"%ff") `isinstance` Left
+
+
+def test_header_names() -> None:
+    good = ["x", "x-y_z.1", "some-bin"]
+    assert [safeHeaderName(name) for name in good] == [Just(name) for name in good]
+    bad = ["", "X", "a b", "grpc-x", "te", "content-type", "user-agent", "é"]
+    assert {safeHeaderName(name) for name in bad} == {nothing}
+
+
+def test_custom_metadata() -> None:
+    binary = CustomMetadata("a-bin", b"\xfb\xff")
+    assert buildCustomMetadata(binary) == (mk(b"a-bin"), b"+/8")
+    assert parseCustomMetadata((mk(b"a-bin"), b"+/8=")) == Right(binary)
+    assert parseCustomMetadata((mk(b"a-bin"), b"*")) `isinstance` Left
+    assert CustomMetadata("a", b"  x ") == CustomMetadata("a", b"x")
+    assert safeCustomMetadata("a", b"\x01") == nothing
+    assert parseBinaryValue(b"") == Right(b"")
+    assert raised(() => CustomMetadata("Grpc", b"")) `isinstance` ErrorCall
+
+
+def test_messages() -> None:
+    meta = OutboundMeta()
+    plain = buildMessage(Compr.noCompression, meta, b"abc")
+    assert plain == b"\0\0\0\0\3abc"
+    long = b"a" * 1000
+    squeezed = buildMessage(Compr.gzip, meta, long)
+    assert squeezed[0] == 1 and len(squeezed) < 100
+    assert buildMessage(Compr.gzip, OutboundMeta(False), long)[0] == 0
+    assert buildMessage(Compr.gzip, meta, b"abc") == plain  # (it'd be longer)
+    parse = parseMessage$(Compr.gzip)
+    assert parse(plain + squeezed) == Just(
+        (Right((InboundMeta(nothing, 3), b"abc")), squeezed)
+    )
+    assert parse(squeezed) == Just(
+        (Right((InboundMeta(Just(len(squeezed) - 5), 1000), long)), b"")
+    )
+    assert {parse(plain[:n]) for n in range(len(plain))} == {nothing}
+
+
+def test_compression_is_negotiated() -> None:
+    ours = Compr.chooseFirst([Compr.gzip, Compr.deflate])
+    assert ours.choose(["deflate", "gzip"]).compressionId == "gzip"
+    assert ours.choose(["deflate"]).compressionId == "deflate"
+    assert ours.choose(["br"]).compressionId == "identity"
+    assert Compr.insist(Compr.gzip).choose(["identity"]).compressionId == "gzip"
+    assert [
+        x.decompress(x.compress(b"some" * 9)) for x in Compr.allSupportedCompression
+    ] == [b"some" * 9] * len(Compr.allSupportedCompression)
+
+
+def test_trace_contexts() -> None:
+    # (the example of OpenCensus' specification)
+    encoded = bytes([
+        0, 0, *range(64, 80), 1, *range(97, 105), 2, 1
+    ])
+    context = TraceContext(
+        Just(bytes(range(64, 80))), Just(bytes(range(97, 105))), Just(True)
+    )
+    assert buildTraceContext(context) == encoded
+    assert parseTraceContext(encoded) == Right(context)
+    assert parseTraceContext(b"\0") == Right(TraceContext())
+    assert parseTraceContext(b"\1") `isinstance` Left
+    assert parseTraceContext(b"\0\0ab") `isinstance` Left
+
+
+def test_statuses() -> None:
+    assert [fromGrpcError(fromJust(toGrpcError(n))) for n in range(1, 17)] == list(
+        range(1, 17)
+    )
+    assert [toGrpcError(n) for n in (0, 17)] == [nothing, nothing]
+    assert toGrpcStatus(0) == Just(nothing)
+    assert fromGrpcStatus(Just(GrpcAborted())) == 10
+    assert toGrpcStatus(16) == Just(Just(GrpcUnauthenticated()))
+
+
+def test_request_headers() -> None:
+    headers = RequestHeaders(
+        requestTimeout=Just(Timeout(Second(), 5)),
+        requestCompression=Just("gzip"),
+        requestAcceptCompression=Just(("gzip", "identity")),
+        requestContentType=Just(ContentTypeDefault()),
+        requestMessageType=Just(MessageTypeDefault()),
+        requestUserAgent=Just(b"me/1"),
+        requestIncludeTE=True,
+        requestTraceContext=Just(TraceContext(traceContextOptions=Just(False))),
+        requestPreviousRpcAttempts=Just(2),
+        requestMetadata=(CustomMetadata("a", b"1"), CustomMetadata("b-bin", b"\0")),
+    )
+    built = buildRequestHeaders(rpc, headers)
+    assert dict(built) == {
+        mk(name): value for name, value in [
+            (b"grpc-timeout", b"5S"),
+            (b"grpc-encoding", b"gzip"),
+            (b"grpc-accept-encoding", b"gzip,identity"),
+            (b"content-type", b"application/grpc+proto"),
+            (b"grpc-message-type", b"test.Ping"),
+            (b"user-agent", b"me/1"),
+            (b"te", b"trailers"),
+            (b"grpc-trace-bin", b"AAIA"),
+            (b"grpc-previous-rpc-attempts", b"2"),
+            (b"a", b"1"),
+            (b"b-bin", b"AA"),
+        ]
+    }
+    assert parseRequestHeaders(rpc, built) == headers
+    assert rpcPath(rpc) == b"/test.Service/Method"
+
+
+def test_content_types() -> None:
+    read = value => parseRequestHeaders(rpc, [(mk(b"content-type"), value)])
+    assert read(b"application/grpc").requestContentType `isinstance` Just
+    assert read(b"application/grpc+proto").requestContentType == Just(
+        ContentTypeDefault()
+    )
+    assert read(b"application/grpc+json").requestContentType == Just(
+        ContentTypeOverride(b"application/grpc+json")
+    )
+    wrong = read(b"text/html").requestInvalid
+    assert len(wrong) == 1
+    assert statusInvalidHeaders(wrong).statusCode == 415
+    assert b"text/html" in prettyInvalidHeaders(wrong)
+
+
+def test_response_headers() -> None:
+    raw = RawRpc("Test", "raw")
+    headers = ResponseHeaders(
+        responseCompression=Just("gzip"),
+        responseAcceptCompression=Just(("gzip",)),
+        responseContentType=Just(ContentTypeDefault()),
+        responseTrailerNames=Just(("a", "b")),
+        responseMetadata=(CustomMetadata("x", b"y"),),
+    )
+    assert parseResponseHeaders(raw, buildResponseHeaders(raw, headers)) == Right(
+        headers
+    )
+    assert parseResponseHeaders(raw, []) `isinstance` Left
+
+
+@pytest.mark.parametrize("trailers", [
+    ProperTrailers(),
+    ProperTrailers(Just(GrpcAborted()), Just("why é%"), Just(b"\0\1")),
+    ProperTrailers(properTrailersPushback=Just(RetryAfter(50))),
+    ProperTrailers(properTrailersPushback=Just(DoNotRetry())),
+    ProperTrailers(properTrailersMetadata=(CustomMetadata("x-bin", b"y"),)),
+])
+def test_trailers(trailers):
+    assert parseProperTrailers(rpc, buildProperTrailers(trailers)) == trailers

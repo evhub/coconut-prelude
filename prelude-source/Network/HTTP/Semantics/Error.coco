@@ -1,0 +1,133 @@
+"""
+Network.HTTP.Semantics.Error: what an error code means, whichever version of HTTP it's
+from. (The exceptions themselves are Network.HTTP2.Client's HTTP2Error.)
+
+from prelude.Network.HTTP.Semantics.Error import http2ErrorCode, http3ErrorCode
+
+http2ErrorCode(0x7).errorKind     # Refused()
+http3ErrorCode(0x10b).errorKind   # Refused()
+"""
+
+import typing as T
+
+
+union ErrorKind:
+    """
+    data ErrorKind
+        = NotAnError | ProtocolViolation | CompressionFailure | InternalFailure
+        | Refused       -- nothing was done, so the request can be sent again
+        | Cancelled | Incomplete | MalformedMessage | ConnectFailure | ExcessiveLoad
+        | VersionFallback | SecurityFailure | TransportFailure | UnknownCode
+    """
+    data NotAnError()
+    data ProtocolViolation()
+    data CompressionFailure()
+    data InternalFailure()
+    data Refused()
+    data Cancelled()
+    data Incomplete()
+    data MalformedMessage()
+    data ConnectFailure()
+    data ExcessiveLoad()
+    data VersionFallback()
+    data SecurityFailure()
+    data TransportFailure()
+    data UnknownCode()
+
+
+union ErrorSpace:
+    """
+    data ErrorSpace = HTTP2 | HTTP3 | QUICTransport
+    """
+    data HTTP2()
+    data HTTP3()
+    data QUICTransport()
+
+
+data HTTPErrorCode(errorKind: ErrorKind, errorSpace: ErrorSpace, errorValue: int):
+    """
+    data HTTPErrorCode = HTTPErrorCode {
+        errorKind :: ErrorKind,
+        errorSpace :: ErrorSpace,
+        errorValue :: Word64
+    }
+    """
+    __record_syntax__ = True
+
+
+_HTTP2: T.Mapping[int, ErrorKind] = fd{
+    0x0: NotAnError(),
+    0x1: ProtocolViolation(),
+    0x2: InternalFailure(),
+    **{n: ProtocolViolation() for n in range(0x3, 0x7)},
+    0x7: Refused(),
+    0x8: Cancelled(),
+    0x9: CompressionFailure(),
+    0xA: ConnectFailure(),
+    0xB: ExcessiveLoad(),
+    0xC: SecurityFailure(),
+    0xD: VersionFallback(),
+}
+
+_HTTP3: T.Mapping[int, ErrorKind] = fd{
+    0x100: NotAnError(),
+    0x101: ProtocolViolation(),
+    0x102: InternalFailure(),
+    **{n: ProtocolViolation() for n in range(0x103, 0x10B)},
+    0x107: ExcessiveLoad(),
+    0x10B: Refused(),
+    0x10C: Cancelled(),
+    0x10D: Incomplete(),
+    0x10E: MalformedMessage(),
+    0x10F: ConnectFailure(),
+    0x110: VersionFallback(),
+    **{n: CompressionFailure() for n in range(0x200, 0x203)},
+}
+
+
+def http2ErrorCode(code: int) -> HTTPErrorCode =
+    """
+    http2ErrorCode :: Word64 -> HTTPErrorCode
+    """
+    HTTPErrorCode(_HTTP2.get(code, UnknownCode()), HTTP2(), code)
+
+
+def http3ErrorCode(code: int) -> HTTPErrorCode =
+    """
+    http3ErrorCode :: Word64 -> HTTPErrorCode
+    """
+    HTTPErrorCode(_HTTP3.get(code, UnknownCode()), HTTP3(), code)
+
+
+def quicTransportErrorCode(code: int) -> HTTPErrorCode =
+    """
+    quicTransportErrorCode :: Word64 -> HTTPErrorCode
+    """
+    HTTPErrorCode(TransportFailure() if code else NotAnError(), QUICTransport(), code)
+
+
+__all__ = [
+    "Cancelled",
+    "CompressionFailure",
+    "ConnectFailure",
+    "ErrorKind",
+    "ErrorSpace",
+    "ExcessiveLoad",
+    "HTTP2",
+    "http2ErrorCode",
+    "HTTP3",
+    "http3ErrorCode",
+    "HTTPErrorCode",
+    "Incomplete",
+    "InternalFailure",
+    "MalformedMessage",
+    "NotAnError",
+    "ProtocolViolation",
+    "QUICTransport",
+    "quicTransportErrorCode",
+    "Refused",
+    "SecurityFailure",
+    "TransportFailure",
+    "UnknownCode",
+    "VersionFallback",
+]

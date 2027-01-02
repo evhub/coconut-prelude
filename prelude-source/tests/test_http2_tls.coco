@@ -1,0 +1,236 @@
+"""Tests of Network.HTTP2.TLS, after http2-tls' own."""
+
+import contextlib
+import socket as _socket
+import ssl
+import time
+import typing as T
+
+import pytest
+
+from prelude.base.classes import seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently
+from prelude.Control.Concurrent.STM.TVar import registerDelay
+from prelude.Control.Monad.STM import STM, check, readTVar
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.Maybe import fromMaybe
+import prelude.Network.HTTP2.Client as H
+from prelude.Network.HTTP2.H2.Types import ConnectionIsTimeout
+import prelude.Network.HTTP2.Server as HS
+import prelude.Network.HTTP2.TLS.Client as C
+from prelude.Network.HTTP2.TLS.Internal import HandshakeFailed
+import prelude.Network.HTTP2.TLS.Server as S
+from prelude.Network.Socket.Types import Socket
+from prelude.tests.helpers import certificate, raised
+from prelude.tests.http2_helpers import eventually, get, server, status_and_body, text
+
+
+def _told(req: HS.Request, _aux: T.Any, respond: T.Any) -> IO[T.Any] = respond(text(
+    fromMaybe(b"", HS.requestScheme(req))
+    + b" "
+    + fromMaybe("", HS.requestAuthority(req)).encode()
+), [])
+
+
+@pytest.fixture(scope="module")
+def creds(tmp_path_factory):
+    return S.Credentials(*certificate(tmp_path_factory.mktemp("certificate")))
+
+
+@pytest.fixture(scope="module")
+def trusting(creds):
+    return C.defaultSettings._replace(
+        settingsTLSContext=() => ssl.create_default_context(cafile=creds.certFile)
+    )
+
+
+@contextlib.contextmanager
+def _running(run: Socket -> IO[T.Any]) -> T.Any:
+    listener = _socket.create_server(("127.0.0.1", 0))
+    thread = unIO(forkIO(run(Socket(listener))))
+    try:
+        yield listener.getsockname()[1]
+    finally:
+        unIO(killThread(thread))
+        listener.close()
+
+
+def _asking(path: bytes = b"/") -> T.Any = (send, _aux) => send(
+    get(path), status_and_body
+)
+
+
+def test_tls(creds, trusting):
+    with _running(s => S.runWithSocket(S.defaultSettings, creds, s, server)) as port:
+        assert unIO(C.run(trusting, "localhost", port, _asking())) == (200, b"Hello!")
+        body = bytes(range(256)) * 2000
+        # (both ways at once)
+        assert unIO(C.run(trusting, "localhost", port, (send, _aux) => mapConcurrently(
+            _ => send(
+                H.requestBuilder(b"POST", b"/echo", [], byteString(body)),
+                status_and_body,
+            ),
+            [1, 2, 3],
+        ))) |> list == [(200, body)] * 3
+
+
+def test_authority(creds, trusting):
+    with _running(s => S.runWithSocket(S.defaultSettings, creds, s, _told)) as port:
+        def asked(run: T.Any) -> T.Any = unIO(run("localhost", port, _asking()))
+        assert asked(C.run$(trusting)) == (200, b"https localhost:%d" % port)
+        assert asked(C.runWithConfig$(
+            C.defaultClientConfig(trusting, "localhost"), trusting
+        )) == (200, b"https localhost")
+        # the name to check is the authority's, or another if there is one
+        elsewhere = C.defaultClientConfig(trusting, "example.com:443")
+        assert raised(() => asked(C.runWithConfig$(elsewhere, trusting))) `isinstance` (
+            ssl.SSLCertVerificationError
+        )
+        overridden = trusting._replace(settingsServerNameOverride=Just("localhost"))
+        assert asked(C.runWithConfig$(elsewhere, overridden)) == (
+            200, b"https example.com:443"
+        )
+
+
+def test_certificates(creds, trusting):
+    settings = C.defaultSettings
+    with _running(s => S.runWithSocket(S.defaultSettings, creds, s, server)) as port:
+        def asked(settings: C.Settings) -> T.Any = unIO(
+            C.run(settings, "localhost", port, _asking())
+        )
+
+        assert raised(() => asked(settings)) `isinstance` ssl.SSLCertVerificationError
+        assert asked(settings._replace(settingsValidateCert=False)) == (200, b"Hello!")
+        # (without a name, the server is still one that's trusted)
+        assert asked(trusting._replace(settingsUseServerNameIndication=False)) == (
+            200, b"Hello!"
+        )
+
+
+def test_h2c():
+    with _running(s => S.runH2CWithSocket(S.defaultSettings, s, _told)) as port:
+        assert unIO(C.runH2C(C.defaultSettings, "127.0.0.1", port, _asking())) == (
+            200, b"http 127.0.0.1:%d" % port
+        )
+
+
+def _echoes(backend: T.Any) -> IO[T.Any] = backend.recv.__bind__(
+    piece => backend.send(piece) `seqM` _echoes(backend) if piece else IO.__pure__(())
+)
+
+
+def test_other_protocols(creds, trusting):
+    with _running(s => S.runTLSWithSocket(
+        S.defaultSettings, creds, s, "echo", _echoes
+    )) as port:
+        assert unIO(C.runTLS(trusting, "localhost", port, "echo", backend => (
+            backend.sendMany([b"hel", b"lo"]) `seqM` backend.recv
+        ))) == b"hello"
+        # a server or a client that doesn't say that it knows HTTP/2 is refused
+        assert raised(
+            () => unIO(C.run(trusting, "localhost", port, _asking()))
+        ) `isinstance` (HandshakeFailed, ssl.SSLError)
+
+
+def test_clients_without_http2(creds):
+    told = []
+    settings = S.defaultSettings._replace(
+        settingsOnException=(_peer, err) => IO(() => told.append(err) ?? ())  # NOQA (so that the test can look at it)
+    )
+    context = ssl.create_default_context(cafile=creds.certFile)
+    with _running(s => S.runWithSocket(settings, creds, s, server)) as port:
+        with _socket.create_connection(("127.0.0.1", port), 5) as sock:
+            with context.wrap_socket(sock, server_hostname="localhost") as tls:
+                assert tls.recv(100) == b""
+        assert eventually(() => told)
+        assert told[0] `isinstance` HandshakeFailed
+
+
+def _after(seconds: float) -> STM[T.Any] = (
+    readTVar(unIO(registerDelay(int(seconds * 1_000_000)))).__bind__(check).__fmap__(
+        const("enough")
+    )
+)
+
+
+def _config(settings: C.Settings) -> C.ClientConfig = C.defaultClientConfig(
+    settings, "localhost"
+)
+
+
+def test_giving_up(creds, trusting):
+    with _running(s => S.runWithSocket(S.defaultSettings, creds, s, server)) as port:
+        runWith = C.runWith$(_config(trusting), trusting, "localhost", port)
+        assert unIO(runWith(_asking(b"/slow/60000"), _after(0.3))) == Left("enough")
+        assert unIO(runWith(_asking(), _after(20))) == Right((200, b"Hello!"))
+
+
+@contextlib.contextmanager
+def _silence() -> T.Any:
+    """A server that accepts connections, and says nothing."""
+    with _socket.create_server(("127.0.0.1", 0)) as listener:
+        yield listener.getsockname()[1]
+
+
+def test_silent_servers(trusting):
+    """It doesn't wait for a handshake forever."""
+    with _silence() as port:
+        began = time.monotonic()
+        brief = trusting._replace(settingsTimeout=1)
+        assert raised(
+            () => unIO(C.run(brief, "localhost", port, _asking()))
+        ) `isinstance` ConnectionIsTimeout
+        assert unIO(C.runWith(
+            _config(trusting), trusting, "localhost", port, _asking(), _after(0.3)
+        )) == Left("enough")
+        assert unIO(C.runTLSWith(
+            _config(trusting), trusting, "localhost", port, "echo", .recv, _after(0.3)
+        )) == Left("enough")
+        assert time.monotonic() - began < 15
+
+
+def test_silent_clients(creds):
+    settings = S.defaultSettings._replace(settingsTimeout=1)
+    with _running(s => S.runWithSocket(settings, creds, s, server)) as port:
+        with _socket.create_connection(("127.0.0.1", port), 20) as sock:
+            assert sock.recv(100) == b""
+
+
+def test_giving_up_on_what_is_read(creds, trusting):
+    with _running(s => S.runTLSWithSocket(
+        S.defaultSettings, creds, s, "echo", .recv
+    )) as port:
+        assert unIO(C.runTLSWith(
+            _config(trusting), trusting, "localhost", port, "echo", .recv, _after(0.5)
+        )) == Left("enough")
+
+
+def test_shutdown(creds, trusting):
+    """Whatever has been asked for is answered before the server ends."""
+    stops: T.List[IO[T.Any]] = []
+    ended = []
+    settings = S.defaultSettings._replace(
+        settingsInstallShutdownHandler=stop => IO(() => stops.append(stop) ?? ())  # NOQA (so that the test can stop it)
+    )
+    with _running(s => S.runWithSocket(settings, creds, s, server).__bind__(
+        _ => IO(() => ended.append(True))  # NOQA (so that the test can look at it)
+    )) as port:
+        assert unIO(C.run(trusting, "localhost", port, (send, _aux) => mapConcurrently(ident, [
+            send(get(b"/slow/500"), status_and_body),
+            threadDelay(200_000) `seqM` IO(() => unIO(stops[0])),
+        ])))[0] == (200, b"slow")
+        assert eventually(() => ended)
+
+
+def test_servers_that_do_not_answer() -> None:
+    with _socket.create_server(("127.0.0.1", 0)) as silent:
+        err = raised(() => unIO(C.run(
+            C.defaultSettings._replace(settingsTimeout=1),
+            "127.0.0.1",
+            silent.getsockname()[1],
+            (_send, _aux) => IO.__pure__(()),
+        )))
+    assert err `isinstance` ConnectionIsTimeout

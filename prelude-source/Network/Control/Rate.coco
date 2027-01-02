@@ -1,0 +1,52 @@
+"""
+Network.Control.Rate (the network-control package): how often something
+happens, to do something about a peer that overdoes it.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+
+
+data Rate(ref: IORef[(int; float)]):
+    """
+    newtype Rate
+    -- how many there were since when
+    """
+
+
+#: newRate :: IO Rate
+newRate: IO[Rate] = (
+    IO(_time.monotonic).__bind__(now => newIORef((0, now))).__fmap__(Rate)
+)
+
+
+def _added(n: int, now: float, counter: (int; float)) -> ((int; float); int) = (
+    ((n, now), n)
+    if now - counter[1] > 1
+    else ((counter[0] + n, counter[1]), counter[0] + n)
+)
+
+
+def addRate(rate: Rate, n: int) -> IO[int] =
+    """
+    addRate :: Rate -> Int -> IO Int
+    -- how many there have been in about a second, with these
+    """
+    IO(_time.monotonic).__bind__(now => atomicModifyIORef(rate.ref, _added$(n, now)))
+
+
+def getRate(rate: Rate) -> IO[int] =
+    """
+    getRate :: Rate -> IO Int
+    """
+    addRate(rate, 1)
+
+
+__all__ = [
+    "addRate",
+    "getRate",
+    "newRate",
+    "Rate",
+]

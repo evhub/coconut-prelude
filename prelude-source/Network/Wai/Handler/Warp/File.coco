@@ -1,0 +1,208 @@
+"""
+Network.Wai.Handler.Warp.File: which part of a file to answer a request with.
+"""
+
+import email.utils as _email
+import os as _os
+import typing as T
+
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import (
+    ByteRange,
+    ByteRangeFrom,
+    ByteRangeFromTo,
+    ByteRangeSuffix,
+    Header,
+    ResponseHeaders,
+    hAcceptRanges,
+    hContentLength,
+    hContentRange,
+    hIfMatch,
+    hIfModifiedSince,
+    hIfNoneMatch,
+    hIfRange,
+    hIfUnmodifiedSince,
+    hLastModified,
+    hRange,
+    hTransferEncoding,
+    parseByteRanges,
+)
+from prelude.Network.HTTP.Types.Status import (
+    Status,
+    notFound404,
+    notModified304,
+    ok200,
+    partialContent206,
+    preconditionFailed412,
+    requestedRangeNotSatisfiable416,
+)
+from prelude.Network.Wai import FilePart, Request, Response, responseLBS
+from prelude.Network.Wai.Handler.Warp.Settings import plainText
+from prelude.base.classes import bind
+from prelude.base.types import Just, Maybe, maybe, nothing
+
+
+# Headers:
+
+
+def addHeader(name: T.Any, value: bytes, headers: ResponseHeaders) -> ResponseHeaders =
+    """With the header, unless the application gave its own."""
+    (
+        headers
+        if any(other == name for other, _value in headers)
+        else [*headers, (name, value)]
+    )
+
+
+def without(names: T.Any$[], headers: ResponseHeaders) -> ResponseHeaders = [
+    header for header in headers if header[0] not in names
+]
+
+
+# Files:
+
+
+def httpDate(seconds: float) -> bytes = _email.formatdate(
+    seconds, usegmt=True
+).encode()
+
+
+def _seconds_in(name: T.Any, headers: Header[]) -> int?:
+    """The time in a header, if it's there and it's a time."""
+    parsed = _email.parsedate_tz(
+        maybe(b"", ident, lookup(name, headers)).decode("latin-1")
+    )
+    return int(_email.mktime_tz(parsed)) if parsed is not None else None
+
+
+#: a status, and, if there's a body, the part of the file that it is
+type _FileAnswer = (Status; FilePart?)
+
+
+case def _range_of:
+    """The first position, and the one after the last, of a range."""
+    type(byte_range: ByteRange, size: int) -> (int; int)
+    case(ByteRangeFrom(start), size) = (start, size)
+    case(ByteRangeFromTo(start, end), size) = (start, min(size, end + 1))
+    case(ByteRangeSuffix(length), size) = (max(0, size - length), size)
+
+
+def _answer_range(header: Maybe[bytes], size: int) -> _FileAnswer:
+    """Only the first of the ranges, if there are several, as Warp does."""
+    match header `bind` parseByteRanges:
+        case Just([first, *_]):
+            start, end = _range_of(first, size)
+            if start >= end:
+                return (requestedRangeNotSatisfiable416, None)
+            return (
+                ok200 if (start, end) == (0, size) else partialContent206,
+                FilePart(start, end - start, size),
+            )
+        case _:
+            return (requestedRangeNotSatisfiable416, None)
+
+
+def answerFile(req: Request, size: int, modified: int) -> _FileAnswer:
+    """What to send of a file, going by what the client says it has already."""
+    headers = req.requestHeaders
+    has = name => lookup(name, headers) != nothing
+    is_get = req.requestMethod == b"GET"
+    unmodified_since = _seconds_in(hIfUnmodifiedSince, headers)
+    modified_since = _seconds_in(hIfModifiedSince, headers)
+    whole = (ok200, FilePart(0, size, size))
+    if (
+        unmodified_since is not None
+        and not has(hIfMatch)
+        and unmodified_since < modified
+    ):
+        return (preconditionFailed412, None)
+    if (
+        modified_since is not None
+        and not has(hIfNoneMatch)
+        and (is_get or req.requestMethod == b"HEAD")
+        and modified_since >= modified
+    ):
+        return (notModified304, None)
+    if (
+        not has(hRange)
+        or not is_get
+        or (has(hIfRange) and _seconds_in(hIfRange, headers) != modified)
+    ):
+        return whole
+    return _answer_range(lookup(hRange, headers), size)
+
+
+def partHeaders(part: FilePart, headers: ResponseHeaders) -> ResponseHeaders:
+    offset, length, size = part
+    others = [
+        *without((hContentLength, hTransferEncoding, hAcceptRanges), headers),
+        (hAcceptRanges, b"bytes"),
+        (hContentLength, b"%d" % length),
+    ]
+    return (
+        others
+        if length == size
+        else [
+            *others,
+            (hContentRange, b"bytes %d-%d/%d" % (offset, offset + length - 1, size)),
+        ]
+    )
+
+
+def answeredFile(
+    req: Request,
+    status: Status,
+    headers: ResponseHeaders,
+    path: str,
+    part: Maybe[FilePart],
+) -> (Status; ResponseHeaders; FilePart?)?:
+    """
+    The status and headers of an answer with a file, and the part of the file
+    that's its body, if it has one; or None if there's no such file.
+    """
+    try:
+        stat = _os.stat(path)
+        with open(path, "rb"): pass
+    except OSError:
+        return None
+    if part `isinstance` Just:
+        return (status, partHeaders(part.x, headers), part.x)
+    modified = int(stat.st_mtime)
+    # (what the client has only matters if this would have been a success)
+    answer, chosen = (
+        answerFile(req, stat.st_size, modified) if status == ok200
+        else (status, FilePart(0, stat.st_size, stat.st_size))
+    )
+    dated = addHeader(hLastModified, httpDate(modified), headers)
+    return (
+        (answer, partHeaders(chosen, dated), chosen)
+        if chosen is not None
+        else (
+            answer,
+            [
+                *without((hContentLength, hTransferEncoding), dated),
+                *(
+                    [(hContentRange, b"bytes */%d" % stat.st_size)]
+                    if answer == requestedRangeNotSatisfiable416
+                    else []
+                ),
+                *([] if answer == notModified304 else [(hContentLength, b"0")]),
+            ],
+            None,
+        )
+    )
+
+
+#: what's answered if there's no such file
+fileNotFound: Response = responseLBS(notFound404, plainText, b"File not found")
+
+
+__all__ = [
+    "addHeader",
+    "answeredFile",
+    "answerFile",
+    "fileNotFound",
+    "httpDate",
+    "partHeaders",
+    "without",
+]

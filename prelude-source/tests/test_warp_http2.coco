@@ -1,0 +1,409 @@
+"""Tests of HTTP/2 in Network.Wai.Handler.Warp."""
+
+import contextlib
+import shutil
+import subprocess
+import time
+import typing as T
+
+import pytest
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.HTTP.Semantics.Types import NextTrailersMaker, Trailers
+from prelude.Network.HTTP.Types.Header import hContentType, hRange
+from prelude.Network.HTTP.Types.Status import ok200, status200
+from prelude.Network.Wai import (
+    Request, Response, responseBuilder, responseFile, responseLBS, responseStream,
+)
+import prelude.Network.HTTP2.Client as C
+from prelude.Network.HTTP2.Frame import FrameRSTStream, ProtocolError
+import prelude.Network.Wai.Handler.Warp as Warp
+from prelude.Network.Wai.Handler.WarpTLS import runTLSSocket, tlsSettings
+from prelude.tests.helpers import certificate
+from prelude.tests.http2_helpers import (
+    asking,
+    connected,
+    data,
+    described,
+    eventually,
+    exchanged,
+    fields,
+    frames_until,
+    get,
+    goodbye,
+    headers,
+    status_and_body,
+)
+
+
+_LINK = (mk(b"Link"), b"</style.css>; rel=preload")
+
+
+def _plain(body: bytes) -> Response = responseLBS(
+    status200, [(hContentType, b"text/plain")], body
+)
+
+
+def _described(req: Request) -> str = (
+    f"{req.requestMethod.decode()} {req.httpVersion} {list(req.pathInfo)}"
+    + f" {req.rawQueryString.decode()} {req.isSecure}"
+    + f" {fromMaybe(b'', req.requestHeaderHost).decode()}"
+)
+
+
+@do
+async def _whole(req: Request) -> IO[bytes]:
+    piece = await req.requestBody
+    return IO.__pure__(piece) if not piece else _whole(req).__fmap__((piece+.))
+
+
+def _last_trailers(piece: Maybe[bytes]) -> IO[T.Any] = IO.__pure__(
+    Trailers([(mk(b"x-end"), b"yes")])
+    if piece `isinstance` Nothing
+    else NextTrailersMaker(_last_trailers)
+)
+
+
+@do
+async def _raising(write: T.Any, flush: IO) -> IO[T.Any]:
+    await write(b"some of it")
+    await flush
+    raise ValueError("no more")
+
+
+def _app(folder: T.Any, req: Request, respond: T.Any) -> IO[T.Any]:
+    style = str(folder / "style.css")
+    match list(req.pathInfo):
+        case ["request"]:
+            return respond(_plain(_described(req).encode()))
+        case ["echo"]:
+            return _whole(req).__bind__(body => respond(_plain(body)))
+        case ["length"]:
+            return respond(_plain(repr(req.requestBodyLength).encode()))
+        case ["stream"]:
+            return respond(responseStream(ok200, [], (write, flush) => (
+                write(byteString(b"first ")) `seqM` flush `seqM` write(b"second")
+            )))
+        case ["file"]:
+            return respond(responseFile(ok200, [], style, nothing))
+        case ["no-file"]:
+            return respond(responseFile(ok200, [], str(folder / "missing"), nothing))
+        case ["push"]:
+            push = Warp.defaultPushPromise._replace(
+                promisedPath=b"/style.css",
+                promisedFile=style,
+                promisedResponseHeaders=[(hContentType, b"text/css")],
+            )
+            return Warp.setHTTP2Data(req, Just(
+                Warp.defaultHTTP2Data._replace(http2dataPushPromise=[push])
+            )) `seqM` respond(_plain(b"pushing"))
+        case ["trailers"]:
+            return Warp.modifyHTTP2Data(req, _before => Just(
+                Warp.defaultHTTP2Data._replace(http2dataTrailers=_last_trailers)
+            )) `seqM` respond(_plain(b"with an end"))
+        case ["hints"]:
+            return req.requestSendEarlyHints([_LINK]) `seqM` respond(_plain(b"styled"))
+        case ["slow"]:
+            return threadDelay(300_000) `seqM` respond(_plain(b"slow"))
+        case ["raise"]:
+            raise ValueError("as asked")
+        case ["raise-body"]:
+            return respond(responseStream(ok200, [], _raising))
+        case ["silent"]:
+            return IO.__pure__(())
+        case ["connection"]:
+            return respond(responseBuilder(
+                ok200,
+                [(mk(b"Connection"), b"close"), (mk(b"X-Mine"), b"1")],
+                byteString(b""),
+            ))
+        case _:
+            return respond(_plain(b"Hello!"))
+
+
+@pytest.fixture
+def folder(tmp_path):
+    (tmp_path / "style.css").write_bytes(b"body { color: teal }")
+    return tmp_path
+
+
+@pytest.fixture
+def told():
+    return []
+
+
+@pytest.fixture
+def server(folder, told):
+    settings = (
+        Warp.defaultSettings
+        |> Warp.setOnException$((_, err) => IO(() => told.append(repr(err)) ?? ()))  # NOQA (so that tests can look at it)
+        |> Warp.setLogger$((req, status, size) => IO(() => told.append(
+            (req.rawPathInfo, status.statusCode, size)
+        ) ?? ()))  # NOQA (as above)
+        |> Warp.setServerPushLogger$((req, path, size) => IO(() => told.append(
+            ("push", req.rawPathInfo, path, size)
+        ) ?? ()))  # NOQA (as above)
+    )
+    port, sock = unIO(Warp.openFreePort())
+    thread = unIO(forkIO(Warp.runSettingsSocket(settings, sock, _app$(folder))))
+    yield port
+    unIO(killThread(thread))
+
+
+def _asked(
+    port: int,
+    *paths: bytes,
+) -> T.Any[] = asking(port, (send, _aux) => mapConcurrently(
+    path => send(get(path), status_and_body), list(paths)
+))
+
+
+def test_requests(server, told):
+    assert _asked(
+        server,
+        b"/request?a=1&b",
+        b"/stream",
+        b"/file",
+        b"/no-file",
+        b"/other",
+        b"/length",
+    ) == [
+        (200, b"GET HTTP/2.0 ['request'] ?a=1&b False localhost"),
+        (200, b"first second"),
+        (200, b"body { color: teal }"),
+        (404, b"File not found"),
+        (200, b"Hello!"),
+        (200, b"KnownLength(size=0)"),
+    ]
+    assert sorted(path for path, _, _ in told) == [
+        b"/file", b"/length", b"/no-file", b"/other", b"/request", b"/stream"
+    ]
+
+
+@pytest.mark.parametrize("size", (0, 1, 70_000, 400_000))
+def test_bodies(server, size):
+    body = bytes(i % 251 for i in range(size))
+    assert asking(server, (send, _aux) => send(
+        C.requestBuilder(b"POST", b"/echo", [], byteString(body)), status_and_body
+    )) == (200, body)
+
+
+def test_many_requests(server):
+    began = time.monotonic()
+    assert _asked(server, *(b"/slow",) * 10) == [(200, b"slow")] * 10
+    # (they don't wait for each other)
+    assert time.monotonic() - began < 2.5
+
+
+@pytest.mark.parametrize("given, status, body", (
+    ([(hRange, b"bytes=7-11")], 206, b"color"),
+    ([(hRange, b"bytes=100-")], 416, b""),
+    ([(mk(b"If-Modified-Since"), b"Fri, 01 Jan 2100 00:00:00 GMT")], 304, b""),
+))
+def test_parts_of_files(server, given, status, body):
+    assert asking(server, (send, _aux) => send(
+        get(b"/file", b"GET", *given), status_and_body
+    )) == (status, body)
+
+
+def _headers_of(res: C.Response) -> T.Any = {
+    token.tokenKey: value for token, value in C.responseHeaders(res)[0]
+}
+
+
+def test_headers(server):
+    """The server adds its own, and those that are about connections are left out."""
+
+    def asked(path: bytes, method: bytes = b"GET") -> T.Any = asking(
+        server, (send, _aux) => send(
+            get(path, method),
+            res => status_and_body(res).__fmap__((,)$(_headers_of(res))),
+        )
+    )
+
+    given, (_, _) = asked(b"/connection")
+    assert given[mk(b"x-mine")] == b"1" and mk(b"connection") not in given
+    assert given[mk(b"server")].startswith(b"Warp/") and mk(b"date") in given
+    file, answer = asked(b"/file", b"HEAD")
+    assert answer == (200, b"") and file[mk(b"content-length")] == b"20"
+    assert mk(b"last-modified") in file
+    assert asked(b"/other", b"HEAD")[1] == (200, b"")
+
+
+def test_push(server, told):
+    """A file that's sent before it's asked for."""
+
+    @do
+    async def client(send: T.Any, _aux: T.Any) -> IO[T.Any]:
+        page = await send(get(b"/push"), status_and_body)
+        style = await send(get(b"/style.css"), status_and_body)
+        return IO.__pure__((page, style))
+
+    assert asking(server, client) == ((200, b"pushing"), (200, b"body { color: teal }"))
+    assert eventually(() => len(told) >= 2)
+    assert told == [(b"/push", 200, nothing), ("push", b"/push", b"/style.css", 20)]
+
+
+def test_trailers(server):
+    @do
+    async def read(res: C.Response) -> IO[T.Any]:
+        answer = await status_and_body(res)
+        trailers: T.Any = await C.getResponseTrailers(res)
+        return IO.__pure__((answer, [(t.tokenKey, v) for t, v in trailers.x[0]]))
+
+    assert asking(server, (send, _aux) => send(get(b"/trailers"), read)) == (
+        (200, b"with an end"), [(mk(b"x-end"), b"yes")]
+    )
+
+
+def test_exceptions(server, told):
+    assert _asked(server, b"/raise", b"/silent") == [(500, b"Something went wrong")] * 2
+    assert sorted(
+        event for event in told if event `isinstance` str
+    ) == [
+        "RuntimeError(\"the application didn't respond\")", "ValueError('as asked')"
+    ]
+    told.clear()  # NOQA (a list for this)
+    # (whether what came before gets there is up to chance)
+    with connected(server, headers(1, *fields(b"/raise-body"))) as sock:
+        got = frames_until(sock, f => f[0] == FrameRSTStream)
+    assert described(got[-1]) == "RST_STREAM 1 InternalError"
+    assert eventually(() => "ValueError('no more')" in told)
+
+
+def test_clients_that_go_away(server, told):
+    """Nobody has to be told about them."""
+    with connected(server, headers(1, *fields(b"/slow"))) as sock:
+        frames_until(sock, const(True))
+    time.sleep(0.5)
+    assert [event for event in told if event `isinstance` str] == []
+
+
+def test_bad_frames(server, told):
+    assert goodbye(exchanged(server, data(1, b"what's this?")))[0] == ProtocolError
+    assert eventually(() => told)
+    assert _asked(server, b"/other") == [(200, b"Hello!")]
+
+
+@contextlib.contextmanager
+def _warp(
+    settings: Warp.Settings,
+    app: T.Any,
+    run: T.Any = Warp.runSettingsSocket,
+) -> T.Any:
+    port, sock = unIO(Warp.openFreePort())
+    thread = unIO(forkIO(run(settings, sock, app)))
+    try:
+        yield port
+    finally:
+        unIO(killThread(thread))
+
+
+def test_disabled(folder):
+    settings = Warp.defaultSettings |> Warp.setHTTP2Disabled |> Warp.setOnException$(
+        (_, _err) => IO.__pure__(())
+    )
+    with _warp(settings, _app$(folder)) as port:
+        with connected(port) as sock:
+            assert sock.recv(100).startswith(b"HTTP/1.1 400 ")
+
+
+def test_shutdown(folder):
+    """Requests that came in time are answered, and no others."""
+    stops: T.List[IO[T.Any]] = []
+    settings = Warp.defaultSettings |> Warp.setInstallShutdownHandler$(
+        stop => IO(() => stops.append(stop) ?? ())  # NOQA (so that the test can stop it)
+    )
+    with _warp(settings, _app$(folder)) as port:
+        with connected(port, headers(1, *fields(b"/slow"))) as sock:
+            time.sleep(0.1)
+            unIO(stops[0])
+            got = frames_until(sock, const(False))
+    about = [d for d in map(described, got) if d is not None]
+    assert about[0] == "GOAWAY 2147483647 NoError" and about[-1] == "GOAWAY 1 NoError"
+    # (the other GOAWAY can come anywhere between those)
+    assert [d for d in about if not d.startswith("GOAWAY")] == [
+        "HEADERS 1", "DATA 1 4 END_STREAM"
+    ]
+
+
+def test_timeout(folder):
+    settings = Warp.defaultSettings |> Warp.setTimeout$(1)
+    with _warp(settings, _app$(folder)) as port:
+        began = time.monotonic()
+        with connected(port) as sock:
+            frames_until(sock, const(False))
+        assert 0.7 < time.monotonic() - began < 8
+
+
+# With curl, which has nghttp2:
+
+
+def _curl_has_http2() -> bool = shutil.which("curl") is not None and b"HTTP2" in (
+    subprocess.run(["curl", "--version"], capture_output=True).stdout
+)
+
+
+needs_curl = pytest.mark.skipif(
+    not _curl_has_http2(), reason="there's no curl that knows HTTP/2"
+)
+
+
+def _curl(*args: str) -> bytes = subprocess.run(
+    ["curl", "-sS", "--noproxy", "*", "--max-time", "60", *args],
+    capture_output=True,
+    check=True,
+).stdout
+
+
+@needs_curl
+def test_curl(server):
+    url = f"http://localhost:{server}"
+    http2 = _curl$("--http2-prior-knowledge")
+    assert http2(f"{url}/request?x") == (
+        f"GET HTTP/2.0 ['request'] ?x False localhost:{server}".encode()
+    )
+    assert http2("-d", "some data", f"{url}/echo") == b"some data"
+    assert http2(f"{url}/stream", f"{url}/file") == b"first secondbody { color: teal }"
+    assert _curl(f"{url}/request").startswith(b"GET HTTP/1.1")
+
+
+@needs_curl
+def test_early_hints(server):
+    hints = [
+        _curl("-i", version, f"http://localhost:{server}/hints")
+        for version in ("--http1.1", "--http2-prior-knowledge")
+    ]
+    assert all(b" 103 " in got and got.endswith(b"styled") for got in hints)
+    assert all(b"\r\nlink: " in got.lower() for got in hints)
+
+
+@needs_curl
+def test_tls(folder, tmp_path):
+    cert, key = certificate(tmp_path)
+    run = runTLSSocket$(tlsSettings(cert, key))
+    settings = Warp.defaultSettings
+    with _warp(settings, _app$(folder), run) as port:
+        url = f"https://localhost:{port}"
+        curl = _curl$("--cacert", cert)
+        assert curl(f"{url}/request") == (
+            f"GET HTTP/2.0 ['request']  True localhost:{port}".encode()
+        )
+        assert curl("--http1.1", f"{url}/request").startswith(b"GET HTTP/1.1")
+        # (a large body both ways at once, which TLS makes harder)
+        (tmp_path / "large").write_bytes(bytes(range(256)) * 4000)
+        assert curl("--data-binary", f"@{tmp_path / 'large'}", f"{url}/echo") == (
+            bytes(range(256)) * 4000
+        )
+    with _warp(Warp.setHTTP2Disabled(settings), _app$(folder), run) as other:
+        assert _curl("--cacert", cert, f"https://localhost:{other}/request").startswith(
+            b"GET HTTP/1.1"
+        )

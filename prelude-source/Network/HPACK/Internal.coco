@@ -1,0 +1,25 @@
+"""
+Network.HPACK.Internal: the parts of HPACK, which QPACK shares.
+"""
+
+from prelude.Network.HPACK.HeaderBlock import (
+    decodeInteger, encodeInteger, encodeString, integerLimit,
+)
+from prelude.Network.HPACK.Huffman import decodeHuffman, encodeHuffman
+from prelude.Network.HPACK.Table import Entry, entrySize
+from prelude.Network.HPACK.Types import HIndex, DIndex, SIndex
+
+
+__all__ = [
+    "DIndex",
+    "Entry",
+    "HIndex",
+    "SIndex",
+    "decodeHuffman",
+    "decodeInteger",
+    "encodeHuffman",
+    "encodeInteger",
+    "encodeString",
+    "entrySize",
+    "integerLimit",
+]

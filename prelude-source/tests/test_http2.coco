@@ -1,0 +1,1511 @@
+"""Tests of HTTP/2's servers and clients, after those of Haskell's http2."""
+
+import shutil
+import socket as _socket
+import subprocess
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Nothing, Right, nothing
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM.TVar import registerDelay
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.STM import atomically, check, newTVarIO, readTVar, writeTVar
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import fromMaybeNone
+from prelude.Network.HPACK.HeaderBlock import decodeHeader
+from prelude.Network.HPACK.Table import newDynamicTableForDecoding
+from prelude.Network.HTTP.Semantics.Header import getFieldValue
+from prelude.Network.HTTP.Semantics.Token import toToken
+from prelude.Network.HTTP.Types.Status import ok200
+from prelude.Network.HTTP2.Frame import (
+    Cancel,
+    CompressionError,
+    ContinuationFrame,
+    EnhanceYourCalm,
+    FlowControlError,
+    FrameContinuation,
+    FrameData,
+    FrameHeaders,
+    FramePing,
+    FramePushPromise,
+    FrameRSTStream,
+    FrameSizeError,
+    GoAwayFrame,
+    HeadersFrame,
+    InternalError,
+    NoError,
+    PingFrame,
+    Priority,
+    PriorityFrame,
+    ProtocolError,
+    PushPromiseFrame,
+    RSTStreamFrame,
+    SettingsEnablePush,
+    SettingsFrame,
+    SettingsInitialWindowSize,
+    SettingsMaxConcurrentStreams,
+    SettingsTokenHeaderTableSize,
+    StreamClosed,
+    WindowUpdateFrame,
+    connectionPreface,
+    testEndStream,
+)
+import prelude.Network.HTTP2.Client as C
+import prelude.Network.HTTP2.Client.Internal as CI
+import prelude.Network.HTTP2.Server as H
+import prelude.Network.HTTP2.Server.Internal as HI
+from prelude.Network.Run.TCP import runTCPClient
+from prelude.tests.helpers import raised
+from prelude.tests.http2_helpers import (
+    END_HEADERS,
+    END_STREAM,
+    RECORDS,
+    SETTINGS,
+    SETTINGS_ACK,
+    asking,
+    block,
+    connected,
+    continuation,
+    data,
+    described,
+    described_all,
+    eventually,
+    exchange,
+    exchanged,
+    fields,
+    frame,
+    frames_until,
+    get,
+    goodbye,
+    headers,
+    post,
+    request_body,
+    response_body,
+    server,
+    serving,
+    status_and_body,
+    status_of,
+    text,
+)
+
+
+def configured(**settings: T.Any) -> H.ServerConfig = H.defaultServerConfig._replace(
+    settings=H.defaultSettings._replace(**settings)
+)
+
+
+# Requests and responses:
+
+
+def test_curl(tmp_path):
+    if not shutil.which("curl") or b"HTTP2" not in subprocess.run(
+        ["curl", "--version"], capture_output=True
+    ).stdout:
+        pytest.skip("there's no curl that speaks HTTP/2")
+    with serving() as (port, _):
+        def curl(*args: str) -> bytes = subprocess.run(
+            [
+                "curl",
+                "-sS",
+                "--noproxy",
+                "*",
+                "--http2-prior-knowledge",
+                "-m",
+                "20",
+                *args,
+            ],
+            capture_output=True,
+        ).stdout
+
+        url = f"http://127.0.0.1:{port}"
+        upload = tmp_path / "upload"
+        upload.write_bytes(b"abc" * 50000)
+        assert curl(f"{url}/") == b"Hello!"
+        assert curl(f"{url}/echo", "--data-binary", f"@{upload}") == b"abc" * 50000
+        assert curl(f"{url}/stream") == b"first second"
+        assert curl(f"{url}/exact/300000") == b"a" * 300000
+        assert curl(f"{url}/count", "-d", "abcd") == b"4"
+
+
+def test_requests():
+    @do
+    async def client(send, aux) -> IO:
+        plain = await send(get(b"/"), status_and_body)
+        missing = await send(get(b"/missing"), status_and_body)
+        body = byteString(b"ab" * 200000)
+        echoed = await send(
+            C.requestBuilder(b"POST", b"/echo", [], body), status_and_body
+        )
+        streamed = await send(C.requestStreaming(
+            b"POST", b"/echo", [], (write, flush) => (
+                write(byteString(b"one ")) `seqM` flush `seqM` write(byteString(b"two"))
+            )
+        ), status_and_body)
+        room = await aux.auxPossibleClientStreams
+        return IO.__pure__((plain, missing, echoed, streamed, room))
+
+    with serving() as (port, ends):
+        assert asking(port, client) == (
+            (200, b"Hello!"),
+            (404, b""),
+            (200, b"ab" * 200000),
+            (200, b"one two"),
+            64,
+        )
+        assert eventually(() => ends) == [Right(())]
+
+
+def test_many_at_once():
+    def client(send, aux) -> IO = mapConcurrently(
+        n => send(
+            C.requestBuilder(b"POST", b"/echo", [], byteString(b"%d " % n * 9000)),
+            response_body,
+        ),
+        range(100),
+    )
+
+    with serving() as (port, _):
+        assert list(asking(port, client)) == [b"%d " % n * 9000 for n in range(100)]
+
+
+def test_files(tmp_path):
+    path = tmp_path / "upload"
+    path.write_bytes(bytes(range(256)) * 1000)
+
+    def client(send, aux) -> IO = traverse(
+        spec => send(C.requestFile(b"POST", b"/echo", [], spec), response_body),
+        [C.FileSpec(str(path), 0, 256000), C.FileSpec(str(path), 100, 70000)],
+    )
+
+    with serving() as (port, _):
+        whole, part = asking(port, client)
+        assert whole == path.read_bytes()
+        assert part == path.read_bytes()[100:70100]
+
+
+def test_missing_file(tmp_path):
+    """What goes wrong before a request is sent doesn't keep others from it."""
+
+    @do
+    async def client(send, aux) -> IO:
+        missing = C.FileSpec(str(tmp_path / "missing"), 0, 10)
+        failed = await try_(
+            send(C.requestFile(b"POST", b"/echo", [], missing), response_body)
+        )
+        rest = await traverse(_ => send(get(b"/"), response_body), range(3))
+        return IO.__pure__((failed, list(rest)))
+
+    with serving() as (port, _):
+        failed, rest = asking(port, client)
+        assert failed.x `isinstance` FileNotFoundError
+        assert rest == [b"Hello!"] * 3
+
+
+def test_trailers():
+    @do
+    async def both(res) -> IO:
+        body = await response_body(res)
+        trailers = await C.getResponseTrailers(res)
+        return IO.__pure__((
+            len(body),
+            trailers.__bind__(table => getFieldValue(toToken(b"x-end"), table[1])),
+        ))
+
+    def client(send, aux) -> IO = traverse(
+        path => send(get(path), both),
+        [b"/trailers/10", b"/trailers/100000", b"/exact/10"],
+    )
+
+    with serving() as (port, _):
+        assert list(asking(port, client)) == [
+            (10, Just(b"yes")), (100000, Just(b"yes")), (10, nothing)
+        ]
+
+
+def test_request_trailers():
+    got = unIO(newEmptyMVar)
+
+    @do
+    async def handler(req, aux, respond) -> IO:
+        await request_body(req)
+        trailers = await H.getRequestTrailers(req)
+        await putMVar(
+            got, trailers.__bind__(t => getFieldValue(toToken(b"x-sum"), t[1]))
+        )
+        return respond(text(b""), [])
+
+    def maker(size: int, piece: T.Any) -> IO = (
+        IO.__pure__(C.Trailers([(mk(b"x-sum"), str(size).encode())]))
+        if piece `isinstance` Nothing
+        else IO.__pure__(C.NextTrailersMaker(maker$(size + len(piece.x))))
+    )
+
+    req = C.setRequestTrailersMaker(
+        C.requestBuilder(b"POST", b"/", [], byteString(b"x" * 1234)), maker$(0)
+    )
+    with serving(handler) as (port, _):
+        asking(port, (send, aux) => send(req, response_body))
+        assert unIO(takeMVar(got)) == Just(b"1234")
+
+
+def test_no_content():
+    """Responses that say how long the content would be that they don't have."""
+
+    def empty(send, path, method=b"GET") -> IO = send(
+        get(path, method), res => response_body(res)
+    )
+
+    @do
+    async def client(send, aux) -> IO:
+        bodies = [
+            await empty(send, b"/none"),
+            await empty(send, b"/", b"HEAD"),
+            await empty(send, b"/not-modified"),
+        ]
+        failed = await try_(empty(send, b"/no-content"))
+        again = await empty(send, b"/")
+        return IO.__pure__((bodies, failed, again))
+
+    with serving() as (port, _):
+        bodies, failed, again = asking(port, client)
+        assert bodies == [b"", b"", b""]
+        assert failed.x == C.StreamErrorIsSent(
+            ProtocolError, 7, b"actual body length is not the same as content-length"
+        ) or failed == Right(b"hello")
+        assert again == b"Hello!"
+
+
+def test_early_hints():
+    hints = unIO(newIORef([]))
+
+    def note(sid, table) -> IO = modifyIORef(
+        hints, before => [*before, getFieldValue(toToken(b"link"), table[1])]
+    )
+
+    with serving() as (port, _):
+        assert asking(
+            port,
+            (send, aux) => send(get(b"/hints"), status_and_body),
+            change=._replace(confOnInformational=note),
+        ) == (200, b"styled")
+        assert unIO(readIORef(hints)) == [Just(b"</style.css>; rel=preload")]
+
+
+def test_large_header():
+    """Headers and trailers that take several frames."""
+    value = bytes(range(33, 127)) * 400
+
+    def maker(piece: T.Any) -> IO = (
+        IO.__pure__(H.Trailers([(mk(b"x-big-trailer"), value)]))
+        if piece `isinstance` Nothing
+        else IO.__pure__(H.NextTrailersMaker(maker))
+    )
+
+    def handler(req, aux, respond) -> IO = respond(
+        H.setResponseTrailersMaker(
+            H.responseBuilder(ok200, [(mk(b"x-big"), value)], byteString(b"x")), maker
+        ),
+        [],
+    )
+
+    @do
+    async def both(res) -> IO:
+        await response_body(res)
+        trailers = await C.getResponseTrailers(res)
+        return IO.__pure__((
+            getFieldValue(toToken(b"x-big"), C.responseHeaders(res)[1]),
+            trailers.__bind__(t => getFieldValue(toToken(b"x-big-trailer"), t[1])),
+        ))
+
+    with serving(handler) as (port, _):
+        assert list(asking(
+            port, (send, aux) => traverse(_ => send(get(b"/"), both), range(2))
+        )) == [(Just(value), Just(value))] * 2
+
+
+@pytest.mark.parametrize("limit, size, expected", [
+    (Just(65536), 65000, (200, 200)),
+    (Just(65536), 70000, b"Header is too big"),
+    (Just(110000), 100000, (200, 200)),
+    (Just(110000), 120000, b"Header is too big"),
+    (nothing, 65000, (200, 200)),
+    (Just(20000), 40000, (ProtocolError, 200)),
+])
+def test_header_limits(limit, size, expected):
+    def status(send, *given) -> IO = send(
+        get(b"/", b"GET", *given), res => IO.__pure__(status_of(res))
+    )
+
+    @do
+    async def client(send, aux) -> IO:
+        first = await try_(
+            status(send, (mk(b"x-large"), b"a" * size)), C.StreamErrorIsReceived
+        )
+        second = await status(send)
+        return IO.__pure__(
+            (first.x if first `isinstance` Right else first.x.code, second)
+        )
+
+    with serving(sconfig=configured(maxHeaderListSize=limit)) as (port, _):
+        result = unIO(try_(IO(() => asking(port, client)), C.HTTP2Error))
+        if expected `isinstance` bytes:
+            assert result.x `isinstance` C.ConnectionErrorIsReceived
+            assert (result.x.code, result.x.reason) == (EnhanceYourCalm, expected)
+        else:
+            assert result == Right(expected)
+
+
+def test_pushes():
+    def read(res) -> IO = response_body(res).__fmap__(body => (
+        body, getFieldValue(toToken(b"x-push"), C.responseHeaders(res)[1])
+    ))
+
+    path = b"p" * 45000
+
+    def client(send, aux) -> IO = traverse(
+        path => send(get(path), read),
+        [b"/push/pushed", b"/pushed", b"/push/" + path, b"/" + path, b"/"],
+    )
+
+    with serving() as (port, _):
+        assert list(asking(port, client)) == [
+            (b"pushing", nothing),
+            (b"pushed", Just(b"yes")),
+            (b"pushing", nothing),
+            (b"pushed", Just(b"yes")),
+            (b"Hello!", nothing),
+        ]
+
+
+def test_push_frames():
+    """A promise comes before the response that it's for, in frames that aren't too large."""
+    with serving() as (port, _):
+        frames = exchanged(port, headers(1, *fields(b"/push-long/45000")), n=4)
+        kinds = [
+            (kind, header.streamId) for kind, header, _ in frames if header.streamId
+        ]
+        assert kinds[:3] == [
+            (FramePushPromise, 1), (FrameContinuation, 1), (FrameContinuation, 1)
+        ]
+        assert sorted(kinds[3:]) == [
+            (FrameData, 1), (FrameData, 2), (FrameHeaders, 1), (FrameHeaders, 2)
+        ]
+        assert all([header.payloadLength <= 16384 for _, header, _ in frames])
+        first, *rest = T.cast(type T.Any[], [payload for _, _, payload in frames if payload `isinstance` (
+            PushPromiseFrame, ContinuationFrame
+        )])
+        assert first.promised == 2
+        decoded = unIO(newDynamicTableForDecoding(4096).__bind__(
+            table => decodeHeader(
+                table, b"".join(payload.fragment for payload in (first, *rest))
+            )
+        ))
+        assert dict(decoded)[mk(b":path")] == b"/" + b"y" * 45000
+
+
+@pytest.mark.parametrize("settings", [
+    [(SettingsMaxConcurrentStreams, 0)], [(SettingsEnablePush, 0)]
+])
+def test_no_room_for_pushes(settings):
+    with serving() as (port, _):
+        assert exchange(port, frame(SettingsFrame(settings)), headers(1, *fields(b"/push/x")), n=2) == [
+            "HEADERS 1", "DATA 1 7 END_STREAM"
+        ]
+
+
+def test_connect():
+    """A request without a path has nothing that could be pushed."""
+
+    def handler(req, aux, respond) -> IO = respond(
+        text(b"ok"), [H.pushPromise(b"/x", text(b""), 16)]
+    )
+
+    with serving(handler) as (port, _):
+        assert exchange(
+            port,
+            headers(1, (b":method", b"CONNECT"), (b":authority", b"127.0.0.1:443")),
+            n=2,
+        ) == ["HEADERS 1", "DATA 1 2 END_STREAM"]
+
+
+# What's wrong with one stream only:
+
+
+BAD_REQUESTS = [
+    fields()[:1],
+    fields()[1:],
+    (*fields(), (b"connection", b"close")),
+    (*fields(), (b"transfer-encoding", b"chunked")),
+    (*fields(), (b"keep-alive", b"5")),
+    (*fields(), (b"te", b"gzip")),
+    (*fields(), (b"host", b"elsewhere")),
+    (*fields(), (b"content-length", b"5")),
+    (*fields(), (b"content-length", b"0"), (b"content-length", b"1")),
+    (*fields(), (b"content-length", b"+0")),
+    (*fields(), (b"x-nul", b"a\0b")),
+    (*fields(), (b":status", b"200")),
+    (*fields(), (b"Upper", b"x")),
+    (*fields(b"")[:2], (b":path", b""), fields()[3]),
+    fields(b"/a b"),
+    ((b":method", b"CONNECT"),),
+    ((b":method", b"CONNECT"), (b":authority", b"a:443"), (b"host", b"b:443")),
+]
+
+
+@pytest.mark.parametrize("bad", BAD_REQUESTS, ids=range(len(BAD_REQUESTS)))
+def test_bad_requests(bad):
+    # (by hand, since our encoder makes names lowercase)
+    given = b"".join(
+        b"\0" + bytes([len(name)]) + name + bytes([len(value)]) + value
+        for name, value in bad
+    )
+    request = frame(HeadersFrame(nothing, given), 1, END_STREAM | END_HEADERS)
+    with serving() as (port, _):
+        with connected(port, request, headers(3)) as sock:
+            assert set(described_all(
+                frames_until(sock, f => described(f) == "DATA 3 6 END_STREAM")
+            )) == {"RST_STREAM 1 ProtocolError", "HEADERS 3", "DATA 3 6 END_STREAM"}
+
+
+def test_good_requests():
+    with serving() as (port, _):
+        assert exchange(port, headers(
+            1,
+            *fields(),
+            (b"te", b"trailers"),
+            (b"content-length", b"0"),
+            (b"content-length", b"0"),
+            (b"host", b"127.0.0.1"),
+        ), n=2) == ["HEADERS 1", "DATA 1 6 END_STREAM"]
+
+
+def test_bad_trailers():
+    trailers = frame(
+        HeadersFrame(nothing, block((b":path", b"/"))), 1, END_STREAM | END_HEADERS
+    )
+    with serving() as (port, _):
+        assert "RST_STREAM 1 ProtocolError" in exchange(
+            port, post(1, b"/count"), trailers, n=1
+        )
+
+
+def test_decompressed_size():
+    """Headers that only get large when they're decoded."""
+    fragment = (
+        block(*fields())
+        + b"\x40\x01x\x7f\xa1\x1e" + b"y" * 4000
+        + b"\xbe" * 1000
+    )
+    with serving() as (port, _):
+        assert exchange(
+            port,
+            frame(HeadersFrame(nothing, fragment), 1, END_STREAM | END_HEADERS),
+            headers(3),
+            n=3,
+        ) == ["RST_STREAM 1 ProtocolError", "HEADERS 3", "DATA 3 6 END_STREAM"]
+
+
+def recorded(port: int, *frames: bytes) -> T.Any:
+    """What a handler gets of the body of a request to /record."""
+    unIO(writeIORef(RECORDS, nothing))
+    with connected(port, *frames):
+        eventually(() => unIO(readIORef(RECORDS)) `isinstance` Just)
+        return fromMaybeNone(unIO(readIORef(RECORDS)))
+
+
+def record(length: bytes) -> bytes = post(1, b"/record", (b"content-length", length))
+
+
+def trailer(sid: int = 1) -> bytes = frame(
+    HeadersFrame(nothing, block((b"x-end", b"yes"))), sid, END_STREAM | END_HEADERS
+)
+
+
+def test_content_length():
+    ten = b"0123456789"
+    with serving() as (port, _):
+        assert recorded(port, record(b"10"), data(1, ten, True)) == Right(10)
+        assert recorded(port, record(b"10"), data(1, ten), trailer()) == Right(10)
+        assert [
+            recorded(port, record(length), *frames).x.reason
+            for length, *frames in [
+                (b"100", data(1, ten, True)),
+                (b"5", data(1, ten), data(1, ten, True)),
+                (b"100", data(1, ten), trailer()),
+            ]
+        ] == [b"actual body length is not the same as content-length"] * 3
+
+
+def padded(sid: int, body: bytes, padding: int, flags: int = 0) -> bytes = (
+    (len(body) + padding + 1).to_bytes(3, "big")
+    + bytes([0, flags | 8])
+    + sid.to_bytes(4, "big")
+    + bytes([padding])
+    + body
+    + bytes(padding)
+)
+
+
+def test_padding():
+    with serving() as (port, _):
+        assert exchange(port, post(1, b"/count", (b"content-length", b"4")), padded(
+            1, b"abcd", 100, END_STREAM
+        ), n=2) == ["HEADERS 1", "DATA 1 1 END_STREAM"]
+
+
+def test_windows_with_padding():
+    # padding is given back to both windows: here it's most of what comes
+    with serving(sconfig=configured(initialWindowSize=1000)._replace(
+        connectionWindowSize=65535
+    )) as (port, _):
+        with connected(port, SETTINGS_ACK, post(1, b"/count")) as sock:
+            consume([_send_padded(sock, n) for n in range(400)])
+            sock.sendall(data(1, b"", True))
+            assert described_all(
+                frames_until(sock, f => (described(f) ?? "").startswith("DATA"))
+            ) == ["HEADERS 1", "DATA 1 3 END_STREAM"]
+
+
+def _send_padded(sock: _socket.socket, n: int) -> None:
+    sock.sendall(padded(1, b"x", 250))
+    if n % 2 == 1:
+        frames_until(sock, f => f[0].number == 8 and f[1].streamId == 1)
+
+
+def test_ignored_trailers():
+    """Trailers, whole or in pieces, on a stream that has been reset."""
+    fragment = b"\x40\x05x-sum\x04many"
+    whole = [frame(HeadersFrame(nothing, fragment), 1, END_STREAM | END_HEADERS)]
+    pieces = [
+        frame(HeadersFrame(nothing, fragment[:4]), 1, END_STREAM),
+        continuation(1, fragment[4:]),
+    ]
+    # (the next request refers to the field in them, so they have to be decoded)
+    referring = frame(
+        HeadersFrame(nothing, block(*fields()) + b"\xbe"), 3, END_STREAM | END_HEADERS
+    )
+    with serving() as (port, _):
+        assert [
+            exchange(port, record(b"5"), data(1, b"too much"), *trailers, referring, n=3)
+            for trailers in (whole, pieces)
+        ] == [["RST_STREAM 1 ProtocolError", "HEADERS 3", "DATA 3 6 END_STREAM"]] * 2
+
+
+@pytest.mark.filterwarnings(
+    "ignore::pytest.PytestUnhandledThreadExceptionWarning"  # which says what the handler raised
+)
+def test_failing_handlers():
+    with serving(sconfig=configured(maxConcurrentStreams=Just(1))) as (port, _):
+        assert exchange(port, headers(1, *fields(b"/throw")), n=1) == [
+            "RST_STREAM 1 InternalError"
+        ]
+        # its place is free again
+        with connected(port, headers(1, *fields(b"/throw"))) as sock:
+            frames_until(sock, f => f[0] == FrameRSTStream)
+            sock.sendall(headers(3))
+            assert described(frames_until(sock, f => f[0] == FrameData)[-1]) == (
+                "DATA 3 6 END_STREAM"
+            )
+        assert exchange(port, headers(1, *fields(b"/throw-body")), n=1)[-1] == (
+            "RST_STREAM 1 InternalError"
+        )
+
+
+@pytest.mark.filterwarnings(
+    "ignore::pytest.PytestUnhandledThreadExceptionWarning"  # which says what the handler raised
+)
+def test_failing_requests():
+    def fail(write, flush) -> IO = write(byteString(b"x")) `seqM` throwIO(
+        ValueError("no more")
+    )
+
+    @do
+    async def client(send, aux) -> IO:
+        failed = await try_(
+            send(C.requestStreaming(b"POST", b"/count", [], fail), response_body)
+        )
+        cancelled = await try_(send(C.requestStreamingIface(
+            b"POST", b"/count", [], iface => iface.outBodyCancel(nothing)
+        ), response_body))
+        reset = await try_(send(get(b"/throw"), response_body))
+        fine = await send(get(b"/"), response_body)
+        return IO.__pure__((failed, cancelled, reset, fine))
+
+    with serving() as (port, _):
+        failed, cancelled, reset, fine = asking(port, client)
+        assert failed.x `isinstance` ValueError
+        assert cancelled.x == C.StreamCancelled()
+        assert reset.x == C.StreamErrorIsReceived(InternalError, 5)
+        assert fine == b"Hello!"
+
+
+def test_streaming_bodies():
+    """What can be done with a body, and when."""
+    kept = unIO(newEmptyMVar)
+
+    @do
+    async def body(iface) -> IO:
+        await iface.outBodyPush(byteString(b"abc"))
+        await iface.outBodyPushFinal(byteString(b"def"))
+        late = await try_(iface.outBodyPush(byteString(b"ghi")))
+        return putMVar(kept, (iface, late))
+
+    @do
+    async def client(send, aux) -> IO:
+        echoed = await send(
+            C.requestStreamingIface(b"POST", b"/echo", [], body), response_body
+        )
+        iface, late = await takeMVar(kept)
+        unfinished = await newEmptyMVar
+        again = await send(
+            C.requestStreamingIface(b"POST", b"/echo", [], putMVar$(unfinished)),
+            response_body,
+        )
+        later = await takeMVar(unfinished)
+        over = await try_(later.outBodyPush(byteString(b"more")))
+        return IO.__pure__((echoed, late.x, again, over.x))
+
+    with serving() as (port, _):
+        assert asking(port, client) == (
+            b"abcdef", C.StreamPushedFinal(), b"", C.StreamOutOfScope()
+        )
+
+
+# Windows:
+
+
+def test_windows():
+    def asked(window: int, path: bytes) -> (int; str):
+        """How much came, and the last frame, at the end of the message or window."""
+        with serving() as (port, _):
+            with connected(
+                port,
+                frame(SettingsFrame([(SettingsInitialWindowSize, window)])),
+                headers(1, *fields(path)),
+            ) as sock:
+                return got(sock, window, 0)
+
+    def got(sock: T.Any, window: int, before: int) -> (int; str):
+        new = next_about_streams(sock)
+        total = before + (len(new[2].body) if new[0] == FrameData else 0)
+        if testEndStream(new[1].flags):
+            return (total, "END_STREAM")
+        if total < window:
+            return got(sock, window, total)
+        sock.settimeout(0.2)
+        last = frames_until(sock, f => testEndStream(f[1].flags))
+        return (total, "END_STREAM" if last else "more")
+
+    assert asked(1000, b"/exact/1000") == (1000, "END_STREAM")
+    assert asked(100000, b"/exact/65535") == (65535, "END_STREAM")
+    assert asked(1000, b"/trailers/1000") == (1000, "END_STREAM")
+    assert asked(1000, b"/exact/1001") == (1000, "more")
+
+
+def test_shut_window():
+    """Responses without a body go on while others wait for a window."""
+    with serving() as (port, _):
+        with connected(
+            port,
+            frame(SettingsFrame([(SettingsInitialWindowSize, 1000000)])),
+            headers(1, *fields(b"/endless")),
+        ) as sock:
+            _take(sock, 65535)
+            sock.sendall(headers(3, *fields(b"/none")))
+            assert described(next_about_streams(sock)) == "HEADERS 3 END_STREAM"
+            sock.sendall(frame(WindowUpdateFrame(5)))
+            assert described(next_about_streams(sock)) == "DATA 1 5"
+
+
+def _take(sock: _socket.socket, n: int) -> None:
+    """Receives so much DATA."""
+    if n > 0:
+        _, _, payload = frames_until(sock, f => f[0] == FrameData)[-1]
+        return _take(sock, n - len(payload.body))
+
+
+def next_about_streams(sock: _socket.socket) -> T.Any = frames_until(
+    sock, f => f[1].streamId != 0
+)[-1]
+
+
+def test_settings_change_windows():
+    with serving() as (port, _):
+        frames = exchanged(
+            port,
+            headers(1, *fields(b"/endless")),
+            frame(WindowUpdateFrame(2**31 - 65536), 1),
+            frame(SettingsFrame([(SettingsInitialWindowSize, 2**31 - 1)])),
+        )
+        assert goodbye(frames)[0] == FlowControlError
+
+
+def test_flow_control():
+    """A server only takes as much as it said it would."""
+    body = b"a" * 5000
+    with serving(sconfig=configured(initialWindowSize=1000)) as (port, _):
+        # (until the client knows, it may send as much as HTTP/2 allows by default)
+        assert recorded(port, record(b"5000"), data(1, body, True)) == Right(5000)
+        frames = exchanged(
+            port, SETTINGS_ACK, post(1, b"/slow/500"), data(1, body, True)
+        )
+        assert goodbye(frames) == (EnhanceYourCalm, b"exceeds stream flow-control limit")
+
+
+def test_connection_flow_control():
+    with serving(sconfig=H.defaultServerConfig._replace(connectionWindowSize=65535)) as (
+        port,
+        _,
+    ):
+        frames = exchanged(
+            port,
+            post(1, b"/slow/500"),
+            *[data(1, b"a" * 16384) for _ in range(5)],
+        )
+        assert goodbye(frames) == (
+            EnhanceYourCalm,
+            b"exceeds connection flow-control limit",
+        )
+
+
+def test_unread_body():
+    """What handlers don't read doesn't fill the connection's window."""
+    with serving(sconfig=H.defaultServerConfig._replace(connectionWindowSize=65535)) as (
+        port,
+        _,
+    ):
+        @do
+        async def client(send, aux) -> IO:
+            body = byteString(b"u" * 100000)
+            unread = await send(
+                C.requestBuilder(b"POST", b"/unread", [], body), response_body
+            )
+            counted = await send(
+                C.requestBuilder(b"POST", b"/count", [], body), response_body
+            )
+            return IO.__pure__((unread, counted))
+
+        assert asking(port, client) == (b"never mind", b"100000")
+
+
+def test_abandoned_responses():
+    """Responses that aren't read to the end give their streams and windows back."""
+    done = ValueError("done with it")
+
+    @do
+    async def some_of(n: int, res) -> IO:
+        await C.getResponseBodyChunk(res)
+        return throwIO(done) if n % 2 else IO.__pure__(())
+
+    @do
+    async def client(send, aux) -> IO:
+        results = await traverse(
+            n => try_(send(get(b"/endless"), some_of$(n)), ValueError), range(70)
+        )
+        last = await send(get(b"/"), response_body)
+        return IO.__pure__((results, last))
+
+    with serving(sconfig=configured(rstRateLimit=1000)) as (port, _):
+        results, last = asking(port, client)
+        assert [result `isinstance` Left for result in results] == [False, True] * 35
+        assert last == b"Hello!"
+
+
+# Streams:
+
+
+def test_concurrency():
+    with serving(sconfig=configured(maxConcurrentStreams=Just(1))) as (port, _):
+        assert [d for d in exchange(
+            port,
+            headers(1, *fields(b"/slow/300")),
+            frame(RSTStreamFrame(Cancel), 1),
+            headers(3, *fields(b"/slow/300")),
+            headers(5),
+            n=1,
+        ) if d.startswith(("RST", "GOAWAY"))] == ["RST_STREAM 5 RefusedStream"]
+
+
+def test_waiting_for_a_stream():
+    """Requests wait until the server takes them."""
+    with serving(sconfig=configured(maxConcurrentStreams=Just(2))) as (port, _):
+        # (the first tells the client how many the server takes)
+        def client(
+            send,
+            aux,
+        ) -> IO = send(get(b"/"), response_body) `seqM` mapConcurrently(
+            _ => send(get(b"/slow/10"), response_body), range(20)
+        )
+
+        assert list(asking(port, client)) == [b"slow"] * 20
+
+
+def test_idle_and_closed_streams():
+    with serving() as (port, _):
+        assert exchange(port, frame(PriorityFrame(Priority(False, 3, 16)), 5), headers(1), n=2) == [
+            "HEADERS 1", "DATA 1 6 END_STREAM"
+        ]
+        assert goodbye(exchanged(port, data(1, b"x")))[0] == ProtocolError
+        assert goodbye(exchanged(port, headers(2)))[0] == ProtocolError
+        assert (
+            goodbye(exchanged(port, frame(WindowUpdateFrame(1), 1)))[0] == ProtocolError
+        )
+        assert goodbye(exchanged(port, headers(3), headers(1)))[0] == ProtocolError
+        # (the header's own stream is half closed until it's answered)
+        assert goodbye(exchanged(
+            port, headers(1, *fields(b"/slow/200")), headers(1)
+        ))[0] == StreamClosed
+        with connected(port, headers(1)) as sock:
+            frames_until(sock, f => f[0] == FrameData)
+            sock.sendall(headers(1))
+            assert goodbye(frames_until(sock, const(False)))[0] == ProtocolError
+
+
+def test_field_blocks():
+    fragment = block(*fields())
+    intruders = [
+        frame(PingFrame(b"12345678")),
+        headers(3),
+        data(1, b""),
+        SETTINGS,
+        continuation(3, b""),
+        b"\0\0\0\xfa\0\0\0\0\1",
+    ]
+    opened = frame(HeadersFrame(nothing, fragment[:5]), 1, END_STREAM)
+    with serving() as (port, _):
+        assert [
+            (goodbye(frames), FramePing in [kind for kind, _, _ in frames])
+            for frames in [
+                exchanged(port, opened, intruder, continuation(1, fragment[5:]))
+                for intruder in intruders
+            ]
+        ] == [((ProtocolError, b"continuation frame must follow"), False)] * len(intruders)
+        assert exchange(port, opened, continuation(1, fragment[5:]), n=2) == [
+            "HEADERS 1", "DATA 1 6 END_STREAM"
+        ]
+        assert exchange(
+            port,
+            frame(HeadersFrame(nothing, b""), 1, END_STREAM),
+            continuation(1, fragment),
+            n=2,
+        ) == ["HEADERS 1", "DATA 1 6 END_STREAM"]
+
+
+def test_unknown_frames():
+    def unknown(size: int, sid: int) -> bytes = (
+        size.to_bytes(3, "big") + b"\xfa\xff" + sid.to_bytes(4, "big") + bytes(size)
+    )
+
+    with serving() as (port, _):
+        assert exchange(port, unknown(5, 0), unknown(5, 2), unknown(16384, 3), headers(1), n=2) == [
+            "HEADERS 1", "DATA 1 6 END_STREAM"
+        ]
+        assert goodbye(exchanged(port, unknown(16385, 2)))[0] == FrameSizeError
+
+
+def test_header_tables():
+    insert = b"\x82\x86\x84\x41\x09127.0.0.1"
+    refer = b"\x82\x86\x84\xbe"
+
+    def asked(sid: int, fragment: bytes) -> bytes = frame(
+        HeadersFrame(nothing, fragment), sid, END_STREAM | END_HEADERS
+    )
+
+    with serving(sconfig=configured(headerTableSize=0)) as (port, _):
+        assert sorted([d for d in exchange(
+            port,
+            asked(1, insert),
+            asked(3, refer),
+            SETTINGS_ACK,
+            asked(5, b"\x20" + insert),
+            n=6,
+        ) if d.startswith("H")]) == ["HEADERS 1", "HEADERS 3", "HEADERS 5"]
+        assert goodbye(
+            exchanged(port, SETTINGS_ACK, asked(1, b"\x3f\xe1\x1f" + insert))
+        )[0] == CompressionError
+
+
+def test_last_settings():
+    """The client's table is as large as the last of its settings says."""
+    with serving() as (port, _):
+        frames = exchanged(port, frame(SettingsFrame([
+            (SettingsTokenHeaderTableSize, 4096), (SettingsTokenHeaderTableSize, 0)
+        ])), headers(1), n=2)
+        assert [
+            payload.fragment[:1] for kind, _, payload in frames if kind == FrameHeaders
+        ] == [b"\x20"]
+
+
+# Attacks:
+
+
+def test_attacks():
+    ping = frame(PingFrame(b"attacked"))
+    empty = frame(HeadersFrame(nothing, b""), 1)
+    with serving() as (port, _):
+        assert goodbye(exchanged(port, *[SETTINGS] * 20)) == (
+            EnhanceYourCalm, b"too many settings"
+        )
+        assert goodbye(exchanged(port, *[ping] * 30)) == (
+            EnhanceYourCalm,
+            b"too many ping",
+        )
+        assert goodbye(exchanged(port, empty, *[continuation(1, b"", False)] * 30)) == (
+            EnhanceYourCalm, b"too many empty continuation"
+        )
+        assert goodbye(exchanged(port, empty, *[continuation(1, b"x", False)] * 30)) == (
+            EnhanceYourCalm, b"Header is too fragmented"
+        )
+        assert goodbye(exchanged(port, post(1, b"/count"), *[data(1, b"")] * 30)) == (
+            EnhanceYourCalm, b"too many empty data"
+        )
+
+
+@pytest.mark.parametrize("rate, burst, n, expected", [
+    (33, 100, 64, None),
+    (33, 100, 2000, (EnhanceYourCalm, b"too many rst_stream")),
+    (4, 4, 10, (EnhanceYourCalm, b"too many rst_stream")),
+    (1000, 100, 200, None),
+])
+def test_rapid_reset(rate, burst, n, expected):
+    resets = [
+        post(sid, b"/count") + frame(RSTStreamFrame(Cancel), sid)
+        for sid in range(1, 2 * n, 2)
+    ]
+    with serving(sconfig=configured(rstRateLimit=rate, rstBurstLimit=burst)) as (
+        port,
+        _,
+    ):
+        with connected(port, *resets, headers(2 * n + 1)) as sock:
+            # (until that's answered, if the server is still there)
+            assert (
+                goodbye(frames_until(sock, f => f[1].streamId == 2 * n + 1)) == expected
+            )
+
+
+def test_made_you_reset():
+    """Making a server reset streams is as bad as resetting them."""
+    wrong = [
+        post(sid, b"/count") + frame(WindowUpdateFrame(2**31 - 1), sid)
+        for sid in range(1, 40, 2)
+    ]
+    with serving(sconfig=configured(rstRateLimit=4, rstBurstLimit=4)) as (port, _):
+        assert goodbye(exchanged(port, *wrong)) == (
+            EnhanceYourCalm,
+            b"too many stream errors",
+        )
+
+
+def test_unread_flood():
+    """A client that reads nothing of what it causes isn't read any more either."""
+    sconfig = configured(pingRateLimit=10**9)
+    pings = frame(PingFrame(b"flooding")) * 1000
+    with serving(sconfig=sconfig) as (port, _):
+        with connected(port) as sock:
+            sock.settimeout(0.5)
+
+            def flood(n: int) -> int:
+                try:
+                    sock.sendall(pings)
+                except _socket.timeout:  # (which is a TimeoutError from 3.10)
+                    return n
+                return n if n > 5000 else flood(n + 1)
+
+            assert flood(0) < 5000
+
+
+# Endings:
+
+
+def test_lasting_goodbye():
+    """A GOAWAY says which requests were taken."""
+    with serving() as (port, _):
+        frames = exchanged(
+            port,
+            headers(1, *fields(b"/slow/300")),
+            headers(3, *fields(b"/slow/300")),
+            headers(2),
+        )
+        assert frames[-1][2] == GoAwayFrame(3, ProtocolError, b"stream id should be odd")
+
+
+def test_handlers_are_told():
+    def asked(wait: T.Any) -> T.Any:
+        told = unIO(newEmptyMVar)
+
+        def handler(req, aux, respond) -> IO = wait(req, respond).__bind__(
+            putMVar$(told)
+        )
+
+        with serving(handler) as (port, _):
+            connected(port, post(1, b"/")).close()
+            return unIO(takeMVar(told))
+
+    assert asked((req, respond) => try_(request_body(req))).x == C.ConnectionIsClosed()
+
+
+def test_reset_handlers():
+    """A handler whose stream was reset isn't left waiting."""
+    told = unIO(newEmptyMVar)
+
+    @do
+    async def handler(req, aux, respond) -> IO:
+        await threadDelay(200000)
+        result = await try_(respond(text(b"late"), []))
+        return putMVar(told, result)
+
+    with serving(handler) as (port, _):
+        with connected(port, headers(1), frame(RSTStreamFrame(Cancel), 1)):
+            assert unIO(takeMVar(told)).x == C.StreamErrorIsReceived(Cancel, 1)
+
+
+def test_goodbye_from_the_client():
+    with serving() as (port, ends):
+        assert exchange(
+            port, headers(1, *fields(b"/slow/200")), frame(GoAwayFrame(0, NoError, b""))
+        ) == ["HEADERS 1", "DATA 1 4 END_STREAM", "GOAWAY 1 NoError"]
+        assert eventually(() => ends) == [Right(())]
+
+
+def test_graceful_shutdown():
+    """What was asked for before the server goes away for good is answered."""
+    shutdown = unIO(newTVarIO(False))
+
+    def run(config) -> IO = H.runGracefully(
+        H.defaultServerConfig, config, server, readTVar(shutdown).__bind__(check)
+    )
+
+    with serving(run=run) as (port, ends):
+        with connected(port, headers(1, *fields(b"/slow/600"))) as sock:
+            time.sleep(0.2)
+            unIO(atomically(writeTVar(shutdown, True)))
+            going = frames_until(sock, f => f[0] == FramePing)
+            assert described_all(going) == ["GOAWAY 2147483647 NoError"]
+            sock.sendall(headers(3, *fields(b"/slow/600")) + frame(
+                PingFrame(going[-1][2].opaque), 0, 1
+            ))
+            assert described(frames_until(sock, f => described(f) is not None)[-1]) == (
+                "GOAWAY 3 NoError"
+            )
+            sock.sendall(headers(5))
+            assert described_all(frames_until(sock, const(False))) == [
+                "RST_STREAM 5 RefusedStream",
+                "HEADERS 1",
+                "DATA 1 4 END_STREAM",
+                "HEADERS 3",
+                "DATA 3 4 END_STREAM",
+                "GOAWAY 3 NoError",
+            ]
+        assert eventually(() => ends) == [Right(())]
+        # one that hasn't even begun ends at once
+        with _socket.create_connection(("127.0.0.1", port), 5) as late:
+            assert late.recv(100) == b""
+
+
+def test_draining_has_a_limit():
+    shutdown = unIO(newTVarIO(False))
+    sconfig = H.defaultServerConfig._replace(drainTimeout=500000)
+
+    def run(config) -> IO = H.runGracefully(
+        sconfig, config, server, readTVar(shutdown).__bind__(check)
+    )
+
+    with serving(run=run) as (port, ends):
+        with connected(
+            port,
+            frame(SettingsFrame([(SettingsInitialWindowSize, 2**31 - 1)])),
+            frame(WindowUpdateFrame(2**31 - 65536)),
+            headers(1, *fields(b"/endless")),
+        ):
+            time.sleep(0.2)
+            unIO(atomically(writeTVar(shutdown, True)))
+            assert eventually(() => ends)[0].x == C.ConnectionIsTimeout()
+
+
+def test_reads_that_cannot_give_up():
+    """Configurations whose functions don't stop by themselves."""
+
+    def simple(config) -> T.Any = config._replace(
+        confReadNWith=nothing, confSendAllWith=nothing
+    )
+
+    with serving(timeout=300000, change=simple) as (port, ends):
+        assert asking(
+            port,
+            (send, aux) => send(get(b"/exact/100000"), response_body),
+            change=simple,
+        ) == b"a" * 100000
+        assert eventually(() => ends) == [Right(())]
+        with _socket.create_connection(("127.0.0.1", port), 5):
+            assert (
+                eventually(() => len(ends) > 1) and ends[1].x == C.ConnectionIsTimeout()
+            )
+
+
+# Clients' connections:
+
+
+def test_requests_after_the_end():
+    kept = unIO(newEmptyMVar)
+    with serving() as (port, _):
+        asking(port, (send, aux) => putMVar(kept, send))
+        send = unIO(takeMVar(kept))
+        assert (
+            raised(() => unIO(send(get(b"/"), response_body))) == C.ConnectionIsClosed()
+        )
+
+
+def answering(
+    respond: _socket.socket -> T.Any,
+    client: T.Any,
+    cconfig: T.Any = C.defaultClientConfig,
+) -> T.Any:
+    """What a client gets from a server that sends any frames it likes."""
+    listener = _socket.create_server(("127.0.0.1", 0))
+
+    def serve() -> None:
+        sock, _ = listener.accept()
+        with sock:
+            sock.settimeout(10)
+            assert (
+                sock.recv(len(connectionPreface), _socket.MSG_WAITALL)
+                == connectionPreface
+            )
+            sock.sendall(SETTINGS)
+            respond(sock)
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    try:
+        return unIO(try_(IO(() => asking(listener.getsockname()[1], client, cconfig))))
+    finally:
+        listener.close()
+        thread.join(10)
+
+
+def until_request(sock: _socket.socket, sid: int) -> None:
+    frames_until(sock, f => f[0] == FrameHeaders and f[1].streamId == sid)
+
+
+OK = block((b":status", b"200"))
+
+
+def answer(
+    sid: int,
+    fragment: bytes = OK,
+    flags: int = END_STREAM | END_HEADERS,
+) -> bytes = frame(
+    HeadersFrame(nothing, fragment), sid, flags
+)
+
+
+def status(send: T.Any, path: bytes = b"/") -> IO = send(
+    get(path), res => IO.__pure__(status_of(res))
+)
+
+
+@pytest.mark.parametrize("bad", [
+    b"\x00\x01a\x01b",
+    b"\x08\x05200\r\n",
+    b"\x88\x84",
+    b"\x88\x00\x11transfer-encoding\x07chunked",
+])
+def test_bad_responses(bad):
+    def respond(sock) -> None:
+        until_request(sock, 1)
+        sock.sendall(answer(1, bad))
+        until_request(sock, 3)
+        sock.sendall(answer(3))
+        frames_until(sock, const(False))
+
+    @do
+    async def client(send, aux) -> IO:
+        failed = await try_(status(send))
+        fine = await status(send)
+        return IO.__pure__((failed.x, fine))
+
+    assert answering(respond, client) == Right((
+        C.StreamErrorIsSent(ProtocolError, 1, b"illegal header"), 200
+    ))
+
+
+def promise(path: bytes, sid: int, parent: int = 1) -> bytes = frame(
+    PushPromiseFrame(sid, block(
+        (b":method", b"GET"),
+        (b":scheme", b"http"),
+        (b":path", path),
+        (b":authority", b"localhost"),
+    )),
+    parent,
+    END_HEADERS,
+)
+
+
+def test_promises():
+    def split(sock) -> None:
+        fragment = promise(b"/", 2)[9 + 4 :]
+        until_request(sock, 1)
+        sock.sendall(
+            frame(PushPromiseFrame(2, b""), 1)
+            + continuation(1, fragment[:3], False)
+            + continuation(1, fragment[3:])
+            + answer(1)
+        )
+        frames_until(sock, const(False))
+
+    def within(sock) -> None:
+        until_request(sock, 1)
+        sock.sendall(answer(1, flags=0) + promise(b"/", 2) + continuation(1, b""))
+        frames_until(sock, const(False))
+
+    assert answering(split, (send, aux) => status(send, b"/x")) == Right(200)
+    failed = answering(within, (send, aux) => status(send))
+    assert (failed.x.code, failed.x.reason) == (
+        ProtocolError,
+        b"continuation frame must follow",
+    )
+
+
+def test_unwanted_promises():
+    """A client refuses what it can't use, and forgets what nobody asks for."""
+    sent = []
+
+    def respond(sock) -> None:
+        until_request(sock, 1)
+        elsewhere = promise(b"/", 2).replace(b"localhost", b"otherhost")
+        sock.sendall(
+            elsewhere
+            + promise(b"/a", 4)
+            + promise(b"/b", 6)
+            + promise(b"/c", 8)
+            + answer(1)
+        )
+        sent.extend(described_all(frames_until(sock, const(False))))  # NOQA (to look at later)
+
+    cconfig = C.defaultClientConfig._replace(cacheLimit=2)
+    assert answering(respond, (send, aux) => (
+        status(send, b"/x") `bind` (code => threadDelay(100000) `seqM` IO.__pure__(code))
+    ), cconfig) == Right(200)
+    assert sent[:2] == ["RST_STREAM 2 RefusedStream", "RST_STREAM 4 Cancel"]
+
+
+def deadline(microseconds: int) -> IO = registerDelay(microseconds).__fmap__(
+    late => readTVar(late).__bind__(check)
+)
+
+
+def test_giving_up():
+    @do
+    async def client(send, aux) -> IO:
+        soon = await deadline(200000)
+        waiting = await C.sendRequestWith(send, get(b"/slow/5000"), response_body, soon)
+        body = C.requestStreaming(b"POST", b"/echo", [], (write, flush) => (
+            write(byteString(b"some")) `seqM` flush `seqM` threadDelay(5000000)
+        ))
+        later = await deadline(200000)
+        reading = await C.sendRequestWith(send, body, response_body, later)
+        never = await deadline(20000000)
+        fine = await C.sendRequestWith(send, get(b"/"), response_body, never)
+        return IO.__pure__((waiting, reading, fine))
+
+    with serving() as (port, _):
+        waiting, reading, fine = asking(port, client)
+        assert (waiting, reading, fine) == (Left(()), Left(()), Right(b"Hello!"))
+        giveUp = unIO(deadline(200000))
+        assert unIO(runTCPClient("127.0.0.1", str(port), s => C.allocSimpleConfig(s, 1).__bind__(
+            config => C.runWith(
+                C.defaultClientConfig,
+                config,
+                (send, aux) => send(get(b"/slow/5000"), response_body),
+                giveUp,
+            )
+        ))) == Left(())
+
+
+def test_servers_that_go_away():
+    """Requests that won't be answered fail, and the others don't."""
+
+    def respond(sock) -> None:
+        until_request(sock, 3)
+        sock.sendall(frame(GoAwayFrame(1, NoError, b"")))
+        time.sleep(0.1)
+        sock.sendall(answer(1, flags=END_HEADERS) + data(1, b"hello", True))
+
+    @do
+    async def client(send, aux) -> IO:
+        first = await newEmptyMVar
+        await forkIO(try_(send(get(b"/"), response_body)) `bind` putMVar$(first))
+        await threadDelay(50000)
+        second = await try_(send(get(b"/"), response_body))
+        third = await try_(send(get(b"/"), response_body))
+        answered = await takeMVar(first)
+        return IO.__pure__((answered, second.x, third.x))
+
+    assert answering(respond, client) == Right((
+        Right(b"hello"), C.RequestIsUnprocessed(Just(3)), C.RequestIsUnprocessed(nothing)
+    ))
+
+
+def test_lost_connections():
+    def reset(sock) -> None:
+        import struct
+        until_request(sock, 1)
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_LINGER, struct.pack("ii", 1, 0))
+
+    def leave(sock) -> None:
+        until_request(sock, 1)
+
+    def complain(sock) -> None:
+        until_request(sock, 1)
+        sock.sendall(frame(GoAwayFrame(0, EnhanceYourCalm, b"too much")))
+        time.sleep(0.2)
+
+    def client(send, aux) -> IO = status(send)
+    # (which it is depends on whether everything was read before)
+    assert answering(leave, client).x in (C.ConnectionIsClosed(), C.ConnectionIsReset())
+    assert answering(complain, client).x == C.ConnectionErrorIsReceived(
+        EnhanceYourCalm, 0, b"too much"
+    )
+    assert answering(reset, client).x == C.ConnectionIsReset()
+
+
+def test_incomplete_requests():
+    with serving() as (port, _):
+        def asked(**config: T.Any) -> T.Any = unIO(try_(IO(() => asking(
+            port, (send, aux) => status(send), C.defaultClientConfig._replace(**config)
+        )))).x
+
+        assert asked(scheme=b"") == C.StreamErrorIsReceived(ProtocolError, 1)
+        assert asked(authority="") == C.StreamErrorIsReceived(ProtocolError, 1)
+        assert asked(authority="::1") == 200
+
+
+# Time:
+
+
+def test_slow_connections():
+    with serving(timeout=400000) as (port, ends):
+        # half a preface
+        with _socket.create_connection(("127.0.0.1", port), 5) as sock:
+            sock.sendall(connectionPreface[:8])
+            assert sock.recv(100) == b""
+        assert ends[0].x == C.ConnectionIsTimeout()
+        # nothing to do
+        frames1 = exchanged(port)
+        assert goodbye(frames1) == (NoError, b"no error")
+        assert eventually(() => len(ends) == 2) and ends[1] == Right(())
+        # a body that doesn't come
+        frames2 = exchanged(port, post(1, b"/count"), data(1, b"abc"))
+        assert goodbye(frames2) == (NoError, b"timeout")
+        # a window that stays shut
+        frames3 = exchanged(port, headers(1, *fields(b"/endless")))
+        assert goodbye(frames3) == (NoError, b"timeout")
+
+
+def test_slow_applications():
+    """A handler takes as long as it likes, if the other side is still there."""
+    with serving(timeout=300000) as (port, _):
+        assert (
+            asking(port, (send, aux) => send(get(b"/slow/1000"), response_body))
+            == b"slow"
+        )
+        # but this client doesn't answer
+        frames = exchanged(port, headers(1, *fields(b"/slow/1500")))
+        assert FramePing in [kind for kind, _, _ in frames]
+        assert goodbye(frames) == (NoError, b"timeout")
+
+
+def test_writes_nobody_reads():
+    with serving(timeout=400000) as (port, ends):
+        with connected(
+            port,
+            frame(SettingsFrame([(SettingsInitialWindowSize, 2**31 - 1)])),
+            frame(WindowUpdateFrame(2**31 - 65536)),
+            headers(1, *fields(b"/endless")),
+        ):
+            assert eventually(() => ends)[0].x == C.ConnectionIsTimeout()
+
+
+# Programs that deal with the connection themselves:
+
+
+def test_server_programs():
+    """A server that answers two requests in the other order, and then is done."""
+
+    def action(io) -> IO:
+        @do
+        async def main() -> IO:
+            first, req = await io.sioReadRequest
+            second, _ = await io.sioReadRequest
+            await io.sioWriteResponse(second, text(b"second"))
+            body = await request_body(req)
+            return io.sioWriteResponse(first, text(b"first " + body))
+
+        return IO.__pure__(main())
+
+    def run(config) -> IO = HI.runIO(H.defaultServerConfig, config, action)
+    with serving(run=run) as (port, ends):
+        assert exchange(
+            port, post(1, b"/"), headers(3), data(1, b"body", True)
+        ) == [
+            "HEADERS 3",
+            "DATA 3 6 END_STREAM",
+            "HEADERS 1",
+            "DATA 1 10 END_STREAM",
+            "GOAWAY 3 NoError",
+        ]
+        assert eventually(() => ends) == [Right(())]
+
+
+def test_server_programs_end():
+    ended = unIO(newEmptyMVar)
+    def reading(io) -> IO = IO.__pure__(try_(io.sioReadRequest) `bind` putMVar$(ended))
+    def failing(io) -> IO = IO.__pure__(throwIO(ValueError("as it is")))
+    def refusing(io) -> IO = IO.__pure__(io.sioDone `seqM` threadDelay(300000))
+    def run(action, config) -> IO = HI.runIO(H.defaultServerConfig, config, action)
+    with serving(run=run$(reading)) as (port, _):
+        connected(port).close()
+        assert unIO(takeMVar(ended)).x == C.ConnectionIsClosed()
+    with serving(run=run$(failing)) as (failing_port, ends):
+        assert goodbye(exchanged(failing_port)) == (InternalError, b"application failed")
+        assert eventually(() => ends)[0].x `isinstance` ValueError
+    with serving(run=run$(refusing)) as (refusing_port, _):
+        with connected(refusing_port) as sock:
+            time.sleep(0.1)
+            sock.sendall(headers(1))
+            assert described_all(frames_until(sock, const(False))) == [
+                "RST_STREAM 1 RefusedStream", "GOAWAY 1 NoError"
+            ]
+
+
+def test_client_programs():
+    def action(io) -> IO:
+        @do
+        async def main() -> IO:
+            await io.cioWriteBytes(b"\0\0\3\xfa\0\0\0\0\0abc")
+            one, first = await io.cioWriteRequest(get(b"/slow/100"))
+            three, second = await io.cioWriteRequest(
+                C.requestBuilder(b"POST", b"/echo", [], byteString(b"z" * 300000))
+            )
+            b = await io.cioReadResponse(second).__bind__(response_body)
+            a = await io.cioReadResponse(first).__bind__(response_body)
+            return IO.__pure__((one, three, a, len(b)))
+
+        return IO.__pure__(main())
+
+    with serving() as (port, _):
+        assert unIO(runTCPClient("127.0.0.1", str(port), s => C.allocSimpleConfig(s, 1).__bind__(
+            config => CI.runIO(C.defaultClientConfig, config, action)
+        ))) == (1, 3, b"slow", 300000)

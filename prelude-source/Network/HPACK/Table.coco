@@ -1,0 +1,298 @@
+"""
+Network.HPACK.Table: the fields that can be written as numbers: the static
+table, and the dynamic one, which each side of a connection keeps the same by
+adding what it sends or receives.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Network.HPACK.Types import IndexOverrun, Index, Size
+from prelude.Network.HTTP.Semantics.Token import Token, toToken
+
+
+#: (a name, a value, and the name's token)
+type Entry = (bytes; bytes; Token)
+
+_STATIC: Entry[] = [(name, value, toToken(name)) for name, value in (
+    (b":authority", b""),
+    (b":method", b"GET"),
+    (b":method", b"POST"),
+    (b":path", b"/"),
+    (b":path", b"/index.html"),
+    (b":scheme", b"http"),
+    (b":scheme", b"https"),
+    (b":status", b"200"),
+    (b":status", b"204"),
+    (b":status", b"206"),
+    (b":status", b"304"),
+    (b":status", b"400"),
+    (b":status", b"404"),
+    (b":status", b"500"),
+    (b"accept-charset", b""),
+    (b"accept-encoding", b"gzip, deflate"),
+    (b"accept-language", b""),
+    (b"accept-ranges", b""),
+    (b"accept", b""),
+    (b"access-control-allow-origin", b""),
+    (b"age", b""),
+    (b"allow", b""),
+    (b"authorization", b""),
+    (b"cache-control", b""),
+    (b"content-disposition", b""),
+    (b"content-encoding", b""),
+    (b"content-language", b""),
+    (b"content-length", b""),
+    (b"content-location", b""),
+    (b"content-range", b""),
+    (b"content-type", b""),
+    (b"cookie", b""),
+    (b"date", b""),
+    (b"etag", b""),
+    (b"expect", b""),
+    (b"expires", b""),
+    (b"from", b""),
+    (b"host", b""),
+    (b"if-match", b""),
+    (b"if-modified-since", b""),
+    (b"if-none-match", b""),
+    (b"if-range", b""),
+    (b"if-unmodified-since", b""),
+    (b"last-modified", b""),
+    (b"link", b""),
+    (b"location", b""),
+    (b"max-forwards", b""),
+    (b"proxy-authenticate", b""),
+    (b"proxy-authorization", b""),
+    (b"range", b""),
+    (b"referer", b""),
+    (b"refresh", b""),
+    (b"retry-after", b""),
+    (b"server", b""),
+    (b"set-cookie", b""),
+    (b"strict-transport-security", b""),
+    (b"transfer-encoding", b""),
+    (b"user-agent", b""),
+    (b"vary", b""),
+    (b"via", b""),
+    (b"www-authenticate", b""),
+)]
+
+#: staticTableSize :: Int
+staticTableSize: int = len(_STATIC)
+
+# (numbers start from 1, and the first of each name is the one for the name alone)
+_STATIC_FIELDS = (
+    _STATIC
+    |> enumerate$(?, 1)
+    |> map$(def ((i, (k, v, _))) => ((k, v), i))
+    |> frozendict
+)
+_STATIC_NAMES = (
+    list(enumerate(_STATIC, 1))
+    |> reversed
+    |> map$(def ((i, (k, _, _))) => (k, i))
+    |> frozendict
+)
+
+
+def staticField(name: bytes, value: bytes) -> int? = _STATIC_FIELDS.get((name, value))
+
+
+def staticName(name: bytes) -> int? = _STATIC_NAMES.get(name)
+
+
+def entrySize(entry: Entry) -> Size =
+    """
+    entrySize :: Entry -> Size
+    """
+    len(entry[0]) + len(entry[1]) + 32
+
+
+data Table(entries: Entry[], used: Size, limit: Size):
+    """
+    What's in a dynamic table, the newest first.
+    """
+
+
+def _evicted(limit: Size, table: Table) -> Table:
+    """With as many of the newest as fit into a limit, which stays the table's own."""
+    if table.used <= limit:
+        return table
+    oldest = table.entries[-1]
+    return _evicted(
+        limit,
+        table._replace(entries=table.entries[:-1], used=table.used - entrySize(oldest)),
+    )
+
+
+def inserted(entry: Entry, table: Table) -> Table:
+    size = entrySize(entry)
+    if size > table.limit:
+        return Table((), 0, table.limit)
+    left = _evicted(table.limit - size, table)
+    return Table((entry, *left.entries), left.used + size, table.limit)
+
+
+def resized(limit: Size, table: Table) -> Table = _evicted(limit, table)._replace(
+    limit=limit
+)
+
+
+def entryAt(table: Table, index: Index) -> Entry:
+    """The entry of a number, or an IndexOverrun."""
+    if 0 < index <= staticTableSize:
+        return _STATIC[index - 1]
+    if staticTableSize < index <= staticTableSize + len(table.entries):
+        return table.entries[index - staticTableSize - 1]
+    raise IndexOverrun(index)
+
+
+data DynamicTable(
+    contents: IORef[Table],
+    allowed: IORef[Size],  # what a decoder's other side may make it
+    wanted: IORef[Maybe[(Size; Size)]],  # the smallest and the last of an encoder's new limits
+    listLimit: IORef[Maybe[Size]],
+):
+    """
+    data DynamicTable
+    """
+
+
+@do
+async def _new_table(size: Size) -> IO[DynamicTable]:
+    contents = await newIORef(Table((), 0, size))
+    allowed = await newIORef(size)
+    wanted = await newIORef(T.cast(T.Any, nothing))
+    return newIORef(T.cast(T.Any, nothing)).__fmap__(
+        DynamicTable$(contents, allowed, wanted)
+    )
+
+
+#: defaultDynamicTableSize :: Int
+defaultDynamicTableSize: int = 4096
+
+
+def newDynamicTableForEncoding(size: Size) -> IO[DynamicTable] =
+    """
+    newDynamicTableForEncoding :: Size -> IO DynamicTable
+    """
+    _new_table(size)
+
+
+def newDynamicTableForDecoding(size: Size) -> IO[DynamicTable] =
+    """
+    newDynamicTableForDecoding :: Size -> IO DynamicTable
+    """
+    _new_table(size)
+
+
+def withDynamicTableForEncoding[A](size: Size, action: DynamicTable -> IO[A]) -> IO[A] =
+    """
+    withDynamicTableForEncoding :: Size -> (DynamicTable -> IO a) -> IO a
+    """
+    _new_table(size).__bind__(action)
+
+
+def withDynamicTableForDecoding[A](size: Size, action: DynamicTable -> IO[A]) -> IO[A] =
+    """
+    withDynamicTableForDecoding :: Size -> (DynamicTable -> IO a) -> IO a
+    """
+    _new_table(size).__bind__(action)
+
+
+def isDynamicTableEmpty(table: DynamicTable) -> IO[bool] =
+    """
+    isDynamicTableEmpty :: DynamicTable -> IO Bool
+    """
+    readIORef(table.contents).__fmap__(known => not known.entries)
+
+
+def setLimitForEncoding(size: Size, table: DynamicTable) -> IO[Unit] =
+    """
+    setLimitForEncoding :: Size -> DynamicTable -> IO ()
+    -- when the other side wants it smaller, which the next headers will say
+    """
+    modifyIORef(table.wanted, _with_limit$(size))
+
+
+case def _with_limit:
+    type(size: Size, wanted: Maybe[(Size; Size)]) -> Maybe[(Size; Size)]
+    case(size, Nothing()) = Just((size, size))
+    case(size, Just((smallest, _))) = Just((min(smallest, size), size))
+
+
+def setLimitForDecoding(size: Size, table: DynamicTable) -> IO[Unit] =
+    """
+    setLimitForDecoding :: Size -> DynamicTable -> IO ()
+    -- the largest that the other side may make it
+    """
+    writeIORef(table.allowed, size)
+
+
+def setHeaderListSizeLimit(limit: Maybe[int], table: DynamicTable) -> IO[Unit] =
+    """
+    setHeaderListSizeLimit :: Maybe Int -> DynamicTable -> IO ()
+    """
+    writeIORef(table.listLimit, limit)
+
+
+def getHeaderListSizeLimit(table: DynamicTable) -> IO[Maybe[int]] =
+    """
+    getHeaderListSizeLimit :: DynamicTable -> IO (Maybe Int)
+    """
+    readIORef(table.listLimit)
+
+
+def allowedSize(table: DynamicTable) -> IO[Size] = readIORef(table.allowed)
+
+
+@do
+async def takeSizeUpdates(table: DynamicTable) -> IO[Size[]]:
+    """
+    The sizes that an encoder has to tell about now: the smallest that was
+    wanted, if it's smaller than what it was, and then the last one.
+    """
+    wanted = await readIORef(table.wanted)
+    limit = (await readIORef(table.contents)).limit
+    await writeIORef(table.wanted, nothing)
+    return IO.__pure__(_updates(limit, wanted))
+
+
+case def _updates:
+    type(limit: Size, wanted: Maybe[(Size; Size)]) -> Size[]
+    case(_, Nothing()) = []
+    case(limit, Just((smallest, _)) if smallest >= limit) = [limit]
+    case(limit, Just((smallest, last)) if smallest < min(last, limit)) = (
+        [smallest, min(last, limit)]
+    )
+    case(_, Just((smallest, _))) = [smallest]
+
+
+__all__ = [
+    "allowedSize",
+    "defaultDynamicTableSize",
+    "DynamicTable",
+    "Entry",
+    "entryAt",
+    "entrySize",
+    "getHeaderListSizeLimit",
+    "inserted",
+    "isDynamicTableEmpty",
+    "newDynamicTableForDecoding",
+    "newDynamicTableForEncoding",
+    "resized",
+    "setHeaderListSizeLimit",
+    "setLimitForDecoding",
+    "setLimitForEncoding",
+    "staticField",
+    "staticName",
+    "staticTableSize",
+    "Table",
+    "takeSizeUpdates",
+    "withDynamicTableForDecoding",
+    "withDynamicTableForEncoding",
+]

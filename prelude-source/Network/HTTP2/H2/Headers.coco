@@ -1,0 +1,200 @@
+"""
+Network.HTTP2.H2.Headers: which header fields HTTP/2 allows (RFC 9113,
+section 8), and how they're sent.
+"""
+
+from prelude.base.io import unIO
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Network.HPACK.HeaderBlock import decodeTokenHeader, encodeTokenHeader
+from prelude.Network.HPACK.Table import DynamicTable
+from prelude.Network.HPACK.Types import (
+    DecodeError, EncodeStrategy, IllegalHeaderName, Linear, TooLargeHeader,
+)
+from prelude.Network.HTTP.Semantics.Header import (
+    TokenHeader, TokenHeaderList, TokenHeaderTable, ValueTable,
+)
+from prelude.Network.HTTP.Semantics.Token import (
+    Token,
+    isMaxTokenIx,
+    toToken,
+    tokenAuthority,
+    tokenConnection,
+    tokenContentLength,
+    tokenFoldedKey,
+    tokenHost,
+    tokenMethod,
+    tokenPath,
+    tokenScheme,
+    tokenStatus,
+    tokenTE,
+    tokenTransferEncoding,
+)
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP2.Frame import (
+    CompressionError,
+    ContinuationFrame,
+    EncodeInfo,
+    HeadersFrame,
+    ProtocolError,
+    Priority,
+    PushPromiseFrame,
+    StreamId,
+    encodeFrame,
+)
+from prelude.Network.HTTP2.H2.Types import ConnectionErrorIsSent, StreamErrorIsSent
+
+
+_CONNECTION_SPECIFIC = fs{b"keep-alive", b"proxy-connection", b"upgrade"}
+_REMOVED = _CONNECTION_SPECIFIC | fs{b"connection", b"transfer-encoding"}
+_FORBIDDEN = fs{0, 10, 13}
+_REQUEST_PSEUDOS = (tokenMethod, tokenScheme, tokenPath, tokenAuthority)
+
+
+def tokenHeaders(headers: Header[]) -> TokenHeaderList =
+    """The fields of a message to send, without those that are about a connection."""
+    [
+        (toToken(name.foldedCase), value)
+        for name, value in headers
+        if name.foldedCase not in _REMOVED
+    ]
+
+
+def _value(token: Token, table: ValueTable) -> bytes? = table.get(token.tokenKey)
+
+
+def _is_visible(value: bytes?) -> bool =
+    value is None or all([w > 32 and w != 127 for w in value])
+
+
+case def _is_valid_field:
+    type(field: TokenHeader) -> bool
+    case((_, value) if not _FORBIDDEN.isdisjoint(value)) = False
+    case((==tokenTE, value)) = value == b"trailers"
+    case((==tokenConnection or ==tokenTransferEncoding, _)) = False
+    case((token, _) if isMaxTokenIx(token.tokenIx)) = (
+        name not in _CONNECTION_SPECIFIC
+        and all([32 < w < 127 and w != 58 for w in name])
+    ) where:
+        name = tokenFoldedKey(token)
+    case(_) = True
+
+
+def _has_valid_length(fields: TokenHeaderList) -> bool = (
+    not lengths
+    or (lengths[0].isdigit() and len(lengths[0]) < 20 and len(set(lengths)) == 1)
+) where:
+    lengths = [value for token, value in fields if token is tokenContentLength]
+
+
+def isValidRequest(headers: TokenHeaderTable) -> bool:
+    """Whether a request has what it has to, and nothing that it mustn't."""
+    fields, table = headers
+    method, scheme, path, authority = [
+        _value(token, table) for token in _REQUEST_PSEUDOS
+    ]
+    host = _value(tokenHost, table)
+    return (
+        method is not None
+        and _value(tokenStatus, table) is None
+        and all(map(_is_visible, (method, scheme, path, authority)))
+        and all(map(_is_valid_field, fields))
+        and _has_valid_length(fields)
+        and (
+            path is None and scheme is None and authority is not None
+            if method == b"CONNECT"
+            else scheme is not None and bool(path) and (authority ?? host) is not None
+        )
+        and (authority is None or host is None or authority == host)
+    )
+
+
+def isValidResponse(headers: TokenHeaderTable) -> bool:
+    fields, table = headers
+    status = _value(tokenStatus, table)
+    return (
+        status is not None
+        and len(status) == 3
+        and status.isdigit()
+        and all([_value(token, table) is None for token in _REQUEST_PSEUDOS])
+        and all(map(_is_valid_field, fields))
+        and _has_valid_length(fields)
+    )
+
+
+def isValidTrailer(headers: TokenHeaderTable) -> bool:
+    fields, _ = headers
+    return all([not token.isPseudo for token, _ in fields]) and all(
+        map(_is_valid_field, fields)
+    )
+
+
+def decodeHeaders(
+    decoder: DynamicTable,
+    streamId: StreamId,
+    block: bytes,
+    isValid: TokenHeaderTable -> bool,
+    reason: bytes,
+) -> TokenHeaderTable:
+    """The fields of a block, or a StreamErrorIsSent or ConnectionErrorIsSent."""
+    try:
+        table = unIO(decodeTokenHeader(decoder, block))
+    except TooLargeHeader as err:
+        raise StreamErrorIsSent(
+            ProtocolError, streamId, b"header list too large"
+        ) from err
+    except IllegalHeaderName as err:
+        raise StreamErrorIsSent(ProtocolError, streamId, reason) from err
+    except DecodeError as err:
+        raise ConnectionErrorIsSent(
+            CompressionError, streamId, repr(err).encode()
+        ) from err
+    if not isValid(table):
+        raise StreamErrorIsSent(ProtocolError, streamId, reason)
+    return table
+
+
+def discardHeaders(decoder: DynamicTable, streamId: StreamId, block: bytes) -> None:
+    """Reads a block only for what it adds to the decoder's table."""
+    try:
+        decodeHeaders(decoder, streamId, block, const(True), b"illegal header")
+    except StreamErrorIsSent:
+        pass
+
+
+_STRATEGY = EncodeStrategy(Linear(), False)
+
+
+def encodeHeaders(
+    encoder: DynamicTable,
+    maxFrame: int,
+    streamId: StreamId,
+    fields: TokenHeaderList,
+    isLast: bool,
+    promised: Maybe[StreamId],
+) -> bytes:
+    """A block in as many frames as it takes: HEADERS, or PUSH_PROMISE, and CONTINUATION."""
+    block, _ = unIO(encodeTokenHeader(2**30, _STRATEGY, True, encoder, fields))
+    room = maxFrame - (4 if promised `isinstance` Just else 0)
+    rest = [block[i : i + maxFrame] for i in range(room, len(block), maxFrame)]
+    return b"".join([
+        encodeFrame(
+            EncodeInfo((0 if rest else 4) | (1 if isLast else 0), streamId, nothing),
+            _first_frame(promised, block[:room]),
+        ),
+        *[
+            encodeFrame(
+                EncodeInfo(4 if i == len(rest) else 0, streamId, nothing),
+                ContinuationFrame(piece),
+            )
+            for i, piece in enumerate(rest, 1)
+        ],
+    ])
+
+
+_no_priority: Maybe[Priority] = Nothing()
+
+
+case def _first_frame:
+    type(promised: Maybe[StreamId], fragment: bytes) -> HeadersFrame | PushPromiseFrame
+    case(Just(promised), fragment) = PushPromiseFrame(promised, fragment)
+    case(Nothing(), fragment) = HeadersFrame(_no_priority, fragment)

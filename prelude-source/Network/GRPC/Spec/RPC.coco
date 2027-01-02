@@ -1,0 +1,215 @@
+"""
+Network.GRPC.Spec.RPC (the grpc-spec package): procedures that can be called.
+They're types in Haskell, and values here, with the types of what goes in and
+comes out, and how those are written.
+
+    getFeature = Protobuf("routeguide.RouteGuide", "GetFeature", Point, Feature)
+    listFeatures = Protobuf(
+        "routeguide.RouteGuide", "ListFeatures", Rectangle, Feature, ServerStreaming()
+    )
+    greet = JsonRpc("Greeter", "Greet", Person, str)
+
+Proto3.Suite.DotProto.Generate writes them for the services in .proto files.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Codec.Serialise import deserialiseOrFail, serialise
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Proto3.Suite.Class import fromByteString, toLazyByteString
+from prelude.typevars import TypeForm
+
+
+@deriving(Ord, Read)
+union StreamingType:
+    """
+    data StreamingType = NonStreaming | ClientStreaming | ServerStreaming | BiDiStreaming
+    -- who sends any number of messages
+    """
+    data NonStreaming()
+    data ClientStreaming()
+    data ServerStreaming()
+    data BiDiStreaming()
+
+
+data RPC[I, O](
+    rpcServiceName: str,
+    rpcMethodName: str,
+    rpcContentType: bytes,
+    rpcSerializeInput: I -> bytes,
+    rpcDeserializeInput: bytes -> Either[str, I],
+    rpcSerializeOutput: O -> bytes,
+    rpcDeserializeOutput: bytes -> Either[str, O],
+    rpcStreamingType: Maybe[StreamingType] = nothing,
+    rpcMessageType: Maybe[bytes] = nothing,
+):
+    """
+    class IsRPC rpc where
+        rpcContentType :: Proxy rpc -> ByteString
+        rpcServiceName :: Proxy rpc -> ByteString   -- with its package
+        rpcMethodName :: Proxy rpc -> ByteString
+        rpcMessageType :: Proxy rpc -> Maybe ByteString
+            -- the name of the input's type, which is for information
+    class IsRPC rpc => SupportsClientRpc rpc where
+        rpcSerializeInput :: Proxy rpc -> Input rpc -> ByteString
+        rpcDeserializeOutput :: Proxy rpc -> ByteString -> Either String (Output rpc)
+    class IsRPC rpc => SupportsServerRpc rpc where
+        rpcDeserializeInput :: Proxy rpc -> ByteString -> Either String (Input rpc)
+        rpcSerializeOutput :: Proxy rpc -> Output rpc -> ByteString
+    class SupportsStreamingType rpc (styp :: StreamingType)
+        -- (here rpcStreamingType: with Nothing, every one of them)
+    """
+    __record_syntax__ = True
+
+    def __showsPrec__(self, _d: int) -> str -> str = (
+        f"<RPC {self.rpcServiceName}/{self.rpcMethodName}>"+.
+    )
+
+
+def defaultRpcContentType(kind: str) -> bytes =
+    """
+    defaultRpcContentType :: ByteString -> ByteString
+    """
+    b"application/grpc+" + kind.encode()
+
+
+def rpcPath(rpc: RPC[T.Any, T.Any]) -> bytes =
+    """Where a server has a procedure: what HTTP/2's requests call their :path."""
+    f"/{rpc.rpcServiceName}/{rpc.rpcMethodName}".encode()
+
+
+def supportsStreamingType(rpc: RPC[T.Any, T.Any], tp: StreamingType) -> bool =
+    rpc.rpcStreamingType in (nothing, Just(tp))
+
+
+def checkStreamingType(rpc: RPC[T.Any, T.Any], tp: StreamingType) -> None:
+    """Raises a TypeError if a procedure isn't called like this."""
+    if not supportsStreamingType(rpc, tp):
+        raise TypeError(
+            f"{rpc.rpcServiceName}/{rpc.rpcMethodName} isn't {type(tp).__name__}"
+        )
+
+
+# Formats (the types are what their classes say how to read and write):
+
+
+case def _streaming:
+    type(tp: StreamingType?) -> Maybe[StreamingType]
+    case(None) = nothing
+    case(tp) = Just(tp)
+
+
+case def _explained:
+    type(result: Either[T.Any, T.Any]) -> Either[str, T.Any]
+    case(Left(err)) = Left(str(err))
+    case(result) = result
+
+
+def Protobuf[I, O](
+    service: str,
+    method: str,
+    inputType: TypeForm[I],
+    outputType: TypeForm[O],
+    streaming: StreamingType? = NonStreaming(),
+) -> RPC[I, O] =
+    """
+    data Protobuf (serv :: Type) (meth :: Symbol)
+    -- Protocol Buffers, whose messages are types that Proto3.Suite knows
+    """
+    RPC(
+        service,
+        method,
+        defaultRpcContentType("proto"),
+        x => toLazyByteString(x, inputType),
+        bs => _explained(fromByteString(inputType, bs)),
+        x => toLazyByteString(x, outputType),
+        bs => _explained(fromByteString(outputType, bs)),
+        _streaming(streaming),
+    )
+
+
+def JsonRpc[I, O](
+    service: str,
+    method: str,
+    inputType: TypeForm[I],
+    outputType: TypeForm[O],
+    streaming: StreamingType? = None,
+) -> RPC[I, O] =
+    """
+    data JsonRpc (serv :: Symbol) (meth :: Symbol)
+    -- JSON, of types that Data.Aeson knows
+    """
+    RPC(
+        service,
+        method,
+        defaultRpcContentType("json"),
+        encode,
+        bs => eitherDecode(inputType, bs),
+        encode,
+        bs => eitherDecode(outputType, bs),
+        _streaming(streaming),
+    )
+
+
+def CborRpc[I, O](
+    service: str,
+    method: str,
+    inputType: TypeForm[I],
+    outputType: TypeForm[O],
+    streaming: StreamingType? = None,
+) -> RPC[I, O] =
+    """
+    data CborRpc (serv :: Symbol) (meth :: Symbol)
+    -- CBOR, of types that Codec.Serialise knows
+    """
+    RPC(
+        service,
+        method,
+        defaultRpcContentType("cbor"),
+        serialise,
+        bs => _explained(deserialiseOrFail(inputType, bs)),
+        serialise,
+        bs => _explained(deserialiseOrFail(outputType, bs)),
+        _streaming(streaming),
+    )
+
+
+def RawRpc(
+    service: str,
+    method: str,
+    streaming: StreamingType? = None,
+) -> RPC[bytes, bytes] =
+    """
+    data RawRpc (serv :: Symbol) (meth :: Symbol)
+    -- bytes, as they are
+    """
+    RPC(
+        service,
+        method,
+        defaultRpcContentType("raw"),
+        bytes,
+        Right,
+        bytes,
+        Right,
+        _streaming(streaming),
+    )
+
+
+__all__ = [
+    "BiDiStreaming",
+    "CborRpc",
+    "checkStreamingType",
+    "ClientStreaming",
+    "defaultRpcContentType",
+    "JsonRpc",
+    "NonStreaming",
+    "Protobuf",
+    "RawRpc",
+    "RPC",
+    "rpcPath",
+    "ServerStreaming",
+    "StreamingType",
+    "supportsStreamingType",
+]

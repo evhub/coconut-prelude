@@ -1,0 +1,10 @@
+"""
+Network.GRPC.Common.Headers (the grapesy package): what gRPC says in HTTP's
+headers and trailers.
+"""
+
+from prelude.Network.GRPC.Spec.Headers import *  # NOQA (re-exported)
+import prelude.Network.GRPC.Spec.Headers as _Headers
+
+__all__ = []
+__all__.extend(_Headers.__all__)  # NOQA (re-exported; pyright reads this form)

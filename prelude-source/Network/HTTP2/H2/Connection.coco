@@ -1,0 +1,138 @@
+"""
+Network.HTTP2.H2.Connection: a connection from its first frame to its last.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.ioerror import isResourceVanishedError
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Concurrent.STM.TVar import registerDelay
+from prelude.Control.Monad.STM import (
+    STM, TVar, atomically, check, modifyTVar, newTVarIO, readTVar, readTVarIO, writeTVar,
+)
+from prelude.Network.HTTP2.Frame import ErrorCode, InternalError, NoError
+from prelude.Network.HTTP2.H2.Context import (
+    Context, endStreams, goAway, sendPing, stopWorkers, within,
+)
+from prelude.Network.HTTP2.H2.Receiver import receive
+from prelude.Network.HTTP2.H2.Sender import send
+from prelude.Network.HTTP2.H2.Types import (
+    BadThingHappen,
+    ConnectionErrorIsReceived,
+    ConnectionErrorIsSent,
+    ConnectionIsClosed,
+    ConnectionIsReset,
+    ConnectionIsTimeout,
+    HTTP2Error,
+    StreamErrorIsSent,
+    sendAllGivingUp,
+)
+from prelude.Network.HTTP2.H2.Watchdog import isIdling, watch
+
+
+@do
+async def _received(
+    ctx: Context,
+    done: TVar[Maybe[BaseException]],
+    err: BaseException,
+) -> STM[T.Any]:
+    await writeTVar(done, Just(err))
+    return modifyTVar(ctx.outgoing, ._replace(isDone=True))
+
+
+def finish(ctx: Context) -> STM[T.Any] =
+    """Ends a connection once everything is sent."""
+    modifyTVar(ctx.outgoing, ._replace(isDone=True))
+
+
+def runConnection(ctx: Context, conclude: BaseException? -> T.Any) -> T.Any:
+    """
+    Runs a connection, with the sender in this thread. conclude is called
+    with why it's over, or None if finish was, and with everything still
+    there; what it gives (or raises) is the result, once the threads are
+    done.
+    """
+    done = unIO(newTVarIO(_RUNNING))
+    receiver = unIO(forkIO(
+        IO(() => receive(ctx)).__bind__(err => atomically(_received(ctx, done, err)))
+    ))
+    guard = (
+        Just(unIO(forkIO(watch(
+            ctx.watchdog, () => unIO(atomically(sendPing(ctx, b"keepaliv")))
+        ))))
+        if ctx.watchdog.isWatching
+        else nothing
+    )
+    try:
+        try:
+            failure = send(ctx)
+            ended = unIO(readTVarIO(done))
+            return conclude(
+                failure ?? (ended.x if ended `isinstance` Just else None)
+            )
+        except BaseException as err:
+            if not err `isinstance` Exception:
+                farewell(ctx, NoError, b"maybe timeout by manager")
+            unIO(atomically(endStreams(ctx, err)))
+            raise
+    finally:
+        unIO(atomically(endStreams(ctx, ConnectionIsClosed())))
+        if guard `isinstance` Just:
+            unIO(forkIO(killThread(guard.x)))
+        stopWorkers(ctx)
+        if not within(
+            1_000_000, readTVar(done).__bind__(err => check(err `isinstance` Just))
+        ):
+            # (it can't be interrupted, so it ends whenever it can)
+            unIO(forkIO(killThread(receiver)))
+
+
+_RUNNING: Maybe[BaseException] = Nothing()
+
+
+def farewell(ctx: Context, code: ErrorCode, reason: bytes) -> None:
+    """Says goodbye, if the other side takes it within a second."""
+    late = unIO(registerDelay(1_000_000))
+    frames = goAway(ctx, unIO(readTVarIO(ctx.table)).admitted, code, reason)
+    safe_call(sendAllGivingUp, ctx.config, frames, readTVar(late).__bind__(check))
+
+
+def isNormal(ctx: Context, err: BaseException?) -> bool =
+    """Whether a connection ended as it should."""
+    (
+        err is None
+        or err `isinstance` ConnectionIsClosed
+        or (err `isinstance` ConnectionIsTimeout and isIdling(ctx.watchdog))
+    )
+
+
+case def _farewell_of:
+    """The code and reason to go away with after an error."""
+    type(err: BaseException) -> (ErrorCode; bytes)
+    case(ConnectionIsClosed()) = (NoError, b"no error")
+    case(ConnectionIsTimeout()) = (NoError, b"timeout")
+    case(ConnectionErrorIsReceived(_, _, reason)) = (NoError, reason)
+    case(ConnectionErrorIsSent(code, _, reason)) = (code, reason)
+    case(StreamErrorIsSent(code, _, reason)) = (code, reason)
+    case(_) = (InternalError, b"Internal error")
+
+
+def asHTTP2Error(err: BaseException) -> HTTP2Error =
+    """What's raised for whatever went wrong."""
+    (
+        err
+        if err `isinstance` HTTP2Error
+        else ConnectionIsReset()
+        if err `isinstance` OSError and isResourceVanishedError(err)
+        else BadThingHappen(err)
+    )
+
+
+def failure(ctx: Context, err: BaseException) -> HTTP2Error:
+    """Goes away because of an error, and gives what to raise."""
+    code, reason = _farewell_of(err)
+    farewell(ctx, code, reason)
+    return asHTTP2Error(err)

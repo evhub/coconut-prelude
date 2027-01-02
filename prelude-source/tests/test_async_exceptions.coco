@@ -528,3 +528,18 @@ def test_two_exceptions_at_once_in_a_busy_thread() -> None:
     busy: IO[T.Any] = forever(IO(() => sum(range(100))))
     said = [_throwing_two(busy, False) for _ in range(10)]
     assert all(x in (["first", "_Second"], ["_Second"]) for x in said)
+
+
+def test_killing_a_thread_that_is_starting_others() -> None:
+    """Until Python 3.12, the exception could end the new thread, and the old one waited for it."""
+
+    @do
+    async def go(_: int) -> IO[T.Any]:
+        done = await newEmptyMVar
+        tid = await forkFinally(forever(forkIO(pure(()))), putMVar$(done))
+        await threadDelay(2000)
+        await killThread(tid)
+        return timeout(10 * 10**6, takeMVar(done))
+
+    ended: T.Any[] = [unIO(go(i)) for i in range(100)]
+    assert all(x `isinstance` Just and x.x.x `isinstance` ThreadKilled for x in ended)

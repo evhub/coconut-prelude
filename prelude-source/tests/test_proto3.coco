@@ -11,6 +11,7 @@ from prelude.base.types import Just, Left, Maybe, Right, nothing
 from prelude.Data.Int import Int32 as IntOf32
 from prelude.Data.Time.Clock import NominalDiffTime, UTCTime, posixSecondsToUTCTime
 import prelude.Proto3.Suite.DotProto as D
+from prelude.Network.GRPC.Common import ClientStreaming, ServerStreaming
 from prelude.Proto3.Suite.DotProto.Generate import (
     CompileArgs,
     CompileError,
@@ -827,6 +828,13 @@ data Shop(
         ("C", 1),
         ("D", -5),
     ]
+    go = made["Shop_Go"]
+    assert (go.rpcServiceName, go.rpcMethodName) == ("shop.v1.Shop", "Go")
+    assert go.rpcStreamingType == Just(ClientStreaming())
+    assert made["Shop_Og"].rpcStreamingType == Just(ServerStreaming())
+    assert go.rpcDeserializeOutput(go.rpcSerializeOutput(made["Extra"](5))) == Right(
+        made["Extra"](5)
+    )
     x = Outer(
         m=made["Outer_Nested"](made["Outer_Nested_ED"]()),
         messages={"k": made["Outer_Nested_EB"](), "l": 9},

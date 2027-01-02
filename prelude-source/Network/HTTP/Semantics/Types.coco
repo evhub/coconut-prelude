@@ -1,0 +1,219 @@
+"""
+Network.HTTP.Semantics.Types (the http-semantics package): what requests and
+responses are, whichever version of HTTP they go by.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Maybe, Nothing, Unit
+from prelude.Control.Monad.STM import STM
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.IORef import IORef
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderTable
+
+
+#: type Scheme = ByteString
+type Scheme = bytes
+#: type Authority = String
+type Authority = str
+#: type Path = ByteString
+type Path = bytes
+#: type FileOffset = Int64
+type FileOffset = int
+#: type ByteCount = Int64
+type ByteCount = int
+
+
+data FileSpec(path: str, offset: FileOffset, size: ByteCount):
+    """
+    data FileSpec = FileSpec FilePath FileOffset ByteCount
+    -- part of a file
+    """
+
+
+#: type PositionRead = FileOffset -> ByteCount -> IO ByteString
+type PositionRead = (FileOffset, ByteCount) -> IO[bytes]
+
+
+union Sentinel:
+    """
+    data Sentinel = Closer (IO ()) | Refresher (IO ())
+    -- what to do with a file once it's been read, or each time some of it is
+    """
+    data Closer(action: IO[Unit])
+    data Refresher(action: IO[Unit])
+
+
+#: type PositionReadMaker = FilePath -> IO (PositionRead, Sentinel)
+type PositionReadMaker = str -> IO[(PositionRead; Sentinel)]
+
+
+def defaultPositionReadMaker(path: str) -> IO[(PositionRead; Sentinel)] =
+    """
+    defaultPositionReadMaker :: PositionReadMaker
+    """
+    IO(() => open(path, "rb")).__fmap__(
+        f => (_read_at$(f), Closer(IO(() => f.close() ?? ())))
+    )
+
+
+def _read_at(f: T.BinaryIO, offset: int, size: int) -> IO[bytes] = IO(
+    () => (f.seek(offset), f.read(size))[1]
+)
+
+
+class StreamTerminated(Exception):
+    """
+    data StreamTerminated = StreamPushedFinal | StreamCancelled | StreamOutOfScope
+    -- an exception: nothing can be added to a body that's over
+    """
+
+    def __eq__(self, other: object) -> bool = type(self) is type(other)
+    def __hash__(self) -> int = hash(type(self))
+
+
+class StreamPushedFinal(StreamTerminated):
+    """StreamPushedFinal :: StreamTerminated -- by outBodyPushFinal"""
+
+
+class StreamCancelled(StreamTerminated):
+    """StreamCancelled :: StreamTerminated -- by outBodyCancel"""
+
+
+class StreamOutOfScope(StreamTerminated):
+    """StreamOutOfScope :: StreamTerminated -- the body's function has returned"""
+
+
+data OutBodyIface(
+    outBodyUnmask: IO -> IO,
+    outBodyPush: Builder -> IO[Unit],
+    outBodyPushFinal: Builder -> IO[Unit],
+    outBodyCancel: Maybe[BaseException] -> IO[Unit],
+    outBodyFlush: IO[Unit],
+):
+    """
+    data OutBodyIface = OutBodyIface {
+        outBodyUnmask :: forall x. IO x -> IO x,
+        outBodyPush :: Builder -> IO (),
+        outBodyPushFinal :: Builder -> IO (),           -- and nothing after it
+        outBodyCancel :: Maybe SomeException -> IO (),  -- the other side won't take it for the whole body
+        outBodyFlush :: IO ()
+    }
+    """
+
+
+union OutBody:
+    """
+    data OutBody = OutBodyNone
+                 | OutBodyStreaming ((Builder -> IO ()) -> IO () -> IO ())
+                 | OutBodyStreamingIface (OutBodyIface -> IO ())
+                 | OutBodyBuilder Builder
+                 | OutBodyFile FileSpec
+    """
+    data OutBodyNone()
+    data OutBodyStreaming(body: (Builder -> IO[Unit], IO[Unit]) -> IO[T.Any])
+    data OutBodyStreamingIface(body: OutBodyIface -> IO[T.Any])
+    data OutBodyBuilder(builder: Builder)
+    data OutBodyFile(spec: FileSpec)
+
+
+#: type TrailersMaker = Maybe ByteString -> IO NextTrailersMaker
+#: -- called with each piece of a body, and then with Nothing
+type TrailersMaker = Maybe[bytes] -> IO[AnyNextTrailersMaker]
+
+
+union AnyNextTrailersMaker:
+    """
+    data NextTrailersMaker = NextTrailersMaker TrailersMaker | Trailers [Header]
+    """
+    data NextTrailersMaker(maker: TrailersMaker)
+    data Trailers(fields: Header[])
+
+
+case def defaultTrailersMaker:
+    """
+    defaultTrailersMaker :: TrailersMaker
+    -- no trailers
+    """
+    type(piece: Maybe[bytes]) -> IO[AnyNextTrailersMaker]
+    case(Nothing()) = IO.__pure__(Trailers([]))
+    case(_) = IO.__pure__(NextTrailersMaker(defaultTrailersMaker))
+
+
+data InpObj(
+    inpObjHeaders: TokenHeaderTable,
+    inpObjBodySize: Maybe[int],
+    inpObjBody: IO[(bytes; bool)],
+    inpObjTrailers: IORef[Maybe[TokenHeaderTable]],
+):
+    """
+    data InpObj = InpObj {
+        inpObjHeaders :: TokenHeaderTable,
+        inpObjBodySize :: Maybe Int,
+        inpObjBody :: IO (ByteString, Bool),    -- the next piece, and whether it's the last
+        inpObjTrailers :: IORef (Maybe TokenHeaderTable)
+    }
+    -- a request or a response that's received
+    """
+
+    def __show__(self) -> str = show(self.inpObjHeaders[0])
+
+
+#: -- (an STM that never gives up)
+_never: STM[T.Any] = STM.__empty__()
+
+
+data OutObj(
+    outObjHeaders: Header[],
+    outObjBody: OutBody,
+    outObjTrailers: TrailersMaker = defaultTrailersMaker,
+    outObjGiveUp: STM[T.Any] = _never,
+):
+    """
+    data OutObj = OutObj {
+        outObjHeaders :: [Header],
+        outObjBody :: OutBody,
+        outObjTrailers :: TrailersMaker,
+        outObjGiveUp :: STM ()      -- retries, until nobody wants it any more
+    }
+    -- a request or a response to send
+    """
+
+    def __show__(self) -> str = show(self.outObjHeaders)
+
+
+__all__ = [
+    "AnyNextTrailersMaker",
+    "Authority",
+    "ByteCount",
+    "Closer",
+    "defaultPositionReadMaker",
+    "defaultTrailersMaker",
+    "FileOffset",
+    "FileSpec",
+    "InpObj",
+    "NextTrailersMaker",
+    "OutBody",
+    "OutBodyBuilder",
+    "OutBodyFile",
+    "OutBodyIface",
+    "OutBodyNone",
+    "OutBodyStreaming",
+    "OutBodyStreamingIface",
+    "OutObj",
+    "Path",
+    "PositionRead",
+    "PositionReadMaker",
+    "Refresher",
+    "Scheme",
+    "Sentinel",
+    "StreamCancelled",
+    "StreamOutOfScope",
+    "StreamPushedFinal",
+    "StreamTerminated",
+    "Trailers",
+    "TrailersMaker",
+]

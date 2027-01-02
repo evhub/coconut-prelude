@@ -1,0 +1,620 @@
+"""
+Network.HTTP2.H2.Context: what's known about a connection and its streams,
+and everything that changes it.
+
+A Table has the streams that are open, and an Outgoing what the sender still
+has to write. Each stream has an Incoming, for whoever reads its message, and
+a Progress, for whoever writes one. They are in TVars of their own, so that a
+thread is only woken by what it waits for.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent import (
+    ThreadId,
+    forkIO,
+    forkIOWithUnmask,
+    killThread,
+    myThreadId,
+)
+from prelude.Control.Concurrent.STM.TVar import registerDelay
+from prelude.Control.Exception import finally_, mask_
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    modifyTVar,
+    newTVar,
+    newTVarIO,
+    orElse,
+    readTVar,
+    throwSTM,
+    writeTVar,
+)
+from prelude.Data.IORef import IORef, newIORef
+from prelude.Network.Control.Flow import (
+    FCTWindowUpdate, RxFlow, WindowSize, maybeOpenRxWindow, newRxFlow,
+)
+from prelude.Network.Control.Rate import Rate, newRate
+from prelude.Network.HPACK.Table import (
+    DynamicTable,
+    defaultDynamicTableSize,
+    newDynamicTableForDecoding,
+    newDynamicTableForEncoding,
+    setHeaderListSizeLimit,
+)
+from prelude.Network.HTTP.Semantics.Client import RequestGivenUp
+from prelude.Network.HTTP.Semantics.Header import TokenHeaderList, TokenHeaderTable
+from prelude.Network.HTTP.Semantics.Types import InpObj, StreamCancelled
+from prelude.Network.HTTP2.Frame import (
+    EncodeInfo,
+    ErrorCode,
+    FramePayload,
+    GoAwayFrame,
+    PingFrame,
+    RSTStreamFrame,
+    SettingsFrame,
+    StreamId,
+    WindowUpdateFrame,
+    connectionPreface,
+    defaultPayloadLength,
+    defaultWindowSize,
+    encodeFrame,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    Config, Settings, baseSettings, headerListSizeLimit, toSettingsList,
+)
+from prelude.Network.HTTP2.H2.Watchdog import Watchdog
+
+
+#: how something ended
+type End = Maybe[Either[BaseException, Unit]]
+
+
+data Incoming(
+    flow: RxFlow,
+    isOpen: bool = True,  # whether the other side may send more
+    hasHeaders: bool = False,
+    message: Maybe[Either[BaseException, InpObj]] = nothing,
+    length: int? = None,  # what content-length says
+    got: int = 0,
+    chunks: bytes[] = (),
+    end: End = nothing,  # how it ends, after the chunks
+    isDiscarding: bool = False,  # whether nobody reads it any more
+):
+    """What has come on a stream."""
+
+
+data Progress(queued: int = 0, end: End = nothing):
+    """How far a stream's message has been sent."""
+
+
+data Stream(
+    streamNumber: StreamId,
+    incoming: TVar[Incoming],
+    progress: TVar[Progress],
+    giveUp: TVar[STM[T.Any]],
+    trailers: IORef[Maybe[TokenHeaderTable]],
+    method: bytes? = None,  # of a client's request
+):
+    """A stream."""
+
+
+data Table(
+    next: StreamId,  # this side's next stream
+    streams: frozendict[StreamId, Stream] = fd{},
+    peer: Settings = baseSettings,
+    last: StreamId = 0,  # the other side's last stream
+    admitted: StreamId = 0,  # and the last that got to an application
+    theirGoAway: Maybe[StreamId] = nothing,
+    myGoAway: Maybe[StreamId] = nothing,
+    resets: StreamId[] = (),  # the last streams that this side has reset
+    pushed: frozendict[(bytes; bytes), Stream] = fd{},  # by their requests' methods and paths
+    running: int = 0,  # how many of a client's requests are being dealt with
+    isStopping: bool = False,
+    end: Maybe[BaseException] = nothing,
+):
+    """The streams of a connection."""
+
+
+data Body(
+    window: WindowSize,
+    chunks: T.Any[] = (),  # bytes, or views of them
+    trailers: Maybe[TokenHeaderList] = nothing,  # if that's all
+):
+    """What's to be sent on a stream after its header."""
+
+
+data Fields(
+    streamId: StreamId,
+    fields: TokenHeaderList,
+    isLast: bool = False,
+    isFirst: bool = False,  # whether the stream starts with them
+    parent: Maybe[StreamId] = nothing,  # where they're promised
+):
+    """A header to send."""
+
+
+data Outgoing(
+    controls: bytes[] = (),
+    fields: Fields[] = (),
+    bodies: frozendict[StreamId, Body] = fd{},
+    window: WindowSize = defaultWindowSize,
+    maxFrame: int = defaultPayloadLength,
+    encoderLimit: Maybe[int] = nothing,  # if there's a new one
+    isDone: bool = False,  # whether the connection is over once all of it is sent
+):
+    """What's to be sent, in this order."""
+
+
+data Workers(
+    threads: TVar[frozendict[ThreadId, Unit]],
+    count: TVar[int],
+    isOver: TVar[bool],
+):
+    """The threads of applications."""
+
+
+data Rates(pings: Rate, settings: Rate, empties: Rate, resets: IORef[(float; float)])
+
+
+_NEVER: STM[T.Any] = STM.__empty__()
+
+
+data Context(
+    isServer: bool,
+    config: Config,
+    settings: Settings,
+    table: TVar[Table],
+    outgoing: TVar[Outgoing],
+    rxFlow: TVar[RxFlow],
+    decoder: DynamicTable,
+    encoder: DynamicTable,
+    rates: Rates,
+    watchdog: Watchdog,
+    workers: Workers,
+    pingAcked: TVar[bytes],
+    abandoned: TVar[bool],
+    isAcked: IORef[bool],  # whether the other side knows the settings
+    launch: (Context, Stream, InpObj) -> None,
+    scheme: bytes = b"",  # a client's
+    authority: bytes = b"",
+    cacheLimit: int = 0,
+    giveUp: STM[T.Any] = _NEVER,  # which ends it at once
+):
+    """A connection."""
+
+
+def frame(
+    payload: FramePayload,
+    streamId: StreamId = 0,
+    flags: int = 0,
+) -> bytes = encodeFrame(
+    EncodeInfo(flags, streamId, nothing), payload
+)
+
+
+def newContext(
+    isServer: bool,
+    config: Config,
+    settings: Settings,
+    connectionWindow: WindowSize,
+    watchdog: Watchdog,
+    launch: (Context, Stream, InpObj) -> None,
+    **client: T.Any,
+) -> Context:
+    decoder = unIO(newDynamicTableForDecoding(
+        max(defaultDynamicTableSize, settings.headerTableSize)
+    ))
+    unIO(setHeaderListSizeLimit(Just(headerListSizeLimit(settings)), decoder))
+    window = max(defaultWindowSize, connectionWindow)
+    return Context(
+        isServer,
+        config,
+        settings,
+        unIO(newTVarIO(Table(next=2 if isServer else 1))),
+        unIO(newTVarIO(Outgoing(controls=_greeting(isServer, settings, window)))),
+        unIO(newTVarIO(newRxFlow(window))),
+        decoder,
+        unIO(newDynamicTableForEncoding(defaultDynamicTableSize)),
+        Rates(
+            unIO(newRate), unIO(newRate), unIO(newRate), unIO(newIORef((-1.0, 0.0)))
+        ),
+        watchdog,
+        Workers(unIO(newTVarIO(fd{})), unIO(newTVarIO(0)), unIO(newTVarIO(False))),
+        unIO(newTVarIO(b"")),
+        unIO(newTVarIO(False)),
+        unIO(newIORef(False)),
+        launch,
+        **client,
+    )
+
+
+def _greeting(isServer: bool, settings: Settings, window: WindowSize) -> bytes[] = (
+    *(() if isServer else (connectionPreface,)),
+    frame(SettingsFrame(toSettingsList(settings, baseSettings))),
+    *(
+        (frame(WindowUpdateFrame(window - defaultWindowSize)),)
+        if window > defaultWindowSize
+        else ()
+    ),
+)
+
+
+# What's sent:
+
+
+def control(ctx: Context, *frames: bytes) -> STM[Unit] =
+    """Sends frames before anything else."""
+    modifyTVar(ctx.outgoing, o => o._replace(controls=(*o.controls, *frames)))
+
+
+def sendFields(ctx: Context, fields: Fields) -> STM[Unit] =
+    modifyTVar(ctx.outgoing, o => o._replace(fields=(*o.fields, fields)))
+
+
+def sendPing(ctx: Context, opaque: bytes) -> STM[Unit] = control(
+    ctx, frame(PingFrame(opaque))
+)
+
+
+#: how much of a body waits to be sent, before whoever makes it waits too
+_QUEUED = 65536
+
+
+@do
+async def _unless_ended(ctx: Context, stream: Stream) -> STM[Progress]:
+    """A stream's progress, or the exception that it ended with."""
+    progress = await readTVar(stream.progress)
+    match progress.end:
+        case Just(Left(err)):
+            return throwSTM(err)
+        case _:
+            return STM.__pure__(progress)
+
+
+@do
+async def orGiveUp[A](stream: Stream, stm: STM[A]) -> STM[A]:
+    """A transaction, or a RequestGivenUp if it's given up first."""
+    giveUp = await readTVar(stream.giveUp)
+    return stm `orElse` giveUp.__bind__(_ => throwSTM(RequestGivenUp()))
+
+
+@do
+async def sendChunk(ctx: Context, stream: Stream, chunk: bytes) -> STM[Unit]:
+    """Adds to a stream's body, once there's room."""
+    progress = await _unless_ended(ctx, stream)
+    await check(progress.queued < _QUEUED)
+    await writeTVar(
+        stream.progress, progress._replace(queued=progress.queued + len(chunk))
+    )
+    return modifyTVar(ctx.outgoing, _with_chunk$(stream.streamNumber, chunk))
+
+
+def _with_chunk(sid: StreamId, chunk: bytes, out: Outgoing) -> Outgoing:
+    if sid not in out.bodies:
+        return out
+    body = out.bodies[sid]
+    return out._replace(
+        bodies=out.bodies | {sid: body._replace(chunks=(*body.chunks, chunk))}
+    )
+
+
+def endBody(ctx: Context, stream: Stream, trailers: TokenHeaderList) -> STM[Unit] =
+    """Ends a stream's body."""
+    _unless_ended(ctx, stream).__bind__(
+        _ => modifyTVar(ctx.outgoing, _with_end$(stream.streamNumber, trailers))
+    )
+
+
+def _with_end(sid: StreamId, trailers: TokenHeaderList, out: Outgoing) -> Outgoing = (
+    out._replace(
+        bodies=out.bodies | {sid: out.bodies[sid]._replace(trailers=Just(trailers))}
+    )
+    if sid in out.bodies
+    else out
+)
+
+
+@do
+async def untilSent(ctx: Context, stream: Stream) -> STM[Unit]:
+    """Waits until all of a stream's message is sent."""
+    progress = await _unless_ended(ctx, stream)
+    return check(progress.end `isinstance` Just)
+
+
+# Windows:
+
+
+case def _window_update:
+    type(sid: StreamId, more: Maybe[int]) -> bytes[]
+    case(sid, Just(n)) = (frame(WindowUpdateFrame(n), sid),)
+    case(_, Nothing()) = ()
+
+
+@do
+async def creditConnection(ctx: Context, n: int) -> STM[Unit]:
+    """Lets the other side send as much more, on any stream."""
+    flow = await readTVar(ctx.rxFlow)
+    new, more = maybeOpenRxWindow(n, FCTWindowUpdate(), flow)
+    await writeTVar(ctx.rxFlow, new)
+    return (
+        control(ctx, *_window_update(0, more))
+        if more `isinstance` Just
+        else STM.__pure__(())
+    )
+
+
+def isCreditedOnArrival(ctx: Context, stream: Stream) -> bool =
+    """
+    Whether what comes on a stream doesn't count against the connection's
+    window: a pushed one, that maybe nobody reads.
+    """
+    not ctx.isServer and stream.streamNumber % 2 == 0
+
+
+@do
+async def credit(ctx: Context, stream: Stream, n: int) -> STM[Unit]:
+    """Lets the other side send as much more, on a stream."""
+    incoming = await readTVar(stream.incoming)
+    new, more = maybeOpenRxWindow(n, FCTWindowUpdate(), incoming.flow)
+    if incoming.isOpen:
+        await writeTVar(stream.incoming, incoming._replace(flow=new))
+        if more `isinstance` Just:
+            await control(ctx, *_window_update(stream.streamNumber, more))
+    return (
+        STM.__pure__(())
+        if isCreditedOnArrival(ctx, stream)
+        else creditConnection(ctx, n)
+    )
+
+
+# Streams:
+
+
+@do
+async def openStream(
+    ctx: Context,
+    sid: StreamId,
+    sends: bool,
+    receives: bool,
+    method: bytes? = None,
+) -> STM[Stream]:
+    table = await readTVar(ctx.table)
+    flow = newRxFlow(ctx.settings.initialWindowSize)
+    stream = Stream(
+        sid,
+        await newTVar(Incoming(flow, isOpen=receives)),
+        await newTVar(Progress(end=nothing if sends else Just(Right(())))),
+        await newTVar(STM.__empty__()),
+        IORef(nothing),
+        method,
+    )
+    await writeTVar(ctx.table, table._replace(streams=table.streams | {sid: stream}))
+    if sends:
+        await modifyTVar(
+            ctx.outgoing, _with_body$(sid, Body(table.peer.initialWindowSize))
+        )
+    return STM.__pure__(stream)
+
+
+def _with_body(sid: StreamId, body: Body, out: Outgoing) -> Outgoing = out._replace(
+    bodies=out.bodies | {sid: body}
+)
+
+
+def without(table: Table, sid: StreamId) -> Table = table._replace(
+    streams=frozendict({n: s for n, s in table.streams.items() if n != sid})
+)
+
+
+@do
+async def endIncoming(
+    ctx: Context,
+    stream: Stream,
+    change: Incoming -> Incoming,
+) -> STM[Unit]:
+    """What a stream's last frame changes."""
+    await modifyTVar(stream.incoming, i => change(i)._replace(isOpen=False))
+    out = await readTVar(ctx.outgoing)
+    return (
+        STM.__pure__(())
+        if stream.streamNumber in out.bodies
+        else modifyTVar(ctx.table, without$(?, stream.streamNumber))
+    )
+
+
+#: how many streams that were reset are remembered
+_RESETS = 1000
+
+
+@do
+async def closeStream(
+    ctx: Context,
+    stream: Stream,
+    err: BaseException,
+    reset: Maybe[ErrorCode],
+) -> STM[Unit]:
+    """Ends both sides of a stream, if it isn't over, and maybe tells the other side."""
+    sid = stream.streamNumber
+    table = await readTVar(ctx.table)
+    if sid not in table.streams:
+        return STM.__pure__(())
+    out = await readTVar(ctx.outgoing)
+    await writeTVar(ctx.table, without(table, sid)._replace(
+        resets=(*table.resets, sid)[-_RESETS:]
+        if reset `isinstance` Just
+        else table.resets
+    ))
+    await writeTVar(ctx.outgoing, _cancelled(out, sid, reset))
+    await modifyTVar(stream.incoming, _failed$(err))
+    await modifyTVar(stream.progress, _stopped$(err))
+    return closeStreams(ctx, [
+        table.streams[fields.streamId]
+        for fields in out.fields
+        if fields.parent == Just(sid) and fields.streamId in table.streams
+    ], err)
+
+
+def closeStreams(ctx: Context, streams: Stream[], err: BaseException) -> STM[Unit] =
+    """Ends streams without telling the other side."""
+    reduce(
+        (before, stream) => before.__bind__(_ => closeStream(ctx, stream, err, nothing)),
+        streams,
+        STM.__pure__(()),
+    )
+
+
+def _failed(err: BaseException, incoming: Incoming) -> Incoming = incoming._replace(
+    isOpen=False,
+    message=Just(
+        Left(err)
+    ) if incoming.message `isinstance` Nothing else incoming.message,
+    end=Just(Left(err)) if incoming.end `isinstance` Nothing else incoming.end,
+)
+
+
+def _stopped(err: BaseException, progress: Progress) -> Progress = (
+    progress._replace(end=Just(Left(err)))
+    if progress.end `isinstance` Nothing
+    else progress
+)
+
+
+def _cancelled(out: Outgoing, sid: StreamId, reset: Maybe[ErrorCode]) -> Outgoing:
+    isUnknown = any([fields.streamId == sid and fields.isFirst for fields in out.fields])
+    return out._replace(
+        controls=(
+            (*out.controls, frame(RSTStreamFrame(reset.x), sid))
+            if reset `isinstance` Just and not isUnknown
+            else out.controls
+        ),
+        fields=[
+            fields
+            for fields in out.fields
+            if fields.streamId != sid and fields.parent != Just(sid)
+        ],
+        bodies=frozendict({n: body for n, body in out.bodies.items() if n != sid}),
+    )
+
+
+@do
+async def endStreams(ctx: Context, err: BaseException) -> STM[Unit]:
+    """Ends everything, for everybody who waits for it."""
+    table = await readTVar(ctx.table)
+    await closeStreams(ctx, list(table.streams.values()), err)
+    return modifyTVar(
+        ctx.table,
+        t => t._replace(
+            end=Just(err) if t.end `isinstance` Nothing else t.end, isStopping=True
+        ),
+    )
+
+
+# Reading a message:
+
+
+@do
+async def nextChunk(ctx: Context, stream: Stream) -> STM[(bytes; bool)]:
+    """The next piece of a stream's body, and whether it's the last."""
+    incoming = await readTVar(stream.incoming)
+    if incoming.chunks:
+        chunk, rest = incoming.chunks[0], incoming.chunks[1:]
+        await writeTVar(stream.incoming, incoming._replace(chunks=rest))
+        await credit(ctx, stream, len(chunk))
+        return STM.__pure__((chunk, not rest and incoming.end == Just(Right(()))))
+    match incoming.end:
+        case Just(Right(_)):
+            return STM.__pure__((b"", True))
+        case Just(Left(err)):
+            return throwSTM(err)
+        case Nothing():
+            return STM.__empty__()
+
+
+@do
+async def stopReading(ctx: Context, stream: Stream) -> STM[Unit]:
+    """Throws away what's left of a stream's body, now and when it comes."""
+    incoming = await readTVar(stream.incoming)
+    await writeTVar(stream.incoming, incoming._replace(
+        chunks=(),
+        isDiscarding=True,
+        end=Just(
+            Left(StreamCancelled())
+        ) if incoming.end `isinstance` Nothing else incoming.end,
+    ))
+    return credit(ctx, stream, sum([len(chunk) for chunk in incoming.chunks]))
+
+
+# Threads:
+
+
+def spawn(ctx: Context, action: IO[T.Any]) -> None:
+    """Runs an action of an application's, as long as the connection lasts."""
+    unIO(atomically(modifyTVar(ctx.workers.count, (.+1))))
+    unIO(mask_(forkIOWithUnmask(
+        unmask => _working(ctx.workers, unmask(action))
+        `finally_` atomically(modifyTVar(ctx.workers.count, (.-1)))
+    )))
+
+
+@do
+async def _working(workers: Workers, action: IO[T.Any]) -> IO[T.Any]:
+    me = await myThreadId
+    isOver = await atomically(_registered(workers, me))
+    return (
+        IO.__pure__(())
+        if isOver
+        else action `finally_` atomically(modifyTVar(workers.threads, _less$(me)))
+    )
+
+
+@do
+async def _registered(workers: Workers, me: ThreadId) -> STM[bool]:
+    await modifyTVar(workers.threads, threads => threads | {me: ()})
+    return readTVar(workers.isOver)
+
+
+def _less(
+    me: ThreadId,
+    threads: frozendict[ThreadId, Unit],
+) -> frozendict[ThreadId, Unit] = (
+    frozendict({thread: () for thread in threads if thread != me})
+)
+
+
+def within(microseconds: int, stm: STM[T.Any]) -> bool:
+    """Waits for a transaction, but not for longer, and says whether it was in time."""
+    late = unIO(registerDelay(microseconds))
+    return unIO(atomically(
+        stm.__fmap__(const(True))
+        `orElse` readTVar(late).__bind__(check).__fmap__(const(False))
+    ))
+
+
+def stopWorkers(ctx: Context) -> None:
+    """Gives applications a second to end by themselves, and then ends them."""
+    over = readTVar(ctx.workers.count).__bind__(n => check(n == 0))
+    if unIO(atomically(readTVar(ctx.workers.count))) == 0 or within(1_000_000, over):
+        return
+    unIO(atomically(writeTVar(ctx.workers.isOver, True)))
+    # (each from a thread of its own, since killThread waits until it's done)
+    consume(
+        unIO(forkIO(killThread(thread)))
+        for thread in unIO(atomically(readTVar(ctx.workers.threads)))
+    )
+    within(5_000_000, over)
+
+
+def goAway(
+    ctx: Context,
+    last: StreamId,
+    code: ErrorCode,
+    message: bytes,
+) -> bytes = frame(
+    GoAwayFrame(last, code, message)
+)

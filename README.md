@@ -370,7 +370,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Yesod` (`.Core`, `.Form`, `.Persist`, `.Auth`, `.Static`, `.EmbeddedStatic`, `.Default`) | Web sites whose routes are a union (the yesod packages): `@mkYesodData("/hello/#name HelloR GET")`, so that links can't be broken, with pages from templates, widgets, sessions, forms that check what's sent, a database, accounts, and messages in many languages |
 | `prelude.Yesod.Test` | Tests of a site, which visit it as a browser does (the yesod-test package): `get(HomeR())`, `statusIs(200)`, `htmlAnyContain("h1", "Hello")`, and filling in forms by their labels |
 | `prelude.Web.ClientSession`, `prelude.Web.PathPieces` | Cookies that a browser can neither read nor change (the clientsession package), and types that can be a piece of a URL (path-pieces) |
-| `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
+| `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1 and HTTP/2) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
 | `prelude.Data.GraphViz` (`.Attributes.*`, `.Types.*`, `.Algorithms`, `.Commands`, …) | Drawing graphs with Graphviz (graphviz): Dot code from nodes and edges, or from `Data.Graph.Inductive`'s graphs; every attribute, with its values' types; HTML-like labels; graphs written as `do` blocks; a parser and a printer of Dot code; and running `dot`, `neato`, … |
 | `prelude.Hakyll` (`.Core.*`, `.Web.*`, …) | Static sites (hakyll): rules, compilers, routes, templates, Markdown, tags, feeds, and pagination; only what has changed is made again. `watch` serves the site as it changes, and `check` finds broken links |
 | `prelude.Network.Wai.Application.Static`, `prelude.WaiAppStatic` (`.Types`, `.Listing`, `.Storage.Filesystem`, `.Storage.Embedded`, `.CmdLine`) | Serving a folder of files, or files from memory (wai-app-static): index files, lists of what's in a folder, ETags and dates, and `python -m prelude.WaiAppStatic.CmdLine` |
@@ -383,6 +383,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.OpenApi`, `prelude.Servant.OpenApi` | OpenAPI 3.0 documents, and schemas for types, that values can be checked with and made from (openapi3); `toOpenApi(api)` describes a Servant API (servant-openapi3) |
 | `prelude.Data.Morpheus` (`.Types`, `.NamedResolvers`, `.Document`), `prelude.Data.Morpheus.Subscriptions`, `.Client` | GraphQL APIs from data types, whose fields are values, functions of arguments, or actions (morpheus-graphql): `interpreter(RootResolver(Query(...)))` answers requests, `webSocketsApp` sends events to those who have subscribed, and a client gets answers as types of its own. Both kinds of types can be written from a schema |
 | `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
+| `prelude.Network.GRPC.Client`, `.Server`, `.Common` (`.NextElem`, `.Protobuf`, …), `.Spec` | gRPC (the grapesy and grpc-spec packages): procedures as values, such as `Protobuf("auction.Auction", "Bid", Offer, Lot)`, called with `nonStreaming(conn, bid, offer)`, and clients and servers with every kind of streaming, deadlines, metadata, compression, and reconnecting |
+| `prelude.Network.HTTP2.Client`, `.Server`, `.Frame`, `.TLS`, `prelude.Network.HPACK` | HTTP/2 clients and servers (the http2 and http2-tls packages): many requests on one connection, server push, trailers, flow control, and pings; its frames, and its compression of headers; with what all versions of HTTP share in `prelude.Network.HTTP.Semantics` (http-semantics), and `prelude.Network.Control` (network-control) |
 | `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
 | `prelude.Network.HTTP.Req` | Requests as one function's arguments (the req package): `req(GET, https("api.github.com") / "users" / name, NoReqBody(), jsonResponse(User), param("page", 2))`, in `Req` or a monad of your own |
 | `prelude.Network.Wreq` (`.Session`, `.Cache`, `.Lens`) | The easiest way to use a web service (the wreq package): `get(url)`, `post(url, [("name", "Ann")])`, `getWith(defaults \|> param("q") .~ ["x"], url)`, `asJSON(User, response)`, and lenses for what's in a response |
@@ -642,6 +644,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.81.0
+
+- New: `Network.HTTP2` (**http2**, **http2-tls**), with `Network.HPACK`, `Network.HTTP.Semantics` (**http-semantics**), and `Network.Control` (**network-control**): HTTP/2 in Coconut alone, for clients and servers. Its compression of headers has been checked with what eleven other implementations wrote.
+- `Network.Wai.Handler.Warp` speaks HTTP/2 too, over TLS (with `WarpTLS`) or when a client starts with it, so that any WAI application can use server push, trailers, and early hints.
+- New: `Network.GRPC` (**grapesy**, **grpc-spec**): gRPC clients and servers, with every kind of streaming, deadlines, cancellation, metadata, and compression. It has been tested with Google's implementation at the other end, both ways around. `Proto3.Suite.DotProto.Generate` makes values for the procedures of a `.proto` file's services.
+- A new example, `examples/auction.coco`: an auction over gRPC, whose bids can be watched as they're made.
+- `stateTVar` is faster.
+- Fixed: until Python 3.12, a thread that an exception was thrown to (by `killThread` or `timeout`) just as it was starting another thread could wait for that one forever.
 
 ## Changes in 0.80.0
 

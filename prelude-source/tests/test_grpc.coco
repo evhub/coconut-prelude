@@ -1,0 +1,1045 @@
+import time as _time
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Just, Left, Maybe, Right, nothing,
+)
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently
+from prelude.Control.Concurrent.MVar import (
+    MVar, newEmptyMVar, putMVar, takeMVar,
+)
+from prelude.Control.Exception import throwIO, try_
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import (
+    IORef, modifyIORef, newIORef, readIORef,
+)
+from prelude.Data.Maybe import fromJust, fromMaybe
+from prelude.Network.GRPC.Client import (
+    Address,
+    CallHasEnded,
+    CallParams,
+    CallSetupInvalidResponseHeaders,
+    ConnParams,
+    Connection,
+    ConnectionOutOfScope,
+    DoReconnect,
+    Microsecond,
+    Millisecond,
+    NoServerValidation,
+    Reconnect,
+    ReconnectPolicy,
+    ReconnectToNew,
+    ServerDisconnected,
+    ServerInsecure,
+    ServerSecure,
+    Timeout,
+    ValidateServer,
+    biDiStreaming,
+    clientStreaming_,
+    defaultCallParams,
+    defaultConnParams,
+    dontReconnect,
+    expectCancellation,
+    exponentialBackoff,
+    nonStreaming,
+    recvFinalOutput,
+    recvNextOutput,
+    recvOutput,
+    recvOutputWithMeta,
+    recvResponseInitialMetadata,
+    recvResponseMetadata,
+    recvTrailers,
+    sendEndOfInput,
+    sendFinalInput,
+    sendInputWithMeta,
+    sendNextInput,
+    serverStreaming,
+    setOnCancellation,
+    waitForTrailers,
+    withConnection,
+    withRPC,
+)
+from prelude.Network.GRPC.Common import (
+    BiDiStreaming,
+    ClientStreaming,
+    CustomMetadata,
+    FinalElem,
+    GrpcCancelled,
+    GrpcDeadlineExceeded,
+    GrpcException,
+    GrpcInternal,
+    GrpcInvalidArgument,
+    GrpcNotFound,
+    GrpcUnauthenticated,
+    GrpcUnimplemented,
+    GrpcUnknown,
+    JsonRpc,
+    NextElem,
+    NoMoreElems,
+    NoNextElem,
+    NonStreaming,
+    OutboundMeta,
+    Protobuf,
+    RawRpc,
+    RecvAfterFinal,
+    SendAfterFinal,
+    ServerStreaming,
+    StreamElem,
+    TooFewInputs,
+    TooFewOutputs,
+    TooManyInputs,
+    TooManyOutputs,
+    UnexpectedTrailersOnly,
+    defaultHTTP2Settings,
+    throwGrpcError,
+)
+import prelude.Network.GRPC.Common.Compression as Compr
+from prelude.Network.GRPC.Common.NextElem import collect, forM_, whileNext_
+from prelude.Network.GRPC.Common.Protobuf import (
+    ProtobufError, pack, throwProtobufErrorHom, toProtobufErrorHom, unpack,
+)
+import prelude.Network.GRPC.Server as Server
+from prelude.Network.GRPC.Server import (
+    ClientDisconnected,
+    HandlerTerminated,
+    InsecureConfig,
+    ResponseAlreadyInitiated,
+    RpcHandler,
+    SecureConfig,
+    ServerConfig,
+    ServerParams,
+    forkServer,
+    getServerPort,
+    mkBiDiStreaming,
+    mkClientStreaming,
+    mkGrpcServer,
+    mkNonStreaming,
+    mkRpcHandler,
+    mkServerStreaming,
+)
+from prelude.Network.HTTP.Semantics.Server import (
+    Response,
+    Trailers,
+    responseBuilder,
+    responseStreamingIface,
+    setResponseTrailersMaker,
+)
+from prelude.Network.HTTP.Semantics.Types import NextTrailersMaker
+from prelude.Network.HTTP.Types.Status import badRequest400, ok200
+import prelude.Network.HTTP2.TLS.Client as HTTP2
+from prelude.Network.HTTP.Semantics.Client import (
+    getResponseBodyChunk, requestBuilder, responseHeaders, responseStatus,
+)
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import certificate
+import pytest
+
+
+data HelloRequest(name: str = "")
+
+
+data HelloReply(message: str = "")
+
+
+def _greeter(name: str, tp: T.Any) -> T.Any = Protobuf(
+    "helloworld.Greeter", name, HelloRequest, HelloReply, tp
+)
+
+
+sayHello = _greeter("SayHello", NonStreaming())
+many = _greeter("Many", ServerStreaming())
+together = _greeter("Together", ClientStreaming())
+chat = _greeter("Chat", BiDiStreaming())
+raw = RawRpc("Test", "raw")
+
+_QUIET = ServerParams(serverTopLevel=ident)
+
+
+def _served[A](
+    handlers: RpcHandler[T.Any, T.Any][],
+    client: Connection -> IO[A],
+    params: ConnParams = defaultConnParams,
+    settings: ServerParams = _QUIET,
+) -> A =
+    """What a client gets from a server of these."""
+    _with_server(mkGrpcServer(settings, handlers), port => withConnection(
+        params, ServerInsecure(Address("127.0.0.1", port)), client
+    ))
+
+
+def _with_server[A](server: T.Any, action: int -> IO[A]) -> A = _in_time(forkServer(
+    defaultHTTP2Settings,
+    ServerConfig(Just(InsecureConfig(Just("127.0.0.1"), 0))),
+    server,
+    running => getServerPort(running).__bind__(action),
+))
+
+
+def _in_time[A](action: IO[A]) -> A:
+    result = unIO(timeout(60_000_000, action))
+    assert result `isinstance` Just
+    return result.x
+
+
+def _error(result: T.Any) -> GrpcException:
+    assert result `isinstance` Left and result.x `isinstance` GrpcException
+    return result.x
+
+
+def _echo(rpcCall: T.Any) -> IO[T.Any] = Server.recvFinalInput(rpcCall).__bind__(
+    x => Server.sendFinalOutput(rpcCall, x)
+)
+
+
+# The kinds of streaming:
+
+
+@do
+async def _count(req: HelloRequest, send: T.Any) -> IO[T.Any]:
+    await mapM_(i => send(NextElem(HelloReply(f"{req.name}{i}"))), range(3))
+    return send(NoNextElem())
+
+
+@do
+async def _reply_to_each(recv: T.Any, send: T.Any) -> IO[T.Any]:
+    await whileNext_(recv, req => send(NextElem(HelloReply(f"re: {req.name}"))))
+    return send(NoNextElem())
+
+
+_GREETER: RpcHandler[T.Any, T.Any][] = [
+    mkNonStreaming(sayHello, req => IO.__pure__(HelloReply(f"Hello {req.name}"))),
+    mkServerStreaming(many, _count),
+    mkClientStreaming(together, recv => collect(recv).__fmap__(
+        reqs => HelloReply("+".join([req.name for req in reqs]))
+    )),
+    mkBiDiStreaming(chat, _reply_to_each),
+]
+
+
+@do
+async def _talk(send: T.Any, recv: T.Any) -> IO[T.Any]:
+    await send(NextElem(HelloRequest("a")))
+    first = await recv
+    await send(NextElem(HelloRequest("b")))
+    second = await recv
+    await send(NoNextElem())
+    third = await recv
+    return IO.__pure__([first, second, third])
+
+
+@do
+async def _each_kind(conn: Connection) -> IO[T.Any]:
+    hello = await nonStreaming(conn, sayHello, HelloRequest("you"))
+    counted = await serverStreaming(conn, many, HelloRequest("n"), collect)
+    joined = await clientStreaming_(
+        conn, together, forM_$([HelloRequest("x"), HelloRequest("y")])
+    )
+    talked = await biDiStreaming(conn, chat, _talk)
+    return IO.__pure__((hello, list(counted), joined, talked))
+
+
+def test_kinds_of_streaming() -> None:
+    hello, counted, joined, talked = _served(_GREETER, _each_kind)
+    assert hello == HelloReply("Hello you")
+    assert counted == [HelloReply("n0"), HelloReply("n1"), HelloReply("n2")]
+    assert joined == HelloReply("x+y")
+    assert talked == [
+        NextElem(HelloReply("re: a")), NextElem(HelloReply("re: b")), NoNextElem()
+    ]
+
+
+def test_many_at_once() -> None:
+    names = [HelloRequest(str(i)) for i in range(30)]
+    replies = _served(
+        _GREETER, conn => mapConcurrently(nonStreaming$(conn, sayHello), names)
+    )
+    assert replies == [HelloReply(f"Hello {i}") for i in range(30)]
+
+
+def test_wrong_kind_of_streaming() -> None:
+    with pytest.raises(TypeError, match="SayHello isn't ServerStreaming"):
+        mkServerStreaming(sayHello, _count)
+    with pytest.raises(TypeError, match="Many isn't NonStreaming"):
+        nonStreaming(T.cast(T.Any, None), many, HelloRequest(""))
+
+
+def test_json() -> None:
+    hello = JsonRpc("Greeter", "SayHello", HelloRequest, HelloReply)
+    handler = mkNonStreaming(hello, req => IO.__pure__(HelloReply(req.name * 2)))
+    assert _served(
+        [handler], nonStreaming$(?, hello, HelloRequest("ab"))
+    ) == HelloReply("abab")
+
+
+def test_big_messages() -> None:
+    message = bytes(range(256)) * 8000
+    params = defaultConnParams._replace(connCompression=Compr.none)
+    assert _served(
+        [mkRpcHandler(raw, _echo)], nonStreaming$(?, raw, message), params
+    ) == message
+
+
+# Ends of streams:
+
+
+@do
+async def _after_the_end(conn: Connection) -> IO[T.Any]:
+    @do
+    async def run(rpcCall: T.Any) -> IO[T.Any]:
+        await mapM_(_ => sendNextInput(rpcCall, HelloRequest("a")), range(10))
+        await sendEndOfInput(rpcCall)
+        sent = await try_(sendNextInput(rpcCall, HelloRequest("")))
+        out, _metadata = await recvFinalOutput(rpcCall)
+        received = await try_(recvOutput(rpcCall))
+        return IO.__pure__((sent, out, received))
+
+    return withRPC(conn, defaultCallParams, together, run)
+
+
+def test_after_the_end() -> None:
+    sent, out, received = _served(_GREETER, _after_the_end)
+    assert sent.x `isinstance` SendAfterFinal
+    assert out == HelloReply("+".join("a" * 10))
+    assert received.x `isinstance` RecvAfterFinal
+
+
+@do
+async def _output_then_trailers(rpcCall: T.Any) -> IO[T.Any]:
+    await sendFinalInput(rpcCall, b"x")
+    out = await recvNextOutput(rpcCall)
+    trailers = await recvTrailers(rpcCall)
+    return IO.__pure__((out, trailers))
+
+
+def test_trailers_after_final_output() -> None:
+    assert _served(
+        [mkRpcHandler(raw, _echo)],
+        withRPC$(?, defaultCallParams, raw, _output_then_trailers),
+    ) == (b"x", ())
+
+
+@do
+async def _noting(seen: MVar[T.Any], read: T.Any, rpcCall: T.Any) -> IO[T.Any]:
+    result = await read(rpcCall)
+    await putMVar(seen, result)
+    return Server.sendFinalOutput(rpcCall, b"")
+
+
+def _seen_by(read: T.Any, client: T.Any) -> T.Any:
+    """What a handler gets by reading like this, when a client does that."""
+    seen = unIO(newEmptyMVar)
+    return _served([mkRpcHandler(raw, _noting$(seen, read))], conn => try_(
+        withRPC(conn, defaultCallParams, raw, client)
+    ).__bind__(_ => takeMVar(seen)))
+
+
+def _two(read: T.Any, then: T.Any, rpcCall: T.Any) -> IO[T.Any] = read(rpcCall).__bind__(
+    x => try_(then(rpcCall)).__fmap__(y => (x, y))
+)
+
+
+def test_final_input() -> None:
+    client = rpcCall => (
+        sendFinalInput(rpcCall, b"x").__bind__(_ => recvFinalOutput(rpcCall))
+    )
+    assert _seen_by(Server.recvInput, client) == FinalElem(b"x", ())
+    assert _seen_by(
+        _two$(Server.recvNextInput, Server.recvEndOfInput), client
+    ) == (b"x", Right(()))
+
+
+@do
+async def _sends(xs: bytes[], rpcCall: T.Any) -> IO[T.Any]:
+    await mapM_(sendNextInput$(rpcCall), xs)
+    await sendEndOfInput(rpcCall)
+    return recvFinalOutput(rpcCall)
+
+
+def test_wrong_number_of_inputs() -> None:
+    assert (
+        _seen_by(try_ .. Server.recvFinalInput, _sends$([])).x `isinstance` TooFewInputs
+    )
+    wrong = _seen_by(try_ .. Server.recvFinalInput, _sends$([b"a", b"b"])).x
+    assert wrong `isinstance` TooManyInputs and wrong.args == (b"b",)
+    assert _seen_by(Server.recvFinalInput, _sends$([b"a"])) == b"a"
+
+
+@do
+async def _spam(outputs: bytes[], rpcCall: T.Any) -> IO[T.Any]:
+    await mapM_(Server.sendNextOutput$(rpcCall), outputs)
+    return Server.sendTrailers(rpcCall, [CustomMetadata("x-end", b"1")])
+
+
+@pytest.mark.parametrize("outputs, expected", [
+    ([], TooFewOutputs), ([b"a", b"b"], TooManyOutputs)
+])
+def test_wrong_number_of_outputs(outputs, expected):
+    result = _served(
+        [mkRpcHandler(raw, _spam$(outputs))],
+        conn => try_(nonStreaming(conn, raw, b"")),
+    )
+    assert result `isinstance` Left and result.x `isinstance` expected
+
+
+def test_wait_for_trailers() -> None:
+    assert _served(
+        [mkRpcHandler(raw, _spam$([b"a"] * 20))],
+        withRPC$(?, defaultCallParams, raw, waitForTrailers),
+    ) == (CustomMetadata("x-end", b"1"),)
+
+
+# Metadata:
+
+
+@do
+async def _with_metadata(rpcCall: T.Any) -> IO[T.Any]:
+    given = await Server.getRequestMetadata(rpcCall)
+    await Server.setResponseInitialMetadata(rpcCall, [
+        CustomMetadata("x-initial", b"first"),
+        CustomMetadata("some-bin", bytes(range(256))),
+    ])
+    await Server.initiateResponse(rpcCall)
+    late = await try_(Server.setResponseInitialMetadata(rpcCall, []))
+    assert late `isinstance` Left and late.x `isinstance` ResponseAlreadyInitiated
+    await Server.recvFinalInput(rpcCall)
+    return Server.sendFinalOutput(rpcCall, b"out", given)
+
+
+@do
+async def _reads_metadata(rpcCall: T.Any) -> IO[T.Any]:
+    initial = await recvResponseInitialMetadata(rpcCall)  # (before any input)
+    await sendFinalInput(rpcCall, b"")
+    out = await recvFinalOutput(rpcCall)
+    return IO.__pure__((initial, out))
+
+
+def test_metadata() -> None:
+    sent = (
+        CustomMetadata("x-a", b"1"),
+        CustomMetadata("x-a", b"2"),
+        CustomMetadata("b-bin", b"\0"),
+    )
+    assert _served(
+        [mkRpcHandler(raw, _with_metadata)],
+        withRPC$(?, CallParams(callRequestMetadata=sent), raw, _reads_metadata),
+    ) == (
+        (
+            CustomMetadata("x-initial", b"first"),
+            CustomMetadata("some-bin", bytes(range(256))),
+        ),
+        (b"out", sent),
+    )
+
+
+@pytest.mark.parametrize("calls, trailers, size", [
+    (1, 2, 1000),
+    (3, 2, 1000),
+    (1, 2, 4000),
+    (3, 40, 100),
+    (2, 80, 100),
+    (1, 200, 100),
+])
+def test_long_trailers(calls, trailers, size):
+    metadata = tuple([
+        CustomMetadata(f"trailer{i:03}-bin", bytes([i]) * size) for i in range(trailers)
+    ])
+    handler = mkRpcHandler(raw, rpcCall => Server.recvFinalInput(rpcCall).__bind__(
+        _ => Server.sendFinalOutput(rpcCall, b"", metadata)
+    ))
+    client = rpcCall => (
+        sendFinalInput(rpcCall, b"").__bind__(_ => recvFinalOutput(rpcCall))
+    )
+    assert _served([handler], conn => mapM_(_ => (
+        withRPC(conn, defaultCallParams, raw, client).__fmap__(_same$(metadata))
+    ), range(calls))) == ()
+
+
+def _same(expected: T.Any, result: T.Any) -> None:
+    assert result == (b"", expected)
+
+
+def test_trailers_only() -> None:
+    metadata = [CustomMetadata("x-a", b"1")]
+    handler = mkRpcHandler(raw, rpcCall => Server.sendTrailersOnly(rpcCall, metadata))
+
+    @do
+    async def client(rpcCall: T.Any) -> IO[T.Any]:
+        first = await recvResponseMetadata(rpcCall)
+        initial = await try_(recvResponseInitialMetadata(rpcCall))
+        last = await recvOutput(rpcCall)
+        return IO.__pure__((first, initial, last))
+
+    first, initial, last = _served(
+        [handler], withRPC$(?, defaultCallParams, raw, client)
+    )
+    assert first == Left(tuple(metadata))
+    assert initial `isinstance` Left and initial.x `isinstance` UnexpectedTrailersOnly
+    assert last == NoMoreElems(tuple(metadata))
+
+
+# Errors:
+
+
+def _failure_of(handler: T.Any) -> GrpcException = _error(_served(
+    [mkNonStreaming(raw, handler)], conn => try_(nonStreaming(conn, raw, b""))
+))
+
+
+def _raising(err: BaseException, _x: T.Any) -> T.Any:
+    raise err
+
+
+def test_errors() -> None:
+    err = _failure_of(_ => throwIO(GrpcException(
+        GrpcNotFound(),
+        Just("no søch thing\n"),
+        Just(b"\0\1"),
+        [CustomMetadata("x-why", b"lost")],
+    )))
+    assert (err.grpcError, err.grpcErrorMessage, err.grpcErrorDetails) == (
+        GrpcNotFound(), Just("no søch thing\n"), Just(b"\0\1")
+    )
+    assert err.grpcErrorMetadata == (CustomMetadata("x-why", b"lost"),)
+    plain = _failure_of(_ => throwGrpcError(GrpcUnauthenticated()))
+    assert plain.grpcError == GrpcUnauthenticated()
+
+
+@pytest.mark.parametrize("handler", [
+    _ => throwIO(KeyError("secret")), _raising$(KeyError("secret"))
+])
+def test_other_exceptions(handler):
+    err = _failure_of(handler)
+    assert err.grpcError == GrpcUnknown()
+    assert err.grpcErrorMessage == Just("Server-side exception: 'secret'")
+
+
+def test_what_clients_are_told() -> None:
+    told = ServerParams(
+        serverTopLevel=ident, serverExceptionToClient=_ => IO.__pure__(nothing)
+    )
+    err = _error(_served(
+        [mkNonStreaming(raw, _ => throwIO(KeyError("secret")))],
+        conn => try_(nonStreaming(conn, raw, b"")),
+        settings=told,
+    ))
+    assert err.grpcError == GrpcUnknown()
+    assert "secret" not in fromMaybe("", err.grpcErrorMessage)
+
+
+def test_error_after_outputs() -> None:
+    @do
+    async def handler(_x: bytes, send: T.Any) -> IO[T.Any]:
+        await send(NextElem(b"one"))
+        return throwGrpcError(GrpcInternal())
+
+    @do
+    async def client(recv: T.Any) -> IO[T.Any]:
+        first = await recv
+        second = await try_(recv)
+        return IO.__pure__((first, second))
+
+    first, second = _served(
+        [mkServerStreaming(raw, handler)], serverStreaming$(?, raw, b"", client)
+    )
+    assert first == NextElem(b"one")
+    assert _error(second).grpcError == GrpcInternal()
+
+
+def test_handler_without_an_end() -> None:
+    errs: IORef[T.Any] = unIO(newIORef(()))
+    noted = ServerParams(serverTopLevel=handler => try_(handler).__bind__(
+        result => modifyIORef(errs, before => (*before, result))
+    ))
+    err = _error(_served(
+        [mkRpcHandler(raw, rpcCall => Server.sendNextOutput(rpcCall, b"a"))],
+        conn => try_(serverStreaming(conn, raw, b"", collect)),
+        settings=noted,
+    ))
+    assert err.grpcError == GrpcUnknown()
+    told = T.cast(T.Any, unIO(readIORef(errs)))
+    assert len(told) == 1 and told[0].x `isinstance` HandlerTerminated
+
+
+def test_unimplemented() -> None:
+    err = _error(
+        _served([], conn => try_(nonStreaming(conn, sayHello, HelloRequest(""))))
+    )
+    assert err.grpcError == GrpcUnimplemented()
+    assert err.grpcErrorMessage == Just(
+        "Method helloworld.Greeter.SayHello not implemented"
+    )
+
+
+data FieldViolation(field: str = "", description: str = "")
+
+
+def test_protobuf_errors() -> None:
+    details = (FieldViolation("name", "is empty"), FieldViolation("age"))
+    err = _failure_of(_ => throwProtobufErrorHom(
+        ProtobufError(GrpcInvalidArgument(), Just("wrong"), details), "google.rpc"
+    ))
+    assert toProtobufErrorHom(FieldViolation, err) == Right(
+        ProtobufError(GrpcInvalidArgument(), Just("wrong"), details)
+    )
+    assert toProtobufErrorHom(HelloReply, err) `isinstance` Left
+    without = GrpcException(GrpcInternal(), Just("x"))
+    assert toProtobufErrorHom(HelloReply, without) == Right(
+        ProtobufError(GrpcInternal(), Just("x"))
+    )
+    packed = pack(HelloReply("a"), "helloworld")
+    assert packed.type_url == "type.googleapis.com/helloworld.HelloReply"
+    assert unpack(HelloReply, packed) == Right(HelloReply("a"))
+
+
+# Leaving early:
+
+
+@do
+async def _until_cancelled(seen: MVar[T.Any], rpcCall: T.Any) -> IO[T.Any]:
+    @do
+    async def echo(x: bytes) -> IO[T.Any]:
+        await Server.sendNextOutput(rpcCall, x)
+        await threadDelay(10_000)
+        return echo(x)
+
+    x = await Server.recvNextInput(rpcCall)
+    result = await try_(echo(x))
+    return putMVar(seen, result)
+
+
+def _leaving(send: T.Any, leave: T.Any) -> (T.Any; T.Any):
+    seen = unIO(newEmptyMVar)
+
+    @do
+    async def client(rpcCall: T.Any) -> IO[T.Any]:
+        await send(rpcCall, b"ABC")
+        first = await recvOutput(rpcCall)
+        assert first == StreamElem(b"ABC")
+        return leave(rpcCall)
+
+    @do
+    async def both(conn: Connection) -> IO[T.Any]:
+        mine = await try_(withRPC(conn, defaultCallParams, raw, client))
+        theirs = await takeMVar(seen)
+        return IO.__pure__((mine, theirs))
+
+    return _served([mkRpcHandler(raw, _until_cancelled$(seen))], both)
+
+
+@pytest.mark.parametrize("send", [sendNextInput, sendFinalInput])
+def test_leaving_early(send):
+    mine, theirs = _leaving(send, _ => IO.__pure__(()))
+    assert _error(mine).grpcError == GrpcCancelled()
+    assert theirs.x `isinstance` ClientDisconnected
+
+    expected, _ = _leaving(send, expectCancellation)
+    assert expected == Right(())
+
+    thrown, disconnected = _leaving(send, _ => throwIO(KeyError("mine")))
+    assert thrown.x `isinstance` KeyError
+    assert disconnected.x `isinstance` ClientDisconnected
+
+
+def test_what_is_done_about_leaving() -> None:
+    told: IORef[T.Any] = unIO(newIORef(None))
+    mine, _theirs = _leaving(sendNextInput, rpcCall => setOnCancellation(
+        rpcCall, err => modifyIORef(told, _ => err)
+    ))
+    assert mine == Right(())
+    err = unIO(readIORef(told))
+    assert err `isinstance` GrpcException and err.grpcError == GrpcCancelled()
+
+
+@do
+async def _answer_at_once(rpcCall: T.Any) -> IO[T.Any] = (
+    Server.sendFinalOutput(rpcCall, b"enough")
+)
+
+
+def test_server_that_has_enough() -> None:
+    @do
+    async def client(rpcCall: T.Any) -> IO[T.Any]:
+        out = await recvFinalOutput(rpcCall)
+        sent = await try_(_sending_on(rpcCall))
+        return IO.__pure__((out, sent))
+
+    out, sent = _served(
+        [mkRpcHandler(raw, _answer_at_once)], withRPC$(?, defaultCallParams, raw, client)
+    )
+    assert out == (b"enough", ())
+    assert sent `isinstance` Left and sent.x `isinstance` CallHasEnded
+
+
+@do
+async def _sending_on(rpcCall: T.Any) -> IO[T.Any]:
+    await sendNextInput(rpcCall, b"more" * 10000)
+    return _sending_on(rpcCall)
+
+
+# Time limits:
+
+
+def _sleepy(_x: bytes) -> IO[bytes] = threadDelay(20_000_000).__fmap__(_ => b"late")
+
+
+def _limited(rpcCall: T.Any) -> IO[T.Any] =
+    sendFinalInput(rpcCall, b"").__bind__(_ => recvFinalOutput(rpcCall))
+
+
+def test_deadline() -> None:
+    start = _time.monotonic()
+    err = _error(_served([mkNonStreaming(raw, _sleepy)], conn => try_(withRPC(
+        conn, CallParams(callTimeout=Just(Timeout(Millisecond(), 200))), raw, _limited
+    ))))
+    assert err.grpcError == GrpcDeadlineExceeded()
+    assert 0.2 <= _time.monotonic() - start < 15
+
+
+def test_deadline_on_the_server() -> None:
+    """The server knows too, and stops its handler."""
+    seen = unIO(newEmptyMVar)
+    handler = mkNonStreaming(raw, x => try_(_sleepy(x), BaseException).__bind__(
+        result => putMVar(seen, result).__fmap__(_ => b"")
+    ))
+
+    @do
+    async def client(conn: Connection) -> IO[T.Any]:
+        params = CallParams(callTimeout=Just(Timeout(Millisecond(), 200)))
+        await try_(withRPC(conn, params, raw, _limited))
+        return takeMVar(seen)
+
+    assert _served([handler], client) `isinstance` Left
+
+
+def test_default_deadline() -> None:
+    params = ConnParams(connDefaultTimeout=Just(Timeout(Microsecond(), 200_000)))
+    err = _error(_served(
+        [mkNonStreaming(raw, _sleepy)],
+        conn => try_(nonStreaming(conn, raw, b"")),
+        params,
+    ))
+    assert err.grpcError == GrpcDeadlineExceeded()
+
+
+# Compression:
+
+
+_LONG = b"John" * 100
+
+
+@do
+async def _compressed(rpcCall: T.Any) -> IO[T.Any]:
+    await sendFinalInput(rpcCall, _LONG)
+    elem = await recvOutputWithMeta(rpcCall)
+    await waitForTrailers(rpcCall) if elem `isinstance` StreamElem else IO.__pure__(())
+    return IO.__pure__(T.cast(T.Any, elem).elem)
+
+
+def _sizes(client: ConnParams, server: ServerParams) -> T.Any:
+    """Of two calls: what came back, and how long it, and what was sent, were."""
+    sent: IORef[T.Any] = unIO(newIORef(()))
+
+    @do
+    async def handler(rpcCall: T.Any) -> IO[T.Any]:
+        elem = T.cast(T.Any, await Server.recvInputWithMeta(rpcCall)).elem
+        await modifyIORef(sent, seen => (*seen, elem[0].inboundCompressedSize))
+        return Server.sendFinalOutput(rpcCall, elem[1])
+
+    call_ = withRPC$(?, defaultCallParams, raw, _compressed)
+    first, second = _served(
+        [mkRpcHandler(raw, handler)],
+        conn => call_(conn).__bind__(
+            x => call_(conn).__fmap__(y => (x, y))
+        ),
+        client,
+        server,
+    )
+    assert first[1] == second[1] == _LONG
+    back = (first[0].inboundCompressedSize, second[0].inboundCompressedSize)
+    return ([x `isinstance` Just for x in unIO(readIORef(sent))], [
+        x `isinstance` Just for x in back
+    ])
+
+
+def test_compression() -> None:
+    # (a client doesn't know what the server can read before the first answer)
+    assert _sizes(defaultConnParams, _QUIET) == ([False, True], [True, True])
+    assert _sizes(ConnParams(connInitCompression=Just(Compr.gzip)), _QUIET) == (
+        [True, True], [True, True]
+    )
+    assert _sizes(ConnParams(connCompression=Compr.none), _QUIET) == (
+        [False, False], [False, False]
+    )
+    only = _QUIET._replace(serverCompression=Compr.only(Compr.deflate))
+    assert _sizes(defaultConnParams, only) == ([False, True], [True, True])
+
+
+def test_message_that_is_not_compressed() -> None:
+    @do
+    async def client(rpcCall: T.Any) -> IO[T.Any]:
+        meta = OutboundMeta(outboundEnableCompression=False)
+        await sendInputWithMeta(rpcCall, FinalElem((meta, _LONG), ()))
+        return recvFinalOutput(rpcCall)
+
+    size = elem => elem.elem[0].inboundCompressedSize
+    seen = unIO(newEmptyMVar)
+    handler = _noting$(seen, rpcCall => Server.recvInputWithMeta(rpcCall).__fmap__(size))
+    params = ConnParams(connInitCompression=Just(Compr.gzip))
+    _served(
+        [mkRpcHandler(raw, handler)], withRPC$(?, defaultCallParams, raw, client), params
+    )
+    assert unIO(takeMVar(seen)) == nothing
+
+
+def test_unsupported_compression() -> None:
+    params = ConnParams(connInitCompression=Just(Compr.gzip))
+    err = _error(_served(
+        [mkRpcHandler(raw, _echo)],
+        conn => try_(nonStreaming(conn, raw, _LONG)),
+        params,
+        _QUIET._replace(serverCompression=Compr.none),
+    ))
+    assert "Unsupported compression: gzip" in fromMaybe("", err.grpcErrorMessage)
+
+
+# Servers that aren't right:
+
+
+_PLAIN = [(mk(b"content-type"), b"application/grpc")]
+
+
+def _answers(response: Response, params: ConnParams = defaultConnParams) -> T.Any =
+    """The first output of a server that always responds with this."""
+    _with_server(
+        (_req, _aux, respond) => respond(response, []),
+        port => withConnection(
+            params,
+            ServerInsecure(Address("127.0.0.1", port)),
+            conn => try_(withRPC(conn, defaultCallParams, raw, rpcCall => (
+                sendFinalInput(rpcCall, b"").__bind__(_ => recvOutput(rpcCall))
+            ))),
+        ),
+    )
+
+
+def _with_trailers(
+    trailers: T.Any,
+    headers: T.Any = _PLAIN,
+    body: bytes = b"",
+) -> Response:
+    def maker(piece: Maybe[bytes]) -> IO[T.Any] = IO.__pure__(
+        NextTrailersMaker(maker) if piece `isinstance` Just
+        else Trailers([(mk(name), value) for name, value in trailers])
+    )
+
+    return setResponseTrailersMaker(
+        responseStreamingIface(ok200, headers, .outBodyPush(byteString(body))), maker
+    )
+
+
+def test_status_of_http() -> None:
+    bare = _error(_answers(responseBuilder(badRequest400, _PLAIN, byteString(b""))))
+    assert bare.grpcError == GrpcInternal()
+    told = _error(_answers(responseBuilder(
+        badRequest400, _PLAIN, byteString(b"Server supplied custom error")
+    )))
+    assert told.grpcError == GrpcInternal()
+    assert "Server supplied custom error" in fromMaybe("", told.grpcErrorMessage)
+
+
+@pytest.mark.parametrize("headers", [
+    [(mk(b"content-type"), b"someInvalidContentType")],
+    [],
+    [(mk(b"grpc-status"), b"0"), (mk(b"content-type"), b"someInvalidContentType")],
+    [(mk(b"grpc-status"), b"0")],
+])
+def test_wrong_content_type(headers):
+    strict = ConnParams(connVerifyHeaders=True)
+    err = _error(_answers(responseBuilder(ok200, headers, byteString(b"")), strict))
+    assert err.grpcError == GrpcUnknown()
+
+
+def test_trailers_that_are_not_right() -> None:
+    no_status = _error(_answers(_with_trailers([(b"grpc-message", b"but no status")])))
+    assert no_status.grpcError == GrpcUnknown()
+    assert "grpc-status" in fromMaybe("", no_status.grpcErrorMessage)
+    assert _answers(_with_trailers([(b"grpc-status", b"0")])) == Right(NoMoreElems(()))
+    assert _error(_answers(_with_trailers([]))).grpcError == GrpcUnknown()
+    odd = _error(_answers(_with_trailers([(b"grpc-status", b"banana")])))
+    assert odd.grpcError == GrpcUnknown()
+
+
+def test_wrong_messages() -> None:
+    ended = [(b"grpc-status", b"0")]
+    cut = _error(_answers(_with_trailers(ended, body=b"\0\0\0\0\5ab")))
+    assert cut.grpcError == GrpcInternal()
+    assert "middle of a message" in fromMaybe("", cut.grpcErrorMessage)
+    squeezed = [*_PLAIN, (mk(b"grpc-encoding"), b"gzip")]
+    bad = _error(_answers(_with_trailers(ended, squeezed, b"\1\0\0\0\2ab")))
+    assert bad.grpcError == GrpcInternal()
+    unknown = _answers(_with_trailers(ended, [*_PLAIN, (mk(b"grpc-encoding"), b"zip")]))
+    assert unknown `isinstance` Left
+
+
+def test_verified_headers() -> None:
+    odd = [*_PLAIN, (mk(b"some-bin"), b"*not base64*")]
+    lax = _answers(_with_trailers([(b"grpc-status", b"0")], odd))
+    assert lax == Right(NoMoreElems(()))
+    strict = _answers(
+        _with_trailers([(b"grpc-status", b"0")], odd), ConnParams(connVerifyHeaders=True)
+    )
+    assert strict `isinstance` Left
+    assert strict.x `isinstance` CallSetupInvalidResponseHeaders
+
+
+# Requests that aren't calls:
+
+
+def _asked(method: bytes, path: bytes, headers: T.Any) -> (int; bytes):
+    def ask(port: int) -> IO[T.Any] = HTTP2.runH2C(
+        HTTP2.defaultSettings,
+        "127.0.0.1",
+        port,
+        (send, _aux) => send(
+            requestBuilder(method, path, headers, byteString(b"")),
+            res => getResponseBodyChunk(res).__fmap__(
+                body => (
+                    fromJust(responseStatus(res)).statusCode,
+                    body,
+                    responseHeaders(res)[0],
+                )
+            ),
+        ),
+    )
+
+    code, body, fields = _with_server(mkGrpcServer(_QUIET, _GREETER), ask)
+    allow = [value for token, value in fields if token.tokenKey == mk(b"allow")]
+    assert allow == ([b"POST"] if code == 405 else [])
+    return (code, body)
+
+
+def test_requests_that_are_not_calls() -> None:
+    path = b"/helloworld.Greeter/SayHello"
+    code, body = _asked(b"GET", path, _PLAIN)
+    assert code == 405 and b"Unexpected :method GET" in body
+    assert _asked(b"POST", b"/only", _PLAIN) == (400, b"Invalid path /only")
+    encoded = [*_PLAIN, (mk(b"grpc-encoding"), b"zip")]
+    assert _asked(b"POST", path, encoded) == (400, b"Unsupported compression: zip")
+    timed = [*_PLAIN, (mk(b"grpc-timeout"), b"soon")]
+    assert _asked(b"POST", path, timed)[0] == 400
+
+
+# Connections:
+
+
+def _hello(conn: Connection) -> IO[T.Any] = nonStreaming(
+    conn, sayHello, HelloRequest("x")
+)
+
+
+def test_nobody_there() -> None:
+    port = _with_server(mkGrpcServer(_QUIET, []), IO.__pure__)
+    result = _in_time(withConnection(
+        defaultConnParams, ServerInsecure(Address("127.0.0.1", port)), try_ .. _hello
+    ))
+    assert result `isinstance` Left and result.x `isinstance` OSError
+
+
+def test_closed_connection() -> None:
+    conn = _served(_GREETER, IO.__pure__)
+    result = unIO(try_(_hello(conn)))
+    assert result `isinstance` Left and result.x `isinstance` ConnectionOutOfScope
+
+
+def test_reconnecting() -> None:
+    """A server that's gone during a call, and another one that takes its place."""
+    connected = unIO(newIORef(0))
+    inside = unIO(newEmptyMVar)
+    stuck = mkNonStreaming(sayHello, _ => putMVar(inside, ()).__bind__(
+        _ => threadDelay(30_000_000)
+    ))
+
+    def policy(port: int) -> ReconnectPolicy = ReconnectPolicy(IO.__pure__(DoReconnect(
+        Reconnect(
+            ReconnectToNew(ServerInsecure(Address("127.0.0.1", port))), dontReconnect
+        )
+    )))
+
+    @do
+    async def both(port: int) -> IO[T.Any]:
+        """Of the server that stays."""
+        params = ConnParams(
+            connReconnectPolicy=policy(port),
+            connOnConnection=modifyIORef(connected, (.+1)),
+        )
+        going = await newEmptyMVar
+        gone = await newEmptyMVar
+
+        @do
+        async def first(running: T.Any) -> IO[T.Any]:
+            await getServerPort(running).__bind__(putMVar$(going))
+            return takeMVar(inside)
+
+        await forkIO(forkServer(
+            defaultHTTP2Settings,
+            ServerConfig(Just(InsecureConfig(Just("127.0.0.1"), 0))),
+            mkGrpcServer(_QUIET, [stuck]),
+            first,
+        ).__bind__(putMVar$(gone)))
+        other = await takeMVar(going)
+        return withConnection(
+            params,
+            ServerInsecure(Address("127.0.0.1", other)),
+            conn => try_(_hello(conn)).__bind__(
+                lost => _hello(conn).__fmap__(found => (lost, found))
+            ),
+        )
+
+    lost, found = _with_server(mkGrpcServer(_QUIET, _GREETER), both)
+    assert lost `isinstance` Left
+    assert lost.x `isinstance` (ServerDisconnected, GrpcException)
+    assert found == HelloReply("Hello x")
+    assert unIO(readIORef(connected)) == 2
+
+
+def test_backoff() -> None:
+    waited: IORef[T.Any] = unIO(newIORef(()))
+    wait = micros => modifyIORef(waited, before => (*before, micros))
+    port = _with_server(mkGrpcServer(_QUIET, []), IO.__pure__)
+    params = ConnParams(connReconnectPolicy=exponentialBackoff(wait, 2, (1, 1.5), 3))
+    result = _in_time(withConnection(
+        params, ServerInsecure(Address("127.0.0.1", port)), try_ .. _hello
+    ))
+    assert result `isinstance` Left
+    times = unIO(readIORef(waited))
+    assert len(times) == 3
+    assert all(1_000_000 * 2**i <= x <= 1_500_000 * 2**i for i, x in enumerate(times))
+
+
+def test_tls(tmp_path) -> None:
+    cert, key = certificate(tmp_path)
+
+    def asked(port: int) -> IO[T.Any]:
+        address = Address("localhost", port)
+        ask = validation => withConnection(
+            defaultConnParams, ServerSecure(validation, address), try_ .. _hello
+        )
+        return ask(ValidateServer(Just(cert))).__bind__(known => (
+            ask(NoServerValidation()).__bind__(anyone => (
+                ask(ValidateServer()).__fmap__(nobody => (known, anyone, nobody))
+            ))
+        ))
+
+    known, anyone, nobody = _in_time(forkServer(
+        defaultHTTP2Settings,
+        ServerConfig(serverSecure=Just(SecureConfig("localhost", 0, cert, key))),
+        mkGrpcServer(_QUIET, _GREETER),
+        running => getServerPort(running).__bind__(asked),
+    ))
+    assert known == anyone == Right(HelloReply("Hello x"))
+    assert nobody `isinstance` Left

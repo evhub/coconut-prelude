@@ -1,0 +1,438 @@
+"""
+Network.Wai.Handler.Warp (the warp package): a server for the applications of
+Network.Wai, with a thread for each connection.
+
+    run(8080, app) |> unIO          # until it's interrupted
+
+    settings = (
+        defaultSettings
+        |> setPort$(8080)
+        |> setHost$("127.0.0.1")
+        |> setBeforeMainLoop$(putStrLn("Ready!"))
+    )
+    runSettings(settings, app) |> unIO
+
+    # for tests: a server that only lasts as long as the action
+    testWithApplication(pure(app), port => httpLBS(parseRequest_(f"http://localhost:{port}/")))
+
+It speaks HTTP/1.0, 1.1, and 2 (by https, where browsers ask for it, or to
+clients that start with it). It isn't nearly as fast as Haskell's Warp, so
+anything with many visitors should have a server like nginx in front of it,
+which is also the usual way to have https (though there's
+Network.Wai.Handler.WarpTLS).
+
+By HTTP/2, an application can send files before they're asked for:
+
+    def app(req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] = (
+        setHTTP2Data(req, Just(defaultHTTP2Data._replace(http2dataPushPromise=[
+            PushPromise(b"/style.css", "style.css", [(hContentType, b"text/css")])
+        ]))) `seqM` respond(page)
+    )
+
+This doesn't have the settings of Haskell's that are about how its threads
+and caches work.
+"""
+
+import os as _os
+import socket as _socket
+import threading as _threading
+import time as _time
+import typing as T
+
+from prelude.Control.Concurrent import forkIO, killThread, myThreadId
+from prelude.Control.Concurrent.MVar import newMVar, swapMVar, withMVar
+from prelude.Control.Exception import bracket, finally_, throwTo
+from prelude.Control.Monad.STM import (
+    STM, atomically, check, newTVarIO, readTVar, readTVarIO, writeTVar,
+)
+from prelude.Network.HTTP2.Frame import (
+    EncodeInfo, GoAwayFrame, InadequateSecurity, SettingsFrame, encodeFrame,
+)
+from prelude.Network.HTTP2.H2.Types import (
+    ConnectionIsClosed, ConnectionIsReset, ConnectionIsTimeout, HTTP2Error,
+)
+from prelude.Network.Wai import Application, SockAddr
+from prelude.Network.Wai.Handler.Warp.HTTP1 import PREFACE_LINE, StartsHTTP2, serveOne
+from prelude.Network.Wai.Handler.Warp.HTTP2 import (
+    HTTP2Data,
+    PushPromise,
+    defaultHTTP2Data,
+    defaultPushPromise,
+    getHTTP2Data,
+    modifyHTTP2Data,
+    serveHTTP2,
+    setHTTP2Data,
+)
+from prelude.Network.Wai.Handler.Warp.Settings import (
+    HostPreference,
+    InvalidRequest,
+    Port,
+    Settings,
+    defaultOnException,
+    defaultOnExceptionResponse,
+    defaultSettings,
+    defaultShouldDisplayException,
+    exceptionResponseForDebug,
+    getHost,
+    getPort,
+    setAltSvc,
+    setBeforeMainLoop,
+    setGracefulShutdownTimeout,
+    setHTTP2Disabled,
+    setHost,
+    setInstallShutdownHandler,
+    setLogger,
+    setMaximumBodyFlush,
+    setNoParsePath,
+    setOnClose,
+    setOnException,
+    setOnExceptionResponse,
+    setOnOpen,
+    setPort,
+    setServerName,
+    setServerPushLogger,
+    setTimeout,
+    tell,
+    warpVersion,
+)
+from prelude.base.classes import \fmap, bind
+from prelude.base.do_notation import do
+import prelude.base.http1 as _H
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _masked, _wait_until
+from prelude.base.types import Unit, maybe, nothing
+
+
+# Connections:
+
+
+def _serve(
+    connection: _H.Connection,
+    settings: Settings,
+    app: Application,
+    addr: SockAddr,
+    is_secure: bool,
+    isStopping: STM[T.Any],
+) -> None:
+    serve2 = serveHTTP2$(connection, settings, app, addr, is_secure, isStopping)
+    serve1 = serveOne$(connection, settings, app, addr, is_secure)
+    try:
+        if is_secure:
+            connection.set_timeout(settings.settingsTimeout)
+            connection.handshake()
+        if unIO(settings.settingsOnOpen(addr)):
+            try:
+                if is_secure and connection.sock.selected_alpn_protocol() == "h2":
+                    if not _is_strong(connection):
+                        return
+                    serve2(b"")
+                elif serve1(settings.settingsHTTP2Enabled):
+                    while serve1(False): pass
+                connection.finish()
+            except StartsHTTP2:
+                serve2(PREFACE_LINE + b"\r\n")
+                connection.finish()
+            finally:
+                unIO(settings.settingsOnClose(addr))
+    except (
+        OSError,
+        _H.HttpError,
+        ConnectionIsClosed,
+        ConnectionIsReset,
+        ConnectionIsTimeout,
+    ):
+        # (the client went away, or stopped sending or receiving)
+        pass
+    except HTTP2Error as err:
+        tell(settings, nothing, err)
+    finally:
+        connection.close()
+
+
+def _is_strong(connection: _H.Connection) -> bool:
+    """Whether it's a version of TLS that HTTP/2 allows, or else an end."""
+    if connection.sock.version() in ("TLSv1.2", "TLSv1.3"):
+        return True
+    connection.send(b"".join([
+        encodeFrame(EncodeInfo(0, 0, nothing), payload)
+        for payload in (
+            SettingsFrame([]), GoAwayFrame(0, InadequateSecurity, b"Weak TLS")
+        )
+    ]))
+    return False
+
+
+# Listening:
+
+
+class _Live:
+    """How many connections there are."""
+    __slots__ = ("_count", "_lock")
+
+    def __init__(self) -> None:
+        self._count = 0  # NOQA (how many there are)
+        self._lock = _threading.Lock()  # NOQA (which the count needs)
+
+    def _add(self, n: int) -> None:
+        with self._lock:
+            self._count += n  # NOQA (how many there are)
+
+    def running(self, func: () -> None) -> None:
+        _masked(() => self._add(1))
+        try:
+            func()
+        finally:
+            _masked(() => self._add(-1))
+
+    def wait(self, seconds: float) -> None:
+        deadline = _time.monotonic() + seconds
+        _masked(() => _wait_until(
+            () => _time.sleep(0.01),
+            () => not self._count or _time.monotonic() > deadline,
+            () => RuntimeError("no connections")
+        ))
+
+
+def _address(addr: T.Any) -> SockAddr = (
+    SockAddr(addr[0], addr[1]) if addr `isinstance` tuple else SockAddr(str(addr), 0)
+)
+
+
+def _bind(settings: Settings) -> T.Any:
+    host = {"*": "0.0.0.0", "*4": "0.0.0.0", "!4": "0.0.0.0", "*6": "::", "!6": "::"}.get(
+        settings.settingsHost, settings.settingsHost
+    )
+    found = _socket.getaddrinfo(
+        host, settings.settingsPort, type=_socket.SOCK_STREAM, flags=_socket.AI_PASSIVE
+    )
+    family, kind, protocol, _name, addr = found[0]
+    sock = _socket.socket(family, kind, protocol)
+    try:
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
+        sock.bind(addr)
+        sock.listen(2048)
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+type _Wrap = T.Any -> (T.Any; bool)
+
+
+def _listen(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> None:
+    """Accept connections until it's told to stop."""
+    stopping = unIO(newTVarIO(False))
+    live = _Live()
+    sock.setblocking(False)
+    unIO(settings.settingsInstallShutdownHandler(atomically(writeTVar(stopping, True))))
+    unIO(settings.settingsBeforeMainLoop)
+
+    def start(client: T.Any, addr: SockAddr) -> None:
+        def serve() -> None:
+            wrapped, is_secure = wrap(client)
+            _serve(
+                _H.Connection(wrapped),
+                settings,
+                app,
+                addr,
+                is_secure,
+                readTVar(stopping).__bind__(check),
+            )
+
+        client.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1) if client.family != getattr(
+            _socket, "AF_UNIX", None
+        ) else None
+        unIO(forkIO(IO(() => live.running(serve))))
+
+    while not unIO(readTVarIO(stopping)):
+        _H.accept(sock, "Network.Wai.Handler.Warp") |?*> (client, addr) => start(
+            client, _address(addr)
+        )
+    sock.close()
+    live.wait(maybe(float("inf"), float, settings.settingsGracefulShutdownTimeout))
+
+
+def _run_with(
+    settings: Settings,
+    sock: T.Any,
+    wrap: _Wrap,
+    app: Application,
+) -> IO[Unit] =
+    IO(() => _listen(settings, sock, wrap, app) ?? ())
+
+
+_no_tls: _Wrap = sock => (sock, False)
+
+
+def runSettingsSocket(settings: Settings, sock: T.Any, app: Application) -> IO[Unit] =
+    """
+    runSettingsSocket :: Settings -> Socket -> Application -> IO ()
+    -- on a socket (Python's) that's listening already
+    """
+    _run_with(settings, sock, _no_tls, app)
+
+
+def _listening(settings: Settings) -> (T.Any -> IO[Unit]) -> IO[Unit] =
+    bracket$(IO(() => _bind(settings)), sock => IO(() => sock.close() ?? ()))
+
+
+def runSettings(settings: Settings, app: Application) -> IO[Unit] =
+    """
+    runSettings :: Settings -> Application -> IO ()
+    """
+    _listening(settings)(sock => runSettingsSocket(settings, sock, app))
+
+
+def run(port: Port, app: Application) -> IO[Unit] =
+    """
+    run :: Port -> Application -> IO ()
+    -- until the program's interrupted, or this thread's killed
+    """
+    runSettings(setPort(port, defaultSettings), app)
+
+
+def runEnv(port: Port, app: Application) -> IO[Unit] =
+    """
+    runEnv :: Port -> Application -> IO ()
+    -- on the port that the PORT environment variable says, if there is one
+    """
+    IO(() => int(_os.environ.get("PORT", port))) `bind` run$(?, app)
+
+
+# For tests:
+
+
+def openFreePort() -> IO[(Port; T.Any)] =
+    """
+    openFreePort :: IO (Port, Socket)
+    -- a socket, for this computer only, and the port that it's listening on
+    """
+    IO(() => _bind(defaultSettings._replace(settingsHost="127.0.0.1", settingsPort=0))) `bind` (
+        sock => IO.__pure__((sock.getsockname()[1], sock))
+    )
+
+
+def withApplicationSettings[A](
+    settings: Settings,
+    make_app: IO[Application],
+    action: Port -> IO[A],
+) -> IO[A] =
+    """
+    withApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
+    """
+    T.cast(IO[A], make_app `bind` _serving$(settings, ?, action))
+
+
+def _serving(
+    settings: Settings,
+    app: Application,
+    action: Port -> IO[T.Any],
+) -> IO[T.Any] =
+    bracket(
+        openFreePort() `bind` (def ((port, sock)) => (
+            \fmap(
+                thread => (port, thread), forkIO(runSettingsSocket(settings, sock, app))
+            )
+        )),
+        (def ((_, thread)) => killThread(thread)),
+        (def ((port, _)) => action(port)),
+    )
+
+
+def withApplication[A](make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    withApplication :: IO Application -> (Port -> IO a) -> IO a
+    -- runs the action with a server for the application on a free port
+    """
+    withApplicationSettings(defaultSettings, make_app, action)
+
+
+def testWithApplicationSettings[A](
+    settings: Settings,
+    make_app: IO[Application],
+    action: Port -> IO[A],
+) -> IO[A] =
+    """
+    testWithApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
+    """
+    _test_with(settings, make_app, action)
+
+
+@do
+async def _test_with[A](
+    settings: Settings,
+    make_app: IO[Application],
+    action: Port -> IO[A],
+) -> IO[A]:
+    caller = await myThreadId
+    # a connection can go on failing once the action is done, when it's nobody's business any more
+    wanted = await newMVar(True)
+    return withApplicationSettings(
+        setOnException(
+            (_req, exc) => withMVar(wanted, still => (
+                throwTo(caller, exc) if still and defaultShouldDisplayException(exc)
+                else IO.__pure__(())
+            )),
+            settings,
+        ),
+        make_app,
+        port => action(port) `finally_` swapMVar(wanted, False),
+    )
+
+
+def testWithApplication[A](make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    testWithApplication :: IO Application -> (Port -> IO a) -> IO a
+    -- withApplication, for tests: what the application throws, this does too
+    """
+    testWithApplicationSettings(defaultSettings, make_app, action)
+
+
+__all__ = [
+    "Port",
+    "HostPreference",
+    "warpVersion",
+    "InvalidRequest",
+    "defaultShouldDisplayException",
+    "defaultOnException",
+    "defaultOnExceptionResponse",
+    "exceptionResponseForDebug",
+    "Settings",
+    "defaultSettings",
+    "setPort",
+    "setHost",
+    "setOnException",
+    "setOnExceptionResponse",
+    "setOnOpen",
+    "setOnClose",
+    "setTimeout",
+    "setBeforeMainLoop",
+    "setNoParsePath",
+    "setInstallShutdownHandler",
+    "setGracefulShutdownTimeout",
+    "setServerName",
+    "setMaximumBodyFlush",
+    "setLogger",
+    "setAltSvc",
+    "setHTTP2Disabled",
+    "setServerPushLogger",
+    "PushPromise",
+    "defaultPushPromise",
+    "HTTP2Data",
+    "defaultHTTP2Data",
+    "getHTTP2Data",
+    "setHTTP2Data",
+    "modifyHTTP2Data",
+    "getPort",
+    "getHost",
+    "runSettingsSocket",
+    "runSettings",
+    "run",
+    "runEnv",
+    "openFreePort",
+    "withApplicationSettings",
+    "withApplication",
+    "testWithApplicationSettings",
+    "testWithApplication",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7c9c364
+# __coconut_hash__ = 0x14dca541
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/WarpTLS.coco by the Coconut compiler; edit that file rather than this one.
@@ -150,50 +150,52 @@ def tlsSettings(cert_file: str, key_file: str) -> TLSSettings:  #23 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tlsSettings)  #23 (line in Coconut source)
 
 
-def _context(tls: TLSSettings) -> _ssl.SSLContext:  #32 (line in Coconut source)
+def _context(tls: TLSSettings, settings: Settings) -> _ssl.SSLContext:  #32 (line in Coconut source)
     context = _ssl.create_default_context(_ssl.Purpose.CLIENT_AUTH)  #33 (line in Coconut source)
     context.load_cert_chain(tls.certFile, tls.keyFile)  #34 (line in Coconut source)
-    return context  #35 (line in Coconut source)
+    context.set_alpn_protocols(  #35 (line in Coconut source)
+        ["h2", "http/1.1"] if settings.settingsHTTP2Enabled else ["http/1.1",])  #36 (line in Coconut source)
+    return context  #38 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context)  #32 (line in Coconut source)
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def runTLSSocket(  #38 (line in Coconut source)
-    tls: TLSSettings,  #39 (line in Coconut source)
-    settings: Settings,  #40 (line in Coconut source)
-    sock: T.Any,  #41 (line in Coconut source)
-    app: Application  #42 (line in Coconut source)
-    ) -> IO[Unit]:  #43 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def runTLSSocket(  #41 (line in Coconut source)
+    tls: TLSSettings,  #42 (line in Coconut source)
+    settings: Settings,  #43 (line in Coconut source)
+    sock: T.Any,  #44 (line in Coconut source)
+    app: Application  #45 (line in Coconut source)
+    ) -> IO[Unit]:  #46 (line in Coconut source)
     """
     runTLSSocket :: TLSSettings -> Settings -> Socket -> Application -> IO ()
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: _context(tls)).__bind__)(lambda context: _run_with(  #47 (line in Coconut source)
-        settings,  #48 (line in Coconut source)
-        sock,  #49 (line in Coconut source)
-        lambda client: (  #50 (line in Coconut source)
-            context.wrap_socket(client, server_side=True, do_handshake_on_connect=False),  #51 (line in Coconut source)
-            True),  #52 (line in Coconut source)
-        app))  #54 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: _context(tls, settings)).__bind__)(lambda context: _run_with(  #50 (line in Coconut source)
+        settings,  #51 (line in Coconut source)
+        sock,  #52 (line in Coconut source)
+        lambda client: (  #53 (line in Coconut source)
+            context.wrap_socket(client, server_side=True, do_handshake_on_connect=False),  #54 (line in Coconut source)
+            True),  #55 (line in Coconut source)
+        app))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTLSSocket)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTLSSocket)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def runTLS(tls: TLSSettings, settings: Settings, app: Application) -> IO[Unit]:  #58 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def runTLS(tls: TLSSettings, settings: Settings, app: Application) -> IO[Unit]:  #61 (line in Coconut source)
     """
     runTLS :: TLSSettings -> Settings -> Application -> IO ()
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(_listening(settings))(lambda sock: runTLSSocket(tls, settings, sock, app))  #62 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(_listening(settings))(lambda sock: runTLSSocket(tls, settings, sock, app))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTLS)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTLS)  #61 (line in Coconut source)
 
 
-__all__ = [  #65 (line in Coconut source)
-    "TLSSettings",  #66 (line in Coconut source)
-    "tlsSettings",  #67 (line in Coconut source)
-    "runTLSSocket",  #68 (line in Coconut source)
-    "runTLS"]  #69 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "TLSSettings",  #69 (line in Coconut source)
+    "tlsSettings",  #70 (line in Coconut source)
+    "runTLSSocket",  #71 (line in Coconut source)
+    "runTLS"]  #72 (line in Coconut source)

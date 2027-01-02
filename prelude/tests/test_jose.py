@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x687d90df
+# __coconut_hash__ = 0x6cc4a877
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/test_jose.coco by the Coconut compiler; edit that file rather than this one.
@@ -663,11 +663,11 @@ def test_tokens():  #452 (line in Coconut source)
 
 @do  #473 (line in Coconut source)
 @_coconut_lazy_annotated  #474 (line in Coconut source)
-async def _round_trip(key: JWK, claims: ClaimsSet) -> JOSE[ClaimsSet]:  #474 (line in Coconut source)
+async def _round_trip(key: JWK, now: UTCTime, claims: ClaimsSet) -> JOSE[ClaimsSet]:  #474 (line in Coconut source)
     header = await makeJWSHeader(key)  #475 (line in Coconut source)
     token = await signClaims(key, header, claims)  #476 (line in Coconut source)
     jwt = await decodeCompact(SignedJWT, encodeCompact(token))  #477 (line in Coconut source)
-    return verifyClaims(_ANYONE, key, jwt)  #478 (line in Coconut source)
+    return verifyClaimsAt(_ANYONE, key, now, jwt)  #478 (line in Coconut source)
 
 
 
@@ -684,7 +684,7 @@ def test_sign_claims(now: UTCTime):  #484 (line in Coconut source)
         Just(NumericDate(now)),  #491 (line in Coconut source)
         Just("1"),  #492 (line in Coconut source)
         frozendict(more=A.toJSON([1, 2])))  #493 (line in Coconut source)
-    assert _run(_round_trip(_key(_EC), claims)) == Right(claims)  #495 (line in Coconut source)
+    assert _run(_round_trip(_key(_EC), now, claims)) == Right(claims)  #495 (line in Coconut source)
 
 
 

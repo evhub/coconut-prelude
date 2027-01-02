@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48507494
+# __coconut_hash__ = 0x847dc380
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../prelude-source/Control/Monad/STM.coco by the Coconut compiler; edit that file rather than this one.
@@ -116,8 +116,6 @@ import threading as _threading  #21 (line in Coconut source)
 from prelude.base.types import Unit  #23 (line in Coconut source)
 from prelude.base.classes import Monadic  #24 (line in Coconut source)
 from prelude.base.classes import asActionOf  #24 (line in Coconut source)
-from prelude.base.classes import seqM  #24 (line in Coconut source)
-from prelude.base.classes import bind  #24 (line in Coconut source)
 from prelude.base.trampoline import Bind  #25 (line in Coconut source)
 from prelude.base.trampoline import drive  #25 (line in Coconut source)
 from prelude.base.io import IO  #26 (line in Coconut source)
@@ -631,71 +629,44 @@ modifyTVar_ = modifyTVar  #336 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #339 (line in Coconut source)
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #339 (line in Coconut source)
 
-@_coconut_tco  #342 (line in Coconut source)
 def stateTVar(tvar: TVar[_coconut_typevar_S_0], func: _coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_A_12, _coconut_typevar_S_0])]) -> STM[_coconut_typevar_A_12]:  #339 (line in Coconut source)
     """
     stateTVar :: TVar s -> (s -> (a, s)) -> STM a
     """  #342 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #343 (line in Coconut source)
-        if TYPE_CHECKING:  #343 (line in Coconut source)
-            s = _coconut.typing.cast(_coconut.typing.Any, None)  #344 (line in Coconut source)
-        else:  #343 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #343 (line in Coconut source)
-            except _coconut.NameError: pass  #343 (line in Coconut source)
-        @_coconut_tco  #343 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #343 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #343 (line in Coconut source)
-            if TYPE_CHECKING:  #343 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut.unmatched  #343 (line in Coconut source)
-                _coconut_match_set_name_new_s = _coconut.unmatched  #343 (line in Coconut source)
-                a = _coconut.unmatched  #345 (line in Coconut source)
-                new_s = _coconut.unmatched  #345 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #345 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #343 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #343 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((a, new_s))', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #343 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #343 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((a, new_s))', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
-            _coconut_match_set_name_a = _coconut_match_temp_0[0]  #343 (line in Coconut source)
-            _coconut_match_set_name_new_s = _coconut_match_temp_0[1]  #343 (line in Coconut source)
-            if _coconut_match_kwargs:  #343 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((a, new_s))', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
-            a = _coconut_match_set_name_a  #343 (line in Coconut source)
-            new_s = _coconut_match_set_name_new_s  #343 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #343 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((a, new_s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #343 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))(writeTVar(tvar, new_s), STM.__pure__(a))  #345 (line in Coconut source)
-
-        return _coconut_lambda_0  #343 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(tvar),  #343 (line in Coconut source)
-        (lambda s: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))(func(s))))  #344 (line in Coconut source)
+    return STM(_coconut_partial(_state, tvar, func))  #343 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stateTVar)  #339 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #350 (line in Coconut source)
+def _state(tvar: TVar, func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], log: _Log) -> (_coconut.typing.Tuple[T.Any, _Log]):  #346 (line in Coconut source)
+    x, value = func(_read(tvar, log))  #347 (line in Coconut source)
+    return (x, {**log, tvar: value})  #348 (line in Coconut source)
 
-@_coconut_tco  #354 (line in Coconut source)
-def swapTVar(tvar: TVar[_coconut_typevar_A_13], value: _coconut_typevar_A_13) -> STM[_coconut_typevar_A_13]:  #350 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_state)  #346 (line in Coconut source)
+
+
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #351 (line in Coconut source)
+
+@_coconut_tco  #355 (line in Coconut source)
+def swapTVar(tvar: TVar[_coconut_typevar_A_13], value: _coconut_typevar_A_13) -> STM[_coconut_typevar_A_13]:  #351 (line in Coconut source)
     """
     swapTVar :: TVar a -> a -> STM a
     -- writes value, returning the old value
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(stateTVar)(tvar, lambda old: (old, value))  #355 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call_of(stateTVar)(tvar, lambda old: (old, value))  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapTVar)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapTVar)  #351 (line in Coconut source)
 
 
-__all__ = [  #358 (line in Coconut source)
-    "STM",  #359 (line in Coconut source)
-    "asSTM",  #360 (line in Coconut source)
-    "atomically",  #361 (line in Coconut source)
-    "retry",  #362 (line in Coconut source)
-    "orElse",  #363 (line in Coconut source)
-    "check",  #364 (line in Coconut source)
-    "throwSTM",  #365 (line in Coconut source)
-    "catchSTM"]  #366 (line in Coconut source)
+__all__ = [  #359 (line in Coconut source)
+    "STM",  #360 (line in Coconut source)
+    "asSTM",  #361 (line in Coconut source)
+    "atomically",  #362 (line in Coconut source)
+    "retry",  #363 (line in Coconut source)
+    "orElse",  #364 (line in Coconut source)
+    "check",  #365 (line in Coconut source)
+    "throwSTM",  #366 (line in Coconut source)
+    "catchSTM"]  #367 (line in Coconut source)

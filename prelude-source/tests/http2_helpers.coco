@@ -1,0 +1,411 @@
+"""A server of HTTP/2 to test, and a client that sends any frames it likes."""
+
+import contextlib
+import socket as _socket
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Exception import try_
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, writeIORef
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.HPACK.HeaderBlock import encodeHeader
+from prelude.Network.HPACK.Table import newDynamicTableForEncoding
+from prelude.Network.HPACK.Types import EncodeStrategy, Static
+from prelude.Network.HTTP.Types.Status import (
+    noContent204, notFound404, notModified304, ok200,
+)
+from prelude.Network.HTTP2.Frame import (
+    ContinuationFrame,
+    DataFrame,
+    EncodeInfo,
+    FrameHeader,
+    FramePayload,
+    FrameType,
+    GoAwayFrame,
+    HeadersFrame,
+    RSTStreamFrame,
+    SettingsFrame,
+    connectionPreface,
+    decodeFrameHeader,
+    encodeFrame,
+    framePayloadOf,
+    testEndStream,
+)
+import prelude.Network.HTTP2.Client as C
+import prelude.Network.HTTP2.Server as H
+from prelude.Network.Run.TCP import runTCPClient, runTCPServerWithSocket
+from prelude.Network.Socket.Types import Socket
+
+
+END_STREAM, END_HEADERS = 1, 4
+
+
+@do
+async def request_body(req: H.Request) -> IO[bytes]:
+    chunk = await H.getRequestBodyChunk(req)
+    return IO.__pure__(chunk) if not chunk else request_body(req).__fmap__((chunk+.))
+
+
+@do
+async def response_body(res: C.Response) -> IO[bytes]:
+    chunk = await C.getResponseBodyChunk(res)
+    return IO.__pure__(chunk) if not chunk else response_body(res).__fmap__((chunk+.))
+
+
+#: what the handler of /record got of its request's body
+RECORDS: IORef[Maybe[Either[BaseException, int]]] = IORef(nothing)
+
+
+def text(s: bytes) -> H.Response = H.responseBuilder(
+    ok200, [(mk(b"content-type"), b"text/plain")], byteString(s)
+)
+
+
+def _endless(write: T.Any, flush: IO) -> IO = (
+    write(byteString(b"x" * 65536)) `seqM` flush `bind` (_ => _endless(write, flush))
+)
+
+
+def _with_length(maker: T.Any) -> T.Any = (
+    piece => IO.__pure__(H.Trailers([(mk(b"x-end"), b"yes")]))
+    if piece `isinstance` Nothing
+    else IO.__pure__(H.NextTrailersMaker(maker))
+)
+
+
+def _trailers(piece: Maybe[bytes]) -> IO = _with_length(_trailers)(piece)
+
+
+def _failing(write: T.Any, flush: IO) -> IO:
+    raise ValueError("no more of it")
+
+
+@do
+async def server(req: H.Request, aux: H.Aux, respond: T.Any) -> IO:
+    """Answers by the request's path."""
+    method = fromMaybe(b"", H.requestMethod(req))
+    parts = fromMaybe(b"", H.requestPath(req)).split(b"/")[1:]
+    match parts:
+        case [b"echo"]:
+            return respond(H.responseStreaming(
+                ok200, [], (write, flush) => _echo(req, write, flush)
+            ), [])
+        case [b"count"]:
+            body = await request_body(req)
+            return respond(text(str(len(body)).encode()), [])
+        case [b"unread"]:
+            return respond(text(b"never mind"), [])
+        case [b"record"]:
+            outcome = await try_(request_body(req).__fmap__(len))
+            await writeIORef(RECORDS, Just(outcome))
+            return respond(text(b"recorded"), [])
+        case [b"stream"]:
+            return respond(H.responseStreaming(
+                ok200, [], (write, flush) => (
+                    write(byteString(b"first "))
+                    `seqM` flush
+                    `seqM` write(byteString(b"second"))
+                )
+            ), [])
+        case [b"exact", n]:
+            return respond(H.responseStreaming(
+                ok200,
+                [],
+                (write, flush) => write(byteString(b"a" * int(n))) `seqM` flush,
+            ), [])
+        case [b"trailers", n]:
+            return respond(H.setResponseTrailersMaker(H.responseStreaming(
+                ok200,
+                [],
+                (write, flush) => write(byteString(b"a" * int(n))) `seqM` flush,
+            ), _trailers), [])
+        case [b"endless"]:
+            return respond(H.responseStreaming(ok200, [], _endless), [])
+        case [b"none"]:
+            return respond(H.responseNoBody(ok200, []), [])
+        case [b"not-modified"]:
+            return respond(H.responseNoBody(
+                notModified304, [(mk(b"content-length"), b"5")]
+            ), [])
+        case [b"no-content"]:
+            return respond(H.responseBuilder(noContent204, [], byteString(b"hello")), [])
+        case [b"hints"]:
+            await aux.auxSendInformational(
+                EARLY_HINTS, [(mk(b"link"), b"</style.css>; rel=preload")]
+            )
+            return respond(text(b"styled"), [])
+        case [b"throw"]:
+            raise ValueError("as asked")
+        case [b"throw-body"]:
+            return respond(H.responseStreaming(ok200, [], _failing), [])
+        case [b"slow", ms]:
+            await threadDelay(int(ms) * 1000)
+            return respond(text(b"slow"), [])
+        case [b"push-long", n]:
+            return respond(text(b"pushing"), [
+                H.pushPromise(b"/" + b"y" * int(n), text(b"pushed"), 16)
+            ])
+        case [b"push", *path]:
+            pushed = b"/" + b"/".join(path)
+            return respond(text(b"pushing"), [
+                H.pushPromise(pushed, H.responseBuilder(
+                    ok200, [(mk(b"x-push"), b"yes")], byteString(b"pushed")
+                ), 16)
+            ])
+        case [b""]:
+            return respond(text(b"" if method == b"HEAD" else b"Hello!"), [])
+        case _:
+            return respond(H.responseNoBody(notFound404, []), [])
+
+
+EARLY_HINTS = ok200._replace(statusCode=103, statusMessage=b"Early Hints")
+
+
+@do
+async def _echo(req: H.Request, write: T.Any, flush: IO) -> IO:
+    chunk = await H.getRequestBodyChunk(req)
+    return (
+        write(byteString(chunk)) `seqM` flush `bind` (_ => _echo(req, write, flush))
+        if chunk
+        else IO.__pure__(())
+    )
+
+
+@contextlib.contextmanager
+def serving(
+    handler: T.Any = server,
+    sconfig: H.ServerConfig = H.defaultServerConfig,
+    timeout: int = 0,
+    change: T.Any = ident,
+    run: T.Any = None,
+) -> T.Any:
+    """A server, as the port that it listens on and the list of how its connections ended."""
+    listener = _socket.create_server(("127.0.0.1", 0))
+    listener.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    ends = []
+
+    def serve(s: Socket) -> IO = H.allocSimpleConfig_(s, 4096, timeout).__bind__(config => try_(
+        (run ?? (config => H.run(sconfig, config, handler)))(change(config)), BaseException
+    )).__bind__(end => IO(() => ends.append(end)))  # NOQA (so that tests can look at it)
+
+    thread = unIO(forkIO(runTCPServerWithSocket(Socket(listener), serve)))
+    try:
+        yield (listener.getsockname()[1], ends)
+    finally:
+        unIO(killThread(thread))
+        listener.close()
+
+
+def eventually(check: () -> T.Any, seconds: float = 10) -> T.Any:
+    """What a function gives, once that's true."""
+    found = check()
+    if found or seconds <= 0:
+        return found
+    _time.sleep(0.02)
+    return eventually(check, seconds - 0.02)
+
+
+# Clients:
+
+
+def asking(
+    port: int,
+    client: T.Any,
+    cconfig: C.ClientConfig = C.defaultClientConfig,
+    change: T.Any = ident,
+) -> T.Any =
+    unIO(runTCPClient("127.0.0.1", str(port), s => C.allocSimpleConfig(s, 4096).__bind__(
+        config => C.run(cconfig, change(config), client)
+    )))
+
+
+def get(path: bytes, method: bytes = b"GET", *headers: T.Any) -> C.Request =
+    C.requestNoBody(method, path, headers)
+
+
+def status_of(res: C.Response) -> int? =
+    maybe(None, .statusCode, C.responseStatus(res))
+
+
+def status_and_body(res: C.Response) -> IO =
+    response_body(res).__fmap__(body => (status_of(res), body))
+
+
+# Any frames:
+
+
+def frame(payload: FramePayload, sid: int = 0, flags: int = 0) -> bytes = encodeFrame(
+    EncodeInfo(flags, sid, nothing), payload
+)
+
+
+def block(*fields: (bytes; bytes)) -> bytes = unIO(
+    newDynamicTableForEncoding(4096).__bind__(table => encodeHeader(
+        EncodeStrategy(Static(), False), 1000000, table, [(mk(k), v) for k, v in fields]
+    ))
+)
+
+
+def fields(path: bytes = b"/", method: bytes = b"GET") -> T.Any[] = (
+    (b":method", method),
+    (b":scheme", b"http"),
+    (b":path", path),
+    (b":authority", b"127.0.0.1"),
+)
+
+
+def headers(
+    sid: int,
+    *given: T.Any,
+    flags: int = END_STREAM | END_HEADERS,
+) -> bytes = frame(
+    HeadersFrame(nothing, block(*(given or fields()))), sid, flags
+)
+
+
+def post(sid: int, path: bytes, *more: T.Any) -> bytes = headers(
+    sid, *fields(path, b"POST"), *more, flags=END_HEADERS
+)
+
+
+def data(sid: int, body: bytes, isLast: bool = False) -> bytes = frame(
+    DataFrame(body), sid, END_STREAM if isLast else 0
+)
+
+
+SETTINGS = frame(SettingsFrame([]))
+SETTINGS_ACK = frame(SettingsFrame([]), 0, 1)
+
+
+def connected(port: int, *frames: bytes) -> _socket.socket:
+    """A connection on which the preface, settings, and these frames are sent."""
+    sock = _socket.create_connection(("127.0.0.1", port), 10)
+    sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    sock.sendall(connectionPreface + SETTINGS + b"".join(frames))
+    return sock
+
+
+def _exactly(sock: _socket.socket, n: int, got: bytes = b"") -> bytes?:
+    if len(got) == n:
+        return got
+    try:
+        more = sock.recv(n - len(got))
+    except OSError:
+        return None
+    return _exactly(sock, n, got + more) if more else None
+
+
+type Received = (FrameType; FrameHeader; T.Any)
+
+
+def next_frame(sock: _socket.socket) -> Received?:
+    """The next frame, or None at the end, or after the socket's timeout."""
+    head = _exactly(sock, 9)
+    if head is None:
+        return None
+    kind, header = decodeFrameHeader(head)
+    body = _exactly(sock, header.payloadLength)
+    return None if body is None else (kind, header, framePayloadOf(kind, header, body))
+
+
+def frames_until(sock: _socket.socket, isLast: Received -> bool) -> Received[]:
+    """The frames that come, up to one of a kind (or the end)."""
+    return _frames_until(sock, isLast, [])
+
+
+def _frames_until(
+    sock: _socket.socket,
+    isLast: Received -> bool,
+    got: Received[],
+) -> Received[]:
+    new = next_frame(sock)
+    if new is None:
+        return got
+    return [*got, new] if isLast(new) else _frames_until(sock, isLast, [*got, new])
+
+
+case def described:
+    """What a frame says, if it's about streams."""
+    type(received: Received) -> str?
+    case((_, header, HeadersFrame(_, _))) = (
+        f"HEADERS {header.streamId}{_end(header)}"
+    )
+    case((_, header, DataFrame(body))) = (
+        f"DATA {header.streamId} {len(body)}{_end(header)}"
+    )
+    case((_, header, RSTStreamFrame(code))) = (
+        f"RST_STREAM {header.streamId} {show(code)}"
+    )
+    case((_, _, GoAwayFrame(last, code, _))) = f"GOAWAY {last} {show(code)}"
+    case(_) = None
+
+
+def _end(header: FrameHeader) -> str = (
+    " END_STREAM" if testEndStream(header.flags) else ""
+)
+
+
+def exchange(port: int, *frames: bytes, n: int? = None) -> str[]:
+    """What comes back about streams, as exchanged gives it."""
+    return described_all(exchanged(port, *frames, n=n))
+
+
+def exchanged(port: int, *frames: bytes, n: int? = None) -> Received[]:
+    """
+    What comes back for some frames, until the connection is closed, or right
+    after so many frames about streams.
+    """
+    with connected(port, *frames) as sock:
+        if n is None:
+            return frames_until(sock, const(False))
+        got = _about_streams(sock, n, [])
+        sock.settimeout(0.05)
+        return [*got, *frames_until(sock, const(False))]
+
+
+def _about_streams(sock: _socket.socket, n: int, got: Received[]) -> Received[]:
+    new = next_frame(sock) if n > 0 else None
+    return (
+        got
+        if new is None
+        else _about_streams(sock, n - (described(new) is not None), [*got, new])
+    )
+
+
+def described_all(frames: Received[]) -> str[] = [
+    d for d in map(described, frames) if d is not None
+]
+
+
+def continuation(sid: int, fragment: bytes, isLast: bool = True) -> bytes = frame(
+    ContinuationFrame(fragment), sid, END_HEADERS if isLast else 0
+)
+
+
+def goodbye(frames: Received[]) -> T.Any:
+    """Why the other side went away, if it did."""
+    reasons = [
+        (payload.error, payload.debug)
+        for _, _, payload in frames
+        if payload `isinstance` GoAwayFrame
+    ]
+    return reasons[-1] if reasons else None
+
+
+#: for handlers that don't do anything
+def silent(_req: T.Any, _aux: T.Any, _respond: T.Any) -> IO = IO.__pure__(())
+
+
+case def outcome:
+    """An Either as something to compare."""
+    type(result: Either[BaseException, T.Any]) -> T.Any
+    case(Right(x)) = x
+    case(Left(err)) = err

@@ -471,11 +471,11 @@ def test_tokens():
 
 
 @do
-async def _round_trip(key: JWK, claims: ClaimsSet) -> JOSE[ClaimsSet]:
+async def _round_trip(key: JWK, now: UTCTime, claims: ClaimsSet) -> JOSE[ClaimsSet]:
     header = await makeJWSHeader(key)
     token = await signClaims(key, header, claims)
     jwt = await decodeCompact(SignedJWT, encodeCompact(token))
-    return verifyClaims(_ANYONE, key, jwt)
+    return verifyClaimsAt(_ANYONE, key, now, jwt)
 
 
 @pytest.mark.parametrize("now", [
@@ -492,7 +492,7 @@ def test_sign_claims(now: UTCTime):
         Just("1"),
         frozendict(more=A.toJSON([1, 2])),
     )
-    assert _run(_round_trip(_key(_EC), claims)) == Right(claims)
+    assert _run(_round_trip(_key(_EC), now, claims)) == Right(claims)
 
 
 def _validate(

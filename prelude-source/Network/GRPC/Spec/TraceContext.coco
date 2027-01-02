@@ -1,0 +1,77 @@
+"""
+Network.GRPC.Spec.TraceContext (the grpc-spec package): which part of which
+trace a request belongs to, in the binary form that OpenCensus has for it.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+
+
+@deriving(Ord, Read)
+data TraceContext(
+    traceContextTraceId: Maybe[bytes] = nothing,
+    traceContextSpanId: Maybe[bytes] = nothing,
+    traceContextOptions: Maybe[bool] = nothing,
+):
+    """
+    data TraceContext = TraceContext {
+        traceContextTraceId :: Maybe TraceId,       -- 16 bytes
+        traceContextSpanId :: Maybe SpanId,         -- 8 bytes
+        traceContextOptions :: Maybe TraceOptions   -- whether it's sampled
+    }
+    """
+    __record_syntax__ = True
+
+
+_FIELDS: T.Tuple[(str; int), ...] = (
+    ("traceContextTraceId", 16), ("traceContextSpanId", 8), ("traceContextOptions", 1)
+)
+
+
+def buildTraceContext(context: TraceContext) -> bytes =
+    """
+    buildTraceContext :: TraceContext -> ByteString
+    """
+    b"\0" + b"".join([
+        bytes([i, *([int(field.x)] if field.x `isinstance` bool else field.x)])
+        for i, field in enumerate(context)
+        if field `isinstance` Just
+    ])
+
+
+def parseTraceContext(value: bytes) -> Either[str, TraceContext] =
+    """
+    parseTraceContext :: ByteString -> Either String TraceContext
+    """
+    (
+        _with_fields(value[1:], TraceContext())
+        if value[:1] == b"\0"
+        else Left(f"Invalid version {list(value[:1])}")
+    )
+
+
+case def _with_fields:
+    type(value: bytes, context: TraceContext) -> Either[str, TraceContext]
+    case(==b"", context) = Right(context)
+    case(value, context if value[0] >= len(_FIELDS)) = Left(
+        f"Invalid fieldId {value[0]}"
+    )
+    case(value, context):
+        name, size = _FIELDS[value[0]]
+        field = value[1 : size + 1]
+        if len(field) < size:
+            return Left(f"Not enough bytes for {name}")
+        if getattr(context, name) != nothing:
+            return Left(f"Multiple fields {name}")
+        return _with_fields(value[size + 1 :], context._replace(**{
+            name: Just(field if size > 1 else field != b"\0")
+        }))
+
+
+__all__ = [
+    "buildTraceContext",
+    "parseTraceContext",
+    "TraceContext",
+]

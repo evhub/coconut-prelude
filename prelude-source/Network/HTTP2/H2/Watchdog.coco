@@ -1,0 +1,171 @@
+"""
+Network.HTTP2.H2.Watchdog: notices that the other side of a connection is
+gone.
+
+Whatever the connection is waiting for has to go on within the timeout:
+
+1. a write in progress,
+2. the other side, while a body is waited for, or a window that it has shut,
+3. the other side, while an application is running: that can take as long as it
+   likes, so after half of the timeout a PING asks whether anybody is there,
+4. otherwise the other side too, since the connection is idle.
+
+Anything that goes on, and any change from one of these to another, starts the
+time again.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    atomically,
+    check,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+
+
+data Activity(
+    received: int = 0,  # how many frames have come
+    sent: int = 0,  # how many writes are done
+    isSending: bool = False,
+    isStalled: bool = False,  # whether anything waits for a window
+    waiting: int = 0,  # how many applications wait for a body
+    running: int = 0,  # how many applications are running
+    since: float = 0.0,  # when anything last went on
+)
+
+
+data Watchdog(
+    limit: TVar[float],  # in seconds, or 0 as long as there's none
+    activity: IORef[Activity],
+    timedOut: TVar[bool],
+    isWatching: bool,
+)
+
+
+_SENDING, _READING, _RUNNING, _IDLE = range(4)
+
+
+def _rule(a: Activity) -> (int; int) = (
+    (_SENDING, a.sent)
+    if a.isSending
+    else (
+        _READING
+        if a.isStalled or a.waiting > 0
+        else _RUNNING
+        if a.running > 0
+        else _IDLE,
+        a.received,
+    )
+)
+
+
+def newWatchdog(microseconds: int, canBeLimited: bool) -> Watchdog = Watchdog(
+    unIO(newTVarIO(max(0, microseconds) / 1_000_000)),
+    unIO(newIORef(Activity(since=_time.monotonic()))),
+    unIO(newTVarIO(False)),
+    microseconds > 0 or canBeLimited,
+)
+
+
+def _moved(change: Activity -> Activity, now: float, old: Activity) -> (Activity; Unit) =
+    (new if _rule(new) == _rule(old) else new._replace(since=now), ()) where:
+        new = change(old)
+
+
+def noting(watchdog: Watchdog, change: Activity -> Activity) -> None:
+    """Changes what's known of the connection's activity."""
+    if watchdog.isWatching:
+        unIO(atomicModifyIORef(watchdog.activity, _moved$(change, _time.monotonic())))
+
+
+def received(watchdog: Watchdog) -> None:
+    noting(watchdog, a => a._replace(received=a.received + 1))
+
+
+def sending(watchdog: Watchdog, send: () -> bool) -> bool:
+    noting(watchdog, ._replace(isSending=True))
+    result = send()
+    noting(watchdog, a => a._replace(isSending=False, sent=a.sent + 1))
+    return result
+
+
+def stalled(watchdog: Watchdog, isStalled: bool) -> None:
+    if watchdog.isWatching and unIO(readIORef(watchdog.activity)).isStalled != isStalled:
+        noting(watchdog, ._replace(isStalled=isStalled))
+
+
+def appsChanged(watchdog: Watchdog, by: int) -> None:
+    noting(watchdog, a => a._replace(running=a.running + by))
+
+
+def waitsChanged(watchdog: Watchdog, by: int) -> None:
+    noting(watchdog, a => a._replace(waiting=a.waiting + by))
+
+
+def limitDrain(watchdog: Watchdog, microseconds: int) -> None:
+    """Gives a watchdog a limit, if it has none."""
+    if microseconds > 0 and unIO(readTVarIO(watchdog.limit)) == 0:
+        noting(watchdog, ._replace(since=_time.monotonic()))
+        unIO(atomically(writeTVar(watchdog.limit, microseconds / 1_000_000)))
+
+
+def timedOutSTM(watchdog: Watchdog) -> STM[Unit] = readTVar(watchdog.timedOut).__bind__(
+    check
+)
+
+
+def isTimedOut(watchdog: Watchdog) -> bool = unIO(readTVarIO(watchdog.timedOut))
+
+
+def isIdling(watchdog: Watchdog) -> bool = (
+    _rule(unIO(readIORef(watchdog.activity)))[0] == _IDLE
+)
+
+
+data _Probe(at: float, received: int, sent: int):
+    """When the other side was last asked whether it's there, and what was done by then."""
+
+
+_NO_PROBE = _Probe(0.0, -1, -1)
+
+
+def _unanswered(probe: _Probe, a: Activity) -> bool =
+    """Whether nothing has gone on since a probe, other than its own write."""
+    a.received == probe.received and a.sent <= probe.sent + 1
+
+
+def watch(watchdog: Watchdog, probe: () -> T.Any) -> IO[Unit] =
+    """What the watchdog's thread does."""
+    IO(() => _watch(watchdog, probe, _NO_PROBE) ?? ())
+
+
+def _watch(watchdog: Watchdog, probe: () -> T.Any, last: _Probe) -> None:
+    limit = unIO(atomically(readTVar(watchdog.limit).__bind__(
+        limit => check(limit > 0).__fmap__(const(limit))
+    )))
+    activity = unIO(readIORef(watchdog.activity))
+    now = _time.monotonic()
+    isRunning = _rule(activity)[0] == _RUNNING
+    isProbed = isRunning and _unanswered(last, activity)
+    wake = (
+        last.at + limit / 2
+        if isProbed
+        else activity.since + (limit / 2 if isRunning else limit)
+    )
+    if now < wake:
+        unIO(threadDelay(int((wake - now) * 1_000_000) + 1000))
+        return _watch(watchdog, probe, last)
+    if isRunning and not isProbed:
+        probe()
+        return _watch(watchdog, probe, _Probe(now, activity.received, activity.sent))
+    unIO(atomically(writeTVar(watchdog.timedOut, True)))

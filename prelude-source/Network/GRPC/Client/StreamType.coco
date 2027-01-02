@@ -1,0 +1,125 @@
+"""
+Network.GRPC.Client.StreamType (the grapesy package's Client.StreamType.IO):
+calls of each kind of procedure, as functions.
+
+    reply = await nonStreaming(conn, sayHello, HelloRequest("you"))
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Network.GRPC.Client.Call import (
+    Call,
+    defaultCallParams,
+    recvFinalOutput,
+    recvNextOutputElem,
+    sendFinalInput,
+    sendInput,
+    withRPC,
+)
+from prelude.Network.GRPC.Client.Connection import Connection
+from prelude.Network.GRPC.Common.NextElem import AnyNextElem, toStreamElem
+from prelude.Network.GRPC.Spec.RPC import (
+    RPC,
+    BiDiStreaming,
+    ClientStreaming,
+    NonStreaming,
+    ServerStreaming,
+    checkStreamingType,
+)
+
+
+def _next[I](rpcCall: Call[I, T.Any]) -> AnyNextElem[I] -> IO[T.Any] = (
+    elem => sendInput(rpcCall, toStreamElem((), elem))
+)
+
+
+def nonStreaming[I, O](conn: Connection, rpc: RPC[I, O], x: I) -> IO[O]:
+    """
+    nonStreaming :: Connection -> ClientHandler' NonStreaming (ReaderT Connection m) rpc -> Input rpc -> m (Output rpc)
+    """
+    checkStreamingType(rpc, NonStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[O]:
+        await sendFinalInput(rpcCall, x)
+        return recvFinalOutput(rpcCall).__fmap__(.[0])
+
+    return withRPC(conn, defaultCallParams, rpc, run)
+
+
+def clientStreaming[I, O, R](
+    conn: Connection,
+    rpc: RPC[I, O],
+    action: (AnyNextElem[I] -> IO[T.Any]) -> IO[R],
+) -> IO[(O; R)]:
+    """
+    clientStreaming :: Connection -> ClientHandler' ClientStreaming (ReaderT Connection m) rpc -> ((NextElem (Input rpc) -> m ()) -> m r) -> m (Output rpc, r)
+    -- the action has to end by sending NoNextElem()
+    """
+    checkStreamingType(rpc, ClientStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[(O; R)]:
+        result = await action(_next(rpcCall))
+        y, _metadata = await recvFinalOutput(rpcCall)
+        return IO.__pure__((y, result))
+
+    return withRPC(conn, defaultCallParams, rpc, run)
+
+
+def clientStreaming_[I, O](
+    conn: Connection,
+    rpc: RPC[I, O],
+    action: (AnyNextElem[I] -> IO[T.Any]) -> IO[T.Any],
+) -> IO[O] =
+    """
+    clientStreaming_ :: Connection -> ClientHandler' ClientStreaming (ReaderT Connection m) rpc -> ((NextElem (Input rpc) -> m ()) -> m ()) -> m (Output rpc)
+    """
+    clientStreaming(conn, rpc, action).__fmap__(.[0])
+
+
+def serverStreaming[I, O, R](
+    conn: Connection,
+    rpc: RPC[I, O],
+    x: I,
+    action: IO[AnyNextElem[O]] -> IO[R],
+) -> IO[R]:
+    """
+    serverStreaming :: Connection -> ClientHandler' ServerStreaming (ReaderT Connection m) rpc -> Input rpc -> (m (NextElem (Output rpc)) -> m r) -> m r
+    """
+    checkStreamingType(rpc, ServerStreaming())
+
+    @do
+    async def run(rpcCall: Call[I, O]) -> IO[R]:
+        await sendFinalInput(rpcCall, x)
+        return action(recvNextOutputElem(rpcCall))
+
+    return withRPC(conn, defaultCallParams, rpc, run)
+
+
+def biDiStreaming[I, O, R](
+    conn: Connection,
+    rpc: RPC[I, O],
+    action: (AnyNextElem[I] -> IO[T.Any], IO[AnyNextElem[O]]) -> IO[R],
+) -> IO[R]:
+    """
+    biDiStreaming :: Connection -> ClientHandler' BiDiStreaming (ReaderT Connection m) rpc -> ((NextElem (Input rpc) -> m ()) -> m (NextElem (Output rpc)) -> m r) -> m r
+    """
+    checkStreamingType(rpc, BiDiStreaming())
+    return withRPC(
+        conn,
+        defaultCallParams,
+        rpc,
+        rpcCall => action(_next(rpcCall), recvNextOutputElem(rpcCall)),
+    )
+
+
+__all__ = [
+    "biDiStreaming",
+    "clientStreaming",
+    "clientStreaming_",
+    "nonStreaming",
+    "serverStreaming",
+]
