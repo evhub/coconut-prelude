@@ -4,7 +4,7 @@ import typing as T
 
 import pytest
 
-from prelude import *
+from prelude import *  # NOQA (all of the Prelude)
 from prelude.Network.HTTP.Semantics.Error import (
     HTTP2,
     ExcessiveLoad,

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6c37baf
+# __coconut_hash__ = 0xf141ca2a
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Polysemy/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1473,13 +1473,13 @@ def stateful(  #570 (line in Coconut source)
     -- interprets an effect with a state, given a function from an operation
     --  and the state to the new state and the operation's result
     """  #580 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #581 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #581 (line in Coconut source)
         if TYPE_CHECKING:  #581 (line in Coconut source)
             before = weaving = _coconut.typing.cast(_coconut.typing.Any, None)  #581 (line in Coconut source)
         else:  #581 (line in Coconut source)
-            try: before = _coconut_lambda_locals_0['before'] if 'before' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #581 (line in Coconut source)
+            try: before = _coconut_lambda_refs_0()[0]()  #581 (line in Coconut source)
             except _coconut.NameError: pass  #581 (line in Coconut source)
-            try: weaving = _coconut_lambda_locals_0['weaving'] if 'weaving' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #581 (line in Coconut source)
+            try: weaving = _coconut_lambda_refs_0()[1]()  #581 (line in Coconut source)
             except _coconut.NameError: pass  #581 (line in Coconut source)
         if TYPE_CHECKING:  #581 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((after, weaving.finish(x))) for [after, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #583 (line in Coconut source)
@@ -1512,7 +1512,7 @@ def stateful(  #570 (line in Coconut source)
         return _coconut_lambda_0  #581 (line in Coconut source)
     return _coconut_tail_call_of(statefulWeaving)(effect, lambda weaving, before: (  #581 (line in Coconut source)
         asSem(handler(weaving.weaveEffect, before)).__fmap__(  #582 (line in Coconut source)
-            ((lambda _coconut_lambda_arg_0: ([((after, weaving.finish(x))) for [after, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: before, lambda: weaving, ))))))  #583 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([((after, weaving.finish(x))) for [after, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: before, lambda: weaving, ))))))  #583 (line in Coconut source)
         , state, m)  #585 (line in Coconut source)
 
 

@@ -1,0 +1,788 @@
+"""
+The charts that the granite package's own tests compare with what they should be.
+"""
+
+import math
+
+from prelude.base.types import Just, nothing
+from prelude.Granite.Chart import lineChart, scatterChart
+from prelude.Granite.Color import (
+    BrightBlue,
+    BrightGreen,
+    BrightMagenta,
+    BrightRed,
+    BrightYellow,
+)
+from prelude.Granite.Render.Scene import (
+    MArc,
+    MCircle,
+    MPolyline,
+    MRect,
+    MText,
+    Point,
+    Rect,
+    Scene,
+    Style,
+    TextStyle,
+)
+from prelude.Granite.Spec import (
+    Base10,
+    BinByCount,
+    Chart,
+    ColCat,
+    ColNum,
+    ColumnRef,
+    CoordFlip,
+    CoordPolar,
+    DataFrame,
+    FacetWrap,
+    Geom,
+    GeomArc,
+    GeomBar,
+    GeomBoxplot,
+    GeomDensity,
+    GeomErrorbar,
+    GeomHistogram,
+    GeomPoint,
+    GeomRibbon,
+    GeomText,
+    GeomTile,
+    Hex,
+    Layer,
+    Mapping,
+    PolarCCW,
+    PosDodge,
+    PosStack,
+    ScalesFixed,
+    ScalesFree,
+    SColorContinuous,
+    SizeChars,
+    SizeResponsive,
+    SLog,
+    SReverse,
+    Stat,
+    StatBin,
+    StatIdentity,
+    ThetaX,
+    defLayer,
+    defScaleOpts,
+    defScales,
+    fromColumns,
+)
+
+
+def frame(**columns: (str | float)[]) -> DataFrame =
+    """Columns of numbers, or of text."""
+    fromColumns(
+        [
+            (
+                name,
+                ColCat([x for x in xs if x `isinstance` str])
+                if xs[0] `isinstance` str
+                else ColNum([x for x in xs if not isinstance(x, str)]),
+            )
+            for name, xs in columns.items()
+        ]
+    )
+
+
+def layer(geom: Geom, stat: Stat? = None, **columns: str) -> Layer =
+    """A layer of the chart's data, by the columns of its mapping."""
+    plain._replace(layerStat=stat ?? plain.layerStat) where:
+        plain = defLayer(geom)._replace(
+            layerMapping=Mapping(
+                **{
+                    f"aes{field}": Just(ColumnRef(name))
+                    for field, name in columns.items()
+                }
+            )
+        )
+
+
+def chart(title: str, w: int, h: int, df: DataFrame, *layers: Layer) -> Chart =
+    Chart(
+        chartData=df,
+        chartLayers=layers,
+        chartTitle=Just(title),
+        chartSize=SizeChars(w, h),
+    )
+
+
+plain = StatIdentity()
+
+two_series = scatterChart(
+    [
+        ("A", [(0, 0), (1, 1), (2, 4), (3, 9), (4, 16)]),
+        ("B", [(0, 1), (1, 3), (2, 6), (3, 10), (4, 15)]),
+    ],
+    Just("Random points"),
+)
+sine = lineChart(
+    [("sine", [(i / 2, math.sin(i / 2)) for i in range(13)])], Just("sin(x)")
+)
+bar_basic = chart(
+    "Bars",
+    40,
+    14,
+    frame(x=[0, 1, 2, 3], y=[12, 7, 18, 9]),
+    layer(GeomBar(), plain, X="x", Y="y"),
+)
+NAMES = [
+    "GHC.Core.Opt.Simplify.Iteration.Inline.Worker",
+    "mkFastStringBytes",
+    "GHC.Tc.Solver.Monad",
+    "GHC.CmmToAsm.X86.Ppr",
+    "GHC.Stg.Unarise",
+    "GHC.HsToCore.Match.Constructor",
+]
+long_names = chart(
+    "Allocation by function",
+    44,
+    16,
+    frame(fn=NAMES, mb=[29.0, 18.5, 12.3, 9.1, 6.4, 4.2]),
+    layer(GeomBar(), plain, X="fn", Y="mb"),
+)
+stacked = chart(
+    "Sales by quarter (stacked)",
+    60,
+    16,
+    frame(
+        quarter=[q for q in range(4) for _i in range(3)],
+        product=["Product A", "Product B", "Product C"] * 4,
+        sales=[12, 8, 4, 15, 10, 6, 18, 12, 8, 22, 14, 10],
+    ),
+    layer(
+        GeomBar(), plain, X="quarter", Y="sales", Group="product", Fill="product"
+    )._replace(layerPosition=PosStack()),
+)
+SAMPLE = [
+    1.0,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.7,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.5,
+    2.8,
+    3.0,
+    3.1,
+    3.3,
+    3.4,
+    3.7,
+    3.9,
+    4.0,
+    4.2,
+]
+GRID = [(x, y, math.sin(x / 2) + math.cos(y / 2)) for x in range(5) for y in range(5)]
+heat = chart(
+    "Heatmap",
+    48,
+    16,
+    frame(
+        x=[x for x, _, _ in GRID],
+        y=[y for _, y, _ in GRID],
+        z=[z for _, _, z in GRID],
+        label=[str(round(z * 10) / 10) for _, _, z in GRID],
+    ),
+    layer(GeomTile(), plain, X="x", Y="y", Fill="z"),
+)
+
+CHARTS = {
+    "scatter-basic": two_series,
+    "scatter-no-title": two_series._replace(chartTitle=nothing),
+    "scatter-alpha": chart(
+        "Alpha by weight",
+        40,
+        14,
+        frame(x=range(5), y=range(5), w=range(1, 6)),
+        layer(GeomPoint(), X="x", Y="y", Alpha="w"),
+    ),
+    "line-basic": sine,
+    "scatter-log-y": two_series._replace(
+        chartScales=defScales._replace(scaleY=SLog(Base10(), defScaleOpts)),
+        chartTitle=Just("Log Y"),
+    ),
+    "scatter-responsive": two_series._replace(
+        chartSize=SizeResponsive(1.6), chartTitle=Just("Responsive")
+    ),
+    "line-reverse-y": sine._replace(
+        chartScales=defScales._replace(scaleY=SReverse(defScales.scaleY)),
+        chartTitle=Just("Reverse Y"),
+    ),
+    "line-coord-flip": lineChart(
+        [("y=2x", [(x, 2 * x) for x in range(5)])], Just("CoordFlip")
+    )._replace(chartCoord=CoordFlip()),
+    "polar-rose": lineChart(
+        [
+            (
+                "r = |sin(2θ)|",
+                [
+                    (t, abs(math.sin(2 * t)))
+                    for i in range(33)
+                    for t in [i / 32 * 2 * math.pi]
+                ],
+            )
+        ],
+        Just("Polar rose"),
+    )._replace(chartCoord=CoordPolar(ThetaX(), 0, PolarCCW()), chartSize=SizeChars(40, 20)),
+    "facet-wrap": chart(
+        "Faceted by series",
+        70,
+        18,
+        frame(
+            x=[0, 1, 2, 3] * 3,
+            y=[1, 4, 9, 16, 0, 2, 4, 6, 5, 4, 3, 2],
+            series=[*"AAAABBBBCCCC"],
+        ),
+        layer(GeomPoint(), X="x", Y="y"),
+    )._replace(chartFacet=FacetWrap(ColumnRef("series"), Just(3), nothing, ScalesFixed())),
+    "bar-basic": bar_basic,
+    "bar-long-names": long_names,
+    "bar-long-names-flip": long_names._replace(
+        chartCoord=CoordFlip(), chartTitle=Just("Allocation (flipped)")
+    ),
+    "thin-numeric-x": lineChart(
+        [("alloc", [(i * 1.5e6, i * 1.5e6 / 1.0e5) for i in range(5)])],
+        Just("Bytes allocated"),
+    )._replace(chartSize=SizeChars(30, 14)),
+    "facet-long-names": chart(
+        "Faceted long names",
+        70,
+        18,
+        frame(
+            fn=NAMES[:4],
+            phase=["before", "before", "after", "after"],
+            mb=[29.0, 18.5, 12.3, 9.1],
+        ),
+        layer(GeomBar(), plain, X="fn", Y="mb"),
+    )._replace(chartFacet=FacetWrap(ColumnRef("phase"), Just(2), nothing, ScalesFree())),
+    "hist-basic": chart(
+        "Histogram",
+        44,
+        14,
+        frame(x=[1.0, 1.2, 1.8, 2.0, 2.3, 2.7, 3.1, 3.4, 3.8, 4.2] * 5),
+        layer(GeomHistogram(), StatBin(BinByCount(8)), X="x", Y="count"),
+    ),
+    "box-basic": chart(
+        "Boxplot",
+        40,
+        16,
+        frame(
+            g=[g for g in range(3) for _i in range(9)],
+            y=[v + 2 * g for g in range(3) for v in range(1, 10)],
+        ),
+        layer(GeomBoxplot(), X="g", Y="y"),
+    ),
+    "pie-basic": chart(
+        "Pie",
+        30,
+        16,
+        frame(slice=[*"ABCD"], value=[40, 25, 20, 15]),
+        layer(GeomArc(), Y="value"),
+    ),
+    "heatmap-continuous": chart(
+        "Continuous heatmap",
+        40,
+        14,
+        frame(
+            x=[x for x in range(4) for _y in range(4)],
+            y=[*range(4)] * 4,
+            z=[x + y for x in range(4) for y in range(4)],
+        ),
+        layer(GeomTile(), plain, X="x", Y="y", Fill="z"),
+    )._replace(
+        chartScales=defScales._replace(
+            scaleFill=Just(
+                SColorContinuous([Hex("#2166ac"), Hex("#f7f7f7"), Hex("#b2182b")])
+            )
+        )
+    ),
+    "empty": Chart(),
+    "plotly-bar-horizontal": chart(
+        "Top 5 (horizontal)",
+        60,
+        16,
+        frame(item=range(5), value=[82, 67, 45, 33, 21]),
+        layer(GeomBar(), plain, X="item", Y="value"),
+    )._replace(chartCoord=CoordFlip()),
+    "plotly-bar-stacked": stacked,
+    "plotly-bar-grouped": stacked._replace(
+        chartLayers=[stacked.chartLayers[0]._replace(layerPosition=PosDodge(0.25))],
+        chartTitle=Just("Sales by quarter (grouped)"),
+    ),
+    "plotly-area-filled": chart(
+        "Filled area",
+        56,
+        14,
+        frame(x=range(13), ymin=[0] * 13, ymax=[math.sin(x / 2) + 2 for x in range(13)]),
+        layer(GeomRibbon(), X="x", Ymin="ymin", Ymax="ymax"),
+    ),
+    "plotly-error-bars": chart(
+        "Measurements ± CI",
+        56,
+        14,
+        frame(
+            x=[1, 2, 3, 4, 5],
+            y=[2.1, 3.5, 5.2, 4.7, 6.1],
+            lo=[1.5, 2.8, 4.6, 4.0, 5.3],
+            hi=[2.7, 4.2, 5.8, 5.4, 6.9],
+        ),
+        *(
+            layer(geom, plain, X="x", Y="y", Ymin="lo", Ymax="hi")
+            for geom in (GeomErrorbar(), GeomPoint())
+        ),
+    ),
+    "plotly-density": chart(
+        "Density (KDE)",
+        56,
+        14,
+        frame(x=SAMPLE),
+        layer(GeomDensity(), X="x", Y="density"),
+    ),
+    "plotly-distplot": chart(
+        "Distribution",
+        56,
+        16,
+        frame(x=SAMPLE),
+        layer(GeomHistogram(), StatBin(BinByCount(8)), X="x", Y="count"),
+        layer(GeomDensity(), X="x", Y="density"),
+    ),
+    "plotly-heatmap": heat,
+    "plotly-heatmap-annotated": heat._replace(
+        chartLayers=[
+            *heat.chartLayers,
+            layer(GeomText(), plain, X="x", Y="y", Label="label"),
+        ],
+        chartTitle=Just("Annotated heatmap"),
+    ),
+    "plotly-funnel": chart(
+        "Sales funnel",
+        60,
+        14,
+        frame(stage=range(5), count=[1000, 720, 480, 220, 120]),
+        layer(GeomBar(), plain, X="stage", Y="count"),
+    )._replace(chartCoord=CoordFlip()),
+    "plotly-waterfall": chart(
+        "Waterfall",
+        60,
+        14,
+        frame(
+            x=range(6),
+            y=[100, 130, 180, 175, 195, 195],
+            __ybase=[0, 100, 130, 180, 175, 0],
+        ),
+        layer(GeomBar(), plain, X="x", Y="y"),
+    ),
+}
+
+PRIMITIVES = Scene(
+    240,
+    120,
+    [
+        MRect(Rect(10, 10, 40, 30), Style(styleFill=Just(BrightBlue))),
+        MCircle(Point(120, 50), 12, Style(styleFill=Just(BrightRed))),
+        MPolyline(
+            [Point(20, 100), Point(80, 80), Point(140, 90), Point(220, 70)],
+            Style(styleStroke=Just(BrightGreen), styleStrokeWidth=2),
+        ),
+        MText(Point(120, 25), "Primitives", TextStyle(textFill=BrightYellow)),
+        MArc(Point(200, 50), 20, 0, 1.5, Style(styleFill=Just(BrightMagenta))),
+    ],
+)
+
+# What they are in Haskell: each SVG's SHA-256, and the charts in a terminal, without
+# their colors or the spaces at the ends of lines
+
+SVGS = {
+    "bar-basic": "a6ad368e8661939888e6696aaf202342d756fa841196812f3f9a07cc3ced7052",
+    "bar-long-names-flip": "8cb5d7b7ecdbec4d5d1c98dc2c920957665b46e98d6be03c0cb93dee00f62ddc",
+    "bar-long-names": "4372289355d1feba896b9ae63c49d6c338eb3ee9457a03c62e8dc5e350da40c4",
+    "box-basic": "88de2211da6db50bd35f3bcf35664a15d60d85fe4631be7ccb863192170a49a3",
+    "empty": "5633f4b71ac738cf7443ec0467f0116933493def81a09fe060e8ea79d9e3c917",
+    "facet-long-names": "3c63b522132e481c344a3588c7ee7f83f9080e1af0c468dc806f1e0e7a3b13f2",
+    "facet-wrap": "73500724ae12804c7186b0ede27c7aec155c06e61a878d6d5895e11a216c8a55",
+    "heatmap-continuous": "16d79790b7373ad654d65b2cf23979963cf5aefbf75478133983033d199f4ca2",
+    "hist-basic": "628358c7c451e938d1e527f5d1ec7580a140b087689a63ab94f545d666dd1856",
+    "line-basic": "5d63a2935bfa8f9545870987d5ad5c7ad2a4d00a8703e5cb3d21152bbdcc2e4f",
+    "line-coord-flip": "448ee7450579b9acb6f2a27639862d372734fb6641879cdba7a80714e1452ede",
+    "line-reverse-y": "c5998de6bc3944b19bbbc5f79987066e0dc285682c9720f27ec56d8dbb9bde6c",
+    "pie-basic": "2282fdad016b503c57f517431d364f30a8a8a78ab13ce22533f0e44b73efea59",
+    "plotly-area-filled": "e1027423b4ea47152b5d6d71635e8db07216621f40239490827c6828bfb6be9d",
+    "plotly-bar-grouped": "c2c17f0374b028eea23f0e1ad9d6c6da474240d573f1dabb9ccdd2511126d9f8",
+    "plotly-bar-horizontal": "def2d2c6dd328fdedce1449def0a88bfe789d4d1adb9a658c1c976e6aef5c7d9",
+    "plotly-bar-stacked": "c56f116c4d66c344a2b828c390d999427953f1e0f4ee9c274435c6136c39603a",
+    "plotly-density": "1b229c0010a58a72bc173a2277f41320cd2c98f60b923568234f2f286a823510",
+    "plotly-distplot": "d12479815aa16230b6337811795017a43b7eb59371f99fa6ca14073e63614870",
+    "plotly-error-bars": "19460e0e64c6d1bbf1d42b38ecd2b26b9b28d680b418e5620955d96c48a98aef",
+    "plotly-funnel": "75100e7beecd92611199b06355c9e271eb9722d1c4dfd7e0482f03e713b8fc60",
+    "plotly-heatmap-annotated": "16db2dcb7a8079805ce93d20c554073725860d54581b74727528f4c23baf3a6e",
+    "plotly-heatmap": "2efe8d629d854a8e058c758844a7751b781c17bdd112ece01bfad3f1d177f1e2",
+    "plotly-waterfall": "67c66d8cc0f34025afabe71a5dd397bc8813783303be9d0ea32c702cacdfea71",
+    "polar-rose": "463187bf1cebfa5217c11b3cba42e9e2185fcc60150204a91e87a251125f59ac",
+    "primitives": "f9c1945e91813946a1b3ac25dd97cab7b8f6cb60137ade043cb9aa68d9a8b042",
+    "scatter-alpha": "d65ab5b4ec5a4667fb3ac9879fe4c2580b9d223aa1a9ec63004b64848119633b",
+    "scatter-basic": "58b3ab710797ca18e2f1f581c4735e1864321ee684344e0fd2e214fdba99d035",
+    "scatter-log-y": "290e3b32e36b63db397a26705908c2beab3b55c4e7574553d309249523fbc1cf",
+    "scatter-no-title": "2e0392ab8292c6cb05c3091a3aff6b807febdf386091573b5f37e66bc6d4519c",
+    "scatter-responsive": "09a416e82e003532147a26e6511c6e5f8526f0c8bccf5ac1b48e7d1bda6f2818",
+    "thin-numeric-x": "33a2250d65715053a2d76f19e78e14c556be22c7564e957627feb04d5cf90349",
+}
+
+TEXTS = {
+    "bar-basic": """
+
+              Bars
+     │           █████       ██
+     │           █████       ██series 0
+15.0 │           █████
+     │█████      █████
+10.0 │█████      █████
+     │█████      ██████████
+     │█████████████████████
+ 5.0 │█████████████████████
+     │█████████████████████
+     │█████████████████████
+ 0.0 ┼───────────────────────
+       0.0   1.0  2.0  3.0
+""",
+    "box-basic": """
+
+             Boxplot
+     │                  ⡀    ██
+     │                  ⡇    ██series 0
+     │          ⢠    ⡤⠤⠤⠧⠤⠤⡄
+10.0 │          ⢸    ⡇     ⡇
+     │   ⢰    ⡖⠒⠚⠒⠒⢲ ⡗⠒⠒⠒⠒⠒⡇
+     │   ⢸    ⡇    ⢸ ⡇     ⡇
+     │⢰⠒⠒⠚⠒⠒⢲ ⡗⠒⠒⠒⠒⢺ ⠓⠒⠒⡖⠒⠒⠃
+     │⢸     ⢸ ⡇    ⢸    ⡇
+ 5.0 │⢸⠉⠉⠉⠉⠉⢹ ⠉⠉⢹⠉⠉⠉    ⠁
+     │⢸⣀⣀⣀⣀⣀⣸   ⢸
+     │   ⢸
+     │   ⢸
+     ┼───────────────────────
+        0.0    1.0     2.0
+""",
+    "facet-wrap": """
+
+                       Faceted by series
+                                                           ██
+              A                B                 C         ██series 0
+      │              ⣠⡀│                 │
+ 15.0 │           15.0 │            15.0 │
+      │                │                 │
+      │                │                 │
+ 10.0 │         ⢀ 10.0 │            10.0 │
+      │         ⠙⠁     │                 │
+      │                │               ⡀ │
+  5.0 │            5.0 │             5.0 │⡀
+      │    ⠺⠂          │         ⠐⠗      │    ⠺⠂   ⢀
+      │                │    ⠠⡦           │         ⠙⠁   ⢴⠄
+      │⠂               │⡀                │
+  0.0 ┼────────────0.0─┼─────────────0.0─┼────────────────
+     0.0  1.0  2.0  3.00.0  1.0  2.0  3.0.0  1.0  2.0  3.0
+""",
+    "hist-basic": """
+
+              Histogram
+10.0 │████  ████            ███  ██
+     │████  ████            ███  ██series 0
+     │████  ████            ███
+     │████  ████            ███
+     │████  ████            ███
+ 5.0 │████  ███████████████████
+     │████  ███████████████████
+     │████  ███████████████████
+     │████  ███████████████████
+     │█████████████████████████
+ 0.0 ┼───────────────────────────
+     1.0     2.0    3.0     4.0
+""",
+    "line-basic": """
+
+                       sin(x)
+     │           ⣀                               ██
+ 1.0 │        ⢀⠔⠊ ⠉⠒⠤⡀                           ██sine
+     │       ⡰⠁      ⠑⡄
+     │      ⡜         ⠈⢆
+     │    ⢀⠎           ⠈⢆
+     │   ⢀⠎             ⠈⡆
+     │   ⡎               ⠘⡄
+     │  ⡜                 ⠘⡄
+ 0.0 │ ⠘                   ⠘⡄
+     │                      ⠘⡄
+     │                       ⠘⡄              ⢀⠆
+     │                        ⠱⡀            ⢀⠎
+     │                         ⠱⡀          ⢀⠎
+     │                          ⠱⡀        ⢀⠎
+     │                           ⠑⢄⡀     ⡰⠁
+-1.0 │                             ⠈⠢⠤⠤⠤⠊
+     ┼───────────────────────────────────────────
+      0.0          2.0          4.0          6.0
+""",
+    "line-coord-flip": """
+
+                      CoordFlip
+     │ ⢀                                         ██
+ 0.0 │  ⠑⠢⡀                                      ██y=2x
+     │    ⠈⠒⢄
+     │       ⠉⠢⡀
+ 1.0 │         ⠈⠑⢄
+     │            ⠉⠢⡀
+     │              ⠈⠑⢄⡀
+     │                 ⠈⠢⣀
+ 2.0 │                    ⠑⠤⡀
+     │                      ⠈⠒⢄⡀
+     │                         ⠈⠒⢄
+     │                            ⠉⠢⢄
+ 3.0 │                               ⠑⠢⡀
+     │                                 ⠈⠒⢄
+     │                                    ⠉⠢⡀
+ 4.0 │                                      ⠈⠑⠄
+     ┼───────────────────────────────────────────
+      0.0       2.0      4.0       6.0       8.0
+""",
+    "plotly-area-filled": """
+
+                   Filled area
+ 3.0 │        ⣀⡠⠤⢄⣀⡀                         ██
+     │     ⡠⠔⠉     ⠈⠑⠤⡀                      ██series 0
+     │   ⡠⠊           ⠈⢢
+ 2.0 │ ⡠⠊               ⠑⢄
+     │ ⡇                  ⠑⢄             ⢀⡄
+     │ ⡇                    ⠑⠤⡀        ⣀⠔⠁⡇
+ 1.0 │ ⡇                      ⠈⠒⠤⣀⣀⠤⠤⠒⠉   ⡇
+     │ ⡇                                  ⡇
+     │ ⡇                                  ⡇
+     │ ⣇⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡇
+ 0.0 ┼───────────────────────────────────────
+      0.0           5.0           10.0
+""",
+    "plotly-bar-grouped": """
+
+             Sales by quarter (grouped)
+     │                                ███        ██
+20.0 │                                ███        ██Product A
+     │                      ███       ███        ██Product B
+     │                      ███       ███        ██Product C
+     │           ███        ███       ██████
+     │ ███       ███        █████     ██████
+10.0 │ ███       ██████     █████     ████████
+     │ ██████    ██████     ████████  ████████
+     │ ██████    █████████  ████████  ████████
+     │ ████████  █████████  ████████  ████████
+     │ ████████  █████████  ████████  ████████
+ 0.0 │ ████████  █████████  ████████  ████████
+     ┼───────────────────────────────────────────
+          0.0       1.0       2.0        3.0
+""",
+    "plotly-bar-horizontal": """
+
+                 Top 5 (horizontal)
+     │ ███████████████████████████████████████   ██
+ 0.0 │ ███████████████████████████████████████   ██series 0
+     │ ███████████████████████████████████████
+     │ ████████████████████████████████
+     │ ████████████████████████████████
+     │ ██████████████████████
+ 2.0 │ ██████████████████████
+     │ ██████████████████████
+     │ ████████████████
+     │ ████████████████
+     │ ███████████
+ 4.0 │ ███████████
+     ┼───────────────────────────────────────────
+      0.0     20.0      40.0     60.0      80.0
+""",
+    "plotly-bar-stacked": """
+
+             Sales by quarter (stacked)
+     │                               █████████   ██
+     │                               █████████   ██Product A
+40.0 │                     █████████ █████████   ██Product B
+     │                     █████████ █████████   ██Product C
+     │           █████████ █████████ █████████
+     │ █████████ █████████ █████████ █████████
+     │ █████████ █████████ █████████ █████████
+20.0 │ █████████ █████████ █████████ █████████
+     │ █████████ █████████ █████████ █████████
+     │ █████████ █████████ █████████ █████████
+     │ █████████ █████████ █████████ █████████
+ 0.0 │ █████████ █████████ █████████ █████████
+     ┼───────────────────────────────────────────
+          0.0       1.0       2.0        3.0
+""",
+    "plotly-density": """
+
+                  Density (KDE)
+ 0.3 │              ⣀⡤⢤⣀⡀                    ██
+     │            ⢀⠞⠁   ⠈⠙⠒⠢⢄⡀               ██series 0
+     │           ⢠⠊          ⠈⢦
+ 0.2 │          ⢀⠎             ⠣⡀
+     │          ⡜               ⠱⡀
+     │         ⡰⠁                ⢱
+ 0.1 │        ⢰⠁                  ⠱⡀
+     │       ⢠⠃                    ⢣
+     │      ⡠⠃                      ⠳⣀
+     │ ⣀⣀⣠⠤⠚⠁                        ⠈⠲⠤⣀⣀⡀
+ 0.0 ┼───────────────────────────────────────
+          0.0       2.0        4.0       6.0
+""",
+    "plotly-distplot": """
+
+                  Distribution
+ 3.0 │           ████ ███ ███ ███            ██
+     │           ████ ███ ███ ███            ██series 0
+     │           ████ ███ ███ ███            ██series 1
+     │           ████ ███ ███ ███
+ 2.0 │           ████████ ███████
+     │           ████████ ███████
+     │           ████████ ███████
+     │           ████████ ███████
+ 1.0 │           ████████████████
+     │           ████████████████
+     │           ████████████████
+ 0.0 │  ⣀⣀⣀⣀⡠⠤⠤⠒⠊████████████████⠒⠲⠤⠤⣄⣀⣀⣀⣀
+     ┼───────────────────────────────────────
+          0.0       2.0       4.0       6.0
+""",
+    "plotly-error-bars": """
+
+                Measurements ± CI
+     │                                ⠤⢤⠤    ██
+     │                                 ⢸     ██series 0
+ 6.0 │                 ⠠⢤⠤⠄            ⢹⠁    ██series 1
+     │                  ⢼⠄     ⠒⡖⠂    ⠒⠚⠒
+     │                 ⠠⠼⠤⠄    ⠐⡗
+ 4.0 │          ⠐⢲⠒            ⠤⠧⠄
+     │           ⢼⠄
+     │   ⣀⣀⣀    ⠠⠼⠤
+     │   ⢀⣇
+ 2.0 │   ⣀⣇⣀
+     ┼───────────────────────────────────────
+                2.0            4.0
+""",
+    "plotly-funnel": """
+
+                    Sales funnel
+     │ ███████████████████████████████████████   ██
+ 0.0 │ ███████████████████████████████████████   ██series 0
+     │ ███████████████████████████████████████
+     │ █████████████████████████████
+     │ ███████████████████
+ 2.0 │ ███████████████████
+     │ █████████
+     │ █████████
+     │ █████
+ 4.0 │ █████
+     ┼───────────────────────────────────────────
+      0.0               500.0              1000.0
+""",
+    "plotly-heatmap-annotated": """
+
+                 Annotated heatmap
+     │███████████████████████████████████████
+ 4.0 │██-0.4█████0.1████0.4█████0.6█████0.5██
+     │███████████████████████████████████████
+     │███0.1█████0.6████0.9█████1.1█████1.0██
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+ 2.0 │███0.5█████1.0████1.4█████1.5█████1.4██
+     │███████████████████████████████████████
+     │███0.9█████1.4████1.7█████1.9█████1.8██
+     │███████████████████████████████████████
+     │███1.0█████1.5████1.8█████2.0█████1.9██
+ 0.0 │███████████████████████████████████████
+     ┼─────────────────────────────────────────
+         0.0            2.0             4.0
+""",
+    "plotly-heatmap": """
+
+                      Heatmap
+     │███████████████████████████████████████
+ 4.0 │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+ 2.0 │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+     │███████████████████████████████████████
+ 0.0 │███████████████████████████████████████
+     ┼─────────────────────────────────────────
+         0.0            2.0             4.0
+""",
+    "plotly-waterfall": """
+
+                      Waterfall
+00.0 │                            ████████████   ██
+     │              ██████ ██████ ████████████   ██series 0
+     │              ██████              ██████
+     │        ████████████              ██████
+     │        ██████                    ██████
+00.0 │ ██████ ██████                    ██████
+     │ ██████                           ██████
+     │ ██████                           ██████
+     │ ██████                           ██████
+     │ ██████                           ██████
+ 0.0 ┼───────────────────────────────────────────
+         0.0          2.0          4.0
+""",
+    "polar-rose": """
+
+           Polar rose
+                             ██
+         2.0⣀⣤⠶⠶⠶⠶⠶⢦⣄⡀       ██r = |sin(
+         ⢀⢔⢟⠉       ⡨⠽⢷⡢⡀
+        ⣠⡾⠕⠬⣆     ⢠⠊   ⢫⠺⣄
+       ⡰⡝   ⠈⢗⡄⣀⣀⣠⣃    ⡸ ⠱⣇
+      ⢠⡟⠱⡀   ⡜⢏⢢ ⡎ ⠉⢢ ⢠⠃  ⢫⡆
+     ⢀⡷⠁ ⠱⡀⢀⠎ ⠈⢎⣆⠇   ⡵⡁ ⢀⣀⠤0.0
+     ⢸⡇   ⠈⡞⢄⡀ ⠈⢿⣀⡠⣔⡪⠤⢳⠉⠁  ⢸⡇
+     ⢸⡇    ⡇⢀⡨⠭⠕⣺0.0  0.5  1.0
+     ⢸⡇   ⡠⠵⡁ ⢀⠔⡿⡀ ⠑⠢⣀⠎    ⢸⡇
+      ⢿⡀⢀⠎  ⠣⡠⠃⢰⠁⡇  ⢀⠜⢕⢄⡀ ⢠⡻
+      ⠘⡵⡎  ⢀⠎⠉⡢⢇⣀⣣⡠⠔⠉  ⡇⠈⢢⣷⠁
+       ⠘⣿⣀⡔⢁⡠⠜    ⢇    ⢸⢀⢮6.0
+       4.0⡭⡁      ⠈⠢⡀⢀⣀⡮⡞⠁
+          ⠈⠪⢦⡤⢄⣀⡀ ⣀⣀⠬⣕⠕⠉
+             ⠈⠉⠑⠚⠛⠒⠉⠉
+""",
+    "primitives": """
+ ████
+ ████       Primitives
+ ████      ⢠⣦
+           ⠹⡿⠁       ⢀⡇
+                   ⣀⣒⠮⠄
+    ⣀⠤⠔⠊⠉⠑⠒⠒⠢⠤⠤⠒⠒⠉⠉
+  ⠒⠉
+""",
+    "scatter-basic": """
+
+                    Random points
+     │                                       ⢀⣄  ██
+     │                                       ⢀⣅  ██A
+15.0 │                                        ⠁  ██B
+     │
+     │
+     │
+10.0 │                              ⠺⠂
+     │                              ⠺⠂
+     │
+     │                    ⢀
+     │                    ⠙⠁
+ 5.0 │                    ⣠⡀
+     │          ⢀⣄        ⠈
+     │           ⠁
+     │ ⢴⠄       ⠠⡦
+ 0.0 │ ⢴⠄
+     ┼───────────────────────────────────────────
+      0.0       1.0      2.0       3.0       4.0
+""",
+}

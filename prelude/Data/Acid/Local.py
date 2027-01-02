@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6033688c
+# __coconut_hash__ = 0x2d303be6
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Acid/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -286,11 +286,11 @@ class SerialisationLayer(_coconut.NamedTuple("SerialisationLayer", [("checkpoint
         __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('checkpointSerialiser', 'eventSerialiser', 'archiver'))  #99 (line in Coconut source)
 
-def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #114 (line in Coconut source)
+def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #114 (line in Coconut source)
     if TYPE_CHECKING:  #114 (line in Coconut source)
         bs = _coconut.typing.cast(_coconut.typing.Any, None)  #116 (line in Coconut source)
     else:  #114 (line in Coconut source)
-        try: bs = _coconut_lambda_locals_0['bs'] if 'bs' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #114 (line in Coconut source)
+        try: bs = _coconut_lambda_refs_0()[0]()  #114 (line in Coconut source)
         except _coconut.NameError: pass  #114 (line in Coconut source)
     if TYPE_CHECKING:  #114 (line in Coconut source)
         _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((tag.decode("utf-8"), content)) for [tag, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #117 (line in Coconut source)
@@ -324,7 +324,7 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
 _tagged: Serialiser[Tagged] = Serialiser(  #114 (line in Coconut source)
     lambda tagged: runPut(safePut((tagged[0].encode("utf-8"), tagged[1]))),  #115 (line in Coconut source)
     lambda bs: runGet(safeGet(T.Tuple[bytes, bytes]), bs).__fmap__(  #116 (line in Coconut source)
-        ((lambda _coconut_lambda_arg_0: ([((tag.decode("utf-8"), content)) for [tag, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #117 (line in Coconut source)
+        ((lambda _coconut_lambda_arg_0: ([((tag.decode("utf-8"), content)) for [tag, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #117 (line in Coconut source)
     (lambda: (lambda: bs, ))))))  #116 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
 
@@ -736,11 +736,11 @@ def openLocalStateWithSerialiser(  #358 (line in Coconut source)
     """
     openLocalStateWithSerialiser :: IsAcidic st => FilePath -> st -> SerialisationLayer st -> IO (AcidState st)
     """  #365 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #366 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #366 (line in Coconut source)
         if TYPE_CHECKING:  #366 (line in Coconut source)
             lock = _coconut.typing.cast(_coconut.typing.Any, None)  #366 (line in Coconut source)
         else:  #366 (line in Coconut source)
-            try: lock = _coconut_lambda_locals_1['lock'] if 'lock' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #366 (line in Coconut source)
+            try: lock = _coconut_lambda_refs_1()[0]()  #366 (line in Coconut source)
             except _coconut.NameError: pass  #366 (line in Coconut source)
         if TYPE_CHECKING:  #366 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(_replay(directory, layer, lock, n, s)) for [n, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #368 (line in Coconut source)
@@ -775,7 +775,7 @@ def openLocalStateWithSerialiser(  #358 (line in Coconut source)
     return _coconut_tail_call_of(_lock(directory).__bind__)(lambda lock:  #366 (line in Coconut source)
         (onException)((  #369 (line in Coconut source)
         _load(directory, initial, layer)  #367 (line in Coconut source)
-        .__bind__(((lambda _coconut_lambda_arg_0: ([(_replay(directory, layer, lock, n, s)) for [n, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: lock, )))))),  #368 (line in Coconut source)
+        .__bind__(((lambda _coconut_lambda_arg_0: ([(_replay(directory, layer, lock, n, s)) for [n, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: lock, )))))),  #368 (line in Coconut source)
         unlockFile(lock)))  #369 (line in Coconut source)
 
 

@@ -661,7 +661,6 @@ def clipRows(rows: Row[]) -> Row[] =
 
 
 __all__ = [
-    *_Definition.__all__,
     "AnyInlines",
     "AnyBlocks",
     "Inlines",
@@ -739,3 +738,4 @@ __all__ = [
     "placeRowSection",
     "clipRows",
 ]
+__all__.extend(_Definition.__all__)  # NOQA (re-exported; pyright reads this form)

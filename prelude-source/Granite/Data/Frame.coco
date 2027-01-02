@@ -1,0 +1,172 @@
+"""
+Granite.Data.Frame: columns of data with names, which charts refer to them by.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, maybe, nothing
+
+
+@deriving(Read)
+union Column:
+    """
+    data Column = ColNum [Double] | ColCat [Text] | ColTime [Int64] | ColBool [Bool]
+    """
+
+    data ColNum(nums: float[])
+    data ColCat(cats: str[])
+    data ColTime(times: int[])
+    data ColBool(bools: bool[])
+
+
+def columnLength(col: Column) -> int =
+    """
+    columnLength :: Column -> Int
+    """
+    len(col[0])
+
+
+case def columnAsNum:
+    """
+    columnAsNum :: Column -> Maybe [Double]
+    -- Nothing for categories
+    """
+    type(col: Column) -> Maybe[float[]]
+    case(ColNum(xs)) = Just(xs)
+    case(ColBool(xs)) = Just(
+        xs
+        |> map$(float)
+        |> tuple
+    )
+    case(ColTime(xs)) = Just(
+        xs
+        |> map$(float)
+        |> tuple
+    )
+    case(ColCat(_)) = nothing
+
+
+case def columnAsText:
+    """
+    columnAsText :: Column -> [Text]
+    """
+    type(col: Column) -> str[]
+    case(ColCat(xs)) = xs
+    case(ColNum(xs)) = tuple(show(float(x)) for x in xs)
+    case(ColTime(xs)) = (
+        xs
+        |> map$(str)
+        |> tuple
+    )
+    case(ColBool(xs)) = (
+        xs
+        |> map$(str)
+        |> tuple
+    )
+
+
+@deriving(Read)
+data DataFrame(unDataFrame: (str; Column)[]):
+    """
+    newtype DataFrame = DataFrame { unDataFrame :: [(Text, Column)] }
+    """
+
+
+#: emptyFrame :: DataFrame
+emptyFrame = DataFrame(())
+
+
+def addColumn(name: str, col: Column, df: DataFrame) -> DataFrame =
+    """
+    addColumn :: Text -> Column -> DataFrame -> DataFrame
+    -- in the place of one that has the same name, or else at the end
+    """
+    DataFrame(
+        tuple((n, col if n == name else c) for n, c in df.unDataFrame)
+        if name in columnNames(df)
+        else (*df.unDataFrame, (name, col))
+    )
+
+
+def lookupColumn(name: str, df: DataFrame) -> Maybe[Column] =
+    """
+    lookupColumn :: Text -> DataFrame -> Maybe Column
+    """
+    next((Just(c) for n, c in df.unDataFrame if n == name), nothing)
+
+
+def columnNames(df: DataFrame) -> T.List[str] =
+    """
+    columnNames :: DataFrame -> [Text]
+    """
+    [name for name, _ in df.unDataFrame]
+
+
+def frameLength(df: DataFrame) -> int =
+    """
+    frameLength :: DataFrame -> Int
+    """
+    max((columnLength(c) for _, c in df.unDataFrame), default=0)
+
+
+def fromColumns(columns: (str; Column)$[]) -> DataFrame =
+    """
+    fromColumns :: [(Text, Column)] -> DataFrame
+    """
+    DataFrame(tuple(columns))
+
+
+def pickRows[C](rows: int$[], col: C) -> C =
+    """
+    pickRows :: [Int] -> Column -> Column
+    """
+    T.cast(T.Any, type(col))(tuple(xs[i] for i in rows if i < len(xs))) where:
+        xs = T.cast(T.Any, col)[0]
+
+
+def filterByRows(rows: int[], df: DataFrame) -> DataFrame =
+    """
+    filterByRows :: [Int] -> DataFrame -> DataFrame
+    """
+    DataFrame(tuple((n, pickRows(rows, c)) for n, c in df.unDataFrame))
+
+
+def uniqueText(xs: str$[]) -> T.List[str] =
+    """
+    uniqueText :: [Text] -> [Text]
+    """
+    list(dict.fromkeys(xs))
+
+
+def textOr(default: str, ref: Maybe[T.Any], df: DataFrame, size: int) -> str[] =
+    """What a column says, or the same for each row if there's no such column."""
+    maybe(
+        (default,) * size,
+        columnAsText,
+        ref.__bind__(r => lookupColumn(r.name, df)),
+    )
+
+
+__all__ = [
+    "addColumn",
+    "ColBool",
+    "ColCat",
+    "ColNum",
+    "ColTime",
+    "Column",
+    "columnAsNum",
+    "columnAsText",
+    "columnLength",
+    "columnNames",
+    "DataFrame",
+    "emptyFrame",
+    "filterByRows",
+    "frameLength",
+    "fromColumns",
+    "lookupColumn",
+    "pickRows",
+    "textOr",
+    "uniqueText",
+]

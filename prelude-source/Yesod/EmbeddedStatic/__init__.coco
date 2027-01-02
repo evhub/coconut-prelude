@@ -99,7 +99,6 @@ def embedStaticContent(
 
 
 __all__ = [
-    *_Generators.__all__,
     "AddStaticContent",
     "embeddedResourceR",
     "EmbeddedResourceR",
@@ -112,3 +111,4 @@ __all__ = [
     "Location",
     "mkEmbeddedStatic",
 ]
+__all__.extend(_Generators.__all__)  # NOQA (re-exported; pyright reads this form)

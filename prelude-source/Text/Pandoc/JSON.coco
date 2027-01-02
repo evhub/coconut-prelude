@@ -78,4 +78,8 @@ def toJSONFilter[A](tp: TypeForm[A], func: A -> T.Any) -> IO[Unit] =
     toJSONFilterWith(tp, const(func))
 
 
-__all__ = [*_Definition.__all__, "toJSONFilter", "toJSONFilterWith"]
+__all__ = [
+    "toJSONFilter",
+    "toJSONFilterWith",
+]
+__all__.extend(_Definition.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc1316c8
+# __coconut_hash__ = 0x819f1789
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/System/Process/Typed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -235,13 +235,13 @@ class StreamSpec(_coconut_data_fields_StreamSpec[_coconut_typevar_A_1], _coconut
 
     def __fmap__(self,  #81 (line in Coconut source)
             func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_0]) -> StreamSpec[_coconut_typevar_B_0]:  #84 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #81 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #81 (line in Coconut source)
             if TYPE_CHECKING:  #81 (line in Coconut source)
                 h = pc = _coconut.typing.cast(_coconut.typing.Any, None)  #83 (line in Coconut source)
             else:  #81 (line in Coconut source)
-                try: h = _coconut_lambda_locals_0['h'] if 'h' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #81 (line in Coconut source)
+                try: h = _coconut_lambda_refs_0()[0]()  #81 (line in Coconut source)
                 except _coconut.NameError: pass  #81 (line in Coconut source)
-                try: pc = _coconut_lambda_locals_0['pc'] if 'pc' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #81 (line in Coconut source)
+                try: pc = _coconut_lambda_refs_0()[1]()  #81 (line in Coconut source)
                 except _coconut.NameError: pass  #81 (line in Coconut source)
             if TYPE_CHECKING:  #81 (line in Coconut source)
                 _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((func(x), cleanup)) for [x, cleanup] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #84 (line in Coconut source)
@@ -276,7 +276,7 @@ class StreamSpec(_coconut_data_fields_StreamSpec[_coconut_typevar_A_1], _coconut
         return StreamSpec(  #81 (line in Coconut source)
             self.ssStream,  #82 (line in Coconut source)
             lambda pc, h: self.ssCreate(pc, h).__fmap__(  #83 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([((func(x), cleanup)) for [x, cleanup] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #84 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([((func(x), cleanup)) for [x, cleanup] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #84 (line in Coconut source)
             (lambda: (lambda: h, lambda: pc, ))))))  #83 (line in Coconut source)
 
 
@@ -1171,11 +1171,11 @@ def _set_up(  #490 (line in Coconut source)
     pipes: T.Any,  #492 (line in Coconut source)
     ph: ProcessHandle  #493 (line in Coconut source)
     ) -> IO[Process[T.Any, T.Any, T.Any]]:  #494 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #495 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #495 (line in Coconut source)
         if TYPE_CHECKING:  #495 (line in Coconut source)
             code = _coconut.typing.cast(_coconut.typing.Any, None)  #495 (line in Coconut source)
         else:  #495 (line in Coconut source)
-            try: code = _coconut_lambda_locals_1['code'] if 'code' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #495 (line in Coconut source)
+            try: code = _coconut_lambda_refs_1()[0]()  #495 (line in Coconut source)
             except _coconut.NameError: pass  #495 (line in Coconut source)
         if TYPE_CHECKING:  #495 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(Process(  #504 (line in Coconut source)
@@ -1213,7 +1213,7 @@ def _set_up(  #490 (line in Coconut source)
         ((fmap)(  #503 (line in Coconut source)
             ((lambda _coconut_lambda_arg_0: ([(Process(  #504 (line in Coconut source)
                 config, streams[0], streams[1], streams[2], ph, code, cleanup)) for  #505 (line in Coconut source)
-            [streams, cleanup] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: code, )))),  #504 (line in Coconut source)
+            [streams, cleanup] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: code, )))),  #504 (line in Coconut source)
         (seqM)(  #498 (line in Coconut source)
         # (this thread waits even for a process that's been terminated)
         forkIO((bind)(waitForProcess(ph), (lambda result: atomically(putTMVar(code, result))))),  #497 (line in Coconut source)
@@ -1712,11 +1712,11 @@ def readProcessStdout_(pc: _coconut.typing.Union[ProcessConfig[T.Any, T.Any, T.A
     """
     readProcessStdout_ :: MonadIO m => ProcessConfig stdin stdoutIgnored stderr -> m ByteString
     """  #766 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #767 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #767 (line in Coconut source)
         if TYPE_CHECKING:  #767 (line in Coconut source)
             p = _coconut.typing.cast(_coconut.typing.Any, None)  #767 (line in Coconut source)
         else:  #767 (line in Coconut source)
-            try: p = _coconut_lambda_locals_2['p'] if 'p' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #767 (line in Coconut source)
+            try: p = _coconut_lambda_refs_2()[0]()  #767 (line in Coconut source)
             except _coconut.NameError: pass  #767 (line in Coconut source)
         if TYPE_CHECKING:  #767 (line in Coconut source)
             _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([(out) for [out, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #770 (line in Coconut source)
@@ -1746,7 +1746,7 @@ def readProcessStdout_(pc: _coconut.typing.Union[ProcessConfig[T.Any, T.Any, T.A
     return _coconut_tail_call_of(withProcessTerm)(  #767 (line in Coconut source)
         setStdout(byteStringOutput, pc),  #768 (line in Coconut source)
         lambda p: atomically(  #769 (line in Coconut source)
-            (fmap)(((lambda _coconut_lambda_arg_0: ([(out) for [out, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: p, )))), _checked(p, getStdout(p), STM.__pure__(b"")))))  #770 (line in Coconut source)
+            (fmap)(((lambda _coconut_lambda_arg_0: ([(out) for [out, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: p, )))), _checked(p, getStdout(p), STM.__pure__(b"")))))  #770 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readProcessStdout_)  #763 (line in Coconut source)
@@ -1772,11 +1772,11 @@ def readProcessStderr_(pc: _coconut.typing.Union[ProcessConfig[T.Any, T.Any, T.A
     """
     readProcessStderr_ :: MonadIO m => ProcessConfig stdin stdout stderrIgnored -> m ByteString
     """  #790 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #791 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #791 (line in Coconut source)
         if TYPE_CHECKING:  #791 (line in Coconut source)
             p = _coconut.typing.cast(_coconut.typing.Any, None)  #791 (line in Coconut source)
         else:  #791 (line in Coconut source)
-            try: p = _coconut_lambda_locals_3['p'] if 'p' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #791 (line in Coconut source)
+            try: p = _coconut_lambda_refs_3()[0]()  #791 (line in Coconut source)
             except _coconut.NameError: pass  #791 (line in Coconut source)
         if TYPE_CHECKING:  #791 (line in Coconut source)
             _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(err) for [_coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #794 (line in Coconut source)
@@ -1806,7 +1806,7 @@ def readProcessStderr_(pc: _coconut.typing.Union[ProcessConfig[T.Any, T.Any, T.A
     return _coconut_tail_call_of(withProcessTerm)(  #791 (line in Coconut source)
         setStderr(byteStringOutput, pc),  #792 (line in Coconut source)
         lambda p: atomically(  #793 (line in Coconut source)
-            (fmap)(((lambda _coconut_lambda_arg_0: ([(err) for [_coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: p, )))), _checked(p, STM.__pure__(b""), getStderr(p)))))  #794 (line in Coconut source)
+            (fmap)(((lambda _coconut_lambda_arg_0: ([(err) for [_coconut_wildcard, err] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: p, )))), _checked(p, STM.__pure__(b""), getStderr(p)))))  #794 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readProcessStderr_)  #787 (line in Coconut source)

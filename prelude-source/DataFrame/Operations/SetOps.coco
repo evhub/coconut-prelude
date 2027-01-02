@@ -1,0 +1,49 @@
+"""
+DataFrame.Operations.SetOps: data frames as sets of rows.
+
+They need the same columns, whose order doesn't matter.
+"""
+from prelude.base.operators import operator <>
+from prelude.DataFrame.Internal.DataFrame import DataFrame
+from prelude.DataFrame.Internal.Interpreter import groupRows, rowsAtIndices
+
+
+def \union(a: DataFrame, b: DataFrame) -> DataFrame =
+    """
+    union, intersect, difference, symmetricDifference
+        :: DataFrame -> DataFrame -> DataFrame
+    """
+    _set_op((_a, _b) => True, a, b)
+
+
+def intersect(a: DataFrame, b: DataFrame) -> DataFrame =
+    _set_op((in_a, in_b) => in_a and in_b, a, b)
+
+
+def difference(a: DataFrame, b: DataFrame) -> DataFrame =
+    _set_op((in_a, in_b) => in_a and not in_b, a, b)
+
+
+def symmetricDifference(a: DataFrame, b: DataFrame) -> DataFrame =
+    _set_op((!=), a, b)
+
+
+def _set_op(keep: (bool, bool) -> bool, a: DataFrame, b: DataFrame) -> DataFrame:
+    """The rows that are in one or the other as keep wants, each of them once."""
+    both = a <> b
+    # (a group's rows are in order, so its first is in a if any is)
+    return rowsAtIndices(
+        [
+            rows[0] for rows in groupRows(list(both.columns), both)
+            if keep(rows[0] < a.size, rows[-1] >= a.size)
+        ],
+        both,
+    )
+
+
+__all__ = [
+    "difference",
+    "intersect",
+    "symmetricDifference",
+    "union",
+]

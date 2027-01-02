@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f689f8c
+# __coconut_hash__ = 0xf7d67f4c
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Brick/Types/EventM.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -237,13 +237,13 @@ def nestEventM(state: _coconut_typevar_A_5, m: EventM[_coconut_typevar_N_2, _coc
     nestEventM :: a -> EventM n a b -> EventM n s (a, b)
     -- runs it with a state of its own; for part of this one, use zoom
     """  #81 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #82 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #82 (line in Coconut source)
         if TYPE_CHECKING:  #82 (line in Coconut source)
             environment = outer = _coconut.typing.cast(_coconut.typing.Any, None)  #82 (line in Coconut source)
         else:  #82 (line in Coconut source)
-            try: environment = _coconut_lambda_locals_0['environment'] if 'environment' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #82 (line in Coconut source)
+            try: environment = _coconut_lambda_refs_0()[0]()  #82 (line in Coconut source)
             except _coconut.NameError: pass  #82 (line in Coconut source)
-            try: outer = _coconut_lambda_locals_0['outer'] if 'outer' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #82 (line in Coconut source)
+            try: outer = _coconut_lambda_refs_0()[1]()  #82 (line in Coconut source)
             except _coconut.NameError: pass  #82 (line in Coconut source)
         if TYPE_CHECKING:  #82 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #83 (line in Coconut source)
@@ -275,7 +275,7 @@ def nestEventM(state: _coconut_typevar_A_5, m: EventM[_coconut_typevar_N_2, _coc
 
         return _coconut_lambda_0  #82 (line in Coconut source)
     return _coconut_tail_call_of(ReaderT)(lambda environment: StateT(lambda outer: runEventM(m, environment, state).__fmap__(  #82 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #83 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(((after, result), outer)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #83 (line in Coconut source)
         (lambda: (lambda: environment, lambda: outer, ))))))))  #82 (line in Coconut source)
 
 

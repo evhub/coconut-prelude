@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x73d72c3c
+# __coconut_hash__ = 0x947a35ac
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1284,11 +1284,11 @@ if TYPE_CHECKING:  #370 (line in Coconut source)
                     , (lambda exited: (bind)(release(x, exited), _coconut_partial(_finish, exited))))))), _coconut_case_acquire_3)  #398 (line in Coconut source)
         _coconut_case_acquire_4 = _coconut_sentinel  #401 (line in Coconut source)
         if (defines)(_coconut_case_acquire_4, "__controlT__"):  #401 (line in Coconut source)
-            def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #402 (line in Coconut source)
+            def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #402 (line in Coconut source)
                 if TYPE_CHECKING:  #402 (line in Coconut source)
                     run = _coconut.typing.cast(_coconut.typing.Any, None)  #402 (line in Coconut source)
                 else:  #402 (line in Coconut source)
-                    try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #402 (line in Coconut source)
+                    try: run = _coconut_lambda_refs_0()[0]()  #402 (line in Coconut source)
                     except _coconut.NameError: pass  #402 (line in Coconut source)
                 @_coconut_tco  #402 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #402 (line in Coconut source)
@@ -1322,7 +1322,7 @@ if TYPE_CHECKING:  #370 (line in Coconut source)
                 generalBracket(  #402 (line in Coconut source)
                 run(_coconut_case_acquire_4),  #403 (line in Coconut source)
                 _coconut_partial(_release_layer, _coconut_case_acquire_4, run, release),  #404 (line in Coconut source)
-                lambda acquired: run((bind)(_restored(_coconut_case_acquire_4, acquired), use))), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #405 (line in Coconut source)
+                lambda acquired: run((bind)(_restored(_coconut_case_acquire_4, acquired), use))), (_coconut_lambda_builder_0(TYPE_CHECKING or  #405 (line in Coconut source)
                 (lambda: (lambda: run, ))))))  #406 (line in Coconut source)
         _coconut_case_acquire_5 = _coconut_sentinel  #407 (line in Coconut source)
         return noInstance("MonadMask", _coconut_case_acquire_5)  #407 (line in Coconut source)
@@ -1471,11 +1471,11 @@ else:  #370 (line in Coconut source)
                     use = _coconut_match_set_name_use  #401 (line in Coconut source)
                     if (defines)(acquire, "__controlT__"):  #401 (line in Coconut source)
 
-                        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #402 (line in Coconut source)
+                        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #402 (line in Coconut source)
                             if TYPE_CHECKING:  #402 (line in Coconut source)
                                 run = _coconut.typing.cast(_coconut.typing.Any, None)  #402 (line in Coconut source)
                             else:  #402 (line in Coconut source)
-                                try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #402 (line in Coconut source)
+                                try: run = _coconut_lambda_refs_0()[0]()  #402 (line in Coconut source)
                                 except _coconut.NameError: pass  #402 (line in Coconut source)
                             @_coconut_tco  #402 (line in Coconut source)
                             @_coconut_match_params('1 _coconut_match_arg_0')  #402 (line in Coconut source)
@@ -1509,7 +1509,7 @@ else:  #370 (line in Coconut source)
                             generalBracket(  #402 (line in Coconut source)
                             run(acquire),  #403 (line in Coconut source)
                             _coconut_partial(_release_layer, acquire, run, release),  #404 (line in Coconut source)
-                            lambda acquired: run((bind)(_restored(acquire, acquired), use))), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #405 (line in Coconut source)
+                            lambda acquired: run((bind)(_restored(acquire, acquired), use))), (_coconut_lambda_builder_0(TYPE_CHECKING or  #405 (line in Coconut source)
                             (lambda: (lambda: run, ))))))  #406 (line in Coconut source)
                     else:  #401 (line in Coconut source)
                         _coconut_match_check_4 = False  #401 (line in Coconut source)

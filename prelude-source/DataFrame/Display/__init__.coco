@@ -1,0 +1,73 @@
+"""
+DataFrame.Display: printing data frames.
+"""
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
+from prelude.DataFrame.Display.Terminal.PrettyPrint import Plain
+from prelude.DataFrame.Internal.DataFrame import (
+    DataFrame,
+    DisplayOption,
+    DisplayOptions,
+    allCols,
+    allWidth,
+    applyDisplayOptions,
+    cols,
+    defaultDisplayOptions,
+    noTruncate,
+    renderWith,
+    rows,
+)
+
+
+def display(options: DisplayOptions, df: DataFrame) -> IO[Unit] =
+    """
+    display :: DisplayOptions -> DataFrame -> IO ()
+    """
+    putStrLn(renderWith(Plain(), options, df))
+
+
+def displayWith(options: DisplayOption[], df: DataFrame) -> IO[Unit] =
+    """
+    displayWith :: [DisplayOption] -> DataFrame -> IO ()
+    """
+    display(applyDisplayOptions(options, defaultDisplayOptions), df)
+
+
+def displayRows(n: int, df: DataFrame) -> IO[Unit] =
+    """
+    displayRows, displayCols :: Int -> DataFrame -> IO ()
+    -- at most that many rows or columns
+    """
+    displayWith([rows(n)], df)
+
+
+def displayCols(n: int, df: DataFrame) -> IO[Unit] = displayWith([cols(n)], df)
+
+
+def displayAllCols(df: DataFrame) -> IO[Unit] =
+    """
+    displayAllCols, displayWide, displayFull, displayAll :: DataFrame -> IO ()
+    -- every column; those, with all of each cell's text; or those, and every row
+    """
+    displayWith([allCols], df)
+
+
+displayWide = displayAllCols
+
+
+def displayFull(df: DataFrame) -> IO[Unit] = displayWith([allCols, allWidth], df)
+
+
+def displayAll(df: DataFrame) -> IO[Unit] = displayWith([noTruncate], df)
+
+
+__all__ = [
+    "display",
+    "displayAll",
+    "displayAllCols",
+    "displayCols",
+    "displayFull",
+    "displayRows",
+    "displayWide",
+    "displayWith",
+]

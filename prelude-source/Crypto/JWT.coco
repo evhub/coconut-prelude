@@ -396,7 +396,6 @@ def signClaims(key: JWK, header: JWSHeader, claims: ClaimsSet) -> JOSE[CompactJW
 
 
 __all__ = [
-    *_JOSE.__all__,
     "StringOrURI",
     "Arbitrary",
     "OrURI",
@@ -421,3 +420,4 @@ __all__ = [
     "signJWT",
     "signClaims",
 ]
+__all__.extend(_JOSE.__all__)  # NOQA (re-exported; pyright reads this form)

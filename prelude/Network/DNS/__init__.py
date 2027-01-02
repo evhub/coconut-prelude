@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92cd02f1
+# __coconut_hash__ = 0xad21f31f
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Network/DNS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -136,13 +136,13 @@ _coconut_star_import_4.finish()  # NOQA (re-exported)  #35 (line in Coconut sour
 
 
 __all__ = [  #38 (line in Coconut source)
-    *_Lookup.__all__,  #39 (line in Coconut source)
-    *_LookupRaw.__all__,  #40 (line in Coconut source)
-    *_Resolver.__all__,  #41 (line in Coconut source)
-    *_Types.__all__,  #42 (line in Coconut source)
-    *_Utils.__all__,  #43 (line in Coconut source)
-    "decode",  #44 (line in Coconut source)
-    "decodeAt",  #45 (line in Coconut source)
-    "decodeMany",  #46 (line in Coconut source)
-    "decodeManyAt",  #47 (line in Coconut source)
-    "encode"]  #48 (line in Coconut source)
+    "decode",  #39 (line in Coconut source)
+    "decodeAt",  #40 (line in Coconut source)
+    "decodeMany",  #41 (line in Coconut source)
+    "decodeManyAt",  #42 (line in Coconut source)
+    "encode"]  #43 (line in Coconut source)
+__all__.extend(_Lookup.__all__)  # NOQA (re-exported; pyright reads this form)  #45 (line in Coconut source)
+__all__.extend(_LookupRaw.__all__)  # NOQA (re-exported; pyright reads this form)  #46 (line in Coconut source)
+__all__.extend(_Resolver.__all__)  # NOQA (re-exported; pyright reads this form)  #47 (line in Coconut source)
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)  #48 (line in Coconut source)
+__all__.extend(_Utils.__all__)  # NOQA (re-exported; pyright reads this form)  #49 (line in Coconut source)

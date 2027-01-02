@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49e15804
+# __coconut_hash__ = 0x4420a628
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/base/rows.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -245,13 +245,13 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
 
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> RowParser[_coconut_typevar_B_1]:  #69 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #70 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #70 (line in Coconut source)
             if TYPE_CHECKING:  #70 (line in Coconut source)
                 i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #70 (line in Coconut source)
             else:  #70 (line in Coconut source)
-                try: i = _coconut_lambda_locals_0['i'] if 'i' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
+                try: i = _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
                 except _coconut.NameError: pass  #70 (line in Coconut source)
-                try: row = _coconut_lambda_locals_0['row'] if 'row' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
+                try: row = _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
                 except _coconut.NameError: pass  #70 (line in Coconut source)
             if TYPE_CHECKING:  #70 (line in Coconut source)
                 _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((func(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #70 (line in Coconut source)
@@ -283,19 +283,19 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
                     return (func(x), j)  #70 (line in Coconut source)
 
             return _coconut_lambda_0  #70 (line in Coconut source)
-        return RowParser(lambda row, i: self.run(row, i).__fmap__(((lambda _coconut_lambda_arg_0: ([((func(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, ))))))  #70 (line in Coconut source)
+        return RowParser(lambda row, i: self.run(row, i).__fmap__(((lambda _coconut_lambda_arg_0: ([((func(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: i, lambda: row, ))))))  #70 (line in Coconut source)
 
 
     def __bind__(self,  #72 (line in Coconut source)
             func: _coconut.typing.Callable[[_coconut_typevar_A_0],  #74 (line in Coconut source)
         RowParser[_coconut_typevar_B_2]]) -> RowParser[_coconut_typevar_B_2]:  #72 (line in Coconut source)
-        def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #72 (line in Coconut source)
+        def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #72 (line in Coconut source)
             if TYPE_CHECKING:  #72 (line in Coconut source)
                 i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #73 (line in Coconut source)
             else:  #72 (line in Coconut source)
-                try: i = _coconut_lambda_locals_1['i'] if 'i' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #72 (line in Coconut source)
+                try: i = _coconut_lambda_refs_1()[0]()  #72 (line in Coconut source)
                 except _coconut.NameError: pass  #72 (line in Coconut source)
-                try: row = _coconut_lambda_locals_1['row'] if 'row' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #72 (line in Coconut source)
+                try: row = _coconut_lambda_refs_1()[1]()  #72 (line in Coconut source)
                 except _coconut.NameError: pass  #72 (line in Coconut source)
             if TYPE_CHECKING:  #72 (line in Coconut source)
                 _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #74 (line in Coconut source)
@@ -330,7 +330,7 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
             return _coconut_lambda_1  #72 (line in Coconut source)
         return RowParser(  #72 (line in Coconut source)
             lambda row, i: self.run(row, i).__bind__(  #73 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #74 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([(((asTypeOf)(func(x), self)).run(row, j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or  #74 (line in Coconut source)
             (lambda: (lambda: i, lambda: row, ))))))  #73 (line in Coconut source)
 
 
@@ -697,13 +697,13 @@ def _sequence(  #221 (line in Coconut source)
     make: _coconut.typing.Callable[[T.Any], T.Any]  #223 (line in Coconut source)
     ) -> RowParser[T.Any]:  #224 (line in Coconut source)
     """Each of parsers in turn."""  #225 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #226 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #226 (line in Coconut source)
         if TYPE_CHECKING:  #226 (line in Coconut source)
             i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #227 (line in Coconut source)
         else:  #226 (line in Coconut source)
-            try: i = _coconut_lambda_locals_2['i'] if 'i' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #226 (line in Coconut source)
+            try: i = _coconut_lambda_refs_2()[0]()  #226 (line in Coconut source)
             except _coconut.NameError: pass  #226 (line in Coconut source)
-            try: row = _coconut_lambda_locals_2['row'] if 'row' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[1]()  #226 (line in Coconut source)
+            try: row = _coconut_lambda_refs_2()[1]()  #226 (line in Coconut source)
             except _coconut.NameError: pass  #226 (line in Coconut source)
         if TYPE_CHECKING:  #226 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((make(xs), j)) for [xs, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #228 (line in Coconut source)
@@ -736,7 +736,7 @@ def _sequence(  #221 (line in Coconut source)
         return _coconut_lambda_2  #226 (line in Coconut source)
     return RowParser(  #226 (line in Coconut source)
         lambda row, i: (fmap)(  #227 (line in Coconut source)
-            ((lambda _coconut_lambda_arg_0: ([((make(xs), j)) for [xs, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or  #228 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([((make(xs), j)) for [xs, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(TYPE_CHECKING or  #228 (line in Coconut source)
         (lambda: (lambda: i, lambda: row, )))), _in_turn(parsers, row, i, ())))  #227 (line in Coconut source)
 
 
@@ -807,13 +807,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rest)  #248 (line in Coconut s
 
 
 def _unless_null(db: Dialect, width: int, parser: RowParser[T.Any]) -> RowParser[T.Any]:  #254 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #255 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #255 (line in Coconut source)
         if TYPE_CHECKING:  #255 (line in Coconut source)
             i = row = _coconut.typing.cast(_coconut.typing.Any, None)  #255 (line in Coconut source)
         else:  #255 (line in Coconut source)
-            try: i = _coconut_lambda_locals_3['i'] if 'i' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #255 (line in Coconut source)
+            try: i = _coconut_lambda_refs_3()[0]()  #255 (line in Coconut source)
             except _coconut.NameError: pass  #255 (line in Coconut source)
-            try: row = _coconut_lambda_locals_3['row'] if 'row' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[1]()  #255 (line in Coconut source)
+            try: row = _coconut_lambda_refs_3()[1]()  #255 (line in Coconut source)
             except _coconut.NameError: pass  #255 (line in Coconut source)
         if TYPE_CHECKING:  #255 (line in Coconut source)
             _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #258 (line in Coconut source)
@@ -847,7 +847,7 @@ def _unless_null(db: Dialect, width: int, parser: RowParser[T.Any]) -> RowParser
     return RowParser(lambda row, i: (  #255 (line in Coconut source)
         Ok((nothing, i + width))  #256 (line in Coconut source)
         if all(map(db.is_null, row[i:i + width])) and i + width <= len(row)  #257 (line in Coconut source)
-        else (fmap)(((lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: i, lambda: row, )))), parser.run(row, i))))  #258 (line in Coconut source)
+        else (fmap)(((lambda _coconut_lambda_arg_0: ([((Just(x), j)) for [x, j] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: i, lambda: row, )))), parser.run(row, i))))  #258 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unless_null)  #254 (line in Coconut source)

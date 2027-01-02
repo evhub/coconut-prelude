@@ -7,4 +7,5 @@ import prelude.Data.Vector.Mutable as _MV
 from prelude.Data.Vector.Mutable import *  # NOQA (re-exported)
 
 
-__all__ = [*_MV.__all__]
+__all__ = []
+__all__.extend(_MV.__all__)  # NOQA (re-exported; pyright reads this form)

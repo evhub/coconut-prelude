@@ -1,0 +1,424 @@
+"""
+Language.Haskell.Exts.Build: programs made by hand, without locations.
+
+    prettyPrint(lamE([pvar(name("x"))], infixApp(var(name("x")), op(sym("+")), intE(1))))
+    # \\ x -> x + 1
+
+Text and characters are escaped, which Haskell's leaves to whoever calls it.
+"""
+
+from prelude.Language.Haskell.Exts.Syntax import (
+    Alt,
+    App,
+    BDecls,
+    Binds,
+    Boxed,
+    Case,
+    Char,
+    Decl,
+    Do,
+    Exp,
+    FunBind,
+    Generator,
+    GuardedRhs,
+    GuardedRhss,
+    Ident,
+    InfixApp,
+    Int,
+    Lambda,
+    Let,
+    LetStmt,
+    List,
+    Lit,
+    Match,
+    ModuleName,
+    Name,
+    Negative,
+    PApp,
+    PList,
+    PLit,
+    PParen,
+    PTuple,
+    PVar,
+    PWildCard,
+    Paren,
+    Pat,
+    PatBind,
+    QOp,
+    QVarOp,
+    Qual,
+    Qualifier,
+    Rhs,
+    Signless,
+    Stmt,
+    String,
+    Symbol,
+    Tuple,
+    UnGuardedRhs,
+    UnQual,
+    Var,
+)
+from prelude.base.show import show, showLitChar
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+
+
+type U = Unit
+
+
+def name(s: str) -> Name[U] =
+    """
+    name :: String -> Name ()
+    """
+    Ident((), s)
+
+
+def sym(s: str) -> Name[U] =
+    """
+    sym :: String -> Name ()
+    """
+    Symbol((), s)
+
+
+def var(n: Name[U]) -> Exp[U] =
+    """
+    var :: Name () -> Exp ()
+    """
+    Var((), UnQual((), n))
+
+
+def op(n: Name[U]) -> QOp[U] =
+    """
+    op :: Name () -> QOp ()
+    """
+    QVarOp((), UnQual((), n))
+
+
+def qvar(m: ModuleName[U], n: Name[U]) -> Exp[U] =
+    """
+    qvar :: ModuleName () -> Name () -> Exp ()
+    """
+    Var((), Qual((), m, n))
+
+
+def pvar(n: Name[U]) -> Pat[U] =
+    """
+    pvar :: Name () -> Pat ()
+    """
+    PVar((), n)
+
+
+def app(f: Exp[U], x: Exp[U]) -> Exp[U] =
+    """
+    app :: Exp () -> Exp () -> Exp ()
+    """
+    App((), f, x)
+
+
+def infixApp(left: Exp[U], o: QOp[U], right: Exp[U]) -> Exp[U] =
+    """
+    infixApp :: Exp () -> QOp () -> Exp () -> Exp ()
+    """
+    InfixApp((), left, o, right)
+
+
+def appFun(f: Exp[U], args: Exp[U][]) -> Exp[U] =
+    """
+    appFun :: Exp () -> [Exp ()] -> Exp ()
+    """
+    reduce(app, args, f)
+
+
+def pApp(n: Name[U], pats: Pat[U][]) -> Pat[U] =
+    """
+    pApp :: Name () -> [Pat ()] -> Pat ()
+    """
+    PApp((), UnQual((), n), list(pats))
+
+
+def tuple_(exps: Exp[U][]) -> Exp[U] =
+    """
+    tuple :: [Exp ()] -> Exp ()
+    """
+    Tuple((), Boxed(), list(exps))
+
+
+def pTuple(pats: Pat[U][]) -> Pat[U] =
+    """
+    pTuple :: [Pat ()] -> Pat ()
+    """
+    PTuple((), Boxed(), list(pats))
+
+
+def varTuple(names: Name[U][]) -> Exp[U] =
+    """
+    varTuple :: [Name ()] -> Exp ()
+    """
+    tuple_([var(n) for n in names])
+
+
+def pvarTuple(names: Name[U][]) -> Pat[U] =
+    """
+    pvarTuple :: [Name ()] -> Pat ()
+    """
+    pTuple([pvar(n) for n in names])
+
+
+def function(s: str) -> Exp[U] =
+    """
+    function :: String -> Exp ()
+    """
+    var(name(s))
+
+
+def strE(s: str) -> Exp[U] =
+    """
+    strE :: String -> Exp ()
+    """
+    Lit((), String((), s, show(s)[1:-1]))
+
+
+def charE(c: str) -> Exp[U] =
+    """
+    charE :: Char -> Exp ()
+    """
+    Lit((), Char((), c, showLitChar(c)[1:-1]))
+
+
+def intE(n: int) -> Exp[U] =
+    """
+    intE :: Integer -> Exp ()
+    """
+    Lit((), Int((), n, str(n)))
+
+
+def strP(s: str) -> Pat[U] =
+    """
+    strP :: String -> Pat ()
+    """
+    PLit((), Signless(()), String((), s, show(s)[1:-1]))
+
+
+def charP(c: str) -> Pat[U] =
+    """
+    charP :: Char -> Pat ()
+    """
+    PLit((), Signless(()), Char((), c, showLitChar(c)[1:-1]))
+
+
+def intP(n: int) -> Pat[U] =
+    """
+    intP :: Integer -> Pat ()
+    """
+    PLit((), Signless(()) if n >= 0 else Negative(()), Int((), abs(n), str(abs(n))))
+
+
+def doE(stmts: Stmt[U][]) -> Exp[U] =
+    """
+    doE :: [Stmt ()] -> Exp ()
+    """
+    Do((), list(stmts))
+
+
+def lamE(pats: Pat[U][], e: Exp[U]) -> Exp[U] =
+    """
+    lamE :: [Pat ()] -> Exp () -> Exp ()
+    """
+    Lambda((), list(pats), e)
+
+
+def letE(decls: Decl[U][], e: Exp[U]) -> Exp[U] =
+    """
+    letE :: [Decl ()] -> Exp () -> Exp ()
+    """
+    Let((), binds(decls), e)
+
+
+def caseE(e: Exp[U], alts: Alt[U][]) -> Exp[U] =
+    """
+    caseE :: Exp () -> [Alt ()] -> Exp ()
+    """
+    Case((), e, list(alts))
+
+
+def alt(p: Pat[U], e: Exp[U]) -> Alt[U] =
+    """
+    alt :: Pat () -> Exp () -> Alt ()
+    """
+    Alt((), p, UnGuardedRhs((), e), noBinds)
+
+
+def altGW(p: Pat[U], guards: Stmt[U][], e: Exp[U], where_: Binds[U]) -> Alt[U] =
+    """
+    altGW :: Pat () -> [Stmt ()] -> Exp () -> Binds () -> Alt ()
+    -- an alternative with a guard and a where
+    """
+    Alt((), p, GuardedRhss((), [GuardedRhs((), list(guards), e)]), Just(where_))
+
+
+def listE(exps: Exp[U][]) -> Exp[U] =
+    """
+    listE :: [Exp ()] -> Exp ()
+    """
+    List((), list(exps))
+
+
+eList: Exp[U] = List((), [])
+
+
+peList: Pat[U] = PList((), [])
+
+
+def paren(e: Exp[U]) -> Exp[U] =
+    """
+    paren :: Exp () -> Exp ()
+    """
+    Paren((), e)
+
+
+def pParen(p: Pat[U]) -> Pat[U] =
+    """
+    pParen :: Pat () -> Pat ()
+    """
+    PParen((), p)
+
+
+def qualStmt(e: Exp[U]) -> Stmt[U] =
+    """
+    qualStmt :: Exp () -> Stmt ()
+    """
+    Qualifier((), e)
+
+
+def genStmt(p: Pat[U], e: Exp[U]) -> Stmt[U] =
+    """
+    genStmt :: Pat () -> Exp () -> Stmt ()
+    """
+    Generator((), p, e)
+
+
+def letStmt(decls: Decl[U][]) -> Stmt[U] =
+    """
+    letStmt :: [Decl ()] -> Stmt ()
+    """
+    LetStmt((), binds(decls))
+
+
+def binds(decls: Decl[U][]) -> Binds[U] =
+    """
+    binds :: [Decl ()] -> Binds ()
+    """
+    BDecls((), list(decls))
+
+
+noBinds: Maybe[Binds[U]] = nothing
+
+
+wildcard: Pat[U] = PWildCard(())
+
+
+def genNames(s: str, n: int) -> Name[U][] =
+    """
+    genNames :: String -> Int -> [Name ()]
+    -- names that end in the numbers from 1
+    """
+    [name(f"{s}{i}") for i in range(1, n + 1)]
+
+
+def sfun(f: Name[U], args: Name[U][], rhs: Rhs[U], where_: Maybe[Binds[U]]) -> Decl[U] =
+    """
+    sfun :: Name () -> [Name ()] -> Rhs () -> Maybe (Binds ()) -> Decl ()
+    -- a function with a single clause
+    """
+    FunBind((), [Match((), f, [pvar(a) for a in args], rhs, where_)])
+
+
+def simpleFun(f: Name[U], arg: Name[U], e: Exp[U]) -> Decl[U] =
+    """
+    simpleFun :: Name () -> Name () -> Exp () -> Decl ()
+    """
+    sfun(f, [arg], UnGuardedRhs((), e), noBinds)
+
+
+def patBind(p: Pat[U], e: Exp[U]) -> Decl[U] =
+    """
+    patBind :: Pat () -> Exp () -> Decl ()
+    """
+    PatBind((), p, UnGuardedRhs((), e), noBinds)
+
+
+def patBindWhere(p: Pat[U], e: Exp[U], decls: Decl[U][]) -> Decl[U] =
+    """
+    patBindWhere :: Pat () -> Exp () -> [Decl ()] -> Decl ()
+    """
+    PatBind((), p, UnGuardedRhs((), e), Just(binds(decls)) if decls else Nothing())
+
+
+def nameBind(n: Name[U], e: Exp[U]) -> Decl[U] =
+    """
+    nameBind :: Name () -> Exp () -> Decl ()
+    """
+    patBind(pvar(n), e)
+
+
+def metaFunction(s: str, args: Exp[U][]) -> Exp[U] =
+    """
+    metaFunction :: String -> [Exp ()] -> Exp ()
+    """
+    appFun(function(s), args)
+
+
+def metaConPat(s: str, pats: Pat[U][]) -> Pat[U] =
+    """
+    metaConPat :: String -> [Pat ()] -> Pat ()
+    """
+    pApp(name(s), pats)
+
+
+__all__ = [
+    "alt",
+    "altGW",
+    "app",
+    "appFun",
+    "binds",
+    "caseE",
+    "charE",
+    "charP",
+    "doE",
+    "eList",
+    "function",
+    "genNames",
+    "genStmt",
+    "infixApp",
+    "intE",
+    "intP",
+    "lamE",
+    "letE",
+    "letStmt",
+    "listE",
+    "metaConPat",
+    "metaFunction",
+    "name",
+    "nameBind",
+    "noBinds",
+    "op",
+    "pApp",
+    "paren",
+    "patBind",
+    "patBindWhere",
+    "peList",
+    "pParen",
+    "pTuple",
+    "pvar",
+    "pvarTuple",
+    "qualStmt",
+    "qvar",
+    "sfun",
+    "simpleFun",
+    "strE",
+    "strP",
+    "sym",
+    "tuple_",
+    "var",
+    "varTuple",
+    "wildcard",
+]

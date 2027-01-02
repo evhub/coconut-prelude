@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab177117
+# __coconut_hash__ = 0xa910d794
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_lsp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -523,11 +523,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_over_websocket)  #362 (line in
 def test_websocket():  #381 (line in Coconut source)
     with socket.create_server(("127.0.0.1", 0)) as free_port:  #382 (line in Coconut source)
         port = free_port.getsockname()[1]  #383 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #384 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #384 (line in Coconut source)
         if TYPE_CHECKING:  #384 (line in Coconut source)
             _server = _coconut.typing.cast(_coconut.typing.Any, None)  #392 (line in Coconut source)
         else:  #384 (line in Coconut source)
-            try: _server = _coconut_lambda_locals_0['_server'] if '_server' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #384 (line in Coconut source)
+            try: _server = _coconut_lambda_refs_0()[0]()  #384 (line in Coconut source)
             except _coconut.NameError: pass  #384 (line in Coconut source)
         @_coconut_tco  #384 (line in Coconut source)
         def _coconut_lambda_0(_exc: ConnectionError):  #394 (line in Coconut source)
@@ -548,7 +548,7 @@ def test_websocket():  #381 (line in Coconut source)
                 noLogging),  #390 (line in Coconut source)
             lambda _server: recovering((_coconut_op_U3c_U3e)(  #392 (line in Coconut source)
                 constantDelay(20000), limitRetries(200)),  #393 (line in Coconut source)
-                [const(Handler(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #394 (line in Coconut source)
+                [const(Handler(_coconut_lambda_builder_0(TYPE_CHECKING or  #394 (line in Coconut source)
             (lambda: (lambda: _server, ))))),],  #392 (line in Coconut source)
                 lambda _status: _over_websocket(port))))  #395 (line in Coconut source)
     found: T.Any = eitherDecode(Value, answer).__bind__(  #399 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fe7919a
+# __coconut_hash__ = 0x328e0a76
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1058,11 +1058,11 @@ def unfoldl(func: _coconut.typing.Callable[[B], Maybe[(_coconut.typing.Tuple[B, 
     unfoldl :: (b -> Maybe (b, a)) -> b -> Seq a
     -- unfoldr's mirror image, which builds the sequence from the right
     """  #515 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #516 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #516 (line in Coconut source)
         if TYPE_CHECKING:  #516 (line in Coconut source)
             b = _coconut.typing.cast(_coconut.typing.Any, None)  #517 (line in Coconut source)
         else:  #516 (line in Coconut source)
-            try: b = _coconut_lambda_locals_0['b'] if 'b' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #516 (line in Coconut source)
+            try: b = _coconut_lambda_refs_0()[0]()  #516 (line in Coconut source)
             except _coconut.NameError: pass  #516 (line in Coconut source)
         if TYPE_CHECKING:  #516 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((a, b2)) for [b2, a] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #517 (line in Coconut source)
@@ -1096,7 +1096,7 @@ def unfoldl(func: _coconut.typing.Callable[[B], Maybe[(_coconut.typing.Tuple[B, 
     return _coconut_tail_call_of((fromList))(  #516 (line in Coconut source)
         (reversed)(  #519 (line in Coconut source)
         (list)(  #518 (line in Coconut source)
-        _list_unfoldr(lambda b: fmap((((lambda _coconut_lambda_arg_0: ([((a, b2)) for [b2, a] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: b, ))))), func(b)), seed))))  #517 (line in Coconut source)
+        _list_unfoldr(lambda b: fmap((((lambda _coconut_lambda_arg_0: ([((a, b2)) for [b2, a] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: b, ))))), func(b)), seed))))  #517 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldl)  #511 (line in Coconut source)

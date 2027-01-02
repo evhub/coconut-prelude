@@ -14,7 +14,7 @@ scrolling = attribute_("scrolling")
 
 
 __all__ = [
-    *_Base.__all__,
     "frameborder",
     "scrolling",
 ]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

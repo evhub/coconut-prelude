@@ -1,0 +1,178 @@
+"""
+DataFrame.Internal.Types: the types of columns' elements, which are values here.
+
+They're Python's types, such as int, str, and Maybe[float]; typeName gives the
+names that Haskell has for them. An element of a Maybe's column is a Just or
+nothing, and a missing one may also be written None.
+"""
+import builtins as _builtins
+import typing as T
+from collections.abc import Mapping as _Mapping
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.util import _union_of, type_parts, unalias
+
+type Type = T.Any
+
+_NAMES: T.Mapping[T.Any, str] = fd{
+    int: "Int",
+    float: "Double",
+    str: "Text",
+    bool: "Bool",
+    bytes: "ByteString",
+    type(None): "()",
+    T.Any: "Any",
+}
+
+
+def isNullable(tp: Type) -> bool = type_parts(tp)[0] is Maybe
+
+
+def baseType(tp: Type) -> Type =
+    """
+    type family BaseType a
+    -- int for both int and Maybe[int]
+    """
+    type_parts(tp)[1][0] if isNullable(tp) and type_parts(tp)[1] else (
+        T.Any if isNullable(tp) else tp
+    )
+
+
+def nullable(tp: Type) -> Type =
+    """The type with missing values: Maybe[int] for both int and Maybe[int]."""
+    tp if isNullable(tp) else T.cast(T.Any, Maybe)[tp]
+
+
+def listOf(tp: Type) -> Type = T.cast(T.Any, _builtins.list)[tp]
+
+
+def elementType(tp: Type) -> Type =
+    """What a list's type has lists of."""
+    type_parts(tp)[1][0] if type_parts(tp)[1] else T.Any
+
+
+def isListType(tp: Type) -> bool =
+    type_parts(tp)[0] is _builtins.list
+
+
+def typeName(tp: Type) -> str =
+    """
+    columnTypeString :: Column -> String
+    -- what Haskell calls a type: typeName(Maybe[int]) is "Maybe Int"
+    """
+    _type_name(type_parts(tp)[0], type_parts(tp)[1], unalias(tp))
+
+
+case def _type_name:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> str
+    case(origin, _, _ if origin in _NAMES) = _NAMES[origin]
+    case(origin, (elem,), _ if origin is _builtins.list) = f"[{typeName(elem)}]"
+    case(origin, args, _ if origin is tuple and args) =
+        "(" + ",".join(map(typeName, args)) + ")"
+    case(
+        origin,
+        (key, value),
+        _,
+        if origin `isinstance` type and origin `issubclass` _Mapping
+    ) = f"Map {_argument(key)} {_argument(value)}"
+    case(origin, args, tp) = " ".join(
+        (getattr(origin ?? tp, "__name__", str(tp)).rstrip("_"),)
+        + tuple(map(_argument, args))
+    )
+
+
+def _argument(tp: Type) -> str:
+    """A type as an argument of another one."""
+    name = typeName(tp)
+    return f"({name})" if " " in name and name[0] not in "[(" else name
+
+
+case def typeOfValue:
+    """The type that an element has on its own."""
+    type(x: T.Any) -> Type
+    case(None) = T.cast(T.Any, Maybe)[T.Any]
+    case(Just(x)) = nullable(typeOfValue(x))
+    case(==nothing) = T.cast(T.Any, Maybe)[T.Any]
+    case(Left(x)) = T.cast(T.Any, Either)[typeOfValue(x), T.Any]
+    case(Right(x)) = T.cast(T.Any, Either)[T.Any, typeOfValue(x)]
+    case(x `isinstance` list) = listOf(commonType(x))
+    case(x if type(x) is tuple) = T.cast(T.Any, tuple)[tuple(map(typeOfValue, x))]
+    case(x `isinstance` _Mapping) =
+        T.cast(T.Any, _Mapping)[commonType(x.keys()), commonType(x.values())]
+    case(x) = _union_of(type(x)) ?? type(x)
+
+
+def commonType(xs: T.Any$[]) -> Type:
+    """
+    The type of a list of elements: float for ints and floats together, a Maybe
+    if any of them is missing, and Any if they have nothing in common.
+    """
+    types = list(dict.fromkeys(map(typeOfValue, xs)))
+    return reduce(_join, types) if types else T.Any
+
+
+case def _join:
+    type(a: Type, b: Type) -> Type
+    case(a, b if a == b) = a
+    case(a, b if isNullable(a) or isNullable(b)) =
+        nullable(_join_base(baseType(a), baseType(b), isNullable(a), isNullable(b)))
+    case(a, b if {a, b} == {int, float}) = float
+    case(a, b if isListType(a) and isListType(b)) =
+        listOf(_join_any(elementType(a), elementType(b)))
+    case(a, b if type_parts(a)[0] is type_parts(b)[0] is Either) =
+        T.cast(T.Any, Either)[tuple(
+            _join_any(x, y) for x, y in zip(type_parts(a)[1], type_parts(b)[1])
+        )]
+    case(_, _) = T.Any
+
+
+def _join_base(a: Type, b: Type, missing_a: bool, missing_b: bool) -> Type =
+    """The type in a Maybe, where nothing on its own has an unknown one."""
+    b if a is T.Any and missing_a else a if b is T.Any and missing_b else _join(a, b)
+
+
+def _join_any(a: Type, b: Type) -> Type =
+    """The same, where Any stands for a type that isn't known yet."""
+    b if a is T.Any else a if b is T.Any else _join(a, b)
+
+
+case def conform:
+    """An element as the type that its column has."""
+    type(tp: Type, x: T.Any) -> T.Any
+    case(tp, x if isNullable(tp)) = _conform_maybe(baseType(tp), x)
+    case(==float, x `isinstance` int if not x `isinstance` bool) = float(x)
+    case(_, x) = x
+
+
+case def _conform_maybe:
+    type(tp: Type, x: T.Any) -> Maybe[T.Any]
+    case(_, None) = nothing
+    case(_, ==nothing) = nothing
+    case(tp, Just(x)) = Just(conform(tp, x))
+    case(tp, x) = Just(conform(tp, x))
+
+
+def sameType(a: Type, b: Type) -> bool =
+    """Whether a column of the one type can be used as the other, where Any is unknown."""
+    a == b or a is T.Any or b is T.Any or (
+        type_parts(a)[0] == type_parts(b)[0]
+        and len(type_parts(a)[1]) == len(type_parts(b)[1]) > 0
+        and all(
+            sameType(x, y) for x, y in zip(type_parts(a)[1], type_parts(b)[1])
+        )
+    )
+
+
+__all__ = [
+    "baseType",
+    "commonType",
+    "conform",
+    "elementType",
+    "isListType",
+    "isNullable",
+    "listOf",
+    "nullable",
+    "sameType",
+    "Type",
+    "typeName",
+    "typeOfValue",
+]

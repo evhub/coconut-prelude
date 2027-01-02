@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5b4e7ac
+# __coconut_hash__ = 0x27397c85
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Conduit/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -328,11 +328,11 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #139 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_caching)  #139 (line in Coconut source)
 
 
-def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #154 (line in Coconut source)
+def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #154 (line in Coconut source)
     if TYPE_CHECKING:  #154 (line in Coconut source)
         directory = _coconut.typing.cast(_coconut.typing.Any, None)  #154 (line in Coconut source)
     else:  #154 (line in Coconut source)
-        try: directory = _coconut_lambda_locals_0['directory'] if 'directory' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #154 (line in Coconut source)
+        try: directory = _coconut_lambda_refs_0()[0]()  #154 (line in Coconut source)
         except _coconut.NameError: pass  #154 (line in Coconut source)
     if TYPE_CHECKING:  #154 (line in Coconut source)
         _coconut_lambda_0 = (  #156 (line in Coconut source)
@@ -383,7 +383,7 @@ sinkCacheLength: Sink[bytes, (_coconut.typing.Tuple[int, Source[bytes]])] = _run
         _Under(_caching(handle, 0), _Then(lambda length: (  #156 (line in Coconut source)
             _run(liftIO(_IO.hClose(handle)), lambda _: (  #157 (line in Coconut source)
                 _Return((length, _then(sourceFile(path), lambda: _Action(release(key)))))))))))) for  #158 (line in Coconut source)
-    [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #155 (line in Coconut source)
+    [key, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [path, handle] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: directory, )))))))  #155 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #154 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8ea6a76d
+# __coconut_hash__ = 0xdc15e449
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Text/URI/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1152,23 +1152,25 @@ else:  #394 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[0]  #400 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_6, URI if TYPE_CHECKING or _coconut_type(URI) is _coconut_type else _coconut_checkable(URI)):  #400 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, URI, 'URI', 5)  #400 (line in Coconut source)
-                    if (_coconut_match_temp_7 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_7[2]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_7[2], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_7[2], "ndim", 1) != 0))):  #400 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #400 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut_match_temp_7[0]  #400 (line in Coconut source)
                         _coconut_match_temp_9 = _coconut_match_temp_7[1]  #400 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut.list(_coconut_match_temp_7[2])  #400 (line in Coconut source)
-                        if (_coconut.isinstance(_coconut_match_temp_8, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))) and (_coconut.isinstance(_coconut_match_temp_9, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left))) and (_coconut.len(_coconut_match_temp_10) >= 1):  #400 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_temp_7[2]  #400 (line in Coconut source)
+                        if (_coconut.isinstance(_coconut_match_temp_8, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))) and (_coconut.isinstance(_coconut_match_temp_9, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left))) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_10) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_10, "ndim", 1) != 0))):  #400 (line in Coconut source)
                             _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #400 (line in Coconut source)
                             _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_9, Left, 'Left', 1)  # type: _coconut_matched_fields  #400 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut_match_temp_10[0]  #400 (line in Coconut source)
-                            if (_coconut_match_temp_11 is not None) and (_coconut_match_temp_12 is not None) and (_coconut_match_temp_12[0] == False) and (_coconut.isinstance(_coconut_match_temp_13, RText if TYPE_CHECKING or _coconut_type(RText) is _coconut_type else _coconut_checkable(RText))):  #400 (line in Coconut source)
-                                _coconut_match_temp_14 = _coconut_match_data_fields(_coconut_match_temp_13, RText, 'RText', 2)  #400 (line in Coconut source)
-                                _coconut_match_temp_15 = _coconut_match_temp_10[1:]  #400 (line in Coconut source)
-                                if _coconut_match_temp_14 is not None:  #400 (line in Coconut source)
-                                    _coconut_match_set_name_text = _coconut_match_temp_14[0]  #400 (line in Coconut source)
-                                    _coconut_match_set_name_spelling = _coconut_match_temp_14[1]  #400 (line in Coconut source)
-                                    _coconut_match_set_name_rest = _coconut_match_temp_15  #400 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #400 (line in Coconut source)
-                                        _coconut_match_check_1 = True  #400 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut.list(_coconut_match_temp_10) if TYPE_CHECKING or _coconut_type(_coconut_match_temp_10) is not _coconut.list else _coconut_match_temp_10  #400 (line in Coconut source)
+                            if (_coconut_match_temp_11 is not None) and (_coconut_match_temp_12 is not None) and (_coconut_match_temp_12[0] == False) and (_coconut.len(_coconut_match_temp_13) >= 1):  #400 (line in Coconut source)
+                                _coconut_match_temp_14 = _coconut_match_temp_13[0]  #400 (line in Coconut source)
+                                if _coconut.isinstance(_coconut_match_temp_14, RText if TYPE_CHECKING or _coconut_type(RText) is _coconut_type else _coconut_checkable(RText)):  #400 (line in Coconut source)
+                                    _coconut_match_temp_15 = _coconut_match_data_fields(_coconut_match_temp_14, RText, 'RText', 2)  #400 (line in Coconut source)
+                                    _coconut_match_temp_16 = _coconut_match_temp_13[1:]  #400 (line in Coconut source)
+                                    if _coconut_match_temp_15 is not None:  #400 (line in Coconut source)
+                                        _coconut_match_set_name_text = _coconut_match_temp_15[0]  #400 (line in Coconut source)
+                                        _coconut_match_set_name_spelling = _coconut_match_temp_15[1]  #400 (line in Coconut source)
+                                        _coconut_match_set_name_rest = _coconut_match_temp_16  #400 (line in Coconut source)
+                                        if not _coconut_match_kwargs:  #400 (line in Coconut source)
+                                            _coconut_match_check_1 = True  #400 (line in Coconut source)
                             elif not TYPE_CHECKING and _coconut_match_temp_11 is None:  #400 (line in Coconut source)
                                 _coconut_match_check_1 = None  #400 (line in Coconut source)
                                 _coconut_match_left_out_0 = (_coconut_match_temp_8, Nothing, 'Nothing', 0, ())  #400 (line in Coconut source)
@@ -1176,15 +1178,15 @@ else:  #394 (line in Coconut source)
                 text = _coconut_match_set_name_text  #400 (line in Coconut source)
                 spelling = _coconut_match_set_name_spelling  #400 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #400 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7[2], _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7[2], _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_7[2], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_7[2], _coconut.str_like_types))):  #400 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types))):  #400 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(URI(Nothing(), Left(==False), [RText(text, spelling), *rest], _, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #400 (line in Coconut source)
 
                 return (RText(text, spelling.replace(":", "%3A")), *rest)  #401 (line in Coconut source)
 
         if not _coconut_match_check_1:  #402 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("uri" in _coconut_match_kwargs)):  #402 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("uri")  #402 (line in Coconut source)
-                _coconut_match_set_name_uri = _coconut_match_temp_16  #402 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("uri")  #402 (line in Coconut source)
+                _coconut_match_set_name_uri = _coconut_match_temp_17  #402 (line in Coconut source)
                 if not _coconut_match_kwargs:  #402 (line in Coconut source)
                     _coconut_match_check_1 = True  #402 (line in Coconut source)
             if _coconut_match_check_1:  #402 (line in Coconut source)

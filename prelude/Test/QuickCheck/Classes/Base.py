@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x896394db
+# __coconut_hash__ = 0xd425a824
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Test/QuickCheck/Classes/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1243,13 +1243,13 @@ def monadZipLaws(tp: Values, observe: _coconut.typing.Callable[[T.Any], T.Any]=i
     monadZipLaws :: (MonadZip f, forall a. (Eq, Show, Arbitrary) a => (Eq, Show, Arbitrary) (f a)) => proxy f -> Laws
     """  #847 (line in Coconut source)
     _coconut_where_of_ints_5 = _holding(tp, int)  #857 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #858 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #858 (line in Coconut source)
         if TYPE_CHECKING:  #858 (line in Coconut source)
             f = g = _coconut.typing.cast(_coconut.typing.Any, None)  #858 (line in Coconut source)
         else:  #858 (line in Coconut source)
-            try: f = _coconut_lambda_locals_0['f'] if 'f' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #858 (line in Coconut source)
+            try: f = _coconut_lambda_refs_0()[0]()  #858 (line in Coconut source)
             except _coconut.NameError: pass  #858 (line in Coconut source)
-            try: g = _coconut_lambda_locals_0['g'] if 'g' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #858 (line in Coconut source)
+            try: g = _coconut_lambda_refs_0()[1]()  #858 (line in Coconut source)
             except _coconut.NameError: pass  #858 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #858 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #858 (line in Coconut source)
@@ -1277,7 +1277,7 @@ def monadZipLaws(tp: Values, observe: _coconut.typing.Callable[[T.Any], T.Any]=i
             return (f(x), g(y))  #858 (line in Coconut source)
 
         return _coconut_lambda_0  #858 (line in Coconut source)
-    _coconut_where_on_both_0 = lambda f, g: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: f, lambda: g, ))))  #858 (line in Coconut source)
+    _coconut_where_on_both_0 = lambda f, g: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: f, lambda: g, ))))  #858 (line in Coconut source)
 
 
     return Laws("MonadZip", [  #848 (line in Coconut source)

@@ -40,16 +40,15 @@ from prelude.Math.Combinat.Tableaux import *  # NOQA (re-exported)
 from prelude.Math.Combinat.Trees import *  # NOQA (re-exported)
 from prelude.Math.Combinat.Tuples import *  # NOQA (re-exported)
 
-__all__ = [
-    *_ASCII.__all__,
-    *_Compositions.__all__,
-    *_LatticePaths.__all__,
-    *_Numbers.__all__,
-    *_Partitions.__all__,
-    *_Permutations.__all__,
-    *_Sets.__all__,
-    *_Sign.__all__,
-    *_Tableaux.__all__,
-    *_Trees.__all__,
-    *_Tuples.__all__,
-]
+__all__ = []
+__all__.extend(_ASCII.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Compositions.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LatticePaths.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Numbers.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Partitions.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Permutations.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Sets.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Sign.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Tableaux.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Trees.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Tuples.__all__)  # NOQA (re-exported; pyright reads this form)

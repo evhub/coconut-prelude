@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x81515b98
+# __coconut_hash__ = 0xa2aa2edc
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_fitspec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -307,11 +307,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_verbose)  #126 (line in Co
 
 
 def test_the_original_has_to_have_the_properties(capsys: T.Any) -> None:  #146 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #147 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #147 (line in Coconut source)
         if TYPE_CHECKING:  #147 (line in Coconut source)
             size = _coconut.typing.cast(_coconut.typing.Any, None)  #149 (line in Coconut source)
         else:  #149 (line in Coconut source)
-            try: size = _coconut_lambda_locals_0['size'] if 'size' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #149 (line in Coconut source)
+            try: size = _coconut_lambda_refs_0()[0]()  #149 (line in Coconut source)
             except _coconut.NameError: pass  #149 (line in Coconut source)
         def _coconut_lambda_8(xs: _coconut.typing.Sequence[int]):  #149 (line in Coconut source)
             return size(xs) == 0  #149 (line in Coconut source)
@@ -325,7 +325,7 @@ def test_the_original_has_to_have_the_properties(capsys: T.Any) -> None:  #146 (
     _coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[_coconut.typing.Sequence[int]], int]  #147 (line in Coconut source)
     unIO(  #147 (line in Coconut source)
         report(  #148 (line in Coconut source)
-            len, lambda size: [property(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: size, )))),], _coconut.Annotated['_coconut.typing.Callable[[_coconut.typing.Sequence[int]], int]', _coconut_type_expr_3]))  #149 (line in Coconut source)
+            len, lambda size: [property(_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: size, )))),], _coconut.Annotated['_coconut.typing.Callable[[_coconut.typing.Sequence[int]], int]', _coconut_type_expr_3]))  #149 (line in Coconut source)
     assert capsys.readouterr().out == (  #152 (line in Coconut source)
         "ERROR: The original function-set does not follow property set for 1000 tests\n"  #153 (line in Coconut source)
         + "Counter-example to property 1:  [0]\n"  #154 (line in Coconut source)
@@ -388,11 +388,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_several_functions)  #165 (
 
 
 def test_extra_mutants(capsys: T.Any) -> None:  #200 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #201 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #201 (line in Coconut source)
         if TYPE_CHECKING:  #201 (line in Coconut source)
             plus = _coconut.typing.cast(_coconut.typing.Any, None)  #201 (line in Coconut source)
         else:  #206 (line in Coconut source)
-            try: plus = _coconut_lambda_locals_1['plus'] if 'plus' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #206 (line in Coconut source)
+            try: plus = _coconut_lambda_refs_1()[0]()  #206 (line in Coconut source)
             except _coconut.NameError: pass  #206 (line in Coconut source)
         def _coconut_lambda_11(x: int, y: int):  #206 (line in Coconut source)
             return plus(x, y) == plus(y, x)  #206 (line in Coconut source)
@@ -402,11 +402,11 @@ def test_extra_mutants(capsys: T.Any) -> None:  #200 (line in Coconut source)
 
 
         return _coconut_lambda_11  #201 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #201 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #201 (line in Coconut source)
         if TYPE_CHECKING:  #201 (line in Coconut source)
             plus = _coconut.typing.cast(_coconut.typing.Any, None)  #201 (line in Coconut source)
         else:  #207 (line in Coconut source)
-            try: plus = _coconut_lambda_locals_2['plus'] if 'plus' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #207 (line in Coconut source)
+            try: plus = _coconut_lambda_refs_2()[0]()  #207 (line in Coconut source)
             except _coconut.NameError: pass  #207 (line in Coconut source)
         def _coconut_lambda_12(x: int):  #207 (line in Coconut source)
             return plus(x, 0) == x  #207 (line in Coconut source)
@@ -422,8 +422,8 @@ def test_extra_mutants(capsys: T.Any) -> None:  #200 (line in Coconut source)
         fixargs(20, 20)._replace(rows=9),  #203 (line in Coconut source)
         (_coconut.operator.add),  #204 (line in Coconut source)
         (lambda plus: [  #205 (line in Coconut source)
-            property(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: plus, )))),  #206 (line in Coconut source)
-            property(_coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: plus, ))))]), _coconut.Annotated['_coconut.typing.Callable[[int, int], int]', _coconut_type_expr_5],  #207 (line in Coconut source)
+            property(_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: plus, )))),  #206 (line in Coconut source)
+            property(_coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: plus, ))))]), _coconut.Annotated['_coconut.typing.Callable[[int, int], int]', _coconut_type_expr_5],  #207 (line in Coconut source)
         [max, lambda x, y: x + y + (x * y > 50), lambda x, y: (x if x else y)])  #210 (line in Coconut source)
     assert "for each of 23 mutant variations." in shown, TYPE_CHECKING or _coconut_assert_msg('"for each of 23 mutant variations." in shown', 'shown', shown)  #212 (line in Coconut source)
     # (the one that differs for large numbers survives)
@@ -441,11 +441,11 @@ def test_types_from_annotations() -> None:  #218 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(double, None, lambda: {"int": lambda: int})  #219 (line in Coconut source)
 
 
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #220 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #220 (line in Coconut source)
         if TYPE_CHECKING:  #220 (line in Coconut source)
             f = _coconut.typing.cast(_coconut.typing.Any, None)  #220 (line in Coconut source)
         else:  #220 (line in Coconut source)
-            try: f = _coconut_lambda_locals_3['f'] if 'f' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #220 (line in Coconut source)
+            try: f = _coconut_lambda_refs_3()[0]()  #220 (line in Coconut source)
             except _coconut.NameError: pass  #220 (line in Coconut source)
         def _coconut_lambda_13(x: int):  #220 (line in Coconut source)
             return f(x) % 2 == 0  #220 (line in Coconut source)
@@ -455,7 +455,7 @@ def test_types_from_annotations() -> None:  #218 (line in Coconut source)
 
 
         return _coconut_lambda_13  #220 (line in Coconut source)
-    results = getResults(double, lambda f: [property(_coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: f, )))),], 50, 50)  #220 (line in Coconut source)
+    results = getResults(double, lambda f: [property(_coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: f, )))),], 50, 50)  #220 (line in Coconut source)
     assert results[0].sets == [[1,],]  #221 (line in Coconut source)
     assert results[0].totalMutants == 50, TYPE_CHECKING or _coconut_assert_msg('results[0].totalMutants == 50', 'results[0].totalMutants', results[0].totalMutants)  #222 (line in Coconut source)
     assert all((results[0].survivors[0](x) % 2 == 0 for x in range(9)))  #223 (line in Coconut source)

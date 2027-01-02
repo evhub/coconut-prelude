@@ -1,0 +1,90 @@
+r"""
+Language.Preprocessor.Unlit: the program in a literate one, where its lines
+start with > or are between \begin{code} and \end{code}, and all else is text.
+
+    unlit("a.lhs", "Some text.\n\n> x = 1\n")     # "\n\n  x = 1\n"
+"""
+
+import re
+
+from prelude.base.types import error
+
+
+union _Line:
+    data _Program(text: str)
+    data _Blank()
+    data _Comment()
+    data _Include(line: int, file: str)
+    data _Pre(text: str)
+
+
+_INCLUDE = re.compile(r"\s*([0-9]+)(?:\s+(.*))?$")
+
+
+case def _line:
+    type(text: str) -> _Line
+    case(">" + text) = _Program(" " + text)
+    case("#" + text) =
+        _Pre(text) if found is None else _Include(int(found[1]), found[2] ?? "") where:
+            found = _INCLUDE.match(text)
+    case(text) = _Comment() if text.strip() else _Blank()
+
+
+def _classified(so_far: (bool; _Line), text: str) -> (bool; _Line) =
+    """What a line is, and whether the next ones are part of a block of code."""
+    (
+        (not text.startswith("\\end{code}"), _Program(text))
+        if so_far[0] and not text.startswith("\\end{code}")
+        else (False, _Blank()) if so_far[0]
+        else (True, _Blank()) if text == "\\begin{code}"
+        else (False, _line(text))
+    )
+
+
+case def _shown:
+    type(line: _Line) -> str
+    case(_Program(text)) = text
+    case(_Pre(text)) = "#" + text
+    case(_Include(n, file)) = f"# {n} {file}"
+    case(_) = ""
+
+
+def _what(line: _Line) -> str? = (
+    "program"
+    if line `isinstance` _Program
+    else "comment"
+    if line `isinstance` _Comment
+    else None
+)
+
+
+def unlit(file: str, text: str) -> str =
+    """
+    unlit :: FilePath -> String -> String
+    -- an empty line for each that's text, which can't be next to the program
+    """
+    "".join(_shown(line) + "\n" for line in lines) if wrong is None else error(
+        (f"In file {file} at line" if file not in ("", '""') else "Line")
+        + " {}: {} line before {} line.\n".format(*wrong)
+    ) where:
+        lines = (
+            [*scan(_classified, re.split(r"\r\n|\r|\n", text), (False, _Blank()))][1:]
+            |> map$(.[1])
+            |> list
+        )
+        kept = [
+            (i, _what(line)) for i, line in enumerate(lines, 1)
+            if not line `isinstance` (_Include, _Pre)
+        ]
+        wrong = next(
+            (
+                (i - 1, a, b) for (_, a), (i, b) in windowsof(2, kept)
+                if a is not None and b is not None and a != b
+            ),
+            None,
+        )
+
+
+__all__ = [
+    "unlit",
+]

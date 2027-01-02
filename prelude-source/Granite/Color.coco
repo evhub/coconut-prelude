@@ -1,0 +1,181 @@
+"""
+Granite.Color: the sixteen colors of a terminal, and any others, which a terminal
+shows as the one that's nearest.
+"""
+
+import string
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Read)
+data Color(red: int, green: int, blue: int):
+    """
+    data Color = Color Word8 Word8 Word8
+    """
+
+
+Black = Color(0x2C, 0x3E, 0x50)
+Red = Color(0xC0, 0x39, 0x2B)
+Green = Color(0x27, 0xAE, 0x60)
+Yellow = Color(0xF3, 0x9C, 0x12)
+Blue = Color(0x29, 0x80, 0xB9)
+Magenta = Color(0x8E, 0x44, 0xAD)
+Cyan = Color(0x16, 0xA0, 0x85)
+White = Color(0xEC, 0xF0, 0xF1)
+BrightBlack = Color(0x7F, 0x8C, 0x8D)
+BrightRed = Color(0xE7, 0x4C, 0x3C)
+BrightGreen = Color(0x2E, 0xCC, 0x71)
+BrightYellow = Color(0xF1, 0xC4, 0x0F)
+BrightBlue = Color(0x34, 0x98, 0xDB)
+BrightMagenta = Color(0x9B, 0x59, 0xB6)
+BrightCyan = Color(0x1A, 0xBC, 0x9C)
+BrightWhite = Color(0xBD, 0xC3, 0xC7)
+Default = Color(0x55, 0x55, 0x55)
+
+_NORMAL = (Black, Red, Green, Yellow, Blue, Magenta, Cyan, White)
+_BRIGHT = (
+    BrightBlack,
+    BrightRed,
+    BrightGreen,
+    BrightYellow,
+    BrightBlue,
+    BrightMagenta,
+    BrightCyan,
+    BrightWhite,
+)
+_CODES = fd{
+    **dict(zip(_NORMAL, range(30, 38))),
+    **dict(zip(_BRIGHT, range(90, 98))),
+    Default: 39,
+}
+
+# what terminals usually show for each
+_SHOWN: T.Mapping[Color, (int; int; int)] = fd{
+    Black: (0, 0, 0),
+    Red: (170, 0, 0),
+    Green: (0, 170, 0),
+    Yellow: (170, 85, 0),
+    Blue: (0, 0, 170),
+    Magenta: (170, 0, 170),
+    Cyan: (0, 170, 170),
+    White: (170, 170, 170),
+    BrightBlack: (85, 85, 85),
+    BrightRed: (255, 85, 85),
+    BrightGreen: (85, 255, 85),
+    BrightYellow: (255, 255, 85),
+    BrightBlue: (85, 85, 255),
+    BrightMagenta: (255, 85, 255),
+    BrightCyan: (85, 255, 255),
+    BrightWhite: (255, 255, 255),
+}
+
+
+def ansiCode(color: Color) -> int =
+    """
+    ansiCode :: Color -> Int
+    -- the number that sets it as a terminal's foreground color
+    """
+    _CODES.get(color) ?? _CODES[nearestColor(color)]
+
+
+def nearestColor(color: Color) -> Color =
+    """The terminal's color that looks most like one."""
+    min(_SHOWN, key=c => sum((a - b) ** 2 for a, b in zip(_SHOWN[c], color)))
+
+
+def ansiOn(color: Color) -> str =
+    """
+    ansiOn :: Color -> Text
+    """
+    f"\x1b[{ansiCode(color)}m"
+
+
+#: ansiOff :: Text
+ansiOff = "\x1b[0m"
+
+
+def paint(color: Color, char: str) -> str =
+    """
+    paint :: Color -> Char -> Text
+    """
+    " " if char == " " else ansiOn(color) + char + ansiOff
+
+
+def colorHex(color: Color) -> str =
+    """
+    colorHex :: Color -> Text
+    -- such as "#3498db"
+    """
+    "#" + "".join(f"{c:02x}" for c in color)
+
+
+def parseHex(text: str) -> Maybe[Color] =
+    """
+    parseHex :: Text -> Maybe Color
+    """
+    (
+        Just(Color(*(int(digits[i : i + 2], 16) for i in (0, 2, 4))))
+        if len(digits) == 6 and all(c in string.hexdigits for c in digits)
+        else nothing
+    ) where:
+        digits = text.lstrip("#")
+
+
+#: paletteColors :: [Color]
+#: -- for series, one after the other
+paletteColors: Color[] = (
+    BrightBlue,
+    BrightMagenta,
+    BrightCyan,
+    BrightGreen,
+    BrightYellow,
+    BrightRed,
+    BrightWhite,
+    BrightBlack,
+)
+
+#: pieColors :: [Color]
+pieColors: Color[] = (
+    BrightRed,
+    BrightGreen,
+    BrightYellow,
+    BrightBlue,
+    BrightMagenta,
+    BrightCyan,
+    BrightWhite,
+    BrightBlack,
+)
+
+
+__all__ = [
+    "ansiCode",
+    "ansiOff",
+    "ansiOn",
+    "Black",
+    "Blue",
+    "BrightBlack",
+    "BrightBlue",
+    "BrightCyan",
+    "BrightGreen",
+    "BrightMagenta",
+    "BrightRed",
+    "BrightWhite",
+    "BrightYellow",
+    "Color",
+    "colorHex",
+    "Cyan",
+    "Default",
+    "Green",
+    "Magenta",
+    "nearestColor",
+    "paint",
+    "paletteColors",
+    "parseHex",
+    "pieColors",
+    "Red",
+    "White",
+    "Yellow",
+]

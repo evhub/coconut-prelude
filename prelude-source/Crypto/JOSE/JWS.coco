@@ -42,6 +42,7 @@ from prelude.Crypto.JOSE.Types import (
 import prelude.Data.Aeson as _A
 from prelude.Data.ByteArray import ByteArrayAccess, convert
 from prelude.Data.Functor.Identity import Identity
+from prelude.Data.X509 import SignedCertificate
 
 
 type _Param[A] = Maybe[HeaderParam[A]]
@@ -492,11 +493,6 @@ async def _validated(
 
 
 __all__ = [
-    *_Compact.__all__,
-    *_Error.__all__,
-    *_Header.__all__,
-    *_Algs.__all__,
-    *_JWK.__all__,
     "JWSHeader",
     "newJWSHeader",
     "newJWSHeaderProtected",
@@ -521,3 +517,8 @@ __all__ = [
     "verifyJWS_",
     "verifyJWSWithPayload",
 ]
+__all__.extend(_Compact.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Error.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Header.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Algs.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_JWK.__all__)  # NOQA (re-exported; pyright reads this form)

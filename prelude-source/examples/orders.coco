@@ -1,0 +1,97 @@
+"""
+What a shop sells: a report from a CSV file of its orders, with tables and charts in
+the terminal.
+
+    python -m prelude.examples.orders orders.csv
+
+The file has a line for each order, like
+
+    day,region,product,price,amount
+    2026-01-02,north,tea,4.5,3
+    2026-01-02,south,coffee,,2
+
+where a price that's missing is taken to be what the product usually costs.
+"""
+import prelude.DataFrame as D
+import prelude.DataFrame.Functions as F
+from prelude import IO, Just, Unit, do, putStrLn
+from prelude.base.io import unIO
+from prelude.DataFrame.Operators import as_
+from prelude.Granite import defPlot
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+
+
+price, amount, earned = F.maybeDouble("price"), F.int("amount"), F.double("earned")
+product, region = F.text("product"), F.text("region")
+usual = F.over(["product"], F.fromMaybe(0.0, F.medianMaybe(price)))
+
+
+def completed(orders: D.DataFrame) -> D.DataFrame =
+    """Orders with all of their prices, and what each earned."""
+    (
+        orders
+        |> D.derive$("price", F.ifThenElse(F.isJust(price), F.fromJust(price), usual))
+        |> D.derive$("earned", F.double("price") * F.toDouble(amount))
+    )
+
+
+def by_product(orders: D.DataFrame) -> D.DataFrame =
+    """The products that earned the most, and their shares of it all."""
+    (
+        orders
+        |> D.groupBy$(["product"])
+        |> D.aggregate$([
+            F.sum(amount) `as_` "sold",
+            F.sum(earned) `as_` "earned",
+        ])
+        |> D.derive$("share", earned / F.sum(earned))
+        |> D.sortBy$([D.Desc(earned)])
+    )
+
+
+def best_by_region(orders: D.DataFrame) -> D.DataFrame =
+    """What earned the most in each region."""
+    (
+        orders
+        |> D.groupBy$(["region", "product"])
+        |> D.aggregate$([F.sum(earned) `as_` "earned"])
+        |> D.filter$(earned `F.eq` F.over(["region"], F.maximum(earned)))
+        |> D.sortBy$([D.Asc(region)])
+    )
+
+
+def report(orders: D.DataFrame) -> str:
+    """All of it, as text."""
+    complete = completed(orders)
+    money = [
+        D.formatColFloat("earned", D.Fixed(2)),
+        D.formatColFloat("share", D.Percent(0)),
+    ]
+    chart = D.mkBar("product")._replace(
+        y=Just("earned"), topN=Just(5), plot=defPlot._replace(heightChars=8)
+    )
+    return "\n\n".join([
+        D.toTextWith(money, by_product(complete)),
+        D.toTextWith(money, best_by_region(complete)),
+        D.barChart(chart, complete),
+    ])
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    if len(args) != 1:
+        return die("Which file? (python -m prelude.examples.orders orders.csv)")
+    orders = await D.readCsv(args[0])
+    missing = {"region", "product", "price", "amount"} - {*D.columnNames(orders)}
+    if missing:
+        return die("The file has no column for " + ", ".join(sorted(missing)))
+    return putStrLn(report(orders))
+
+
+if __name__ == "__main__":
+    main() |> unIO
+
+
+__all__ = ["best_by_region", "by_product", "completed", "main", "report"]

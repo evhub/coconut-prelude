@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeaab2d2d
+# __coconut_hash__ = 0x3907ef33
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/LibPQ/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -653,11 +653,11 @@ def execPrepared(  #386 (line in Coconut source)
     """
     execPrepared :: Connection -> ByteString -> [Maybe (ByteString, Format)] -> Format -> IO (Maybe Result)
     """  #394 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #395 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #395 (line in Coconut source)
         if TYPE_CHECKING:  #395 (line in Coconut source)
             param = _coconut.typing.cast(_coconut.typing.Any, None)  #397 (line in Coconut source)
         else:  #395 (line in Coconut source)
-            try: param = _coconut_lambda_locals_0['param'] if 'param' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #395 (line in Coconut source)
+            try: param = _coconut_lambda_refs_0()[0]()  #395 (line in Coconut source)
             except _coconut.NameError: pass  #395 (line in Coconut source)
         if TYPE_CHECKING:  #395 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #397 (line in Coconut source)
@@ -690,7 +690,7 @@ def execPrepared(  #386 (line in Coconut source)
         return _coconut_lambda_1  #395 (line in Coconut source)
     return _coconut_tail_call_of(_io)(lambda: conn.ask(_bind_and_run(  #395 (line in Coconut source)
         name.encode(),  #396 (line in Coconut source)
-        [fmap((((lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: param, ))))), param) for param in params],  #397 (line in Coconut source)
+        [fmap((((lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: param, ))))), param) for param in params],  #397 (line in Coconut source)
         resultFormat)))  #398 (line in Coconut source)
 
 

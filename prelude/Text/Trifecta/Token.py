@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d59e782
+# __coconut_hash__ = 0x2c62a15b
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Text/Trifecta/Token.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -436,13 +436,13 @@ _exponent: Parser[Scientific] = ((_coconut_op_U3c_U3f_U3e)((_coconut_op_U2a_U3e)
         lambda n: _scientific(1, n))),  #227 (line in Coconut source)
     "exponent"))  #228 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #225 (line in Coconut source)
-def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #230 (line in Coconut source)
+def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #230 (line in Coconut source)
     if TYPE_CHECKING:  #230 (line in Coconut source)
         part = power = _coconut.typing.cast(_coconut.typing.Any, None)  #230 (line in Coconut source)
     else:  #233 (line in Coconut source)
-        try: part = _coconut_lambda_locals_0['part'] if 'part' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #233 (line in Coconut source)
+        try: part = _coconut_lambda_refs_0()[0]()  #233 (line in Coconut source)
         except _coconut.NameError: pass  #233 (line in Coconut source)
-        try: power = _coconut_lambda_locals_0['power'] if 'power' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #233 (line in Coconut source)
+        try: power = _coconut_lambda_refs_0()[1]()  #233 (line in Coconut source)
         except _coconut.NameError: pass  #233 (line in Coconut source)
     def _coconut_lambda_0(n: int):  #233 (line in Coconut source)
         return (n + part) * power  #233 (line in Coconut source)
@@ -453,11 +453,11 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
 
     return _coconut_lambda_0  #230 (line in Coconut source)
 
-def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #230 (line in Coconut source)
+def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #230 (line in Coconut source)
     if TYPE_CHECKING:  #230 (line in Coconut source)
         power = _coconut.typing.cast(_coconut.typing.Any, None)  #230 (line in Coconut source)
     else:  #236 (line in Coconut source)
-        try: power = _coconut_lambda_locals_1['power'] if 'power' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #236 (line in Coconut source)
+        try: power = _coconut_lambda_refs_1()[0]()  #236 (line in Coconut source)
         except _coconut.NameError: pass  #236 (line in Coconut source)
     def _coconut_lambda_1(n: int):  #236 (line in Coconut source)
         return n * power  #236 (line in Coconut source)
@@ -471,8 +471,8 @@ def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):
 _fractionAndExponent: Parser[T.Any] = ((_coconut_op_U3c_U7c_U3e)(  #230 (line in Coconut source)
     _fraction.__bind__(  #231 (line in Coconut source)
         lambda part: option(_scientific(1, 0), _exponent).__fmap__(  #232 (line in Coconut source)
-            lambda power: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: part, lambda: power, )))))),  #233 (line in Coconut source)
-    _exponent.__fmap__(lambda power: (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: power, )))))))  #236 (line in Coconut source)
+            lambda power: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: part, lambda: power, )))))),  #233 (line in Coconut source)
+    _exponent.__fmap__(lambda power: (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: power, )))))))  #236 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #230 (line in Coconut source)
 _floating: Parser[Scientific] = decimal.__bind__(  #238 (line in Coconut source)
     lambda n: _fractionAndExponent.__fmap__(lambda f: f(n)))  #239 (line in Coconut source)

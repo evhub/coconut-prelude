@@ -49,7 +49,6 @@ basefont = leaf("basefont", False)
 
 
 __all__ = [
-    *_Base.__all__,
     "applet",
     "center",
     "dir",
@@ -62,3 +61,4 @@ __all__ = [
     "u",
     "basefont",
 ]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

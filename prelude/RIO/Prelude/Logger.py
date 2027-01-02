@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x466aff4a
+# __coconut_hash__ = 0x2be0d819
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1095,11 +1095,11 @@ def newLogFunc(options: LogOptions) -> IO[(_coconut.typing.Tuple[LogFunc, IO[Uni
     -- a LogFunc, and what to do when it's done with. Better to use
     --  withLogFunc, unless its form doesn't fit
     """  #430 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #431 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #431 (line in Coconut source)
         if TYPE_CHECKING:  #431 (line in Coconut source)
             var = _coconut.typing.cast(_coconut.typing.Any, None)  #431 (line in Coconut source)
         else:  #431 (line in Coconut source)
-            try: var = _coconut_lambda_locals_0['var'] if 'var' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #431 (line in Coconut source)
+            try: var = _coconut_lambda_refs_0()[0]()  #431 (line in Coconut source)
             except _coconut.NameError: pass  #431 (line in Coconut source)
         if TYPE_CHECKING:  #431 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #435 (line in Coconut source)
@@ -1131,7 +1131,7 @@ def newLogFunc(options: LogOptions) -> IO[(_coconut.typing.Tuple[LogFunc, IO[Uni
         return _coconut_tail_call_of(newMVar(_nothing_stuck).__fmap__)(lambda var: (  #432 (line in Coconut source)
                 _sticky_log_func(options, var),  #433 (line in Coconut source)
                 takeMVar(var).__bind__(  #434 (line in Coconut source)
-                    (((lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: var, ))))))))  #435 (line in Coconut source)
+                    (((lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: var, ))))))))  #435 (line in Coconut source)
     return _coconut_tail_call_of(IO.__pure__)((  #439 (line in Coconut source)
             LogFunc(  #440 (line in Coconut source)
                 lambda stack, src, level, msg: _log_simply(options)(  #441 (line in Coconut source)

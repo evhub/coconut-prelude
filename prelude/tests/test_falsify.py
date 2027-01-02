@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56246ffb
+# __coconut_hash__ = 0x63db62f2
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_falsify.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1594,11 +1594,11 @@ def test_marked() -> None:  #548 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ([(i, x), (j, y)])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #558 (line in Coconut source)
             return i < j and {x, y} == {0, 1}  #559 (line in Coconut source)
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #558 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #558 (line in Coconut source)
         if TYPE_CHECKING:  #558 (line in Coconut source)
             xs = _coconut.typing.cast(_coconut.typing.Any, None)  #560 (line in Coconut source)
         else:  #558 (line in Coconut source)
-            try: xs = _coconut_lambda_locals_0['xs'] if 'xs' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #558 (line in Coconut source)
+            try: xs = _coconut_lambda_refs_0()[0]()  #558 (line in Coconut source)
             except _coconut.NameError: pass  #558 (line in Coconut source)
         if TYPE_CHECKING:  #558 (line in Coconut source)
             _coconut_lambda_9 = (lambda _coconut_lambda_arg_0, _coconut_lambda_arg_1: ([(x == y) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #560 (line in Coconut source)
@@ -1634,7 +1634,7 @@ def test_marked() -> None:  #548 (line in Coconut source)
         return _coconut_lambda_9  #558 (line in Coconut source)
     check(tests=30, prop=minimum(  #558 (line in Coconut source)
         P.satisfies("expected", ((lambda _coconut_lambda_arg_0: ([(i < j and {x, y} == {0, 1}) for [_coconut_lambda_arg_0_0, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [i, x] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ()) for [j,  #559 (line in Coconut source)
-        y] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)), lambda xs: not pairwise_all((((lambda _coconut_lambda_arg_0, _coconut_lambda_arg_1: ([(x == y) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: xs, ))))), xs),  #560 (line in Coconut source)
+        y] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_8)), lambda xs: not pairwise_all((((lambda _coconut_lambda_arg_0, _coconut_lambda_arg_1: ([(x == y) for [_coconut_wildcard, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [_coconut_wildcard, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: xs, ))))), xs),  #560 (line in Coconut source)
         marked))  #561 (line in Coconut source)
 
 

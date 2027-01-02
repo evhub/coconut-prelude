@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb1db796
+# __coconut_hash__ = 0x36f76e2b
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Statistics/Resampling/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -579,11 +579,11 @@ def resample(  #107 (line in Coconut source)
     -- the statistics of n samples, on as many threads as there are
     --  capabilities, each with its own generator
     """  #117 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #118 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #118 (line in Coconut source)
         if TYPE_CHECKING:  #118 (line in Coconut source)
             gens = _coconut.typing.cast(_coconut.typing.Any, None)  #118 (line in Coconut source)
         else:  #118 (line in Coconut source)
-            try: gens = _coconut_lambda_locals_0['gens'] if 'gens' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #118 (line in Coconut source)
+            try: gens = _coconut_lambda_refs_0()[0]()  #118 (line in Coconut source)
             except _coconut.NameError: pass  #118 (line in Coconut source)
         if TYPE_CHECKING:  #118 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #123 (line in Coconut source)
@@ -621,7 +621,7 @@ def resample(  #107 (line in Coconut source)
         (bind)(getNumCapabilities, (lambda k: splitGen(k, gen))),  #120 (line in Coconut source)
         (lambda gens: forConcurrently(  #121 (line in Coconut source)
             list(zip(gens, _balance(len(gens), n))),  #122 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #123 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #123 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resample)  #107 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad515941
+# __coconut_hash__ = 0xa04eada4
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Control/Lens/Reified.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -442,11 +442,11 @@ class IndexedGetter(_coconut.NamedTuple("IndexedGetter", [("runIndexedGetter", '
         __iter_getitem__ = None  #84 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IndexedGetter:  #87 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #87 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #87 (line in Coconut source)
             if TYPE_CHECKING:  #87 (line in Coconut source)
                 s = _coconut.typing.cast(_coconut.typing.Any, None)  #88 (line in Coconut source)
             else:  #87 (line in Coconut source)
-                try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #87 (line in Coconut source)
+                try: s = _coconut_lambda_refs_0()[0]()  #87 (line in Coconut source)
                 except _coconut.NameError: pass  #87 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #87 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #87 (line in Coconut source)
@@ -476,7 +476,7 @@ class IndexedGetter(_coconut.NamedTuple("IndexedGetter", [("runIndexedGetter", '
 
             return _coconut_lambda_0  #87 (line in Coconut source)
         return IndexedGetter(  #87 (line in Coconut source)
-            ito(lambda s: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))(iview(self.runIndexedGetter, s))))  #88 (line in Coconut source)
+            ito(lambda s: ((_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, )))))(iview(self.runIndexedGetter, s))))  #88 (line in Coconut source)
 
 
 

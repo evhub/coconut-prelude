@@ -14,4 +14,9 @@ toHtml = toMarkup
 preEscapedToHtml = preEscapedToMarkup
 
 
-__all__ = [*_Blaze.__all__, "Html", "toHtml", "preEscapedToHtml"]
+__all__ = [
+    "Html",
+    "toHtml",
+    "preEscapedToHtml",
+]
+__all__.extend(_Blaze.__all__)  # NOQA (re-exported; pyright reads this form)

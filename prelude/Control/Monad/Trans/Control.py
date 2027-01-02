@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12649f03
+# __coconut_hash__ = 0x4899c6e4
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Control.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -433,11 +433,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lift_catch)  #158 (line in Coc
 
 @_coconut_tco  #162 (line in Coconut source)
 def _lift_listen(t: T.Any, listen: T.Any, m: T.Any) -> T.Any:  #162 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #163 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #163 (line in Coconut source)
         if TYPE_CHECKING:  #163 (line in Coconut source)
             run = _coconut.typing.cast(_coconut.typing.Any, None)  #163 (line in Coconut source)
         else:  #163 (line in Coconut source)
-            try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #163 (line in Coconut source)
+            try: run = _coconut_lambda_refs_0()[0]()  #163 (line in Coconut source)
             except _coconut.NameError: pass  #163 (line in Coconut source)
         @_coconut_tco  #163 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #163 (line in Coconut source)
@@ -468,7 +468,7 @@ def _lift_listen(t: T.Any, listen: T.Any, m: T.Any) -> T.Any:  #162 (line in Coc
         return _coconut_lambda_0  #163 (line in Coconut source)
     return _coconut_tail_call_of(_layer)(  #163 (line in Coconut source)
         t,  #164 (line in Coconut source)
-        lambda run: (bind)(listen(run(m)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #165 (line in Coconut source)
+        lambda run: (bind)(listen(run(m)), (_coconut_lambda_builder_0(TYPE_CHECKING or  #165 (line in Coconut source)
             (lambda: (lambda: run, ))))))  #166 (line in Coconut source)
 
 

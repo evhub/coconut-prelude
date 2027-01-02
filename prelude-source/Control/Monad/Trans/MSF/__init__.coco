@@ -25,11 +25,10 @@ from prelude.Control.Monad.Trans.MSF.Writer import *  # NOQA (re-exported)
 import prelude.Control.Monad.Trans.MSF.Writer as _Writer
 
 
-__all__ = [
-    *_Except.__all__,
-    *_Maybe.__all__,
-    *_Random.__all__,
-    *_Reader.__all__,
-    *_State.__all__,
-    *_Writer.__all__,
-]
+__all__ = []
+__all__.extend(_Except.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Maybe.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Reader.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_State.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Writer.__all__)  # NOQA (re-exported; pyright reads this form)

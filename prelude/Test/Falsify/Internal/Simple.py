@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x640849ac
+# __coconut_hash__ = 0x803a4b85
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Test/Falsify/Internal/Simple.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -221,11 +221,11 @@ def shrinkToOneOf(x: _coconut_typevar_A_1, xs: _coconut.typing.Iterable[_coconut
     -- x, which shrinks to one of xs, which then doesn't shrink any more. The
     --  simplest value is the first of xs, if there is one.
     """  #89 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #90 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #90 (line in Coconut source)
         if TYPE_CHECKING:  #90 (line in Coconut source)
             s = _coconut.typing.cast(_coconut.typing.Any, None)  #90 (line in Coconut source)
         else:  #90 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #90 (line in Coconut source)
+            try: s = _coconut_lambda_refs_0()[0]()  #90 (line in Coconut source)
             except _coconut.NameError: pass  #90 (line in Coconut source)
         if TYPE_CHECKING:  #90 (line in Coconut source)
             _coconut_lambda_0 = (lambda i, _: (i))  #91 (line in Coconut source)
@@ -235,7 +235,7 @@ def shrinkToOneOf(x: _coconut_typevar_A_1, xs: _coconut.typing.Iterable[_coconut
 
         return _coconut_lambda_0  #91 (line in Coconut source)
     return _coconut_tail_call_of(primWith(  #90 (line in Coconut source)
-        lambda s: () if (isinstance)(s, Shrunk) else map((((lambda i, _: (i)) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, ))))), count(), xs)  #91 (line in Coconut source)
+        lambda s: () if (isinstance)(s, Shrunk) else map((((lambda i, _: (i)) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, ))))), count(), xs)  #91 (line in Coconut source)
         ).__fmap__)(lambda s: x if (isinstance)(s, NotShrunk) else _nth(s.sample, x, xs))  #92 (line in Coconut source)
 
 

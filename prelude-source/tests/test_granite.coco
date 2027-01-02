@@ -1,0 +1,484 @@
+"""
+Granite, compared with what Haskell's granite package makes of the charts in its tests.
+"""
+
+import hashlib
+import math
+import re
+import typing as T
+from xml.etree import ElementTree
+
+import pytest
+
+from prelude.base.classes import liftA2
+from prelude.base.types import Just, nothing
+from prelude.Data.Maybe import fromJust
+import prelude.Granite as Terminal
+from prelude.Granite import (
+    AxisEnv,
+    Blue,
+    BrightBlue,
+    Color,
+    Default,
+    FlameNode,
+    LegendBottom,
+    LegendNone,
+    LegendRight,
+    Plot,
+    Red,
+    ansiCode,
+    ansiOff,
+    ansiOn,
+    bins,
+    defFlameOpts,
+    defPlot,
+    flameDiff,
+    paint,
+    series,
+)
+from prelude.Granite.Chart import scatterChart
+from prelude.Granite.Figure import (
+    Above,
+    Beside,
+    above,
+    beside,
+    figureToScene,
+    hconcat,
+    renderFigureSvg,
+    renderFigureTerminal,
+    single,
+    vconcat,
+)
+from prelude.Granite.Internal.Gauss import wrapped
+from prelude.Granite.Position import applyPosition
+from prelude.Granite.Render.Pipeline import renderChartSvg, renderChartTerminal
+from prelude.Granite.Render.Scene import (
+    MRect,
+    MTranslate,
+    Rect,
+    Scene,
+    Mark,
+    Style,
+)
+import prelude.Granite.Render.Svg as RenderSvg
+import prelude.Granite.Render.Terminal as RenderTerminal
+from prelude.Granite.Scale import niceNum, niceTicks, train
+from prelude.Granite.Spec import (
+    Base10,
+    BinByCount,
+    BinByEdges,
+    BinByWidth,
+    Chart,
+    ColNum,
+    DataFrame,
+    Expand,
+    GeomBar,
+    PosDodge,
+    PosFill,
+    PosIdentity,
+    PosJitter,
+    PosStack,
+    SIdentity,
+    SizePixels,
+    SizeResponsive,
+    SLinear,
+    SLog,
+    SReverse,
+    SSqrt,
+    SumMean,
+    SumMedian,
+    SumSum,
+    defScaleOpts,
+    lookupColumn,
+)
+from prelude.Granite.Stat import (
+    binData,
+    boxplotSummary,
+    countByCategory,
+    kdeData,
+    smoothLm,
+    smoothMovingAvg,
+    summarizeByCategory,
+)
+import prelude.Granite.String as String
+import prelude.Granite.Svg as Svg
+from prelude.Test.QuickCheck import Gen, assertProperty, choose, forAll
+from prelude.tests.granite_examples import CHARTS, PRIMITIVES, SVGS, TEXTS, frame, layer
+
+
+def plain(text: str) -> str =
+    """A chart without its colors or the spaces at the ends of lines."""
+    "\n".join(map(.rstrip(), re.sub("\x1b\\[[0-9]*m", "", text).split("\n"))).rstrip(
+        "\n"
+    )
+
+
+# What Haskell makes
+
+
+@pytest.mark.parametrize("name", sorted(SVGS))
+def test_svg_of_examples(name: str) -> None:
+    found = (
+        RenderSvg.renderScene(PRIMITIVES)
+        if name == "primitives"
+        else renderChartSvg(CHARTS[name])
+    )
+    assert hashlib.sha256(found.encode("utf-8")).hexdigest() == SVGS[name], found
+
+
+@pytest.mark.parametrize("name", sorted(TEXTS))
+def test_text_of_examples(name: str) -> None:
+    found = (
+        RenderTerminal.renderScene(PRIMITIVES)
+        if name == "primitives"
+        else renderChartTerminal(CHARTS[name])
+    )
+    assert plain(found) == TEXTS[name][1:-1]
+
+
+def test_lines_have_their_color_in_a_terminal() -> None:
+    assert "\x1b[9" in renderChartTerminal(CHARTS["line-basic"])
+
+
+# The quick charts
+
+
+SINE = [series("sin", [(x / 5, math.sin(x / 5)) for x in range(40)])]
+POINTS = [series("one", [(1, 1), (2, 2)]), series("two", [(1, 2), (2, 1)])]
+SMALL = defPlot._replace(widthChars=30, heightChars=6, plotTitle="A title")
+
+QUICK: T.Mapping[str, (T.Any, Plot) -> str] = {
+    "scatter": (m, p) => m.scatter(POINTS, p),
+    "lineGraph": (m, p) => m.lineGraph(SINE, p),
+    "bars": (m, p) => m.bars([("Apple", 10), ("Pear", 20)], p),
+    "stackedBars": (m, p) => (
+        m.stackedBars([("Q1", [("a", 1), ("b", 2)]), ("Q2", [("a", 2), ("b", 2)])], p)
+    ),
+    "histogram": (m, p) => m.histogram(bins(5, 0, 10), range(1, 11), p),
+    "pie": (m, p) => m.pie([("A", 25), ("B", 50), ("C", 25)], p),
+    "heatmap": (m, p) => m.heatmap([[1, 2, 3], [4, 5, 6]], p),
+    "boxPlot": (m, p) => m.boxPlot([("g", range(1, 11)), ("h", range(2, 22, 2))], p),
+    "gauss": (m, p) => m.gauss(
+        [1, 2, 2, 3, 3, 3, 4, 4, 5], [("me", 4.5), ("you", 2)], p
+    ),
+    "area": (m, p) => m.area(SINE, p),
+    "ribbon": (m, p) => m.ribbon([("r", [(0, 1, 2), (1, 2, 4)])], p),
+    "density": (m, p) => m.density([("d", [1, 2, 2, 3])], p),
+    "errorBars": (m, p) => m.errorBars([("e", [(1, 2, 1, 3), (2, 3, 2, 4)])], p),
+    "funnel": (m, p) => m.funnel([("seen", 100), ("bought", 20)], p),
+    "polarLine": (m, p) => m.polarLine([("p", [(i, 3) for i in range(7)])], p),
+    "waterfall": (m, p) => m.waterfall([("start", 0, 5), ("more", 5, 8)], p),
+    "distPlot": (m, p) => m.distPlot([("d", [1, 2, 2, 3, 3, 3])], p),
+}
+
+
+@pytest.mark.parametrize("name", QUICK)
+@pytest.mark.parametrize(
+    "plot",
+    [
+        SMALL,
+        defPlot,
+        SMALL._replace(legendPos=LegendBottom()),
+        SMALL._replace(legendPos=LegendNone(), plotTitle=""),
+        defPlot._replace(widthChars=0, heightChars=0),
+    ],
+)
+def test_quick_charts(name: str, plot: Plot) -> None:
+    shown = QUICK[name](Terminal, plot)
+    assert shown
+    assert shown == QUICK[name](String, plot)
+    drawn = QUICK[name](Svg, plot)
+    assert ElementTree.fromstring(drawn).tag.endswith("svg")
+    assert "nan" not in drawn and "inf" not in drawn
+    if plot is SMALL:
+        assert "A title" in plain(shown)
+        assert "A title" in drawn
+
+
+@pytest.mark.parametrize("m", [Terminal, Svg])
+def test_quick_charts_without_data(m) -> None:
+    assert all(
+        [
+            m.scatter([]),
+            m.lineGraph([]),
+            m.bars([]),
+            m.stackedBars([]),
+            m.histogram(bins(5, 0, 10), []),
+            m.pie([]),
+            m.heatmap([]),
+            m.boxPlot([]),
+            m.boxPlot([("one", [5])]),
+            m.gauss([], []),
+        ]
+    )
+
+
+def test_line_graph() -> None:
+    plot = SMALL._replace(heightChars=4, widthChars=20, legendPos=LegendBottom())
+    assert plain(Terminal.lineGraph([("up", [(2, 2), (0, 0), (1, 1)])], plot)).split("\n") == (
+        LINE.strip("\n").split("\n")
+    )
+
+
+LINE = """
+A title
+   2.1│               ⣀⡠⠤⠒
+      │         ⣀⡠⠤⠒⠊⠉
+   1.0│    ⢀⡠⠔⠒⠉
+  -0.1│ ⠤⠒⠉⠁
+      └────────────────────
+       -0.1      1.0      2.1
+
+           ⣿ up
+"""
+
+
+def test_plots() -> None:
+    assert defPlot.widthChars == 60
+    assert defPlot.legendPos == LegendRight()
+    assert (defPlot.xBounds, defPlot.plotTitle) == ((nothing, nothing), "")
+    assert tuple(bins(10, 100, 0)) == (10, 0, 100)
+    assert bins(-5, 0, 100).nBins == 1
+    env = AxisEnv((0, 10), 0, 5)
+    assert [defPlot.xFormatter(env, 10, v) for v in (0, 5.5, 50000, 0.001)] == [
+        "0.0",
+        "5.5",
+        "5.0e4",
+        "1.0e-3",
+    ]
+
+
+def test_colors() -> None:
+    assert [ansiCode(c) for c in (Red, BrightBlue, Default)] == [31, 94, 39]
+    assert ansiOn(Blue) == "\x1b[34m"
+    assert paint(Red, "X") == "\x1b[31mX" + ansiOff
+    assert paint(Red, " ") == " "
+    # one that terminals may not have is the closest of those that they do
+    assert ansiCode(Color(250, 5, 5)) in (31, 91)
+
+
+def test_haskells_hash_overflows() -> None:
+    assert wrapped(2**63) == -(2**63)
+    assert wrapped(2**64 + 5) == 5
+
+
+# Figures
+
+
+def titled(name: str) -> Chart = scatterChart(
+    [("s", [(0, 0), (1, 1), (2, 4)])], Just(name)
+)
+
+
+a, b, c = map(single <.. titled, ["Alpha", "Beta", "Gamma"])
+
+
+def moves(scene: Scene) -> T.List[(float; float)] =
+    [(m.dx, m.dy) for m in scene.sceneMarks if m `isinstance` MTranslate]
+
+
+def test_figures_join() -> None:
+    assert ((a `beside` b) `beside` c) == Beside([a, b, c])
+    assert ((a `above` b) `above` c) == Above([a, b, c])
+    assert ((a `beside` b) `above` c) == Above([Beside([a, b]), c])
+    assert hconcat([a]) == a == vconcat([a])
+
+
+def test_figures_are_laid_out() -> None:
+    row = figureToScene(a `beside` b)
+    assert moves(row) == [(0, 0), (620, 0)]
+    assert (row.sceneWidth, row.sceneHeight) == (1220, 320)
+    column = figureToScene(a `above` b)
+    assert moves(column) == [(0, 0), (0, 336)]
+    assert (column.sceneWidth, column.sceneHeight) == (600, 656)
+    odd = single(titled("Odd")._replace(chartSize=SizePixels(605, 100)))
+    assert moves(figureToScene(odd `beside` b)) == [(0, 0), (630, 0)]
+
+
+def test_figures_as_svg() -> None:
+    drawn = renderFigureSvg(a `beside` b)
+    assert all(
+        part in drawn
+        for part in (
+            'viewBox="0 0 1220 320"',
+            'transform="translate(620,0)"',
+            "Alpha",
+            "Beta",
+        )
+    )
+    x = single(titled("x")._replace(chartSize=SizeResponsive(1.5)))
+    assert "preserveAspectRatio" in renderFigureSvg(x `beside` x)
+    assert "preserveAspectRatio" not in renderFigureSvg(x `beside` b)
+
+
+def row_of(name: str, text: str) -> int =
+    next(i for i, line in enumerate(text.split("\n")) if name in line)
+
+
+def test_figures_in_a_terminal() -> None:
+    row = renderFigureTerminal(a `beside` b)
+    assert row_of("Alpha", row) == row_of("Beta", row)
+    column = renderFigureTerminal(a `above` b)
+    assert row_of("Alpha", column) < 20 < row_of("Beta", column)
+    blue = Style(styleFill=Just(BrightBlue))
+
+    def drawn(mark: Mark) -> str = RenderTerminal.renderScene(
+        Scene(100, 64, [mark])
+    )
+
+    assert drawn(MTranslate(30, 32, [MRect(Rect(0, 0, 20, 16), blue)])) == drawn(
+        MRect(Rect(30, 32, 20, 16), blue)
+    )
+
+
+def test_flame_graphs() -> None:
+    tree = FlameNode(
+        "root",
+        9.0e6,
+        7.0e6,
+        [
+            FlameNode("parse<Module>", 8.0e6, 2.0e6, [FlameNode("lexer", 1.0e6, 3.0e6)]),
+            FlameNode("check", 1.0e6, 5.0e6),
+        ],
+    )
+    drawn = flameDiff(tree, defFlameOpts._replace(foTitle="My flame"))
+    assert all(
+        part in drawn
+        for part in (
+            "My flame",
+            "#ce5050",
+            "#5064ce",
+            "<title>parse&lt;Module&gt; (+8MB / -2MB)</title>",
+        )
+    )
+    groups = ElementTree.fromstring(drawn).findall("{http://www.w3.org/2000/svg}g")
+    # each is as wide as its bytes, from the widest
+    assert [
+        sum(float(r.attrib["width"]) for r in g if r.tag.endswith("rect"))
+        for g in groups
+    ] == pytest.approx([1200, 750, 300, 450])
+    assert "lexer" not in flameDiff(tree, defFlameOpts._replace(foMaxDepth=1))
+
+
+# Statistics
+
+
+def test_bins_of_data() -> None:
+    mids, counts = binData(BinByCount(5), [i + 0.5 for i in range(10)])
+    assert (len(mids), list(counts)) == (5, [2] * 5)
+    assert sum(binData(BinByWidth(1), [0, 0.5, 1.2, 1.8, 2.1])[1]) == 5
+    assert list(binData(BinByEdges([0, 1, 2, 3]), [0.5, 1.5, 2.5, 2.7])[1]) == [1, 1, 2]
+    assert [list(xs) for xs in binData(BinByCount(5), [])] == [[], []]
+
+
+def test_summaries() -> None:
+    xs, ys = kdeData(64, range(6))
+    assert (len(xs), len(ys)) == (64, 64)
+    assert all(y >= 0 for y in ys)
+    assert smoothLm(range(5), [1, 3, 5, 7, 9]) == pytest.approx([1, 3, 5, 7, 9])
+    assert list(smoothMovingAvg(1, [1, 2, 3])) == [1, 2, 3]
+    assert list(smoothMovingAvg(3, [3] * 5)) == [3] * 5
+    box = boxplotSummary(range(1, 10))
+    assert (box.yMin, box.q1, box.med, box.q3, box.yMax) == (1, 3, 5, 7, 9)
+    assert list(countByCategory([*"babca"])) == [("b", 2), ("a", 2), ("c", 1)]
+    rows = [("a", 1.0), ("a", 3.0), ("b", 10.0), ("b", 20.0)]
+    assert list(summarizeByCategory(SumMean(), rows)) == [("a", 2), ("b", 15)]
+    assert list(summarizeByCategory(SumSum(), rows)) == [("a", 4), ("b", 30)]
+    assert list(summarizeByCategory(SumMedian(), [*rows, ("a", 2.0)])) == [
+        ("a", 2),
+        ("b", 15),
+    ]
+
+
+# Scales
+
+
+def _domain(low: float, span: float) -> (float; float) = (low, low + span)
+
+
+domains: Gen[T.Any] = liftA2(
+    _domain, choose((-1000.0, 1000.0)), choose((0.5, 1000.0))
+)
+
+
+def test_nice_numbers() -> None:
+    assert [niceNum(x, False) for x in (1, 2, 5, 10, 100, 0.5, 0.1)] == pytest.approx(
+        [1, 2, 5, 10, 100, 0.5, 0.1]
+    )
+
+    def nice(domain: (float; float)) -> bool = (
+        2 <= len(ticks) <= 12
+        and ticks[0] <= domain[0] + 1e-9
+        and ticks[-1] >= domain[1] - 1e-9
+        and all(x < y for x, y in zip(ticks, ticks[1:]))
+        and any(abs(mantissa - m) < 1e-6 for m in (1, 2, 2.5, 5, 10))
+    ) where:
+        ticks = niceTicks(domain, 5)
+        step = ticks[1] - ticks[0]
+        mantissa = step / 10 ** math.floor(math.log10(step))
+
+    assertProperty(forAll(domains, nice))
+
+
+def test_scales() -> None:
+    def round_trip(domain: (float; float)) -> bool = (
+        abs(s.tsProject(low)) < 1e-9
+        and abs(s.tsProject(high) - 1) < 1e-9
+        and abs(s.tsUnproject(s.tsProject(middle)) - middle) < 1e-6
+        and abs(s.tsProject(middle) + back.tsProject(middle) - 1) < 1e-6
+    ) where:
+        inner = SLinear(defScaleOpts._replace(scaleExpand=Expand(0, 0)))
+        s = train(inner, domain)
+        back = train(SReverse(inner), domain)
+        low, high = s.tsDomain
+        middle = low + (high - low) * 0.3
+
+    assertProperty(forAll(domains, round_trip))
+    wider = train(SLinear(defScaleOpts._replace(scaleExpand=Expand(0.1, 0))), (0, 10))
+    assert wider.tsDomain == pytest.approx((-1, 11))
+    log = train(SLog(Base10(), defScaleOpts), (1, 1000))
+    assert set(log.tsBreaks) >= {10, 100}
+    assert log.tsProject(0.0001) >= -1e-6
+    assert len(train(SLog(Base10(), defScaleOpts), (0, 100)).tsBreaks) <= 12
+    root = train(SSqrt(defScaleOpts), (0, 100))
+    assert abs(root.tsProject(25) - 0.5) < 0.1
+    assert root.tsProject(50) > root.tsProject(25)
+    same = train(SIdentity(), (0, 10))
+    assert (same.tsProject(5), same.tsUnproject(7)) == (5, 7)
+
+
+# Positions
+
+
+STACK = layer(GeomBar(), X="x", Y="y", Group="series").layerMapping
+ROWS = frame(x=[1, 1, 2, 2], y=[10, 20, 15, 25], series=["A", "B", "A", "B"])
+
+
+def numbers(name: str, df: DataFrame) -> float[] = (
+    fromJust(lookupColumn(name, df))
+    |> T.cast$(ColNum)
+    |> .nums
+)
+
+
+def test_positions() -> None:
+    assert applyPosition(PosIdentity(), STACK, ROWS) == ROWS
+    stacked = applyPosition(PosStack(), STACK, ROWS)
+    assert list(numbers("y", stacked)) == [10, 30, 15, 40]
+    assert list(numbers("__ybase", stacked)) == [0, 10, 0, 15]
+    filled = applyPosition(PosFill(), STACK, ROWS)
+    assert list(numbers("y", filled)) == pytest.approx([1 / 3, 1, 3 / 8, 1])
+    dodged = applyPosition(PosDodge(0.3), STACK, ROWS)
+    assert list(numbers("x", dodged)) == pytest.approx([0.85, 1.15, 1.85, 2.15])
+    jittered = applyPosition(PosJitter(0.2, 0.5), STACK, ROWS)
+    assert jittered == applyPosition(PosJitter(0.2, 0.5), STACK, ROWS) != ROWS
+    assert all(abs(x - y) <= 0.2 for x, y in zip(numbers("x", jittered), [1, 1, 2, 2]))
+    assert all(
+        abs(x - y) <= 0.5 for x, y in zip(numbers("y", jittered), [10, 20, 15, 25])
+    )
+    alone = layer(GeomBar(), X="x", Y="y").layerMapping
+    assert list(
+        numbers("y", applyPosition(PosStack(), alone, frame(x=[1, 1, 2], y=[5, 10, 7])))
+    ) == [5, 15, 7]
+    bare = frame(other=[1, 2, 3])
+    assert applyPosition(PosStack(), alone, bare) == bare

@@ -1,0 +1,235 @@
+"""
+Granite.Scale: from data to places between 0 and 1, and the ticks at an axis.
+"""
+
+import math
+
+from prelude.base.types import Maybe, maybe
+from prelude.Granite.Format import Formatter, runFormatter
+from prelude.Granite.Internal.Util import eps
+from prelude.Granite.Spec import (
+    Base2,
+    Base10,
+    BaseE,
+    BreaksAt,
+    BreaksCount,
+    BreaksNice,
+    BreaksSpec,
+    Expand,
+    LogBase,
+    Scale,
+    ScaleOpts,
+    SIdentity,
+    SLinear,
+    SLog,
+    SReverse,
+    SSqrt,
+    defScaleOpts,
+)
+
+
+data TrainedScale(
+    tsDomain: (float; float),
+    tsProject: float -> float,
+    tsUnproject: float -> float,
+    tsBreaks: float[],
+    tsLabels: str[],
+):
+    """
+    data TrainedScale = TrainedScale
+      { tsDomain :: (Double, Double), tsProject, tsUnproject :: Double -> Double, tsBreaks :: [Double], tsLabels :: [Text] }
+    """
+
+
+case def train:
+    """
+    train :: Scale -> (Double, Double) -> TrainedScale
+    -- a scale for data between two values
+    """
+    type(scale: Scale, found: (float; float)) -> TrainedScale
+    case(SLinear(opts), found) = _linear(opts, found)
+    case(SLog(base, opts), found) = _log(_base(base), opts, found)
+    case(SSqrt(opts), found) = _sqrt(opts, found)
+    case(SIdentity(), found) =
+        _trained(
+            found,
+            ident,
+            ident,
+            chooseBreaks(BreaksNice(), found),
+            defScaleOpts.scaleLabels,
+        )
+    case(SReverse(inner), found) =
+        trained._replace(
+            tsProject=v => 1 - trained.tsProject(v),
+            tsUnproject=t => trained.tsUnproject(1 - t),
+        ) where:
+            trained = train(inner, found)
+    case(_, found) = _linear(defScaleOpts, found)
+
+
+def _trained(
+    domain: (float; float),
+    project: float -> float,
+    unproject: float -> float,
+    breaks: float[],
+    labels: Formatter,
+) -> TrainedScale =
+    TrainedScale(
+        domain,
+        project,
+        unproject,
+        breaks,
+        breaks |> map$(runFormatter$(labels)) |> tuple,
+    )
+
+
+def _linear(opts: ScaleOpts, found: (float; float)) -> TrainedScale =
+    _trained(
+        (low, high),
+        v => (v - low) / length,
+        t => low + t * length,
+        chooseBreaks(opts.scaleBreaks, (low, high)),
+        opts.scaleLabels,
+    ) where:
+        low, high = _expanded(opts.scaleExpand, _overridden(opts.scaleDomain, found))
+        length = high - low + eps
+
+
+def _log(b: float, opts: ScaleOpts, found: (float; float)) -> TrainedScale =
+    _trained(
+        (low, high),
+        v => (_log_base(b, max(least, v)) - log_low) / length,
+        t => b ** (log_low + t * length),
+        _log_breaks(opts.scaleBreaks, b, low, high),
+        opts.scaleLabels,
+    ) where:
+        least = found[0] if found[0] > 0 else found[1] / 1000 if found[1] > 0 else 1
+        most = found[1] if found[1] > least else least * 10
+        low, high = _expanded_log(
+            opts.scaleExpand, _overridden(opts.scaleDomain, (least, most))
+        )
+        log_low = _log_base(b, low)
+        length = _log_base(b, high) - log_low + eps
+
+
+def _log_base(b: float, x: float) -> float = math.log(x) / math.log(b)
+
+
+case def _base:
+    type(base: LogBase) -> float
+    case(Base2()) = 2.0
+    case(BaseE()) = math.e
+    case(Base10()) = 10.0
+
+
+case def _log_breaks:
+    type(breaks: BreaksSpec, b: float, low: float, high: float) -> float[]
+    case(BreaksAt(xs), _, _, _) = xs
+    case(BreaksCount(n), b, low, high) = _sampled(b, low, high, n)
+    case(BreaksNice(), b, low, high) = _powers(b, low, high)
+
+
+def _powers(b: float, low: float, high: float) -> float[] =
+    """Whole powers, but not more than ten or so."""
+    tuple(
+        b**k for k in range(first, last + 1, max(1, -(-(last - first + 1) // 10)))
+    ) where:
+        first = math.floor(_log_base(b, low))
+        last = math.ceil(_log_base(b, high))
+
+
+def _sampled(b: float, low: float, high: float, n: int) -> float[] = (
+    (low, high)
+    if n < 2
+    else tuple(b ** (log_low + step * i) for i in range(n))
+) where:
+    log_low = _log_base(b, low)
+    step = (_log_base(b, high) - log_low) / max(1, n - 1)
+
+
+def _sqrt(opts: ScaleOpts, found: (float; float)) -> TrainedScale =
+    _trained(
+        (low, high),
+        v => (math.sqrt(max(0, v)) - root) / length,
+        t => (root + t * length) ** 2,
+        chooseBreaks(opts.scaleBreaks, (low, high)),
+        opts.scaleLabels,
+    ) where:
+        least, most = _overridden(opts.scaleDomain, found)
+        low, high = _expanded(
+            opts.scaleExpand, (max(0, least), max(0, least, most))
+        )
+        root = math.sqrt(max(0, low))
+        length = math.sqrt(max(root, high)) - root + eps
+
+
+def _overridden(domain: Maybe[(float; float)], found: (float; float)) -> (float; float) =
+    maybe(found, ident, domain)
+
+
+def _expanded(expand: Expand, found: (float; float)) -> (float; float) =
+    (found[0] - room, found[1] + room) where:
+        room = (found[1] - found[0]) * expand.expandMult + expand.expandAdd
+
+
+def _expanded_log(expand: Expand, found: (float; float)) -> (float; float) = (
+    found
+    if expand.expandMult <= 0
+    else (found[0] / factor, found[1] * factor)
+) where:
+    factor = (found[1] / found[0]) ** expand.expandMult
+
+
+case def chooseBreaks:
+    """Where an axis has ticks."""
+    type(breaks: BreaksSpec, domain: (float; float)) -> float[]
+    case(BreaksAt(xs), _) = xs
+    case(BreaksCount(n), domain) = niceTicks(domain, n)
+    case(BreaksNice(), domain) = niceTicks(domain, 5)
+
+
+case def niceTicks:
+    """
+    niceTicks :: (Double, Double) -> Int -> [Double]
+    -- round numbers, about so many
+    """
+    type(domain: (float; float), want: int) -> float[]
+    case(
+        (low, high),
+        _,
+        if not (math.isfinite(low) and math.isfinite(high)) or low == high
+    ) =
+        (low,)
+    case((low, high), want if low > high) = niceTicks((high, low), want)
+    case((low, high), want) =
+        tuple(first + step * i for i in range(round((last - first) / step) + 1)) where:
+            step = niceNum(niceNum(high - low, False) / (max(2, want) - 1), True)
+            first = math.floor(low / step) * step
+            last = math.ceil(high / step) * step
+
+
+case def niceNum:
+    """
+    niceNum :: Double -> Bool -> Double
+    -- 1, 2, 5, or 10 times a power of ten: the nearest, or the next one
+    """
+    type(x: float, nearest: bool) -> float
+    case(==0, _) = 1.0
+    case(x, nearest) =
+        math.copysign(1, x) * nice * power where:
+            power = 10.0 ** math.floor(_log_base(10, abs(x)))
+            part = abs(x) / power
+            nice = (
+                1 if part < 1.5 else 2 if part < 3 else 5 if part < 7 else 10
+            ) if nearest else (
+                1 if part <= 1 else 2 if part <= 2 else 5 if part <= 5 else 10
+            )
+
+
+__all__ = [
+    "chooseBreaks",
+    "niceNum",
+    "niceTicks",
+    "train",
+    "TrainedScale",
+]

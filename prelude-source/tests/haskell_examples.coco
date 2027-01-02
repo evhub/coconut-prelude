@@ -1,0 +1,3468 @@
+"""
+Haskell from the tests of the haskell-src-exts package (by Niklas Broberg and
+contributors, under a BSD-style license), for test_haskell_exts: the files, and
+hashes of what Haskell's parser and pretty printer make of them.
+"""
+
+import typing as T
+
+
+FILES: T.Dict[str, str] = {
+    "AmbiguousFixities.hs": r'''f = (+ 1) . head &&& tail
+''',
+    "ArityMismatch.hs": r'''module ArityMismatch where
+
+foo a b = 1
+foo a = 2
+
+bar = 1
+baz = 2
+''',
+    "ArrowBrackets.hs": r'''{-# LANGUAGE Arrows #-}
+module ArrowBrackets where
+
+foo = proc (x, y) -> (| f (g -< x) |) y
+
+bar = proc (x, y) -> do
+  z <- (| f (g -< x) |) y
+  (| f (h -< z) |) y
+''',
+    "ArrowLayout.hs": r'''{-# LANGUAGE Arrows #-}
+module ArrowLayout where
+
+exp = proc () -> do
+  rec let e = 1 + i
+      i <- integral -< e
+  returnA -< e
+''',
+    "AtOperator.hs": r'''{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE TypeOperators #-}
+
+data a :+: b = Proxy
+
+foo = id @(Int :+: Int)
+
+_ @> m = m
+''',
+    "AtSign.hs": r'''{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE TypeApplications #-}
+{- |
+Accelerate interface to the native CUDA implementation
+of the Fourier Transform provided by the CUFFT library.
+-}
+module Data.Array.Accelerate.CUFFT.Private where
+
+
+transform hndl@(Handle fallback mode width _) =
+   wrap mode (A.constant width) $
+   A.foreignAcc
+      (AF.CUDAForeignAcc "transformForeign" $ transformForeign hndl)
+      (unwrap mode (A.constant width) fallback)
+
+
+''',
+    "BadStringLineBreak.hs": r'''module BadStringLineBreak where
+
+main = print $ "hello" ++ "world
+-- any random junk that goes here gets added onto the character count
+-- and the quote ends it with some garbage "
+''',
+    "BangPatterns.hs": r'''{-# LANGUAGE BangPatterns #-}
+module BangPatterns where
+
+firstnonspace :: Ptr Word8 -> Int -> Int -> IO Int
+firstnonspace !ptr !n !m
+    | n >= m    = return n
+    | otherwise = do w <- peekElemOff ptr n
+                     if isSpaceWord8 w then firstnonspace ptr (n+1) m else return n
+''',
+    "BangViewPat.hs": r'''{-# LANGUAGE BangPatterns, ViewPatterns #-}
+someFun (id -> !arg) = undefined
+''',
+    "BinaryLiteralsBad.hs": r'''-- Missing binary literals extension. Should fail.
+f :: Int -> ()
+f 0b0 = ()
+f _   = ()
+''',
+    "BinaryLiteralsGood.hs": r'''{-# LANGUAGE BinaryLiterals #-}
+{-# LANGUAGE MagicHash #-}
+
+import GHC.Types
+
+main = do
+    print [ I# 0b0#, I# -0b0#, I# 0b1#, I# -0b1#
+          , I# 0b00000000000000000000000000000000000000000000000000000000000000000000000000001#
+          , I# -0b00000000000000000000000000000000000000000000000000000000000000000000000000001#
+          , I# -0b11001001#, I# -0b11001001#
+          , I# -0b11111111#, I# -0b11111111#
+          ]
+    print [ W# 0b0##, W# 0b1##, W# 0b11001001##, W# 0b11##, W# 0b11111111##
+          , W# 0b00000000000000000000000000000000000000000000000000000000000000000000000000001##
+          ]
+
+    print [ 0b0, 0b1, 0b10, 0b11, 0b100, 0b101, 0b110, 0b111 :: Integer
+          , -0b0, -0b1, -0b10, -0b11, -0b100, -0b101, -0b110, -0b111
+          , 0b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+          , -0b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+          ]
+
+    print [ I8# -0B10000000#, I8# 0B1111111# ]
+''',
+    "BlockArguments.hs": r'''{-# LANGUAGE BlockArguments #-}
+module BlockArguments where
+
+foo = when (x > 0) do
+  print x
+  exitFailure
+
+bar = withForeignPtr fptr \ptr -> c_memcpy buf ptr size
+
+baz arg1 arg2 arg3 arg4 = initialValue
+  &   someFunction arg1 arg2
+  >>= traverse \(x, y) -> do
+        a <- f x
+        b <- g y
+        h a b
+  >>= anotherFunction arg3 arg4
+''',
+    "BracketInstanceHead.hs": r'''instance (Bounded a => Bounded [a]) where
+''',
+    "Bug.hs": r'''import Test.QuickCheck
+-- prop_susShortest = 2 > 1 ==> 1 /= 2
+''',
+    "Bundles.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+module Bundles(Foo(..), Baz(..,Q), Qux(F,..), Tux(Q,..,F)) where
+
+main = main
+''',
+    "CApiFFI.hs": r'''{-# LANGUAGE CApiFFI #-}
+foo = capi
+
+''',
+    "CStyleLinePragmas.hs": r'''#line 1 "Main.hs"
+#line 2 "Main.hs"
+''',
+    "ClassContext.hs": r'''f :: Ord (i Int) => i Int -> i Int
+f = undefined
+''',
+    "ClassDeclSrcSpan.hs": r'''
+class C1 a where
+    toString :: a -> String
+
+t1 :: String
+t1 = "Hello"
+''',
+    "ClassInstType.hs": r'''module ClassInstType where
+
+class Dir d where
+  localDir :: d -> IO FilePath
+
+instance Dir Directory where
+  localDir (Local f) = return f
+
+  localDir (Darcs {url=url,darcsVersion=Patch patch,subDirectory=subDir}) = do
+    tmp <- createTempDir 0 "haskelld"
+    darcsOut <- runDarcsCommand tmp "get" ["--lazy","--to-match","hash "++ patch,url,"fs"]
+    print darcsOut
+    let (ExitSuccess,"",out) = darcsOut
+    print out
+    return $ tmp </> "fs" </> subDir
+
+type URL = String
+''',
+    "ClosedTypeFamily.hs": r'''{-# LANGUAGE TypeFamilies, DataKinds #-}
+
+module ClosedTypeFamily where
+
+type family Eq x y where
+  Eq x x = True
+  Eq x y = False
+
+''',
+    "Completesig03A.hs": r'''module Completesig03A where
+
+data A = A | B
+
+{-# COMPLETE A #-}
+
+''',
+    "ConstraintKinds.hs": r'''{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE ConstraintKinds #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+class Foo a where
+
+data Bar a
+type Bazable a b = (Bar a ~ Maybe b)
+
+baz :: Bazable a b => a -> a
+baz = id
+''',
+    "ConstraintKinds2.hs": r'''{-# LANGUAGE ConstraintKinds #-}
+{-# LANGUAGE GADTs #-}
+{-# LANGUAGE RankNTypes #-}
+
+data Dict p where
+    Dict :: p => Dict p
+''',
+    "ConstraintKinds3.hs": r'''{-# LANGUAGE ConstraintKinds #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+
+class Foo c a where
+
+  bar :: (c a) => a -> a
+
+''',
+    "ConstructorAndClassOperators.hs": r'''{-# LANGUAGE TypeOperators, MultiParamTypeClasses #-}
+
+ins :: (:=>) b h => b :- h
+
+data (:><:) a b = (:><:) a b
+''',
+    "ContextOrdering.hs": r'''{-# LANGUAGE ConstraintKinds #-}
+module ContextOrdering where
+
+foo :: (x m a) => Int
+foo = 5
+''',
+    "CxtWhitespace.hs": r'''-- is not ok
+instance ( Eq h) => Eq h
+
+-- is ok
+instance ( Eq h, Eq h) => Eq h
+
+''',
+    "DataHeadParen.hs": r'''{-# LANGUAGE TypeOperators #-}
+module DataHeadParen where
+
+data (a1 :< a2)  = Foo
+''',
+    "DataKinds.hs": r'''{-# LANGUAGE KindSignatures #-}
+{-# LANGUAGE DataKinds #-}
+{-# LANGUAGE PolyKinds #-}
+
+class C1 (a :: Bool {- 1 -}) where
+    c :: proxy a -> Int
+
+class C2 (a :: [ * ])
+
+data Baz = Baz
+data Foo = Foo
+
+class C3 (a :: [(Baz, Foo)])
+
+class C4 (a :: ( * ))
+
+
+class C5 (a :: App foo baz)
+
+class C6 (a :: (parens))
+
+data X (a :: [*])
+
+x1 = undefined :: X '[Int]
+x2 = undefined :: X '[Int, Double]
+
+data Y (a :: (*, Bool))
+
+y1 = undefined :: Y '(Double, True)
+y2 = undefined :: Y '(Double, 'False {-comment-})
+
+
+z1 = undefined :: X [ a -> b, X '[] ]
+z2 = undefined :: Y (a -> b, True)
+''',
+    "DataKinds2.hs": r'''{-# LANGUAGE DataKinds #-}
+
+data Foo a = Foo
+
+type FooB = Foo "a"
+
+type FooC = Foo 1
+
+instance Show (Foo "bar") where
+''',
+    "DefaultSignatures.hs": r'''{-# LANGUAGE DefaultSignatures #-}
+class C a where
+    f :: a -> a -> Bool
+    default f :: (Eq a) => a -> a -> Bool
+    f x y = x == y
+''',
+    "DeriveGeneric.hs": r'''{-# LANGUAGE DeriveGeneric #-}
+
+data UserTree a = Node a (UserTree a) (UserTree a) | Leaf
+  deriving Generic
+''',
+    "DerivingParen.hs": r'''data X = X deriving Show
+data X = X deriving (Show)
+''',
+    "DerivingStrategies.hs": r'''{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE StandaloneDeriving #-}
+module DerivingStrategies where
+
+class C a
+class D a
+
+newtype Foo a = MkFoo a
+  deriving ()
+  deriving stock (Eq, Ord)
+  deriving newtype Show
+  deriving anyclass C
+
+deriving stock instance Read a => Read (Foo a)
+deriving newtype instance Num a => Num (Foo a)
+deriving anyclass instance D (Foo a)
+''',
+    "DerivingVia.hs": ''.join([
+        '{-# LANGUAGE DerivingStrategies #-}\n',
+        '{-# LANGUAGE DerivingVia #-}\n',
+        '{-# LANGUAGE GeneralizedNewtypeDeriving #-}\n',
+        '{-# LANGUAGE KindSignatures #-}\n',
+        '{-# LANGUAGE RankNTypes #-}\n',
+        '{-# LANGUAGE StandaloneDeriving #-}\n',
+        '{-# LANGUAGE InstanceSigs #-}\n',
+        '{-# LANGUAGE TypeInType #-}\n',
+        '{-# LANGUAGE GADTs #-}\n',
+        '{-# LANGUAGE TypeApplications #-}\n',
+        '{-# LANGUAGE ConstraintKinds #-}\n',
+        '{-# LANGUAGE MultiParamTypeClasses #-}\n',
+        '{-# LANGUAGE MultiWayIf #-}\n',
+        '{-# LANGUAGE TypeOperators #-}\n',
+        '{-# LANGUAGE ScopedTypeVariables #-}\n',
+        '{-# LANGUAGE FlexibleInstances #-}\n',
+        '{-# LANGUAGE TypeFamilies #-}\n',
+        '{-# LANGUAGE FlexibleContexts #-}\n',
+        '{-# LANGUAGE UndecidableInstances #-}\n',
+        'module DerivingVia where\n',
+        '\n',
+        'import Data.Void\n',
+        'import Data.Complex\n',
+        'import Data.Functor.Const\n',
+        'import Data.Functor.Identity\n',
+        'import Data.Ratio\n',
+        'import Control.Monad.Reader\n',
+        'import Control.Monad.State\n',
+        'import Control.Monad.Writer\n',
+        'import Control.Applicative hiding (WrappedMonad(..))\n',
+        '\n',
+        'import Data.Bifunctor\n',
+        'import Data.Monoid\n',
+        'import Data.Kind\n',
+        '\n',
+        'type f ~> g = forall xx. f xx -> g xx\n',
+        '\n',
+        '-----\n',
+        '-- Simple example\n',
+        '-----\n',
+        '\n',
+        'data Foo a = MkFoo a a\n',
+        '  deriving Show\n',
+        '       via (Identity (Foo a))\n',
+        '\n',
+        '-----\n',
+        '-- Eta reduction at work\n',
+        '-----\n',
+        '\n',
+        'newtype Flip p a b = Flip { runFlip :: p b a }\n',
+        '\n',
+        'instance Bifunctor p => Bifunctor (Flip p) where\n',
+        '  bimap f g = Flip . bimap g f . runFlip\n',
+        '\n',
+        'instance Bifunctor p => Functor (Flip p a) where\n',
+        '  fmap f = Flip . first f . runFlip\n',
+        '\n',
+        'newtype Bar a = MkBar (Either a Int)\n',
+        '  deriving Functor\n',
+        '       via (Flip Either Int)\n',
+        '\n',
+        '-----\n',
+        '-- Monad transformers\n',
+        '-----\n',
+        '\n',
+        'type MTrans = (Type -> Type) -> (Type -> Type)\n',
+        '\n',
+        "-- From `constraints'\n",
+        'data Dict c where\n',
+        '  Dict :: c => Dict c\n',
+        '\n',
+        'newtype a :- b = Sub (a => Dict b)\n',
+        '\n',
+        'infixl 1 \\\\\n',
+        '(\\\\) :: a => (b => r) -> (a :- b) -> r\n',
+        'r \\\\ Sub Dict = r\n',
+        '\n',
+        "-- With `-XQuantifiedConstraints' this just becomes\n",
+        '--\n',
+        '--    type Lifting cls  trans = forall mm. cls mm => cls (trans mm)\n',
+        '--\n',
+        '--    type LiftingMonad trans = Lifting Monad trans\n',
+        '--\n',
+        'class LiftingMonad (trans :: MTrans) where\n',
+        '  proof :: Monad m :- Monad (trans m)\n',
+        '\n',
+        'instance LiftingMonad (StateT s :: MTrans) where\n',
+        '  proof :: Monad m :- Monad (StateT s m)\n',
+        '  proof = Sub Dict\n',
+        '\n',
+        'instance Monoid w => LiftingMonad (WriterT w :: MTrans) where\n',
+        '  proof :: Monad m :- Monad (WriterT w m)\n',
+        '  proof = Sub Dict\n',
+        '\n',
+        "instance (LiftingMonad trans, LiftingMonad trans') => LiftingMonad (ComposeT trans trans' :: MTrans) where\n",
+        "  proof :: forall m. Monad m :- Monad (ComposeT trans trans' m)\n",
+        "  proof = Sub (Dict \\\\ proof @trans @(trans' m) \\\\ proof @trans' @m)\n",
+        '\n',
+        'newtype Stack :: MTrans where\n',
+        '  Stack :: ReaderT Int (StateT Bool (WriterT String m)) a -> Stack m a\n',
+        '  deriving newtype\n',
+        '    ( Functor\n',
+        '    , Applicative\n',
+        '    , Monad\n',
+        '    , MonadReader Int\n',
+        '    , MonadState Bool\n',
+        '    , MonadWriter String\n',
+        '    )\n',
+        '  deriving (MonadTrans, MFunctor)\n',
+        '       via (ReaderT Int `ComposeT` StateT Bool `ComposeT` WriterT String)\n',
+        '\n',
+        'class MFunctor (trans :: MTrans) where\n',
+        "  hoist :: Monad m => (m ~> m') -> (trans m ~> trans m')\n",
+        '\n',
+        'instance MFunctor (ReaderT r :: MTrans) where\n',
+        "  hoist :: Monad m => (m ~> m') -> (ReaderT r m ~> ReaderT r m')\n",
+        '  hoist nat = ReaderT . fmap nat . runReaderT\n',
+        '\n',
+        'instance MFunctor (StateT s :: MTrans) where\n',
+        "  hoist :: Monad m => (m ~> m') -> (StateT s m ~> StateT s m')\n",
+        '  hoist nat = StateT . fmap nat . runStateT\n',
+        '\n',
+        'instance MFunctor (WriterT w :: MTrans) where\n',
+        "  hoist :: Monad m => (m ~> m') -> (WriterT w m ~> WriterT w m')\n",
+        '  hoist nat = WriterT . nat . runWriterT\n',
+        '\n',
+        'infixr 9 `ComposeT`\n',
+        'newtype ComposeT :: MTrans -> MTrans -> MTrans where\n',
+        '  ComposeT :: { getComposeT :: f (g m) a } -> ComposeT f g m a\n',
+        '  deriving newtype (Functor, Applicative, Monad)\n',
+        '\n',
+        'instance (MonadTrans f, MonadTrans g, LiftingMonad g) => MonadTrans (ComposeT f g) where\n',
+        '  lift :: forall m. Monad m => m ~> ComposeT f g m\n',
+        '  lift = ComposeT . lift . lift\n',
+        '    \\\\ proof @g @m\n',
+        '\n',
+        'instance (MFunctor f, MFunctor g, LiftingMonad g) => MFunctor (ComposeT f g) where\n',
+        "  hoist :: forall m m'. Monad m => (m ~> m') -> (ComposeT f g m ~> ComposeT f g m')\n",
+        '  hoist f = ComposeT . hoist (hoist f) . getComposeT\n',
+        '    \\\\ proof @g @m\n',
+        '\n',
+        '-----\n',
+        '-- Using tuples in a `via` type\n',
+        '-----\n',
+        '\n',
+        'newtype X a = X (a, a)\n',
+        '  deriving (Semigroup, Monoid)\n',
+        '       via (Product a, Sum a)\n',
+        '\n',
+        '  deriving (Show, Eq)\n',
+        '       via (a, a)\n',
+        '\n',
+        '-----\n',
+        '-- Abstract data types\n',
+        '-----\n',
+        '\n',
+        'class C f where\n',
+        '  c :: f a -> Int\n',
+        '\n',
+        'newtype X2 f a = X2 (f a)\n',
+        '\n',
+        'instance C (X2 f) where\n',
+        '  c = const 0\n',
+        '\n',
+        'deriving via (X2 IO) instance C IO\n',
+        '\n',
+        '----\n',
+        '-- Testing parser\n',
+        '----\n',
+        '\n',
+        'newtype P0 a = P0 a             deriving Show via a\n',
+        'newtype P1 a = P1 [a]           deriving Show via [a]\n',
+        'newtype P2 a = P2 (a, a)        deriving Show via (a, a)\n',
+        'newtype P3 a = P3 (Maybe a)     deriving Show via (First a)\n',
+        'newtype P4 a = P4 (Maybe a)     deriving Show via (First $ a)\n',
+        'newtype P5 a = P5 a             deriving Show via (Identity $ a)\n',
+        'newtype P6 a = P6 [a]           deriving Show via ([] $ a)\n',
+        'newtype P7 a = P7 (a, a)        deriving Show via (Identity $ (a, a))\n',
+        'newtype P8 a = P8 (Either () a) deriving Functor via (($) (Either ()))\n',
+        '\n',
+        'newtype f $ a = APP (f a) deriving newtype Show deriving newtype Functor\n',
+        '\n',
+        '----\n',
+        "-- From Baldur's notes\n",
+        '----\n',
+        '\n',
+        '----\n',
+        '-- 1\n',
+        '----\n',
+        'newtype WrapApplicative f a = WrappedApplicative (f a)\n',
+        '  deriving (Functor, Applicative)\n',
+        '\n',
+        'instance (Applicative f, Num a) => Num (WrapApplicative f a) where\n',
+        '  (+)         = liftA2 (+)\n',
+        '  (*)         = liftA2 (*)\n',
+        '  negate      = fmap negate\n',
+        '  fromInteger = pure . fromInteger\n',
+        '  abs         = fmap abs\n',
+        '  signum      = fmap signum\n',
+        '\n',
+        'instance (Applicative f, Fractional a) => Fractional (WrapApplicative f a) where\n',
+        '  recip        = fmap recip\n',
+        '  fromRational = pure . fromRational\n',
+        '\n',
+        'instance (Applicative f, Floating a) => Floating (WrapApplicative f a) where\n',
+        '  pi    = pure pi\n',
+        '  sqrt  = fmap sqrt\n',
+        '  exp   = fmap exp\n',
+        '  log   = fmap log\n',
+        '  sin   = fmap sin\n',
+        '  cos   = fmap cos\n',
+        '  asin  = fmap asin\n',
+        '  atan  = fmap atan\n',
+        '  acos  = fmap acos\n',
+        '  sinh  = fmap sinh\n',
+        '  cosh  = fmap cosh\n',
+        '  asinh = fmap asinh\n',
+        '  atanh = fmap atanh\n',
+        '  acosh = fmap acosh\n',
+        '\n',
+        'instance (Applicative f, Semigroup s) => Semigroup (WrapApplicative f s) where\n',
+        '  (<>) = liftA2 (<>)\n',
+        '\n',
+        'instance (Applicative f, Monoid m) => Monoid (WrapApplicative f m) where\n',
+        '  mempty = pure mempty\n',
+        '\n',
+        '----\n',
+        '-- 2\n',
+        '----\n',
+        'class Pointed p where\n',
+        '  pointed :: a -> p a\n',
+        '\n',
+        'newtype WrapMonad f a = WrappedMonad (f a)\n',
+        '  deriving newtype (Pointed, Monad)\n',
+        '\n',
+        'instance (Monad m, Pointed m) => Functor (WrapMonad m) where\n',
+        '  fmap = liftM\n',
+        '\n',
+        'instance (Monad m, Pointed m) => Applicative (WrapMonad m) where\n',
+        '  pure  = pointed\n',
+        '  (<*>) = ap\n',
+        '\n',
+        '-- data\n',
+        'data Sorted a = Sorted a a a\n',
+        '  deriving (Functor, Applicative)\n',
+        '    via (WrapMonad Sorted)\n',
+        '  deriving (Num, Fractional, Floating, Semigroup, Monoid)\n',
+        '    via (WrapApplicative Sorted a)\n',
+        '\n',
+        '\n',
+        'instance Monad Sorted where\n',
+        '  (>>=) :: Sorted a -> (a -> Sorted b) -> Sorted b\n',
+        "  Sorted a b c >>= f = Sorted a' b' c' where\n",
+        "    Sorted a' _  _  = f a\n",
+        "    Sorted _  b' _  = f b\n",
+        "    Sorted _  _  c' = f c\n",
+        '\n',
+        'instance Pointed Sorted where\n',
+        '  pointed :: a -> Sorted a\n',
+        '  pointed a = Sorted a a a\n',
+        '\n',
+        '----\n',
+        '-- 3\n',
+        '----\n',
+        'class IsZero a where\n',
+        '  isZero :: a -> Bool\n',
+        '\n',
+        'newtype WrappedNumEq  a = WrappedNumEq a\n',
+        'newtype WrappedShow   a = WrappedShow  a\n',
+        'newtype WrappedNumEq2 a = WrappedNumEq2 a\n',
+        '\n',
+        'instance (Num a, Eq a) => IsZero (WrappedNumEq a) where\n',
+        '  isZero :: WrappedNumEq a -> Bool\n',
+        '  isZero (WrappedNumEq a) = 0 == a\n',
+        '\n',
+        'instance Show a => IsZero (WrappedShow a) where\n',
+        '  isZero :: WrappedShow a -> Bool\n',
+        '  isZero (WrappedShow a) = "0" == show a\n',
+        '\n',
+        'instance (Num a, Eq a) => IsZero (WrappedNumEq2 a) where\n',
+        '  isZero :: WrappedNumEq2 a -> Bool\n',
+        '  isZero (WrappedNumEq2 a) = a + a == a\n',
+        '\n',
+        'newtype INT = INT Int\n',
+        '  deriving newtype Show\n',
+        '  deriving IsZero via (WrappedNumEq Int)\n',
+        '\n',
+        'newtype VOID = VOID Void deriving IsZero via (WrappedShow Void)\n',
+        '\n',
+        '----\n',
+        '-- 4\n',
+        '----\n',
+        'class Bifunctor p => Biapplicative p where\n',
+        '  bipure :: a -> b -> p a b\n',
+        '\n',
+        '  biliftA2\n',
+        '    :: (a  -> b  -> c)\n',
+        "    -> (a' -> b' -> c')\n",
+        "    -> p a a'\n",
+        "    -> p b b'\n",
+        "    -> p c c'\n",
+        '\n',
+        'instance Biapplicative (,) where\n',
+        '  bipure = (,)\n',
+        '\n',
+        "  biliftA2 f f' (a, a') (b, b') =\n",
+        "    (f a b, f' a' b')\n",
+        '\n',
+        'newtype WrapBiapp p a b = WrapBiap (p a b)\n',
+        '  deriving newtype (Bifunctor, Biapplicative, Eq)\n',
+        '\n',
+        'instance (Biapplicative p, Num a, Num b) => Num (WrapBiapp p a b) where\n',
+        '  (+) = biliftA2 (+) (+)\n',
+        '  (-) = biliftA2 (*) (*)\n',
+        '  (*) = biliftA2 (*) (*)\n',
+        '  negate = bimap negate negate\n',
+        '  abs = bimap abs abs\n',
+        '  signum = bimap signum signum\n',
+        '  fromInteger n = fromInteger n `bipure` fromInteger n\n',
+        '\n',
+        'newtype INT2 = INT2 (Int, Int)\n',
+        '  deriving IsZero via (WrappedNumEq2 (WrapBiapp (,) Int Int))\n',
+        '\n',
+        '----\n',
+        '-- 5\n',
+        '----\n',
+        'class Monoid a => MonoidNull a where\n',
+        '  null :: a -> Bool\n',
+        '\n',
+        'newtype WrpMonNull a = WRM a deriving (Eq, Semigroup, Monoid)\n',
+        '\n',
+        'instance (Eq a, Monoid a) => MonoidNull (WrpMonNull a) where\n',
+        '  null :: WrpMonNull a -> Bool\n',
+        '  null = (== mempty)\n',
+        '\n',
+        'deriving via (WrpMonNull Any) instance MonoidNull Any\n',
+        'deriving via ()               instance MonoidNull ()\n',
+        'deriving via Ordering         instance MonoidNull Ordering\n',
+        '\n',
+        '----\n',
+        '-- 6\n',
+        '----\n',
+        '-- https://github.com/mikeizbicki/subhask/blob/f53fd8f465747681c88276c7dabe3646fbdf7d50/src/SubHask/Algebra.hs#L635\n',
+        '\n',
+        'class Lattice a where\n',
+        '  sup   :: a -> a -> a\n',
+        '  (.>=) :: a -> a -> Bool\n',
+        '  (.>)  :: a -> a -> Bool\n',
+        '\n',
+        'newtype WrapOrd a = WrappedOrd a\n',
+        '  deriving newtype (Eq, Ord)\n',
+        '\n',
+        'instance Ord a => Lattice (WrapOrd a) where\n',
+        '  sup   = max\n',
+        '  (.>=) = (>=)\n',
+        '  (.>)  = (>)\n',
+        '\n',
+        'deriving via [a]    instance Ord a          => Lattice [a]\n',
+        'deriving via (a, b) instance (Ord a, Ord b) => Lattice (a, b)\n',
+        '--mkLattice_(Bool)\n',
+        'deriving via Bool instance Lattice Bool\n',
+        '--mkLattice_(Char)\n',
+        'deriving via Char instance Lattice Char\n',
+        '--mkLattice_(Int)\n',
+        'deriving via Int instance Lattice Int\n',
+        '--mkLattice_(Integer)\n',
+        'deriving via Integer instance Lattice Integer\n',
+        '--mkLattice_(Float)\n',
+        'deriving via Float instance Lattice Float\n',
+        '--mkLattice_(Double)\n',
+        'deriving via Double instance Lattice Double\n',
+        '--mkLattice_(Rational)\n',
+        'deriving via Rational instance Lattice Rational\n',
+        '\n',
+        '----\n',
+        '-- 7\n',
+        '----\n',
+        '-- https://hackage.haskell.org/package/linear-1.20.7/docs/src/Linear-Affine.html\n',
+        '\n',
+        'class Functor f => Additive f where\n',
+        '  zero :: Num a => f a\n',
+        '  (^+^) :: Num a => f a -> f a -> f a\n',
+        '  (^+^) = liftU2 (+)\n',
+        '  (^-^) :: Num a => f a -> f a -> f a\n',
+        '  x ^-^ y = x ^+^ fmap negate y\n',
+        '  liftU2 :: (a -> a -> a) -> f a -> f a -> f a\n',
+        '\n',
+        'instance Additive [] where\n',
+        '  zero = []\n',
+        '  liftU2 f = go where\n',
+        '    go (x:xs) (y:ys) = f x y : go xs ys\n',
+        '    go [] ys = ys\n',
+        '    go xs [] = xs\n',
+        '\n',
+        'instance Additive Maybe where\n',
+        '  zero = Nothing\n',
+        '  liftU2 f (Just a) (Just b) = Just (f a b)\n',
+        '  liftU2 _ Nothing ys = ys\n',
+        '  liftU2 _ xs Nothing = xs\n',
+        '\n',
+        'instance Applicative f => Additive (WrapApplicative f) where\n',
+        '  zero   = pure 0\n',
+        '  liftU2 = liftA2\n',
+        '\n',
+        'deriving via (WrapApplicative ((->) a)) instance Additive ((->) a)\n',
+        'deriving via (WrapApplicative Complex)  instance Additive Complex\n',
+        'deriving via (WrapApplicative Identity) instance Additive Identity\n',
+        '\n',
+        'instance Additive ZipList where\n',
+        '  zero = ZipList []\n',
+        '  liftU2 f (ZipList xs) (ZipList ys) = ZipList (liftU2 f xs ys)\n',
+        '\n',
+        'class Additive (Diff p) => Affine p where\n',
+        '  type Diff p :: Type -> Type\n',
+        '\n',
+        '  (.-.) :: Num a => p a -> p a -> Diff p a\n',
+        '  (.+^) :: Num a => p a -> Diff p a -> p a\n',
+        '  (.-^) :: Num a => p a -> Diff p a -> p a\n',
+        '  p .-^ v = p .+^ fmap negate v\n',
+        '\n',
+        '-- #define ADDITIVEC(CTX,T) instance CTX => Affine T where type Diff T = T ; \\\n',
+        '--   (.-.) = (^-^) ; {-# INLINE (.-.) #-} ; (.+^) = (^+^) ; {-# INLINE (.+^) #-} ; \\\n',
+        '--   (.-^) = (^-^) ; {-# INLINE (.-^) #-}\n',
+        '-- #define ADDITIVE(T) ADDITIVEC((), T)\n',
+        'newtype WrapAdditive f a = WrappedAdditive (f a)\n',
+        '\n',
+        'instance Additive f => Affine (WrapAdditive f) where\n',
+        '  type Diff (WrapAdditive f) = f\n',
+        '\n',
+        '  WrappedAdditive a .-. WrappedAdditive b = a ^-^ b\n',
+        '  WrappedAdditive a .+^ b = WrappedAdditive (a ^+^ b)\n',
+        '  WrappedAdditive a .-^ b = WrappedAdditive (a ^-^ b)\n',
+        '\n',
+        '-- ADDITIVE(((->) a))\n',
+        'deriving via (WrapAdditive ((->) a)) instance Affine ((->) a)\n',
+        '-- ADDITIVE([])\n',
+        'deriving via (WrapAdditive [])       instance Affine []\n',
+        '-- ADDITIVE(Complex)\n',
+        'deriving via (WrapAdditive Complex)  instance Affine Complex\n',
+        '-- ADDITIVE(Maybe)\n',
+        'deriving via (WrapAdditive Maybe)    instance Affine Maybe\n',
+        '-- ADDITIVE(ZipList)\n',
+        'deriving via (WrapAdditive ZipList)  instance Affine ZipList\n',
+        '-- ADDITIVE(Identity)\n',
+        'deriving via (WrapAdditive Identity) instance Affine Identity\n',
+        '\n',
+        '----\n',
+        '-- 8\n',
+        '----\n',
+        '\n',
+        'class C2 a b c where\n',
+        '  c2 :: a -> b -> c\n',
+        '\n',
+        'instance C2 a b (Const a b) where\n',
+        '  c2 x _ = Const x\n',
+        '\n',
+        'newtype Fweemp a = Fweemp a\n',
+        '  deriving (C2 a b)\n',
+        '       via (Const a (b :: Type))\n',
+    ]),
+    "DerivingVia2.hs": r'''{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE GeneralizedNewtypeDeriving #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE PolyKinds #-}
+{-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE StandaloneDeriving #-}
+module DerivingVia2 where
+
+import Control.Applicative
+import Data.Functor.Compose
+import Data.Proxy
+import Data.Semigroup
+
+newtype App (f :: * -> *) a = App (f a)
+  deriving newtype
+    (Functor, Applicative)
+
+instance (Applicative f, Semigroup a) => Semigroup (App f a) where
+  (<>) = liftA2 (<>)
+
+deriving via (App (Compose (f :: * -> *) g) a)
+         instance (Applicative f, Applicative g, Semigroup a)
+               => Semigroup (Compose f g a)
+
+class C (a :: k -> *)
+instance C Proxy
+
+newtype MyProxy a = MyProxy (Proxy a)
+deriving via (Proxy :: * -> *) instance C MyProxy
+
+class Z a b
+data T a
+data X1 a
+data X2 a
+data X3 a
+
+deriving via (forall a. T a) instance           Z a (X1 b)
+deriving via           (T a) instance forall b. Z a (X2 b)
+deriving via (forall a. T a) instance forall b. Z a (X3 b)
+''',
+    "DerivingViaStealing.hs": r'''module DerivingViaStealing where
+
+via = ()
+stock = ()
+anyclass = ()
+''',
+    "DoRec.hs": r'''{-# LANGUAGE DoRec #-}
+
+main = do rec let x = 1
+          return ()
+''',
+    "DoubleHashOp.hs": r'''{-# LANGUAGE UnboxedTuples #-}
+module DoubleHashOp where
+
+(##) :: a -> b -> Int
+a ## b = 0
+
+(#*) :: a -> b -> Int
+a #* b = 1
+
+-- This still does not work though:
+-- (#) :: a -> b -> Int
+-- a # b = 2
+''',
+    "DsStrictData.hs": r'''{-# LANGUAGE ScopedTypeVariables, StrictData, GADTs #-}
+
+-- | Tests the StrictData LANGUAGE pragma.
+module Main where
+
+import qualified Control.Exception as E
+import System.IO.Unsafe (unsafePerformIO)
+
+data Strict a = S a
+data Strict2 b = S2 !b
+data Strict3 c where
+  S3 :: c -> Strict3 c
+
+data UStrict = US {-# UNPACK #-} Int
+
+data Lazy d = L ~d
+data Lazy2 e where
+  L2 :: ~e -> Lazy2 e
+
+main :: IO ()
+main =
+  do print (isBottom (S bottom))
+     print (isBottom (S2 bottom))
+     print (isBottom (US bottom))
+     print (isBottom (S3 bottom))
+     putStrLn ""
+     print (not (isBottom (L bottom)))
+     print (not (isBottom (L2 bottom)))
+     print (not (isBottom (Just bottom))) -- sanity check
+
+------------------------------------------------------------------------
+-- Support for testing for bottom
+
+bottom :: a
+bottom = error "_|_"
+
+isBottom :: a -> Bool
+isBottom f = unsafePerformIO $
+  (E.evaluate f >> return False) `E.catches`
+    [ E.Handler (\(_ :: E.ArrayException)   -> return True)
+    , E.Handler (\(_ :: E.ErrorCall)        -> return True)
+    , E.Handler (\(_ :: E.NoMethodError)    -> return True)
+    , E.Handler (\(_ :: E.NonTermination)   -> return True)
+    , E.Handler (\(_ :: E.PatternMatchFail) -> return True)
+    , E.Handler (\(_ :: E.RecConError)      -> return True)
+    , E.Handler (\(_ :: E.RecSelError)      -> return True)
+    , E.Handler (\(_ :: E.RecUpdError)      -> return True)
+    ]
+''',
+    "EmptyAnn.hs": r'''{-# ANN foo "Hlint: ignore Test4" #-}
+''',
+    "EmptyCase.hs": r'''{-# LANGUAGE EmptyCase #-}
+{-# LANGUAGE LambdaCase #-}
+
+f x = case x of {}
+
+g x = \case {}
+''',
+    "EmptyContext.hs": r'''happyThen :: () => P a
+''',
+    "EmptyFunDepPremise.hs": r'''{-# LANGUAGE FunctionalDependencies #-}
+module EmptyFunDepPremise where
+
+class C a | -> a
+''',
+    "EmptyInstance.hs": r'''instance Traversable Tree where
+
+x :: Int
+x = 1
+''',
+    "EmptyList.hs": r'''module EmptyList where
+
+eAttrs = []
+''',
+    "EmptyWhere.hs": r'''foo = 5 where
+''',
+    "EqualityConstraints1.hs": r'''-- https://github.com/haskell-suite/haskell-src-exts/issues/91
+{-# LANGUAGE GADTs #-}
+
+one :: a ~ Int => a
+one = 1
+''',
+    "EqualityConstraints2.hs": r'''one :: a ~ Int => a
+one = 1
+''',
+    "ExplicitNamespaces1.hs": r'''{-# LANGUAGE ExplicitNamespaces #-}
+import Data.Array.Repa ( type (++) )
+import Data.Array.Repa ( type {- comment here -} (++) )
+import Data.Array.Repa (    type {- comment2 here -} (++)  {- and here -} )
+''',
+    "ExplicitNamespaces2.hs": r'''{-# LANGUAGE ExplicitNamespaces #-}
+module ExplicitNamespaces2 ( f, type (++) ) where
+
+f = undefined
+''',
+    "ExplicitNamespaces3.hs": r'''{-# LANGUAGE ExplicitNamespaces #-}
+
+module Foo(type Str) where
+
+data Str = Str
+''',
+    "ExplicitNamespaces4.hs": r'''{-# LANGUAGE ExplicitNamespaces #-}
+{-# LANGUAGE TypeOperators #-}
+module Foo (type (:-)) where
+
+data (:-) = Foo
+''',
+    "ExprHole.hs": r'''
+foo = _
+
+foo = _ x
+
+foo =    _
+
+foo x = baz
+  where
+    foo _ = _
+''',
+    "ExtraEndBrace.hs": r'''module ExtraEndBrace where
+
+data A = B {c :: D}}
+''',
+    "ExtraPrettyParentheses.hs": r'''data Q a = Q a a
+
+-- In this example, the pretty-printer should insert extra parentheses around
+-- the negative literal pattern.
+x * - 1 = negate x
+
+-- In these examples, the pretty-printer should not insert extra parentheses.
+Just x <> Nothing = Just x
+f (- 1 `Q` _) = ()
+''',
+    "FFIExtensions.hs": r'''{-# LANGUAGE ForeignFunctionInterface, InterruptibleFFI, CApiFFI #-}
+module FFIExtensions where
+
+foreign import ccall interruptible
+   "sleep" sleep :: CUint -> IO CUint
+
+foreign import capi "header.h f" f :: CInt -> IO CInt
+''',
+    "FFIInterruptible.hs": r'''{-# LANGUAGE InterruptibleFFI #-}
+foo = interruptible
+
+''',
+    "FamilyKindSig.hs": r'''{-# LANGUAGE TypeFamilies #-}
+module FamilyKindSig where
+
+type family WithKindSig (a :: * -> *)
+''',
+    "FamilyVarid.hs": r'''{-# LANGUAGE TypeFamilies #-}
+module FamilyVarid where
+
+f family forall = undefined
+''',
+    "Fixity2.hs": r'''foo = pure 1 <^> pure 2 <^> pure (+) where
+  (<^>) = flip (<*>)
+  infixr 4 <^>
+''',
+    "Fixity3.hs": r'''class Foo f where
+  (<^>) :: Applicative f => f a -> f (a -> b) -> f b
+  infixr 4 <^>
+
+foo = pure 1 <^> pure 2 <^> pure (+)
+''',
+    "FixityTests.hs": r'''main = forM_ cmdReports $ \x -> do
+               putStrLn $ "Writing report to " ++ x ++ " ..."
+               writeReport x ideas
+''',
+    "FlexibleContextsWithoutVars.hs": r'''{-# LANGUAGE FlexibleContexts #-}
+f :: Log.Stack => a -> a
+f = id
+''',
+    "ForallInInstance.hs": r'''{-# LANGUAGE ScopedTypeVariables #-}
+module ForallInInstance where
+
+instance forall a. MyClass a => MyClass [a] where
+''',
+    "ForeignImport.hs": r'''{- If compiled without ForeignFunctionInterface (part of Haskell2010),
+   it complains not about FFI but about missing TemplateHaskell -}
+foreign import ccall unsafe "getProgArgv"
+ getProgArgv :: Ptr CInt -> Ptr (Ptr CString) -> IO ()
+''',
+    "ForeignImportJavascript.hs": r'''{-# LANGUAGE JavascriptFFI #-}
+
+foreign import javascript unsafe "somethingUseful_ = $1"
+    js_set_somethingUseful :: JSFun a -> IO ()
+''',
+    "GADTRecord.hs": r'''{-# LANGUAGE GADTs #-}
+
+data T where
+  T :: { field :: Int } -> T
+''',
+    "GADTRecord2.hs": r'''{-# LANGUAGE GADTs #-}
+
+data T where
+  T :: () => { field :: Int } -> T
+''',
+    "GadtDeriving.hs": r'''{-# LANGUAGE GADTs #-}
+
+data Foo where
+    Foo :: Int -> Foo
+    deriving (Eq,Ord,Typeable)
+''',
+    "GadtRecordFields.hs": r'''{-# LANGUAGE GADTs #-}
+
+data Ty where
+  TCon :: { field1 :: Int, field2 :: Bool } -> Ty
+  TCon2 :: Ty
+''',
+    "GadtStrictness.hs": r'''{-# LANGUAGE GADTs #-}
+
+data X where
+  X :: !Int -> X
+''',
+    "GenericTree.hs": r'''{-# LANGUAGE RankNTypes #-}
+module GenericTree where
+
+import Data.Typeable
+
+dynRep :: (Typeable a) => a -> (TypeRep, forall b. (Typeable b) => b -> (Maybe b))
+dynRep a = (typeOf a, \_ -> cast a)
+''',
+    "GhcDeriving.hs": r'''
+
+newtype CodeGenModule a = CGM (StateT CGMState IO a)
+   deriving (Monad, MonadState [s], MonadIO)
+''',
+    "GroupKeyword.hs": r'''-- {-# LANGUAGE TransformListComp #-}
+module GroupKeyword where
+
+a = map head $ group $ sort [1..100]
+''',
+    "HaddockComments.hs": r'''{-|
+Module      : W
+Description : Short description
+Copyright   : (c) Some Guy, 2013
+                  Someone Else, 2014
+License     : GPL-3
+Maintainer  : sample@email.com
+Stability   : experimental
+Portability : POSIX
+
+Here is a longer description of this module, containing some
+commentary with @some markup@.
+-}
+module HaddockComments where
+
+-- | Function1 comment
+fun1
+   :: Int      -- ^ The 'Int' argument
+   -> Float    -- ^ The 'Float' argument
+   -> IO ()    -- ^ The return value
+fun1 = undefined
+
+
+-- not a haddock comment
+fun2 = undefined
+
+fun3 :: Int -> Int
+-- ^ Function3 comment
+fun3 = undefined
+
+{-|
+  The 'square' function squares an integer.
+  It takes one argument, of type 'Int'.
+-}
+square :: Int -> Int
+square x = x * x -- beware!
+
+class C a where
+   -- | This is the documentation for the 'f' method
+   f :: a -> Int
+   -- | This is the documentation for the 'g' method
+   g :: Int -> a
+
+-- | Data type comment
+-- With a second line
+data MyData =
+  -- | Constructor1 comment
+  Cons1
+    { cons1Field1 :: Int -- ^ Constructor 1 field 1 comment
+                         -- spanning two lines
+      -- | Constructor 1 field 2 comment
+    , cons1Field2 :: Int
+    , cons1Field3 :: String -- Not a haddock comment
+    }
+  | Cons2 -- ^ Constructor 2 comment
+      Int -- ^ Last
+''',
+    "HappyDoAction.hs": r'''{-# LANGUAGE MagicHash #-}
+module HappyDoAction where
+
+foo :: Int#
+
+happyDoAction i tk st
+    = {- nothing -}
+
+
+      case action of
+        0#        -> {- nothing -}
+                     happyFail i tk st
+        -1#       -> {- nothing -}
+                     happyAccept i tk st
+        n | (n <# (0# :: Int#)) -> {- nothing -}
+
+                     (happyReduceArr ! rule) i tk st
+                     where rule = (I# ((negateInt# ((n +# (1# :: Int#))))))
+        n         -> {- nothing -}
+
+
+                     happyShift new_state i tk st
+                     where new_state = (n -# (1# :: Int#))
+   where off    = indexShortOffAddr happyActOffsets st
+         off_i  = (off +# i)
+         check  = if (off_i >=# (0# :: Int#))
+                   then (indexShortOffAddr happyCheck off_i ==#  i)
+                   else False
+         action | check     = indexShortOffAddr happyTable off_i
+                | otherwise = indexShortOffAddr happyDefActions st
+''',
+    "HashOperator.hs": r'''{-# LANGUAGE OverloadedLabels #-}
+
+(#.) :: Int -> Int -> Int
+x #. y = x + y
+
+infixr 9 #.
+''',
+    "HaskellParser.hs": r'''import qualified Language.Haskell.Exts.Annotated as Parser
+import qualified Language.Haskell.Exts.Annotated.Syntax as Syn
+import qualified Language.Haskell.Exts.Extension as Ext
+
+parse originalFileName input = Parser.parseModuleWithMode parseMode input
+    where
+      parseMode :: Parser.ParseMode
+      parseMode = Parser.defaultParseMode { Parser.parseFilename = originalFileName
+                                          , Parser.extensions =
+                                              Ext.glasgowExts ++
+                                              [Ext.ExplicitForall]
+                                          }
+main =
+    do s <- readFile "Bug.hs"
+       let x = parse "Bug.hs" s
+       putStrLn (show x)
+''',
+    "HexPrec.hs": r'''module HexPrec where
+
+(%%) :: Int -> Int -> Int
+a %% b = 0
+
+infixl 0x02 %%
+''',
+    "IfThenElseLayout.hs": r'''{-# LANGUAGE DoAndIfThenElse #-}
+module IfThenElseLayout where
+
+askCardsForExchange :: Hand -> IO [Card]
+askCardsForExchange h = do
+                         putStrLn "Wich card do you want to exchange? (Max. 3)"
+                         response <- getLine
+                         if length (readCards response) > 3 || not (all (flip elem h) h) then
+                                 askCardsForExchange h
+                         else
+                                 return (readCards response)
+
+''',
+    "IllDataTypeDecl.hs": r'''{-# LANGUAGE TypeOperators #-}
+module IllDataTypeDecl where
+
+data (f :+: g) p = L
+''',
+    "ImplicitWhereBlocks.hs": r'''foo = x where x = 1
+              z = 19
+
+
+y = 2
+
+''',
+    "ImportQualifiedPost.hs": r'''{-# LANGUAGE ImportQualifiedPost #-}
+module ImportQualifiedPost where
+
+import Data.List qualified as L
+''',
+    "IndentedModule1.hs": r'''{-# LANGUAGE NamedFieldPuns #-}
+ module Main where
+main = putStr "foo"
+''',
+    "IndentedModule2.hs": r'''{-# LANGUAGE NamedFieldPuns #-}
+{- -} module Main where
+main = putStr "foo"
+''',
+    "IndentedTopLevelWhere.hs": r'''module IndentedTopLevelWhere where
+
+ foo :: Int
+ foo = 5 where
+
+ bar :: Int
+ bar = 3
+''',
+    "IndentedWhere.hs": r'''
+f x = g
+  where g :: Int
+        g = 0
+''',
+    "IndentedWhereBlock.hs": r'''module Graph where
+
+ countryLookUp :: String -> Graph -> Maybe Int
+ countryLookUp country graph = indexOf country graph where
+
+ indexOf :: String -> Graph -> Maybe Int
+ indexOf _ Empty = Nothing
+''',
+    "InfixApp.hs": r'''f = -w/2
+
+''',
+    "InfixBang.hs": r'''{-# LANGUAGE BangPatterns #-}
+
+(!) arr i = arr i
+''',
+    "InfixFunBind.hs": r'''left `first` _ = left
+''',
+    "InfixParser.hs": r'''module InfixParser where
+
+type Parse a b = [a] -> [(b, [a])]
+
+(<|>) :: Parse a b -> Parse a b -> Parse a b
+(p1 <|> p2) i = p1 i ++ p2 i
+''',
+    "InfixTypeMinus.hs": r'''{-# LANGUAGE DataKinds, KindSignatures, TypeOperators, GADTs #-}
+module Foo where
+
+-- Test cases
+data Vec (n :: Nat) where { VCons :: (m ~ (n-1)) => Double -> Vec m -> Vec n }
+data Vec (n :: Nat) where { VCons :: ((n-1) ~ m) => Double -> Vec m -> Vec n }
+data Vec (n :: Nat) where { VCons :: ((m+1) ~ n) => Double -> Vec m -> Vec n }
+data Vec (n :: Nat) where { VCons :: (n ~ (m+1)) => Double -> Vec m -> Vec n }
+''',
+    "InjectiveTypeFamilies.hs": r'''{-# LANGUAGE DataKinds                 #-}
+{-# LANGUAGE MultiParamTypeClasses     #-}
+{-# LANGUAGE PolyKinds                 #-}
+{-# LANGUAGE TypeFamilyDependencies     #-}
+{-# LANGUAGE TypeFamilies     #-}
+{-# LANGUAGE UndecidableInstances      #-}
+{-# LANGUAGE ScopedTypeVariables       #-}
+{-# LANGUAGE NoMonomorphismRestriction #-}
+
+module T6018 where
+
+import T6018a -- defines G, identical to F
+
+type family F a b c = (result :: k) | result -> a b c
+type instance F Int  Char Bool = Bool
+type instance F Char Bool Int  = Int
+type instance F Bool Int  Char = Char
+
+
+type instance G Bool Int  Char = Char
+
+type family I (a :: k) b (c :: k) = r | r -> a b
+type instance I Int  Char Bool = Bool
+type instance I Int  Char Int  = Bool
+type instance I Bool Int  Int  = Int
+
+-- this is injective - a type variable introduced in the LHS is not mentioned on
+-- RHS but we don't claim injectivity in that argument.
+type family J a (b :: k) = r | r -> a
+type instance J Int b = Char
+
+type MaybeSyn a = Maybe a
+newtype MaybeNew a = MaybeNew (Maybe a)
+
+-- make sure we look through type synonyms...
+type family K a = r | r -> a
+type instance K a = MaybeSyn a
+
+-- .. but not newtypes
+type family M a = r | r -> a
+type instance M (Maybe a)    = MaybeSyn a
+type instance M (MaybeNew a) = MaybeNew a
+
+-- Closed type families
+
+-- these are simple conversions from open type families. They should behave the
+-- same
+type family FClosed a b c = result | result -> a b c where
+    FClosed Int  Char Bool = Bool
+    FClosed Char Bool Int  = Int
+    FClosed Bool Int  Char = Char
+
+type family IClosed (a :: *) (b :: *) (c :: *) = r | r -> a b where
+    IClosed Int  Char Bool = Bool
+    IClosed Int  Char Int  = Bool
+    IClosed Bool Int  Int  = Int
+
+type family JClosed a (b :: k) = r | r -> a where
+    JClosed Int b = Char
+
+type family KClosed a = r | r -> a where
+    KClosed a = MaybeSyn a
+
+-- Here the last equation might return both Int and Char but we have to
+-- recognize that it is not possible due to equation overlap
+type family Bak a = r | r -> a where
+     Bak Int  = Char
+     Bak Char = Int
+     Bak a    = a
+
+-- This is similar, except that the last equation contains concrete type.  Since
+-- it is overlapped it should be dropped with a warning
+type family Foo a = r | r -> a where
+    Foo Int  = Bool
+    Foo Bool = Int
+    Foo Bool = Bool
+
+-- this one was tricky in the early implementation of injectivity.  Now it is
+-- identical to the above but we still keep it as a regression test.
+type family Bar a = r | r -> a where
+    Bar Int  = Bool
+    Bar Bool = Int
+    Bar Bool = Char
+
+-- Now let's use declared type families. All the below definitions should work
+
+-- No ambiguity for any of the arguments - all are injective
+f :: F a b c -> F a b c
+f x = x
+
+-- From 1st instance of F: a ~ Int, b ~ Char, c ~ Bool
+fapp :: Bool
+fapp = f True
+
+-- now the closed variant of F
+fc :: FClosed a b c -> FClosed a b c
+fc x = x
+
+fcapp :: Bool
+fcapp = fc True
+
+-- The last argument is not injective so it must be instantiated
+i :: I a b Int -> I a b Int
+i x = x
+
+-- From 1st instance of I: a ~ Int, b ~ Char
+iapp :: Bool
+iapp = i True
+
+-- again, closed variant of I
+ic :: IClosed a b Int -> IClosed a b Int
+ic x = x
+
+icapp :: Bool
+icapp = ic True
+
+-- Now we have to test weird closed type families:
+bak :: Bak a -> Bak a
+bak x = x
+
+bakapp1 :: Char
+bakapp1 = bak 'c'
+
+bakapp2 :: Double
+bakapp2 = bak 1.0
+
+bakapp3 :: ()
+bakapp3 = bak ()
+
+foo :: Foo a -> Foo a
+foo x = x
+
+fooapp1 :: Bool
+fooapp1 = foo True
+
+bar :: Bar a -> Bar a
+bar x = x
+
+barapp1 :: Bool
+barapp1 = bar True
+
+barapp2 :: Int
+barapp2 = bar 1
+
+-- Declarations below test more liberal RHSs of injectivity annotations:
+-- permiting variables to appear in different order than the one in which they
+-- were declared.
+type family H a b = r | r -> b a
+type family Hc a b = r | r -> b a where
+  Hc a b = a b
+class Hcl a b where
+  type Ht a b = r | r -> b a
+
+-- repeated tyvars in the RHS of injectivity annotation: no warnings or errors
+-- (consistent with behaviour for functional dependencies)
+type family Jx a b = r | r -> a a
+type family Jcx a b = r | r -> a a where
+  Jcx a b = a b
+class Jcl a b where
+  type Jt a b = r | r -> a a
+
+type family Kx a b = r | r -> a b b
+type family Kcx a b = r | r -> a b b where
+  Kcx a b = a b
+class Kcl a b where
+  type Kt a b = r | r -> a b b
+
+-- Declaring kind injectivity. Here we only claim that knowing the RHS
+-- determines the LHS kind but not the type.
+type family L (a :: k1) = (r :: k2) | r -> k1 where
+    L 'True  = Int
+    L 'False = Int
+    L Maybe  = 3
+    L IO     = 3
+
+data KProxy (a :: *) = KProxy
+type family KP (kproxy :: KProxy k) = r | r -> k
+type instance KP ('KProxy :: KProxy Bool) = Int
+type instance KP ('KProxy :: KProxy *)    = Char
+
+kproxy_id :: KP ('KProxy :: KProxy k) -> KP ('KProxy :: KProxy k)
+kproxy_id x = x
+
+kproxy_id_use = kproxy_id 'a'
+
+-- Now test some awkward cases from The Injectivity Paper.  All should be
+-- accepted.
+type family Gx a
+type family Hx a
+type family Gi a = r | r -> a
+type instance Gi Int = Char
+type family Hi a = r | r -> a
+
+type family F2 a = r | r -> a
+type instance F2 [a]       = [Gi a]
+type instance F2 (Maybe a) = Hi a -> Int
+
+type family F4 a = r | r -> a
+type instance F4 [a]       = (Gx a, a,   a,    a)
+type instance F4 (Maybe a) = (Hx a, a, Int, Bool)
+
+type family G2 a b = r | r -> a b
+type instance G2 a    Bool = (a, a)
+type instance G2 Bool b    = (b, Bool)
+
+type family G6 a = r | r -> a
+type instance G6 [a]  = [Gi a]
+type instance G6 Bool = Int
+
+g6_id :: G6 a -> G6 a
+g6_id x = x
+
+g6_use :: [Char]
+g6_use = g6_id "foo"
+
+-- A sole exception to "bare variables in the RHS" rule
+type family Id (a :: k) = (result :: k) | result -> a
+type instance Id a = a
+
+-- This makes sure that over-saturated type family applications at the top-level
+-- are accepted.
+type family IdProxy (a :: k) b = r | r -> a
+type instance IdProxy a b = (Id a) b
+
+-- make sure we look through type synonyms properly
+type IdSyn a = Id a
+type family IdProxySyn (a :: k) b = r | r -> a
+type instance IdProxySyn a b = (IdSyn a) b
+
+-- this has bare variable in the RHS but all LHS varaiables are also bare so it
+-- should be accepted
+type family Fa (a :: k) (b :: k) = (r :: k2) | r -> k
+type instance Fa a b = a
+
+-- Taken from #9587. This exposed a bug in the solver.
+type family Arr (repr :: * -> *) (a :: *) (b :: *) = (r :: *) | r -> repr a b
+
+class ESymantics repr where
+    int :: Int  -> repr Int
+    add :: repr Int  -> repr Int -> repr Int
+
+    lam :: (repr a -> repr b) -> repr (Arr repr a b)
+    app :: repr (Arr repr a b) -> repr a -> repr b
+
+te4 = let c3 = lam (\f -> lam (\x -> f `app` (f `app` (f `app` x))))
+      in (c3 `app` (lam (\x -> x `add` int 14))) `app` (int 0)
+
+-- This used to fail during development
+class Manifold' a where
+    type Base  a = r | r -> a
+    project :: a -> Base a
+    unproject :: Base a -> a
+
+id' :: forall a. ( Manifold' a ) => Base a -> Base a
+id' = project . unproject
+''',
+    "InlineConlike.hs": r'''{-# INLINE CONLIKE size #-}
+size :: Int
+size = 64
+''',
+    "InstanceSigs.hs": r'''{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE InstanceSigs #-}
+{-# LANGUAGE TypeFamilies #-}
+
+instance SupportsDelta (Map k v) where
+  type Delta (Map k v) = Map k v
+
+  mkDelta :: Map k v -> Map k v -> Delta (Map k v)
+  mkDelta = undefined
+''',
+    "LambdaCase.hs": r'''{-# LANGUAGE LambdaCase #-}
+module LambdaCase where
+
+foo = \case
+        Nothing -> e1
+        Just e2 -> e2
+
+bar = \    case { _ -> True }
+''',
+    "LanguagePragma.hs": r'''{-# LANGUAGE
+RecordWildCards
+ #-}
+main = print "hello"
+''',
+    "Lib.hs": r'''{-# LANGUAGE UnboxedSums, MagicHash #-}
+
+module Lib (flip, getInt) where
+
+import GHC.Exts
+import Prelude (Int)
+
+{-# NOINLINE flip #-}
+flip :: (# Int | Int# #) -> (# Int# | Int #)
+flip (# i | #) = (# | i #)
+flip (# | i #) = (# i | #)
+
+{-# NOINLINE getInt #-}
+getInt :: (# Int# | Int #) -> Int
+getInt (# i | #) = I# i
+getInt (# | i #) = i
+
+''',
+    "LineOptionsPragma.hs": r'''{-# OPTIONS #-}
+{-# LINE 49 "src/Language/C/Parser/Lexer.x" #-}
+module Fail where
+''',
+    "List2.hs": ''.join([
+        '{-# LANGUAGE TypeFamilyDependencies #-}\n',
+        '{-# LANGUAGE PatternSynonyms #-}\n',
+        '{-# LANGUAGE ConstraintKinds #-}\n',
+        '{-# LANGUAGE RankNTypes #-}\n',
+        '{-# LANGUAGE StandaloneDeriving #-}\n',
+        '{-# LANGUAGE FlexibleInstances #-}\n',
+        '{-# LANGUAGE FunctionalDependencies #-}\n',
+        '{-# LANGUAGE UndecidableInstances #-}\n',
+        '{-# LANGUAGE TypeFamilies #-}\n',
+        '{-# LANGUAGE LambdaCase #-}\n',
+        '{-# LANGUAGE TypeOperators #-}\n',
+        '{-# LANGUAGE KindSignatures #-}\n',
+        '{-# LANGUAGE DataKinds #-}\n',
+        '{-# LANGUAGE PolyKinds #-}\n',
+        '{-# LANGUAGE GADTs #-}\n',
+        '-----------------------------------------------------------------------------\n',
+        '-- |\n',
+        '-- Module      :  Type.Family.List\n',
+        '-- Copyright   :  Copyright (C) 2015 Kyle Carter\n',
+        '-- License     :  BSD3\n',
+        '--\n',
+        '-- Maintainer  :  Kyle Carter <kylcarte@indiana.edu>\n',
+        '-- Stability   :  experimental\n',
+        '-- Portability :  RankNTypes\n',
+        '--\n',
+        '-- Convenient aliases and type families for working with\n',
+        '-- type-level lists.\n',
+        '----------------------------------------------------------------------------\n',
+        '\n',
+        'module Type.Family.List where\n',
+        '\n',
+        "type \xd8    = '[]\n",
+        "type (:<) = '(:)\n",
+        'infixr 5 :<\n',
+        '\n',
+    ]),
+    "MagicHashN.hs": r'''{-# LANGUAGE MagicHash #-}
+module MagicHashN where
+
+a# = 1
+b## = 2
+c### = 3
+main = print (a#, b##, c###)
+''',
+    "MagicHashUnboxedTuples.hs": r'''{-# LANGUAGE MagicHash, UnboxedTuples #-}
+module MagicHashUnboxedTuples where
+
+f (#x, y #) = (# a#, b #) where
+  a# = a#
+  b = b
+''',
+    "MinimalPragma.hs": r'''class Eq a where
+     (==) :: a -> a -> Bool
+     (/=) :: a -> a -> Bool
+     x == y = not (x /= y)
+     x /= y = not (x == y)
+     {-# MINIMAL (==) | (/=) #-}
+
+''',
+    "MultiCtxt.hs": r'''{-# LANGUAGE RankNTypes #-}
+
+module MultiCtxt where
+
+multipleCtx :: Eq a => (Show a => a)
+multipleCtx = undefined
+''',
+    "MultiLinePragma.hs": r'''{-# OPTIONS_GHC
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a
+    -a #-}
+main :: IO ()
+main = dat
+''',
+    "MultiParam.hs": r'''module MultiParam where
+
+foo :: MonadError e m => e -> m ()
+foo = undefined
+''',
+    "MultiWayIf.hs": r'''{-# LANGUAGE MultiWayIf #-}
+module MultiWayIf where
+
+foo = if | test1 -> e1
+         | test2 witharg -> e2
+         | otherwise -> def
+
+bar = if { | test1 -> if { | test2 -> e1
+                           | test3 -> e2 }
+           | test4 -> e3
+         }
+
+-- taken from GHC's test suite
+x  = 10
+x1 = if | x < 10 -> "< 10" | otherwise -> ""
+x2 = if | x < 10 -> "< 10"
+        | otherwise -> ""
+x3 = if | x < 10 -> "< 10"
+        | otherwise -> ""
+x4 = if | True -> "yes"
+x5 = if | True -> if | False -> 1 | True -> 2
+
+x6 = if | x < 10 -> if | True -> "yes"
+                       | False -> "no"
+        | otherwise -> "maybe"
+
+x7 = (if | True -> 0)
+
+-- issue #98
+spam = if | () <- () -> ()
+''',
+    "NPlusK.hs": r'''{-# LANGUAGE NPlusKPatterns #-}
+
+f (n+3) = n
+''',
+    "NegPrimWordLiteral.hs": r'''{-# LANGUAGE MagicHash #-}
+dummyWord = W# (-0x8000000000000000##)
+''',
+    "NegativePatterns.hs": r'''f 1 = -1
+f (-1) = 1
+f ( - 2) = 2
+f (  -  3) = 3
+
+data Z a = Higher a a | Same a a | Lower a a
+
+infixr 7 `Higher`
+infixr 6 `Same`
+infixr 5 `Lower`
+
+g :: Z Int -> ()
+g (   -1 `Higher`  x) = ()
+g (  -  2 `Same`   x) = ()
+g ( -    3 `Lower` x) = ()
+''',
+    "NestedAsPat.hs": r'''module NestedAsPat where
+
+nestedAsPat [x@(Just _)] = undefined
+''',
+    "NoStartNumIdents.hs": r'''1a = ()
+''',
+    "NonDecreasing.hs": r'''module NonDecreasing where
+
+-- This should not work unless NondecreasingIndentation is
+-- on (which is is by default in GHC)
+main = do
+  print 16
+  do
+  print 17
+  print 18
+''',
+    "Nounpack2.hs": r'''
+
+data Foo = Foo {-# NOUNPACK #-} Int
+''',
+    "OptionsPragma.hs": r'''{-# OPTIONS -fno-warn-orphans #-}
+
+''',
+    "Overlapable.hs": r'''instance {-# OVERLAP #-} C a
+
+instance {-# NO_OVERLAP #-} C a
+
+instance {-# INCOHERENT #-} C a
+
+''',
+    "Overlapping.hs": r'''{-# LANGUAGE FlexibleInstances     #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+
+module Overlapping where
+
+class C a b where
+  f :: a -> b -> Bool
+
+instance C a b where
+  f _ _ = False
+
+instance {-# OVERLAPPING #-} C a a where
+  f _ _ = True
+
+instance {-# OVERLAPS #-} C a a where
+  f _ _ = True
+
+instance {-# OVERLAPPABLE #-} C a a where
+  f _ _ = True
+
+-- >>> f 'a' 'b'
+-- True
+--
+-- >>> f 'a' "starfish"
+-- False
+''',
+    "OverloadedLabels.hs": r'''-- Basic tests of overloaded labels
+
+{-# LANGUAGE OverloadedLabels
+           , DataKinds
+           , FlexibleContexts
+           , FlexibleInstances
+           , MultiParamTypeClasses
+           , NoMonomorphismRestriction
+  #-}
+
+import GHC.OverloadedLabels
+
+instance IsLabel "true" Bool where
+  fromLabel _ = True
+
+instance IsLabel "_False1'" Bool where
+  fromLabel _ = False
+
+a :: IsLabel "true" t => t
+a = #true
+
+b = #_False1'
+
+c :: Bool
+c = #true
+
+main = do print (a :: Bool)
+          print (b :: Bool)
+          print c
+''',
+    "PackageImports.hs": r'''{-# LANGUAGE PackageImports #-}
+module PackageImports where
+
+import "wibble" PackageImports.Default
+import "wibble" PackageImports.Builtin.All
+''',
+    "PackageImportsMissing.hs": r'''module PackageImportsMissing where
+
+import "wibble" PackageImports.Default
+import "wibble" PackageImports.Builtin.All
+''',
+    "ParallelArrays.hs": r'''{-# LANGUAGE ParallelArrays #-}
+
+dotp_double :: [:Double:] -> [:Double:] -> Double
+dotp_double xs ys = sumP [:x * y | x <- xs | y <- ys:]
+
+
+''',
+    "ParallelArrays2.hs": r'''-- Should fail without extensions.
+dotp_double :: [:Double:] -> [:Double:] -> Double
+dotp_double xs ys = sumP [:x * y | x <- xs | y <- ys:]
+
+''',
+    "ParallelListComp.hs": r'''{-# LANGUAGE ParallelListComp #-}
+
+f xs ys zs = [ (x,y,z) | x <- xs | y <- ys, y > 2 | z <- zs ]
+''',
+    "ParenFunBind.hs": r'''module ParenFunBind where
+
+(foo x) y = x + y
+''',
+    "PartialSignatures.hs": ''.join([
+        '{-# LANGUAGE GADTs, NamedWildCards, ScopedTypeVariables #-}\n',
+        '\n',
+        'bar :: Int -> _ Int\n',
+        'bar x = Foo True () x\n',
+        '\n',
+        '\n',
+        'addAndOr1 :: _\n',
+        'addAndOr1 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'addAndOr2 :: _ -> _\n',
+        'addAndOr2 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'addAndOr3 :: _ -> _ -> _\n',
+        'addAndOr3 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'addAndOr4 :: (_ _ _) -> (_ _ _) -> (_ _ _)\n',
+        'addAndOr4 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'addAndOr5 :: (_, _) -> (_, _) -> (_, _)\n',
+        'addAndOr5 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'addAndOr6 :: (Int, _) -> (Bool, _) -> (_ Int Bool)\n',
+        'addAndOr6 (a, b) (c, d) = (a `plus` d, b || c)\n',
+        '  where plus :: Int -> Int -> Int\n',
+        '        x `plus` y = x + y\n',
+        '\n',
+        '\n',
+        'bar :: _ -> _\n',
+        'bar x = not x\n',
+        '\n',
+        '\n',
+        'alpha :: _\n',
+        'alpha = 3\n',
+        '\n',
+        '\n',
+        'bravo :: _ => _\n',
+        'bravo = 3\n',
+        '\n',
+        '\n',
+        'bravo :: _ => _\n',
+        'bravo = 3\n',
+        '\n',
+        'barry :: _a -> (_b _a, _b _)\n',
+        'barry x = (Left "x", Right x)\n',
+        '\n',
+        'foo :: a ~ Bool => (a, _)\n',
+        'foo = (True, False)\n',
+        '\n',
+        '\n',
+        'every :: _ -> _ -> Bool\n',
+        'every _ [] = True\n',
+        'every p (x:xs) = p x && every p xs\n',
+        '\n',
+        'every :: (_a -> Bool) -> [_a] -> Bool\n',
+        'every _ [] = True\n',
+        'every p (x:xs) = p x && every p xs\n',
+        '\n',
+        '\n',
+        'bar :: Bool -> Bool\n',
+        'bar x = (x :: _)\n',
+        '\n',
+        'bar :: _a -> _a\n',
+        'bar True  = (False :: _a)\n',
+        'bar False = (True :: _a)\n',
+        '\n',
+        '\n',
+        'arbitCs1 :: _ => a -> String\n',
+        'arbitCs1 x = show (succ x) ++ show (x == x)\n',
+        '\n',
+        'arbitCs2 :: (Show a, _) => a -> String\n',
+        'arbitCs2 x = arbitCs1 x\n',
+        '\n',
+        'arbitCs3 :: (Show a, Enum a, _) => a -> String\n',
+        'arbitCs3 x = arbitCs1 x\n',
+        '\n',
+        'arbitCs4 :: (Eq a, _) => a -> String\n',
+        'arbitCs4 x = arbitCs1 x\n',
+        '\n',
+        'arbitCs5 :: (Eq a, Enum a, Show a, _) => a -> String\n',
+        'arbitCs5 x = arbitCs1 x\n',
+        '\n',
+        '\n',
+        'foo :: _ => String\n',
+        'foo = "x"\n',
+        '\n',
+        '-- No extra constraints\n',
+        '\n',
+        '\n',
+        '\n',
+        'foo :: _ => a\n',
+        'foo = 3\n',
+        '\n',
+        '\n',
+        'foo :: _ => a\n',
+        'foo = 3\n',
+        '\n',
+        'fall :: forall a . _ -> a\n',
+        'fall v = v\n',
+        '\n',
+        'bar :: _a -> _a\n',
+        'bar x = not x\n',
+        '\n',
+        'foo :: (forall a. [a] -> [a]) -> _\n',
+        "foo x = (x [True, False], x ['a', 'b'])\n",
+        '\n',
+        'foo :: (forall a. [a] -> [a]) -> (_, _ _)\n',
+        "foo x = (x [True, False], x ['a', 'b'])\n",
+        '\n',
+        '\n',
+        'monoLoc :: forall a. a -> ((a, String), (a, _))\n',
+        'monoLoc x = (g True , g False)\n',
+        '  where\n',
+        '    g :: t -> (a, String)\n',
+        '    g _ = (x, "foo")\n',
+        '\n',
+        '-- Test case for (fixed) bug that previously generated the following error message:\n',
+        '\n',
+        '-- LocalDefinitionBug.hs:9:16:\n',
+        '--     GHC internal error: \u2018a\u2019 is not in scope during type checking, but it passed the renamer\n',
+        '--     tcl_env of environment: [alA :-> Type variable \u2018_\u2019 = _,\n',
+        '--                              alC :-> Identifier[x::a, <NotTopLevel>],\n',
+        '--                              alE :-> Type variable \u2018t\u2019 = t,\n',
+        '--                              rjF :-> Identifier[monoLoc::a\n',
+        '--                                                          -> ((a, String), (a, _)), <NotTopLevel>]]\n',
+        '--     In the type signature for \u2018g\u2019: g :: t -> (a, String)\n',
+        '--     In an equation for \u2018monoLoc\u2019:\n',
+        '--         monoLoc x\n',
+        '--           = (g True, g False)\n',
+        '--           where\n',
+        '--               g :: t -> (a, String)\n',
+        '--               g _ = (x, "foo")\n',
+        '\n',
+        '\n',
+        '-- Fixed by using tcExtendTyVarEnv2 instead of tcExtendTyVarEnv\n',
+        '\n',
+        'data NukeMonad a b c\n',
+        '\n',
+        'instance Functor (NukeMonad a b) where\n',
+        '  fmap = undefined\n',
+        '\n',
+        'instance Applicative (NukeMonad a b) where\n',
+        '  pure = undefined\n',
+        '  (<*>) = undefined\n',
+        '\n',
+        'instance Monad (NukeMonad a b) where\n',
+        '  return = undefined\n',
+        '  (>>=) = undefined\n',
+        '\n',
+        '\n',
+        'isMeltdown :: NukeMonad param1 param2 Bool\n',
+        'isMeltdown = undefined\n',
+        '\n',
+        'unlessMeltdown :: _nm () ->  _nm ()\n',
+        'unlessMeltdown c = do m <- isMeltdown\n',
+        '                      if m then return () else c\n',
+        '\n',
+        '\n',
+        '\n',
+        'monoLoc :: forall a. a -> ((a, String), (a, String))\n',
+        "monoLoc x = (g True , g 'v')\n",
+        '  where\n',
+        '    -- g :: b -> (a, String) -- #1\n',
+        '    g :: b -> (a, _) -- #2\n',
+        '    g y = (x, "foo")\n',
+        '\n',
+        '-- For #2, we should infer the same type as in #1.\n',
+        '\n',
+        'foo :: (_a, b) -> (a, _b)\n',
+        'foo (x, y) = (x, y)\n',
+        '\n',
+        '\n',
+        'f :: (_) => a -> a -> Bool\n',
+        'f x y = x == y\n',
+        '\n',
+        '\n',
+        'foo :: _\n',
+        'Just foo = Just id\n',
+        '\n',
+        '\n',
+        'foo :: Bool -> _\n',
+        'Just foo = Just id\n',
+        '\n',
+        'bar :: Bool -> Bool\n',
+        'bar (x :: _) = True\n',
+        '\n',
+        '\n',
+        'orr :: a -> a -> a\n',
+        'orr = undefined\n',
+        '\n',
+        'g :: _\n',
+        'g = f `orr` True\n',
+        '\n',
+        'f :: _\n',
+        'f = g\n',
+        '\n',
+        '\n',
+        'test3 :: _\n',
+        'test3 x = const (let x :: _b\n',
+        '                     x = True in False) $\n',
+        '          const (let x :: _b\n',
+        "                     x = 'a' in True) $\n",
+        '          not x\n',
+        '\n',
+        '\n',
+        "-- The named wildcards aren't scoped as the ScopedTypeVariables extension\n",
+        "-- isn't enabled, of which the behaviour is copied. Thus, the _a annotation of\n",
+        "-- x, which must be Bool, isn't the same as the _a in g, which is now\n",
+        '-- generalised over.\n',
+        'foo :: _a -> _\n',
+        'foo x = let v = not x\n',
+        '            g :: _a -> _a\n',
+        '            g x = x\n',
+        "        in (g 'x')\n",
+        '\n',
+        'showTwo :: Show _a => _a -> String\n',
+        'showTwo x = show x\n',
+        '\n',
+        '\n',
+        'bar :: _ -> Bool\n',
+        'bar _ = True\n',
+        '\n',
+        '\n',
+        'data GenParser tok st a = GenParser tok st a\n',
+        '\n',
+        "skipMany' :: GenParser tok st a -> GenParser tok st ()\n",
+        "skipMany' = undefined\n",
+        '\n',
+        'skipMany :: _ -> _ ()\n',
+        "skipMany = skipMany'\n",
+        '\n',
+        'somethingShowable :: Show _x => _x -> _\n',
+        'somethingShowable x = show (not x)\n',
+        '-- Inferred type: Bool -> String\n',
+        '\n',
+        '\n',
+        'data I a = I a\n',
+        'instance Functor I where\n',
+        '    fmap f (I a) = I (f a)\n',
+        '\n',
+        'newtype B t a = B a\n',
+        'instance Functor (B t) where\n',
+        '    fmap f (B a) = B (f a)\n',
+        '\n',
+        'newtype H f = H (f ())\n',
+        '\n',
+        'h1 :: _ => _\n',
+        '-- h :: Functor m => (a -> b) -> m a -> H m\n',
+        'h1 f b = (H . fmap (const ())) (fmap f b)\n',
+        '\n',
+        'h2 :: _\n',
+        '-- h2 :: Functor m => (a -> b) -> m a -> H m\n',
+        'h2 f b = (H . fmap (const ())) (fmap f b)\n',
+        '\n',
+        'app1 :: H (B t)\n',
+        'app1 = h1 (H . I) (B ())\n',
+        '\n',
+        'app2 :: H (B t)\n',
+        'app2 = h2 (H . I) (B ())\n',
+        '\n',
+        '\n',
+        'foo f = g\n',
+        '  where g r = x\n',
+        '          where x :: _\n',
+        '                x = r\n',
+        '\n',
+        '\n',
+        'unc :: (_ -> _ -> _) -> (_, _) -> _\n',
+        'unc = uncurry\n',
+        '\n',
+        'unc :: (_a -> _b -> _c) -> (_a, _b) -> _c\n',
+        'unc = uncurry\n',
+        '\n',
+        '\n',
+        'foo :: (Show _a, _) => _a -> _\n',
+        'foo x = show (succ x)\n',
+        '\n',
+        'bar :: _ -> _ -> _\n',
+        'bar x y = y x\n',
+    ]),
+    "PatSynFix.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+pattern A <- (True, True) where A = (not $ False && True, True)
+exp = not $ False && True
+''',
+    "PatternSplice.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+module PatternSpliceTest where
+
+foo :: Int -> Bool
+foo $( [p| 42 |] ) = True
+foo _              = False
+''',
+    "PatternSynonymImport.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+
+module Main (pattern Foo, pattern (:>)) where
+
+import Foo (pattern Foo, pattern (:>))
+''',
+    "PatternSynonymSignatures.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+
+
+pattern Syn :: Typ
+
+pattern Syn :: () => () => Typ
+
+pattern Syn :: Show a => Show b => Typ
+
+pattern Syn :: Show b => Typ
+
+pattern Syn :: Show b => () => Typ
+
+pattern Syn :: () => Show b => Typ
+
+''',
+    "PatternSynonyms.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+
+pattern A = Nothing
+
+pattern B a = Just a
+
+pattern a :+: b = (a,b)
+
+pattern Tuple a b = (a,b)
+
+pattern    A = Nothing
+
+pattern B a    = Just a
+
+pattern a :+: b =     (a,b)
+
+''',
+    "PatternSynonyms2.hs": r'''{-# LANGUAGE PatternSynonyms, ScopedTypeVariables, KindSignatures  #-}
+module Foo (pattern Single) where
+
+
+
+pattern Single x <- [x]
+  where Single 4 = [x]
+        Single 5 = [x]
+
+pattern Double x = [x]
+
+
+
+
+
+single :: [a] -> Maybe a
+single (Single x) = Just x
+single _ = Nothing
+''',
+    "PatternSynonyms3.hs": r'''{-# LANGUAGE PatternSynonyms, BangPatterns, PolyKinds, DataKinds, GADTs,
+ FlexibleContexts, ViewPatterns #-}
+{-# LANGUAGE ExplicitForAll #-}
+
+pattern Single x <- [x]
+
+
+single :: [a] -> Maybe a
+single (Single x) = Just x
+single _ = Nothing
+
+pattern Single :: a -> [a]
+pattern Single x = [x]
+
+
+pattern Single :: () => (Show a) => a -> [a]
+pattern Single x = [x]
+
+f :: (Show a) => [a] -> a
+f (Single x) = x
+
+pattern SinglePair :: (a, a) -> [(a, a)]
+pattern SinglePair x = [x]
+
+f :: (Show a) => [(a, a)] -> String
+f (SinglePair x) = show x
+
+pattern Q = D
+
+pattern C :: a -> X Maybe (Maybe a)
+pattern C x = Y (Just x)
+
+
+pattern Syn :: forall a b c    . () => () => Int
+
+pattern C :: (Show (a, Bool)) => a -> X Maybe (Maybe (a, Bool))
+pattern C x = Y (Just (x, True))
+
+pattern P :: T Bool b
+pattern P <- MkT True
+
+pattern D :: a -> T (Maybe a) Bool
+pattern D x = MkT (Just x)
+
+
+pattern P a b = Just (a, b)
+
+pattern Single x = [x]
+
+pattern a :+: b = (a, b)
+
+
+pattern P x <- MkT 42 x
+
+
+pattern P x y <- MkT x y
+
+pattern P x <- MkT (f -> True) x
+
+data T where
+    MkT :: b -> (b -> Bool) -> T
+
+pattern P x f <- MkT x f
+
+pattern Single x <- [x]
+
+pattern P <- Just True
+
+pattern P = 42
+
+
+pattern P = ()
+
+
+pattern Single x <- [x]
+
+''',
+    "PolyKindSigs.hs": r'''{-# LANGUAGE GADTs          #-}
+--{-# LANGUAGE KindSignatures #-}
+{-# LANGUAGE PolyKinds      #-}
+
+module Test where
+
+data Foo :: * -> * where
+  Foo :: Foo a
+''',
+    "PolyKinds.hs": r'''{-# LANGUAGE PolyKinds #-}
+data Proxy t = Proxy
+
+class Typeable t where
+  typeOf :: Proxy t -> TypeRep
+
+instance Typeable Int  where typeOf _ = TypeRep
+instance Typeable []   where typeOf _ = TypeRep
+''',
+    "Ppr048.hs": r'''module Ppr048 where
+
+{-# SCc foo #-}
+foo :: Int -> Int
+foo       x = x
+
+{-# SCc foo2 "label" #-}
+foo2 :: ()
+foo2 = ()
+
+''',
+    "PrimitiveIntHexLiteral.hs": r'''{-# LANGUAGE MagicHash #-}
+minInt = I# (0x8000000000000000#)
+''',
+    "PromotedSpace.hs": r'''{-# LANGUAGE DataKinds #-}
+module PromotedSpace where
+
+-- Promoted list containing promoted constructor with quote
+type PL1 = '[ 'True ]
+
+-- Promoted list containing promoted list
+type PL2 = '[ '[Int] ]
+
+-- Promoted list containing promoted tuple
+type PL3 = '[ '(Int, Bool) ]
+
+-- Promoted tuple containing promoted constructor with quote
+type PT1 = '( 'True, False )
+
+-- Promoted tuple containing promoted list
+type PT2 = '( '[Int], Bool )
+
+-- Promoted tuple containing promoted tuple
+type PT3 = '( '(Int, Bool), Char )
+''',
+    "QQType.hs": r'''{-# LANGUAGE FlexibleInstances, TemplateHaskell, QuasiQuotes #-}
+module QQType where
+
+import Language.Haskell.TH
+
+x :: DecsQ
+x = [d| instance Show $(conT (mkName "Int")) |]
+''',
+    "QualifiedDot.hs": r'''module QualifiedDot where
+
+twoDots = (Prelude..)
+''',
+    "QualifiedQQuote.hs": r'''{-# LANGUAGE QuasiQuotes #-}
+import qualified Language.Haskell.TH as T
+
+x :: T.DecsQ
+x = [T.d|id|]
+
+''',
+    "QualifiedRecordfieldPuns.hs": r'''{-# LANGUAGE NamedFieldPuns #-}
+f (C {M.a}) = a
+
+''',
+    "QuantifiedConstraints.hs": r'''{-# LANGUAGE ExplicitForAll #-}
+{-# LANGUAGE QuantifiedConstraints #-}
+
+class (forall a. Eq (f a)) => C f
+''',
+    "QuasiQuoteLines.hs": ''.join([
+        '{-# LANGUAGE QuasiQuotes #-}\n',
+        '\n',
+        'import Here\n',
+        '\n',
+        'str :: String\n',
+        'str = [here|test \n',
+        'test \n',
+        'test test |]\n',
+        '\n',
+        '\n',
+        'main :: IO()\n',
+        'main = do putStrLn str\n',
+    ]),
+    "QuasiQuoteOld.hs": ''.join([
+        '{-# LANGUAGE QuasiQuotes #-}\n',
+        '\n',
+        'import Here\n',
+        '\n',
+        'str :: String\n',
+        'str = [$here|test \n',
+        'test \n',
+        'test test |]\n',
+        '\n',
+        '\n',
+        'main :: IO()\n',
+        'main = do putStrLn str\n',
+    ]),
+    "QuasiQuoteQual2.hs": r'''{-# LANGUAGE QuasiQuotes #-}
+f [True] = 1
+f _ = 0
+
+''',
+    "QuasiQuoteSplice.hs": r'''{-# LANGUAGE TemplateHaskell, RankNTypes #-}
+{-# OPTIONS_GHC -F -pgmFtrhsx #-}
+import Language.Haskell.TH
+
+data PageFunction m a = PF
+
+main = let a = mkName "a" in
+       runQ [t| forall m. PageFunction m $(conT (mkName "a")) |] >>= print
+
+''',
+    "QuasiQuoteToplevel.hs": r'''{-# LANGUAGE QuasiQuotes #-}
+
+[undefined|
+this quasiquote is acceptable to ghc's
+parser. Previously hse would reject this
+because -XTemplateHaskell is not enabled
+to allow "expressions" at top-level
+|]
+''',
+    "QuasiQuoteUnit.hs": r'''{-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TemplateHaskell #-}
+
+unNest n = conP '()
+
+''',
+    "RCategory.hs": r'''{-# LANGUAGE TypeFamilies, ConstraintKinds, MultiParamTypeClasses #-}
+module Control.RCategory where
+
+
+import qualified Prelude
+
+import GHC.Prim
+
+infixr 9 .
+infixr 1 >>>, <<<
+
+-- | A class for categories.
+--   id and (.) must form a monoid.
+class RCategory cat where
+  type RCategoryCtxt cat a b :: Constraint
+
+  -- | the identity morphism
+  id :: RCategoryCtxt cat a a
+     => cat a a
+
+  -- | morphism composition
+  (.) :: (RCategoryCtxt cat b c, RCategoryCtxt cat a b, RCategoryCtxt cat a c)
+      => cat b c -> cat a b -> cat a c
+
+{-# RULES
+"identity/left" forall p .
+                id . p = p
+"identity/right"        forall p .
+                p . id = p
+ #-}
+
+instance RCategory (->) where
+  type RCategoryCtxt (->) a a = ()
+  id = Prelude.id
+  (.) = (Prelude..)
+
+-- | Right-to-left composition
+(<<<) :: (RCategoryCtxt cat a c, RCategoryCtxt cat a b, RCategoryCtxt cat b c, RCategory cat)
+      => cat b c -> cat a b -> cat a c
+(<<<) = (.)
+
+-- | Left-to-right composition
+(>>>) :: (RCategoryCtxt cat a c, RCategoryCtxt cat a b, RCategoryCtxt cat b c, RCategory cat)
+      => cat a b -> cat b c -> cat a c
+f >>> g = g . f
+''',
+    "RCategory2.hs": r'''{-# LANGUAGE TypeFamilies, ConstraintKinds #-}
+
+import GHC.Prim
+
+class RCategory cat where
+  type RCategoryCtxt cat a b :: Constraint
+''',
+    "RCategory3.hs": r'''{-# LANGUAGE TypeFamilies, ConstraintKinds #-}
+
+instance RCategory (->) where
+  type RCategoryCtxt (->) a a = ()
+
+''',
+    "ReadP.hs": r'''{-# LANGUAGE TypeOperators #-}
+newtype ReadP a = R (forall b . (a -> P b) -> P b)
+''',
+    "RecordInfixSelector.hs": r'''data RecordWithInfixSelector = Cons { (<>) :: Int -> Int }
+
+idRecord = Cons { (<>) = id }
+''',
+    "RecordPatternSynonyms.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+module ShouldCompile where
+
+pattern Single{x} = [x]
+
+pattern Double{y,z} = (y,z)
+
+pattern More{x} <- (x,_) where
+  More x = (x, Nothing)
+
+-- Selector
+selector :: Int
+selector = x [5]
+
+update :: [String]
+update = ["String"] { x = "updated" }
+''',
+    "RecordPuns.hs": r'''{-# LANGUAGE NamedFieldPuns #-}
+module RecordPuns where
+
+cotile = tile {Kind.ospeedup}
+''',
+    "RecordWildcard.hs": r'''{-# LANGUAGE RecordWildCards #-}
+-- Should fail.
+f A { .., b = v, .. } = v
+
+''',
+    "RecordWildcardError.hs": r'''foo Record{..} = xs
+''',
+    "RecursiveDo.hs": r'''{-# LANGUAGE RecursiveDo #-}
+justOnes = do
+    rec xs <- Just (1:xs)
+    return (map negate xs)
+
+''',
+    "RegularPatterns.hs": r'''{-# OPTIONS_GHC -F -pgmFhsx2hs #-}
+{-# LANGUAGE RegularPatterns #-}
+module RegularPatterns where
+
+f :: [Int] -> [[Int]]
+f [ 0+!, b+, 1?, (| 2,3 |) ] = [b]
+f [ 1+, (| x | x `mod` 2 == 0 |) ] = [[x]]
+f [ 2, a@(| b@:_, _ |)* ] = b:a
+f _ = []
+''',
+    "RelaxedDo.hs": r'''{-# LANGUAGE NondecreasingIndentation #-}
+module Main where
+
+import Control.Monad
+
+main :: IO ()
+main = do
+  when ( 2 > 1) $ do
+  putStrLn "a"
+  putStrLn "b"
+
+nestedDoBlocks = getChar >>= (\c1 -> do
+                 getChar >>= (\c2 -> do
+                 getChar >>= (\c3 -> return [c1,c2,c3])))
+''',
+    "RoleAnnotations.hs": r'''{-# LANGUAGE RoleAnnotations, PolyKinds, KindSignatures #-}
+
+module Roles where
+
+data T1 a = K1 a
+data T2 a = K2 a
+
+data T5 a = K5 a
+data T6 a = K6
+data T7 a b = K7 b
+
+type role T1 nominal
+type role T2 representational
+type role T3 phantom
+type role T4 nominal _
+type role T5   _
+''',
+    "RoleAnnotations2.hs": r'''{-# LANGUAGE RoleAnnotations #-}
+
+data Foo a = Foo a
+type role Foo representational
+
+main = print $ foo 1
+
+foo :: Int -> Int
+foo role = 42
+''',
+    "Rules.hs": r'''{-# RULES "head/build" forall (g::forall b.(a->b->b)->b->b) . head (build g) = g (\x _ -> x) badHead #-}
+''',
+    "SCCPragmas.hs": r'''module SCCPragmas where
+
+x = {-# SCC "wibble" #-} 3
+''',
+    "SafeImports1.hs": r'''{-# LANGUAGE SafeImports #-}
+import safe Prelude as P
+''',
+    "SafeImports2.hs": r'''{-# LANGUAGE Safe #-}
+import safe Prelude as P
+''',
+    "SafeImports3.hs": r'''{-# LANGUAGE Trustworthy #-}
+import safe Prelude as P
+''',
+    "ScopedTypeVariables.hs": r'''{-# LANGUAGE ScopedTypeVariables #-}
+
+test :: IO Char
+test = do
+    x :: Char <- getChar
+    return x
+
+
+value :: String = "Hello"
+
+forallTest :: forall x . Eq x => x -> x
+forallTest x = if x == x then (undefined :: x) else x
+''',
+    "SimpleDeriving.hs": r'''data T = T deriving Eq
+''',
+    "SingleClassAsst.hs": r'''module Test where
+
+foo :: (Eq a) => a -> a
+foo x = x
+''',
+    "SpecializeInstance.hs": r'''instance Sized a => Sized (Digit a) where
+       {-# SPECIALIZE instance Sized (Digit (Elem a)) #-}
+       {-# SPECIALIZE instance Sized (Digit (Node a)) #-}
+       size xs = foldl (\ i x -> i + size x) 0 xs
+''',
+    "SpecializePhaseControl.hs": r'''{-# SPECIALISE [1] x ::
+        Integer -> Integer -> Integer,
+        Integer -> Int -> Integer,
+        Int -> Int -> Int #-}
+{-# INLINABLE [1] x #-}
+x :: (Num a, Integral b) => a -> b -> a
+x = undefined
+
+{-# SPECIALISE INLINE [999] y ::
+        Integer -> Integer -> Integer,
+        Integer -> Int -> Integer,
+        Int -> Int -> Int #-}
+{-# INLINABLE [1] y #-}
+y :: (Num a, Integral b) => a -> b -> a
+y = undefined
+''',
+    "StarInType.hs": r'''{-# language TypeOperators, KindSignatures #-}
+data B = B
+data a * b = Foo
+type A = B * B
+main = print 1
+''',
+    "T11727.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+
+module T11727 where
+
+pattern A,B :: Int
+pattern A = 5
+pattern B = 5
+
+''',
+    "T13050.hs": r'''module HolesInfix where
+
+f, g, q :: Int -> Int -> Int
+f x y = _ x y
+g x y = x `_` y
+q x y = x `_a` y
+
+''',
+    "T326.hs": r'''{-# LANGUAGE TypeApplications #-}
+module T326 where
+
+(@:) a b = a
+''',
+    "THTSplices.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+import Language.Haskell.TH
+main = undefined :: $(undefined)
+''',
+    "THTypedSplices.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+import Language.Haskell.TH
+
+import THTypedSplices.Defs
+
+main = $$justTH ($$([e|| 2 ||]))
+''',
+    "THTypes.hs": r'''{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE QuasiQuotes #-}
+module THTypes where
+
+import Language.Haskell.TH
+
+x :: DecsQ
+x = [d| instance Show $(conT (mkName "Int")) |]
+
+unit x = [t| $x |]
+''',
+    "TabWhitespace.hs": ''.join([
+        '\t-- hi\n',
+    ]),
+    "TemplateHaskellQuotedNames.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+f = g 'Constructor 'function
+h = g '() '[]
+''',
+    "TensorTests.hs": r'''{-# LANGUAGE ConstraintKinds, FlexibleContexts, DataKinds, NoImplicitPrelude,
+             RebindableSyntax, ScopedTypeVariables, TypeFamilies, TypeOperators,
+             UndecidableInstances #-}
+
+module TensorTests (tensorTests) where
+
+type TMRParams = ( '(,) <$> Tensors) <*> MRCombos
+tmrParams :: Proxy TMRParams
+tmrParams = Proxy
+
+--type ExtParams = ( '(,) <$> Tensors) <*> MRExtCombos
+type TrEmParams = ( '(,) <$> Tensors) <*> MM'RCombos
+tremParams :: Proxy TrEmParams
+tremParams = Proxy
+
+type NormParams = ( '(,) <$> '[RT]) <*> (Filter Liftable MRCombos)
+
+--data Liftable :: TyFun (Factored, *) Bool -> *
+type instance Apply Liftable '(m,zq) = Int64 :== (LiftOf zq)
+
+''',
+    "Testing.hs": r'''{-# LINE 5 "templates\GenericTemplate.hs" #-}
+main = return ()
+''',
+    "TrailingWhere.hs": r'''fail = x
+    where
+    broken = 24
+        where
+    x = 413
+''',
+    "TrailingWhere2.hs": r'''data Baz = Baz
+
+instance Show Baz where
+  show _ = ""
+    where
+  show _ = ""
+''',
+    "TrailingWhere3.hs": r'''main = f where
+    f = g where
+    g = putStrLn "hello world"
+''',
+    "TupleSections.hs": r'''{-# LANGUAGE TupleSections #-}
+
+foo x = (1,,) x 3
+''',
+    "TyQuasiQuote.hs": r'''{-# LANGUAGE QuasiQuotes, TemplateHaskell #-}
+f :: [qq| something in here |]
+f = ()
+''',
+    "TySplice.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+
+[| f :: $ty |]
+[| f :: $(fun ty) |]
+''',
+    "TySplice2.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+t1 :: $( [t|Int|] )
+t1 = 1
+
+''',
+    "TySplice3.hs": r'''{-# LANGUAGE QuasiQuotes #-}
+[qq| abc |]
+''',
+    "TySplice4.hs": r'''{-# LANGUAGE TemplateHaskell #-}
+x = [d| f :: a -> Int
+        f x = 1 |]
+
+y = [d| f2 :: a -> Int; f2 x = 1 |]
+''',
+    "TypeEqualityParen.hs": r'''{-# LANGUAGE TypeFamilies #-}
+f :: ( Eq a, (a ~ Int) ) => a -> Int
+f _ = 3
+''',
+    "TypeErrorMessage.hs": r'''newtype PoC = PoC (forall b . b)
+''',
+    "TypeFunctions.hs": r'''{-# LANGUAGE TypeFamilies, KindSignatures #-}
+
+data Id = Id
+
+type family Rep (f :: * -> *) x :: *
+
+type instance Rep Id x = x
+''',
+    "TypeInstances.hs": r'''{-# LANGUAGE TypeFamilies #-}
+
+class MapType v where
+  type Key v :: *
+  type instance Key v = TileKey v
+
+  type Source v :: *
+''',
+    "TypeListCons.hs": r'''{-# LANGUAGE DataKinds, TypeOperators #-}
+
+module TypeListCons where
+
+type List1 a = a ': '[]
+type List2 a b = a ': '[]
+type List3 a b c = a ': b ': c ': '[]
+''',
+    "TypeOperatorAsVariable.hs": r'''{-# LANGUAGE TypeOperators #-}
+
+type T (~>) = ()
+
+type Foo = ()
+''',
+    "TypeOperatorsTest.hs": r'''{-# LANGUAGE TypeOperators, FlexibleContexts, FlexibleInstances #-}
+
+f :: ArrowXml (~>) => a ~> a
+f = undefined
+''',
+    "UnboxedSingleton.hs": r'''{-# LANGUAGE UnboxedTuples #-}
+-- See e.g. GHC.Prim.indexArray#
+foo a = (# a #)
+''',
+    "UnboxedTuples.hs": r'''{-# LANGUAGE UnboxedTuples #-}
+
+foo :: (a, b) -> (# b , a #)
+foo (a, b) =
+  case (# b, a #) of
+    (# b, a #) -> (# , #) b a
+''',
+    "Unicode.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        'module Main where\n',
+        '\n',
+        'import System.Environment\n',
+        '\n',
+        'main :: IO ()\n',
+        'main = do\n',
+        '  as \u2190 getArgs\n',
+        '  print $ as\n',
+        '  print $ test                0\n',
+        '  print $ test2               0\n',
+        '  print $ testRewrite         0\n',
+        '  print $ testRewriteReverse  0\n',
+        '  print $ testRewrite2        0\n',
+        '  print $ testRewriteReverse2 0\n',
+        '\n',
+        'test :: a \u2192 Bool\n',
+        'test x = pi\n',
+        '  where\n',
+        '    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '    pf = f |> 300\n',
+        '    pi = i |> 300\n',
+        '\n',
+        'test2 :: a \u2192 (Bool,Bool)\n',
+        'test2 x = (pf,pi)\n',
+        '  where\n',
+        '    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '    pf = f |> 300\n',
+        '    pi = i |> 300\n',
+        '\n',
+        'testRewrite :: a \u2192 Bool\n',
+        'testRewrite x = pi\n',
+        '  where\n',
+        '    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '    lf = length f\n',
+        '    li = length i\n',
+        '    pf = lf > 300\n',
+        '    pi = li > 300\n',
+        '\n',
+        'testRewriteReverse :: a \u2192 Bool\n',
+        'testRewriteReverse x = pi\n',
+        '  where\n',
+        '    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '    lf = length f\n',
+        '    li = length i\n',
+        '    pf = 300 \u2264 lf\n',
+        '    pi = 300 \u2264 li\n',
+        '\n',
+        'testRewrite2 :: a \u2192 (Bool,Bool)\n',
+        'testRewrite2 x = (length i > 300,300 > length i)\n',
+        '  where\n',
+        '--    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '--    lf = length f\n',
+        '--    li = length i\n',
+        '--    pf = lf > 300\n',
+        '--    pi = li > 300\n',
+        '\n',
+        'testRewriteReverse2 :: a \u2192 (Bool,Bool)\n',
+        'testRewriteReverse2 x = (2000 < length i,length i > 20)\n',
+        '  where\n',
+        '    f  = replicate 2000 x\n',
+        '    i  = repeat         x\n',
+        '    lf = length f\n',
+        '    li = length i\n',
+        '    pf = 2000 == lf\n',
+        '    pi = lf \u2265 li\n',
+        '\n',
+        '\n',
+        'lengthOP :: (Num a, Ord a) \u21d2 Bool \u2192 (a \u2192 a \u2192 Bool) \u2192 [b] \u2192 a \u2192 Bool\n',
+        'lengthOP v (\u229c) []  n = 0 \u229c n\n',
+        'lengthOP v (\u229c) xxs n = co xxs 0\n',
+        '  where\n',
+        '    co (_:xs) c | n > c     = co xs (c+1)\n',
+        '                | otherwise = v\n',
+        '    co []     c = c \u229c n\n',
+        '\n',
+        '(\u2263) = (==)\n',
+        '(\u2264) = (<=)\n',
+        '(\u2265) = (>=)\n',
+        '\n',
+        '(|\u2263)  = lengthOP False (\u2263)\n',
+        '(|<)  = lengthOP False (<)\n',
+        '(|\u2264)  = lengthOP False (\u2264)\n',
+        '(|>)  = lengthOP True  (>)\n',
+        '(|\u2265)  = lengthOP True  (\u2265)\n',
+        '\n',
+        '(|=)  = lengthOP False (==)\n',
+        '(|==) = lengthOP False (==)\n',
+        '(|<=) = lengthOP False (<=)\n',
+        '(|>=) = lengthOP False (>=)\n',
+        '\n',
+        '\n',
+        '-- \u2263\u2264\u2265\n',
+        '(\u2263|) = flip (|\u2263)\n',
+        '(<|) = flip (|\u2265)\n',
+        '(\u2264|) = flip (|>)\n',
+        '(>|) = flip (|\u2264)\n',
+        '(\u2265|) = flip (|<)\n',
+        '\n',
+        '{-# RULES\n',
+        '-- length\n',
+        '"xs |\u2263 n" forall xs n.  (length xs) == n = xs |\u2263 n\n',
+        '"xs |< n" forall xs n.  (length xs) <  n = xs |< n\n',
+        '"xs |\u2264 n" forall xs n.  (length xs) <= n = xs |\u2264 n\n',
+        '"xs |> n" forall xs n.  (length xs) >  n = xs |> n\n',
+        '"xs |\u2265 n" forall xs n.  (length xs) >= n = xs |\u2265 n\n',
+        '\n',
+        '"n \u2263| xs" forall xs n.  n == (length xs) = xs |\u2263 n\n',
+        '"n <| xs" forall xs n.  n <  (length xs) = xs |\u2265 n\n',
+        '"n \u2264| xs" forall xs n.  n <= (length xs) = xs |> n\n',
+        '"n >| xs" forall xs n.  n >  (length xs) = xs |\u2264 n\n',
+        '"n \u2265| xs" forall xs n.  n >= (length xs) = xs |< n\n',
+        '  #-}\n',
+    ]),
+    "Unicode2.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        '\n',
+        'lengthOP n (\u229c) = 0 \u229c n\n',
+    ]),
+    "UnicodeArrow.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        '\n',
+        'arrowTest \u2237 String \u2192   String\n',
+        'arrowTest input =\n',
+        '    case input of\n',
+        '      "hello" \u2192 "world"\n',
+        '      "world" \u2192 "hello"\n',
+        '      otherwise \u2192 "unknow"\n',
+    ]),
+    "UnicodeIdents.hs": ''.join([
+        '\u732b = ()\n',
+        '\u81ea\u4e57 x = x * x\n',
+    ]),
+    "UnicodeRelation.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        '\n',
+        'import Prelude.Unicode\n',
+        '\n',
+        'testAnd \u2237 Int \u2192 Int \u2192 Bool\n',
+        'testAnd a b =\n',
+        '    let b\u2081 = a \u2264 3\n',
+        '        b\u2082 = b \u2265 5\n',
+        '    in b\u2081 \u2227 b\u2082\n',
+        '\n',
+        'testOr \u2237 Int \u2192 Int \u2192 Int \u2192 Int \u2192 Int \u2192 Bool\n',
+        'testOr a b c d e =\n',
+        '    let b\u2081 = a \u2264 3\n',
+        '        b\u2082 = b \u2262 5\n',
+        '        b\u2083 = c \u226e 5\n',
+        '        b\u2084 = d \u226f 6\n',
+        '        b\u2085 = e \u2208 [1,2,3,4]\n',
+        '        b\u2086 = e \u2209 [5,6,7,8]\n',
+        '    in b\u2081 \u2228 b\u2082 \u2228 b\u2083 \u2228 b\u2084 \u2228 b\u2085 \u2228 b\u2086\n',
+    ]),
+    "UnicodeSubscript.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        'module Main where\n',
+        '\n',
+        'data Point = Point\n',
+        '    { pointX, pointY \u2237 Double\n',
+        '    , name           \u2237 String\n',
+        '    } deriving (Show)\n',
+        '\n',
+        'distance \u2237 Point \u2192 Point \u2192 Double\n',
+        'distance x y =\n',
+        '    let t\u2081 = (pointX x - pointX y)^2\n',
+        '        t\u2082 = (pointY x - pointY y)^2\n',
+        '    in sqrt $ t\u2081 + t\u2082\n',
+    ]),
+    "UnicodeSuperscript.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax #-}\n',
+        '\n',
+        'dumy \u2237 Double \u2192 Double \u2192 Double\n',
+        'dumy a b =\n',
+        '    let a\xb2 = a \u2605 a\n',
+        '        b\xb2 = b \u2605 b\n',
+        '    in sqrt $ a\xb2 + b\xb2\n',
+    ]),
+    "UnicodeSyntax.hs": ''.join([
+        '{-# LANGUAGE UnicodeSyntax, ExplicitForAll #-}\n',
+        'module UnicodeSyntax where\n',
+        '\n',
+        'import System.Environment (getArgs)\n',
+        '\n',
+        'main \u2237 IO ()\n',
+        'main = do\n',
+        '  as \u2190 getArgs\n',
+        '  print $ test 0\n',
+        '\n',
+        'test \u2237 Int \u2192 Bool\n',
+        'test x = x*5 == x+8\n',
+        '\n',
+        'id1 \u2237 \u2200 a . a \u2192 a\n',
+        'id1 x = x\n',
+    ]),
+    "UnindentedPragmaClose.hs": r'''{-# LANGUAGE MultiParamTypeClasses
+#-}
+f :: Int
+f = 4
+''',
+    "Unpack.hs": r'''{-# LANGUAGE GADTs #-}
+
+data CmmNode e x where
+        CmmEntry :: {-# UNPACK #-} !Int -> CmmNode e x
+
+data UI = UI {-# UNPACK #-} !Int
+''',
+    "ViewPatterns.hs": r'''{-# LANGUAGE ViewPatterns #-}
+f (id -> Just _) "" = ""
+
+g (id -> True) = False
+
+''',
+    "Vta1.hs": r'''{-# LANGUAGE TypeApplications, ScopedTypeVariables, PolyKinds,
+             TypeFamilies, RankNTypes,
+             FlexibleContexts #-}
+-- tests about visible type application
+
+module Vta1 where
+
+quad :: a -> b -> c -> d -> (a, b, c, d)
+quad = (,,,)
+
+silly = quad @_ @Bool @Char @_ 5 True 'a' "Hello"
+
+pairup_nosig x y = (x, y)
+
+pairup_sig :: a -> b -> (a,b)
+pairup_sig u w = (u, w)
+
+answer_sig = pairup_sig @Bool @Int False 7 --
+-- (False, 7) :: (Bool, Int)
+
+answer_read = show (read @Int "3") -- "3" :: String
+answer_show = show @Integer (read "5") -- "5" :: String
+answer_showread = show @Int (read @Int "7") -- "7" :: String
+
+intcons a = (:) @Int a
+
+intpair x y = pairup_sig @Int x y
+
+answer_pairup = pairup_sig @Int 5 True -- (5, True) :: (Int, Bool)
+answer_intpair = intpair 1 "hello" -- (1, "hello") :: (Int, String)
+answer_intcons = intcons 7 []      -- [7] :: [Int]
+
+type family F a
+type instance F Char = Bool
+
+g :: F a -> a
+g _ = undefined
+
+f :: Char
+f = g True
+
+answer = g @Char False
+
+mapSame :: forall b. (forall a. a -> a) -> [b] -> [b]
+mapSame _ [] = []
+mapSame fun (x:xs) = fun @b x : (mapSame @b fun xs)
+
+pair :: forall a. a-> (forall b. b -> (a, b))
+pair x y = (x, y)
+
+b = pair @Int 3 @Bool True
+c = mapSame id [1,2,3]
+d = pair 3 @Bool True
+
+pairnum :: forall a. Num a => forall b. b -> (a, b)
+pairnum = pair 3
+
+e = (pair 3 :: forall a. Num a => forall b. b -> (a, b)) @Int @Bool True
+h = pairnum @Int @Bool True
+
+data First (a :: * -> *) = F
+data Proxy (a :: k) = P -- This expands to P (kind variable) (type variable)
+data Three (a :: * -> k -> *) = T
+
+foo :: Proxy a -> Int
+foo _ = 0
+
+first :: First a -> Int
+first _ = 0
+
+fTest = first F
+fMaybe = first @Maybe F
+
+test = foo P
+bar = foo @Bool P -- should work
+
+too :: Three a -> Int
+too _ = 3
+
+threeBase = too T
+threeOk = too @Either T
+
+blah = Nothing @Int
+
+newtype N = MkN { unMkN :: forall a. Show a => a -> String }
+
+n = MkN show
+
+boo = unMkN n @Bool
+
+boo2 :: forall (a :: * -> *) . Proxy a -> Bool
+boo2 _ = False
+
+base = boo2 P
+bar'= boo2 @Maybe P -- should work
+''',
+    "Vta2.hs": r'''{-# LANGUAGE RankNTypes, TypeApplications #-}
+
+
+module Vta2 where
+
+checkIf :: Bool -> (forall a. a -> a) -> (Bool, Int)
+checkIf _ = if True
+            then \f -> (f True, f 5)
+            else \f -> (f False, f @Int 3)
+
+checkCase :: Bool -> (forall a. a -> a) -> (Bool, Int)
+checkCase _ = case True of
+                True -> \f -> (f True, f 5)
+                False -> \f -> (f False, f @Int 3)
+''',
+    "WhereBlock.hs": r'''hash ptr len = f len
+ where f h = return h
+       f p = (p `advancePtr` 1)
+''',
+    "WildcardTyFam.hs": r'''{-# LANGUAGE TypeFamilies #-}
+
+type family Foo a where
+  Foo _ = Int
+''',
+    "brackets.hs": ''.join([
+        '{-# LANGUAGE Arrows          #-}\n',
+        '{-# LANGUAGE TemplateHaskell #-}\n',
+        '{-# LANGUAGE UnicodeSyntax   #-}\n',
+        '\n',
+        '-- See Trac #10162 and #11743 for details\n',
+        '\n',
+        'module ShouldCompile where\n',
+        '\n',
+        'import Control.Arrow\n',
+        'import Language.Haskell.TH\n',
+        '\n',
+        'handle :: ArrowPlus a => a (b,s) c -> a (b,(String,s)) c -> a (b,s) c\n',
+        'handle f h = proc (b,s) -> (f -< (b,s)) <+> (h -< (b,("FAIL",s)))\n',
+        '\n',
+        'f :: ArrowPlus a => a (Int,Int) String\n',
+        'f = proc (x,y) ->\n',
+        '  \u2987handle\n',
+        '    (returnA -< show y)\n',
+        '    (\\s -> returnA -< s ++ show x)\n',
+        '  \u2988\n',
+        '\n',
+        'g :: ArrowPlus a => a (Int,Int) String\n',
+        'g = proc (x,y) ->\n',
+        '  \u2987handle\n',
+        '    (\\msg -> returnA -< msg ++ show y)\n',
+        '    (\\s msg -> returnA -< s ++ show x)\n',
+        '  \u2988 ("hello " ++ show x)\n',
+        '\n',
+        'h :: ArrowPlus a => a (Int,Int) Int\n',
+        'h = proc (x,y) ->\n',
+        '  (\n',
+        '    (\\z -> returnA -< x + z)\n',
+        '    <+>\n',
+        '    (\\z -> returnA -< y + z)\n',
+        '  ) (x*y)\n',
+        '\n',
+        '\n',
+        'matches :: PatQ -> ExpQ\n',
+        'matches pat = \u27e6\\x ->\n',
+        '  case x of\n',
+        '    $pat -> True\n',
+        '    _    -> False\n',
+        '  \u27e7\n',
+        '\n',
+    ]),
+    "completesig01.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# OPTIONS_GHC -Wall #-}
+module Simple where
+
+pattern Foo :: ()
+pattern Foo = ()
+
+a :: () -> ()
+a Foo = ()
+
+data A = B | C | D
+
+{-# COMPLETE Foo #-}
+{-# COMPLETE B,C #-}
+{-# COMPLETE B #-}
+
+b :: A -> A
+b B = B
+b C = C
+
+{-# COMPLETE Foo :: () #-}
+
+''',
+    "t403.hs": r'''{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE ViewPatterns #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE DataKinds #-}
+module T403 where
+
+pattern (:&&:) :: () => forall k. ((k :+ 1) ~ n) => a -> HoHeList k a -> HoHeList n a
+pattern (:&&:) x rest <- (matchNext -> Right (x, Refl, rest))
+''',
+    "t412.hs": r'''{-# LANGUAGE TypeInType #-}
+
+module Typeintype
+       ( App ) where
+
+import Data.Kind
+
+data App (f :: k -> *)
+''',
+}
+
+
+#: Of the tree that's shown, without its spaces and parentheses, and of what's
+#:  printed, each as the package's golden files have it.
+HASHES: T.Dict[str, (str; str)] = {
+    "AmbiguousFixities.hs": ("91e203643a1b", "d2f3f94710e4"),
+    "ArityMismatch.hs": ("1afcd735a53a", "7bb19f93738b"),
+    "ArrowBrackets.hs": ("a61316411b3a", "422c40a5da32"),
+    "ArrowLayout.hs": ("2730f3f7ef58", "a77a262eb87f"),
+    "AtOperator.hs": ("0e6a0be6ada1", "b1495060c2a3"),
+    "AtSign.hs": ("cebe49a514f0", "36e1de3b804c"),
+    "BadStringLineBreak.hs": ("ab4023e9e2b8", "e1936ec92f95"),
+    "BangPatterns.hs": ("4d37bf05ec23", "5c2b25bf210e"),
+    "BangViewPat.hs": ("c20b088a5909", "d0f2d82c2a7d"),
+    "BinaryLiteralsBad.hs": ("16a939d37576", "15df9d8f635a"),
+    "BinaryLiteralsGood.hs": ("9a67332f8ac0", "3c368b253d20"),
+    "BlockArguments.hs": ("8e7975ef1385", "a375aadec6f3"),
+    "BracketInstanceHead.hs": ("710584eefa38", "15fbe6861690"),
+    "Bug.hs": ("0905a18028a7", "703a0224a27c"),
+    "Bundles.hs": ("e5a1c43ae582", "2529f4ed091b"),
+    "CApiFFI.hs": ("ec15952c6639", "63916e0b07a9"),
+    "CStyleLinePragmas.hs": ("056bc3de83b5", "c99d39111128"),
+    "ClassContext.hs": ("310b2d6bfd49", "6a9c3c625f5b"),
+    "ClassDeclSrcSpan.hs": ("a28cb3a5c948", "c9960e903987"),
+    "ClassInstType.hs": ("60b986698f90", "b3dbb1a8236c"),
+    "ClosedTypeFamily.hs": ("84c423ca8336", "7c5d7959ff01"),
+    "Completesig03A.hs": ("003faf43e99d", "3e8ac7fd2c01"),
+    "ConstraintKinds.hs": ("dd628271396a", "d79e3d7aa74f"),
+    "ConstraintKinds2.hs": ("6504f9114798", "34705db8d730"),
+    "ConstraintKinds3.hs": ("da9a27d73236", "e1c3046310c7"),
+    "ConstructorAndClassOperators.hs": ("9ed13f23eed4", "eb69b753bc03"),
+    "ContextOrdering.hs": ("1abb4d9e4ce4", "b0804ecf23ba"),
+    "CxtWhitespace.hs": ("9d02e228693b", "f38d140edd75"),
+    "DataHeadParen.hs": ("c1c24200344d", "acb14fb1a1aa"),
+    "DataKinds.hs": ("95737ede7b08", "c93f94c52fe9"),
+    "DataKinds2.hs": ("864c3f791c5b", "acaca7c6cbe7"),
+    "DefaultSignatures.hs": ("3f3da27aa944", "8df8d0027cd9"),
+    "DeriveGeneric.hs": ("c7dafcc1066e", "f82af51b8bf9"),
+    "DerivingParen.hs": ("10265aa70c9d", "664b87827f13"),
+    "DerivingStrategies.hs": ("4bc056c86e64", "99249338df49"),
+    "DerivingVia.hs": ("c528e1d4dc71", "e48f6f65418b"),
+    "DerivingVia2.hs": ("867452caa555", "70e65668202d"),
+    "DerivingViaStealing.hs": ("20072977bc45", "b51bc6e27cdc"),
+    "DoRec.hs": ("ae8efe8cf311", "a037c637f494"),
+    "DoubleHashOp.hs": ("b98b6ff13d11", "74715ffaf9da"),
+    "DsStrictData.hs": ("8b0987ea309e", "4da5e0507786"),
+    "EmptyAnn.hs": ("bd79a42dcd1c", "132a48731bab"),
+    "EmptyCase.hs": ("a0d62b6ae03a", "e03c4826774e"),
+    "EmptyContext.hs": ("a4c485f5616b", "a96b345d5056"),
+    "EmptyFunDepPremise.hs": ("2ce2c1bdf4ed", "5363e4778efb"),
+    "EmptyInstance.hs": ("d4ecf8305b03", "7479d016e6e1"),
+    "EmptyList.hs": ("06a03522900a", "8b09091d354a"),
+    "EmptyWhere.hs": ("e98f54e60fa9", "f5b443090cfe"),
+    "EqualityConstraints1.hs": ("1571c10a20bb", "0c05c6900cf3"),
+    "EqualityConstraints2.hs": ("271fc749e2ff", "613977a98bb2"),
+    "ExplicitNamespaces1.hs": ("1c1157ae13dd", "2895e40b94d1"),
+    "ExplicitNamespaces2.hs": ("143aeee083b0", "e03b048ed935"),
+    "ExplicitNamespaces3.hs": ("7d6b9a288e0e", "021cd85e50b1"),
+    "ExplicitNamespaces4.hs": ("4b72d5823ac6", "8993c70e2ddc"),
+    "ExprHole.hs": ("fd6e15497362", "6cf30a8e623f"),
+    "ExtraEndBrace.hs": ("77857f8a7f3d", "ce7d550665f6"),
+    "ExtraPrettyParentheses.hs": ("76853eb19d40", "078ba7a3ade4"),
+    "FFIExtensions.hs": ("21ea5af36125", "f6256b193b1c"),
+    "FFIInterruptible.hs": ("cd012a306501", "a3881f26a609"),
+    "FamilyKindSig.hs": ("47edfaaad944", "a240fd628c2c"),
+    "FamilyVarid.hs": ("e4df0675748a", "bea127a7f312"),
+    "Fixity2.hs": ("c10aef881484", "f3d0c9316411"),
+    "Fixity3.hs": ("43666f27a7ca", "d552c6ba56a5"),
+    "FixityTests.hs": ("1ff4351a3d77", "36a8a729d8e8"),
+    "FlexibleContextsWithoutVars.hs": ("b17546eeec18", "2355b277554b"),
+    "ForallInInstance.hs": ("2d594b3fe06b", "4d090ed941bb"),
+    "ForeignImport.hs": ("26629437692e", "0f833811c75f"),
+    "ForeignImportJavascript.hs": ("6d359c15d3ce", "ec1b4ba6bb1f"),
+    "GADTRecord.hs": ("405a120198a8", "7d8c0955b3d8"),
+    "GADTRecord2.hs": ("0073465c7c04", "49788e43f6b5"),
+    "GadtDeriving.hs": ("4fbb51b8e468", "2993af580265"),
+    "GadtRecordFields.hs": ("1bd9b9c7c04e", "9486ce21e674"),
+    "GadtStrictness.hs": ("119ff793fcbb", "974293c50125"),
+    "GenericTree.hs": ("80444a6a4bde", "c4db4cc6ccd4"),
+    "GhcDeriving.hs": ("7ff3b06c5c24", "e29df1cbb602"),
+    "GroupKeyword.hs": ("1460a6edee21", "ac314f1d0823"),
+    "HaddockComments.hs": ("eeb6191bcfba", "d9300b43367a"),
+    "HappyDoAction.hs": ("c7dbbd1b71c9", "afaac3ee9049"),
+    "HashOperator.hs": ("c9155aa7ca43", "ef9dd5814f63"),
+    "HaskellParser.hs": ("ea76312736fe", "2ae9148096e1"),
+    "HexPrec.hs": ("456347ca5e0b", "28d9956b757d"),
+    "IfThenElseLayout.hs": ("505d442b8646", "ac330ea2911b"),
+    "IllDataTypeDecl.hs": ("07c6cd7112bd", "c4c1cd73a5d6"),
+    "ImplicitWhereBlocks.hs": ("9b619bff3132", "e29125f2672f"),
+    "ImportQualifiedPost.hs": ("451197ea6bf2", "f320eeafcd4a"),
+    "IndentedModule1.hs": ("fb304e621f4e", "41117f21d710"),
+    "IndentedModule2.hs": ("ad0ffe7b0f86", "41117f21d710"),
+    "IndentedTopLevelWhere.hs": ("cabc25a38185", "5eee7671d750"),
+    "IndentedWhere.hs": ("25fbfe0ce4e3", "d2a3061a1780"),
+    "IndentedWhereBlock.hs": ("af090c62de2b", "bd3f9440020b"),
+    "InfixApp.hs": ("901f73ee1733", "a47fc78b528f"),
+    "InfixBang.hs": ("d15f27c00546", "15eb0743345b"),
+    "InfixFunBind.hs": ("192d239a2829", "9582cccec8a3"),
+    "InfixParser.hs": ("4b9612711093", "189b9be44c5c"),
+    "InfixTypeMinus.hs": ("21cb2ed1cf9f", "6b20a3506710"),
+    "InjectiveTypeFamilies.hs": ("9b44e527a26d", "0c92685269b3"),
+    "InlineConlike.hs": ("52cdc5f15f55", "4e28774c8f1e"),
+    "InstanceSigs.hs": ("a9944c1112b3", "210e81836c30"),
+    "LambdaCase.hs": ("0724e0b6451a", "51b467dbe104"),
+    "LanguagePragma.hs": ("0c0bf6aeed06", "a64e20b9c824"),
+    "Lib.hs": ("f76e90dc78d7", "11fed6ad30d6"),
+    "LineOptionsPragma.hs": ("eb406e82df31", "5ee89f288a74"),
+    "List2.hs": ("c8cfb2ae61a7", "d7cc7723db73"),
+    "MagicHashN.hs": ("c811730aa379", "1b52a4170f0d"),
+    "MagicHashUnboxedTuples.hs": ("66d6316173e2", "1f6841256021"),
+    "MinimalPragma.hs": ("4c10f1cc7b2b", "983a28f196d8"),
+    "MultiCtxt.hs": ("55d649e0ad88", "45940a94f260"),
+    "MultiLinePragma.hs": ("4d6f4b77077f", "079efd818d8b"),
+    "MultiParam.hs": ("e7735141a9aa", "4a1ef8eda4f3"),
+    "MultiWayIf.hs": ("d03a41b9e379", "b291a89defb5"),
+    "NPlusK.hs": ("fc7a5fc7edb0", "f92608969afe"),
+    "NegPrimWordLiteral.hs": ("004079f5070f", "905cad0a10a3"),
+    "NegativePatterns.hs": ("a675e7271b20", "5ad4bc6f1de3"),
+    "NestedAsPat.hs": ("fbad7948b918", "3b73d98d0f1f"),
+    "NoStartNumIdents.hs": ("c203a36450e1", "7c232340fd24"),
+    "NonDecreasing.hs": ("a9d4b42eac30", "1e4317232744"),
+    "Nounpack2.hs": ("2eeb9182cf6f", "8acbeac7696b"),
+    "OptionsPragma.hs": ("629d7b4a4a36", "1155d505ac4e"),
+    "Overlapable.hs": ("8b0e064d67bc", "7b95c2d40f36"),
+    "Overlapping.hs": ("f349dbd551e1", "57c0eb1a405f"),
+    "OverloadedLabels.hs": ("49ef45494317", "45ae5953c795"),
+    "PackageImports.hs": ("bc89ae576ec3", "786b6b980df3"),
+    "PackageImportsMissing.hs": ("a1f1e6001b5d", "a6b0b6fbb18e"),
+    "ParallelArrays.hs": ("87f479d79ea5", "d21ebc5ad13a"),
+    "ParallelArrays2.hs": ("c4ff55d36552", "0bcb2fa7058d"),
+    "ParallelListComp.hs": ("faae46a2882a", "f0b91633d2f8"),
+    "ParenFunBind.hs": ("4c683d8cb42e", "cdd9f9302ee8"),
+    "PartialSignatures.hs": ("c1319d720a17", "da380c3325e7"),
+    "PatSynFix.hs": ("4351fbc6ff78", "d4b3d4fc1691"),
+    "PatternSplice.hs": ("9b3b9a43257d", "c1e838291b1f"),
+    "PatternSynonymImport.hs": ("69daa4308934", "673d33c4c35d"),
+    "PatternSynonymSignatures.hs": ("af5275a31fd9", "3c5865ac3b23"),
+    "PatternSynonyms.hs": ("b6c26e5d97c8", "056259b298dc"),
+    "PatternSynonyms2.hs": ("4990fe896845", "dd94439f1cc8"),
+    "PatternSynonyms3.hs": ("5755096a6f07", "ac93c73df092"),
+    "PolyKindSigs.hs": ("5dfa25e71f71", "e07e8b8497c2"),
+    "PolyKinds.hs": ("427a6dd7ca60", "09aa477fc733"),
+    "Ppr048.hs": ("c173e8bba5c1", "0385d381d17f"),
+    "PrimitiveIntHexLiteral.hs": ("717204075f46", "4deef9940447"),
+    "PromotedSpace.hs": ("15487bbf4f6e", "12c000b7cd1a"),
+    "QQType.hs": ("4ad42ff051dc", "2a2b44d71ef6"),
+    "QualifiedDot.hs": ("1f020d620dcc", "87b5eab6e8e5"),
+    "QualifiedQQuote.hs": ("084189591117", "8b1d0405cf91"),
+    "QualifiedRecordfieldPuns.hs": ("9d2f90c7307c", "98e3b71261ca"),
+    "QuantifiedConstraints.hs": ("bdd467b3fec3", "a4e87570d606"),
+    "QuasiQuoteLines.hs": ("74ab77659b54", "3510818dbe14"),
+    "QuasiQuoteOld.hs": ("e7a4c5f0ec36", "3510818dbe14"),
+    "QuasiQuoteQual2.hs": ("8c468d7643ba", "31da6c6e0f85"),
+    "QuasiQuoteSplice.hs": ("219056848247", "facb94bd17dd"),
+    "QuasiQuoteToplevel.hs": ("aed723b59c52", "622da1edd0c3"),
+    "QuasiQuoteUnit.hs": ("f29828e72a02", "7d9d0bcccf66"),
+    "RCategory.hs": ("2c75c99e8e39", "aa409a3ad1e6"),
+    "RCategory2.hs": ("128c05203196", "25a77748d7d8"),
+    "RCategory3.hs": ("8a43c3b5486e", "0d6818e9ba82"),
+    "ReadP.hs": ("ce1347129001", "f53216869e35"),
+    "RecordInfixSelector.hs": ("68708b57ad61", "a077a66aedcf"),
+    "RecordPatternSynonyms.hs": ("600eaa60beb1", "9999656435b0"),
+    "RecordPuns.hs": ("620433455dd9", "ed3595adfa67"),
+    "RecordWildcard.hs": ("efa4c23745b1", "36f39dd621aa"),
+    "RecordWildcardError.hs": ("4034b26f72fa", "0a57a3e587ab"),
+    "RecursiveDo.hs": ("392c8de7a106", "e7c1c7ae609b"),
+    "RegularPatterns.hs": ("468d4d32de98", "5c59158c0633"),
+    "RelaxedDo.hs": ("8e00438f8b4f", "02b73f85192a"),
+    "RoleAnnotations.hs": ("f50a6445262b", "b0bf2281f574"),
+    "RoleAnnotations2.hs": ("08b485eda111", "ef6027c61e42"),
+    "Rules.hs": ("acf245d2a4aa", "9ad0803fac10"),
+    "SCCPragmas.hs": ("6493490ea2e5", "15c3af73c769"),
+    "SafeImports1.hs": ("14614eedf139", "073817d317fb"),
+    "SafeImports2.hs": ("28b6f91939eb", "715692302113"),
+    "SafeImports3.hs": ("f44084ed5aa3", "d22de67f28b4"),
+    "ScopedTypeVariables.hs": ("f04ca84f523e", "3e3f4a97fb2d"),
+    "SimpleDeriving.hs": ("4d9480cba6ef", "a4c03c1be5d1"),
+    "SingleClassAsst.hs": ("60d35c662339", "a17a347bd9fc"),
+    "SpecializeInstance.hs": ("303eb92e7b67", "7bbb29285f34"),
+    "SpecializePhaseControl.hs": ("5d6d1538329c", "8cca69d305fd"),
+    "StarInType.hs": ("57a03ca8ba70", "5443d2f797b0"),
+    "T11727.hs": ("91eb83d69821", "e790e0a598d3"),
+    "T13050.hs": ("8602493192e7", "f3bd38dccded"),
+    "T326.hs": ("0a6bca13cbf2", "2535e6a4d933"),
+    "THTSplices.hs": ("7824b09fac7e", "40d9881c591e"),
+    "THTypedSplices.hs": ("1ccb15938c95", "ac7e84ffca0d"),
+    "THTypes.hs": ("00a95e18eb54", "072d0f1b076a"),
+    "TabWhitespace.hs": ("55b8888448cc", "01ba4719c80b"),
+    "TemplateHaskellQuotedNames.hs": ("affce6cca352", "418676323cee"),
+    "TensorTests.hs": ("0b102a537b62", "5de62b086574"),
+    "Testing.hs": ("b8d572af9576", "aedc0898fd48"),
+    "TrailingWhere.hs": ("d94b119ddd14", "b5ef2b6a98bf"),
+    "TrailingWhere2.hs": ("cdfc7de2189f", "103b9d4f8922"),
+    "TrailingWhere3.hs": ("ea9e3f168ad9", "d719b8d08a14"),
+    "TupleSections.hs": ("3bed761c4c72", "51ce9d175614"),
+    "TyQuasiQuote.hs": ("0844b562942a", "46c41c20acbe"),
+    "TySplice.hs": ("5cd1afe9ab0e", "d74390b7a363"),
+    "TySplice2.hs": ("7984c261455e", "353602b7cf4a"),
+    "TySplice3.hs": ("fa1a1ab1270e", "03a706def599"),
+    "TySplice4.hs": ("aa2f87c8b1b0", "fb0a57aefbc2"),
+    "TypeEqualityParen.hs": ("5f5e070dc0cc", "be2167e493d8"),
+    "TypeErrorMessage.hs": ("a96631556972", "a638e1f26531"),
+    "TypeFunctions.hs": ("dcc88753ca31", "587059670479"),
+    "TypeInstances.hs": ("01bf193ab9c3", "080f4ddd657b"),
+    "TypeListCons.hs": ("a6d71220cf30", "b1f294086521"),
+    "TypeOperatorAsVariable.hs": ("a959e2df7137", "284edfda4852"),
+    "TypeOperatorsTest.hs": ("cb4fd392dc4a", "4bc91397f685"),
+    "UnboxedSingleton.hs": ("8d6d4ea8ffe2", "5a7cc6f2fae1"),
+    "UnboxedTuples.hs": ("3c5e04b5c609", "a2de743d277d"),
+    "Unicode.hs": ("2294d18dc946", "49617591a22c"),
+    "Unicode2.hs": ("507d75ffe685", "420e0595c739"),
+    "UnicodeArrow.hs": ("40f251527760", "7324c62f0a6a"),
+    "UnicodeIdents.hs": ("84fee4c55db1", "e65acdfce62d"),
+    "UnicodeRelation.hs": ("fa707db284d4", "eacb6d27bb01"),
+    "UnicodeSubscript.hs": ("d9fac13ff86e", "fc50dab5da85"),
+    "UnicodeSuperscript.hs": ("91a939a76383", "dbe13f68c1f4"),
+    "UnicodeSyntax.hs": ("d393ec78064a", "9476cff85586"),
+    "UnindentedPragmaClose.hs": ("519b7555e638", "5a040673e205"),
+    "Unpack.hs": ("1002c59dc867", "c8e822e16cb0"),
+    "ViewPatterns.hs": ("588f72e6c23d", "4da8bdf90218"),
+    "Vta1.hs": ("2d468b5289ef", "0902806e7940"),
+    "Vta2.hs": ("b26f0aa2b14b", "ce089bdb6c6c"),
+    "WhereBlock.hs": ("d8f0b9a9f208", "090a35dcc305"),
+    "WildcardTyFam.hs": ("a9c47c93ef75", "470e477bb14f"),
+    "brackets.hs": ("e0af2d3609b5", "d5eee613d046"),
+    "completesig01.hs": ("d8e1fcdaeedb", "b74c4d641b4f"),
+    "t403.hs": ("bd5bad48d0bd", "6aa2a106c76d"),
+    "t412.hs": ("7e37c23d8293", "f8b89d5ed1b9"),
+}

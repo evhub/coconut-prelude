@@ -1,0 +1,395 @@
+"""
+DataFrame.Internal.Interpreter: evaluating expressions in a data frame.
+
+What an expression gives is a column and its shape: a Scalar, for an aggregate of
+everything or a literal; Flat, one value for each row, or for each group of a
+grouped data frame; or Groups, whose column has the groups' values one after another.
+"""
+import typing as T
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    asColumnOf,
+    columnLength,
+    ensureNullable,
+    fromList,
+    gather,
+    hashable,
+)
+from prelude.DataFrame.Internal.DataFrame import DataFrame, unsafeGetColumn
+from prelude.DataFrame.Internal.Expression import (
+    Agg,
+    App,
+    BinaryOp,
+    Binary,
+    Cast,
+    CastExprWith,
+    CastWith,
+    Col,
+    Expr,
+    If,
+    Lam,
+    Lit,
+    Over,
+    Prim,
+    Unary,
+    UnaryOp,
+    Var,
+    children,
+)
+from prelude.DataFrame.Internal.Types import (
+    Type,
+    baseType,
+    commonType,
+    isNullable,
+    nullable,
+)
+from prelude.DataFrame.Internal.Parsing import parseAs
+
+
+union Value:
+    """
+    data Value a = Scalar a | Flat Column | Group (Vector Column)
+    """
+    data Scalar(column: Column)
+    data Flat(column: Column)
+    data Groups(column: Column, sizes: int[])
+
+
+data GroupedDataFrame(
+    groupedFrame: DataFrame,
+    groupedKeyColumns: str[],
+    rowsOfGroups: int[][],
+):
+    """
+    data GroupedDataFrame
+    -- a data frame, and the rows of each of its groups, in the order of their
+    --  first rows
+    """
+
+
+data Ctx(frame: DataFrame, sizes: Maybe[int[]] = nothing):
+    """
+    data Ctx = FlatCtx DataFrame | GroupCtx DataFrame GroupLayout
+    -- a data frame, and how many rows each of its groups has, one after another
+    """
+
+
+def groupRows(keys: str[], df: DataFrame, function: str = "groupBy") -> int[][]:
+    """The rows that have the same values in these columns."""
+    columns = [unsafeGetColumn(k, df, function).values for k in keys]
+    found = collectby(
+        i => tuple(hashable(column[i]) for column in columns), range(df.size)
+    )
+    return list(found.values())
+
+
+def groupedCtx(groups: int[][], df: DataFrame) -> Ctx =
+    Ctx(
+        rowsAtIndices(tuple(flatten(groups)), df),
+        Just(tuple(map(len, groups))),
+    )
+
+
+def rowsAtIndices(indices: int[], df: DataFrame) -> DataFrame =
+    """
+    rowsAtIndices :: Vector Int -> DataFrame -> DataFrame
+    """
+    DataFrame(
+        frozendict({name: gather(indices, c) for name, c in df.columns.items()}),
+        len(indices),
+    )
+
+
+def interpret(df: DataFrame, expr: Expr) -> Column =
+    """
+    interpret :: DataFrame -> Expr a -> Either DataFrameException (TypedColumn a)
+    -- the expression's value in each row. What goes wrong is raised
+    """
+    spread(df.size, eval(Ctx(df), expr))
+
+
+case def spread:
+    """A value as a column with this many elements."""
+    type(n: int, value: Value) -> Column
+    case(n, Scalar(column)) = gather([0] * n, column)
+    case(_, Flat(column)) = column
+    case(_, Groups(column, _)) = column
+
+
+def _spread_over(sizes: int[], value: Value) -> Column =
+    """A value as a column with an element for each row of each group."""
+    (
+        gather(
+            tuple(i for i, size in enumerate(sizes) for _n in range(size)),
+            value.column,
+        )
+        if value `isinstance` Flat else spread(sum(sizes), value)
+    )
+
+
+def combine(f: (...) -> Column, *values: Value) -> Value:
+    """A function of columns of the same length, on values of any shape."""
+    grouped = [v for v in values if v `isinstance` Groups]
+    if grouped:
+        sizes = grouped[0].sizes
+        return Groups(f(*[_spread_over(sizes, v) for v in values]), sizes)
+    flat = [v for v in values if v `isinstance` Flat]
+    if flat:
+        n = columnLength(flat[0].column)
+        return Flat(f(*[spread(n, v) for v in values]))
+    return Scalar(f(*[v.column for v in values]))
+
+
+case def \eval:
+    """
+    eval :: Ctx -> Expr a -> Either DataFrameException (Value a)
+    """
+    type(ctx: Ctx, expr: Expr) -> Value
+    case(ctx, Col(name, tp)) =
+        _of_rows(ctx, asColumnOf(
+            tp, unsafeGetColumn(name, ctx.frame, "col"), Just(name), Just("col")
+        ))
+    case(ctx, CastWith(name, cast)) =
+        _of_rows(ctx, _cast(cast, unsafeGetColumn(name, ctx.frame, "cast")))
+    case(ctx, CastExprWith(cast, e)) = combine(_cast$(cast), eval(ctx, e))
+    case(_, Lit(x)) = Scalar(fromList([x]))
+    case(ctx, Unary(op, e)) = combine(_unary$(op), eval(ctx, e))
+    case(ctx, Binary(op, l, r)) = combine(_binary$(op), eval(ctx, l), eval(ctx, r))
+    case(ctx, If(c, yes, no)) = _if(ctx, eval(ctx, c), yes, no)
+    case(ctx, Agg(strategy, e)) =
+        _aggregate(ctx, strategy.function, strategy.result, eval(ctx, e))
+    case(ctx, Over(keys, e)) = _of_rows(ctx, _over(keys, e, ctx.frame))
+    case(ctx, e) = _of_rows(
+        ctx, fromList([_row_value(ctx.frame, i, (), e) for i in range(ctx.frame.size)])
+    )
+
+
+case def _of_rows:
+    type(ctx: Ctx, column: Column) -> Value
+    case(Ctx(_, Just(sizes)), column) = Groups(column, sizes)
+    case(Ctx(_, Nothing()), column) = Flat(column)
+
+
+case def _result:
+    """A column of an operation's results, of the type that it says they have."""
+    type(tp: Type, values: T.Any$[]) -> Column
+    case(None, values) = fromList(values)
+    case(tp, values if tp is T.Any) = fromList(values)
+    case(tp, values) = fromList(values, tp)
+
+
+def _unary(op: UnaryOp, column: Column) -> Column = (
+    _result(op.result(column.tp), map(op.function, column.values))
+    if not op.lifted or not isNullable(column.tp)
+    else _lifted(
+        op.result(baseType(column.tp)),
+        [
+            Just(op.function(x.x)) if x `isinstance` Just else nothing
+            for x in column.values
+        ],
+    )
+)
+
+
+case def _lifted:
+    """A column of Maybes, of results that have this type."""
+    type(tp: Type, values: Maybe[T.Any][]) -> Column
+    case(tp, values if tp is None or tp is T.Any) = ensureNullable(
+        fromList(
+            values,
+            nullable(
+                commonType([x.x for x in values if x `isinstance` Just])
+            ),
+        )
+    )
+    case(tp, values) = fromList(values, nullable(tp))
+
+
+def _binary(op: BinaryOp, a: Column, b: Column) -> Column:
+    missing = isNullable(a.tp) or isNullable(b.tp)
+    if not missing:
+        return _result(op.result(a.tp, b.tp), map(op.function, a.values, b.values))
+    xs, ys = ensureNullable(a), ensureNullable(b)
+    return (
+        _lifted(
+            op.result(baseType(a.tp), baseType(b.tp)),
+            [
+                Just(op.function(x.x, y.x))
+                if x `isinstance` Just and y `isinstance` Just else nothing
+                for x, y in zip(xs.values, ys.values)
+            ],
+        )
+        if op.lifted
+        else _result(op.result(xs.tp, ys.tp), map(op.function, xs.values, ys.values))
+    )
+
+
+case def _if:
+    """An If, whose branches are only evaluated on the rows that they're for."""
+    type(ctx: Ctx, condition: Value, yes: Expr, no: Expr) -> Value
+    case(Ctx(_, Nothing()) as ctx, Flat(column), yes, no) =
+        Flat(_branches(ctx, column, yes, no))
+    case(ctx, Groups(column, sizes), yes, no) =
+        Groups(_branches(ctx, column, yes, no), sizes)
+    case(ctx, condition, yes, no) =
+        combine(_choose, condition, eval(ctx, yes), eval(ctx, no))
+
+
+def _branches(ctx: Ctx, condition: Column, yes: Expr, no: Expr) -> Column:
+    """Both branches' columns, each from its own rows, put together again."""
+    met = [x in (True, Just(True)) for x in condition.values]
+    found = [
+        _branch(ctx, [i for i, x in enumerate(met) if x == wanted], e)
+        for wanted, e in ((True, yes), (False, no))
+        if wanted in met or not met
+    ]
+    if len(found) == 1:
+        return found[0]
+    yeses, noes = (iter(column.values) for column in found)
+    return fromList(
+        [next(yeses if x else noes) for x in met],
+        found[0].tp if found[0].tp == found[1].tp else None,
+    )
+
+
+def _branch(ctx: Ctx, rows: int[], expr: Expr) -> Column =
+    """An expression in some of the rows. Only if it looks at others, all are evaluated."""
+    (
+        gather(rows, (
+            _spread_over(ctx.sizes.x, eval(ctx, expr)) if ctx.sizes `isinstance` Just
+            else spread(ctx.frame.size, eval(ctx, expr))
+        ))
+        if _hasAggregates(expr)
+        else spread(len(rows), eval(Ctx(rowsAtIndices(rows, ctx.frame)), expr))
+    )
+
+
+case def _hasAggregates:
+    """Whether an expression looks at other rows."""
+    type(expr: Expr) -> bool
+    case(Agg(_, _)) = True
+    case(Over(_, _)) = True
+    case(e) = any(map(_hasAggregates, children(e)))
+
+
+def _choose(condition: Column, yes: Column, no: Column) -> Column =
+    """Elements of either column; a condition that's missing isn't met."""
+    fromList(
+        [
+            y if c in (True, Just(True)) else n
+            for c, y, n in zip(condition.values, yes.values, no.values)
+        ],
+        yes.tp if yes.tp == no.tp else None,
+    )
+
+
+case def _aggregate:
+    type(
+        ctx: Ctx,
+        function: T.Any[] -> T.Any,
+        result: Type -> Type,
+        value: Value,
+    ) -> Value
+    case(Ctx(_, Just(sizes)), function, result, value) =
+        column = _spread_over(sizes, value)
+        ends = list(scan((+), sizes, 0))
+        Flat(
+            _result(
+                result(column.tp),
+                [
+                    function(column.values[start:end])
+                    for start, end in zip(ends, ends[1:])
+                ],
+            )
+        )
+    case(Ctx(frame, _), function, result, value) =
+        column = spread(frame.size, value)
+        Scalar(_result(result(column.tp), [function(column.values)]))
+
+
+def _over(keys: str[], expr: Expr, df: DataFrame) -> Column:
+    """An expression's values for each row's group."""
+    groups = groupRows(keys, df, "over")
+    order = tuple(flatten(groups))
+    column = _spread_over(
+        tuple(map(len, groups)), eval(groupedCtx(groups, df), expr)
+    )
+    places = frozendict(zip(order, range(len(order))))
+    return gather([places[i] for i in range(df.size)], column)
+
+
+# Lambdas, whose elements aren't in columns, are evaluated a row at a time:
+
+
+case def _row_value:
+    """An expression's value in a row, with the values of its variables."""
+    type(df: DataFrame, row: int, env: T.Tuple[T.Any, ...], expr: Expr) -> T.Any
+    case(_, _, env, Var(k)) = env[k]
+    case(df, row, env, Lam(body)) =
+        x => _row_value(df, row, (x,) + env, body)
+    case(df, row, env, App(f, x)) =
+        _row_value(df, row, env, f)(_row_value(df, row, env, x))
+    case(_, _, _, Prim(_, function)) = function
+    case(_, _, _, Lit(x)) = x
+    case(df, row, _, Col(name, _)) =
+        unsafeGetColumn(name, df, "col").values[row]
+    case(df, row, env, Unary(op, e)) =
+        _unary(op, fromList([_row_value(df, row, env, e)])).values[0]
+    case(df, row, env, Binary(op, l, r)) =
+        _binary(
+            op,
+            fromList([_row_value(df, row, env, l)]),
+            fromList([_row_value(df, row, env, r)]),
+        ).values[0]
+    case(df, row, env, If(c, yes, no)) =
+        _row_value(
+            df, row, env,
+            yes if _row_value(df, row, env, c) in (True, Just(True)) else no,
+        )
+    case(df, row, env, CastExprWith(cast, e)) =
+        _cast(cast, fromList([_row_value(df, row, env, e)])).values[0]
+    case(df, row, _, e) = interpret(df, e).values[row]
+
+
+# Casts:
+
+
+def _cast(cast: Cast, column: Column) -> Column =
+    fromList([cast.function(readAs(cast.tp, x)) for x in column.values], cast.result)
+
+
+case def readAs:
+    """A value as another type, if it's one or can be read as one."""
+    type(tp: Type, x: T.Any) -> Maybe[T.Any]
+    case(tp, Just(x)) = readAs(tp, x)
+    case(_, ==nothing) = nothing
+    case(==bool, x `isinstance` bool) = Just(x)
+    case(==str, x `isinstance` str) = Just(x)
+    case(==int, x `isinstance` float) =
+        Just(round(x)) if abs(x) < float("inf") else nothing
+    case(==int, x `isinstance` int if not x `isinstance` bool) = Just(x)
+    case(==float, x `isinstance` (int, float) if not x `isinstance` bool) =
+        Just(float(x))
+    case(tp, x if type(x) is tp) = Just(x)
+    case(tp, x `isinstance` str) = parseAs(tp, x)
+    case(tp, x) = parseAs(tp, show(x))
+
+
+__all__ = [
+    "combine",
+    "Ctx",
+    "eval",
+    "Flat",
+    "groupedCtx",
+    "GroupedDataFrame",
+    "groupRows",
+    "Groups",
+    "interpret",
+    "readAs",
+    "rowsAtIndices",
+    "Scalar",
+    "spread",
+    "Value",
+]

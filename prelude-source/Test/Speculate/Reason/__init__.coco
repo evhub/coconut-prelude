@@ -864,7 +864,6 @@ def _shown(equations: Equation[]) -> str =
 
 
 __all__ = [
-    *_Order.__all__,
     "append",
     "canonicalizeEqn",
     "canonicalizeEqnWith",
@@ -909,3 +908,4 @@ __all__ = [
     "theorizeBy",
     "Thy",
 ]
+__all__.extend(_Order.__all__)  # NOQA (re-exported; pyright reads this form)

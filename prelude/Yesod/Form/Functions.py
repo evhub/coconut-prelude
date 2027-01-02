@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6870889c
+# __coconut_hash__ = 0xb6024ff
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Yesod/Form/Functions.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -280,15 +280,15 @@ def formToAForm(form: MForm[T.Any, T.Any]) -> AForm[T.Any, T.Any]:  #108 (line i
     """
     formToAForm :: (HandlerSite m ~ site, Monad m) => MForm m (FormResult a, [FieldView site]) -> AForm m a
     """  #111 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #112 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #112 (line in Coconut source)
         if TYPE_CHECKING:  #112 (line in Coconut source)
             env = ints = site = _coconut.typing.cast(_coconut.typing.Any, None)  #112 (line in Coconut source)
         else:  #112 (line in Coconut source)
-            try: env = _coconut_lambda_locals_0['env'] if 'env' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #112 (line in Coconut source)
+            try: env = _coconut_lambda_refs_0()[0]()  #112 (line in Coconut source)
             except _coconut.NameError: pass  #112 (line in Coconut source)
-            try: ints = _coconut_lambda_locals_0['ints'] if 'ints' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #112 (line in Coconut source)
+            try: ints = _coconut_lambda_refs_0()[1]()  #112 (line in Coconut source)
             except _coconut.NameError: pass  #112 (line in Coconut source)
-            try: site = _coconut_lambda_locals_0['site'] if 'site' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #112 (line in Coconut source)
+            try: site = _coconut_lambda_refs_0()[2]()  #112 (line in Coconut source)
             except _coconut.NameError: pass  #112 (line in Coconut source)
         if TYPE_CHECKING:  #112 (line in Coconut source)
             _coconut_lambda_0 = (  #114 (line in Coconut source)
@@ -336,7 +336,7 @@ def formToAForm(form: MForm[T.Any, T.Any]) -> AForm[T.Any, T.Any]:  #108 (line i
     return _coconut_tail_call_of(AForm)(lambda site, env, ints: fmap(  #112 (line in Coconut source)
         (((lambda _coconut_lambda_arg_0: ([((  #113 (line in Coconut source)
             res, views, ints2, mappend(UrlEncoded(), enctype))) for  #114 (line in Coconut source)
-        [_coconut_lambda_arg_0_0, ints2, enctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [res, views] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: ints, lambda: site, ))))),  #113 (line in Coconut source)
+        [_coconut_lambda_arg_0_0, ints2, enctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [res, views] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: env, lambda: ints, lambda: site, ))))),  #113 (line in Coconut source)
         runRWST(form, (env, *site), ints)))  #116 (line in Coconut source)
 
 
@@ -379,11 +379,11 @@ def wFormToMForm(form: WForm[T.Any, T.Any]) -> MForm[T.Any, T.Any]:  #148 (line 
     """
     wFormToMForm :: (MonadHandler m, HandlerSite m ~ site) => WForm m a -> MForm m (a, [FieldView site])
     """  #151 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #152 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #152 (line in Coconut source)
         if TYPE_CHECKING:  #152 (line in Coconut source)
             run = _coconut.typing.cast(_coconut.typing.Any, None)  #152 (line in Coconut source)
         else:  #152 (line in Coconut source)
-            try: run = _coconut_lambda_locals_1['run'] if 'run' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #152 (line in Coconut source)
+            try: run = _coconut_lambda_refs_1()[0]()  #152 (line in Coconut source)
             except _coconut.NameError: pass  #152 (line in Coconut source)
         if TYPE_CHECKING:  #152 (line in Coconut source)
             _coconut_lambda_1 = (  #155 (line in Coconut source)
@@ -432,7 +432,7 @@ def wFormToMForm(form: WForm[T.Any, T.Any]) -> MForm[T.Any, T.Any]:  #148 (line 
         lambda run: fmap(  #153 (line in Coconut source)
             (((lambda _coconut_lambda_arg_0: ([((  #154 (line in Coconut source)
                 (x, mappend([], views)), ints, enctype)) for  #155 (line in Coconut source)
-            [_coconut_lambda_arg_0_0, views] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, ints, enctype] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: run, ))))),  #154 (line in Coconut source)
+            [_coconut_lambda_arg_0_0, views] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, ints, enctype] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: run, ))))),  #154 (line in Coconut source)
             runWriterT(run)),  #157 (line in Coconut source)
         form)  #159 (line in Coconut source)
 
@@ -456,11 +456,11 @@ def mFormToWForm(form: MForm[T.Any, T.Any]) -> WForm[T.Any, T.Any]:  #170 (line 
     """
     mFormToWForm :: (MonadHandler m, HandlerSite m ~ site) => MForm m (a, FieldView site) -> WForm m a
     """  #173 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #174 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #174 (line in Coconut source)
         if TYPE_CHECKING:  #174 (line in Coconut source)
             run = _coconut.typing.cast(_coconut.typing.Any, None)  #175 (line in Coconut source)
         else:  #174 (line in Coconut source)
-            try: run = _coconut_lambda_locals_2['run'] if 'run' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #174 (line in Coconut source)
+            try: run = _coconut_lambda_refs_2()[0]()  #174 (line in Coconut source)
             except _coconut.NameError: pass  #174 (line in Coconut source)
         @_coconut_tco  #174 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #174 (line in Coconut source)
@@ -501,7 +501,7 @@ def mFormToWForm(form: MForm[T.Any, T.Any]) -> WForm[T.Any, T.Any]:  #170 (line 
 
         return _coconut_lambda_2  #174 (line in Coconut source)
     return _coconut_tail_call_of(mapRWST)(  #174 (line in Coconut source)
-        lambda run: (bind)(lift(run), (_coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: run, ))))),  #175 (line in Coconut source)
+        lambda run: (bind)(lift(run), (_coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: run, ))))),  #175 (line in Coconut source)
         form)  #178 (line in Coconut source)
 
 
@@ -1176,13 +1176,13 @@ def _run(  #436 (line in Coconut source)
     env: Maybe[(_coconut.typing.Tuple[Env, FileEnv])]  #438 (line in Coconut source)
     ) -> HandlerFor[T.Any, (_coconut.typing.Tuple[T.Any, Enctype])]:  #439 (line in Coconut source)
     """runFormGeneric"""  #440 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #441 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #441 (line in Coconut source)
         if TYPE_CHECKING:  #441 (line in Coconut source)
             langs = site = _coconut.typing.cast(_coconut.typing.Any, None)  #444 (line in Coconut source)
         else:  #441 (line in Coconut source)
-            try: langs = _coconut_lambda_locals_3['langs'] if 'langs' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #441 (line in Coconut source)
+            try: langs = _coconut_lambda_refs_3()[0]()  #441 (line in Coconut source)
             except _coconut.NameError: pass  #441 (line in Coconut source)
-            try: site = _coconut_lambda_locals_3['site'] if 'site' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[1]()  #441 (line in Coconut source)
+            try: site = _coconut_lambda_refs_3()[1]()  #441 (line in Coconut source)
             except _coconut.NameError: pass  #441 (line in Coconut source)
         if TYPE_CHECKING:  #441 (line in Coconut source)
             _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([((x, mappend(UrlEncoded(), enctype))) for [x, enctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #445 (line in Coconut source)
@@ -1219,7 +1219,7 @@ def _run(  #436 (line in Coconut source)
         T.cast(T.Any, getYesod),  #442 (line in Coconut source)
             (lambda site: (bind)(T.cast(T.Any, languages),  #443 (line in Coconut source)
                 (lambda langs: evalRWST(form, (env, site, langs), IntSingle(0)).__fmap__(  #444 (line in Coconut source)
-                    ((lambda _coconut_lambda_arg_0: ([((x, mappend(UrlEncoded(), enctype))) for [x, enctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or  #445 (line in Coconut source)
+                    ((lambda _coconut_lambda_arg_0: ([((x, mappend(UrlEncoded(), enctype))) for [x, enctype] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(TYPE_CHECKING or  #445 (line in Coconut source)
                 (lambda: (lambda: langs, lambda: site, ))))))))))  #444 (line in Coconut source)
 
 

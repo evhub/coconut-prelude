@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5d9d079
+# __coconut_hash__ = 0x52536733
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Data/Functor/Contravariant/Divisible.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -913,13 +913,13 @@ if TYPE_CHECKING:  #122 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_4, Comparison)  #129 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_5, Comparison)  #129 (line in Coconut source)
             _coconut_case_q_1 = _coconut.data_fields_tuple(_coconut.fields_of(Comparison)(_coconut_case_item_5))[0]  #129 (line in Coconut source)
-            def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #129 (line in Coconut source)
+            def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #129 (line in Coconut source)
                 if TYPE_CHECKING:  #129 (line in Coconut source)
                     x = y = _coconut.typing.cast(_coconut.typing.Any, None)  #130 (line in Coconut source)
                 else:  #129 (line in Coconut source)
-                    try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #129 (line in Coconut source)
+                    try: x = _coconut_lambda_refs_0()[0]()  #129 (line in Coconut source)
                     except _coconut.NameError: pass  #129 (line in Coconut source)
-                    try: y = _coconut_lambda_locals_0['y'] if 'y' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #129 (line in Coconut source)
+                    try: y = _coconut_lambda_refs_0()[1]()  #129 (line in Coconut source)
                     except _coconut.NameError: pass  #129 (line in Coconut source)
                 @_coconut_tco  #129 (line in Coconut source)
                 @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #129 (line in Coconut source)
@@ -960,7 +960,7 @@ if TYPE_CHECKING:  #122 (line in Coconut source)
 
                 return _coconut_lambda_1  #129 (line in Coconut source)
             return Comparison(  #129 (line in Coconut source)
-                lambda x, y: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #130 (line in Coconut source)
+                lambda x, y: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #130 (line in Coconut source)
         _coconut_case_item_6 = x  #132 (line in Coconut source)
         _coconut_case_item_7 = y  #132 (line in Coconut source)
         if _coconut.bool():  #132 (line in Coconut source)
@@ -968,13 +968,13 @@ if TYPE_CHECKING:  #122 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_6, Equivalence)  #132 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_7, Equivalence)  #132 (line in Coconut source)
             _coconut_case_q_2 = _coconut.data_fields_tuple(_coconut.fields_of(Equivalence)(_coconut_case_item_7))[0]  #132 (line in Coconut source)
-            def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #132 (line in Coconut source)
+            def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #132 (line in Coconut source)
                 if TYPE_CHECKING:  #132 (line in Coconut source)
                     x = y = _coconut.typing.cast(_coconut.typing.Any, None)  #133 (line in Coconut source)
                 else:  #132 (line in Coconut source)
-                    try: x = _coconut_lambda_locals_1['x'] if 'x' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #132 (line in Coconut source)
+                    try: x = _coconut_lambda_refs_1()[0]()  #132 (line in Coconut source)
                     except _coconut.NameError: pass  #132 (line in Coconut source)
-                    try: y = _coconut_lambda_locals_1['y'] if 'y' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #132 (line in Coconut source)
+                    try: y = _coconut_lambda_refs_1()[1]()  #132 (line in Coconut source)
                     except _coconut.NameError: pass  #132 (line in Coconut source)
                 @_coconut_tco  #132 (line in Coconut source)
                 @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #132 (line in Coconut source)
@@ -1022,7 +1022,7 @@ if TYPE_CHECKING:  #122 (line in Coconut source)
 
                 return _coconut_lambda_2  #132 (line in Coconut source)
             return Equivalence(  #132 (line in Coconut source)
-                lambda x, y: (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #133 (line in Coconut source)
+                lambda x, y: (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #133 (line in Coconut source)
         _coconut_case_item_8 = x  #135 (line in Coconut source)
         _coconut_case_item_9 = y  #135 (line in Coconut source)
         if _coconut.bool():  #135 (line in Coconut source)
@@ -1196,13 +1196,13 @@ else:  #122 (line in Coconut source)
                 p = _coconut_match_set_name_p  #129 (line in Coconut source)
                 q = _coconut_match_set_name_q  #129 (line in Coconut source)
 
-                def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #129 (line in Coconut source)
+                def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #129 (line in Coconut source)
                     if TYPE_CHECKING:  #129 (line in Coconut source)
                         x = y = _coconut.typing.cast(_coconut.typing.Any, None)  #130 (line in Coconut source)
                     else:  #129 (line in Coconut source)
-                        try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #129 (line in Coconut source)
+                        try: x = _coconut_lambda_refs_0()[0]()  #129 (line in Coconut source)
                         except _coconut.NameError: pass  #129 (line in Coconut source)
-                        try: y = _coconut_lambda_locals_0['y'] if 'y' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #129 (line in Coconut source)
+                        try: y = _coconut_lambda_refs_0()[1]()  #129 (line in Coconut source)
                         except _coconut.NameError: pass  #129 (line in Coconut source)
                     @_coconut_tco  #129 (line in Coconut source)
                     @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #129 (line in Coconut source)
@@ -1243,7 +1243,7 @@ else:  #122 (line in Coconut source)
 
                     return _coconut_lambda_1  #129 (line in Coconut source)
                 return _coconut_tail_call_of(Comparison)(  #129 (line in Coconut source)
-                    lambda x, y: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #130 (line in Coconut source)
+                    lambda x, y: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #130 (line in Coconut source)
 
         if not _coconut_match_check_2:  #132 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #132 (line in Coconut source)
@@ -1267,13 +1267,13 @@ else:  #122 (line in Coconut source)
                 p = _coconut_match_set_name_p  #132 (line in Coconut source)
                 q = _coconut_match_set_name_q  #132 (line in Coconut source)
 
-                def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #132 (line in Coconut source)
+                def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #132 (line in Coconut source)
                     if TYPE_CHECKING:  #132 (line in Coconut source)
                         x = y = _coconut.typing.cast(_coconut.typing.Any, None)  #133 (line in Coconut source)
                     else:  #132 (line in Coconut source)
-                        try: x = _coconut_lambda_locals_1['x'] if 'x' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #132 (line in Coconut source)
+                        try: x = _coconut_lambda_refs_1()[0]()  #132 (line in Coconut source)
                         except _coconut.NameError: pass  #132 (line in Coconut source)
-                        try: y = _coconut_lambda_locals_1['y'] if 'y' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #132 (line in Coconut source)
+                        try: y = _coconut_lambda_refs_1()[1]()  #132 (line in Coconut source)
                         except _coconut.NameError: pass  #132 (line in Coconut source)
                     @_coconut_tco  #132 (line in Coconut source)
                     @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #132 (line in Coconut source)
@@ -1321,7 +1321,7 @@ else:  #122 (line in Coconut source)
 
                     return _coconut_lambda_2  #132 (line in Coconut source)
                 return _coconut_tail_call_of(Equivalence)(  #132 (line in Coconut source)
-                    lambda x, y: (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #133 (line in Coconut source)
+                    lambda x, y: (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: x, lambda: y, ))))(func(x), func(y)))  #133 (line in Coconut source)
 
         if not _coconut_match_check_2:  #135 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #135 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8426c8b
+# __coconut_hash__ = 0xd1520e32
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Histogram/Fill.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -805,34 +805,34 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(treeHBuilderM)  #410 (line in C
 
 
 __all__ = [  #420 (line in Coconut source)
-    *_Bin.__all__,  #421 (line in Coconut source)
-    "modifyOut",  #422 (line in Coconut source)
-    "modifyIn",  #423 (line in Coconut source)
-    "fromContainer",  #424 (line in Coconut source)
-    "addCut", "_coconut_op_U3c_U3c_U2d", "_coconut_op_U3c_U3c_U2d_U7c", "_coconut_op_U3c_U3c_U3f", "_coconut_op_U3c_U3c_U2d_U24", "_coconut_op_U2d_U3c_U3c",  #425 (line in Coconut source)
-    "HBuilderM",  #431 (line in Coconut source)
-    "feedOne",  #432 (line in Coconut source)
-    "freezeHBuilderM",  #433 (line in Coconut source)
-    "HBuilder",  #434 (line in Coconut source)
-    "toHBuilderST",  #435 (line in Coconut source)
-    "toHBuilderIO",  #436 (line in Coconut source)
-    "toHBuilderM",  #437 (line in Coconut source)
-    "mkSimple",  #438 (line in Coconut source)
-    "mkWeighted",  #439 (line in Coconut source)
-    "mkMonoidal",  #440 (line in Coconut source)
-    "mkFoldBuilder",  #441 (line in Coconut source)
-    "mkSimpleG",  #442 (line in Coconut source)
-    "mkWeightedG",  #443 (line in Coconut source)
-    "mkMonoidalG",  #444 (line in Coconut source)
-    "mkFoldBuilderG",  #445 (line in Coconut source)
-    "mkFolder",  #446 (line in Coconut source)
-    "mkStatefulBuilder",  #447 (line in Coconut source)
-    "fillBuilder",  #448 (line in Coconut source)
-    "fillBuilderVec",  #449 (line in Coconut source)
-    "forceInt",  #450 (line in Coconut source)
-    "forceDouble",  #451 (line in Coconut source)
-    "forceFloat",  #452 (line in Coconut source)
-    "joinHBuilder",  #453 (line in Coconut source)
-    "joinHBuilderM",  #454 (line in Coconut source)
-    "treeHBuilderM",  #455 (line in Coconut source)
-    "treeHBuilder"]  #456 (line in Coconut source)
+    "modifyOut",  #421 (line in Coconut source)
+    "modifyIn",  #422 (line in Coconut source)
+    "fromContainer",  #423 (line in Coconut source)
+    "addCut", "_coconut_op_U3c_U3c_U2d", "_coconut_op_U3c_U3c_U2d_U7c", "_coconut_op_U3c_U3c_U3f", "_coconut_op_U3c_U3c_U2d_U24", "_coconut_op_U2d_U3c_U3c",  #424 (line in Coconut source)
+    "HBuilderM",  #430 (line in Coconut source)
+    "feedOne",  #431 (line in Coconut source)
+    "freezeHBuilderM",  #432 (line in Coconut source)
+    "HBuilder",  #433 (line in Coconut source)
+    "toHBuilderST",  #434 (line in Coconut source)
+    "toHBuilderIO",  #435 (line in Coconut source)
+    "toHBuilderM",  #436 (line in Coconut source)
+    "mkSimple",  #437 (line in Coconut source)
+    "mkWeighted",  #438 (line in Coconut source)
+    "mkMonoidal",  #439 (line in Coconut source)
+    "mkFoldBuilder",  #440 (line in Coconut source)
+    "mkSimpleG",  #441 (line in Coconut source)
+    "mkWeightedG",  #442 (line in Coconut source)
+    "mkMonoidalG",  #443 (line in Coconut source)
+    "mkFoldBuilderG",  #444 (line in Coconut source)
+    "mkFolder",  #445 (line in Coconut source)
+    "mkStatefulBuilder",  #446 (line in Coconut source)
+    "fillBuilder",  #447 (line in Coconut source)
+    "fillBuilderVec",  #448 (line in Coconut source)
+    "forceInt",  #449 (line in Coconut source)
+    "forceDouble",  #450 (line in Coconut source)
+    "forceFloat",  #451 (line in Coconut source)
+    "joinHBuilder",  #452 (line in Coconut source)
+    "joinHBuilderM",  #453 (line in Coconut source)
+    "treeHBuilderM",  #454 (line in Coconut source)
+    "treeHBuilder"]  #455 (line in Coconut source)
+__all__.extend(_Bin.__all__)  # NOQA (re-exported; pyright reads this form)  #457 (line in Coconut source)

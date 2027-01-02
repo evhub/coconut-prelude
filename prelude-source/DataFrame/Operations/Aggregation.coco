@@ -1,0 +1,82 @@
+"""
+DataFrame.Operations.Aggregation: groups of rows, and what sums them up.
+"""
+from prelude.base.show import show
+from prelude.DataFrame.Errors import UnaggregatedException
+from prelude.DataFrame.Internal.Column import Column
+from prelude.DataFrame.Internal.DataFrame import DataFrame, insertColumn
+from prelude.DataFrame.Internal.Expression import Expr, NamedExpr
+from prelude.DataFrame.Internal.Interpreter import (
+    Ctx,
+    GroupedDataFrame,
+    Groups,
+    \eval,
+    groupRows,
+    groupedCtx,
+    rowsAtIndices,
+    spread,
+)
+
+
+def groupBy(names: str[], df: DataFrame) -> GroupedDataFrame =
+    """
+    groupBy :: [Text] -> DataFrame -> GroupedDataFrame
+    -- the rows that have the same values in these columns
+    """
+    GroupedDataFrame(df, tuple(names), groupRows(names, df))
+
+
+def aggregate(exprs: NamedExpr[], groups: GroupedDataFrame) -> DataFrame:
+    """
+    aggregate :: [NamedExpr] -> GroupedDataFrame -> DataFrame
+    -- a row for each group, with its key and the value of each expression
+    """
+    firsts = rowsAtIndices(
+        [rows[0] for rows in groups.rowsOfGroups], groups.groupedFrame
+    )
+    ctx = groupedCtx(groups.rowsOfGroups, groups.groupedFrame)
+    keys = DataFrame(
+        frozendict([(name, firsts.columns[name]) for name in groups.groupedKeyColumns]),
+        firsts.size,
+    )
+    return reduce(
+        (df, named) => insertColumn(named[0], _aggregated(ctx, firsts.size, *named), df),
+        exprs,
+        keys,
+    )
+
+
+def _aggregated(ctx: Ctx, n: int, _name: str, expr: Expr) -> Column:
+    value = \eval(ctx, expr)
+    if value `isinstance` Groups:
+        raise UnaggregatedException(show(expr))
+    return spread(n, value)
+
+
+def aggregateAll(exprs: NamedExpr[], df: DataFrame) -> DataFrame =
+    """
+    aggregateAll :: [NamedExpr] -> DataFrame -> DataFrame
+    -- one row, of the whole data frame as a group
+    """
+    reduce(
+        (found, named) => insertColumn(named[0], _aggregated(ctx, 1, *named), found),
+        exprs,
+        DataFrame(fd{}, 0),
+    ) where:
+        ctx = groupedCtx([range(df.size)], df)
+
+
+def distinct(df: DataFrame) -> DataFrame =
+    """
+    distinct :: DataFrame -> DataFrame
+    -- the first of any rows that are the same
+    """
+    rowsAtIndices([rows[0] for rows in groupRows(list(df.columns), df)], df)
+
+
+__all__ = [
+    "aggregate",
+    "aggregateAll",
+    "distinct",
+    "groupBy",
+]

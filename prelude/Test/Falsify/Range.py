@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa3efad4f
+# __coconut_hash__ = 0x9ae018cd
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/Falsify/Range.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -288,11 +288,11 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
             return _FromWordN(p, _coconut_base_compose(from_word, (func, 0, False)))  #39 (line in Coconut source)
         if _coconut.isinstance(r, _Smallest):  #41 (line in Coconut source)
             ranges = r.ranges  #40 (line in Coconut source)
-            def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #40 (line in Coconut source)
+            def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #40 (line in Coconut source)
                 if TYPE_CHECKING:  #40 (line in Coconut source)
                     r = _coconut.typing.cast(_coconut.typing.Any, None)  #41 (line in Coconut source)
                 else:  #40 (line in Coconut source)
-                    try: r = _coconut_lambda_locals_0['r'] if 'r' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
+                    try: r = _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
                     except _coconut.NameError: pass  #40 (line in Coconut source)
                 if TYPE_CHECKING:  #40 (line in Coconut source)
                     _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #41 (line in Coconut source)
@@ -324,7 +324,7 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
 
                 return _coconut_lambda_0  #40 (line in Coconut source)
             return _Smallest(  #40 (line in Coconut source)
-                [_over((((lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, ))))), r) for r in ranges])  #41 (line in Coconut source)
+                [_over((((lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: r, ))))), r) for r in ranges])  #41 (line in Coconut source)
 
 
         # Primitive constructors:
@@ -387,11 +387,11 @@ else:  #36 (line in Coconut source)
                 func = _coconut_match_set_name_func  #40 (line in Coconut source)
                 ranges = _coconut_match_set_name_ranges  #40 (line in Coconut source)
 
-                def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #40 (line in Coconut source)
+                def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #40 (line in Coconut source)
                     if TYPE_CHECKING:  #40 (line in Coconut source)
                         r = _coconut.typing.cast(_coconut.typing.Any, None)  #41 (line in Coconut source)
                     else:  #40 (line in Coconut source)
-                        try: r = _coconut_lambda_locals_0['r'] if 'r' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
+                        try: r = _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
                         except _coconut.NameError: pass  #40 (line in Coconut source)
                     if TYPE_CHECKING:  #40 (line in Coconut source)
                         _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #41 (line in Coconut source)
@@ -423,7 +423,7 @@ else:  #36 (line in Coconut source)
 
                     return _coconut_lambda_0  #40 (line in Coconut source)
                 return _Smallest(  #40 (line in Coconut source)
-                    [_over((((lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, ))))), r) for r in ranges])  #41 (line in Coconut source)
+                    [_over((((lambda _coconut_lambda_arg_0: ([((func(x), b)) for [x, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: r, ))))), r) for r in ranges])  #41 (line in Coconut source)
 
 
 

@@ -1,0 +1,1356 @@
+"""
+DataFrame.Functions: the functions that expressions are made of.
+
+import prelude.DataFrame as D
+import prelude.DataFrame.Functions as F
+from prelude.DataFrame.Operators import as_
+
+df = D.fromColumns({"team": ["a", "b", "a"], "score": [3, 5, 4]})
+df |> D.derive$("double", F.int("score") * 2)
+df |> D.groupBy$(["team"]) |> D.aggregate$([F.mean(F.int("score")) `as_` "mean"])
+
+Most of them have names that Python's builtins have too (sum, min, filter), so
+import the module qualified, as above. Functions of text, numbers, and so on leave
+out what's missing: of a column of Maybes, they make another one.
+"""
+import builtins as _builtins
+import math as _math
+import re as _re
+import typing as T
+from functools import reduce as _builtins_reduce
+from prelude.base.classes import bind as _bind
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, error, nothing
+from prelude.Data.Char import isAlpha, isDigit
+from prelude.Data.Maybe import fromMaybe as _from_maybe, listToMaybe
+from prelude.Data.Time.Calendar import Day, diffDays, fromGregorian, toGregorian
+from prelude.Data.Time.Clock import (
+    UTCTime, secondsToDiffTime, secondsToNominalDiffTime,
+)
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime, utcTimeToPOSIXSeconds
+from prelude.DataFrame.Internal import Statistics as _Statistics
+from prelude.DataFrame.Internal.Column import hashable
+from prelude.DataFrame.Internal.Expression import (
+    Agg,
+    Aggregation,
+    App,
+    Binary,
+    BinaryOp,
+    Cast,
+    CastExprWith,
+    CastWith,
+    Expr,
+    NOT,
+    Over,
+    Prim,
+    Unary,
+    UnaryOp,
+    lam,
+    toExpr,
+)
+from prelude.DataFrame.Internal.Parsing import (
+    readDouble,
+    readInt,
+    readTime,
+)
+from prelude.DataFrame.Internal.Types import (
+    Type,
+    baseType,
+    commonType,
+    elementType,
+    isNullable,
+    listOf,
+    nullable,
+)
+from prelude.DataFrame.Operators import *  # NOQA (re-exported)
+from prelude.DataFrame.Operators import ifThenElse, lit
+from prelude.DataFrame.Operators import operator .&&.
+from prelude.DataFrame.Operators import operator .||.
+from prelude.DataFrame.Operators import operator .==.
+from prelude.DataFrame.Operators import operator .<.
+from prelude.DataFrame.Operators import operator .>.
+from prelude.DataFrame.Operators import operator .<=.
+from prelude.DataFrame.Operators import operator .>=.
+
+
+# Functions of one's own:
+
+
+def \lift(f: T.Any -> T.Any, expr: Expr) -> Expr =
+    """
+    lift :: (Columnable a, Columnable b) => (a -> b) -> Expr a -> Expr b
+    -- a function on a column's values, which may be Maybes
+    """
+    Unary(UnaryOp("unaryUdf", f, lifted=False), toExpr(expr))
+
+
+def lift2(f: (T.Any, T.Any) -> T.Any, a: Expr, b: Expr) -> Expr =
+    """
+    lift2 :: (c -> b -> a) -> Expr c -> Expr b -> Expr a
+    """
+    Binary(BinaryOp("binaryUdf", f, _unknown2, lifted=False), toExpr(a), toExpr(b))
+
+
+def nullLift(f: T.Any -> T.Any, expr: Expr) -> Expr =
+    """
+    nullLift :: (BaseType a -> r) -> Expr a -> Expr (NullLift1Result a r)
+    -- a function on the values that aren't missing
+    """
+    Unary(UnaryOp("unaryUdf", f), toExpr(expr))
+
+
+def nullLift2(f: (T.Any, T.Any) -> T.Any, a: Expr, b: Expr) -> Expr =
+    """
+    nullLift2
+        :: (BaseType a -> BaseType b -> r)
+        -> Expr a -> Expr b -> Expr (NullLift2Result a b r)
+    """
+    Binary(BinaryOp("binaryUdf", f, _unknown2), toExpr(a), toExpr(b))
+
+
+def _unknown2(_a: Type, _b: Type) -> Type = None
+
+
+def _gives(tp: Type) -> Type -> Type = (_tp => tp)
+
+
+def _same(tp: Type) -> Type = tp
+
+
+def _builtin(
+    name: str,
+    f: T.Any -> T.Any,
+    result: Type -> Type,
+    expr: Expr,
+    lifted: _builtins.bool = True,
+) -> Expr = Unary(UnaryOp(name, f, result, lifted), toExpr(expr))
+
+
+def _builtin2(
+    name: str,
+    f: (T.Any, T.Any) -> T.Any,
+    result: Type,
+    a: Expr,
+    b: T.Any,
+    symbol: Maybe[str] = nothing,
+    commutative: _builtins.bool = False,
+    precedence: _builtins.int = 0,
+) -> Expr = Binary(
+    BinaryOp(name, f, (a, _b) => result ?? a, symbol, commutative, precedence),
+    toExpr(a),
+    toExpr(b),
+)
+
+
+# Casts:
+
+
+def _with_default(default: T.Any) -> Maybe[T.Any] -> T.Any = _from_maybe$(default)
+
+
+def _or_left(x: Maybe[T.Any]) -> Either[str, T.Any] =
+    Right(x.x) if x `isinstance` Just else Left("no parse")
+
+
+case def _unsafely:
+    type(x: Maybe[T.Any]) -> T.Any
+    case(Just(x)) = x
+    case(Nothing()) = error("unsafeCast: unexpected Nothing in column")
+
+
+def _cast_maybe(tp: Type) -> Cast = Cast("cast", tp, _identity, Maybe[tp])
+
+
+def _identity(x: T.Any) -> T.Any = x
+
+
+def _cast_default(tp: Type, default: T.Any) -> Cast =
+    Cast("castWithDefault:" + show(default), tp, _with_default(default), tp)
+
+
+def _cast_either(tp: Type) -> Cast =
+    Cast("castEither", tp, _or_left, T.cast(T.Any, Either)[str, tp])
+
+
+def _cast_unsafe(tp: Type) -> Cast = Cast("unsafeCast", tp, _unsafely, tp)
+
+
+def cast(tp: Type, name: str) -> Expr =
+    """
+    cast :: (Columnable a, Read a) => Text -> Expr (Maybe a)
+    -- a column as another type: numbers are converted, and text is read
+    """
+    CastWith(name, _cast_maybe(tp))
+
+
+def castWithDefault(tp: Type, default: T.Any, name: str) -> Expr =
+    """
+    castWithDefault :: (Columnable a, Read a) => a -> Text -> Expr a
+    """
+    CastWith(name, _cast_default(tp, default))
+
+
+def castEither(tp: Type, name: str) -> Expr =
+    """
+    castEither :: (Columnable a, Read a) => Text -> Expr (Either Text a)
+    """
+    CastWith(name, _cast_either(tp))
+
+
+def unsafeCast(tp: Type, name: str) -> Expr =
+    """
+    unsafeCast :: (Columnable a, Read a) => Text -> Expr a
+    -- an error for what can't be converted
+    """
+    CastWith(name, _cast_unsafe(tp))
+
+
+def castExpr(tp: Type, expr: Expr) -> Expr =
+    """
+    castExpr :: (Columnable b, Columnable src, Read b) => Expr src -> Expr (Maybe b)
+    -- and the same for expressions as the others for columns
+    """
+    CastExprWith(_cast_maybe(tp), toExpr(expr))
+
+
+def castExprWithDefault(tp: Type, default: T.Any, expr: Expr) -> Expr =
+    CastExprWith(_cast_default(tp, default), toExpr(expr))
+
+
+def castExprEither(tp: Type, expr: Expr) -> Expr =
+    CastExprWith(_cast_either(tp), toExpr(expr))
+
+
+def unsafeCastExpr(tp: Type, expr: Expr) -> Expr =
+    CastExprWith(_cast_unsafe(tp), toExpr(expr))
+
+
+def toDouble(expr: Expr) -> Expr =
+    """
+    toDouble :: (Columnable a, Real a) => Expr a -> Expr Double
+    """
+    _builtin("toDouble", _builtins.float, _gives(_builtins.float), expr)
+
+
+# Comparisons and conditions, as functions:
+
+
+def eq(a: T.Any, b: T.Any) -> Expr = toExpr(a) .==. b
+
+
+def lt(a: T.Any, b: T.Any) -> Expr = toExpr(a) .<. b
+
+
+def gt(a: T.Any, b: T.Any) -> Expr = toExpr(a) .>. b
+
+
+def leq(a: T.Any, b: T.Any) -> Expr = toExpr(a) .<=. b
+
+
+def geq(a: T.Any, b: T.Any) -> Expr = toExpr(a) .>=. b
+
+
+def and_(a: T.Any, b: T.Any) -> Expr =
+    """
+    and, or :: Expr Bool -> Expr Bool -> Expr Bool
+    """
+    a .&&. b
+
+
+def or_(a: T.Any, b: T.Any) -> Expr = a .||. b
+
+
+def not_(a: T.Any) -> Expr =
+    """
+    not :: Expr Bool -> Expr Bool
+    """
+    Unary(NOT, toExpr(a))
+
+
+operator .=>.
+
+
+def (p: T.Any) .=>. (q: T.Any) -> Expr =
+    """
+    (.=>.) :: Expr Bool -> Expr Bool -> Expr Bool
+    -- whether the second holds wherever the first does
+    """
+    or_(not_(p), q)
+
+
+# Aggregates:
+
+
+def _aggregate(
+    name: str,
+    f: T.Any[] -> T.Any,
+    result: Type -> Type,
+    expr: Expr,
+) -> Expr = Agg(Aggregation(name, f, result), toExpr(expr))
+
+
+def _present(xs: T.Any[]) -> T.List[T.Any] =
+    """The numbers among a column's elements, which may be Maybes."""
+    [
+        x.x if x `isinstance` Just else x
+        for x in xs if x is not None and not x `isinstance` Nothing
+    ]
+
+
+def _number(tp: Type) -> Type = baseType(tp)
+
+
+def _double(tp: Type) -> Type =
+    nullable(_builtins.float) if isNullable(tp) else _builtins.float
+
+
+def _statistic(name: str, f: T.Any[] -> T.Any, expr: Expr) -> Expr =
+    """One whose result is a Maybe if the column's elements are, which are left out."""
+    _aggregate(name, _maybe_statistic$(f), _double, expr)
+
+
+case def _maybe_statistic:
+    type(f: T.Any[] -> T.Any, xs: T.Any[]) -> T.Any
+    case(f, xs if any(x `isinstance` (Just, Nothing) for x in xs)) =
+        present = _present(xs)
+        Just(f(present)) if present else nothing
+    case(f, xs) = f(xs)
+
+
+def \count(expr: Expr) -> Expr =
+    """
+    count :: Columnable a => Expr a -> Expr Int
+    """
+    _aggregate("count", len, _gives(_builtins.int), expr)
+
+
+def countDistinct(expr: Expr) -> Expr =
+    """
+    countDistinct :: (Columnable a, Ord a) => Expr a -> Expr Int
+    """
+    _aggregate(
+        "countDistinct",
+        xs => len(_builtins.set(_builtins.map(hashable, xs))),
+        _gives(_builtins.int),
+        expr,
+    )
+
+
+#: countAll :: Expr Int
+#: -- how many rows there are
+countAll: Expr = \count(lit(0))
+
+
+def collect(expr: Expr) -> Expr =
+    """
+    collect :: Columnable a => Expr a -> Expr [a]
+    """
+    _aggregate("collect", _builtins.list, listOf, expr)
+
+
+def mode(expr: Expr) -> Expr =
+    """
+    mode :: (Ord a, Columnable a) => Expr a -> Expr a
+    -- the most frequent value, and the greatest of those that are equally frequent
+    """
+    _aggregate("mode", _mode, _same, expr)
+
+
+def _mode(xs: T.Any[]) -> T.Any:
+    counts = collectby(ident, xs, _x => 1, reduce_func=(+))
+    return _builtins.max((n, x) for x, n in counts.items())[1]
+
+
+def minimum(expr: Expr) -> Expr =
+    """
+    minimum, maximum :: (Columnable a, Ord a) => Expr a -> Expr a
+    """
+    _aggregate("minimum", _builtins.min, _same, expr)
+
+
+def maximum(expr: Expr) -> Expr =
+    _aggregate("maximum", _builtins.max, _same, expr)
+
+
+def \sum(expr: Expr) -> Expr =
+    """
+    sum :: (Columnable a, Num a) => Expr a -> Expr a
+    -- of the values that aren't missing
+    """
+    _aggregate("sum", xs => _builtins.sum(_present(xs)), _number, expr)
+
+
+def sumMaybe(expr: Expr) -> Expr =
+    """
+    sumMaybe :: (Columnable a, Num a) => Expr (Maybe a) -> Expr a
+    """
+    _aggregate("sumMaybe", xs => _builtins.sum(_present(xs)), _number, expr)
+
+
+def _mean(xs: T.Any[]) -> _builtins.float = _Statistics.mean(xs) if xs else _math.nan
+
+
+def mean(expr: Expr) -> Expr =
+    """
+    mean :: (Columnable a, Real a) => Expr a -> Expr Double
+    -- mean, median, and stddev of Maybes are what meanMaybe, … give
+    """
+    _statistic("mean", _mean, expr)
+
+
+def _maybe_of(f: T.Any[] -> T.Any) -> T.Any[] -> Maybe[T.Any] =
+    xs => Just(f(present)) if (present := _present(xs)) else nothing
+
+
+def meanMaybe(expr: Expr) -> Expr =
+    """
+    meanMaybe, medianMaybe, stddevMaybe
+        :: (Columnable a, Real a) => Expr (Maybe a) -> Expr (Maybe Double)
+    """
+    _aggregate("meanMaybe", _maybe_of(_mean), _gives(Maybe[_builtins.float]), expr)
+
+
+def topK(k: _builtins.int, expr: Expr) -> Expr =
+    """
+    topK, bottomK :: (Columnable a, Ord a) => Int -> Expr a -> Expr [a]
+    -- the greatest values, or the least, in order
+    """
+    _aggregate(
+        f"topK_{k}",
+        xs => _builtins.sorted([x for x in xs if x == x], reverse=True)[:k],
+        listOf,
+        expr,
+    )
+
+
+def bottomK(k: _builtins.int, expr: Expr) -> Expr = _aggregate(
+    f"bottomK_{k}", xs => _builtins.sorted([x for x in xs if x == x])[:k], listOf, expr
+)
+
+
+def variance(expr: Expr) -> Expr =
+    """
+    variance, median, stddev :: (Columnable a, Real a) => Expr a -> Expr Double
+    """
+    _statistic("variance", _Statistics.variance, expr)
+
+
+def median(expr: Expr) -> Expr = _statistic("median", _Statistics.median, expr)
+
+
+def stddev(expr: Expr) -> Expr =
+    _statistic("stddev", _Statistics.standardDeviation, expr)
+
+
+def medianMaybe(expr: Expr) -> Expr = _aggregate(
+    "medianMaybe",
+    _maybe_of(_Statistics.median),
+    _gives(Maybe[_builtins.float]),
+    expr,
+)
+
+
+def stddevMaybe(expr: Expr) -> Expr = _aggregate(
+    "stddevMaybe",
+    _maybe_of(_Statistics.standardDeviation),
+    _gives(Maybe[_builtins.float]),
+    expr,
+)
+
+
+def percentile(n: _builtins.int, expr: Expr) -> Expr =
+    """
+    percentile :: Int -> Expr Double -> Expr Double
+    """
+    _statistic(f"percentile {n}", _Statistics.percentile$(n), expr)
+
+
+def zScore(expr: Expr) -> Expr =
+    """
+    zScore :: Expr Double -> Expr Double
+    -- how many standard deviations each value is from the mean
+    """
+    (expr - mean(expr)) / stddev(expr)
+
+
+def \reduce(expr: Expr, start: T.Any, f: (T.Any, T.Any) -> T.Any) -> Expr =
+    """
+    reduce :: (Columnable a, Columnable b) => Expr b -> a -> (a -> b -> a) -> Expr a
+    """
+    _aggregate("foldUdf", _fold$(f, start), _gives(None), expr)
+
+
+def _fold(f: (T.Any, T.Any) -> T.Any, start: T.Any, xs: T.Any[]) -> T.Any =
+    _builtins_reduce(f, xs, start)
+
+
+def over(keys: str[], expr: Expr) -> Expr =
+    """
+    over :: Columnable a => [Text] -> Expr a -> Expr a
+    -- an expression's value in the rows that have the same values of these columns
+    """
+    Over(tuple(keys), toExpr(expr))
+
+
+# Numbers:
+
+
+def add(a: Expr, b: Expr) -> Expr =
+    """
+    add, sub, mult, divide :: Expr a -> Expr a -> Expr a
+    -- the same as +, -, *, and /
+    """
+    a + b
+
+
+def sub(a: Expr, b: Expr) -> Expr = a - b
+
+
+def mult(a: Expr, b: Expr) -> Expr = a * b
+
+
+def divide(a: Expr, b: Expr) -> Expr = a / b
+
+
+def \pow(expr: Expr, n: _builtins.int) -> Expr =
+    """
+    pow :: (Columnable a, Num a) => Expr a -> Int -> Expr a
+    """
+    _builtin2("pow", (**), None, expr, n, Just("^"), False, 8)
+
+
+def div(a: Expr, b: T.Any) -> Expr =
+    """
+    div, mod :: (Integral a, Columnable a) => Expr a -> Expr a -> Expr a
+    """
+    a // b
+
+
+def mod(a: Expr, b: T.Any) -> Expr = a % b
+
+
+def relu(expr: Expr) -> Expr =
+    """
+    relu :: (Columnable a, Num a, Ord a) => Expr a -> Expr a
+    """
+    _builtin("relu", x => _builtins.max(type(x)(0), x), _same, expr)
+
+
+def \min(a: Expr, b: T.Any) -> Expr =
+    """
+    min, max :: (Columnable a, Ord a) => Expr a -> Expr a -> Expr a
+    """
+    _builtin2("min", _builtins.min, None, a, b, nothing, True, 1)
+
+
+def \max(a: Expr, b: T.Any) -> Expr =
+    _builtin2("max", _builtins.max, None, a, b, nothing, True, 1)
+
+
+def bitAnd(a: Expr, b: T.Any) -> Expr =
+    """
+    bitAnd, bitOr, bitXor :: (Columnable w, Bits w) => Expr w -> Expr w -> Expr w
+    """
+    _builtin2("bitAnd", (&), None, a, b, Just("&"), True, 7)
+
+
+def bitOr(a: Expr, b: T.Any) -> Expr =
+    _builtin2("bitOr", (|), None, a, b, Just("|"), True, 5)
+
+
+def bitXor(a: Expr, b: T.Any) -> Expr =
+    _builtin2("bitXor", (^), None, a, b, Just("^"), True, 6)
+
+
+def complement(a: Expr) -> Expr =
+    """
+    complement :: (Columnable w, Bits w) => Expr w -> Expr w
+    """
+    _builtin("complement", (~), _same, a)
+
+
+def shiftL(a: Expr, b: T.Any) -> Expr =
+    """
+    shiftL, shiftR :: (Columnable w, Bits w) => Expr w -> Expr Int -> Expr w
+    """
+    _builtin2("shiftL", (<<), None, a, b, Just("<<"), False, 8)
+
+
+def shiftR(a: Expr, b: T.Any) -> Expr =
+    _builtin2("shiftR", (>>), None, a, b, Just(">>"), False, 8)
+
+
+def roundNumber(
+    offset: _builtins.float,
+    step: _builtins.float,
+    mode: str,
+    expr: Expr,
+) -> Expr =
+    """
+    roundNumber :: Double -> Double -> Text -> Expr Double -> Expr Double
+    -- to a multiple of step, from offset; mode is "floor", "ceil", or "nearest"
+    """
+    _builtin(
+        f"roundNumber {show(offset)} {show(step)} {show(mode)}",
+        x => _rounded(offset, step, mode, x),
+        _gives(_builtins.float),
+        expr,
+    )
+
+
+def _rounded(
+    offset: _builtins.float,
+    step: _builtins.float,
+    mode: str,
+    x: _builtins.float,
+) -> _builtins.float:
+    if step <= 0 or not _math.isfinite(x):
+        return x
+    q = (x - offset) / step
+    steps = (
+        _math.floor(q + 1e-12) if mode == "floor"
+        else _math.ceil(q - 1e-12) if mode == "ceil"
+        else _math.floor(q + 1e-12) + 1 if mode in ("next", "next-1")
+        else _math.floor(q + 0.5 + 1e-12) if q >= 0
+        else _math.ceil(q - 0.5 - 1e-12)
+    )
+    result = offset + step * steps - (1.0 if mode == "next-1" else 0.0)
+    return 0.0 if abs(result) < 1e-12 else result
+
+
+# Missing values:
+
+
+def toMaybe(expr: Expr) -> Expr =
+    """
+    toMaybe :: Columnable a => Expr a -> Expr (Maybe a)
+    """
+    _builtin("toMaybe", Just, nullable, expr, False)
+
+
+def fromMaybe(default: T.Any, expr: Expr) -> Expr =
+    """
+    fromMaybe :: Columnable a => a -> Expr (Maybe a) -> Expr a
+    """
+    _builtin(
+        "fromMaybe " + show(default),
+        x => _from_maybe(default, x) if x `isinstance` (Just, Nothing) else x,
+        baseType,
+        expr,
+        False,
+    )
+
+
+def isJust(expr: Expr) -> Expr =
+    """
+    isJust, isNothing, isNotNull, isNull
+        :: Columnable a => Expr (Maybe a) -> Expr Bool
+    """
+    _builtin(
+        "isJust", x => not x `isinstance` Nothing, _gives(_builtins.bool), expr, False
+    )
+
+
+def isNothing(expr: Expr) -> Expr = _builtin(
+    "isNothing", x => x `isinstance` Nothing, _gives(_builtins.bool), expr, False
+)
+
+
+isNotNull = isJust
+isNull = isNothing
+
+
+def fromJust(expr: Expr) -> Expr =
+    """
+    fromJust :: Columnable a => Expr (Maybe a) -> Expr a
+    """
+    _builtin("fromJust", _unsafely, baseType, expr, False)
+
+
+def whenPresent(f: T.Any -> T.Any, expr: Expr) -> Expr =
+    """
+    whenPresent
+        :: (Columnable a, Columnable b) => (a -> b) -> Expr (Maybe a) -> Expr (Maybe b)
+    """
+    Unary(UnaryOp("whenPresent", f), toExpr(expr))
+
+
+def whenBothPresent(f: (T.Any, T.Any) -> T.Any, a: Expr, b: Expr) -> Expr =
+    """
+    whenBothPresent
+        :: (a -> b -> c) -> Expr (Maybe a) -> Expr (Maybe b) -> Expr (Maybe c)
+    """
+    nullLift2(f, a, b)
+
+
+def bind(f: T.Any -> T.Any, expr: Expr) -> Expr =
+    """
+    bind :: Monad m => (a -> m b) -> Expr (m a) -> Expr (m b)
+    """
+    \lift(x => x `_bind` f, expr)
+
+
+def recode(mapping: T.Mapping[T.Any, T.Any] | (T.Any; T.Any)[], expr: Expr) -> Expr =
+    """
+    recode
+        :: (Columnable a, Columnable b) => [(a, b)] -> Expr a -> Expr (Maybe b)
+    -- each value's counterpart in the mapping, if there is one
+    """
+    _builtin(
+        "recode " + show(_pairs(mapping)),
+        x => _lookup(_pairs(mapping), x),
+        _gives(nullable(commonType([y for _, y in _pairs(mapping)]))),
+        expr,
+    )
+
+
+def recodeWithDefault(
+    default: T.Any,
+    mapping: T.Mapping[T.Any, T.Any] | (T.Any; T.Any)[],
+    expr: Expr,
+) -> Expr =
+    """
+    recodeWithDefault
+        :: (Columnable a, Columnable b) => b -> [(a, b)] -> Expr a -> Expr b
+    """
+    _builtin(
+        f"recodeWithDefault {show(default)} {show(_pairs(mapping))}",
+        x => _from_maybe(default, _lookup(_pairs(mapping), x)),
+        _gives(commonType([default] + [y for _, y in _pairs(mapping)])),
+        expr,
+    )
+
+
+def _pairs(
+    mapping: T.Mapping[T.Any, T.Any] | (T.Any; T.Any)[],
+) -> T.List[(T.Any; T.Any)] =
+    _builtins.list(mapping.items() if mapping `isinstance` T.Mapping else mapping)
+
+
+def _lookup(pairs: (T.Any; T.Any)[], x: T.Any) -> Maybe[T.Any] =
+    listToMaybe([value for key, value in pairs if key == x])
+
+
+def recodeWithCondition(
+    fallback: T.Any,
+    cases: (Expr -> Expr; T.Any)[],
+    expr: Expr,
+) -> Expr =
+    """
+    recodeWithCondition
+        :: Expr b -> [(Expr a -> Expr Bool, b)] -> Expr a -> Expr b
+    -- the value of the first condition that holds
+    """
+    _builtins_reduce(
+        (rest, pair) => ifThenElse(pair[0](expr), pair[1], rest),
+        _builtins.reversed(cases),
+        toExpr(fallback),
+    )
+
+
+# Text:
+
+
+def _text(name: str, f: str -> str, expr: Expr) -> Expr = _builtin(
+    name, f, _gives(str), expr
+)
+
+
+def contains(needle: str, expr: Expr) -> Expr =
+    """
+    contains :: Text -> Expr Text -> Expr Bool
+    """
+    _builtin2("contains", (x, y) => y in x, _builtins.bool, expr, needle, precedence=4)
+
+
+def length(expr: Expr) -> Expr =
+    """
+    length, textLength :: Expr Text -> Expr Int
+    """
+    _builtin("textLength", len, _gives(_builtins.int), expr)
+
+
+textLength = length
+
+
+def splitOn(separator: str, expr: Expr) -> Expr =
+    """
+    splitOn :: Text -> Expr Text -> Expr [Text]
+    """
+    _builtin("splitOn", .split(separator), _gives(listOf(str)), expr)
+
+
+def \match(regex: str, expr: Expr) -> Expr =
+    """
+    match :: Text -> Expr Text -> Expr (Maybe Text)
+    -- what matches a regular expression first, in Python's syntax
+    """
+    _builtin(
+        f"match {show(regex)}",
+        x => Just(found[0]) if (found := _re.search(regex, x)) else nothing,
+        _gives(Maybe[str]),
+        expr,
+    )
+
+
+def matchAll(regex: str, expr: Expr) -> Expr =
+    """
+    matchAll :: Text -> Expr Text -> Expr [Text]
+    """
+    _builtin(
+        f"matchAll {show(regex)}",
+        x => [found[0] for found in _re.finditer(regex, x)],
+        _gives(listOf(str)),
+        expr,
+    )
+
+
+def regexReplace(regex: str, replacement: str, expr: Expr) -> Expr =
+    """
+    regexReplace :: Text -> Text -> Expr Text -> Expr Text
+    """
+    _text(
+        f"regexReplace {show(regex)} {show(replacement)}",
+        x => _re.sub(regex, replacement, x),
+        expr,
+    )
+
+
+union Occurrence:
+    """
+    data Occurrence = First | Last | Nth Int
+    """
+    data First()
+    data Last()
+    data Nth(n: _builtins.int)
+
+
+union MatchBoundary:
+    """
+    data MatchBoundary = BeforeMatch | AfterMatch
+    """
+    data BeforeMatch()
+    data AfterMatch()
+
+
+def positionOf(
+    occurrence: Occurrence,
+    regex: str,
+    boundary: MatchBoundary,
+    expr: Expr,
+) -> Expr =
+    """
+    positionOf :: Occurrence -> Text -> MatchBoundary -> Expr Text -> Expr Int
+    -- where a match of a regular expression starts or ends, or the text's length
+    """
+    _builtin(
+        ("positionAfter " if boundary `isinstance` AfterMatch else "positionBefore ")
+        + f"{show(occurrence)} {show(regex)}",
+        x => _position(occurrence, _builtins.list(_re.finditer(regex, x)), boundary, x),
+        _gives(_builtins.int),
+        expr,
+    )
+
+
+case def _position:
+    type(
+        occurrence: Occurrence,
+        found: T.Any[],
+        boundary: MatchBoundary,
+        text: str,
+    ) -> _builtins.int
+    case(_, found, _, text if not found) = len(text)
+    case(First(), found, boundary, _) = _boundary(found[0], boundary)
+    case(Last(), found, boundary, _) = _boundary(found[-1], boundary)
+    case(Nth(n), found, boundary, text) =
+        _boundary(found[n], boundary) if 0 <= n < len(found) else len(text)
+
+
+def _boundary(found: T.Any, boundary: MatchBoundary) -> _builtins.int =
+    found.end() if boundary `isinstance` AfterMatch else found.start()
+
+
+def substring(start: T.Any, end: T.Any, expr: Expr) -> Expr =
+    """
+    substring :: Expr Int -> Expr Int -> Expr Text -> Expr Text
+    -- the characters from one place up to another
+    """
+    App(
+        App(App(Prim("substring", _substring), toExpr(start)), toExpr(end)), toExpr(expr)
+    )
+
+
+def _substring(start: _builtins.int) -> T.Any =
+    end => text => text[_builtins.max(0, start) : _builtins.max(0, end)]
+
+
+def appendText(a: T.Any, b: T.Any) -> Expr =
+    """
+    appendText :: Expr Text -> Expr Text -> Expr Text
+    """
+    _builtin2("concat", (+), str, a, b, Just("++"), False, 5)
+
+
+def concatText(parts: Expr[]) -> Expr =
+    """
+    concatText :: [Expr Text] -> Expr Text
+    """
+    (
+        _builtins_reduce(
+            (rest, part) => appendText(part, rest), parts[-2::-1], parts[-1]
+        )
+        if parts else lit("")
+    )
+
+
+def toLower(expr: Expr) -> Expr =
+    """
+    toLower, toUpper, toTitle, strip, collapseSpaces, digits, letters
+        :: Expr Text -> Expr Text
+    """
+    _text("toLower", .lower(), expr)
+
+
+def toUpper(expr: Expr) -> Expr = _text("toUpper", .upper(), expr)
+
+
+def toTitle(expr: Expr) -> Expr = _text("toTitle", .title(), expr)
+
+
+def strip(expr: Expr) -> Expr = _text("strip", .strip(), expr)
+
+
+def collapseSpaces(expr: Expr) -> Expr =
+    _text("collapseSpaces", x => _re.sub(r"\s+", " ", x), expr)
+
+
+def digits(expr: Expr) -> Expr =
+    _text("digits", x => "".join(_builtins.filter(isDigit, x)), expr)
+
+
+def letters(expr: Expr) -> Expr =
+    _text("letters", x => "".join(_builtins.filter(isAlpha, x)), expr)
+
+
+def charShape(expr: Expr) -> Expr =
+    """
+    charShape :: Expr Text -> Expr Text
+    -- what text looks like: a for letters, 9 for digits, so "AB-123" is "a-9"
+    """
+    _text("charShape", _shape, expr)
+
+
+def _shape(text: str) -> str:
+    classes = "".join("a" if isAlpha(c) else "9" if isDigit(c) else c for c in text)
+    return "".join(c for i, c in enumerate(classes) if classes[i + 1 : i + 2] != c)
+
+
+def removeChars(chars: str, expr: Expr) -> Expr =
+    """
+    removeChars :: Text -> Expr Text -> Expr Text
+    """
+    _text(
+        f"removeChars {show(chars)}", x => "".join(c for c in x if c not in chars), expr
+    )
+
+
+def splitIndex(separator: str, i: _builtins.int, expr: Expr) -> Expr =
+    """
+    splitIndex :: Text -> Int -> Expr Text -> Expr Text
+    -- the part of the text with this index, or none of it
+    """
+    _text(
+        f"splitIndex {show(separator)} {i}",
+        x => "" if not separator or i < 0 else "".join(x.split(separator)[i : i + 1]),
+        expr,
+    )
+
+
+def readIntMaybe(expr: Expr) -> Expr =
+    """
+    readIntMaybe :: Expr Text -> Expr (Maybe Int)
+    """
+    _builtin("readIntMaybe", readInt, _gives(Maybe[_builtins.int]), expr)
+
+
+def readIntOr(default: _builtins.int, expr: Expr) -> Expr =
+    """
+    readIntOr :: Int -> Expr Text -> Expr Int
+    """
+    _builtin(
+        f"readIntOr {default}",
+        readInt ..> _with_default(default),
+        _gives(_builtins.int),
+        expr,
+    )
+
+
+def parseNumber(expr: Expr) -> Expr =
+    """
+    parseNumber :: Expr Text -> Expr Double
+    -- "$1,234.50", "1.234,50", and the like, or NaN
+    """
+    _builtin(
+        "parseNumber",
+        parseNumberText ..> _with_default(_math.nan),
+        _gives(_builtins.float),
+        expr,
+    )
+
+
+def parseNumberText(raw: str) -> Maybe[_builtins.float]:
+    """
+    parseNumberText :: Text -> Maybe Double
+    """
+    found = _re.fullmatch(
+        r"([-+]?)\s*[$€£¥₹ ]*(-?)\s*([0-9.,]+(?:[eE][-+]?[0-9]+)?)", raw.strip()
+    )
+    if found is None:
+        return nothing
+    sign, sign2, number = found.groups()
+    decimal_comma = (
+        number.rindex(",") > number.rindex(".") if "," in number and "." in number
+        else number.count(",") == 1 and len(number.split(",")[1]) != 3
+    )
+    plain = (
+        number.replace(".", "").replace(",", ".") if decimal_comma
+        else number.replace(",", "")
+    )
+    return readDouble(plain).__fmap__(
+        x => -x if (sign == "-") != (sign2 == "-") else x
+    )
+
+
+def formatNumber(description: str, expr: Expr) -> Expr =
+    """
+    formatNumber :: Text -> Expr Double -> Expr Text
+    -- described by f2 for two decimals, g2 for at most two, or m2 for at least
+    --  two; after ",:" for thousands' separators ("eu:" for 1.234,5 and "in:" for
+    --  12,34,567), z5: for zeros up to five digits, and before those s-3: for
+    --  a power of ten that it's multiplied by
+    """
+    _text(
+        f"formatNumber {show(description)}",
+        x => _format_number(description, _builtins.float(x)),
+        expr,
+    )
+
+
+def _format_number(description: str, x0: _builtins.float) -> str:
+    parts = _re.fullmatch(
+        r"(?:s(-?\d+):?)?(?:(eu|in|,):)?(?:z(\d+):?)?(.*)", description
+    )
+    if parts is None or not _math.isfinite(x0):
+        return show(x0)
+    scale, grouping, width, core = parts.groups()
+    scaled = x0 * 10.0 ** _builtins.int(scale ?? 0)
+    x = 0.0 if abs(scaled) < 1e-12 else scaled
+    whole, _, decimals = _number_text(core, abs(x)).partition(".")
+    grouped = _grouped(grouping, whole.rjust(_builtins.int(width ?? 0), "0"))
+    return (
+        "-" * (x < 0)
+        + grouped
+        + (("," if grouping == "eu" else ".") + decimals if decimals else "")
+    )
+
+
+case def _number_text:
+    type(core: str, x: _builtins.float) -> str
+    case("f" + n, x if n.isdigit()) = f"{x:.{n}f}"
+    case("g" + n, x if n.isdigit()) = _without_zeros(f"{x:.{n}f}")
+    case("m" + n, x if n.isdigit()) =
+        whole, _, decimals = _without_zeros(f"{x:.7f}").partition(".")
+        filled = decimals.ljust(_builtins.int(n), "0")
+        whole + ("." + filled if filled else "")
+    case(_, x) = _without_zeros(f"{x:.7f}")
+
+
+def _without_zeros(text: str) -> str =
+    text.rstrip("0").removesuffix(".") if "." in text else text
+
+
+case def _grouped:
+    type(grouping: str?, digits: str) -> str
+    case(",", digits) = _in_groups(3, ",", digits)
+    case("eu", digits) = _in_groups(3, ".", digits)
+    case("in", digits if len(digits) > 3) =
+        _in_groups(2, ",", digits[:-3]) + "," + digits[-3:]
+    case(_, digits) = digits
+
+
+def _in_groups(n: _builtins.int, separator: str, digits: str) -> str =
+    separator.join(
+        digits[_builtins.max(0, i - n) : i]
+        for i in reversed(range(len(digits), 0, -n))
+    )
+
+
+# Times:
+
+
+def parseDate(dateFormat: str, expr: Expr, tp: Type = Day) -> Expr =
+    """
+    parseDate
+        :: (ParseTime t, Columnable t) => Text -> Expr Text -> Expr (Maybe t)
+    """
+    _builtin(
+        f"parseDate {dateFormat}",
+        x => readTime(tp, dateFormat, x),
+        _gives(Maybe[tp]),
+        expr,
+    )
+
+
+def daysBetween(a: Expr, b: T.Any) -> Expr =
+    """
+    daysBetween :: Expr Day -> Expr Day -> Expr Int
+    """
+    _builtin2("daysBetween", diffDays, _builtins.int, a, b, precedence=2)
+
+
+def reformatDate(from_: str, to: str, expr: Expr) -> Expr =
+    """
+    reformatDate :: Text -> Text -> Expr Text -> Expr Text
+    -- a date in another format, or the text as it is if it isn't one
+    """
+    _text(
+        f"reformatDate {show(from_)} {show(to)}",
+        x => (
+            formatTime(defaultTimeLocale, to, day.x)
+            if (day := readTime(Day, from_, x)) `isinstance` Just else x
+        ),
+        expr,
+    )
+
+
+_DATE_TIMES: T.Tuple[str, ...] = (
+    "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M",
+    "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M",
+    "%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M", "%b %d, %Y %H:%M:%S",
+    "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M %p", "%H:%M:%S", "%H:%M", "%H.%M",
+    "%I:%M:%S%p", "%I:%M%p", "%I:%M %p", "%I%p", "%I %p",
+)
+
+_DATES: T.Tuple[str, ...] = (
+    "%Y-%m-%d", "%Y/%m/%d", "%m/%d/%Y", "%d/%m/%Y", "%d.%m.%Y", "%m.%d.%Y",
+    "%d-%m-%Y", "%m-%d-%Y", "%Y%m%d", "%d %b %Y", "%d %B %Y", "%b %d %Y", "%B %d %Y",
+    "%b %d, %Y", "%B %d, %Y", "%d-%b-%Y", "%Y %j", "%d/%m", "%m/%d",
+)
+
+
+def parseDateTime(expr: Expr) -> Expr =
+    """
+    parseDateTime :: Expr Text -> Expr UTCTime
+    -- in any of the usual formats
+    """
+    _builtin(
+        "parseDateTime", parseDateTimeText ..> _a_time, _gives(UTCTime), expr
+    )
+
+
+case def _a_time:
+    type(x: Maybe[UTCTime]) -> UTCTime
+    case(Just(x)) = x
+    case(Nothing()) = error("parseDateTime: unparseable")
+
+
+def parseDateTimeText(raw: str) -> Maybe[UTCTime]:
+    """
+    parseDateTimeText :: Text -> Maybe UTCTime
+    """
+    text = raw.strip().replace("--", "-")
+    compact = _re.fullmatch(r"([01]?\d|2[0-3])([0-5]\d)", text)
+    times = (readTime(UTCTime, fmt, text) for fmt in _DATE_TIMES)
+    days = (
+        readTime(Day, fmt, text).__fmap__(d => UTCTime(d, secondsToDiffTime(0)))
+        for fmt in _DATES
+    )
+    return next(
+        (found for found in times :: days if found `isinstance` Just),
+        nothing if compact is None else Just(
+            UTCTime(
+                fromGregorian(1970, 1, 1),
+                secondsToDiffTime(
+                    _builtins.int(compact[1]) * 3600 + _builtins.int(compact[2]) * 60
+                ),
+            )
+        ),
+    )
+
+
+def roundDateTime(
+    offset: _builtins.int,
+    step: _builtins.int,
+    mode: str,
+    expr: Expr,
+) -> Expr =
+    """
+    roundDateTime :: Int -> Int -> Text -> Expr UTCTime -> Expr UTCTime
+    -- to a multiple of step seconds from offset, as roundNumber rounds numbers
+    """
+    _builtin(
+        f"roundDateTime {offset} {step} {show(mode)}",
+        x => _rounded_time(offset, step, mode, x),
+        _gives(UTCTime),
+        expr,
+    )
+
+
+def _rounded_time(
+    offset: _builtins.int,
+    step: _builtins.int,
+    mode: str,
+    x: UTCTime,
+) -> UTCTime:
+    if step <= 0:
+        return x
+    since = _math.floor(utcTimeToPOSIXSeconds(x)) - offset
+    steps = (
+        since // step if mode == "floor"
+        else (since + step - 1) // step if mode == "ceil"
+        else since // step + 1 if mode.startswith("next")
+        else (since + step // 2) // step
+    )
+    less = {"next-60": 60, "next-1": 1}.get(mode, 0)
+    return posixSecondsToUTCTime(
+        secondsToNominalDiffTime(offset + steps * step - less)
+    )
+
+
+def formatDateTime(fmt: str, expr: Expr) -> Expr =
+    """
+    formatDateTime :: Text -> Expr UTCTime -> Expr Text
+    -- in strftime's format, where %#W is the week of the month
+    """
+    _text(f"formatDateTime {show(fmt)}", x => _format_time(fmt, x), expr)
+
+
+def _format_time(fmt: str, x: T.Any) -> str:
+    _, _, day = toGregorian(x.utctDay)
+    return formatTime(
+        defaultTimeLocale, fmt.replace("%#W", str((day - 1) // 7 + 1)), x
+    )
+
+
+# Lists:
+
+
+def _list_maybe(tp: Type) -> Type = nullable(elementType(tp))
+
+
+def firstOrNothing(expr: Expr) -> Expr =
+    """
+    firstOrNothing, lastOrNothing, listMaximumMaybe
+        :: Columnable a => Expr [a] -> Expr (Maybe a)
+    """
+    _builtin("firstOrNothing", listToMaybe, _list_maybe, expr)
+
+
+def lastOrNothing(expr: Expr) -> Expr =
+    _builtin("lastOrNothing", xs => listToMaybe(xs[-1:]), _list_maybe, expr)
+
+
+def listMaximumMaybe(expr: Expr) -> Expr = _builtin(
+    "listMaximumMaybe",
+    xs => Just(_builtins.max(xs)) if xs else nothing,
+    _list_maybe,
+    expr,
+)
+
+
+def listMaximumOr(default: T.Any, expr: Expr) -> Expr =
+    """
+    listMaximumOr :: (Columnable a, Ord a) => a -> Expr [a] -> Expr a
+    """
+    _builtin(
+        f"listMaximumOr {show(default)}",
+        xs => _builtins.max(xs, default=default),
+        elementType,
+        expr,
+    )
+
+
+def listSum(expr: Expr) -> Expr =
+    """
+    listSum :: (Columnable a, Num a) => Expr [a] -> Expr a
+    """
+    _builtin("listSum", _builtins.sum, elementType, expr)
+
+
+def listReverse(expr: Expr) -> Expr =
+    """
+    listReverse, listNub :: Columnable a => Expr [a] -> Expr [a]
+    """
+    _builtin("listReverse", xs => xs[::-1], _same, expr)
+
+
+def listNub(expr: Expr) -> Expr = _builtin(
+    "listNub", xs => _builtins.list({hashable(x): x for x in xs}.values()), _same, expr
+)
+
+
+def listLength(expr: Expr) -> Expr =
+    """
+    listLength :: Columnable a => Expr [a] -> Expr Int
+    """
+    _builtin("listLength", len, _gives(_builtins.int), expr)
+
+
+def listFilter(predicate: Expr -> Expr, expr: Expr) -> Expr =
+    """
+    listFilter
+        :: Columnable a => (Expr a -> Expr Bool) -> Expr [a] -> Expr [a]
+    """
+    App(
+        App(
+            Prim(
+                "filter",
+                (f => xs => [x for x in xs if f(x) in (True, Just(True))]),
+            ),
+            lam(predicate),
+        ),
+        toExpr(expr),
+    )
+
+
+def listMap(f: Expr -> Expr, expr: Expr) -> Expr =
+    """
+    listMap
+        :: (Columnable a, Columnable b) => (Expr a -> Expr b) -> Expr [a] -> Expr [b]
+    """
+    App(
+        App(Prim("map", (g => xs => [g(x) for x in xs])), lam(f)),
+        toExpr(expr),
+    )
+
+
+def listFold(f: (Expr, Expr) -> Expr, start: T.Any, expr: Expr) -> Expr =
+    """
+    listFold :: (Expr b -> Expr a -> Expr b) -> Expr b -> Expr [a] -> Expr b
+    """
+    App(
+        App(
+            App(Prim("foldl", _fold_curried), lam(acc => lam(x => f(acc, x)))),
+            toExpr(start),
+        ),
+        toExpr(expr),
+    )
+
+
+def _fold_curried(f: T.Any) -> T.Any =
+    start => xs => _builtins_reduce((acc, x) => f(acc)(x), xs, start)
+
+
+def listCount(predicate: Expr -> Expr, expr: Expr) -> Expr =
+    """
+    listCount :: Columnable a => (Expr a -> Expr Bool) -> Expr [a] -> Expr Int
+    """
+    listLength(listFilter(predicate, expr))
+
+
+def \flatten(expr: Expr) -> Expr =
+    """
+    flatten :: Columnable a => Expr [[a]] -> Expr [a]
+    """
+    _builtin("flatten", xs => [x for ys in xs for x in ys], elementType, expr)

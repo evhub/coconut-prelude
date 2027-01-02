@@ -443,7 +443,6 @@ def onChanges[A](behavior: Behavior[A], handler: A -> UI[T.Any]) -> UI[Unit] =
 
 
 __all__ = [
-    *_Reactive.__all__,
     "Config",
     "ConfigSSL",
     "defaultConfig",
@@ -529,3 +528,4 @@ __all__ = [
     "onEvent",
     "onChanges",
 ]
+__all__.extend(_Reactive.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x731e4f5b
+# __coconut_hash__ = 0xb9581254
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -430,15 +430,15 @@ def runResourceT(m: T.Any) -> T.Any:  #164 (line in Coconut source)
     --  if m forked threads with resourceForkIO, once they've all ended). m can
     --  be in any stack of transformers over IO.
     """  #170 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #171 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #171 (line in Coconut source)
         if TYPE_CHECKING:  #171 (line in Coconut source)
             restore = run = state = _coconut.typing.cast(_coconut.typing.Any, None)  #171 (line in Coconut source)
         else:  #171 (line in Coconut source)
-            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #171 (line in Coconut source)
+            try: restore = _coconut_lambda_refs_0()[0]()  #171 (line in Coconut source)
             except _coconut.NameError: pass  #171 (line in Coconut source)
-            try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #171 (line in Coconut source)
+            try: run = _coconut_lambda_refs_0()[1]()  #171 (line in Coconut source)
             except _coconut.NameError: pass  #171 (line in Coconut source)
-            try: state = _coconut_lambda_locals_0['state'] if 'state' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #171 (line in Coconut source)
+            try: state = _coconut_lambda_refs_0()[2]()  #171 (line in Coconut source)
             except _coconut.NameError: pass  #171 (line in Coconut source)
         @_coconut_tco  #171 (line in Coconut source)
         def _coconut_lambda_0(e: BaseException):  #172 (line in Coconut source)
@@ -451,7 +451,7 @@ def runResourceT(m: T.Any) -> T.Any:  #164 (line in Coconut source)
 
         return _coconut_lambda_0  #171 (line in Coconut source)
     return _coconut_tail_call_of(control)(lambda run: (bind)(createInternalState, (lambda state: mask(lambda restore: (  #171 (line in Coconut source)
-        catch(restore(run(runInternalState(m, state))), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: run  #172 (line in Coconut source)
+        catch(restore(run(runInternalState(m, state))), _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: restore, lambda: run  #172 (line in Coconut source)
             , lambda: state, ))  #173 (line in Coconut source)
         )).__bind__(lambda result: (seqM)(_release_checked(nothing, state), pure(result))))))))  #174 (line in Coconut source)
 
@@ -619,13 +619,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(allocate_)  #239 (line in Cocon
 @_coconut_tco  #247 (line in Coconut source)
 def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #247 (line in Coconut source)
     """allocateAcquire, which is in Data.Acquire."""  #248 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #249 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #249 (line in Coconut source)
         if TYPE_CHECKING:  #249 (line in Coconut source)
             restore = state = _coconut.typing.cast(_coconut.typing.Any, None)  #249 (line in Coconut source)
         else:  #249 (line in Coconut source)
-            try: restore = _coconut_lambda_locals_1['restore'] if 'restore' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #249 (line in Coconut source)
+            try: restore = _coconut_lambda_refs_1()[0]()  #249 (line in Coconut source)
             except _coconut.NameError: pass  #249 (line in Coconut source)
-            try: state = _coconut_lambda_locals_1['state'] if 'state' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #249 (line in Coconut source)
+            try: state = _coconut_lambda_refs_1()[1]()  #249 (line in Coconut source)
             except _coconut.NameError: pass  #249 (line in Coconut source)
         if TYPE_CHECKING:  #249 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #251 (line in Coconut source)
@@ -659,7 +659,7 @@ def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #247 (line in Coconut so
         return _coconut_lambda_1  #249 (line in Coconut source)
     return _coconut_tail_call_of(liftResourceT)(withInternalState(lambda state: mask(lambda restore: (  #249 (line in Coconut source)
         resource.run(restore).__bind__(  #250 (line in Coconut source)
-            ((lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: state, )))))))))  #251 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([(_register(state, free).__fmap__(lambda key: (key, x))) for [x, free] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: restore, lambda: state, )))))))))  #251 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_allocate_type)  #247 (line in Coconut source)

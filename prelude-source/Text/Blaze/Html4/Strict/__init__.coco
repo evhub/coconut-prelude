@@ -118,7 +118,6 @@ param = leaf("param", False)
 
 
 __all__ = [
-    *_Html.__all__,
     "docType",
     "docTypeHtml",
     "a",
@@ -198,3 +197,4 @@ __all__ = [
     "meta",
     "param",
 ]
+__all__.extend(_Html.__all__)  # NOQA (re-exported; pyright reads this form)

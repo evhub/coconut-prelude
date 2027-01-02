@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd1359e9
+# __coconut_hash__ = 0xd5ed27f6
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -231,11 +231,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_retrying)  #100 (line in C
 
 
 def test_recovering() -> None:  #122 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #123 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #123 (line in Coconut source)
         if TYPE_CHECKING:  #123 (line in Coconut source)
             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #123 (line in Coconut source)
         else:  #123 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #123 (line in Coconut source)
+            try: _ = _coconut_lambda_refs_0()[0]()  #123 (line in Coconut source)
             except _coconut.NameError: pass  #123 (line in Coconut source)
         @_coconut_tco  #123 (line in Coconut source)
         def _coconut_lambda_0(_: ValueError):  #123 (line in Coconut source)
@@ -246,7 +246,7 @@ def test_recovering() -> None:  #122 (line in Coconut source)
 
 
         return _coconut_lambda_0  #123 (line in Coconut source)
-    on_value_errors = [lambda _: Handler(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))),]  #123 (line in Coconut source)
+    on_value_errors = [lambda _: Handler(_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: _, )))),]  #123 (line in Coconut source)
     five = limitRetries(5)  #124 (line in Coconut source)
     assert (  #125 (line in Coconut source)
         unIO(  #126 (line in Coconut source)
@@ -309,11 +309,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_other_monads)  #171 (line 
 
 
 def test_stepping() -> None:  #187 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #188 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #188 (line in Coconut source)
         if TYPE_CHECKING:  #188 (line in Coconut source)
             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #188 (line in Coconut source)
         else:  #188 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_1['_'] if '_' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #188 (line in Coconut source)
+            try: _ = _coconut_lambda_refs_1()[0]()  #188 (line in Coconut source)
             except _coconut.NameError: pass  #188 (line in Coconut source)
         @_coconut_tco  #188 (line in Coconut source)
         def _coconut_lambda_1(_: Exception):  #188 (line in Coconut source)
@@ -324,7 +324,7 @@ def test_stepping() -> None:  #187 (line in Coconut source)
 
 
         return _coconut_lambda_1  #188 (line in Coconut source)
-    on_any = [lambda _: Handler(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))),]  #188 (line in Coconut source)
+    on_any = [lambda _: Handler(_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: _, )))),]  #188 (line in Coconut source)
 
     @do  #190 (line in Coconut source)
     @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #191 (line in Coconut source)

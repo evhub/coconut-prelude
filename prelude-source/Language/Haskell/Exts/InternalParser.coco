@@ -1,0 +1,3925 @@
+"""
+Language.Haskell.Exts.InternalParser: the grammar of Haskell, for Text.Happy.
+An action gets the values of all of its rule's parts: a token's is where it is,
+or the whole token if there's something in it. Lists that are made from left to
+right have their last element first. Many values are tuples of what was parsed,
+the places of the keywords in it, and an annotation.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe, listToMaybe
+from prelude.Text.Happy import Parser, Rules, happy, monadic
+from prelude.util import field_names
+from prelude.base.types import (
+    Just, Left, Maybe, Nothing, Right, nothing,
+)
+from prelude.Language.Haskell.Exts.Syntax import (
+    ActiveFrom, ActiveUntil, Alt, amap, AndFormula, Ann, AnnModulePragma, AnnPragma,
+    anyclass_name, App, ArrOp, as_name, AssocLeft, AssocNone, AssocRight, bang_name,
+    BangedTy, BDecls, Binds, Boxed, BracketExp, CApi, capi_name, Case, CCall,
+    ccall_name, Char, ClassDecl, ClosedTypeFamDecl, ClsDataFam, ClsDecl, ClsDefSig,
+    ClsTyDef, ClsTyFam, CompletePragma, Con, ConDecl, ConName, ConOp, Context,
+    CorePragma, CPlusPlus, cplusplus_name, DataDecl, DataFamDecl, DataInsDecl,
+    DataOrNew, DataType, Decl, DeclBracket, DefaultDecl, DeprPragmaDecl, DeprText,
+    DerivAnyclass, DerivDecl, Deriving, DerivNewtype, DerivStock, DerivVia, Do,
+    dot_name, DotNet, dotnet_name, EAbs, EModuleContents, EnumFrom, EnumFromThen,
+    EnumFromThenTo, EnumFromTo, EThingWith, EVar, ExpBracket, export_name,
+    ExportSpecList, ExpTypeSig, family_name, FieldDecl, FieldPun, FieldUpdate,
+    FieldWildcard, forall_name, ForExp, ForImp, Frac, fun_tycon_name, FunDep,
+    GadtDecl, GDataDecl, GDataInsDecl, Generator, GenPragma, GroupBy, GroupByUsing,
+    GroupUsing, GuardedRhs, GuardedRhss, hiding_name, hole_name, IAbs, Ident,
+    IdSplice, If, IHCon, ImplicitBidirectional, ImportDecl, ImportSpecList,
+    Incoherent, InfixApp, InfixConDecl, InfixDecl, InjectivityInfo,
+    InlineConlikeSig, InlineSig, InsData, InsDecl, InsGData, InstDecl, InstSig,
+    InsType, Int, interruptible_name, IParam, IParen, IPBind, IPBinds, IPDup, IPLin,
+    IPVar, IRule, IThingAll, IThingWith, IVar, JavaScript, javascript_name, Js,
+    js_name, Jvm, jvm_name, KindedVar, KindSig, Lambda, LanguagePragma, LazyTy,
+    LCase, LeftArrApp, LeftArrHighApp, Let, LetStmt, List, list_con_name,
+    list_cons_name, list_tycon_name, Lit, MDo, MinimalPragma, minus_name, Module,
+    ModuleAnn, ModuleHead, ModuleName, MultiIf, Name, NegApp, NewType, NoNamespace,
+    NoOverlap, NoUnpack, NoWildcard, OptionsPragma, OrFormula, Overlap,
+    Overlappable, Overlapping, Overlaps, OverloadedLabel, PApp, ParArray,
+    ParArrayComp, ParArrayFromThenTo, ParArrayFromTo, ParComp, Paren, ParenFormula,
+    ParenSplice, Pat, PatBind, PatBracket, PatSyn, PatSynSig, PatternNamespace,
+    PFieldPun, PInfixApp, PlayInterruptible, PlayRisky, PlaySafe, PRec, PrimChar,
+    PrimDouble, PrimFloat, PrimInt, PrimString, PrimWord, Proc, PromotedCon,
+    PromotedInteger, PromotedList, PromotedName, PromotedString, PromotedTuple,
+    PVar, QConOp, Qual, QualConDecl, qualified_name, Qualifier, QualStmt,
+    QuasiQuote, QVarOp, RecDecl, RecStmt, RightArrApp, RightArrHighApp, role_name,
+    Rule, RulePragmaDecl, RuleVar, safe_name, SCCPragma, SpecInlineSig, SpecSig,
+    SpliceDecl, SpliceExp, star_name, StdCall, stdcall_name, stock_name, String,
+    Symbol, TExpBracket, ThenBy, ThenTrans, threadsafe_name, TIdSplice,
+    TParenSplice, tuple_tycon_name, TupleSection, TyApp, TyCon, TyFun, TyInfix,
+    TyKind, TyList, TyParArray, TyParen, TypeAnn, TypeApp, TypeBracket, TypeDecl,
+    TypedRuleVar, TypeEqn, TypeFamDecl, TypeInsDecl, TypeNamespace, TypeSig,
+    TypQuote, TyPromoted, TyQuasiQuote, TySplice, TyStar, TyTuple, TyUnboxedSum,
+    TyVarSig, TyWildCard, Unboxed, unboxed_singleton_tycon_name, UnGuardedRhs,
+    Unidirectional, unit_con_name, unit_tycon_name, UnkindedVar, Unpack,
+    UnpromotedName, UnQual, unsafe_name, Var, VarFormula, VarName, VarOp, VarQuote,
+    WarnPragmaDecl, WarnText, XAttr, XChildTag, XDomName, XETag, XExpTag, XName,
+    XPcdata, XTag,
+)
+from prelude.Language.Haskell.Exts.ParseSyntax import (
+    AsPat, BangPat, CAsRP, EitherRP, GuardRP, IrrPat, PExp, PostOp, PreOp, PType,
+    SeqRP, SSum, STuple, TyPred, ViewPat, XRPats,
+)
+from prelude.Language.Haskell.Exts.ParseUtils import (
+    annOf, bangType, checkClassBody, checkClassHeader, checkContext,
+    checkDataHeader, checkDataOrNew, checkDataOrNewG, checkDefSigDef, checkDeriving,
+    checkEnabled, checkEnabledOneOf, checkEqNames, checkExplicitPatSyn, checkExpr,
+    checkHybridModule, checkInstBody, checkInstHeader, checkPageModule,
+    checkPattern, checkPatternGuards, checkPContext, checkPrec, checkQualOrUnQual,
+    checkRevClsDecls, checkRevDecls, checkRevInstDecls, checkRuleExpr, checkSigVar,
+    checkSimpleType, checkSingleDecl, checkToplevel, checkType, checkTyVar,
+    checkUnQual, checkValDef, mkAssocType, mkDVar, mkEThingWith,
+    mkRecConstrOrUpdate, mkRoleAnnotDecl, mkSumOrTuple, mkTyForall, p_tuple_con,
+    p_unboxed_singleton_con, p_unit_con, pexprToQName, readTool, splitTilde,
+    splitTyConApp,
+)
+from prelude.Language.Haskell.Exts.Extension import (
+    BangPatterns, BlockArguments, DataKinds, DefaultSignatures, DeriveAnyClass,
+    DerivingStrategies, DerivingVia, DoAndIfThenElse, EmptyCase, EmptyDataDecls,
+    ExistentialQuantification, ExplicitNamespaces, FunctionalDependencies, GADTs,
+    GeneralizedNewtypeDeriving, ImportQualifiedPost, InstanceSigs, KindSignatures,
+    KnownExtension, LambdaCase, MultiWayIf, NamedFieldPuns, PackageImports,
+    PatternSynonyms, RecordWildCards, RegularPatterns, RoleAnnotations, Safe,
+    SafeImports, ScopedTypeVariables, StandaloneDeriving, Trustworthy, TypeFamilies,
+    ViewPatterns,
+)
+from prelude.Language.Haskell.Exts.ParseMonad import failing, P, ParseState
+from prelude.Language.Haskell.Exts.InternalLexer import (
+    ANN, At, BackQuote, Backslash, Bar, Character, CharacterHash, CloseArrowBracket,
+    Colon, Comma, COMPLETE, ConId, ConSym, CORE, DEPRECATED, Dot, DotDot,
+    DoubleArrow, DoubleColon, DoubleTokHash, DVarId, EOF, Equals, Exclamation,
+    FloatTok, FloatTokHash, GENERATED, IDupVarId, ILinVarId, INCOHERENT, INLINE,
+    INLINE_CONLIKE, IntTok, IntTokHash, KW_Anyclass, KW_As, KW_By, KW_CApi, KW_Case,
+    KW_CCall, KW_Class, KW_CPlusPlus, KW_Data, KW_Default, KW_Deriving, KW_Do,
+    KW_DotNet, KW_Else, KW_Export, KW_Family, KW_Forall, KW_Foreign, KW_Group,
+    KW_Hiding, KW_If, KW_Import, KW_In, KW_Infix, KW_InfixL, KW_InfixR, KW_Instance,
+    KW_Interruptible, KW_JavaScript, KW_Js, KW_Jvm, KW_Let, KW_MDo, KW_Module,
+    KW_NewType, KW_Of, KW_Pattern, KW_Proc, KW_Qualified, KW_Rec, KW_Role, KW_Safe,
+    KW_StdCall, KW_Stock, KW_Then, KW_Threadsafe, KW_Type, KW_Unsafe, KW_Using,
+    KW_Via, KW_Where, LabelVarId, LANGUAGE, LeftArrow, LeftArrowTail, LeftCurly,
+    LeftDblArrowTail, LeftHashParen, LeftParen, LeftSquare, lexer, MINIMAL, Minus,
+    NO_OVERLAP, NOUNPACK, OpenArrowBracket, OPTIONS, OVERLAP, OVERLAPPABLE,
+    OVERLAPPING, OVERLAPS, ParArrayLeftSquare, ParArrayRightSquare, PragmaEnd,
+    QConId, QConSym, QVarId, QVarSym, RightArrow, RightArrowTail, RightCurly,
+    RightDblArrowTail, RightHashParen, RightParen, RightSquare, RPCAt, RPGuardClose,
+    RPGuardOpen, RULES, SCC, SemiColon, showToken, SOURCE, SPECIALISE,
+    SPECIALISE_INLINE, Star, StringHash, StringTok, TApp, THCloseQuote, THDecQuote,
+    THExpQuote, THIdEscape, THParenEscape, THPatQuote, THQuasiQuote, THTCloseQuote,
+    THTExpQuote, THTIdEscape, THTParenEscape, THTypQuote, THTyQuote, THVarQuote,
+    Tilde, Token, Underscore, UNPACK, VarId, VarSym, VRightCurly, WARNING,
+    WordTokHash, XChildTagOpen, XCloseTagOpen, XCodeTagClose, XCodeTagOpen,
+    XEmptyTagClose, XPCDATA, XRPatClose, XRPatOpen, XStdTagClose, XStdTagOpen,
+)
+from prelude.Language.Haskell.Exts.SrcLoc import (
+    getPointLoc, Loc, mkSrcSpan, noInfoSpan, noSrcSpan, SrcSpan, SrcSpanInfo,
+    operator <++>, operator <+?>, operator <?+>, operator <**, operator <^^>,
+)
+
+
+type L = SrcSpanInfo
+
+
+def _topxml(p, start, name1, attrs, mattr, stop1, children, end, name2, stop2) = XTag(
+    start <^^> stop2 <** [start, stop1, end, stop2], n, attributes, mattr, cn
+) where:
+    n = checkEqNames(p, name1, name2)
+    cn = children[::-1]
+    attributes = attrs[::-1]
+
+
+def _impdecl(
+    import_,
+    optsrc,
+    optsafe,
+    optqualified,
+    maybepkg,
+    modid,
+    optqualified_post,
+    maybeas,
+    specs,
+) = ImportDecl(
+    l,
+    modid,
+    optqualified[0] or optqualified_post[0],
+    optsrc[0],
+    optsafe[0],
+    maybepkg[0],
+    maybeas[0],
+    specs,
+) where:
+    l = (
+        nIS(import_)
+        <++> modid.ann
+        <+?> maybeas[2]
+        <+?> annOf(specs)
+        <** [
+            import_,
+            *optsrc[1],
+            *optsafe[1],
+            *optqualified[1],
+            *maybepkg[1],
+            *optqualified_post[1],
+            *maybeas[1],
+        ]
+    )
+
+
+def _optsafe(p, safe_):
+    checkEnabledOneOf(p, [Safe, SafeImports, Trustworthy])
+    return (True, [safe_])
+
+
+def _impspec(opthiding, opened, importlist, optcomma, close) = ImportSpecList(
+    l, opthiding[0], importlist[0][::-1]
+) where:
+    l = (
+        opthiding[1]
+        <?+> (opened <^^> close)
+        <** [*opthiding[2], opened, *importlist[1][::-1], *optcomma, close]
+    )
+
+
+def _impspec_opthiding(opthiding, opened, optcomma, close) = ImportSpecList(
+    l, opthiding[0], []
+) where:
+    l = (
+        opthiding[1]
+        <?+> (opened <^^> close)
+        <** [*opthiding[2], opened, *optcomma, close]
+    )
+
+
+def _prec(p, n) = (Just(i), [n.loc]) where:
+    i = checkPrec(p, n.unLoc.value[0])
+
+
+def _topdecls(p, topdecls, semis) = (ds, [*topdecls[1], *semis[::-1]]) where:
+    ds = checkRevDecls(p, topdecls[0])
+
+
+def _decl(p, type_, typ1, equals, typ2) = TypeDecl(l, dh, typ2) where:
+    dh = checkSimpleType(p, typ1)
+    l = nIS(type_) <++> typ2.ann <** [type_, equals]
+
+
+def _decl_type(p, type_, instance_, typ1, equals, typ2):
+    checkEnabled(p, TypeFamilies)
+    l = nIS(type_) <++> typ2.ann <** [type_, instance_, equals]
+    return TypeInsDecl(l, typ1, typ2)
+
+
+def _decl_new(p, new, typ, constrs, derivings):
+    cs, dh = checkDataHeader(p, typ)
+    l = (
+        joined(new, typ)
+        <+?> constrs[2]
+        <+?> annOf(listToMaybe(derivings))
+        <** constrs[1]
+    )
+    checkDataOrNew(p, new, constrs[0])
+    return DataDecl(l, new, cs, dh, constrs[0][::-1], derivings[::-1])
+
+
+def _decl_data(p, data_, family_, typ, result) = DataFamDecl(l, cs, dh, result) where:
+    cs, dh = checkDataHeader(p, typ)
+    l = nIS(data_) <++> typ.ann <+?> annOf(result) <** [data_, family_]
+
+
+def _decl_instance(p, new, instance_, typ, constrs, derivings):
+    checkEnabled(p, TypeFamilies)
+    l = (
+        joined(new, typ)
+        <+?> constrs[2]
+        <+?> annOf(listToMaybe(derivings))
+        <** [instance_, *constrs[1]]
+    )
+    checkDataOrNew(p, new, constrs[0])
+    return DataInsDecl(l, new, typ, constrs[0][::-1], derivings[::-1])
+
+
+def _decl_typ(p, new, instance_, typ, optkind, gadtlist, derivings):
+    checkEnabled(p, TypeFamilies)
+    derivs2 = derivings[::-1]
+    l = (
+        new.ann
+        <+?> gadtlist[2]
+        <+?> annOf(listToMaybe(derivs2))
+        <** [instance_, *optkind[1], *gadtlist[1]]
+    )
+    checkDataOrNewG(p, new, gadtlist[0])
+    return GDataInsDecl(l, new, typ, optkind[0], gadtlist[0][::-1], derivs2)
+
+
+def _decl_class(p, class_, typ, fds, optcbody) = ClassDecl(
+    l, cs, dh, fds[0], optcbody[0]
+) where:
+    cs, dh = checkClassHeader(p, typ)
+    l = (
+        nIS(class_)
+        <++> typ.ann
+        <+?> fds[2]
+        <+?> optcbody[2]
+        <** [class_, *fds[1], *optcbody[1]]
+    )
+
+
+def _decl_optoverlap(p, instance_, optoverlap, typ, optvaldefs) = InstDecl(
+    nIS(instance_) <++> typ.ann <+?> optvaldefs[2] <** [instance_, *optvaldefs[1]],
+    optoverlap,
+    ih,
+    optvaldefs[0],
+) where:
+    ih = checkInstHeader(p, typ)
+
+
+def _decl_deriving(p, deriving_, deriv_standalone_strategy, instance_, optoverlap, typ):
+    checkEnabled(p, StandaloneDeriving)
+    ih = checkInstHeader(p, typ)
+    l = nIS(deriving_) <++> typ.ann <** [deriving_, instance_]
+    return DerivDecl(l, deriv_standalone_strategy, optoverlap, ih)
+
+
+def _typelist(p, types) = (ts[::-1], types[1][::-1]) where:
+    ts = [checkType(p, t) for t in types[0]]
+
+
+def _decls(p, semis1, decls, semis2) = (
+    ds,
+    [*semis1[::-1], *decls[1], *semis2[::-1]],
+) where:
+    ds = checkRevDecls(p, decls[0])
+
+
+def _signdecl(p, exp, colons, typ) = TypeSig(
+    joined(exp, typ) <** [colons], [v], typ
+) where:
+    v = checkSigVar(p, exp)
+
+
+def _signdecl_exp(p, exp, comma, vars_, colons, typ) = TypeSig(
+    l, [v, *vars_[0][::-1]], typ
+) where:
+    v = checkSigVar(p, exp)
+    l = joined(exp, typ) <** [comma, *vars_[1][::-1], colons]
+
+
+def _specinldecl(p, start, instance_, typ, close) = InstSig(l, ih) where:
+    ih = checkInstHeader(p, typ)
+    l = start <^^> close <** [start, instance_, close]
+
+
+def _binds(opened, ipbinds, close) = IPBinds(
+    nIS(opened) <++> l2 <** ipbinds[1], ipbinds[0]
+) where:
+    l2 = ipbinds[0][-1].ann
+
+
+def _vars(p, name) = ([n], [], n.ann) where:
+    n = checkUnQual(p, name)
+
+
+def _rule(p, text, activation, ruleforall, exp1, equals, exp2) = Rule(
+    nIS(text.loc) <++> exp2.ann <** [text.loc, *ruleforall[1], equals],
+    text.unLoc.value[0],
+    activation,
+    ruleforall[0],
+    e,
+    exp2,
+) where:
+    e = checkRuleExpr(p, exp1)
+
+
+def _annotation(p, type_, name, arg) = TypeAnn(
+    nIS(type_) <++> e.ann <** [type_], name, e
+) where:
+    e = checkExpr(p, arg)
+
+
+def _annotation_module(p, module_, arg) = ModuleAnn(
+    nIS(module_) <++> e.ann <** [module_], e
+) where:
+    e = checkExpr(p, arg)
+
+
+def _annotation_namevar(p, namevar, arg) = Ann(joined(namevar, e), namevar, e) where:
+    e = checkExpr(p, arg)
+
+
+def _type(ivar, colons, typ) = TyPred(l, IParam(l, ivar, typ)) where:
+    l = joined(ivar, typ) <** [colons]
+
+
+def _atype(opened, exp, close) = TySplice(l, ParenSplice(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _atype_open(opened, exp, close) = TySplice(l, TParenSplice(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _gadtconstr(p, name, colons, typ) = [
+    GadtDecl(joined(name, typ) <** [colons], c, nothing, nothing, nothing, typ)
+] where:
+    c = checkUnQual(p, name)
+
+
+def _gadtconstr_name(p, name, colons, context, opened, fielddecls, close, arrow, typ) = [
+    GadtDecl(
+        joined(name, typ) <** [colons, opened, close, arrow, *fielddecls[1]],
+        c,
+        nothing,
+        ctxt,
+        Just(fielddecls[0][::-1]),
+        typ,
+    )
+] where:
+    c = checkUnQual(p, name)
+    ctxt = checkContext(p, Just(context))
+
+
+def _gadtconstr_colons(p, name, colons, opened, fielddecls, close, arrow, typ) = [
+    GadtDecl(
+        joined(name, typ) <** [colons, opened, close, arrow, *fielddecls[1]],
+        c,
+        nothing,
+        nothing,
+        Just(fielddecls[0][::-1]),
+        typ,
+    )
+] where:
+    c = checkUnQual(p, name)
+
+
+def _constr(p, forall, context, constr):
+    checkEnabled(p, ExistentialQuantification)
+    ctxt = checkContext(p, Just(context))
+    return QualConDecl(forall[2] <?+> constr.ann <** forall[1], forall[0], ctxt, constr)
+
+
+def _constr_name(p, name, opened, close) = RecDecl(
+    name.ann <++> nIS(close) <** [opened, close], c, []
+) where:
+    c = checkUnQual(p, name)
+
+
+def _constr_open(p, name, opened, fielddecls, close) = RecDecl(
+    name.ann <++> nIS(close) <** [opened, *fielddecls[1][::-1], close],
+    c,
+    fielddecls[0][::-1],
+) where:
+    c = checkUnQual(p, name)
+
+
+def _scontype(p, typ) = (c, ts, typ.ann) where:
+    c, ts = splitTyConApp(p, typ)
+
+
+def _dclasses(p, types) = (ds, types[1]) where:
+    ds = checkDeriving(p, types[0])
+
+
+def _optcbody(p, where_, opened, cldecls, close) = (
+    Just(vs),
+    [where_, opened, *cldecls[1], close],
+    Just(where_ <^^> close),
+) where:
+    vs = checkClassBody(p, cldecls[0])
+
+
+def _optcbody_where(p, where_, opened, cldecls, close) = (
+    Just(vs),
+    [where_, opened, *cldecls[1], close],
+    Just(nIS(where_) <++> l2),
+) where:
+    vs = checkClassBody(p, cldecls[0])
+    l2 = nIS(close) if not cldecls[0] else cldecls[0][-1].ann
+
+
+def _cldecls(p, semis1, cldecls, semis2) = (
+    cs,
+    [*semis1[::-1], *cldecls[1], *semis2[::-1]],
+) where:
+    cs = checkRevClsDecls(p, cldecls[0])
+
+
+def _cldecl(p, default_, signdecl):
+    checkEnabled(p, DefaultSignatures)
+    n, t, l = checkDefSigDef(p, signdecl)
+    return ClsDefSig(nIS(default_) <++> signdecl.ann <** [default_, l], n, t)
+
+
+def _atdecl(p, data_, opt_family, typ, result) = ClsDataFam(
+    nIS(data_) <++> typ.ann <+?> annOf(result) <** [data_], cs, dh, result
+) where:
+    cs, dh = checkDataHeader(p, typ)
+
+
+def _atdecl_type(p, type_, family_, typ, opt_at_kind_inj_sig) = ClsTyFam(
+    nIS(type_) <++> typ.ann <+?> annOf(opt_at_kind_inj_sig[0]) <+?> annOf(
+        opt_at_kind_inj_sig[1]
+    ) <** [type_],
+    dh,
+    opt_at_kind_inj_sig[0],
+    opt_at_kind_inj_sig[1],
+) where:
+    dh = checkSimpleType(p, typ)
+
+
+def _optvaldefs(p, where_, opened, valdefs, close) = (
+    Just(vs),
+    [where_, opened, *valdefs[1], close],
+    Just(where_ <^^> close),
+) where:
+    vs = checkInstBody(p, valdefs[0])
+
+
+def _optvaldefs_where(p, where_, opened, valdefs, close) = (
+    Just(vs),
+    [where_, opened, *valdefs[1], close],
+    Just(where_ <^^> close),
+) where:
+    vs = checkInstBody(p, valdefs[0])
+
+
+def _valdefs(p, semis1, valdefs, semis2) = (
+    vs,
+    [*semis1[::-1], *valdefs[1], *semis2[::-1]],
+) where:
+    vs = checkRevInstDecls(p, valdefs[0])
+
+
+def _atinst(p, new, typ, constrs, derivings):
+    checkDataOrNew(p, new, constrs[0])
+    return InsData(
+        joined(new, typ) <+?> constrs[2] <+?> annOf(listToMaybe(derivings)) <** constrs[
+            1
+        ],
+        new,
+        typ,
+        constrs[0][::-1],
+        derivings[::-1],
+    )
+
+
+def _atinst_new(p, new, typ, optkind, gadtlist, derivings):
+    checkDataOrNewG(p, new, gadtlist[0])
+    return InsGData(
+        new.ann <+?> gadtlist[2] <+?> annOf(listToMaybe(derivings)) <** [
+            *optkind[1],
+            *gadtlist[1],
+        ],
+        new,
+        typ,
+        optkind[0],
+        gadtlist[0][::-1],
+        derivings[::-1],
+    )
+
+
+def _valdef(p, bang, arg, rhs, binds):
+    checkEnabled(p, BangPatterns)
+    l = nIS(bang) <++> arg.ann <** [bang]
+    pat2 = checkPattern(p, BangPat(l, arg))
+    return PatBind(
+        joined(pat2, rhs) <+?> annOf(binds[0]) <** binds[1], pat2, rhs, binds[0]
+    )
+
+
+def _gdrh(p, bar, quals, equals, exp):
+    checkPatternGuards(p, quals[0])
+    return GuardedRhs(
+        nIS(bar) <++> exp.ann <** [bar, *quals[1], equals], quals[0][::-1], exp
+    )
+
+
+def _aexp(p, name, at, arg) = AsPat(joined(name, arg) <** [at], n, arg) where:
+    n = checkUnQual(p, name)
+
+
+def _aexp_name(p, name, at, arg) = CAsRP(joined(name, arg) <** [at], n, arg) where:
+    n = checkUnQual(p, name)
+
+
+def _aexp_open(p, opened, tup_exprs, close) = amap(
+    l => l <** [opened, *tup_exprs[0], close], e
+) where:
+    e = mkSumOrTuple(p, Boxed(), opened <^^> close, tup_exprs[1])
+
+
+def _aexp_tup_exprs(p, opened, tup_exprs, close) = amap(
+    l => l <** [opened, *tup_exprs[0], close], e
+) where:
+    e = mkSumOrTuple(p, Unboxed(), opened <^^> close, tup_exprs[1])
+
+
+def _aexp_exp(opened, exp, close) = SpliceExp(l, ParenSplice(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp_close(opened, exp, close) = SpliceExp(l, TParenSplice(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp2(opened, exp, close) = BracketExp(l, ExpBracket(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp3(opened, exp, close) = BracketExp(l, TExpBracket(l, exp)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp4(p, opened, exp, close) = BracketExp(l, PatBracket(l, pat2)) where:
+    pat2 = checkPattern(p, exp)
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp_typ(opened, typ, close) = BracketExp(l, TypeBracket(l, typ)) where:
+    l = opened <^^> close <** [opened, close]
+
+
+def _aexp_topdecls(open1, open2, topdecls, close1, close2) = BracketExp(
+    l,
+    DeclBracket(
+        open1 <^^> close2 <** [open2, *topdecls[1], close1, close2], topdecls[0]
+    ),
+) where:
+    l = open1 <^^> close2 <** [open1, *topdecls[1], close2]
+
+
+def _aexp_quote(quote, opened, close) = VarQuote(l1, unit_con_name(l2)) where:
+    l1 = quote <^^> close <** [quote]
+    l2 = opened <^^> close <** [opened, close]
+
+
+def _aexp5(quote, opened, close) = VarQuote(l1, list_con_name(l2)) where:
+    l1 = quote <^^> close <** [quote]
+    l2 = opened <^^> close <** [opened, close]
+
+
+def _xml(
+    p,
+    start,
+    name1,
+    attrs,
+    mattr,
+    stop1,
+    children,
+    opthsxsemi,
+    end,
+    name2,
+    stop2,
+) = XTag(l, n, attributes, mattr, cn) where:
+    n = checkEqNames(p, name1, name2)
+    cn = children[::-1]
+    attributes = attrs[::-1]
+    l = (
+        start
+        <^^> stop2
+        <** [start, stop1, *opthsxsemi, end, name2.ann.srcInfoSpan, stop2]
+    )
+
+
+def _gdpat(p, bar, quals, arrow, exp):
+    checkPatternGuards(p, quals[0])
+    l = nIS(bar) <++> exp.ann <** [bar, *quals[1], arrow]
+    return GuardedRhs(l, quals[0][::-1], exp)
+
+
+def _fbind(p, name):
+    checkEnabled(p, NamedFieldPuns)
+    found = checkQualOrUnQual(p, name)
+    return FieldPun(name.ann, found)
+
+
+def _qvarid(var) = Qual(
+    nis, ModuleName(nis, var.unLoc.value[0]), Ident(nis, var.unLoc.value[1])
+) where:
+    nis = nIS(var.loc)
+
+
+def _qconsym(sym) = Qual(
+    nis, ModuleName(nis, sym.unLoc.value[0]), Symbol(nis, sym.unLoc.value[1])
+) where:
+    nis = nIS(sym.loc)
+
+
+def _pattern_synonym_decl(pattern_, pattern_synonym_lhs, equals, pat) = PatSyn(
+    l, pattern_synonym_lhs, pat, ImplicitBidirectional()
+) where:
+    l = nIS(pattern_) <++> pat.ann <** [pattern_, equals]
+
+
+def _pattern_synonym_decl_pattern(pattern_, pattern_synonym_lhs, arrow, pat) = PatSyn(
+    l, pattern_synonym_lhs, pat, Unidirectional()
+) where:
+    l = nIS(pattern_) <++> pat.ann <** [pattern_, arrow]
+
+
+def _pattern_synonym_decl_pattern_synonym_lhs(
+    pattern_,
+    pattern_synonym_lhs,
+    arrow,
+    pat,
+    where_decls,
+) = PatSyn(l, pattern_synonym_lhs, pat, where_decls) where:
+    l = nIS(pattern_) <++> pat.ann <** [pattern_, arrow]
+
+
+def _pattern_synonym_lhs(name, opened, commavars, close) = PRec(
+    name.ann <++> nIS(close) <** [opened, *commavars[0], close],
+    UnQual(name.ann, name),
+    [PFieldPun(x.ann, x) for x in qnames],
+) where:
+    qnames = [UnQual(x.ann, x) for x in commavars[1]]
+
+
+def _pattern_synonym_sig(p, pattern_, con_list, colons, pstype):
+    checkEnabled(p, PatternSynonyms)
+    sig = PatSynSig(
+        nIS(pattern_) <++> pstype[5].ann <** [
+            pattern_,
+            *con_list[0],
+            colons,
+            *pstype[1],
+        ],
+        con_list[1],
+        pstype[0],
+        pstype[2],
+        pstype[3],
+        pstype[4],
+        pstype[5],
+    )
+    return sig
+
+
+def _pstype(p, context1, context2, typ) = (nothing, [], c1, nothing, c2, t) where:
+    c1 = checkContext(p, Just(context1))
+    c2 = checkContext(p, Just(context2))
+    t = checkType(p, typ)
+
+
+def _pstype_context(
+    p,
+    context1,
+    forall_,
+    ktyvars,
+    dot,
+    context2,
+    typ,
+) = (nothing, [], c1, Just(ktyvars[0][::-1]), c2, t) where:
+    c1 = checkContext(p, Just(context1))
+    c2 = checkContext(p, Just(context2))
+    t = checkType(p, typ)
+
+
+def _pstype_typ(p, context, typ) = (nothing, [], c1, nothing, nothing, t) where:
+    c1 = checkContext(p, Just(context))
+    t = checkType(p, typ)
+
+
+def _pstype2(p, typ) = (nothing, [], nothing, nothing, nothing, t) where:
+    t = checkType(p, typ)
+
+
+# What many rules do:
+
+
+def _first(x: T.Any) -> T.Any = ([x], [])
+
+
+def _absent() -> Maybe[T.Any] = nothing
+
+
+def _none() -> T.Any[] = []
+
+
+def _one(x: T.Any) -> T.Any[] = [x]
+
+
+def _more(xs: T.Any, x: T.Any) -> T.Any[] = [x, *xs]
+
+
+def _next(xs: T.Any, comma: SrcSpan, x: T.Any) -> T.Any =
+    ([x, *xs[0]], [comma, *xs[1]])
+
+
+def _nextAfter(xs: T.Any, semis: SrcSpan[], x: T.Any) -> T.Any =
+    ([x, *xs[0]], [*xs[1], *semis[::-1]])
+
+
+def _before(x: T.Any, comma: SrcSpan, xs: T.Any) -> T.Any =
+    ([x, *xs[0]], [comma, *xs[1]])
+
+
+def _firstOver(x: T.Any) -> T.Any = ([x], [], x.ann)
+
+
+def _nextOver(xs: T.Any, comma: SrcSpan, x: T.Any) -> T.Any =
+    ([x, *xs[0]], [comma, *xs[1]], xs[2] <++> x.ann)
+
+
+def _braces(opened: SrcSpan, xs: T.Any, close: SrcSpan) -> T.Any =
+    (xs[0], opened <^^> close, [opened, *xs[1], close])
+
+
+def _parenthesized(opened: SrcSpan, name: T.Any, close: SrcSpan) -> T.Any =
+    """A name in parentheses or backquotes."""
+    name._replace(ann=(opened <^^> close) <** [opened, name.ann.srcInfoSpan, close])
+
+
+def _over(con: (...) -> T.Any) -> T.Any -> T.Any =
+    """Something that's just where what's in it is."""
+    x => con(x.ann, x)
+
+
+def _keyword(con: L -> T.Any) -> T.Any -> T.Any =
+    """What a token without a payload stands for."""
+    at => con(nIS(at))
+
+
+def _word(word: str) -> T.Any -> T.Any = at => Loc(at, word)
+
+
+def _named(con: (...) -> T.Any) -> T.Any -> T.Any =
+    """What a token with a payload stands for."""
+    token => con(nIS(token.loc), token.unLoc.value)
+
+
+def _literal(con: (...) -> T.Any) -> T.Any -> T.Any =
+    """The same for payloads of two parts."""
+    token => con(nIS(token.loc), *token.unLoc.value)
+
+
+def nIS(at: SrcSpan) -> L = noInfoSpan(at)
+
+
+def joined(a: T.Any, b: T.Any) -> L = a.ann <++> b.ann
+
+
+def checking(func: (...) -> T.Any) -> T.Any =
+    """An action that can fail, or look at the parser's state."""
+    monadic((*args) => P(_looking$(func, args)))
+
+
+def _looking(func: (...) -> T.Any, args: T.Any[], s: ParseState) -> (T.Any; ParseState) =
+    (func(s, *args), s)
+
+
+def requiring(
+    needed: KnownExtension | KnownExtension[],
+    func: (...) -> T.Any = ident,
+) -> T.Any =
+    """An action that's only for when some extensions are on."""
+    checking(
+        _if_enabled$([needed] if needed `isinstance` KnownExtension else needed, func)
+    )
+
+
+def _if_enabled(
+    needed: KnownExtension[],
+    func: (...) -> T.Any,
+    p: ParseState,
+    *args: T.Any,
+) -> T.Any:
+    consume(map(checkEnabled$(p), needed))
+    return func(*args)
+
+
+# The starts and ends of blocks:
+
+
+def _opened(s: ParseState) -> (SrcSpan; ParseState) =
+    (mkSrcSpan(s.loc, s.loc), s.begun())
+
+
+def _closed(s: ParseState) -> (SrcSpan; ParseState) =
+    (mkSrcSpan(s.loc, s.loc), s.popped())
+
+
+#: A block without braces starts at the token that comes next, and ends where the
+#:  lexer says, or where something comes that can't be in it.
+_OPEN = monadic(() => P(_opened))
+_CLOSE = monadic((*_args) => P(_closed))
+
+
+# More of what some rules do:
+
+
+def _toppragmasaux(pragma: T.Any, semis: SrcSpan[], more: T.Any) -> T.Any = (
+    [pragma, *more[0]], [*semis[::-1], *more[1]], Just(l <+?> more[2])
+) where:
+    l = pragma.ann <++> nIS(semis[-1]) if semis else pragma.ann
+
+
+def _decl_family(
+    p: ParseState,
+    type_: SrcSpan,
+    family_: SrcSpan,
+    typ: PType,
+    sig: T.Any,
+    injectivity: T.Any,
+    equations: T.Any,
+) -> Decl[L] =
+    match equations:
+        case Nothing() = TypeFamDecl(l, dh, sig, injectivity)
+        case Just((eqs, where_)) =
+            ClosedTypeFamDecl(l <** [where_], dh, sig, injectivity, eqs)
+    where:
+        dh = checkSimpleType(p, typ)
+        l = nIS(type_) <++> typ.ann <** [type_, family_]
+
+
+def _decl_gadt(
+    p: ParseState,
+    new: DataOrNew[L],
+    typ: PType,
+    optkind: T.Any,
+    gadtlist: T.Any,
+    derivings: T.Any[],
+) -> Decl[L]:
+    cs, dh = checkDataHeader(p, typ)
+    gs, semis, minf = gadtlist
+    l = new.ann <+?> minf <+?> annOf(listToMaybe(derivings)) <** [*optkind[1], *semis]
+    checkDataOrNewG(p, new, gs)
+    if not gs and optkind[0] == nothing:
+        return DataDecl(l, new, cs, dh, [], derivings[::-1])
+    checkEnabled(p, GADTs)
+    return GDataDecl(l, new, cs, dh, optkind[0], gs[::-1], derivings[::-1])
+
+
+def _decl_splice(p: ParseState, exp: PExp) -> Decl[L]:
+    checkToplevel(p, exp)
+    e = checkExpr(p, exp)
+    return SpliceDecl(e.ann, e)
+
+
+def _decl_complete(start: SrcSpan, names: T.Any, sig: T.Any, close: SrcSpan) -> Decl[L] =
+    CompletePragma(
+        start <^^> close <** [
+            start, *names[0], *([sig.x[0]] if sig `isinstance` Just else []), close
+        ],
+        names[1],
+        sig |> fmap$(.[1]),
+    )
+
+
+def _context(p: ParseState, typ: PType, arrow: SrcSpan) -> Context[L] =
+    checkPContext(
+        p, amap((l => l <++> nIS(arrow) <** [*l.srcInfoPoints, arrow]), t)
+    ) where:
+        t = splitTilde(typ)
+
+
+def _deriv_clause_types(opened: SrcSpan, classes: T.Any, close: SrcSpan) -> T.Any = (
+    ([IParen(opened <^^> close <** [opened, close], classes[0][0])], close, [])
+    if len(classes[0]) == 1
+    else (classes[0][::-1], close, [opened, *classes[1][::-1], close])
+)
+
+
+def _record(p: ParseState, exp: PExp, opened: SrcSpan, close: SrcSpan) -> PExp =
+    _record_fields(p, exp, opened, ([], []), close)
+
+
+def _record_fields(
+    p: ParseState,
+    exp: PExp,
+    opened: SrcSpan,
+    fields: T.Any,
+    close: SrcSpan,
+) -> PExp =
+    mkRecConstrOrUpdate(p, exp, fields[0])._replace(
+        ann=exp.ann <++> nIS(close) <** [opened, *fields[1], close]
+    )
+
+
+def _pattern_synonym_args(name: Name[L], args: Pat[L][]) -> Pat[L] = (
+    PApp(l, UnQual(name.ann, name), args)
+) where:
+    l = name.ann <++> args[-1].ann if args else name.ann
+
+
+def _decllist(opened: SrcSpan, decls: T.Any, close: SrcSpan) -> Binds[L] =
+    BDecls(nIS(opened) <++> end <** [opened, *decls[1], close], decls[0]) where:
+        end = decls[0][-1].ann if decls[0] else nIS(close)
+
+
+def _altslist(opened: SrcSpan, alts: T.Any, close: SrcSpan) -> T.Any =
+    (alts[0], nIS(opened) <++> end, [opened, *alts[1], close]) where:
+        end = alts[0][-1].ann if alts[0] else nIS(opened)
+
+
+def _wildcard(p: ParseState, dots: SrcSpan) -> T.Any:
+    """The .. of a record, whose error is where it is, and not after it."""
+    checkEnabled(p._replace(loc=getPointLoc(dots)), RecordWildCards)
+    return ([FieldWildcard(nIS(dots))], [])
+
+
+# The grammar:
+
+
+_GRAMMAR: Rules = {
+    "modules": [
+        (
+            "toppragmas modules1",
+            (toppragmas, modules) => [
+                x(toppragmas[0], toppragmas[1], toppragmas[2]) for x in modules
+            ],
+        ),
+    ],
+    "modules1": [
+        ("module modules1", (mod, modules) => [mod, *modules]),
+        ("module", _one),
+    ],
+    "page": [
+        (
+            "toppragmas topxml",
+            checking((p, toppragmas, topxml) => checkPageModule(p, topxml, toppragmas)),
+        ),
+        (
+            "toppragmas OCODE module CCODE topxml",
+            checking(
+                (p, toppragmas, opened, mod, close, topxml) => checkHybridModule(
+                    p,
+                    topxml,
+                    mod(toppragmas[0], toppragmas[1], toppragmas[2]),
+                    opened,
+                    close,
+                )
+            ),
+        ),
+        (
+            "toppragmas module",
+            (toppragmas, mod) => mod(toppragmas[0], toppragmas[1], toppragmas[2]),
+        ),
+    ],
+    "topxml": [
+        ("OTAG name attrs mattr CTAG children OEND name CTAG", checking(_topxml)),
+        (
+            "OTAG name attrs mattr CEMPTY",
+            (start, name, attrs, mattr, close) => XETag(
+                start <^^> close <** [start, close], name, attrs[::-1], mattr
+            ),
+        ),
+    ],
+    "toppragmas": [
+        (
+            "open toppragmasaux close",
+            (opened, toppragmasaux, close) => (
+                toppragmasaux[0],
+                [opened, *toppragmasaux[1], close],
+                opened <^^> close,
+            ),
+        ),
+    ],
+    "toppragmasaux": [
+        ("toppragma optsemis toppragmasaux", _toppragmasaux),
+        ("", () => ([], [], nothing)),
+    ],
+    "toppragma": [
+        (
+            "P_LANGUAGE conids optsemis CPRAGMA",
+            (start, conids, semis, close) => LanguagePragma(
+                start <^^> close <** [start, *conids[1], *semis[::-1], close], conids[0]
+            ),
+        ),
+        (
+            "P_OPTIONS optsemis CPRAGMA",
+            (start, semis, close) => OptionsPragma(
+                start.loc <^^> close <** [start.loc, *semis[::-1], close],
+                readTool(start.unLoc.value[0]),
+                start.unLoc.value[1],
+            ),
+        ),
+        (
+            "P_ANN annotation CPRAGMA",
+            (start, annotation, close) => AnnModulePragma(
+                start <^^> close <** [start, close], annotation
+            ),
+        ),
+    ],
+    "conids": [
+        (
+            "conids COMMA conid",
+            (conids, comma, name) => ([*conids[0], name], [*conids[1], comma]),
+        ),
+        ("optsemis conid", (semis, name) => ([name], [])),
+    ],
+    "module": [
+        (
+            "optmodulehead body",
+            (optmodulehead, body) => (os, ss, l) => Module(
+                l <++> body[3] <** [*ss, *body[2]], optmodulehead, os, body[0], body[1]
+            ),
+        ),
+    ],
+    "optmodulehead": [
+        (
+            "MODULE modid maybemodwarning maybeexports WHERE",
+            (module_, modid, maybemodwarning, maybeexports, where_) => Just(
+                ModuleHead(
+                    module_ <^^> where_ <** [module_, where_],
+                    modid,
+                    maybemodwarning,
+                    maybeexports,
+                )
+            ),
+        ),
+        ("", _absent),
+    ],
+    "maybemodwarning": [
+        (
+            "P_DEPRECATED STRING CPRAGMA",
+            (start, text, close) => Just(
+                DeprText(
+                    start <^^> close <** [start, text.loc, close], text.unLoc.value[0]
+                )
+            ),
+        ),
+        (
+            "P_WARNING STRING CPRAGMA",
+            (start, text, close) => Just(
+                WarnText(
+                    start <^^> close <** [start, text.loc, close], text.unLoc.value[0]
+                )
+            ),
+        ),
+        ("", _absent),
+    ],
+    "body": [
+        (
+            "OCURLY bodyaux CCURLY",
+            (opened, bodyaux, close) => (
+                bodyaux[0],
+                bodyaux[1],
+                [opened, *bodyaux[2], close],
+                opened <^^> close,
+            ),
+        ),
+        (
+            "open bodyaux close optsemis",
+            (opened, bodyaux, close, semis) => (
+                bodyaux[0],
+                bodyaux[1],
+                [opened, *bodyaux[2], close],
+                opened <^^> close,
+            ),
+        ),
+    ],
+    "bodyaux": [
+        (
+            "optsemis impdecls semis topdecls",
+            (semis1, impdecls, semis2, topdecls) => (
+                impdecls[0][::-1],
+                topdecls[0],
+                [*semis1[::-1], *impdecls[1], *semis2[::-1], *topdecls[1]],
+            ),
+        ),
+        (
+            "optsemis topdecls",
+            (semis, topdecls) => ([], topdecls[0], [*semis[::-1], *topdecls[1]]),
+        ),
+        (
+            "optsemis impdecls optsemis",
+            (semis1, impdecls, semis2) => (
+                impdecls[0][::-1],
+                [],
+                [*semis1[::-1], *impdecls[1], *semis2[::-1]],
+            ),
+        ),
+        ("optsemis", semis => ([], [], semis[::-1])),
+    ],
+    "semis": [
+        ("optsemis SEMI", _more),
+    ],
+    "optsemis": [
+        ("semis", ident),
+        ("", _none),
+    ],
+    "maybeexports": [
+        ("exports", Just),
+        ("", _absent),
+    ],
+    "exports": [
+        (
+            "OPAREN exportlist optcomma CPAREN",
+            (opened, exportlist, optcomma, close) => ExportSpecList(
+                opened <^^> close <** [opened, *exportlist[1][::-1], *optcomma, close],
+                exportlist[0][::-1],
+            ),
+        ),
+        (
+            "OPAREN optcomma CPAREN",
+            (opened, optcomma, close) => ExportSpecList(
+                opened <^^> close <** [opened, *optcomma, close], []
+            ),
+        ),
+    ],
+    "optcomma": [
+        ("COMMA", _one),
+        ("", _none),
+    ],
+    "exportlist": [
+        ("exportlist COMMA export", _next),
+        ("export", _first),
+    ],
+    "export": [
+        ("qvar", _over(EVar)),
+        (
+            "TYPE qcname",
+            requiring(
+                ExplicitNamespaces,
+                (type_, qcname) => EAbs(
+                    nIS(type_) <++> qcname.ann <** [type_, qcname.ann.srcInfoSpan],
+                    TypeNamespace(nIS(type_) <** [type_]),
+                    qcname,
+                ),
+            ),
+        ),
+        ("qtyconorcls", name => EAbs(name.ann, NoNamespace(name.ann), name)),
+        (
+            "qtyconorcls OPAREN CPAREN",
+            (name, opened, close) => EThingWith(
+                name.ann <++> nIS(close) <** [opened, close],
+                NoWildcard(noSrcSpan),
+                name,
+                [],
+            ),
+        ),
+        (
+            "qtyconorcls OPAREN export_names CPAREN",
+            checking(
+                (p, name, opened, names, close) => mkEThingWith(
+                    p,
+                    name.ann <++> nIS(close) <** [opened, *names[1][::-1], close],
+                    name,
+                    names[0][::-1],
+                )
+            ),
+        ),
+        (
+            "MODULE modid",
+            (module_, modid) => EModuleContents(
+                nIS(module_) <++> modid.ann <** [module_], modid
+            ),
+        ),
+        (
+            "PATTERN qcon",
+            requiring(
+                PatternSynonyms,
+                (pattern_, name) => EAbs(
+                    nIS(pattern_) <++> name.ann <** [pattern_],
+                    PatternNamespace(nIS(pattern_)),
+                    name,
+                ),
+            ),
+        ),
+    ],
+    "export_names": [
+        ("export_names COMMA cname_w_wildcard", _next),
+        ("cname_w_wildcard", _first),
+    ],
+    "cname_w_wildcard": [
+        ("DOTDOT", Left),
+        ("cname", Right),
+    ],
+    "qcname": [
+        ("qvar", ident),
+        ("qcon", ident),
+    ],
+    "impdecls": [
+        ("impdecls semis impdecl", _nextAfter),
+        ("impdecl", _first),
+    ],
+    "impdecl": [
+        (
+            "IMPORT optsrc optsafe optqualified maybepkg modid optqualified_post maybeas maybeimpspec",
+            _impdecl,
+        ),
+    ],
+    "optsrc": [
+        ("P_SOURCE CPRAGMA", (start, close) => (True, [start, close])),
+        ("", () => (False, [])),
+    ],
+    "optsafe": [
+        ("SAFE", checking(_optsafe)),
+        ("", () => (False, [])),
+    ],
+    "optqualified": [
+        ("QUALIFIED", qualified_ => (True, [qualified_])),
+        ("", () => (False, [])),
+    ],
+    "optqualified_post": [
+        (
+            "QUALIFIED",
+            requiring(ImportQualifiedPost, qualified_ => (True, [qualified_])),
+        ),
+        ("", () => (False, [])),
+    ],
+    "maybepkg": [
+        (
+            "STRING",
+            requiring(PackageImports, text => (Just(text.unLoc.value[0]), [text.loc])),
+        ),
+        ("", () => (nothing, [])),
+    ],
+    "maybeas": [
+        (
+            "AS modid",
+            (as_, modid) => (Just(modid), [as_], Just(nIS(as_) <++> modid.ann)),
+        ),
+        ("", () => (nothing, [], nothing)),
+    ],
+    "maybeimpspec": [
+        ("impspec", Just),
+        ("", _absent),
+    ],
+    "impspec": [
+        ("opthiding OPAREN importlist optcomma CPAREN", _impspec),
+        ("opthiding OPAREN optcomma CPAREN", _impspec_opthiding),
+    ],
+    "opthiding": [
+        ("HIDING", hiding_ => (True, Just(nIS(hiding_)), [hiding_])),
+        ("", () => (False, nothing, [])),
+    ],
+    "importlist": [
+        ("importlist COMMA importspec", _next),
+        ("importspec", _first),
+    ],
+    "importspec": [
+        ("var", _over(IVar)),
+        (
+            "TYPE var",
+            requiring(
+                ExplicitNamespaces,
+                (type_, name) => IAbs(
+                    nIS(type_) <++> name.ann <** [type_, name.ann.srcInfoSpan],
+                    TypeNamespace(nIS(type_) <** [type_]),
+                    name,
+                ),
+            ),
+        ),
+        (
+            "PATTERN con",
+            requiring(
+                PatternSynonyms,
+                (pattern_, name) => IAbs(
+                    nIS(pattern_) <++> name.ann <** [pattern_, name.ann.srcInfoSpan],
+                    PatternNamespace(nIS(pattern_) <** [pattern_]),
+                    name,
+                ),
+            ),
+        ),
+        ("tyconorcls", name => IAbs(name.ann, NoNamespace(name.ann), name)),
+        (
+            "tyconorcls OPAREN DOTDOT CPAREN",
+            (name, opened, dots, close) => IThingAll(
+                name.ann <++> nIS(close) <** [opened, dots, close], name
+            ),
+        ),
+        (
+            "tyconorcls OPAREN CPAREN",
+            (name, opened, close) => IThingWith(
+                name.ann <++> nIS(close) <** [opened, close], name, []
+            ),
+        ),
+        (
+            "tyconorcls OPAREN import_names CPAREN",
+            (name, opened, names, close) => IThingWith(
+                name.ann <++> nIS(close) <** [opened, *names[1][::-1], close],
+                name,
+                names[0][::-1],
+            ),
+        ),
+    ],
+    "import_names": [
+        ("import_names COMMA cname", _next),
+        ("cname", _first),
+    ],
+    "cname": [
+        ("var", _over(VarName)),
+        ("con", _over(ConName)),
+    ],
+    "fixdecl": [
+        (
+            "infix prec ops",
+            (infix, prec, ops) => InfixDecl(
+                infix.ann <++> ops[2] <** [*prec[1], *ops[1][::-1]],
+                infix,
+                prec[0],
+                ops[0][::-1],
+            ),
+        ),
+    ],
+    "prec": [
+        ("", () => (nothing, [])),
+        ("INT", checking(_prec)),
+    ],
+    "infix": [
+        ("INFIX", _keyword(AssocNone)),
+        ("INFIXL", _keyword(AssocLeft)),
+        ("INFIXR", _keyword(AssocRight)),
+    ],
+    "ops": [
+        ("ops COMMA op", _nextOver),
+        ("op", _firstOver),
+    ],
+    "opt_injectivity_info": [
+        ("", _absent),
+        ("injectivity_info", Just),
+    ],
+    "injectivity_info": [
+        (
+            "BAR tyvarid RARROW inj_varids",
+            (bar, tyvarid, arrow, inj_varids) => InjectivityInfo(
+                nIS(bar) <++> inj_varids[-1].ann <** [bar, arrow],
+                tyvarid,
+                inj_varids[::-1],
+            ),
+        ),
+    ],
+    "inj_varids": [
+        ("inj_varids tyvarid", _more),
+        ("tyvarid", _one),
+    ],
+    "topdecls": [
+        ("topdecls1 optsemis", checking(_topdecls)),
+    ],
+    "topdecls1": [
+        ("topdecls1 semis topdecl", _nextAfter),
+        ("topdecl", _first),
+    ],
+    "topdecl": [
+        ("role_annot", requiring(RoleAnnotations)),
+        ("TYPE dtype EQUALS truectype", checking(_decl)),
+        (
+            "TYPE FAMILY type opt_tyfam_kind_sig opt_injectivity_info where_type_family",
+            checking(_decl_family),
+        ),
+        ("TYPE INSTANCE truedtype EQUALS truectype", checking(_decl_type)),
+        ("data_or_newtype ctype constrs0 maybe_derivings", checking(_decl_new)),
+        ("data_or_newtype ctype optkind gadtlist maybe_derivings", checking(_decl_gadt)),
+        ("DATA FAMILY ctype opt_datafam_kind_sig", checking(_decl_data)),
+        (
+            "data_or_newtype INSTANCE truectype constrs0 maybe_derivings",
+            checking(_decl_instance),
+        ),
+        (
+            "data_or_newtype INSTANCE truectype optkind gadtlist maybe_derivings",
+            checking(_decl_typ),
+        ),
+        ("CLASS ctype fds optcbody", checking(_decl_class)),
+        ("INSTANCE optoverlap ctype optvaldefs", checking(_decl_optoverlap)),
+        (
+            "DERIVING deriv_standalone_strategy INSTANCE optoverlap ctype",
+            checking(_decl_deriving),
+        ),
+        (
+            "DEFAULT OPAREN typelist CPAREN",
+            (default_, opened, typelist, close) => DefaultDecl(
+                default_ <^^> close <** [default_, opened, *typelist[1], close],
+                typelist[0],
+            ),
+        ),
+        ("exp0", checking(_decl_splice)),
+        (
+            "FOREIGN IMPORT callconv safety fspec",
+            (foreign_, import_, callconv, safety, fspec) => ForImp(
+                nIS(foreign_) <++> fspec[2].ann <** [foreign_, import_, *fspec[3]],
+                callconv,
+                safety,
+                fspec[0],
+                fspec[1],
+                fspec[2],
+            ),
+        ),
+        (
+            "FOREIGN EXPORT callconv fspec",
+            (foreign_, export_, callconv, fspec) => ForExp(
+                nIS(foreign_) <++> fspec[2].ann <** [foreign_, export_, *fspec[3]],
+                callconv,
+                fspec[0],
+                fspec[1],
+                fspec[2],
+            ),
+        ),
+        (
+            "P_RULES rules CPRAGMA",
+            (start, rules, close) => RulePragmaDecl(
+                start <^^> close <** [start, close], rules[::-1]
+            ),
+        ),
+        (
+            "P_DEPRECATED warndeprs CPRAGMA",
+            (start, warndeprs, close) => DeprPragmaDecl(
+                start <^^> close <** [start, *warndeprs[1], close], warndeprs[0][::-1]
+            ),
+        ),
+        (
+            "P_WARNING warndeprs CPRAGMA",
+            (start, warndeprs, close) => WarnPragmaDecl(
+                start <^^> close <** [start, *warndeprs[1], close], warndeprs[0][::-1]
+            ),
+        ),
+        (
+            "P_ANN annotation CPRAGMA",
+            (start, annotation, close) => AnnPragma(
+                start <^^> close <** [start, close], annotation
+            ),
+        ),
+        ("P_COMPLETE con_list opt_tyconsig CPRAGMA", _decl_complete),
+        ("decl", ident),
+    ],
+    "opt_datafam_kind_sig": [
+        ("", _absent),
+        (
+            "DCOLON kind",
+            (colons, kind) => Just(
+                KindSig(nIS(colons) <++> kind.ann <** [colons], kind)
+            ),
+        ),
+    ],
+    "opt_tyfam_kind_sig": [
+        ("", _absent),
+        (
+            "DCOLON kind",
+            (colons, kind) => Just(
+                KindSig(nIS(colons) <++> kind.ann <** [colons], kind)
+            ),
+        ),
+        (
+            "EQUALS ktyvar",
+            (equals, ktyvar) => Just(
+                TyVarSig(nIS(equals) <++> ktyvar.ann <** [equals], ktyvar)
+            ),
+        ),
+    ],
+    "opt_at_kind_inj_sig": [
+        ("", () => (nothing, nothing)),
+        (
+            "DCOLON kind",
+            (colons, kind) => (
+                Just(KindSig(nIS(colons) <++> kind.ann <** [colons], kind)),
+                nothing,
+            ),
+        ),
+        (
+            "EQUALS ktyvar injectivity_info",
+            (equals, ktyvar, injectivity) => (
+                Just(TyVarSig(nIS(equals) <++> ktyvar.ann <** [equals], ktyvar)),
+                Just(injectivity),
+            ),
+        ),
+    ],
+    "opt_at_kind_inj_sig2": [
+        ("", () => (nothing, nothing, nothing)),
+        (
+            "DCOLON kind",
+            (colons, kind) => (
+                Just(KindSig(nIS(colons) <++> kind.ann <** [colons], kind)),
+                nothing,
+                nothing,
+            ),
+        ),
+        (
+            "EQUALS truectype opt_injectivity_info",
+            (equals, typ, injectivity) => (nothing, Just((equals, typ)), injectivity),
+        ),
+    ],
+    "role_annot": [
+        (
+            "TYPE ROLE otycon roles",
+            checking(
+                (p, type_, role_, otycon, roles) => mkRoleAnnotDecl(
+                    p, type_, role_, otycon, roles[::-1]
+                )
+            ),
+        ),
+    ],
+    "roles": [
+        ("", _none),
+        ("roles role", _more),
+    ],
+    "role": [
+        ("VARID", var => (Just(var.unLoc.value), nIS(var.loc))),
+        ("UNDERSCORE", hole => (nothing, nIS(hole))),
+    ],
+    "optoverlap": [
+        ("P_OVERLAP CPRAGMA", (start, close) => Just(Overlap(nIS(start)))),
+        ("P_OVERLAPS CPRAGMA", (start, close) => Just(Overlaps(nIS(start)))),
+        ("P_OVERLAPPING CPRAGMA", (start, close) => Just(Overlapping(nIS(start)))),
+        ("P_OVERLAPPABLE CPRAGMA", (start, close) => Just(Overlappable(nIS(start)))),
+        ("P_INCOHERENT CPRAGMA", (start, close) => Just(Incoherent(nIS(start)))),
+        ("P_NO_OVERLAP CPRAGMA", (start, close) => Just(NoOverlap(nIS(start)))),
+        ("", _absent),
+    ],
+    "where_type_family": [
+        ("", _absent),
+        (
+            "WHERE ty_fam_inst_eqn_list",
+            (where_, ty_fam_inst_eqn_list) => Just((ty_fam_inst_eqn_list, where_)),
+        ),
+    ],
+    "ty_fam_inst_eqn_list": [
+        (
+            "OCURLY ty_fam_inst_eqns CCURLY",
+            (opened, ty_fam_inst_eqns, close) => ty_fam_inst_eqns,
+        ),
+        (
+            "open ty_fam_inst_eqns close",
+            (opened, ty_fam_inst_eqns, close) => ty_fam_inst_eqns,
+        ),
+    ],
+    "ty_fam_inst_eqns": [
+        (
+            "ty_fam_inst_eqns SEMI ty_fam_inst_eqn",
+            (ty_fam_inst_eqns, semi, ty_fam_inst_eqn) => [
+                *ty_fam_inst_eqns,
+                ty_fam_inst_eqn,
+            ],
+        ),
+        ("ty_fam_inst_eqns SEMI", (ty_fam_inst_eqns, semi) => ty_fam_inst_eqns),
+        ("ty_fam_inst_eqn", _one),
+        ("", _none),
+    ],
+    "ty_fam_inst_eqn": [
+        (
+            "truectype EQUALS truectype",
+            requiring(
+                TypeFamilies,
+                (typ1, equals, typ2) => TypeEqn(
+                    typ1.ann <++> typ2.ann <** [equals], typ1, typ2
+                ),
+            ),
+        ),
+    ],
+    "data_or_newtype": [
+        ("DATA", _keyword(DataType)),
+        ("NEWTYPE", _keyword(NewType)),
+    ],
+    "typelist": [
+        ("types", checking(_typelist)),
+        ("truetype", _first),
+        ("", () => ([], [])),
+    ],
+    "decls": [
+        ("optsemis decls1 optsemis", checking(_decls)),
+        ("optsemis", semis => ([], semis[::-1])),
+    ],
+    "decls1": [
+        ("decls1 semis decl", _nextAfter),
+        ("decl", _first),
+    ],
+    "decl": [
+        ("signdecl", ident),
+        ("fixdecl", ident),
+        ("valdef", ident),
+        ("pat_syn", ident),
+        ("pattern_synonym_sig", ident),
+    ],
+    "decllist": [
+        (
+            "OCURLY decls CCURLY",
+            (opened, decls, close) => BDecls(
+                opened <^^> close <** [opened, *decls[1], close], decls[0]
+            ),
+        ),
+        ("open decls close", _decllist),
+    ],
+    "signdecl": [
+        ("signdecl0", ident),
+        ("specinldecl", ident),
+    ],
+    "signdecl0": [
+        ("exp0b DCOLON truectype", checking(_signdecl)),
+        ("exp0b COMMA vars DCOLON truectype", checking(_signdecl_exp)),
+    ],
+    "specinldecl": [
+        (
+            "P_INLINE activation qvar CPRAGMA",
+            (start, activation, name, close) => InlineSig(
+                start.loc <^^> close <** [start.loc, close],
+                start.unLoc.value,
+                activation,
+                name,
+            ),
+        ),
+        (
+            "P_INLINE_CONLIKE activation qvar CPRAGMA",
+            (start, activation, name, close) => InlineConlikeSig(
+                start <^^> close <** [start, close], activation, name
+            ),
+        ),
+        (
+            "P_SPECIALISE activation qvar DCOLON sigtypes CPRAGMA",
+            (start, activation, name, colons, sigtypes, close) => SpecSig(
+                start <^^> close <** [start, colons, *sigtypes[1], close],
+                activation,
+                name,
+                sigtypes[0],
+            ),
+        ),
+        (
+            "P_SPECIALISE_INLINE activation qvar DCOLON sigtypes CPRAGMA",
+            (start, activation, name, colons, sigtypes, close) => SpecInlineSig(
+                start.loc <^^> close <** [start.loc, colons, *sigtypes[1], close],
+                start.unLoc.value,
+                activation,
+                name,
+                sigtypes[0],
+            ),
+        ),
+        ("P_SPECIALISE INSTANCE ctype CPRAGMA", checking(_specinldecl)),
+        (
+            "P_MINIMAL name_boolformula CPRAGMA",
+            (start, name_boolformula, close) => MinimalPragma(
+                start <^^> close <** [start, close], name_boolformula
+            ),
+        ),
+    ],
+    "sigtypes": [
+        ("sigtype", _first),
+        ("sigtype COMMA sigtypes", _before),
+    ],
+    "sigtype": [
+        (
+            "ctype",
+            checking(
+                (p, typ) => checkType(p, mkTyForall(typ.ann, nothing, nothing, typ))
+            ),
+        ),
+    ],
+    "name_boolformula": [
+        ("name_boolformula1", Just),
+        ("", _absent),
+    ],
+    "name_boolformula1": [
+        ("name_boolformula_and", ident),
+        (
+            "name_boolformula_and BAR name_boolformula1",
+            (name_boolformula_and, bar, name_boolformula) => OrFormula(
+                name_boolformula_and.ann <++> name_boolformula.ann <** [bar],
+                [name_boolformula_and, name_boolformula],
+            ),
+        ),
+    ],
+    "name_boolformula_and": [
+        ("name_boolformula_atom", ident),
+        (
+            "name_boolformula_atom COMMA name_boolformula_and",
+            (name_boolformula_atom, comma, name_boolformula_and) => AndFormula(
+                name_boolformula_atom.ann <++> name_boolformula_and.ann <** [comma],
+                [name_boolformula_atom, name_boolformula_and],
+            ),
+        ),
+    ],
+    "name_boolformula_atom": [
+        (
+            "OPAREN name_boolformula1 CPAREN",
+            (opened, name_boolformula, close) => ParenFormula(
+                opened <^^> close <** [opened, close], name_boolformula
+            ),
+        ),
+        ("var", _over(VarFormula)),
+    ],
+    "binds": [
+        ("decllist", ident),
+        (
+            "OCURLY ipbinds CCURLY",
+            (opened, ipbinds, close) => IPBinds(
+                opened <^^> close <** ipbinds[1], ipbinds[0]
+            ),
+        ),
+        ("open ipbinds close", _binds),
+    ],
+    "vars": [
+        ("vars COMMA var", _nextOver),
+        ("qvar", checking(_vars)),
+    ],
+    "callconv": [
+        ("STDCALL", _keyword(StdCall)),
+        ("CCALL", _keyword(CCall)),
+        ("CPLUSPLUS", _keyword(CPlusPlus)),
+        ("DOTNET", _keyword(DotNet)),
+        ("JVM", _keyword(Jvm)),
+        ("JS", _keyword(Js)),
+        ("JAVASCRIPT", _keyword(JavaScript)),
+        ("CAPI", _keyword(CApi)),
+    ],
+    "safety": [
+        ("SAFE", safe_ => Just(PlaySafe(nIS(safe_), False))),
+        ("UNSAFE", unsafe_ => Just(PlayRisky(nIS(unsafe_)))),
+        ("THREADSAFE", threadsafe_ => Just(PlaySafe(nIS(threadsafe_), True))),
+        (
+            "INTERRUPTIBLE",
+            interruptible_ => Just(PlayInterruptible(nIS(interruptible_))),
+        ),
+        ("", _absent),
+    ],
+    "fspec": [
+        (
+            "STRING var_no_safety DCOLON truedtype",
+            (text, var_no_safety, colons, typ) => (
+                Just(text.unLoc.value[0]),
+                var_no_safety,
+                typ,
+                [text.loc, colons],
+            ),
+        ),
+        (
+            "var_no_safety DCOLON truedtype",
+            (var_no_safety, colons, typ) => (nothing, var_no_safety, typ, [colons]),
+        ),
+    ],
+    "rules": [
+        ("rules SEMI rule", (rules, semi, rule) => [rule, *rules]),
+        ("rules SEMI", (rules, semi) => rules),
+        ("rule", _one),
+        ("", _none),
+    ],
+    "rule": [
+        ("STRING activation ruleforall exp0 EQUALS trueexp", checking(_rule)),
+    ],
+    "activation": [
+        ("", _absent),
+        (
+            "OSQUARE INT CSQUARE",
+            (opened, n, close) => Just(
+                ActiveFrom(
+                    opened <^^> close <** [opened, n.loc, close], n.unLoc.value[0]
+                )
+            ),
+        ),
+        (
+            "OSQUARE TILDE INT CSQUARE",
+            (opened, tilde, n, close) => Just(
+                ActiveUntil(
+                    opened <^^> close <** [opened, tilde, n.loc, close], n.unLoc.value[0]
+                )
+            ),
+        ),
+    ],
+    "ruleforall": [
+        ("", () => (nothing, [])),
+        (
+            "FORALL rulevars DOT",
+            (forall_, rulevars, dot) => (Just(rulevars), [forall_, dot]),
+        ),
+    ],
+    "rulevars": [
+        ("rulevar", _one),
+        ("rulevar rulevars", (rulevar, rulevars) => [rulevar, *rulevars]),
+    ],
+    "rulevar": [
+        ("varid", _over(RuleVar)),
+        (
+            "OPAREN varid DCOLON truectype CPAREN",
+            (opened, name, colons, typ, close) => TypedRuleVar(
+                opened <^^> close <** [opened, colons, close], name, typ
+            ),
+        ),
+    ],
+    "warndeprs": [
+        (
+            "warndeprs SEMI warndepr",
+            (warndeprs, semi, warndepr) => (
+                [warndepr[0], *warndeprs[0]],
+                [*warndeprs[1], semi, *warndepr[1]],
+            ),
+        ),
+        ("warndeprs SEMI", (warndeprs, semi) => (warndeprs[0], [*warndeprs[1], semi])),
+        ("warndepr", warndepr => ([warndepr[0]], warndepr[1])),
+        ("", () => ([], [])),
+    ],
+    "warndepr": [
+        (
+            "namevars STRING",
+            (namevars, text) => (
+                (namevars[0], text.unLoc.value[0]),
+                [*namevars[1], text.loc],
+            ),
+        ),
+    ],
+    "namevars": [
+        ("namevar", _first),
+        ("namevar COMMA namevars", _before),
+    ],
+    "namevar": [
+        ("con", ident),
+        ("var", ident),
+    ],
+    "annotation": [
+        ("TYPE conid aexp", checking(_annotation)),
+        ("MODULE aexp", checking(_annotation_module)),
+        ("namevar aexp", checking(_annotation_namevar)),
+    ],
+    "truedtype": [
+        ("dtype", checking(checkType)),
+    ],
+    "dtype": [
+        ("dtype_(STAR, NEVER)", ident),
+    ],
+    "dtype_(ostar, kstar)": [
+        ("btype_(ostar, kstar)", splitTilde),
+        (
+            "btype_(ostar, kstar) qtyconop dtype_(ostar, kstar)",
+            (typ1, qtyconop, typ2) => TyInfix(joined(typ1, typ2), typ1, qtyconop, typ2),
+        ),
+        (
+            "btype_(ostar, kstar) qtyvarop_(ostar) dtype_(ostar, kstar)",
+            (typ1, qtyvarop, typ2) => TyInfix(
+                joined(typ1, typ2), typ1, UnpromotedName(qtyvarop.ann, qtyvarop), typ2
+            ),
+        ),
+        (
+            "btype_(ostar, kstar) RARROW ctype_(ostar, kstar)",
+            (typ1, arrow, typ2) => TyFun(
+                joined(typ1, typ2) <** [arrow], splitTilde(typ1), typ2
+            ),
+        ),
+    ],
+    "truetype": [
+        ("type", checking(checkType)),
+    ],
+    "type": [
+        ("type_(STAR, NEVER)", ident),
+    ],
+    "type_(ostar, kstar)": [
+        ("ivar DCOLON dtype_(ostar, kstar)", _type),
+        ("dtype_(ostar, kstar)", ident),
+    ],
+    "truebtype": [
+        ("btype", checking((p, typ) => checkType(p, splitTilde(typ)))),
+    ],
+    "trueatype": [
+        ("atype", checking(checkType)),
+    ],
+    "btype": [
+        ("btype_(STAR, NEVER)", ident),
+    ],
+    "btype_(ostar, kstar)": [
+        (
+            "btype_(ostar, kstar) atype_(ostar, kstar)",
+            (typ1, typ2) => TyApp(joined(typ1, typ2), typ1, typ2),
+        ),
+        ("atype_(ostar, kstar)", ident),
+    ],
+    "atype": [
+        ("atype_(STAR, NEVER)", ident),
+    ],
+    "atype_(ostar, kstar)": [
+        ("kstar", _keyword(TyStar)),
+        ("gtycon_(ostar)", _over(TyCon)),
+        ("tyvar", checking(checkTyVar)),
+        (
+            "strict_mark atype",
+            (strict_mark, typ) => bangType(strict_mark[0], strict_mark[1], typ),
+        ),
+        (
+            "OPAREN types_(ostar, kstar) CPAREN",
+            (opened, types, close) => TyTuple(
+                opened <^^> close <** [opened, *types[1][::-1], close],
+                Boxed(),
+                types[0][::-1],
+            ),
+        ),
+        (
+            "OHASH types_bars2(ostar, kstar) CHASH",
+            (opened, types_bars2, close) => TyUnboxedSum(
+                opened <^^> close <** [opened, *types_bars2[1][::-1], close],
+                types_bars2[0][::-1],
+            ),
+        ),
+        (
+            "OHASH types1_(ostar, kstar) CHASH",
+            (opened, types, close) => TyTuple(
+                opened <^^> close <** [opened, *types[1][::-1], close],
+                Unboxed(),
+                types[0][::-1],
+            ),
+        ),
+        (
+            "OSQUARE type_(ostar, kstar) CSQUARE",
+            (opened, typ, close) => TyList(opened <^^> close <** [opened, close], typ),
+        ),
+        (
+            "OPARR type_(ostar, kstar) CPARR",
+            (opened, typ, close) => TyParArray(
+                opened <^^> close <** [opened, close], typ
+            ),
+        ),
+        (
+            "OPAREN ctype_(ostar, kstar) CPAREN",
+            (opened, typ, close) => TyParen(opened <^^> close <** [opened, close], typ),
+        ),
+        (
+            "OPAREN ctype_(ostar, kstar) DCOLON kind CPAREN",
+            (opened, typ, colons, kind, close) => TyKind(
+                opened <^^> close <** [opened, colons, close], typ, kind
+            ),
+        ),
+        ("OSPLICE trueexp CPAREN", _atype),
+        ("OTSPLICE trueexp CPAREN", _atype_open),
+        (
+            "IDSPLICE",
+            splice => TySplice(
+                nIS(splice.loc), IdSplice(nIS(splice.loc), splice.unLoc.value)
+            ),
+        ),
+        (
+            "TIDSPLICE",
+            splice => TySplice(
+                nIS(splice.loc), TIdSplice(nIS(splice.loc), splice.unLoc.value)
+            ),
+        ),
+        ("UNDERSCORE", hole => TyWildCard(nIS(hole), nothing)),
+        ("QUASIQUOTE", _literal(TyQuasiQuote)),
+        (
+            "ptype_(ostar, kstar)",
+            requiring(DataKinds, ptype => TyPromoted(ptype.ann, ptype)),
+        ),
+    ],
+    "ptype_(ostar, kstar)": [
+        (
+            "VARQUOTE gcon_nolist",
+            checking(
+                (p, quote, gcon_nolist) => PromotedCon(
+                    nIS(quote) <++> gcon_nolist.ann <** [quote],
+                    True,
+                    pexprToQName(p, gcon_nolist),
+                )
+            ),
+        ),
+        (
+            "VARQUOTE OSQUARE types1_(ostar, kstar) CSQUARE",
+            checking(
+                (p, quote, opened, types, close) => PromotedList(
+                    quote <^^> close <** [quote, *types[1][::-1], close],
+                    True,
+                    [checkType(p, t) for t in types[0]][::-1],
+                )
+            ),
+        ),
+        (
+            "OSQUARE types_(ostar, kstar) CSQUARE",
+            checking(
+                (p, opened, types, close) => PromotedList(
+                    opened <^^> close <** [opened, *types[1][::-1], close],
+                    False,
+                    [checkType(p, t) for t in types[0]][::-1],
+                )
+            ),
+        ),
+        (
+            "VARQUOTE OSQUARE CSQUARE",
+            (quote, opened, close) => PromotedList(
+                quote <^^> close <** [quote, close], True, []
+            ),
+        ),
+        (
+            "VARQUOTE OPAREN types1 CPAREN",
+            checking(
+                (p, quote, opened, types, close) => PromotedTuple(
+                    quote <^^> close <** [quote, *types[1][::-1], close],
+                    [checkType(p, t) for t in types[0]][::-1],
+                )
+            ),
+        ),
+        ("INT", _literal(PromotedInteger)),
+        ("STRING", _literal(PromotedString)),
+    ],
+    "strict_mark": [
+        ("strictness", strictness => (Just(strictness), nothing)),
+        ("unpackedness", unpackedness => (nothing, Just(unpackedness))),
+        (
+            "unpackedness strictness",
+            (unpackedness, strictness) => (Just(strictness), Just(unpackedness)),
+        ),
+    ],
+    "strictness": [
+        ("BANG", bang => (BangedTy, bang)),
+        ("TILDE", tilde => (LazyTy, tilde)),
+    ],
+    "unpackedness": [
+        (
+            "P_UNPACK CPRAGMA",
+            (start, close) => Unpack(nIS(start) <++> nIS(close) <** [start, close]),
+        ),
+        (
+            "P_NOUNPACK CPRAGMA",
+            (start, close) => NoUnpack(nIS(start) <++> nIS(close) <** [start, close]),
+        ),
+    ],
+    "gtycon": [
+        ("gtycon_(STAR)", ident),
+    ],
+    "gtycon_(ostar)": [
+        ("otycon_(ostar)", ident),
+        (
+            "OPAREN CPAREN",
+            (opened, close) => unit_tycon_name(opened <^^> close <** [opened, close]),
+        ),
+        (
+            "OPAREN RARROW CPAREN",
+            (opened, arrow, close) => fun_tycon_name(
+                opened <^^> close <** [opened, arrow, close]
+            ),
+        ),
+        (
+            "OSQUARE CSQUARE",
+            (opened, close) => list_tycon_name(opened <^^> close <** [opened, close]),
+        ),
+        (
+            "OPAREN commas CPAREN",
+            (opened, commas, close) => tuple_tycon_name(
+                opened <^^> close <** [opened, *commas[::-1], close],
+                Boxed(),
+                len(commas),
+            ),
+        ),
+        (
+            "OHASH CHASH",
+            (opened, close) => unboxed_singleton_tycon_name(
+                opened <^^> close <** [opened, close]
+            ),
+        ),
+        (
+            "OHASH commas CHASH",
+            (opened, commas, close) => tuple_tycon_name(
+                opened <^^> close <** [opened, *commas[::-1], close],
+                Unboxed(),
+                len(commas),
+            ),
+        ),
+    ],
+    "otycon": [
+        ("otycon_(STAR)", ident),
+    ],
+    "otycon_(ostar)": [
+        ("qconid", ident),
+        ("OPAREN gconsym CPAREN", _parenthesized),
+        ("OPAREN qvarsym_(ostar) CPAREN", _parenthesized),
+    ],
+    "qtyconop": [
+        ("qconop", _over(UnpromotedName)),
+        (
+            "VARQUOTE gconsym",
+            (quote, name) => PromotedName(nIS(quote) <++> name.ann <** [quote], name),
+        ),
+    ],
+    "truectype": [
+        ("ctype", checking(checkType)),
+    ],
+    "ctype": [
+        ("ctype_(STAR, NEVER)", ident),
+    ],
+    "ctype_(ostar, kstar)": [
+        (
+            "FORALL ktyvars DOT ctype_(ostar, kstar)",
+            (forall_, ktyvars, dot, typ) => mkTyForall(
+                nIS(forall_) <++> typ.ann <** [forall_, dot],
+                Just(ktyvars[0][::-1]),
+                nothing,
+                typ,
+            ),
+        ),
+        (
+            "context_(ostar, kstar) ctype_(ostar, kstar)",
+            (context, typ) => mkTyForall(
+                joined(context, typ), nothing, Just(context), typ
+            ),
+        ),
+        ("type_(ostar, kstar)", ident),
+    ],
+    "context": [
+        ("context_(STAR, NEVER)", ident),
+    ],
+    "context_(ostar, kstar)": [
+        ("btype_(ostar, kstar) DARROW", checking(_context)),
+    ],
+    "types": [
+        ("types_(STAR, NEVER)", ident),
+    ],
+    "types_(ostar, kstar)": [
+        ("types1_(ostar, kstar) COMMA ctype_(ostar, kstar)", _next),
+    ],
+    "types1": [
+        ("types1_(STAR, NEVER)", ident),
+    ],
+    "types1_(ostar, kstar)": [
+        ("ctype_(ostar, kstar)", _first),
+        ("types1_(ostar, kstar) COMMA ctype_(ostar, kstar)", _next),
+    ],
+    "types_bars2(ostar, kstar)": [
+        (
+            "ctype_(ostar, kstar) BAR ctype_(ostar, kstar)",
+            (typ1, bar, typ2) => ([typ2, typ1], [bar]),
+        ),
+        ("types_bars2(ostar, kstar) BAR ctype_(ostar, kstar)", _next),
+    ],
+    "ktyvars": [
+        (
+            "ktyvars ktyvar",
+            (ktyvars, ktyvar) => (
+                [ktyvar, *ktyvars[0]],
+                Just(ktyvars[1] <?+> ktyvar.ann),
+            ),
+        ),
+        ("", () => ([], nothing)),
+    ],
+    "ktyvar": [
+        ("tyvar", _over(UnkindedVar)),
+        (
+            "OPAREN tyvar DCOLON kind CPAREN",
+            (opened, name, colons, kind, close) => KindedVar(
+                opened <^^> close <** [opened, colons, close], name, kind
+            ),
+        ),
+    ],
+    "tyvars": [
+        (
+            "tyvars tyvar",
+            (tyvars, name) => ([name, *tyvars[0]], Just(tyvars[1] <?+> name.ann)),
+        ),
+        ("", () => ([], nothing)),
+    ],
+    "tyvars1": [
+        (
+            "tyvars tyvar",
+            (tyvars, name) => ([name, *tyvars[0]], tyvars[1] <?+> name.ann),
+        ),
+    ],
+    "fds": [
+        ("", () => ([], [], nothing)),
+        (
+            "BAR fds1",
+            requiring(
+                FunctionalDependencies,
+                (bar, fds) => (
+                    fds[0][::-1],
+                    [bar, *fds[1][::-1]],
+                    Just(nIS(bar) <++> fds[2]),
+                ),
+            ),
+        ),
+    ],
+    "fds1": [
+        ("fds1 COMMA fd", _nextOver),
+        ("fd", _firstOver),
+    ],
+    "fd": [
+        (
+            "tyvars RARROW tyvars1",
+            (tyvars1, arrow, tyvars2) => FunDep(
+                tyvars1[1] <?+> (nIS(arrow) <++> tyvars2[1]) <** [arrow],
+                tyvars1[0][::-1],
+                tyvars2[0][::-1],
+            ),
+        ),
+    ],
+    "gadtlist": [
+        (
+            "WHERE OCURLY gadtconstrs1 CCURLY",
+            checking(
+                (p, where_, opened, gadtconstrs, close) => (
+                    gadtconstrs[0],
+                    [where_, opened, *gadtconstrs[1], close],
+                    Just(where_ <^^> close),
+                )
+            ),
+        ),
+        (
+            "WHERE open gadtconstrs1 close",
+            checking(
+                (p, where_, opened, gadtconstrs, close) => (
+                    gadtconstrs[0],
+                    [where_, opened, *gadtconstrs[1], close],
+                    Just(where_ <^^> close),
+                )
+            ),
+        ),
+        ("", requiring(EmptyDataDecls, () => ([], [], nothing))),
+    ],
+    "gadtconstrs1": [
+        (
+            "optsemis gadtconstrs optsemis",
+            (semis1, gadtconstrs, semis2) => (
+                gadtconstrs[0],
+                [*semis1[::-1], *gadtconstrs[1], *semis2[::-1]],
+            ),
+        ),
+    ],
+    "gadtconstrs": [
+        (
+            "gadtconstrs semis gadtconstr",
+            (gadtconstrs, semis, gadtconstr) => (
+                [*gadtconstr, *gadtconstrs[0]],
+                [*gadtconstrs[1], *semis[::-1]],
+            ),
+        ),
+        ("gadtconstr", gadtconstr => (gadtconstr, [])),
+    ],
+    "gadtconstr": [
+        ("qcon DCOLON truectype", checking(_gadtconstr)),
+        (
+            "qcon DCOLON context OCURLY fielddecls CCURLY RARROW truectype",
+            checking(_gadtconstr_name),
+        ),
+        (
+            "qcon DCOLON OCURLY fielddecls CCURLY RARROW truectype",
+            checking(_gadtconstr_colons),
+        ),
+    ],
+    "constrs0": [
+        (
+            "EQUALS constrs",
+            (equals, constrs) => (
+                constrs[0],
+                [equals, *constrs[1][::-1]],
+                Just(nIS(equals) <++> constrs[2]),
+            ),
+        ),
+    ],
+    "constrs": [
+        ("constrs BAR constr", _nextOver),
+        ("constr", _firstOver),
+    ],
+    "constr": [
+        ("forall context constr1", checking(_constr)),
+        (
+            "forall constr1",
+            (forall, constr) => QualConDecl(
+                forall[2] <?+> constr.ann <** forall[1], forall[0], nothing, constr
+            ),
+        ),
+    ],
+    "forall": [
+        (
+            "FORALL ktyvars DOT",
+            requiring(
+                ExistentialQuantification,
+                (forall_, ktyvars, dot) => (
+                    Just(ktyvars[0]),
+                    [forall_, dot],
+                    Just(forall_ <^^> dot),
+                ),
+            ),
+        ),
+        ("", () => (nothing, [], nothing)),
+    ],
+    "constr1": [
+        ("scontype", scontype => ConDecl(scontype[2], scontype[0], scontype[1])),
+        (
+            "truebtype conop truebtype",
+            (typ1, conop, typ2) => InfixConDecl(joined(typ1, typ2), typ1, conop, typ2),
+        ),
+        ("qcon OCURLY CCURLY", checking(_constr_name)),
+        ("qcon OCURLY fielddecls CCURLY", checking(_constr_open)),
+    ],
+    "scontype": [
+        ("btype", checking(_scontype)),
+    ],
+    "fielddecls": [
+        ("fielddecls COMMA fielddecl", _next),
+        ("fielddecl", _first),
+    ],
+    "fielddecl": [
+        (
+            "vars DCOLON truectype",
+            (vars_, colons, typ) => FieldDecl(
+                vars_[2] <++> typ.ann <** [*vars_[1][::-1], colons], vars_[0][::-1], typ
+            ),
+        ),
+    ],
+    "maybe_derivings": [
+        ("", _none),
+        ("derivings", ident),
+    ],
+    "derivings": [
+        ("derivings deriving", _more),
+        ("deriving", _one),
+    ],
+    "deriving": [
+        (
+            "DERIVING deriv_clause_types",
+            (deriving_, deriv_clause_types) => Deriving(
+                deriving_ <^^> deriv_clause_types[1] <** [
+                    deriving_,
+                    *deriv_clause_types[2],
+                ],
+                nothing,
+                deriv_clause_types[0],
+            ),
+        ),
+        (
+            "DERIVING deriv_strategy_no_via deriv_clause_types",
+            (deriving_, deriv_strategy_no_via, deriv_clause_types) => Deriving(
+                deriving_ <^^> deriv_clause_types[1] <** [
+                    deriving_,
+                    *deriv_clause_types[2],
+                ],
+                Just(deriv_strategy_no_via),
+                deriv_clause_types[0],
+            ),
+        ),
+        (
+            "DERIVING deriv_clause_types deriv_strategy_via",
+            (deriving_, deriv_clause_types, deriv_strategy_via) => Deriving(
+                deriving_ <^^> deriv_clause_types[1] <** [
+                    deriving_,
+                    *deriv_clause_types[2],
+                ],
+                Just(deriv_strategy_via),
+                deriv_clause_types[0],
+            ),
+        ),
+    ],
+    "dclasses": [
+        ("types1", checking(_dclasses)),
+    ],
+    "qtycls1": [
+        ("qconid", _over(IHCon)),
+    ],
+    "deriv_clause_types": [
+        (
+            "qtycls1",
+            name => (
+                [IRule(name.ann, nothing, nothing, name)],
+                name.ann.srcInfoSpan,
+                [],
+            ),
+        ),
+        ("OPAREN CPAREN", (opened, close) => ([], close, [opened, close])),
+        ("OPAREN dclasses CPAREN", _deriv_clause_types),
+    ],
+    "kind": [
+        ("kind1", requiring(KindSignatures)),
+    ],
+    "kind1": [
+        ("ctype_(NEVER, STAR)", checking(checkType)),
+    ],
+    "optkind": [
+        ("", () => (nothing, [])),
+        ("DCOLON kind", (colons, kind) => (Just(kind), [colons])),
+    ],
+    "opt_tyconsig": [
+        ("", _absent),
+        ("DCOLON gtycon", (colons, gtycon) => Just((colons, gtycon))),
+    ],
+    "optcbody": [
+        ("WHERE OCURLY cldecls CCURLY", checking(_optcbody)),
+        ("WHERE open cldecls close", checking(_optcbody_where)),
+        ("", () => (nothing, [], nothing)),
+    ],
+    "cldecls": [
+        ("optsemis cldecls1 optsemis", checking(_cldecls)),
+        ("optsemis", semis => ([], semis[::-1])),
+    ],
+    "cldecls1": [
+        ("cldecls1 semis cldecl", _nextAfter),
+        ("cldecl", _first),
+    ],
+    "cldecl": [
+        ("decl", _over(ClsDecl)),
+        ("atdecl", requiring(TypeFamilies)),
+        ("DEFAULT signdecl", checking(_cldecl)),
+    ],
+    "opt_family": [
+        ("", _none),
+        ("FAMILY", _one),
+    ],
+    "atdecl": [
+        ("DATA opt_family type opt_datafam_kind_sig", checking(_atdecl)),
+        ("TYPE type opt_at_kind_inj_sig2", checking(mkAssocType)),
+        ("TYPE FAMILY type opt_at_kind_inj_sig", checking(_atdecl_type)),
+        (
+            "TYPE INSTANCE ty_fam_inst_eqn",
+            (type_, instance_, ty_fam_inst_eqn) => ClsTyDef(
+                nIS(type_) <++> ty_fam_inst_eqn.ann <** [type_, instance_],
+                ty_fam_inst_eqn,
+            ),
+        ),
+    ],
+    "optvaldefs": [
+        ("WHERE OCURLY valdefs CCURLY", checking(_optvaldefs)),
+        ("WHERE open valdefs close", checking(_optvaldefs_where)),
+        ("", () => (nothing, [], nothing)),
+    ],
+    "valdefs": [
+        ("optsemis valdefs1 optsemis", checking(_valdefs)),
+        ("optsemis", semis => ([], semis[::-1])),
+    ],
+    "valdefs1": [
+        ("valdefs1 semis insvaldef", _nextAfter),
+        ("insvaldef", _first),
+    ],
+    "insvaldef": [
+        ("valdef", _over(InsDecl)),
+        ("atinst", requiring(TypeFamilies)),
+        ("specinldecl", _over(InsDecl)),
+        (
+            "signdecl0",
+            requiring(InstanceSigs, signdecl => InsDecl(signdecl.ann, signdecl)),
+        ),
+    ],
+    "atinst": [
+        (
+            "TYPE truedtype EQUALS truectype",
+            checking(
+                (p, type_, typ1, equals, typ2) => InsType(
+                    nIS(type_) <++> typ2.ann <** [type_, equals], typ1, typ2
+                )
+            ),
+        ),
+        ("data_or_newtype truectype constrs0 maybe_derivings", checking(_atinst)),
+        (
+            "data_or_newtype truectype optkind gadtlist maybe_derivings",
+            checking(_atinst_new),
+        ),
+    ],
+    "valdef": [
+        (
+            "exp0b optsig rhs optwhere",
+            checking(
+                (p, exp, optsig, rhs, binds) => checkValDef(
+                    p,
+                    joined(exp, rhs) <+?> annOf(binds[0]) <** binds[1],
+                    exp,
+                    optsig,
+                    rhs,
+                    binds[0],
+                )
+            ),
+        ),
+        ("BANG aexp rhs optwhere", checking(_valdef)),
+    ],
+    "optwhere": [
+        ("WHERE binds", (where_, binds) => (Just(binds), [where_])),
+        ("", () => (nothing, [])),
+    ],
+    "optsig": [
+        (
+            "DCOLON truectype",
+            requiring(ScopedTypeVariables, (colons, typ) => Just((typ, colons))),
+        ),
+        ("", _absent),
+    ],
+    "rhs": [
+        (
+            "EQUALS trueexp",
+            (equals, exp) => UnGuardedRhs(nIS(equals) <++> exp.ann <** [equals], exp),
+        ),
+        ("gdrhs", gdrhs => GuardedRhss(gdrhs[1], gdrhs[0][::-1])),
+    ],
+    "gdrhs": [
+        ("gdrhs gdrh", (gdrhs, gdrh) => ([gdrh, *gdrhs[0]], gdrhs[1] <++> gdrh.ann)),
+        ("gdrh", gdrh => ([gdrh], gdrh.ann)),
+    ],
+    "gdrh": [
+        ("BAR quals EQUALS trueexp", checking(_gdrh)),
+    ],
+    "trueexp": [
+        ("exp", checking(checkExpr)),
+    ],
+    "exp": [
+        (
+            "exp0b DCOLON truectype",
+            (exp, colons, typ) => ExpTypeSig(joined(exp, typ) <** [colons], exp, typ),
+        ),
+        ("exp0", ident),
+        ("exp0b qop", (exp, qop) => PostOp(joined(exp, qop), exp, qop)),
+        (
+            "exp0b LTAIL exp",
+            (exp1, tail, exp2) => LeftArrApp(joined(exp1, exp2) <** [tail], exp1, exp2),
+        ),
+        (
+            "exp0b RTAIL exp",
+            (exp1, tail, exp2) => RightArrApp(joined(exp1, exp2) <** [tail], exp1, exp2),
+        ),
+        (
+            "exp0b LLTAIL exp",
+            (exp1, tail, exp2) => LeftArrHighApp(
+                joined(exp1, exp2) <** [tail], exp1, exp2
+            ),
+        ),
+        (
+            "exp0b RRTAIL exp",
+            (exp1, tail, exp2) => RightArrHighApp(
+                joined(exp1, exp2) <** [tail], exp1, exp2
+            ),
+        ),
+    ],
+    "exp0": [
+        ("exp0a", ident),
+        ("exp0b", ident),
+    ],
+    "exp0a": [
+        (
+            "exp0b qop exp10a",
+            (exp, qop, exp1) => InfixApp(joined(exp, exp1), exp, qop, exp1),
+        ),
+        ("exp10a", ident),
+    ],
+    "exp0b": [
+        (
+            "exp0b qop exp10b",
+            (exp, qop, exp1) => InfixApp(joined(exp, exp1), exp, qop, exp1),
+        ),
+        ("exp10b", ident),
+    ],
+    "exp10a": [
+        ("expblocka", ident),
+        (
+            "fexp expblocka",
+            requiring(
+                BlockArguments,
+                (func, expblocka) => App(joined(func, expblocka), func, expblocka),
+            ),
+        ),
+    ],
+    "expblocka": [
+        (
+            "BACKSLASH apats RARROW exp",
+            (slash, apats, arrow, exp) => Lambda(
+                nIS(slash) <++> exp.ann <** [slash, arrow], apats[::-1], exp
+            ),
+        ),
+        (
+            "LET binds IN exp",
+            (let_, binds, in_, exp) => Let(
+                nIS(let_) <++> exp.ann <** [let_, in_], binds, exp
+            ),
+        ),
+        (
+            "IF exp optlayoutsemi THEN exp optlayoutsemi ELSE exp",
+            (if_, exp1, semi1, then_, exp2, semi2, else_, exp3) => If(
+                nIS(if_) <++> exp3.ann <** [if_, *semi1, then_, *semi2, else_],
+                exp1,
+                exp2,
+                exp3,
+            ),
+        ),
+        (
+            "IF ifaltslist",
+            requiring(
+                MultiWayIf,
+                (if_, ifaltslist) => MultiIf(
+                    nIS(if_) <++> ifaltslist[1] <** [if_, *ifaltslist[2]], ifaltslist[0]
+                ),
+            ),
+        ),
+        (
+            "PROC apat RARROW exp",
+            (proc_, apat, arrow, exp) => Proc(
+                nIS(proc_) <++> exp.ann <** [proc_, arrow], apat, exp
+            ),
+        ),
+        ("exppragma", ident),
+    ],
+    "optlayoutsemi": [
+        ("SEMI", requiring(DoAndIfThenElse, semi => [semi])),
+        ("", _none),
+    ],
+    "opthsxsemi": [
+        ("SEMI", _one),
+        ("", _none),
+    ],
+    "exp10b": [
+        ("expblockb", ident),
+        (
+            "MINUS fexp",
+            (minus, func) => NegApp(nIS(minus) <++> func.ann <** [minus], func),
+        ),
+        ("fexp", ident),
+    ],
+    "expblockb": [
+        (
+            "CASE exp OF altslist",
+            (case_, exp, of_, altslist) => Case(
+                nIS(case_) <++> altslist[1] <** [case_, of_, *altslist[2]],
+                exp,
+                altslist[0],
+            ),
+        ),
+        (
+            "BACKSLASH CASE altslist",
+            requiring(
+                LambdaCase,
+                (slash, case_, altslist) => LCase(
+                    nIS(slash) <++> altslist[1] <** [slash, case_, *altslist[2]],
+                    altslist[0],
+                ),
+            ),
+        ),
+        (
+            "DO stmtlist",
+            (do_, stmtlist) => Do(
+                nIS(do_) <++> stmtlist[1] <** [do_, *stmtlist[2]], stmtlist[0]
+            ),
+        ),
+        (
+            "MDO stmtlist",
+            (mdo_, stmtlist) => MDo(
+                nIS(mdo_) <++> stmtlist[1] <** [mdo_, *stmtlist[2]], stmtlist[0]
+            ),
+        ),
+    ],
+    "exppragma": [
+        (
+            "P_CORE STRING CPRAGMA exp",
+            (start, text, close, exp) => CorePragma(
+                nIS(start) <++> exp.ann <** [text.loc, close], text.unLoc.value[0], exp
+            ),
+        ),
+        (
+            "P_SCC STRING CPRAGMA exp",
+            (start, text, close, exp) => SCCPragma(
+                nIS(start) <++> exp.ann <** [text.loc, close], text.unLoc.value[0], exp
+            ),
+        ),
+        (
+            "P_GENERATED STRING INT COLON INT MINUS INT COLON INT CPRAGMA exp",
+            (start, text, n1, colon1, n2, minus, n3, colon2, n4, close, exp) => GenPragma(
+                nIS(start) <++> exp.ann <** [
+                    start,
+                    text.loc,
+                    n1.loc,
+                    colon1,
+                    n2.loc,
+                    minus,
+                    n3.loc,
+                    colon2,
+                    n4.loc,
+                    close,
+                ],
+                text.unLoc.value[0],
+                (n1.unLoc.value[0], n2.unLoc.value[0]),
+                (n3.unLoc.value[0], n4.unLoc.value[0]),
+                exp,
+            ),
+        ),
+    ],
+    "fexp": [
+        ("fexp aexp", (func, arg) => App(joined(func, arg), func, arg)),
+        (
+            "fexp expblockb",
+            requiring(
+                BlockArguments,
+                (func, expblockb) => App(joined(func, expblockb), func, expblockb),
+            ),
+        ),
+        ("aexp", ident),
+    ],
+    "apats": [
+        ("apats apat", _more),
+        ("apat", _one),
+    ],
+    "apat": [
+        ("aexp", checking(checkPattern)),
+        (
+            "BANG aexp",
+            checking(
+                (p, bang, arg) => checkPattern(
+                    p, BangPat(nIS(bang) <++> arg.ann <** [bang], arg)
+                )
+            ),
+        ),
+    ],
+    "aexp": [
+        ("qvar AT aexp", checking(_aexp)),
+        ("qvar ATCOLON aexp", checking(_aexp_name)),
+        ("TILDE aexp", (tilde, arg) => IrrPat(nIS(tilde) <++> arg.ann <** [tilde], arg)),
+        ("TYPEAPP trueatype", (at, typ) => TypeApp(nIS(at) <++> typ.ann <** [at], typ)),
+        ("aexp1", ident),
+    ],
+    "aexp1": [
+        ("aexp1 OCURLY CCURLY", checking(_record)),
+        ("aexp1 OCURLY fbinds CCURLY", checking(_record_fields)),
+        ("aexp2", ident),
+    ],
+    "aexp2": [
+        ("ivar", _over(IPVar)),
+        ("overloaded_label", ident),
+        ("qvar", _over(Var)),
+        ("gcon", ident),
+        ("literal", _over(Lit)),
+        (
+            "OPAREN texp CPAREN",
+            (opened, exp, close) => Paren(opened <^^> close <** [opened, close], exp),
+        ),
+        ("OPAREN tup_exprs CPAREN", checking(_aexp_open)),
+        (
+            "OHASH texp CHASH",
+            (opened, exp, close) => TupleSection(
+                opened <^^> close <** [opened, close], Unboxed(), [Just(exp)]
+            ),
+        ),
+        ("OHASH tup_exprs CHASH", checking(_aexp_tup_exprs)),
+        (
+            "OSQUARE list CSQUARE",
+            (opened, make, close) => amap(
+                l => l <** [close], make(opened <^^> close <** [opened])
+            ),
+        ),
+        (
+            "OPARR parr CPARR",
+            (opened, make, close) => amap(
+                l => l <** [close], make(opened <^^> close <** [opened])
+            ),
+        ),
+        (
+            "OPAREN erpats CPAREN",
+            requiring(
+                RegularPatterns,
+                (opened, erpats, close) => Paren(
+                    opened <^^> close <** [opened, close], erpats
+                ),
+            ),
+        ),
+        (
+            "OBANANA exp CBANANA",
+            (opened, exp, close) => ArrOp(opened <^^> close <** [opened, close], exp),
+        ),
+        (
+            "OREGULAR sexps CREGULAR",
+            (opened, sexps, close) => SeqRP(
+                opened <^^> close <** [opened, *sexps[1][::-1], close], sexps[0][::-1]
+            ),
+        ),
+        (
+            "OREGULAR exp BAR quals CREGULAR",
+            (opened, exp, bar, quals, close) => GuardRP(
+                opened <^^> close <** [opened, bar, *quals[1], close],
+                exp,
+                quals[0][::-1],
+            ),
+        ),
+        ("xml", ident),
+        (
+            "IDSPLICE",
+            splice => SpliceExp(
+                nIS(splice.loc), IdSplice(nIS(splice.loc), splice.unLoc.value)
+            ),
+        ),
+        (
+            "TIDSPLICE",
+            splice => SpliceExp(
+                nIS(splice.loc), TIdSplice(nIS(splice.loc), splice.unLoc.value)
+            ),
+        ),
+        ("OSPLICE trueexp CPAREN", _aexp_exp),
+        ("OTSPLICE trueexp CPAREN", _aexp_close),
+        ("OEXP trueexp CQUOTE", _aexp2),
+        ("OTEXP trueexp CTQUOTE", _aexp3),
+        ("OPAT exp0 CQUOTE", checking(_aexp4)),
+        ("OTYPE truectype CQUOTE", _aexp_typ),
+        ("ODEC open topdecls close CQUOTE", _aexp_topdecls),
+        ("VARQUOTE OPAREN CPAREN", _aexp_quote),
+        ("VARQUOTE OSQUARE CSQUARE", _aexp5),
+        (
+            "VARQUOTE qvar",
+            (quote, name) => VarQuote(nIS(quote) <++> name.ann <** [quote], name),
+        ),
+        (
+            "VARQUOTE qcon",
+            (quote, name) => VarQuote(nIS(quote) <++> name.ann <** [quote], name),
+        ),
+        (
+            "TYPQUOTE tyvar",
+            (quote, name) => TypQuote(
+                nIS(quote) <++> name.ann <** [quote], UnQual(name.ann, name)
+            ),
+        ),
+        (
+            "TYPQUOTE gtycon",
+            (quote, gtycon) => TypQuote(nIS(quote) <++> gtycon.ann <** [quote], gtycon),
+        ),
+        ("QUASIQUOTE", _literal(QuasiQuote)),
+    ],
+    "tup_exprs": [
+        (
+            "texp commas_tup_tail",
+            (exp, commas_tup_tail) => (
+                commas_tup_tail[0],
+                STuple([Just(exp), *commas_tup_tail[1]]),
+            ),
+        ),
+        ("texp bars", (exp, bars) => (bars, SSum(0, len(bars), exp))),
+        (
+            "commas tup_tail",
+            (commas, tup_tail) => (
+                [*commas, *tup_tail[0]],
+                STuple([*[nothing for x in commas], *tup_tail[1]]),
+            ),
+        ),
+        (
+            "bars texp bars0",
+            (bars1, exp, bars2) => ([*bars1, *bars2], SSum(len(bars1), len(bars2), exp)),
+        ),
+    ],
+    "commas_tup_tail": [
+        (
+            "commas tup_tail",
+            (commas, tup_tail) => (
+                [*commas[::-1], *tup_tail[0]],
+                [*[nothing for x in commas[1:]], *tup_tail[1]],
+            ),
+        ),
+    ],
+    "tup_tail": [
+        (
+            "texp commas_tup_tail",
+            (exp, commas_tup_tail) => (
+                commas_tup_tail[0],
+                [Just(exp), *commas_tup_tail[1]],
+            ),
+        ),
+        ("texp", exp => ([], [Just(exp)])),
+        ("", () => ([], [nothing])),
+    ],
+    "commas": [
+        ("commas COMMA", _more),
+        ("COMMA", _one),
+    ],
+    "bars": [
+        ("bars BAR", _more),
+        ("BAR", _one),
+    ],
+    "bars0": [
+        ("bars", ident),
+        ("", _none),
+    ],
+    "texp": [
+        ("exp", ident),
+        ("qopm exp0", (qopm, exp) => PreOp(joined(qopm, exp), qopm, exp)),
+        (
+            "exp RARROW pat",
+            requiring(
+                ViewPatterns,
+                (exp, arrow, pat) => ViewPat(joined(exp, pat) <** [arrow], exp, pat),
+            ),
+        ),
+    ],
+    "sexps": [
+        ("sexps COMMA exp", _next),
+        ("exp", _first),
+    ],
+    "erpats": [
+        (
+            "exp BAR erpats",
+            (exp, bar, erpats) => EitherRP(joined(exp, erpats) <** [bar], exp, erpats),
+        ),
+        (
+            "exp BAR exp",
+            (exp1, bar, exp2) => EitherRP(joined(exp1, exp2) <** [bar], exp1, exp2),
+        ),
+    ],
+    "xml": [
+        (
+            "OTAG name attrs mattr CTAG children opthsxsemi OEND name CTAG",
+            checking(_xml),
+        ),
+        (
+            "OTAG name attrs mattr CEMPTY",
+            (start, name, attrs, mattr, close) => XETag(
+                start <^^> close <** [start, close], name, attrs[::-1], mattr
+            ),
+        ),
+        (
+            "OCODE exp CCODE",
+            (opened, exp, close) => XExpTag(opened <^^> close <** [opened, close], exp),
+        ),
+        (
+            "OCHILD children opthsxsemi OEND CCODE",
+            (opened, children, opthsxsemi, end, close) => XChildTag(
+                opened <^^> close <** [opened, *opthsxsemi, end, close], children[::-1]
+            ),
+        ),
+    ],
+    "children": [
+        ("children child", _more),
+        ("", _none),
+    ],
+    "child": [
+        ("PCDATA", _named(XPcdata)),
+        (
+            "ORPAT sexps CRPAT",
+            (opened, sexps, close) => XRPats(
+                opened <^^> close <** [*sexps[1], opened, close], sexps[0][::-1]
+            ),
+        ),
+        ("xml", ident),
+    ],
+    "name": [
+        (
+            "xmlname COLON xmlname",
+            (xmlname1, colon, xmlname2) => XDomName(
+                nIS(xmlname1.loc) <++> nIS(xmlname2.loc) <** [
+                    xmlname1.loc,
+                    colon,
+                    xmlname2.loc,
+                ],
+                xmlname1.unLoc,
+                xmlname2.unLoc,
+            ),
+        ),
+        ("xmlname", xmlname => XName(nIS(xmlname.loc), xmlname.unLoc)),
+    ],
+    "xmlname": [
+        ("VARID", var => Loc(var.loc, var.unLoc.value)),
+        ("CONID", con => Loc(con.loc, con.unLoc.value)),
+        ("DVARID", var => Loc(var.loc, mkDVar(var.unLoc.value))),
+        ("xmlkeyword", ident),
+    ],
+    "xmlkeyword": [
+        ("TYPE", _word("type")),
+        ("CLASS", _word("class")),
+        ("DATA", _word("data")),
+        ("FOREIGN", _word("foreign")),
+        ("EXPORT", _word("export")),
+        ("SAFE", _word("safe")),
+        ("UNSAFE", _word("unsafe")),
+        ("INTERRUPTIBLE", _word("interruptible")),
+        ("THREADSAFE", _word("threadsafe")),
+        ("STDCALL", _word("stdcall")),
+        ("CCALL", _word("ccall")),
+        ("CPLUSPLUS", _word("cplusplus")),
+        ("DOTNET", _word("dotnet")),
+        ("JVM", _word("jvm")),
+        ("JS", _word("js")),
+        ("JAVASCRIPT", _word("javascript")),
+        ("CAPI", _word("capi")),
+        ("AS", _word("as")),
+        ("BY", _word("by")),
+        ("CASE", _word("case")),
+        ("DEFAULT", _word("default")),
+        ("DERIVING", _word("deriving")),
+        ("DO", _word("do")),
+        ("ELSE", _word("else")),
+        ("FAMILY", _word("family")),
+        ("FORALL", _word("forall")),
+        ("GROUP", _word("group")),
+        ("HIDING", _word("hiding")),
+        ("IF", _word("if")),
+        ("IMPORT", _word("import")),
+        ("IN", _word("in")),
+        ("INFIX", _word("infix")),
+        ("INFIXL", _word("infixl")),
+        ("INFIXR", _word("infixr")),
+        ("INSTANCE", _word("instance")),
+        ("LET", _word("let")),
+        ("MDO", _word("mdo")),
+        ("MODULE", _word("module")),
+        ("NEWTYPE", _word("newtype")),
+        ("OF", _word("of")),
+        ("PROC", _word("proc")),
+        ("REC", _word("rec")),
+        ("THEN", _word("then")),
+        ("USING", _word("using")),
+        ("WHERE", _word("where")),
+        ("QUALIFIED", _word("qualified")),
+    ],
+    "attrs": [
+        ("attrs attr", _more),
+        ("", _none),
+    ],
+    "attr": [
+        (
+            "name EQUALS aexp",
+            (name, equals, arg) => XAttr(joined(name, arg) <** [equals], name, arg),
+        ),
+    ],
+    "mattr": [
+        ("aexp", Just),
+        ("", _absent),
+    ],
+    "list": [
+        ("texp", exp => l => List(l, [exp])),
+        ("lexps", lexps => l => List(l <** lexps[1][::-1], lexps[0][::-1])),
+        ("texp DOTDOT", (exp, dots) => l => EnumFrom(l <** [dots], exp)),
+        (
+            "texp COMMA exp DOTDOT",
+            (exp1, comma, exp2, dots) => l => EnumFromThen(
+                l <** [comma, dots], exp1, exp2
+            ),
+        ),
+        (
+            "texp DOTDOT exp",
+            (exp1, dots, exp2) => l => EnumFromTo(l <** [dots], exp1, exp2),
+        ),
+        (
+            "texp COMMA exp DOTDOT exp",
+            (exp1, comma, exp2, dots, exp3) => l => EnumFromThenTo(
+                l <** [comma, dots], exp1, exp2, exp3
+            ),
+        ),
+        (
+            "texp BAR pqualstmts",
+            (exp, bar, pqualstmts) => l => ParComp(
+                l <** [bar, *pqualstmts[1]], exp, pqualstmts[0][::-1]
+            ),
+        ),
+    ],
+    "lexps": [
+        ("lexps COMMA texp", _next),
+        ("texp COMMA texp", (exp1, comma, exp2) => ([exp2, exp1], [comma])),
+    ],
+    "pqualstmts": [
+        (
+            "pqualstmts BAR qualstmts",
+            (pqualstmts, bar, qualstmts) => (
+                [qualstmts[0][::-1], *pqualstmts[0]],
+                [*pqualstmts[1], bar, *qualstmts[1][::-1]],
+            ),
+        ),
+        ("qualstmts", qualstmts => ([qualstmts[0][::-1]], qualstmts[1][::-1])),
+    ],
+    "qualstmts": [
+        ("qualstmts COMMA qualstmt", _next),
+        ("qualstmt", _first),
+    ],
+    "qualstmt": [
+        ("transformqual", ident),
+        ("qual", _over(QualStmt)),
+    ],
+    "transformqual": [
+        (
+            "THEN trueexp",
+            (then_, exp) => ThenTrans(nIS(then_) <++> exp.ann <** [then_], exp),
+        ),
+        (
+            "THEN trueexp BY trueexp",
+            (then_, exp1, by_, exp2) => ThenBy(
+                nIS(then_) <++> exp2.ann <** [then_, by_], exp1, exp2
+            ),
+        ),
+        (
+            "THEN GROUP BY trueexp",
+            (then_, group_, by_, exp) => GroupBy(
+                nIS(then_) <++> exp.ann <** [then_, group_, by_], exp
+            ),
+        ),
+        (
+            "THEN GROUP USING trueexp",
+            (then_, group_, using_, exp) => GroupUsing(
+                nIS(then_) <++> exp.ann <** [then_, group_, using_], exp
+            ),
+        ),
+        (
+            "THEN GROUP BY trueexp USING trueexp",
+            (then_, group_, by_, exp1, using_, exp2) => GroupByUsing(
+                nIS(then_) <++> exp2.ann <** [then_, group_, by_, using_], exp1, exp2
+            ),
+        ),
+    ],
+    "quals": [
+        ("quals COMMA qual", _next),
+        ("qual", _first),
+    ],
+    "qual": [
+        (
+            "pat LARROW trueexp",
+            (pat, arrow, exp) => Generator(joined(pat, exp) <** [arrow], pat, exp),
+        ),
+        ("trueexp", _over(Qualifier)),
+        (
+            "LET binds",
+            (let_, binds) => LetStmt(nIS(let_) <++> binds.ann <** [let_], binds),
+        ),
+    ],
+    "parr": [
+        ("", () => l => ParArray(l, [])),
+        ("texp", exp => l => ParArray(l, [exp])),
+        ("lexps", lexps => l => ParArray(l <** lexps[1][::-1], lexps[0][::-1])),
+        (
+            "texp DOTDOT exp",
+            (exp1, dots, exp2) => l => ParArrayFromTo(l <** [dots], exp1, exp2),
+        ),
+        (
+            "texp COMMA exp DOTDOT exp",
+            (exp1, comma, exp2, dots, exp3) => l => ParArrayFromThenTo(
+                l <** [comma, dots], exp1, exp2, exp3
+            ),
+        ),
+        (
+            "texp BAR pqualstmts",
+            (exp, bar, pqualstmts) => l => ParArrayComp(
+                l <** [bar, *pqualstmts[1]], exp, pqualstmts[0][::-1]
+            ),
+        ),
+    ],
+    "altslist": [
+        ("OCURLY alts CCURLY", _braces),
+        ("open alts close", _altslist),
+        (
+            "OCURLY CCURLY",
+            requiring(
+                EmptyCase, (opened, close) => ([], opened <^^> close, [opened, close])
+            ),
+        ),
+    ],
+    "alts": [
+        (
+            "optsemis alts1 optsemis",
+            (semis1, alts, semis2) => (alts[0][::-1], [*semis1, *alts[1], *semis2]),
+        ),
+    ],
+    "alts1": [
+        ("alts1 semis alt", (alts, semis, alt) => ([alt, *alts[0]], [*alts[1], *semis])),
+        ("alt", _first),
+    ],
+    "alt": [
+        (
+            "pat ralt optwhere",
+            (pat, ralt, binds) => Alt(
+                joined(pat, ralt) <+?> annOf(binds[0]) <** binds[1], pat, ralt, binds[0]
+            ),
+        ),
+    ],
+    "ralt": [
+        (
+            "RARROW trueexp",
+            (arrow, exp) => UnGuardedRhs(nIS(arrow) <++> exp.ann <** [arrow], exp),
+        ),
+        ("gdpats", gdpats => GuardedRhss(gdpats[1], gdpats[0][::-1])),
+    ],
+    "gdpats": [
+        (
+            "gdpats gdpat",
+            (gdpats, gdpat) => ([gdpat, *gdpats[0]], gdpats[1] <++> gdpat.ann),
+        ),
+        ("gdpat", gdpat => ([gdpat], gdpat.ann)),
+    ],
+    "gdpat": [
+        ("BAR quals RARROW trueexp", checking(_gdpat)),
+    ],
+    "pat": [
+        ("exp", checking(checkPattern)),
+        (
+            "BANG aexp",
+            checking(
+                (p, bang, arg) => checkPattern(
+                    p, BangPat(nIS(bang) <++> arg.ann <** [bang], arg)
+                )
+            ),
+        ),
+    ],
+    "ifaltslist": [
+        ("OCURLY ifalts CCURLY", _braces),
+        ("open ifalts close", _altslist),
+    ],
+    "ifalts": [
+        (
+            "optsemis ifalts1 optsemis",
+            (semis1, ifalts, semis2) => (
+                ifalts[0][::-1],
+                [*semis1, *ifalts[1], *semis2],
+            ),
+        ),
+    ],
+    "ifalts1": [
+        (
+            "ifalts1 optsemis gdpat",
+            (ifalts, semis, gdpat) => ([gdpat, *ifalts[0]], [*ifalts[1], *semis]),
+        ),
+        ("gdpat", _first),
+    ],
+    "stmtlist": [
+        ("OCURLY stmts CCURLY", _braces),
+        ("open stmts close", _altslist),
+    ],
+    "stmts": [
+        ("stmt stmts1", (stmt, stmts) => ([stmt, *stmts[0]], stmts[1])),
+        ("SEMI stmts", (semi, stmts) => (stmts[0], [semi, *stmts[1]])),
+        ("", () => ([], [])),
+    ],
+    "stmts1": [
+        ("SEMI stmts", (semi, stmts) => (stmts[0], [semi, *stmts[1]])),
+        ("", () => ([], [])),
+    ],
+    "stmt": [
+        (
+            "LET binds",
+            (let_, binds) => LetStmt(nIS(let_) <++> binds.ann <** [let_], binds),
+        ),
+        (
+            "pat LARROW trueexp",
+            (pat, arrow, exp) => Generator(joined(pat, exp) <** [arrow], pat, exp),
+        ),
+        ("trueexp", _over(Qualifier)),
+        (
+            "REC stmtlist",
+            (rec_, stmtlist) => RecStmt(
+                nIS(rec_) <++> stmtlist[1] <** [rec_, *stmtlist[2]], stmtlist[0]
+            ),
+        ),
+    ],
+    "fbinds": [
+        ("fbind COMMA fbinds", _before),
+        ("fbind", _first),
+        ("DOTDOT", checking(_wildcard)),
+    ],
+    "fbind": [
+        (
+            "qvar EQUALS exp",
+            (name, equals, exp) => FieldUpdate(
+                joined(name, exp) <** [equals], name, exp
+            ),
+        ),
+        ("qvar", checking(_fbind)),
+    ],
+    "ipbinds": [
+        (
+            "optsemis ipbinds1 optsemis",
+            (semis1, ipbinds, semis2) => (
+                ipbinds[0][::-1],
+                [*semis1[::-1], *ipbinds[1], *semis2[::-1]],
+            ),
+        ),
+    ],
+    "ipbinds1": [
+        ("ipbinds1 semis ipbind", _nextAfter),
+        ("ipbind", _first),
+    ],
+    "ipbind": [
+        (
+            "ivar EQUALS trueexp",
+            (ivar, equals, exp) => IPBind(joined(ivar, exp) <** [equals], ivar, exp),
+        ),
+    ],
+    "gcon": [
+        ("sysdcon", ident),
+        ("qcon", _over(Con)),
+    ],
+    "gcon_nolist": [
+        ("sysdcon_nolist", ident),
+        ("qcon", _over(Con)),
+    ],
+    "sysdcon_nolist": [
+        (
+            "OPAREN CPAREN",
+            (opened, close) => p_unit_con(opened <^^> close <** [opened, close]),
+        ),
+        (
+            "OHASH CHASH",
+            (opened, close) => p_unboxed_singleton_con(
+                opened <^^> close <** [opened, close]
+            ),
+        ),
+        (
+            "OHASH commas CHASH",
+            (opened, commas, close) => p_tuple_con(
+                opened <^^> close <** [opened, *commas[::-1], close],
+                Unboxed(),
+                len(commas),
+            ),
+        ),
+        (
+            "OPAREN commas CPAREN",
+            (opened, commas, close) => p_tuple_con(
+                opened <^^> close <** [opened, *commas[::-1], close],
+                Boxed(),
+                len(commas),
+            ),
+        ),
+    ],
+    "sysdcon": [
+        (
+            "OSQUARE CSQUARE",
+            (opened, close) => List(opened <^^> close <** [opened, close], []),
+        ),
+        ("sysdcon_nolist", ident),
+    ],
+    "var": [
+        ("varid", ident),
+        ("OPAREN varsym CPAREN", _parenthesized),
+    ],
+    "var_no_safety": [
+        ("varid_no_safety", ident),
+        ("OPAREN varsym CPAREN", _parenthesized),
+    ],
+    "qvar": [
+        ("qvarid", ident),
+        ("OPAREN qvarsym CPAREN", _parenthesized),
+    ],
+    "ivar": [
+        ("ivarid", ident),
+    ],
+    "con": [
+        ("conid", ident),
+        ("OPAREN consym CPAREN", _parenthesized),
+    ],
+    "con_list": [
+        ("con", name => ([], [name])),
+        (
+            "con COMMA con_list",
+            (name, comma, con_list) => ([comma, *con_list[0]], [name, *con_list[1]]),
+        ),
+    ],
+    "qcon": [
+        ("qconid", ident),
+        ("OPAREN gconsym CPAREN", _parenthesized),
+    ],
+    "varop": [
+        ("varsym", ident),
+        ("BACKTICK varid BACKTICK", _parenthesized),
+    ],
+    "qvarop": [
+        ("qvarsym", ident),
+        ("BACKTICK qvarid BACKTICK", _parenthesized),
+    ],
+    "qvaropm": [
+        ("qvarsymm", ident),
+        ("BACKTICK qvarid BACKTICK", _parenthesized),
+    ],
+    "conop": [
+        ("consym", ident),
+        ("BACKTICK conid BACKTICK", _parenthesized),
+    ],
+    "qconop": [
+        ("gconsym", ident),
+        ("BACKTICK qconid BACKTICK", _parenthesized),
+    ],
+    "op": [
+        ("varop", _over(VarOp)),
+        ("conop", _over(ConOp)),
+    ],
+    "qop": [
+        ("qvarop", _over(QVarOp)),
+        ("qconop", _over(QConOp)),
+    ],
+    "qopm": [
+        ("qvaropm", _over(QVarOp)),
+        ("qconop", _over(QConOp)),
+    ],
+    "gconsym": [
+        ("COLON", _keyword(list_cons_name)),
+        ("qconsym", ident),
+    ],
+    "overloaded_label": [
+        ("LABELVARID", _named(OverloadedLabel)),
+    ],
+    "qvarid": [
+        ("varid", _over(UnQual)),
+        ("QVARID", _qvarid),
+        ("UNDERSCORE", _keyword(hole_name)),
+    ],
+    "varid_no_safety": [
+        ("VARID", _named(Ident)),
+        ("AS", _keyword(as_name)),
+        ("QUALIFIED", _keyword(qualified_name)),
+        ("HIDING", _keyword(hiding_name)),
+        ("EXPORT", _keyword(export_name)),
+        ("STDCALL", _keyword(stdcall_name)),
+        ("CCALL", _keyword(ccall_name)),
+        ("CPLUSPLUS", _keyword(cplusplus_name)),
+        ("DOTNET", _keyword(dotnet_name)),
+        ("JVM", _keyword(jvm_name)),
+        ("JS", _keyword(js_name)),
+        ("JAVASCRIPT", _keyword(javascript_name)),
+        ("CAPI", _keyword(capi_name)),
+        ("STOCK", _keyword(stock_name)),
+        ("ANYCLASS", _keyword(anyclass_name)),
+    ],
+    "varid": [
+        ("varid_no_safety", ident),
+        ("SAFE", _keyword(safe_name)),
+        ("UNSAFE", _keyword(unsafe_name)),
+        ("INTERRUPTIBLE", _keyword(interruptible_name)),
+        ("THREADSAFE", _keyword(threadsafe_name)),
+        ("FORALL", _keyword(forall_name)),
+        ("FAMILY", _keyword(family_name)),
+        ("ROLE", _keyword(role_name)),
+    ],
+    "ivarid": [
+        ("IDUPID", _named(IPDup)),
+        ("ILINID", _named(IPLin)),
+    ],
+    "qconid": [
+        ("conid", _over(UnQual)),
+        ("QCONID", _qvarid),
+    ],
+    "conid": [
+        ("CONID", _named(Ident)),
+    ],
+    "qconsym": [
+        ("consym", _over(UnQual)),
+        ("QCONSYM", _qconsym),
+    ],
+    "consym": [
+        ("CONSYM", _named(Symbol)),
+    ],
+    "qvarsym": [
+        ("qvarsym_(STAR)", ident),
+    ],
+    "qvarsym_(ostar)": [
+        ("varsym_(ostar)", _over(UnQual)),
+        ("qvarsym1", ident),
+    ],
+    "qvarsymm": [
+        ("varsymm", _over(UnQual)),
+        ("qvarsym1", ident),
+    ],
+    "varsym": [
+        ("varsym_(STAR)", ident),
+    ],
+    "varsym_(ostar)": [
+        ("varsymm_(ostar)", ident),
+        ("MINUS", _keyword(minus_name)),
+    ],
+    "varsymm": [
+        ("varsymm_(STAR)", ident),
+    ],
+    "varsymm_(ostar)": [
+        ("VARSYM", _named(Symbol)),
+        ("BANG", _keyword(bang_name)),
+        ("DOT", _keyword(dot_name)),
+        ("ostar", _keyword(star_name)),
+    ],
+    "qvarsym1": [
+        ("QVARSYM", _qconsym),
+    ],
+    "literal": [
+        ("INT", _literal(Int)),
+        ("CHAR", _literal(Char)),
+        ("RATIONAL", _literal(Frac)),
+        ("STRING", _literal(String)),
+        ("PRIMINT", _literal(PrimInt)),
+        ("PRIMWORD", _literal(PrimWord)),
+        ("PRIMFLOAT", _literal(PrimFloat)),
+        ("PRIMDOUBLE", _literal(PrimDouble)),
+        ("PRIMCHAR", _literal(PrimChar)),
+        ("PRIMSTRING", _literal(PrimString)),
+    ],
+    "open": [
+        ("", _OPEN),
+    ],
+    "close": [
+        ("VCCURLY", close => close),
+        ("error", _CLOSE),
+    ],
+    "pat_syn": [
+        ("pattern_synonym_decl", requiring(PatternSynonyms)),
+    ],
+    "pattern_synonym_decl": [
+        ("PATTERN pattern_synonym_lhs EQUALS pat", _pattern_synonym_decl),
+        ("PATTERN pattern_synonym_lhs LARROW pat", _pattern_synonym_decl_pattern),
+        (
+            "PATTERN pattern_synonym_lhs LARROW pat where_decls",
+            _pattern_synonym_decl_pattern_synonym_lhs,
+        ),
+    ],
+    "pattern_synonym_lhs": [
+        ("con vars0", _pattern_synonym_args),
+        (
+            "varid qconsym varid",
+            (name1, qconsym, name2) => PInfixApp(
+                name1.ann <++> name2.ann,
+                PVar(name1.ann, name1),
+                qconsym,
+                PVar(name2.ann, name2),
+            ),
+        ),
+        ("con OCURLY commavars CCURLY", _pattern_synonym_lhs),
+    ],
+    "vars0": [
+        ("", _none),
+        ("varid vars0", (name, vars_) => [PVar(name.ann, name), *vars_]),
+    ],
+    "commavars": [
+        ("varid", name => ([], [name])),
+        (
+            "varid COMMA commavars",
+            (name, comma, commavars) => ([comma, *commavars[0]], [name, *commavars[1]]),
+        ),
+    ],
+    "where_decls": [
+        ("WHERE OCURLY decls CCURLY", checking(checkExplicitPatSyn)),
+        ("WHERE open decls close", checking(checkExplicitPatSyn)),
+    ],
+    "pattern_synonym_sig": [
+        ("PATTERN con_list DCOLON pstype", checking(_pattern_synonym_sig)),
+    ],
+    "pstype": [
+        (
+            "FORALL ktyvars DOT pstype",
+            (forall_, ktyvars, dot, pstype) => (
+                Just([*ktyvars[0][::-1], *fromMaybe([], pstype[0])]),
+                [forall_, dot, *pstype[1]],
+                pstype[2],
+                pstype[3],
+                pstype[4],
+                pstype[5],
+            ),
+        ),
+        ("context context type", checking(_pstype)),
+        ("context FORALL ktyvars DOT context type", checking(_pstype_context)),
+        ("context type", checking(_pstype_typ)),
+        ("type", checking(_pstype2)),
+    ],
+    "deriv_strategy_no_via": [
+        ("STOCK", requiring(DerivingStrategies, stock_ => DerivStock(nIS(stock_)))),
+        (
+            "ANYCLASS",
+            requiring(
+                [DerivingStrategies, DeriveAnyClass],
+                anyclass_ => DerivAnyclass(nIS(anyclass_)),
+            ),
+        ),
+        (
+            "NEWTYPE",
+            requiring(
+                [DerivingStrategies, GeneralizedNewtypeDeriving],
+                newtype_ => DerivNewtype(nIS(newtype_)),
+            ),
+        ),
+    ],
+    "deriv_strategy_via": [
+        (
+            "VIA truedtype",
+            requiring(DerivingVia, (via_, typ) => DerivVia(nIS(via_), typ)),
+        ),
+    ],
+    "deriv_standalone_strategy": [
+        ("deriv_strategy_no_via", Just),
+        ("deriv_strategy_via", Just),
+        ("", _absent),
+    ],
+    "modid": [
+        ("CONID", _named(ModuleName)),
+        ("QCONID", con => ModuleName(nIS(con.loc), ".".join(con.unLoc.value))),
+    ],
+    "tyconorcls": [
+        ("con", ident),
+    ],
+    "qtyconorcls": [
+        ("qcon", ident),
+    ],
+    "tyvar": [
+        ("tyvarid", ident),
+    ],
+    "tyvarid": [
+        ("varid_no_safety", ident),
+        ("SAFE", _keyword(safe_name)),
+        ("UNSAFE", _keyword(unsafe_name)),
+        ("THREADSAFE", _keyword(threadsafe_name)),
+    ],
+    "qtyvarop_(ostar)": [
+        (
+            "BACKTICK tyvar BACKTICK",
+            (tick1, name, tick2) => UnQual(
+                tick1 <^^> tick2 <** [tick1, name.ann.srcInfoSpan, tick2], name
+            ),
+        ),
+        ("tyvarsym_(ostar)", _over(UnQual)),
+    ],
+    "tyvarsym_(ostar)": [
+        ("VARSYM", _named(Symbol)),
+        ("MINUS", minus => Symbol(nIS(minus), "-")),
+        ("ostar", ostar => Symbol(nIS(ostar), "*")),
+    ],
+    "impdeclsblock": [
+        (
+            "OCURLY optsemis impdecls optsemis CCURLY",
+            (opened, semis1, impdecls, semis2, close) => (
+                impdecls[0],
+                [opened, *semis1[::-1], *impdecls[1], *semis2[::-1], close],
+                opened <^^> close,
+            ),
+        ),
+        (
+            "open optsemis impdecls optsemis close",
+            (opened, semis1, impdecls, semis2, close) => (
+                impdecls[0],
+                [opened, *semis1[::-1], *impdecls[1], *semis2[::-1], close],
+                opened <^^> close,
+            ),
+        ),
+    ],
+    "moduletopname": [
+        (
+            "toppragmas MODULE modid",
+            (toppragmas, module_, modid) => (toppragmas, Just(modid)),
+        ),
+        ("toppragmas", toppragmas => (toppragmas, nothing)),
+    ],
+    "moduletophead": [
+        (
+            "toppragmas optmodulehead",
+            (toppragmas, optmodulehead) => (toppragmas, optmodulehead),
+        ),
+    ],
+    "moduletopimps": [
+        (
+            "toppragmas optmodulehead impdeclsblock",
+            (toppragmas, optmodulehead, impdeclsblock) => (
+                toppragmas,
+                optmodulehead,
+                Just(impdeclsblock),
+            ),
+        ),
+        (
+            "toppragmas optmodulehead",
+            (toppragmas, optmodulehead) => (toppragmas, optmodulehead, nothing),
+        ),
+    ],
+}
+
+
+# The parser:
+
+
+#: What each type of token is called in the rules.
+_NAMES: T.Mapping[type, str] = {
+    VarId: "VARID",
+    LabelVarId: "LABELVARID",
+    QVarId: "QVARID",
+    IDupVarId: "IDUPID",
+    ILinVarId: "ILINID",
+    ConId: "CONID",
+    QConId: "QCONID",
+    DVarId: "DVARID",
+    VarSym: "VARSYM",
+    ConSym: "CONSYM",
+    QVarSym: "QVARSYM",
+    QConSym: "QCONSYM",
+    IntTok: "INT",
+    FloatTok: "RATIONAL",
+    Character: "CHAR",
+    StringTok: "STRING",
+    IntTokHash: "PRIMINT",
+    WordTokHash: "PRIMWORD",
+    FloatTokHash: "PRIMFLOAT",
+    DoubleTokHash: "PRIMDOUBLE",
+    CharacterHash: "PRIMCHAR",
+    StringHash: "PRIMSTRING",
+    LeftParen: "OPAREN",
+    RightParen: "CPAREN",
+    LeftHashParen: "OHASH",
+    RightHashParen: "CHASH",
+    SemiColon: "SEMI",
+    LeftCurly: "OCURLY",
+    RightCurly: "CCURLY",
+    VRightCurly: "VCCURLY",
+    LeftSquare: "OSQUARE",
+    RightSquare: "CSQUARE",
+    ParArrayLeftSquare: "OPARR",
+    ParArrayRightSquare: "CPARR",
+    Comma: "COMMA",
+    Underscore: "UNDERSCORE",
+    BackQuote: "BACKTICK",
+    Dot: "DOT",
+    DotDot: "DOTDOT",
+    Colon: "COLON",
+    DoubleColon: "DCOLON",
+    Equals: "EQUALS",
+    Backslash: "BACKSLASH",
+    Bar: "BAR",
+    LeftArrow: "LARROW",
+    RightArrow: "RARROW",
+    At: "AT",
+    TApp: "TYPEAPP",
+    Tilde: "TILDE",
+    DoubleArrow: "DARROW",
+    Minus: "MINUS",
+    Exclamation: "BANG",
+    Star: "STAR",
+    LeftArrowTail: "LTAIL",
+    RightArrowTail: "RTAIL",
+    LeftDblArrowTail: "LLTAIL",
+    RightDblArrowTail: "RRTAIL",
+    OpenArrowBracket: "OBANANA",
+    CloseArrowBracket: "CBANANA",
+    RPGuardOpen: "OREGULAR",
+    RPGuardClose: "CREGULAR",
+    RPCAt: "ATCOLON",
+    THIdEscape: "IDSPLICE",
+    THTIdEscape: "TIDSPLICE",
+    THParenEscape: "OSPLICE",
+    THTParenEscape: "OTSPLICE",
+    THExpQuote: "OEXP",
+    THTExpQuote: "OTEXP",
+    THPatQuote: "OPAT",
+    THTypQuote: "OTYPE",
+    THDecQuote: "ODEC",
+    THCloseQuote: "CQUOTE",
+    THTCloseQuote: "CTQUOTE",
+    THVarQuote: "VARQUOTE",
+    THTyQuote: "TYPQUOTE",
+    THQuasiQuote: "QUASIQUOTE",
+    XPCDATA: "PCDATA",
+    XStdTagOpen: "OTAG",
+    XCloseTagOpen: "OEND",
+    XCodeTagOpen: "OCODE",
+    XChildTagOpen: "OCHILD",
+    XStdTagClose: "CTAG",
+    XEmptyTagClose: "CEMPTY",
+    XCodeTagClose: "CCODE",
+    XRPatOpen: "ORPAT",
+    XRPatClose: "CRPAT",
+    KW_Foreign: "FOREIGN",
+    KW_Export: "EXPORT",
+    KW_Safe: "SAFE",
+    KW_Unsafe: "UNSAFE",
+    KW_Threadsafe: "THREADSAFE",
+    KW_Interruptible: "INTERRUPTIBLE",
+    KW_StdCall: "STDCALL",
+    KW_CCall: "CCALL",
+    KW_CPlusPlus: "CPLUSPLUS",
+    KW_DotNet: "DOTNET",
+    KW_Jvm: "JVM",
+    KW_Js: "JS",
+    KW_JavaScript: "JAVASCRIPT",
+    KW_CApi: "CAPI",
+    KW_As: "AS",
+    KW_By: "BY",
+    KW_Case: "CASE",
+    KW_Class: "CLASS",
+    KW_Data: "DATA",
+    KW_Default: "DEFAULT",
+    KW_Deriving: "DERIVING",
+    KW_Do: "DO",
+    KW_Else: "ELSE",
+    KW_Family: "FAMILY",
+    KW_Forall: "FORALL",
+    KW_Group: "GROUP",
+    KW_Hiding: "HIDING",
+    KW_If: "IF",
+    KW_Import: "IMPORT",
+    KW_In: "IN",
+    KW_Infix: "INFIX",
+    KW_InfixL: "INFIXL",
+    KW_InfixR: "INFIXR",
+    KW_Instance: "INSTANCE",
+    KW_Let: "LET",
+    KW_MDo: "MDO",
+    KW_Module: "MODULE",
+    KW_NewType: "NEWTYPE",
+    KW_Of: "OF",
+    KW_Proc: "PROC",
+    KW_Rec: "REC",
+    KW_Then: "THEN",
+    KW_Type: "TYPE",
+    KW_Using: "USING",
+    KW_Where: "WHERE",
+    KW_Qualified: "QUALIFIED",
+    KW_Role: "ROLE",
+    KW_Pattern: "PATTERN",
+    KW_Stock: "STOCK",
+    KW_Anyclass: "ANYCLASS",
+    KW_Via: "VIA",
+    INLINE: "P_INLINE",
+    INLINE_CONLIKE: "P_INLINE_CONLIKE",
+    SPECIALISE: "P_SPECIALISE",
+    SPECIALISE_INLINE: "P_SPECIALISE_INLINE",
+    SOURCE: "P_SOURCE",
+    RULES: "P_RULES",
+    CORE: "P_CORE",
+    SCC: "P_SCC",
+    GENERATED: "P_GENERATED",
+    DEPRECATED: "P_DEPRECATED",
+    WARNING: "P_WARNING",
+    UNPACK: "P_UNPACK",
+    NOUNPACK: "P_NOUNPACK",
+    OPTIONS: "P_OPTIONS",
+    LANGUAGE: "P_LANGUAGE",
+    ANN: "P_ANN",
+    MINIMAL: "P_MINIMAL",
+    NO_OVERLAP: "P_NO_OVERLAP",
+    OVERLAP: "P_OVERLAP",
+    OVERLAPS: "P_OVERLAPS",
+    OVERLAPPING: "P_OVERLAPPING",
+    OVERLAPPABLE: "P_OVERLAPPABLE",
+    INCOHERENT: "P_INCOHERENT",
+    COMPLETE: "P_COMPLETE",
+    PragmaEnd: "CPRAGMA",
+}
+
+#: The same, with whether there's something in a token that the rules look at.
+_KINDS = {tp: (name, len(field_names(tp)) > 0) for tp, name in _NAMES.items()}
+
+
+def _kind(token: Loc[Token]) -> (str; T.Any) =
+    (name, token if whole else token.loc) where:
+        name, whole = _KINDS[type(token.unLoc)]
+
+
+_STARTS = [
+    "page", "trueexp", "pat", "body", "truectype", "stmt", "impdecl", "toppragmas",
+    "moduletopimps", "moduletophead", "moduletopname",
+]
+
+
+@memoize()
+def _parser() -> Parser[T.Any] =
+    """The parser, which takes a few seconds to make, so only when it's needed."""
+    happy(
+        # There's never a token called NEVER, for the types that * can't be in.
+        [*_NAMES.values(), "NEVER"],
+        _GRAMMAR,
+        start=_STARTS,
+        expect=12,
+        partial=_STARTS[7:],
+        onError=(rest, _expected) => P.__fail__(
+            f"Parse error: {showToken(rest[0].unLoc) if rest else 'EOF'}"
+        ),
+        lexer=(lexer, token => token if token.unLoc `isinstance` EOF else None),
+        kinds=_kind,
+    )
+
+
+def _starting(name: str) -> P[T.Any] = P(s => _parser().starting(name).action().runP(s))
+
+
+#: mparseModule :: P (Module L)
+mparseModule = _starting("page")
+mparseExp = _starting("trueexp")
+mparsePat = _starting("pat")
+#: mparseDeclAux :: P ([ImportDecl L], [Decl L], [S], L)
+mparseDeclAux = _starting("body")
+mparseType = _starting("truectype")
+mparseStmt = _starting("stmt")
+mparseImportDecl = _starting("impdecl")
+
+# These only read the start of a file:
+ngparseModulePragmas = _starting("toppragmas")
+ngparseModuleHeadAndImports = _starting("moduletopimps")
+ngparsePragmasAndModuleHead = _starting("moduletophead")
+ngparsePragmasAndModuleName = _starting("moduletopname")
+
+
+def _single(p: ParseState, found: T.Any) -> Decl[L]:
+    if found[0]:
+        failing(p, "Expected single declaration, found import declaration")
+    return checkSingleDecl(p, found[1])
+
+
+#: mparseDecl :: P (Decl L)
+mparseDecl: P[Decl[T.Any]] = mparseDeclAux.__bind__(
+    found => P(s => (_single(s, found), s))
+)
+
+
+__all__ = [
+    "checking",
+    "joined",
+    "L",
+    "mparseDecl",
+    "mparseDeclAux",
+    "mparseExp",
+    "mparseImportDecl",
+    "mparseModule",
+    "mparsePat",
+    "mparseStmt",
+    "mparseType",
+    "ngparseModuleHeadAndImports",
+    "ngparseModulePragmas",
+    "ngparsePragmasAndModuleHead",
+    "ngparsePragmasAndModuleName",
+    "nIS",
+    "requiring",
+]

@@ -1,0 +1,328 @@
+"""
+Language.Haskell.Exts.Fixity: how tightly operators bind. The parser reads all
+operators as if they associated to the left, and applyFixities puts them right.
+
+    applyFixities(preludeFixities, exp)
+"""
+
+import typing as T
+
+from prelude.base.classes import fail, pure
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Maybe, Unit, error, nothing
+from prelude.Language.Haskell.Exts.SrcLoc import SrcSpanInfo, operator <++>
+from prelude.Language.Haskell.Exts.Syntax import (
+    AnnPragma, Assoc, AssocLeft, AssocNone, AssocRight, BDecls, Cons,
+    ClassDecl, ClsDecl, Decl, FunBind, Ident, InfixApp,
+    InfixDecl, InfixMatch, InstDecl, Let, Match, Module, ModuleName,
+    NegApp, PInfixApp, PatBind, PatSyn, QName, Qual, Special, SpliceDecl, Symbol,
+    Type, UnQual, XmlHybrid,
+)
+
+
+@deriving(Ord)
+data Fixity(assoc: Assoc[Unit], precedence: int, name: QName[Unit]):
+    """
+    data Fixity = Fixity (Assoc ()) Int (QName ())
+    """
+
+
+def _fixities(assoc: Assoc[Unit], precedence: int, names: str[]) -> T.List[Fixity] =
+    [Fixity(assoc, precedence, UnQual((), _operator(name))) for name in names]
+
+
+def _operator(name: str) -> T.Any =
+    Ident((), name[1:-1]) if name.startswith("`") else Symbol((), name)
+
+
+def infixr_(precedence: int, names: str[]) -> T.List[Fixity] =
+    """
+    infixr_ :: Int -> [String] -> [Fixity]
+    -- of operators, or functions with backquotes around them
+    """
+    _fixities(AssocRight(()), precedence, names)
+
+
+def infixl_(precedence: int, names: str[]) -> T.List[Fixity] =
+    """
+    infixl_ :: Int -> [String] -> [Fixity]
+    """
+    _fixities(AssocLeft(()), precedence, names)
+
+
+def infix_(precedence: int, names: str[]) -> T.List[Fixity] =
+    """
+    infix_ :: Int -> [String] -> [Fixity]
+    """
+    _fixities(AssocNone(()), precedence, names)
+
+
+#: preludeFixities :: [Fixity]
+preludeFixities: T.List[Fixity] = [
+    *infixr_(9, ["."]),
+    *infixl_(9, ["!!"]),
+    *infixr_(8, ["^", "^^", "**"]),
+    *infixl_(7, ["*", "/", "`quot`", "`rem`", "`div`", "`mod`"]),
+    *infixl_(6, ["+", "-"]),
+    *infixr_(5, [":", "++"]),
+    *infix_(4, ["==", "/=", "<", "<=", ">=", ">", "`elem`", "`notElem`"]),
+    *infixl_(4, ["<$>", "<$", "<*>", "<*", "*>"]),
+    *infixr_(3, ["&&"]),
+    *infixr_(2, ["||"]),
+    *infixl_(1, [">>", ">>="]),
+    *infixr_(1, ["=<<"]),
+    *infixr_(0, ["$", "$!", "`seq`"]),
+]
+
+
+#: baseFixities :: [Fixity]
+#: -- and those of the rest of base
+baseFixities: T.List[Fixity] = [
+    *preludeFixities,
+    *infixl_(9, ["!", "//", "!:"]),
+    *infixr_(9, ["`Compose`"]),
+    *infixl_(8, [
+        "`shift`", "`rotate`", "`shiftL`", "`shiftR`", "`rotateL`", "`rotateR`"
+    ]),
+    *infixl_(7, [".&.", "%"]),
+    *infixr_(6, ["<>"]),
+    *infixl_(6, ["`xor`"]),
+    *infix_(6, [":+"]),
+    *infixl_(5, [".|."]),
+    *infixr_(5, ["+:+", "<++", "<+>", "<|"]),
+    *infix_(5, ["\\\\"]),
+    *infixl_(4, ["<**>", "$>", "<$", "<$!>"]),
+    *infix_(4, ["`elemP`", "`notElemP`", ":~:", ":~~:"]),
+    *infixl_(3, ["<|>"]),
+    *infixr_(3, ["&&&", "***"]),
+    *infixr_(2, ["+++", "|||"]),
+    *infixr_(1, ["<=<", ">=>", ">>>", "<<<", "^<<", "<<^", "^>>", ">>^"]),
+    *infixl_(1, ["&"]),
+    *infixl_(0, ["`on`"]),
+    *infixr_(0, ["`par`", "`pseq`"]),
+]
+
+
+class Ambiguous(Exception):
+    """Operators that can't be next to each other without parentheses."""
+
+
+#: What's known about operators: whether they associate to the left (-1), not at
+#:  all (0), or to the right (1), and how tightly they bind.
+type _Table = T.Mapping[T.Any, (int; int)]
+
+
+def applyFixities(fixities: Fixity[], node: T.Any) -> T.Any =
+    """
+    class AppFixity ast where
+        applyFixities :: MonadFail m => [Fixity] -> ast SrcSpanInfo -> m (ast SrcSpanInfo)
+    -- the same expression, pattern, declaration, or module, with its operators
+    --  where these fixities and the ones declared in it put them. It fails for
+    --  an expression like a == b == c
+    """
+    pure(found.result) if found.error is None else (
+        fail("Ambiguous infix expression") if found.error `isinstance` Ambiguous
+        else error(str(found.error))
+    ) where:
+        found = safe_call(fixed, fixities, node)
+
+
+def fixed[N](fixities: Fixity[], node: N) -> N =
+    """The same, which raises Ambiguous instead of failing in a monad."""
+    _fixed(_with({}, fixities), node)
+
+
+def _with(table: _Table, fixities: Fixity[]) -> _Table =
+    """Earlier fixities go first."""
+    {
+        **{_key(name): (_SIDES[type(assoc)], p) for assoc, p, name in fixities[::-1]},
+        **table,
+    }
+
+
+_SIDES: T.Mapping[type, int] = {AssocLeft: -1, AssocNone: 0, AssocRight: 1}
+
+
+case def _key:
+    """What a name is in the table: its module, if it has one, and itself."""
+    type(name: QName[T.Any]) -> (str?; type; str)
+    case(UnQual(_, name)) = (None, type(name), name.text)
+    case(Qual(_, module, name)) = (module.name, type(name), name.text)
+    case(Special(_, Cons(_))) = (None, Symbol, ":")
+    case(Special(_, con)) = (None, type(con), "")
+
+
+def _fixity_of(table: _Table, name: QName[T.Any]) -> (int; int) =
+    table.get(_key(name), (-1, 9))
+
+
+def _declared(module: Maybe[ModuleName[T.Any]], decls: T.Any$[]) -> T.List[Fixity] =
+    """
+    getFixities
+    """
+    [f for d in decls for f in _declares(module, d)]
+
+
+case def _declares:
+    type(module: Maybe[ModuleName[T.Any]], decl: T.Any) -> T.List[Fixity]
+    case(module, InfixDecl(_, assoc, p, ops)) = [
+        Fixity(_scrub(assoc), p.x if p `isinstance` Just else 9, name)
+        for op in ops
+        for name in [
+            *(
+                [Qual((), _scrub(module.x), _scrub(op.name))]
+                if module `isinstance` Just
+                else []
+            ),
+            UnQual((), _scrub(op.name)),
+        ]
+    ]
+    case(module, ClassDecl(_, _, _, _, Just(decls))) = _declared(
+        module, [d.decl for d in decls if d `isinstance` ClsDecl]
+    )
+    case(_, _) = []
+
+
+def _scrub(node: T.Any) -> T.Any = node |> fmap$(const(()))
+
+
+case def _bound_by:
+    """What the declarations of a let or a where say about operators."""
+    type(binds: T.Any) -> T.List[Fixity]
+    case(Just(binds)) = _bound_by(binds)
+    case(BDecls(_, decls)) = _declared(nothing, decls)
+    case(_) = []
+
+
+#: The declarations that there can be expressions in, apart from those of rules.
+_WITH_EXPRESSIONS = (
+    ClassDecl, InstDecl, SpliceDecl, FunBind, PatBind, AnnPragma, PatSyn
+)
+
+
+case def _fixed:
+    """
+    applyFixities
+    -- goes through whatever can have operators in it, where a node with
+    --  declarations of its own adds to the table for all that's in it
+    """
+    type(table: _Table, node: T.Any) -> T.Any
+    case(table, e `isinstance` InfixApp) = _resolved(table, e, _operators_in(table, e))
+    case(table, p `isinstance` PInfixApp) = _resolved(table, p, _operators_in(table, p))
+    case(table, Let(l, binds, exp)) = (
+        Let(l, _fixed(inner, binds), _fixed(inner, exp))
+    ) where:
+        inner = _with(table, _bound_by(binds))
+    case(table, d `isinstance` (PatBind, Match, InfixMatch)) =
+        _within(_with(table, _bound_by(d.binds)), d)
+    case(table, m `isinstance` (Module, XmlHybrid)) = (
+        _within(_with(table, _declared(name, m.decls)), m)
+    ) where:
+        name = m.head |> fmap$(.module)
+    case(table, b `isinstance` BDecls) =
+        _within(_with(table, _declared(nothing, b.decls)), b)
+    case(table, PatSyn(l, left, right, direction)) =
+        PatSyn(l, left, right, _fixed(table, direction))
+    case(table, x `isinstance` list) = [_fixed(table, y) for y in x]
+    case(table, Just(x)) = Just(_fixed(table, x))
+    case(table, x) = _within(table, x) if _can_have_operators(x) else x
+
+
+_WITHOUT_OPERATORS: T.Any = (Type, SrcSpanInfo)
+_DECLARATIONS: T.Any = Decl
+
+
+def _can_have_operators(x: T.Any) -> bool = (
+    x `isinstance` tuple
+    and not x `isinstance` _WITHOUT_OPERATORS
+    and (x `isinstance` _WITH_EXPRESSIONS or not x `isinstance` _DECLARATIONS)
+)
+
+
+def _within(table: _Table, x: T.Any) -> T.Any = (
+    makedata(type(x), x[0], *(_fixed(table, y) for y in x[1:])) if len(x) > 1 else x
+)
+
+
+#: An operator that's waiting for what's on its right: how it binds, and the node
+#:  that it makes of that.
+data _Waiting(side: int, precedence: int, make: T.Any -> T.Any)
+
+
+data _Operators(first: T.Any, rest: ((T.Any; T.Any))[]):
+    """An expression as its operands, with the operator before each of them."""
+
+
+def _operators_in(table: _Table, node: T.Any) -> _Operators =
+    _Operators(
+        nodes[-1].left,
+        [(n.op if n `isinstance` InfixApp else n.name, n.right) for n in nodes[::-1]],
+    ) where:
+        same = type(node)
+        nodes = [
+            *takewhile(
+                (. `isinstance` same),
+                iterate(x => x.left if x `isinstance` same else None, node),
+            )
+        ]
+
+
+def _resolved(table: _Table, node: T.Any, operators: _Operators) -> T.Any = (
+    done._replace(ann=node.ann)
+    if done `isinstance` (InfixApp, PInfixApp, NegApp)
+    else done
+) where:
+    infix = type(node)
+
+    def prefixed(waiting: _Waiting[], operand: T.Any) -> (_Waiting[]; T.Any) =
+        """An operand, whose minus is an operator of its own."""
+        (
+            (
+                [*waiting, _Waiting(-1, 6, negated$(operand.ann))],
+                _fixed(table, operand.exp),
+            )
+            if operand `isinstance` NegApp
+            else (waiting, _fixed(table, operand))
+        )
+
+    def negated(l: T.Any, x: T.Any) -> T.Any =
+        NegApp(l if x `isinstance` NegApp else l <++> x.ann, x)
+
+    def step(so_far: T.Any, more: T.Any) -> T.Any = (
+        prefixed([*waiting[:at], _Waiting(side, p, joined$(left, op))], right)
+    ) where:
+        waiting, operand = so_far
+        op, right = more
+        side, p = _fixity_of(
+            table, op if op `isinstance` (UnQual, Qual, Special) else op.name
+        )
+        at = next((i for i, w in enumerate(waiting) if stops(w, side, p)), len(waiting))
+        left = closed(waiting[at:], operand)
+
+    def joined(left: T.Any, op: T.Any, right: T.Any) -> T.Any =
+        infix(left.ann <++> right.ann, left, op, right)
+
+    def stops(w: _Waiting, side: int, p: int) -> bool:
+        """
+        fixup
+        -- does the next operator come after this one, or belong to its right?
+        """
+        if w.precedence == p and (w.side != side or w.side == 0):
+            raise Ambiguous()
+        return w.precedence > p or w.precedence == p and w.side == -1
+
+    def closed(waiting: _Waiting[], operand: T.Any) -> T.Any =
+        reduce((x, w) => w.make(x), waiting[::-1], operand)
+
+    done = reduce(step, operators.rest, prefixed([], operators.first)) |*> closed
+
+
+__all__ = [
+    "applyFixities",
+    "baseFixities",
+    "Fixity",
+    "infix_",
+    "infixl_",
+    "infixr_",
+    "preludeFixities",
+]

@@ -449,7 +449,6 @@ def _is_canon_instance(e: Expr, pattern: Expr) -> bool = (
 
 
 __all__ = [
-    *_Express.__all__,
     "hasCanonInstanceOf",
     "indexKey",
     "isAssignment",
@@ -464,3 +463,4 @@ __all__ = [
     "unify",
     "unrepeatedVars",
 ]
+__all__.extend(_Express.__all__)  # NOQA (re-exported; pyright reads this form)

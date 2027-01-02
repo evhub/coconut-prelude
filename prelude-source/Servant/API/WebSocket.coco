@@ -1,0 +1,213 @@
+"""
+Servant.API.WebSocket (the servant-websockets package): WebSockets in an API.
+
+    api = "echo" / WebSocket() | "counts" / WebSocketSource(int)
+
+    def echo(conn: Connection) -> Handler[Unit] =
+        liftIO(receiveData(str, conn).__bind__(sendTextData$(conn)))
+
+    server = (echo, yieldMany(count()))
+
+An endpoint has a Connection, or with WebSocketPending, a PendingConnection, so
+that it can look at the request before it accepts it. WebSocketConduit(I, O) goes
+by a conduit from the values that come in, as JSON, to those that go out, and
+WebSocketSource(O) only sends. A request that doesn't ask for a WebSocket gets a
+426, unless another route takes it.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit, maybe
+from prelude.Control.Concurrent.Async import race_
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import catch
+from prelude.Control.Monad import forever
+from prelude.Data.Aeson import decode, encode
+from prelude.Data.Conduit import ConduitT, fuse, runConduitRes
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Data.Maybe import catMaybes
+from prelude.Network.Wai import Request, ResponseReceived
+from prelude.Network.Wai.Handler.WebSockets import websocketsApp
+from prelude.Network.WebSockets import (
+    Connection,
+    ConnectionException,
+    PendingConnection,
+    acceptRequest,
+    defaultConnectionOptions,
+    receiveData,
+    receiveDataMessage,
+    sendClose,
+    sendTextData,
+    withPingThread,
+)
+from prelude.Servant.API.Internal import Api
+from prelude.Servant.Internal import Handler, ServerError
+from prelude.Servant.Server.Internal import Check, Fail, Matched, Respond, runHandler
+from prelude.typevars import TypeForm
+
+
+#: upgradeRequired :: ServerError
+upgradeRequired: ServerError = ServerError(426, "Upgrade Required")
+
+
+def _answer(
+    app: PendingConnection -> IO[T.Any],
+    req: Request,
+    respond: Respond,
+) -> IO[ResponseReceived] = maybe(
+    respond(Fail(upgradeRequired)),
+    Matched ..> respond,
+    websocketsApp(defaultConnectionOptions, app, req),
+)
+
+
+data WebSocketPending() from Api[
+    T.Callable[[PendingConnection], Handler[T.Any]], T.Any
+]:
+    """
+    data WebSocketPending
+    -- a WebSocket that the handler has to accept
+    """
+
+    @staticmethod
+    def __endpointChecks__() -> T.List[Check] = []
+
+    def __answer__(
+        self,
+        handler: PendingConnection -> Handler[T.Any],
+        req: Request,
+        respond: Respond,
+    ) -> IO[ResponseReceived] = _answer(handler ..> runHandler, req, respond)
+
+
+data WebSocket() from Api[
+    T.Callable[[Connection], Handler[T.Any]], T.Any
+]:
+    """
+    data WebSocket
+    -- a WebSocket, which closes when the handler is done
+    """
+
+    @staticmethod
+    def __endpointChecks__() -> T.List[Check] = []
+
+    def __answer__(
+        self,
+        handler: Connection -> Handler[T.Any],
+        req: Request,
+        respond: Respond,
+    ) -> IO[ResponseReceived] =
+        _answer(
+            pending => acceptRequest(pending).__bind__(handler ..> runHandler),
+            req,
+            respond,
+        )
+
+
+data WebSocketConduit[I, O](inType: TypeForm[I], outType: TypeForm[O]) from Api[
+    ConduitT[I, O, T.Any], T.Any
+]:
+    """
+    data WebSocketConduit i o
+    -- a conduit from the values that come in to those that go out. What isn't
+    --  an i is ignored.
+    """
+
+    @staticmethod
+    def __endpointChecks__() -> T.List[Check] = []
+
+    def __answer__(
+        self,
+        handler: ConduitT[I, O, T.Any],
+        req: Request,
+        respond: Respond,
+    ) -> IO[ResponseReceived] = _answer(
+        pending => acceptRequest(pending).__bind__(
+            conn => _ending(newEmptyMVar.__bind__(_through$(self.inType, handler, conn)))
+        ),
+        req,
+        respond,
+    )
+
+
+data WebSocketSource[O](outType: TypeForm[O]) from Api[ConduitT[T.Any, O, T.Any], T.Any]:
+    """
+    data WebSocketSource o
+    -- the values that a conduit gives
+    """
+
+    @staticmethod
+    def __endpointChecks__() -> T.List[Check] = []
+
+    def __answer__(
+        self,
+        handler: ConduitT[T.Any, O, T.Any],
+        req: Request,
+        respond: Respond,
+    ) -> IO[ResponseReceived] = _answer(
+        pending => acceptRequest(pending).__bind__(conn => _ending(race_(
+            forever(receiveDataMessage(conn)),
+            runConduitWebSocket(conn, handler),
+        ))),
+        req,
+        respond,
+    )
+
+
+def _ending(action: IO[T.Any]) -> IO[Unit] =
+    """An action that's over once the connection is."""
+    catch(action.__fmap__(const(())), _closed) where:
+        def _closed(_exc: ConnectionException) -> IO[Unit] = IO.__pure__(())
+
+
+def _through(
+    tp: T.Any,
+    conduit: ConduitT[T.Any, T.Any, T.Any],
+    conn: Connection,
+    arrived: MVar[bytes],
+) -> IO[Unit] =
+    """Gives a conduit what arrives, one at a time, and sends what it gives."""
+    race_(
+        forever(receiveData(bytes, conn).__bind__(putMVar$(arrived))),
+        runConduitWebSocket(
+            conn,
+            fuse(
+                fuse(
+                    _C.repeatM(liftIO(takeMVar(arrived))),
+                    _C.concatMap(text => catMaybes([decode(tp, text)])),
+                ),
+                conduit,
+            ),
+        ),
+    )
+
+
+def runConduitWebSocket(
+    conn: Connection,
+    conduit: ConduitT[T.Any, T.Any, T.Any],
+) -> IO[Unit] =
+    """
+    runConduitWebSocket :: Connection -> ConduitT () o (ResourceT IO) () -> IO ()
+    -- sends what a conduit gives, as JSON, then closes the connection, and waits
+    --  for the other side to do so too
+    """
+    withPingThread(
+        conn,
+        10,
+        IO.__pure__(()),
+        runConduitRes(
+            fuse(conduit, _C.mapM_(x => liftIO(sendTextData(conn, encode(x)))))
+        ) `seqM` sendClose(conn, "Out of data") `seqM` forever(receiveDataMessage(conn)),
+    )
+
+
+__all__ = [
+    "runConduitWebSocket",
+    "upgradeRequired",
+    "WebSocket",
+    "WebSocketConduit",
+    "WebSocketPending",
+    "WebSocketSource",
+]

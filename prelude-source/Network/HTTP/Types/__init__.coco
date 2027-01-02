@@ -21,11 +21,10 @@ from prelude.Network.HTTP.Types.URI import *  # type: ignore  # NOQA (re-exporte
 from prelude.Network.HTTP.Types.Version import *  # type: ignore  # NOQA (re-exported)
 
 
-__all__ = [
-    *_Method.__all__,
-    *_Version.__all__,
-    *_Status.__all__,
-    *_Header.__all__,
-    *_URI.__all__,
-    *_QueryLike.__all__,
-]
+__all__ = []
+__all__.extend(_Method.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Version.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Status.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Header.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_URI.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_QueryLike.__all__)  # NOQA (re-exported; pyright reads this form)

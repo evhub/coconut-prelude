@@ -42,6 +42,5 @@ meta = leaf("meta", True)
 param = leaf("param", True)
 
 
-__all__ = [
-    *_Base.__all__,
-]
+__all__ = []
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

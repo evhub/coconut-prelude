@@ -1,0 +1,833 @@
+"""
+Granite.Internal.Terminal: the quick charts that are drawn in a terminal's
+characters, without a `Chart`.
+"""
+
+from itertools import accumulate
+import math
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.Granite.Color import (
+    Blue,
+    BrightBlack,
+    BrightBlue,
+    BrightCyan,
+    BrightGreen,
+    BrightMagenta,
+    BrightRed,
+    BrightWhite,
+    BrightYellow,
+    Color,
+    Cyan,
+    Green,
+    Magenta,
+    Red,
+    Yellow,
+    paint,
+    pieColors,
+)
+from prelude.Granite.Format import fixed
+from prelude.Granite.Internal.Gauss import Standard, sigmas, standard, wrapped
+from prelude.Granite.Internal.Types import (
+    AxisEnv,
+    Bins,
+    LegendBottom,
+    LegendNone,
+    LegendPos,
+    LegendRight,
+    Plot,
+    boundsXY,
+    defPlot,
+)
+from prelude.Granite.Internal.Util import (
+    angleWithin,
+    clamp,
+    ellipsisize,
+    eps,
+    justifyRight,
+    maximum_,
+    minimum_,
+    mod_,
+    normalize,
+    quartiles,
+    ticks1D,
+    wcswidth,
+)
+from prelude.Granite.Render.Terminal import (
+    Canvas,
+    Cell,
+    Dot,
+    canvasRows,
+    line,
+    newCanvas,
+    renderCells,
+    withDots,
+)
+
+
+union Pat:
+    """Which dots show a series."""
+
+    data Solid()
+    data Checker()
+    data DiagA()
+    data DiagB()
+    data Sparse()
+
+
+case def ink:
+    """
+    ink :: Pat -> Int -> Int -> Bool
+    """
+    type(pat: Pat, x: int, y: int) -> bool
+    case(Solid(), _, _) = True
+    case(Checker(), x, y) = (x + y) % 2 == 0
+    case(DiagA(), x, y) = (x + y) % 3 != 1
+    case(DiagB(), x, y) = (x - y) % 3 != 1
+    case(Sparse(), x, y) = x % 2 == 0 and y % 3 == 0
+
+
+_PATTERNS: Pat[] = (Solid(), Checker(), DiagA(), DiagB(), Sparse())
+
+# What's around a chart
+
+
+def _lines(rows: str$[]) -> str = "".join(row + "\n" for row in rows)
+
+
+def _framed(plot: Plot, rows: str[], x_line: str, legend: str) -> str =
+    """A chart with its title, its axes, and its legend."""
+    _lines(
+        part
+        for part in (
+            plot.plotTitle,
+            _lines([*rows, _bottom(plot, _width(plot, rows)), x_line]),
+            legend,
+        )
+        if part
+    )
+
+
+def _width(plot: Plot, rows: str[]) -> int =
+    """How wide a chart's rows are, without what's to the left of them."""
+    wcswidth(rows[0]) - plot.leftMargin - 1 if rows else 0
+
+
+def _bottom(plot: Plot, width: int) -> str = " " * plot.leftMargin + "└" + "─" * width
+
+
+def _beside(labels: str[], rows: str$[]) -> T.List[str] =
+    [f"{label}│{row}" for label, row in zip(labels, rows)]
+
+
+def _y_labels(plot: Plot, height: int, low: float, high: float) -> T.List[str] =
+    _at_rows(
+        plot,
+        height,
+        [
+            (
+                row,
+                plot.yFormatter(
+                    AxisEnv((low, high), i, plot.yNumTicks), max(1, plot.leftMargin), v
+                ),
+            )
+            for i, (row, v) in enumerate(
+                ticks1D(height, plot.yNumTicks, (low, high), True)
+            )
+        ],
+    )
+
+
+def _at_rows(plot: Plot, height: int, labels: (int; str)$[]) -> T.List[str] =
+    """Labels to the left of a chart."""
+    [texts.get(row, " " * left) for row in range(height)] where:
+        left = plot.leftMargin
+        texts = {
+            row: ellipsisize(left, justifyRight(left, text)) for row, text in labels
+        }
+
+
+def _x_numbers(plot: Plot, width: int, low: float, high: float) -> str =
+    """The labels of an axis of numbers."""
+    _placed(
+        plot.leftMargin + 1 + width,
+        [
+            (
+                plot.leftMargin + 1 + x,
+                plot.xFormatter(AxisEnv((low, high), i, plot.xNumTicks), room, v),
+            )
+            for i, (x, v) in enumerate(ticks)
+        ],
+    ) where:
+        ticks = ticks1D(width, plot.xNumTicks, (low, high), False)
+        room = max(1, width // max(1, len(ticks)))
+
+
+def _placed(width: int, labels: (int; str)$[]) -> str =
+    """A line with labels from some places on, over whatever's there."""
+    reduce(_put, labels, " " * width)
+
+
+def _put(text: str, label: (int; str)) -> str =
+    text[: max(0, start)] + name + text[max(0, start + wcswidth(name)) :] where:
+        start, name = label
+
+
+def _x_names(plot: Plot, width: int, names: str[], slot: int) -> str =
+    """The labels of an axis of categories, each in the middle of its room."""
+    " " * (plot.leftMargin + 1) + "".join(
+        (" " * max(0, (slot - wcswidth(name)) // 2) + name + " " * slot)[:slot]
+        for name in names
+    )
+
+
+def _some_names(names: str[], n: int) -> str[] =
+    """Each of some names in one of so many slots, if there's any room for it."""
+    (
+        [""] * n
+        if len(names) <= 1
+        else [*(slots.get(i, "") for i in range(n - 1)), names[-1]]
+    ) where:
+        last = max(1, len(names) - 1)
+        slots = {i * (n - 1) // last: names[i] for i in reversed(range(len(names) - 1))}
+
+
+case def _legend:
+    type(place: LegendPos, width: int, entries: (str; Pat; Color)[]) -> str
+    case(LegendNone(), _, _) = ""
+    case(LegendRight(), _, entries) =
+        _lines(f"{_sample(pat, color)} {name}" for name, pat, color in entries)
+    case(LegendBottom(), width, entries) =
+        " " * ((width - wcswidth(text)) // 2) + text where:
+            text = "   ".join(
+                f"{_sample(pat, color)} {name}" for name, pat, color in entries
+            )
+
+
+def _sample(pat: Pat, color: Color) -> str =
+    """
+    sample :: Pat -> Color -> Text
+    """
+    canvasRows(
+        withDots(
+            newCanvas(1, 1),
+            [(x, y, Just(color)) for y in range(4) for x in range(2) if ink(pat, x, y)],
+        )
+    )[0]
+
+
+# Points and lines
+
+
+def _scaled(plot: Plot, points: (float; float)[]) -> ((float; float) -> (int; int)) =
+    """Where a point is on a canvas."""
+    place where:
+        xmin, xmax, ymin, ymax = boundsXY(plot, points)
+        w = plot.widthChars * 2 - 1
+        h = plot.heightChars * 4 - 1
+
+        def place(point: (float; float)) -> (int; int) = (
+            clamp(0, w, round((point[0] - xmin) / (xmax - xmin + eps) * w)),
+            clamp(0, h, round((ymax - point[1]) / (ymax - ymin + eps) * h)),
+        )
+
+
+def _on_axes(
+    plot: Plot,
+    dots: Dot$[],
+    bounds: (float; float; float; float),
+    legend: (str; Pat; Color)[],
+) -> str =
+    """A canvas with axes of numbers."""
+    _framed(
+        plot,
+        _beside(
+            _y_labels(plot, plot.heightChars, bounds[2], bounds[3]),
+            canvasRows(withDots(newCanvas(plot.widthChars, plot.heightChars), dots)),
+        ),
+        _x_numbers(plot, plot.widthChars, bounds[0], bounds[1]),
+        _legend(plot.legendPos, plot.leftMargin + plot.widthChars, legend),
+    )
+
+
+def scatter(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    scatter :: [(Text, [(Double, Double)])] -> Plot -> Text
+    """
+    _on_axes(
+        plot,
+        [
+            (x, y, Just(color))
+            for _, points, pat, color in styled
+            for x, y in map(place, points)
+            if ink(pat, x, y)
+        ],
+        boundsXY(plot, everything),
+        [(name, pat, color) for name, _, pat, color in styled],
+    ) where:
+        everything = [p for _, points in sers for p in points]
+        place = _scaled(plot, everything)
+        styled = [
+            (name, points, pat, color)
+            for (name, points), pat, color in zip(
+                sers, cycle(_PATTERNS), cycle(plot.colorPalette)
+            )
+        ]
+
+
+def lineGraph(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    lineGraph :: [(Text, [(Double, Double)])] -> Plot -> Text
+    """
+    _on_axes(
+        plot,
+        [
+            (x, y, Just(color))
+            for (_, points), color in styled
+            for places in [[place(p) for p in sorted(points, key=.[0])]]
+            for start, end in zip(places, places[1:])
+            for x, y in line(start, end)
+        ],
+        boundsXY(plot, everything),
+        [(name, Solid(), color) for (name, _), color in styled],
+    ) where:
+        everything = [p for _, points in sers for p in points]
+        place = _scaled(plot, everything)
+        styled = list(zip(sers, cycle(plot.colorPalette)))
+
+
+def pie(parts: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    pie :: [(Text, Double)] -> Plot -> Text
+    """
+    _on_axes(
+        plot,
+        [
+            (x, y, Just(color))
+            for (_, color), start, end in zip(named, angles, angles[1:])
+            for y in range(cy - r, cy + r + 1)
+            for x in range(cx - r, cx + r + 1)
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+            and angleWithin(mod_(math.atan2(cy - y, x - cx), 2 * math.pi), start, end)
+        ],
+        (0, 1, 0, 1),
+        [(name, Solid(), color) for name, color in named],
+    ) where:
+        cx = plot.widthChars
+        cy = plot.heightChars * 2
+        r = min(cx - 2, cy - 2)
+        sizes = normalize(parts)
+        named = list(zip([name for name, _ in sizes], cycle(pieColors)))
+        angles = list(accumulate([0.0, *(part * 2 * math.pi for _, part in sizes)]))
+
+
+# Bars
+
+
+def _on_grid(
+    plot: Plot,
+    columns: Cell[][],
+    high: float,
+    x_line: int -> str,
+    legend: (str; Pat; Color)[],
+) -> str =
+    """Columns of characters with an axis to the left that starts at 0."""
+    _framed(
+        plot,
+        _beside(
+            _y_labels(plot, plot.heightChars, 0, high),
+            [
+                renderCells([column[row] for column in columns])
+                for row in range(plot.heightChars)
+            ],
+        ),
+        x_line(len(columns)),
+        _legend(plot.legendPos, plot.leftMargin + 1 + len(columns), legend),
+    )
+
+
+def _bar(height: int, part: float) -> str =
+    """
+    colGlyphs :: Int -> Double -> String
+    -- a column of a bar, from the top, in eighths of a character
+    """
+    " " * (height - len(blocks)) + blocks where:
+        ticks = clamp(0, height * 8, round(part * height * 8))
+        blocks = " ▁▂▃▄▅▆▇"[ticks % 8].strip() + "█" * (ticks // 8)
+
+
+def _shared(width: int, n: int) -> T.List[int] =
+    """A width in so many parts, as even as possible."""
+    [width // n + (1 if i < width % n else 0) for i in range(n)] if n else []
+
+
+def _in_slots(plot: Plot, names: str[], widths: int[]) -> (int -> str) =
+    """The names of bars, below them."""
+    below where:
+        def below(width: int) -> str = (
+            _x_names(
+                plot,
+                width,
+                _some_names(
+                    names, len(ticks1D(width, width // slot, (0, 1), False)) + 1
+                ),
+                slot,
+            )
+            if any(names)
+            else _x_numbers(plot, width, 0, max(1, len(widths)))
+        ) where:
+            slot = (
+                widths[0] + 1 if widths else max(1, width // max(1, plot.xNumTicks))
+            )
+
+
+def _with_gaps(groups: T.List[Cell[]][], height: int) -> T.List[Cell[]] =
+    """Bars with an empty column between them."""
+    [
+        column
+        for i, group in enumerate(groups)
+        for column in ([[(" ", nothing)] * height] if i else []) + group
+    ]
+
+
+def bars(kvs: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    bars :: [(Text, Double)] -> Plot -> Text
+    """
+    _on_grid(
+        plot,
+        _with_gaps(
+            [
+                [
+                    [(ch, Just(color)) for ch in _bar(plot.heightChars, abs(v) / high)]
+                ] * width
+                for ((_, v), color), width in zip(styled, widths)
+            ],
+            plot.heightChars,
+        ),
+        high,
+        _in_slots(plot, [name for name, _ in kvs], widths),
+        [(name, Checker(), color) for (name, _), color in styled],
+    ) where:
+        high = maximum_([abs(v) for _, v in kvs])
+        styled = list(zip(kvs, cycle(plot.colorPalette)))
+        widths = _shared(plot.widthChars, min(plot.widthChars, len(kvs)))
+
+
+def stackedBars(categories: (str; (str; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    stackedBars :: [(Text, [(Text, Double)])] -> Plot -> Text
+    """
+    _on_grid(
+        plot,
+        _with_gaps(
+            [
+                [
+                    [
+                        _segment(segments, high, 1 - y / plot.heightChars)
+                        for y in range(plot.heightChars)
+                    ]
+                ]
+                * width
+                for (_, parts), width in zip(categories, widths)
+                for segments in [_segments(parts, colors)]
+            ],
+            plot.heightChars,
+        ),
+        high,
+        _in_slots(plot, [name for name, _ in categories], widths),
+        [(name, Solid(), color) for name, color in colors.items()],
+    ) where:
+        high = max([1e-12, *(sum(v for _, v in parts) for _, parts in categories)])
+        colors = dict(
+            zip(
+                [name for _, parts in categories[:1] for name, _ in parts],
+                cycle(plot.colorPalette),
+            )
+        )
+        widths = _shared(plot.widthChars, len(categories))
+
+
+def _segments(
+    parts: (str; float)[],
+    colors: T.Mapping[str, Color],
+) -> T.List[(Color?; float; float)] =
+    """Each part of a bar: its color, where it starts, and where it ends."""
+    [
+        (colors.get(name), start, end)
+        for (name, _), start, end in zip(parts, heights, heights[1:])
+    ] where:
+        heights = list(accumulate([0.0, *(v for _, v in parts)]))
+
+
+def _segment(segments: (Color?; float; float)[], high: float, at: float) -> Cell =
+    """What's at a part of the height of a bar."""
+    next(
+        (
+            ("█", nothing if color is None else Just(color))
+            for color, start, end in segments
+            if start / high < at <= end / high
+        ),
+        (" ", nothing),
+    )
+
+
+def binCounts(bins: Bins, xs: float[]) -> T.List[int] =
+    """How many numbers are in each bin."""
+    [counts.get(i, 0) for i in range(bins.nBins)] where:
+        step = (bins.hi - bins.lo) / bins.nBins
+        counts = collectby(
+            x => clamp(0, bins.nBins - 1, math.floor((x - bins.lo) / step)),
+            [x for x in xs if bins.lo <= x <= bins.hi],
+            reduce_func=(+),
+            value_func=const(1),
+        )
+
+
+def histogram(bins: Bins, xs: float[], plot: Plot = defPlot) -> str =
+    """
+    histogram :: Bins -> [Double] -> Plot -> Text
+    """
+    _on_grid(
+        plot,
+        [
+            [(ch, Just(BrightCyan)) for ch in _bar(plot.heightChars, part)]
+            for part in _resampled(plot.widthChars, [c / most for c in counts])
+        ],
+        most,
+        width => _x_numbers(plot, width, bins.lo, bins.hi),
+        [("count", Solid(), BrightCyan)],
+    ) where:
+        counts = binCounts(bins, xs)
+        most = max(1, *counts)
+
+
+def _resampled(width: int, xs: float[]) -> T.List[float] =
+    """
+    resampleToWidth :: Int -> [Double] -> [Double]
+    -- each more than once, or means of some
+    """
+    (
+        [x for x, size in zip(xs, _shared(width, len(xs))) for _i in range(size)]
+        if len(xs) <= width
+        else [
+            sum(group) / max(1, len(group))
+            for i in range(width)
+            for group in [xs[i * size : (i + 1) * size]]
+        ]
+    ) where:
+        size = -(-len(xs) // max(1, width))
+
+
+# Heat maps and box plots
+
+_HEAT = (
+    Blue,
+    BrightBlue,
+    Cyan,
+    BrightCyan,
+    Green,
+    BrightGreen,
+    Yellow,
+    BrightYellow,
+    Magenta,
+    BrightRed,
+    Red,
+)
+
+
+def heatmap(matrix: float[][], plot: Plot = defPlot) -> str =
+    """
+    heatmap :: [[Double]] -> Plot -> Text
+    -- with the first row at the bottom
+    """
+    _framed(
+        plot,
+        _beside(
+            _at_rows(
+                plot,
+                height,
+                [
+                    (round(i * height / rows + height / rows / 2), str(rows - 1 - i))
+                    for i in range(rows)
+                ],
+            ),
+            [
+                renderCells(
+                    [
+                        ("█", Just(_heat(low, high, row[j * columns // width])))
+                        for j in range(width)
+                    ]
+                )
+                for i in range(height)
+                for row in [cells[(height - 1 - i) * rows // height]]
+            ],
+        ),
+        _x_names(plot, width, list(map(str, range(columns))), width // columns),
+        f"{fixed(2, low)} {''.join(paint(color, '█') for color in _HEAT)} {fixed(2, high)}",
+    ) where:
+        cells = matrix if any(matrix) else [[0.0]]
+        rows, columns = len(cells), len(cells[0])
+        width, height = plot.widthChars, plot.heightChars
+        values = [v for row in cells for v in row]
+        low, high = min(values), max(values)
+
+
+def _heat(low: float, high: float, v: float) -> Color = (
+    Green
+    if high - low < eps
+    else _HEAT[math.floor((v - low) / (high - low) * (len(_HEAT) - 1))]
+)
+
+
+def boxRange(datasets: (str; float[])[]) -> (float; float) =
+    """What the axis of box plots shows: a tenth more than all of the data."""
+    (
+        (low - abs(low) * 0.1, high + abs(high) * 0.1) if values else (0, 1)
+    ) where:
+        values = [v for _, xs in datasets for v in xs]
+        low, high = minimum_(values), maximum_(values)
+
+
+def boxPlot(datasets: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    boxPlot :: [(Text, [Double])] -> Plot -> Text
+    """
+    _framed(
+        plot,
+        _beside(
+            _y_labels(plot, height, low, high),
+            [
+                renderCells(
+                    [cells.get((x, y), (" ", nothing)) for x in range(plot.widthChars)]
+                )
+                for y in range(height)
+            ],
+        ),
+        _placed(
+            plot.leftMargin + 1 + plot.widthChars,
+            [
+                (plot.leftMargin + 1 + i * step + width // 2 - wcswidth(name) // 2, name)
+                for i, (name, _) in enumerate(datasets)
+            ],
+        ),
+        _legend(
+            plot.legendPos,
+            plot.leftMargin + plot.widthChars,
+            [
+                (name, Solid(), color)
+                for (name, _), color in zip(datasets, cycle(pieColors))
+            ],
+        ),
+    ) where:
+        height = plot.heightChars
+        low, high = boxRange(datasets)
+        n = len(datasets)
+        width = max(1, plot.widthChars // (n * 2)) if n else 1
+        step = width + ((plot.widthChars - width * n) // (n - 1) if n > 1 else 0)
+        row_of = (v) => clamp(
+            0, height - 1, round((high - v) / (high - low + eps) * (height - 1))
+        )
+        cells = {
+            place: (ch, Just(color))
+            for i, ((_, xs), color) in enumerate(zip(datasets, cycle(pieColors)))
+            for place, ch in _box(i * step, width, *map(row_of, quartiles(xs)))
+        }
+
+
+def _box(
+    left: int,
+    width: int,
+    least: int,
+    first: int,
+    middle: int,
+    third: int,
+    most: int,
+) -> T.List[((int; int); str)] =
+    """A box's characters, the later ones over those before them, from its rows (which count down)."""
+    [
+        *(
+            ((center, y), "│")
+            for y in (*range(first, least + 1), *range(most, third + 1))
+        ),
+        *(((x, y), "─") for y in (first, third) for x in across),
+        *(
+            ((x, y), "│")
+            for x in (left, left + width - 1)
+            for y in range(third, first + 1)
+        ),
+        *(((x, middle), "═") for x in across),
+        ((center, least), "┴"),
+        ((center, most), "┬"),
+    ] where:
+        center = left + width // 2
+        across = range(left, left + width)
+
+
+# A population
+
+
+def gauss(population: float[], markers: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    gauss :: [Double] -> [(Text, Double)] -> Plot -> Text
+    -- the density of a population, and where some are in it, in standard deviations
+    """
+    _lines(
+        [
+            *([plot.plotTitle] if plot.plotTitle else []),
+            *_annotations(plot, found, dot_of),
+            *(
+                f"{' ' * plot.leftMargin}│{row}"
+                for row in canvasRows(_population(plot, found, dot_of))
+            ),
+            _bottom(plot, plot.widthChars),
+            _placed(
+                width,
+                [
+                    (max(0, char_of(k) - len(f"{k}σ") // 2), f"{k}σ")
+                    for k in range(math.ceil(found.low), math.floor(found.high) + 1)
+                    if k != 0
+                ],
+            ),
+            _placed(width, [(clamp(0, max(0, width - 7), char_of(0) - 3), "average")]),
+            f"{' ' * plot.leftMargin}μ={fixed(2, found.mean)}   σ={fixed(2, found.sigma)}"
+            + _highest(found),
+        ]
+    ) where:
+        found = standard(population, markers)
+        width = plot.leftMargin + 1 + plot.widthChars
+
+        def dot_of(z: float) -> int =
+            clamp(
+                0, last, round((z - found.low) / (found.high - found.low + eps) * last)
+            ) where:
+                last = plot.widthChars * 2 - 1
+
+        def char_of(z: float) -> int = plot.leftMargin + 1 + dot_of(z) // 2
+
+
+def _highest(found: Standard) -> str =
+    """The highest mark."""
+    "".join(
+        "   " + "".join(paint(BrightMagenta, ch) for ch in f"◆ {name} {sigmas(z)}")
+        for name, z in sorted(found.marks, key=.[1], reverse=True)[:1]
+    )
+
+
+def _mark_color(found: Standard, z: float) -> Color =
+    BrightMagenta if found.is_highest(z) else BrightCyan
+
+
+def _population(plot: Plot, found: Standard, dot_of: float -> int) -> Canvas =
+    """The density, the mean, and the marks."""
+    withDots(
+        newCanvas(plot.widthChars, plot.heightChars),
+        [
+            *(
+                dot
+                for x, density in enumerate(densities)
+                for top in [clamp(0, last, round(last * (1 - density / most * 0.9)))]
+                for dot in (
+                    (x, top, Just(BrightWhite)),
+                    *(
+                        (x, y, Just(BrightBlack))
+                        for y in range(top + 1, last + 1)
+                        if _stippled(x, y)
+                    ),
+                )
+            ),
+            *((dot_of(0), y, Just(BrightBlack)) for y in range(last + 1) if y % 4 < 2),
+            *(
+                (x, y, Just(_mark_color(found, z)))
+                for _, z in found.marks
+                for x, y in [
+                    *((dot_of(z), y) for y in range(last + 1)),
+                    *(
+                        (dot_of(z) + i, last - j)
+                        for i in (-1, 0, 1)
+                        for j in (0, 1)
+                        if found.is_highest(z)
+                    ),
+                ]
+            ),
+        ],
+    ) where:
+        last = plot.heightChars * 4 - 1
+        wide = plot.widthChars * 2
+        densities = [
+            found.density(
+                found.low + x / max(1, wide - 1) * (found.high - found.low + eps)
+            )
+            for x in range(wide)
+        ]
+        most = max(densities, default=1) + eps
+
+
+def _stippled(x: int, y: int) -> bool =
+    """Whether there's a dot below the curve, at random but always the same."""
+    abs(wrapped((a ^ a // 13) * 1274126177)) % 100 < 46 where:
+        a = x * 374761393 + (y + 1) * 668265263
+
+
+def _annotations(plot: Plot, found: Standard, dot_of: float -> int) -> T.List[str] =
+    """The names of marks, on as many lines as they need."""
+    (
+        [
+            renderCells([cells.get((x, row), (" ", nothing)) for x in range(width)])
+            for row in range(rows)
+        ]
+        if found.marks
+        else []
+    ) where:
+        width = plot.leftMargin + 1 + plot.widthChars
+        rows = max(1, min(6, len(found.marks)))
+
+        def put(placed: T.Any, mark: (str; float)) -> T.Any =
+            (*placed, (row, start, text, _mark_color(found, z))) where:
+                name, z = mark
+                text = f"{name} {sigmas(z)}"
+                center = plot.leftMargin + 1 + dot_of(z) // 2
+                start = clamp(0, max(0, width - len(text)), center - len(text) // 2)
+                row = next(
+                    (
+                        r
+                        for r in range(rows)
+                        if all(
+                            start > s + len(t) or start + len(text) < s
+                            for r2, s, t, _ in placed
+                            if r2 == r
+                        )
+                    ),
+                    rows - 1,
+                )
+
+        cells = {
+            (start + i, row): (ch, Just(color))
+            for row, start, text, color in reversed(
+                reduce(put, sorted(found.marks, key=mark => dot_of(mark[1])), ())
+            )
+            for i, ch in enumerate(text)
+        }
+
+
+__all__ = [
+    "bars",
+    "binCounts",
+    "boxPlot",
+    "boxRange",
+    "Checker",
+    "DiagA",
+    "DiagB",
+    "gauss",
+    "heatmap",
+    "histogram",
+    "ink",
+    "lineGraph",
+    "Pat",
+    "pie",
+    "scatter",
+    "Solid",
+    "Sparse",
+    "stackedBars",
+]

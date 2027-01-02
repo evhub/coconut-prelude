@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa537aa97
+# __coconut_hash__ = 0x42eb1908
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Test/Falsify/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -586,13 +586,13 @@ class Property(_coconut_data_fields_Property[_coconut_typevar_A_1],  #89 (line i
 
     def __fmap__(self,  #108 (line in Coconut source)
             func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> Property[_coconut_typevar_B_1]:  #110 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #108 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #108 (line in Coconut source)
             if TYPE_CHECKING:  #108 (line in Coconut source)
                 ctx = run = _coconut.typing.cast(_coconut.typing.Any, None)  #109 (line in Coconut source)
             else:  #108 (line in Coconut source)
-                try: ctx = _coconut_lambda_locals_0['ctx'] if 'ctx' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #108 (line in Coconut source)
+                try: ctx = _coconut_lambda_refs_0()[0]()  #108 (line in Coconut source)
                 except _coconut.NameError: pass  #108 (line in Coconut source)
-                try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #108 (line in Coconut source)
+                try: run = _coconut_lambda_refs_0()[1]()  #108 (line in Coconut source)
                 except _coconut.NameError: pass  #108 (line in Coconut source)
             if TYPE_CHECKING:  #108 (line in Coconut source)
                 _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((_over(func, result), after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #110 (line in Coconut source)
@@ -626,20 +626,20 @@ class Property(_coconut_data_fields_Property[_coconut_typevar_A_1],  #89 (line i
             return _coconut_lambda_0  #108 (line in Coconut source)
         return Property(  #108 (line in Coconut source)
             lambda ctx, run: self.run(ctx, run).__fmap__(  #109 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([((_over(func, result), after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #110 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([((_over(func, result), after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #110 (line in Coconut source)
             (lambda: (lambda: ctx, lambda: run, ))))))  #109 (line in Coconut source)
 
 
     def __bind__(self,  #114 (line in Coconut source)
             func: _coconut.typing.Callable[[_coconut_typevar_A_1],  #116 (line in Coconut source)
         Property[_coconut_typevar_B_2]]) -> Property[_coconut_typevar_B_2]:  #114 (line in Coconut source)
-        def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #114 (line in Coconut source)
+        def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #114 (line in Coconut source)
             if TYPE_CHECKING:  #114 (line in Coconut source)
                 ctx = run = _coconut.typing.cast(_coconut.typing.Any, None)  #115 (line in Coconut source)
             else:  #114 (line in Coconut source)
-                try: ctx = _coconut_lambda_locals_1['ctx'] if 'ctx' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #114 (line in Coconut source)
+                try: ctx = _coconut_lambda_refs_1()[0]()  #114 (line in Coconut source)
                 except _coconut.NameError: pass  #114 (line in Coconut source)
-                try: run = _coconut_lambda_locals_1['run'] if 'run' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #114 (line in Coconut source)
+                try: run = _coconut_lambda_refs_1()[1]()  #114 (line in Coconut source)
                 except _coconut.NameError: pass  #114 (line in Coconut source)
             if TYPE_CHECKING:  #114 (line in Coconut source)
                 _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_and_then(func, ctx, result, after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #116 (line in Coconut source)
@@ -674,7 +674,7 @@ class Property(_coconut_data_fields_Property[_coconut_typevar_A_1],  #89 (line i
             return _coconut_lambda_1  #114 (line in Coconut source)
         return Property(  #114 (line in Coconut source)
             lambda ctx, run: delay(lambda: self.run(ctx, run)).__bind__(  #115 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([(_and_then(func, ctx, result, after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: ctx,  #116 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([(_and_then(func, ctx, result, after)) for [result, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: ctx,  #116 (line in Coconut source)
             lambda: run, ))))))  #115 (line in Coconut source)
 
 

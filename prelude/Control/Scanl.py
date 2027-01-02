@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9120494f
+# __coconut_hash__ = 0x871371ca
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Control/Scanl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -257,11 +257,11 @@ class Scan(_coconut_data_fields_Scan[_coconut_typevar_A_0, _coconut_typevar_B_0]
 
 
     def __ap__(self, other: Scan[_coconut_typevar_A_0, T.Any]) -> Scan[_coconut_typevar_A_0, T.Any]:  #43 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #43 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #43 (line in Coconut source)
             if TYPE_CHECKING:  #43 (line in Coconut source)
                 a = _coconut.typing.cast(_coconut.typing.Any, None)  #43 (line in Coconut source)
             else:  #43 (line in Coconut source)
-                try: a = _coconut_lambda_locals_0['a'] if 'a' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #43 (line in Coconut source)
+                try: a = _coconut_lambda_refs_0()[0]()  #43 (line in Coconut source)
                 except _coconut.NameError: pass  #43 (line in Coconut source)
             if TYPE_CHECKING:  #43 (line in Coconut source)
                 _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_combined(  #45 (line in Coconut source)
@@ -301,7 +301,7 @@ class Scan(_coconut_data_fields_Scan[_coconut_typevar_A_0, _coconut_typevar_B_0]
             lambda a: state(  #44 (line in Coconut source)
                 ((lambda _coconut_lambda_arg_0: ([(_combined(  #45 (line in Coconut source)
                     runState(self.step(a), x), runState(other.step(a), y))) for  #46 (line in Coconut source)
-                [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: a, ))))),  #45 (line in Coconut source)
+                [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: a, ))))),  #45 (line in Coconut source)
             (self.begin, other.begin))  #49 (line in Coconut source)
 
 
@@ -445,11 +445,11 @@ class ScanM(_coconut_data_fields_ScanM[_coconut_typevar_A_1, _coconut_typevar_B_
 
 
     def __ap__(self, other: ScanM[_coconut_typevar_A_1, T.Any]) -> ScanM[_coconut_typevar_A_1, T.Any]:  #98 (line in Coconut source)
-        def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #98 (line in Coconut source)
+        def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #98 (line in Coconut source)
             if TYPE_CHECKING:  #98 (line in Coconut source)
                 a = _coconut.typing.cast(_coconut.typing.Any, None)  #98 (line in Coconut source)
             else:  #98 (line in Coconut source)
-                try: a = _coconut_lambda_locals_1['a'] if 'a' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #98 (line in Coconut source)
+                try: a = _coconut_lambda_refs_1()[0]()  #98 (line in Coconut source)
                 except _coconut.NameError: pass  #98 (line in Coconut source)
             if TYPE_CHECKING:  #98 (line in Coconut source)
                 _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(liftA2(  #100 (line in Coconut source)
@@ -489,7 +489,7 @@ class ScanM(_coconut_data_fields_ScanM[_coconut_typevar_A_1, _coconut_typevar_B_
             lambda a: StateT(  #99 (line in Coconut source)
                 ((lambda _coconut_lambda_arg_0: ([(liftA2(  #100 (line in Coconut source)
                     _combined, runStateT(self.step(a), x), runStateT(other.step(a), y))) for  #101 (line in Coconut source)
-                [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: a, ))))),  #100 (line in Coconut source)
+                [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: a, ))))),  #100 (line in Coconut source)
             liftA2((_coconut_comma_op), self.begin, other.begin))  #104 (line in Coconut source)
 
 

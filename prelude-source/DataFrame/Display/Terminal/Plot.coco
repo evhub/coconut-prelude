@@ -1,0 +1,513 @@
+"""
+DataFrame.Display.Terminal.Plot: charts of data frames' columns, on Granite.
+
+Each kind has a record of what to draw (mkBar("team") is the simplest), an action
+that prints it, and a function with Chart after its name that gives the text.
+"""
+import math as _math
+import typing as T
+import prelude.Granite as _Granite
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.DataFrame.Internal import Statistics as _Statistics
+from prelude.DataFrame.Internal.Column import isNumeric
+from prelude.DataFrame.Internal.DataFrame import DataFrame, unsafeGetColumn
+from prelude.Granite import Plot, defPlot
+
+
+union Agg:
+    """
+    data Agg = Count | Sum | Mean | Median | Min | Max
+    -- what a group's bar or slice shows. Count is of rows, and needs no column
+    """
+    data Count()
+    data Sum()
+    data Mean()
+    data Median()
+    data Min()
+    data Max()
+
+
+def aggLabel(agg: Agg) -> str =
+    """
+    aggLabel :: Agg -> Text
+    """
+    type(agg).__name__.lower()
+
+
+case def _reduced:
+    type(agg: Agg, xs: float[]) -> float
+    case(Count(), xs) = float(len(xs))
+    case(Sum(), xs) = sum(xs)
+    case(Mean(), xs) = _Statistics.mean(xs) if xs else 0.0
+    case(Median(), xs) = _Statistics.median(xs) if xs else 0.0
+    case(Min(), xs) = min(xs)
+    case(Max(), xs) = max(xs)
+
+
+data Bar(
+    x: str,
+    y: Maybe[str] = nothing,
+    agg: Agg = Sum(),
+    topN: Maybe[int] = nothing,
+    title: Maybe[str] = nothing,
+    plot: Plot = defPlot,
+):
+    """
+    data Bar
+    -- a bar for each value of x
+    """
+
+
+data Histogram(
+    x: str,
+    bins: int = 30,
+    title: Maybe[str] = nothing,
+    plot: Plot = defPlot,
+):
+    """
+    data Histogram
+    """
+
+
+data Scatter(
+    x: str,
+    y: str,
+    color: Maybe[str] = nothing,
+    title: Maybe[str] = nothing,
+    plot: Plot = defPlot,
+):
+    """
+    data Scatter
+    -- with a color for each value of another column, if there is one
+    """
+
+
+data Line(x: str, y: str[], title: Maybe[str] = nothing, plot: Plot = defPlot):
+    """
+    data Line
+    """
+
+
+data Pie(
+    values: str,
+    names: Maybe[str] = nothing,
+    agg: Agg = Count(),
+    topN: Maybe[int] = Just(8),
+    title: Maybe[str] = nothing,
+    plot: Plot = defPlot,
+):
+    """
+    data Pie
+    """
+
+
+data Box(y: str[], title: Maybe[str] = nothing, plot: Plot = defPlot):
+    """
+    data Box
+    """
+
+
+mkBar = Bar
+mkHistogram = Histogram
+mkScatter = Scatter
+mkLine = Line
+mkPie = Pie
+mkBox = Box
+
+
+# What to draw:
+
+
+def extractNumericColumn(name: str, df: DataFrame) -> T.List[float]:
+    """
+    extractNumericColumn :: Text -> DataFrame -> [Double]
+    -- a column's numbers, with NaN for what's missing
+    """
+    column = unsafeGetColumn(name, df, "plot")
+    return (
+        [
+            float(x.x) if x `isinstance` Just
+            else _math.nan if x `isinstance` Nothing
+            else float(x)
+            for x in column.values
+        ]
+        if isNumeric(column) else error(f"Column {name} is not numeric")
+    )
+
+
+def extractStringColumn(name: str, df: DataFrame) -> T.List[str] =
+    """
+    extractStringColumn :: Text -> DataFrame -> [Text]
+    """
+    [_label(x) for x in unsafeGetColumn(name, df, "plot").values]
+
+
+case def _label:
+    type(x: T.Any) -> str
+    case(x `isinstance` str) = x
+    case(Just(x)) = _label(x)
+    case(Nothing()) = "null"
+    case(x) = show(x)
+
+
+def aggregateByGroup(
+    agg: Agg,
+    group: str,
+    value: Maybe[str],
+    df: DataFrame,
+) -> T.List[(str; float)]:
+    """
+    aggregateByGroup :: Agg -> Text -> Maybe Text -> DataFrame -> [(Text, Double)]
+    """
+    groups = extractStringColumn(group, df)
+    values = (
+        extractNumericColumn(value.x, df)
+        if value `isinstance` Just and not agg `isinstance` Count
+        else [1.0] * df.size
+        if agg `isinstance` Count
+        else error(
+            f"Aggregation {show(agg)} requires a value column; "
+            + "only Count works without one."
+        )
+    )
+    found = collectby(.[0], zip(groups, values), .[1])
+    return [
+        (key, _reduced(agg, [x for x in xs if x == x])) for key, xs in found.items()
+    ]
+
+
+def groupWithOther(
+    n: int,
+    items: (str; float)[],
+    described: (float -> str) = (_share => ""),
+) -> T.List[(str; float)]:
+    """
+    groupWithOther :: Int -> [(Text, Double)] -> [(Text, Double)]
+    -- the greatest, and one for all of the others
+    """
+    ordered = sorted(items, key=(item => -item[1]))
+    rest = ordered[n:]
+    left = sum(x for _, x in rest)
+    total = sum(x for _, x in items)
+    return ordered[:n] + (
+        [(f"Other ({len(rest)} items{described(left / total)})", left)]
+        if rest and left else []
+    )
+
+
+def groupWithOtherForPie(n: int, items: (str; float)[]) -> T.List[(str; float)] =
+    """
+    groupWithOtherForPie :: Int -> [(Text, Double)] -> [(Text, Double)]
+    """
+    groupWithOther(n, items, share => f", {round(100 * share)}%")
+
+
+def _titled(plot: Plot, title: Maybe[str], default: str) -> Plot =
+    plot._replace(plotTitle=fromMaybe(default, title))
+
+
+case def _bar_title:
+    type(agg: Agg, y: Maybe[str], x: str) -> str
+    case(Count(), _, x) = "count by " + x
+    case(agg, Just(y), x) = f"{aggLabel(agg)}({y}) by {x}"
+    case(agg, Nothing(), x) = f"{aggLabel(agg)} by {x}"
+
+
+def barChart(spec: Bar, df: DataFrame) -> str:
+    """
+    barChart :: Bar -> DataFrame -> Text
+    """
+    agg = spec.agg if spec.y `isinstance` Just else Count()
+    rows = aggregateByGroup(agg, spec.x, spec.y, df)
+    return _Granite.bars(
+        groupWithOther(spec.topN.x, rows) if spec.topN `isinstance` Just else rows,
+        _titled(spec.plot, spec.title, _bar_title(agg, spec.y, spec.x)),
+    )
+
+
+def histogramChart(spec: Histogram, df: DataFrame) -> str:
+    """
+    histogramChart :: Histogram -> DataFrame -> Text
+    """
+    values = _present(extractNumericColumn(spec.x, df))
+    return _Granite.histogram(
+        _Granite.bins(spec.bins, min(values, default=0.0), max(values, default=1.0)),
+        values,
+        _titled(spec.plot, spec.title, "histogram of " + spec.x),
+    )
+
+
+def _present(xs: float[]) -> T.List[float] = [x for x in xs if x == x]
+
+
+def scatterChart(spec: Scatter, df: DataFrame) -> str:
+    """
+    scatterChart :: Scatter -> DataFrame -> Text
+    """
+    name = f"{spec.x} vs {spec.y}"
+    points = list(
+        zip(extractNumericColumn(spec.x, df), extractNumericColumn(spec.y, df))
+    )
+    groups = (
+        extractStringColumn(spec.color.x, df) if spec.color `isinstance` Just
+        else [name] * df.size
+    )
+    found = collectby(.[0], zip(groups, points), .[1])
+    return _Granite.scatter(
+        [(key, _both(ps)) for key, ps in found.items()],
+        _titled(spec.plot, spec.title, name),
+    )
+
+
+def _both(points: (float; float)$[]) -> T.List[(float; float)] =
+    """Points that have both of their coordinates."""
+    [(x, y) for x, y in points if x == x and y == y]
+
+
+def lineChart(spec: Line, df: DataFrame) -> str:
+    """
+    lineChart :: Line -> DataFrame -> Text
+    """
+    xs = extractNumericColumn(spec.x, df)
+    return _Granite.lineGraph(
+        [(name, _both(zip(xs, extractNumericColumn(name, df)))) for name in spec.y],
+        _titled(spec.plot, spec.title, f"{', '.join(spec.y)} over {spec.x}"),
+    )
+
+
+def pieChart(spec: Pie, df: DataFrame) -> str:
+    """
+    pieChart :: Pie -> DataFrame -> Text
+    """
+    rows = _slices(spec.agg, spec.names, spec.values, df)
+    title = (
+        f"{aggLabel(spec.agg)}({spec.values}) by {spec.names.x}"
+        if spec.names `isinstance` Just
+        else f"{aggLabel(spec.agg)} of {spec.values}"
+    )
+    return _Granite.pie(
+        groupWithOtherForPie(spec.topN.x, rows) if spec.topN `isinstance` Just else rows,
+        _titled(spec.plot, spec.title, title),
+    )
+
+
+case def _slices:
+    type(agg: Agg, names: Maybe[str], values: str, df: DataFrame) -> (str; float)[]
+    case(Count(), names, values, df) =
+        aggregateByGroup(Count(), fromMaybe(values, names), nothing, df)
+    case(agg, Just(name), values, df) = aggregateByGroup(agg, name, Just(values), df)
+    case(_, Nothing(), values, df) = [
+        (f"Item {i}", x) for i, x in enumerate(extractNumericColumn(values, df), 1)
+    ]
+
+
+def boxChart(spec: Box, df: DataFrame) -> str =
+    """
+    boxChart :: Box -> DataFrame -> Text
+    """
+    _Granite.boxPlot(
+        [(name, _present(extractNumericColumn(name, df))) for name in spec.y],
+        _titled(spec.plot, spec.title, "box plot of " + ", ".join(spec.y)),
+    )
+
+
+def _numeric(df: DataFrame) -> T.List[str] =
+    [name for name, c in df.columns.items() if isNumeric(c)]
+
+
+def heatmapChart(df: DataFrame) -> str =
+    """
+    heatmapChart :: DataFrame -> Text
+    -- of all the numbers
+    """
+    _Granite.heatmap([extractNumericColumn(name, df) for name in _numeric(df)], defPlot)
+
+
+def correlationMatrixChart(df: DataFrame) -> str:
+    """
+    correlationMatrixChart :: DataFrame -> Text
+    """
+    columns = [extractNumericColumn(name, df) for name in _numeric(df)]
+    return _Granite.heatmap(
+        [
+            [fromMaybe(_math.nan, _Statistics.correlation(xs, ys)) for ys in columns]
+            for xs in columns
+        ],
+        defPlot._replace(plotTitle="correlation matrix"),
+    )
+
+
+def stackedBarsChart(category: str, values: str[], df: DataFrame) -> str:
+    """
+    stackedBarsChart :: Text -> [Text] -> DataFrame -> Text
+    """
+    sums = [aggregateByGroup(Sum(), category, Just(name), df) for name in values]
+    return _Granite.stackedBars(
+        [
+            (row[0][0], [(name, x) for name, (_, x) in zip(values, row)])
+            for row in zip(*sums)
+        ],
+        defPlot,
+    )
+
+
+# Printing it:
+
+
+def bar(spec: Bar, df: DataFrame) -> IO[Unit] =
+    """
+    bar :: Bar -> DataFrame -> IO ()
+    """
+    putStrLn(barChart(spec, df))
+
+
+def histogram(spec: Histogram, df: DataFrame) -> IO[Unit] =
+    """
+    histogram :: Histogram -> DataFrame -> IO ()
+    """
+    putStrLn(histogramChart(spec, df))
+
+
+def scatter(spec: Scatter, df: DataFrame) -> IO[Unit] =
+    """
+    scatter :: Scatter -> DataFrame -> IO ()
+    """
+    putStrLn(scatterChart(spec, df))
+
+
+def line(spec: Line, df: DataFrame) -> IO[Unit] =
+    """
+    line :: Line -> DataFrame -> IO ()
+    """
+    putStrLn(lineChart(spec, df))
+
+
+def pie(spec: Pie, df: DataFrame) -> IO[Unit] =
+    """
+    pie :: Pie -> DataFrame -> IO ()
+    """
+    putStrLn(pieChart(spec, df))
+
+
+def box(spec: Box, df: DataFrame) -> IO[Unit] =
+    """
+    box :: Box -> DataFrame -> IO ()
+    """
+    putStrLn(boxChart(spec, df))
+
+
+def heatmap(df: DataFrame) -> IO[Unit] =
+    """
+    heatmap, correlationMatrix :: DataFrame -> IO ()
+    """
+    putStrLn(heatmapChart(df))
+
+
+def correlationMatrix(df: DataFrame) -> IO[Unit] =
+    putStrLn(show(list(enumerate(_numeric(df)))) + "\n" + correlationMatrixChart(df))
+
+
+def plotBars(name: str, df: DataFrame) -> IO[Unit] =
+    """
+    plotBars, plotHistogram :: Text -> DataFrame -> IO ()
+    """
+    bar(Bar(name), df)
+
+
+def plotHistogram(name: str, df: DataFrame) -> IO[Unit] =
+    histogram(Histogram(name), df)
+
+
+def plotScatter(x: str, y: str, df: DataFrame) -> IO[Unit] =
+    """
+    plotScatter :: Text -> Text -> DataFrame -> IO ()
+    """
+    scatter(Scatter(x, y), df)
+
+
+def plotLines(x: str, ys: str[], df: DataFrame) -> IO[Unit] =
+    """
+    plotLines :: Text -> [Text] -> DataFrame -> IO ()
+    """
+    line(Line(x, ys), df)
+
+
+def plotPie(values: str, names: Maybe[str], df: DataFrame) -> IO[Unit] =
+    """
+    plotPie :: Text -> Maybe Text -> DataFrame -> IO ()
+    """
+    pie(Pie(values, names), df)
+
+
+def plotBoxPlots(names: str[], df: DataFrame) -> IO[Unit] =
+    """
+    plotBoxPlots :: [Text] -> DataFrame -> IO ()
+    """
+    box(Box(names), df)
+
+
+def plotStackedBars(category: str, values: str[], df: DataFrame) -> IO[Unit] =
+    """
+    plotStackedBars :: Text -> [Text] -> DataFrame -> IO ()
+    """
+    putStrLn(stackedBarsChart(category, values, df))
+
+
+plotHeatmap = heatmap
+
+
+__all__ = [
+    "Agg",
+    "aggLabel",
+    "aggregateByGroup",
+    "bar",
+    "Bar",
+    "barChart",
+    "box",
+    "Box",
+    "boxChart",
+    "correlationMatrix",
+    "correlationMatrixChart",
+    "Count",
+    "extractNumericColumn",
+    "extractStringColumn",
+    "groupWithOther",
+    "groupWithOtherForPie",
+    "heatmap",
+    "heatmapChart",
+    "histogram",
+    "Histogram",
+    "histogramChart",
+    "line",
+    "Line",
+    "lineChart",
+    "Max",
+    "Mean",
+    "Median",
+    "Min",
+    "mkBar",
+    "mkBox",
+    "mkHistogram",
+    "mkLine",
+    "mkPie",
+    "mkScatter",
+    "pie",
+    "Pie",
+    "pieChart",
+    "plotBars",
+    "plotBoxPlots",
+    "plotHeatmap",
+    "plotHistogram",
+    "plotLines",
+    "plotPie",
+    "plotScatter",
+    "plotStackedBars",
+    "scatter",
+    "Scatter",
+    "scatterChart",
+    "stackedBarsChart",
+    "Sum",
+]

@@ -418,7 +418,6 @@ def treeHBuilderM(
 
 
 __all__ = [
-    *_Bin.__all__,
     "modifyOut",
     "modifyIn",
     "fromContainer",
@@ -455,3 +454,4 @@ __all__ = [
     "treeHBuilderM",
     "treeHBuilder",
 ]
+__all__.extend(_Bin.__all__)  # NOQA (re-exported; pyright reads this form)

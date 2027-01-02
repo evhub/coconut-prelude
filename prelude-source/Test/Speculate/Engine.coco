@@ -378,7 +378,6 @@ def psortBy[A](less: (A, A) -> bool, xs: A[]) -> (A; A)[] =
 
 
 __all__ = [
-    *_Testing.__all__,
     "classesFromSchemas",
     "conditionalTheoryFromThyAndReps",
     "distinctFromSchemas",
@@ -389,3 +388,4 @@ __all__ = [
     "theoryAndRepresentativesFromAtoms",
     "theoryFromAtoms",
 ]
+__all__.extend(_Testing.__all__)  # NOQA (re-exported; pyright reads this form)

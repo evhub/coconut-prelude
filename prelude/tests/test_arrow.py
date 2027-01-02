@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdbd1a14a
+# __coconut_hash__ = 0xc434555
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -262,11 +262,11 @@ def test_loop() -> None:  #107 (line in Coconut source)
     assert loop(factorial)(5)() == 120  #111 (line in Coconut source)
     assert loop(Kleisli(_coconut_base_compose(factorial, (Just, 0, False)))).runKleisli(4).x() == 24  #112 (line in Coconut source)
     # what's fed back can only be used lazily
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #114 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #114 (line in Coconut source)
         if TYPE_CHECKING:  #114 (line in Coconut source)
             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #114 (line in Coconut source)
         else:  #114 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #114 (line in Coconut source)
+            try: _ = _coconut_lambda_refs_0()[0]()  #114 (line in Coconut source)
             except _coconut.NameError: pass  #114 (line in Coconut source)
         if TYPE_CHECKING:  #114 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, get())) for [x, get] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #114 (line in Coconut source)
@@ -297,7 +297,7 @@ def test_loop() -> None:  #107 (line in Coconut source)
                 return (x, get())  #114 (line in Coconut source)
 
         return _coconut_lambda_1  #114 (line in Coconut source)
-    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: loop(((lambda _coconut_lambda_arg_0: ([((x, get())) for [x, get] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))))(1))), NonTermination)  #114 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: loop(((lambda _coconut_lambda_arg_0: ([((x, get())) for [x, get] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: _, )))))(1))), NonTermination)  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_loop)  #107 (line in Coconut source)

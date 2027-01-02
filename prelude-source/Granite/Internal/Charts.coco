@@ -1,0 +1,252 @@
+"""
+Granite.Internal.Charts: the quick charts that are made of a `Chart`'s layers.
+"""
+
+from prelude.base.types import Just, nothing
+from prelude.Granite.Data.Frame import ColCat, ColNum, Column, DataFrame, fromColumns
+from prelude.Granite.Internal.Types import Plot
+from prelude.Granite.Spec import (
+    AesDefaults,
+    BinByCount,
+    Chart,
+    ColumnRef,
+    Coord,
+    CoordCartesian,
+    CoordFlip,
+    CoordPolar,
+    Geom,
+    GeomBar,
+    GeomDensity,
+    GeomErrorbar,
+    GeomHistogram,
+    GeomLine,
+    GeomPoint,
+    GeomRibbon,
+    Layer,
+    Mapping,
+    PolarCCW,
+    SizeChars,
+    StatBin,
+    StatIdentity,
+    ThetaX,
+    defLayer,
+)
+
+
+def _plot(
+    plot: Plot,
+    layers: Layer[],
+    frame: DataFrame = DataFrame(()),
+    coord: Coord = CoordCartesian(),
+) -> Chart =
+    Chart(
+        chartData=frame,
+        chartLayers=layers,
+        chartCoord=coord,
+        chartTitle=Just(plot.plotTitle) if plot.plotTitle else nothing,
+        chartSize=SizeChars(plot.widthChars, plot.heightChars),
+    )
+
+
+def _layer(geom: Geom, frame: DataFrame, alpha: float? = None, **columns: str) -> Layer =
+    """A layer with data of its own, and the columns of its mapping by their names."""
+    defLayer(geom)._replace(
+        layerData=Just(frame),
+        layerMapping=Mapping(
+            **{f"aes{field}": Just(ColumnRef(name)) for field, name in columns.items()}
+        ),
+        layerAesDef=AesDefaults(defAlpha=nothing if alpha is None else Just(alpha)),
+    )
+
+
+def _frame(**columns: float[]) -> DataFrame =
+    fromColumns([(name, ColNum(xs)) for name, xs in columns.items()])
+
+
+def areaChart(series: (str; (float; float)[])[], plot: Plot) -> Chart =
+    """
+    areaChart :: [(Text, [(Double, Double)])] -> … -> Chart
+    """
+    _plot(
+        plot,
+        [
+            layer
+            for name, points in series
+            for frame in [
+                _frame(
+                    x=[x for x, _ in points],
+                    y=[y for _, y in points],
+                    ymin=[0.0] * len(points),
+                )
+            ]
+            for layer in (
+                _layer(
+                    GeomRibbon(), frame, 0.35, X="x", Ymin="ymin", Ymax="y", Group=name
+                ),
+                _layer(GeomLine(), frame, X="x", Y="y", Group=name),
+            )
+        ],
+    )
+
+
+def ribbonChart(series: (str; (float; float; float)[])[], plot: Plot) -> Chart =
+    """
+    ribbonChart :: [(Text, [(Double, Double, Double)])] -> … -> Chart
+    """
+    _plot(
+        plot,
+        [
+            _layer(
+                GeomRibbon(),
+                _frame(
+                    x=[x for x, _, _ in points],
+                    ymin=[low for _, low, _ in points],
+                    ymax=[high for _, _, high in points],
+                ),
+                0.4,
+                X="x",
+                Ymin="ymin",
+                Ymax="ymax",
+                Group=name,
+            )
+            for name, points in series
+        ],
+    )
+
+
+def densityChart(series: (str; float[])[], plot: Plot) -> Chart =
+    """
+    densityChart :: [(Text, [Double])] -> … -> Chart
+    """
+    _plot(
+        plot,
+        [
+            _layer(GeomDensity(), _frame(x=xs), X="x", Y="density", Group=name)
+            for name, xs in series
+        ],
+    )
+
+
+def errorBarsChart(
+    series: (str; (float; float; float; float)[])[],
+    plot: Plot,
+) -> Chart =
+    """
+    errorBarsChart :: [(Text, [(Double, Double, Double, Double)])] -> … -> Chart
+    """
+    _plot(
+        plot,
+        [
+            _layer(geom, frame, X="x", Y="y", Ymin="lo", Ymax="hi", Group=name)
+            for name, rows in series
+            for frame in [
+                _frame(
+                    x=[x for x, _, _, _ in rows],
+                    y=[y for _, y, _, _ in rows],
+                    lo=[low for _, _, low, _ in rows],
+                    hi=[high for _, _, _, high in rows],
+                )
+            ]
+            for geom in (GeomErrorbar(), GeomPoint())
+        ],
+    )
+
+
+def funnelChart(stages: (str; float)[], plot: Plot) -> Chart =
+    """
+    funnelChart :: [(Text, Double)] -> … -> Chart
+    """
+    _bars(
+        plot,
+        CoordFlip(),
+        [
+            ("stage", ColCat([name for name, _ in stages])),
+            ("value", ColNum([v for _, v in stages])),
+        ],
+    )
+
+
+def _bars(plot: Plot, coord: Coord, columns: (str; Column)[]) -> Chart =
+    """Bars of the second column by the first."""
+    _plot(
+        plot,
+        [
+            defLayer(GeomBar())._replace(
+                layerMapping=Mapping(
+                    aesX=Just(ColumnRef(columns[0][0])),
+                    aesY=Just(ColumnRef(columns[1][0])),
+                ),
+                layerStat=StatIdentity(),
+            )
+        ],
+        fromColumns(columns),
+        coord,
+    )
+
+
+def polarLineChart(series: (str; (float; float)[])[], plot: Plot) -> Chart =
+    """
+    polarLineChart :: [(Text, [(Double, Double)])] -> … -> Chart
+    """
+    _plot(
+        plot,
+        [
+            _layer(
+                GeomLine(),
+                _frame(theta=[t for t, _ in points], r=[r for _, r in points]),
+                X="theta",
+                Y="r",
+                Group=name,
+            )
+            for name, points in series
+        ],
+        coord=CoordPolar(ThetaX(), 0, PolarCCW()),
+    )
+
+
+def waterfallChart(rows: (str; float; float)[], plot: Plot) -> Chart =
+    """
+    waterfallChart :: [(Text, Double, Double)] -> … -> Chart
+    """
+    _bars(
+        plot,
+        CoordCartesian(),
+        [
+            ("x", ColCat([name for name, _, _ in rows])),
+            ("y", ColNum([end for _, _, end in rows])),
+            ("__ybase", ColNum([start for _, start, _ in rows])),
+        ],
+    )
+
+
+def distPlotChart(series: (str; float[])[], plot: Plot) -> Chart =
+    """
+    distPlotChart :: [(Text, [Double])] -> … -> Chart
+    -- a histogram with a density over it
+    """
+    _plot(
+        plot,
+        [
+            layer
+            for name, xs in series
+            for frame in [_frame(x=xs)]
+            for layer in (
+                _layer(
+                    GeomHistogram(), frame, 0.6, X="x", Y="count", Group=name
+                )._replace(layerStat=StatBin(BinByCount(20))),
+                _layer(GeomDensity(), frame, X="x", Y="density", Group=name),
+            )
+        ],
+    )
+
+
+__all__ = [
+    "areaChart",
+    "densityChart",
+    "distPlotChart",
+    "errorBarsChart",
+    "funnelChart",
+    "polarLineChart",
+    "ribbonChart",
+    "waterfallChart",
+]

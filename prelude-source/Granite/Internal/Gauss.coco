@@ -1,0 +1,73 @@
+"""
+Granite.Internal.Gauss: a population by standard deviations from its mean, which
+`gauss` shows.
+"""
+
+import math
+
+from prelude.Granite.Format import fixed
+from prelude.Granite.Internal.Util import eps
+
+
+data Standard(
+    mean: float,
+    sigma: float,
+    zs: float[],
+    marks: (str; float)[],
+    low: float,
+    high: float,
+    spread: float,
+):
+    """
+    A population's mean and standard deviation; how many of those each of it and each
+    mark is from the mean; where the axis starts and ends; and how wide each one's part
+    of the density is.
+    """
+
+    def density(self, at: float) -> float =
+        """How dense the population is there."""
+        sum(math.exp(-((at - z) ** 2) / (2 * self.spread**2)) for z in self.zs) / (
+            max(1, len(self.zs)) * self.spread * math.sqrt(2 * math.pi)
+        )
+
+    def is_highest(self, z: float) -> bool =
+        """Whether a mark is the highest one (and not below the mean)."""
+        z >= max([0, *(mark for _, mark in self.marks)]) - eps
+
+
+def standard(population: float[], markers: (str; float)[]) -> Standard =
+    """Numbers for `gauss`."""
+    Standard(mean, sigma, zs, marks, low - room, high + room, spread) where:
+        n = len(population)
+        mean = sum(population) / max(1, n)
+        sigma = _deviation(population)
+        zs = [(v - mean) / sigma for v in population]
+        marks = [(name, (v - mean) / sigma) for name, v in markers]
+        everything = [*zs, *(z for _, z in marks)]
+        low = min([0, *everything])
+        high = max([1, *everything])
+        room = (high - low) * 0.06 + 1e-9
+        spread = max(1e-6, 1.06 * _deviation(zs) * max(1, n) ** -0.2)
+
+
+def _deviation(xs: float[]) -> float =
+    math.sqrt(max(eps, sum((x - mean) ** 2 for x in xs) / max(1, len(xs) - 1))) where:
+        mean = sum(xs) / max(1, len(xs))
+
+
+def sigmas(z: float) -> str =
+    """Such as 1.5σ."""
+    fixed(1, z) + "σ"
+
+
+def wrapped(n: int) -> int =
+    """A number as Haskell's Int has it, in 64 bits."""
+    (n + 2**63) % 2**64 - 2**63
+
+
+__all__ = [
+    "sigmas",
+    "Standard",
+    "standard",
+    "wrapped",
+]

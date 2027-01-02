@@ -129,7 +129,6 @@ def normaliseEx(path: str) -> str =
 
 
 __all__ = [
-    *_FilePath.__all__,
     "toNative",
     "toStandard",
     "exe",
@@ -139,3 +138,4 @@ __all__ = [
     "makeRelativeEx",
     "normaliseEx",
 ]
+__all__.extend(_FilePath.__all__)  # NOQA (re-exported; pyright reads this form)

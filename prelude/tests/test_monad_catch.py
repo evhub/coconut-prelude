@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x693712de
+# __coconut_hash__ = 0xd49e8f5c
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_monad_catch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -220,11 +220,11 @@ def test_catch_in_base_monads() -> None:  #84 (line in Coconut source)
     assert (  #85 (line in Coconut source)
         unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_0))  #86 (line in Coconut source)
         == "zero")  #87 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #89 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #89 (line in Coconut source)
         if TYPE_CHECKING:  #89 (line in Coconut source)
             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #89 (line in Coconut source)
         else:  #89 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #89 (line in Coconut source)
+            try: _ = _coconut_lambda_refs_0()[0]()  #89 (line in Coconut source)
             except _coconut.NameError: pass  #89 (line in Coconut source)
         @_coconut_tco  #89 (line in Coconut source)
         def _coconut_lambda_1(e: KeyError):  #90 (line in Coconut source)
@@ -237,7 +237,7 @@ def test_catch_in_base_monads() -> None:  #84 (line in Coconut source)
 
         return _coconut_lambda_1  #89 (line in Coconut source)
     assert ((_coconut.isinstance)(  #89 (line in Coconut source)
-        raised(_coconut_implicit_lambda(lambda _=None: unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))))),  #90 (line in Coconut source)
+        raised(_coconut_implicit_lambda(lambda _=None: unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: _, ))))))),  #90 (line in Coconut source)
         ZeroDivisionError))  #91 (line in Coconut source)
     assert C.catch(Left(boom), lambda e: Right(str(e))) == Right("boom")  #93 (line in Coconut source)
     @_coconut_tco  #94 (line in Coconut source)
@@ -504,11 +504,11 @@ def test_callCC_in_transformers() -> None:  #323 (line in Coconut source)
     by_lift = liftCallCC(callCC, lambda k: (seqM)(put(5), k("out")))  #338 (line in Coconut source)
     assert evalCont(St.runStateT(by_lift, 0)) == ("out", 0)  #339 (line in Coconut source)
     # label and label_ make loops
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #341 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #341 (line in Coconut source)
         if TYPE_CHECKING:  #341 (line in Coconut source)
             n = _coconut.typing.cast(_coconut.typing.Any, None)  #341 (line in Coconut source)
         else:  #341 (line in Coconut source)
-            try: n = _coconut_lambda_locals_1['n'] if 'n' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #341 (line in Coconut source)
+            try: n = _coconut_lambda_refs_1()[0]()  #341 (line in Coconut source)
             except _coconut.NameError: pass  #341 (line in Coconut source)
         @_coconut_tco  #341 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #341 (line in Coconut source)
@@ -539,7 +539,7 @@ def test_callCC_in_transformers() -> None:  #323 (line in Coconut source)
             return _coconut_tail_call_of(pure)(i)  #342 (line in Coconut source)
 
         return _coconut_lambda_6  #341 (line in Coconut source)
-    count_to = lambda n: (bind)(label(0), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #341 (line in Coconut source)
+    count_to = lambda n: (bind)(label(0), (_coconut_lambda_builder_1(TYPE_CHECKING or  #341 (line in Coconut source)
         (lambda: (lambda: n, )))))  #342 (line in Coconut source)
     assert evalCont(count_to(5000)) == 5000  #344 (line in Coconut source)
     ref = unIO(newIORef(0))  #345 (line in Coconut source)

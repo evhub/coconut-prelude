@@ -167,8 +167,6 @@ def defaultProcessWithPriorities(
 
 
 __all__ = [
-    *_Client.__all__,
-    *_Server.__all__,
     "Action",
     "act",
     "CallRef",
@@ -221,3 +219,5 @@ __all__ = [
     "prioritised",
     "defaultProcessWithPriorities",
 ]
+__all__.extend(_Client.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Server.__all__)  # NOQA (re-exported; pyright reads this form)

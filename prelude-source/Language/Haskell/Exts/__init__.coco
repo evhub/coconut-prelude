@@ -1,0 +1,244 @@
+"""
+Language.Haskell.Exts: Haskell, with nearly all of its extensions, as data: the
+haskell-src-exts package. It parses programs, with where everything is, puts
+operators together by their fixities, and prints programs, either nicely or
+just as they were written.
+
+    parseExp("f . g $ x")                # ParseOk(InfixApp(...))
+    parseFile("Main.hs")                 # IO of a ParseResult of a module
+    prettyPrint(exp)                     # "f . g $ x"
+    exactPrint(module, comments)         # the whole file again
+"""
+
+import prelude.Language.Haskell.Exts.Build as _Build
+import prelude.Language.Haskell.Exts.Comments as _Comments
+import prelude.Language.Haskell.Exts.ExactPrint as _ExactPrint
+import prelude.Language.Haskell.Exts.Extension as _Extension
+import prelude.Language.Haskell.Exts.Fixity as _Fixity
+import prelude.Language.Haskell.Exts.Lexer as _Lexer
+import prelude.Language.Haskell.Exts.Parser as _Parser
+import prelude.Language.Haskell.Exts.Pretty as _Pretty
+import prelude.Language.Haskell.Exts.SrcLoc as _SrcLoc
+import prelude.Language.Haskell.Exts.Syntax as _Syntax
+from prelude.base.io import IO
+from prelude.Language.Haskell.Exts.Build import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Comments import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.ExactPrint import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Extension import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Fixity import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Lexer import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Parser import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Pretty import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.SrcLoc import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.SrcLoc import (  # NOQA (re-exported)
+    operator <++>, operator <+?>, operator <?+>, operator <**, operator <^^>,
+)
+from prelude.Language.Haskell.Exts.Syntax import *  # NOQA (re-exported)
+from prelude.Language.Haskell.Exts.Syntax import operator =~=  # NOQA (re-exported)
+from prelude.Language.Preprocessor.Unlit import unlit
+from prelude.base.types import Just, Maybe, nothing
+
+
+type _Module = AnyModule[SrcSpanInfo]
+
+
+# Files:
+
+
+def _reading[A](func: str -> A, path: str) -> IO[A] =
+    """
+    readUTF8File
+    """
+    IO(_read$(func, path))
+
+
+def _read[A](func: str -> A, path: str) -> A:
+    with open(path, encoding="utf-8") as file:
+        return func(file.read())
+
+
+def parseFile(path: str) -> IO[ParseResult[_Module]] =
+    """
+    parseFile :: FilePath -> IO (ParseResult (Module SrcSpanInfo))
+    -- with the extensions that its LANGUAGE pragmas turn on
+    """
+    parseFileWithMode(ParseMode(parseFilename=path), path)
+
+
+def parseFileWithExts(extensions: Extension[], path: str) -> IO[ParseResult[_Module]] =
+    """
+    parseFileWithExts :: [Extension] -> FilePath -> IO (ParseResult (Module SrcSpanInfo))
+    """
+    parseFileWithMode(ParseMode(extensions=extensions, parseFilename=path), path)
+
+
+def parseFileWithMode(mode: ParseMode, path: str) -> IO[ParseResult[_Module]] =
+    """
+    parseFileWithMode :: ParseMode -> FilePath -> IO (ParseResult (Module SrcSpanInfo))
+    """
+    _reading(parseFileContentsWithMode$(mode), path)
+
+
+def parseFileWithComments(
+    mode: ParseMode,
+    path: str,
+) -> IO[ParseResult[(_Module; Comment[])]] =
+    """
+    parseFileWithComments :: ParseMode -> FilePath -> IO (ParseResult (Module SrcSpanInfo, [Comment]))
+    """
+    _reading(parseFileContentsWithComments$(mode), path)
+
+
+def parseFileWithCommentsAndPragmas(
+    mode: ParseMode,
+    path: str,
+) -> IO[ParseResult[(_Module; Comment[]; UnknownPragma[])]] =
+    """
+    parseFileWithCommentsAndPragmas :: ParseMode -> FilePath -> IO (ParseResult (Module SrcSpanInfo, [Comment], [UnknownPragma]))
+    -- the pragmas are those that the parser doesn't know, which are comments
+    --  otherwise
+    """
+    _reading(parseFileContentsWithCommentsAndPragmas$(mode), path)
+
+
+# What's in files:
+
+
+def parseFileContents(text: str) -> ParseResult[_Module] =
+    """
+    parseFileContents :: String -> ParseResult (Module SrcSpanInfo)
+    """
+    parseFileContentsWithMode(defaultParseMode, text)
+
+
+def parseFileContentsWithExts(
+    extensions: Extension[],
+    text: str,
+) -> ParseResult[_Module] =
+    """
+    parseFileContentsWithExts :: [Extension] -> String -> ParseResult (Module SrcSpanInfo)
+    """
+    parseFileContentsWithMode(ParseMode(extensions=extensions), text)
+
+
+def parseFileContentsWithMode(mode: ParseMode, text: str) -> ParseResult[_Module] =
+    """
+    parseFileContentsWithMode :: ParseMode -> String -> ParseResult (Module SrcSpanInfo)
+    """
+    parseModuleWithMode(*_prepared(mode, text))
+
+
+def parseFileContentsWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(_Module; Comment[])] =
+    """
+    parseFileContentsWithComments :: ParseMode -> String -> ParseResult (Module SrcSpanInfo, [Comment])
+    """
+    parseModuleWithComments(*_prepared(mode, text))
+
+
+def parseFileContentsWithCommentsAndPragmas(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(_Module; Comment[]; UnknownPragma[])] =
+    """
+    parseFileContentsWithCommentsAndPragmas :: ParseMode -> String -> ParseResult (Module SrcSpanInfo, [Comment], [UnknownPragma])
+    """
+    parseFileContentsWithComments(mode, text).__fmap__(_separated)
+
+
+def _separated(
+    found: (_Module; Comment[]),
+) -> (_Module; Comment[]; UnknownPragma[]) =
+    """
+    separatePragmas
+    """
+    (
+        module,
+        [c for c in comments if not like_pragma(c)],
+        [UnknownPragma(c.span, c.text[1:-1]) for c in comments if like_pragma(c)],
+    ) where:
+        module, comments = found
+        like_pragma = c => (
+            c.multiline and len(c.text) > 1 and c.text[0] == c.text[-1] == "#"
+        )
+
+
+def _prepared(mode: ParseMode, text: str) -> (ParseMode; str) =
+    """
+    The mode with the language and extensions from a file's pragmas, and its
+    program, without a first line for a shell.
+    """
+    (
+        mode._replace(
+            baseLanguage=language.x if language `isinstance` Just else mode.baseLanguage,
+            extensions=[*mode.extensions, *more],
+        ),
+        program,
+    ) where:
+        lines = text.split("\n")
+        rest = lines[1:] if text.startswith("#") else lines
+        whole = "\n".join(rest) + ("" if rest[-1:] == [""] else "\n")
+        program = (
+            unlit(mode.parseFilename, whole) if mode.parseFilename.endswith(".lhs")
+            else whole
+        )
+        language, more = (nothing, []) if mode.ignoreLanguagePragmas else (
+            found.x
+            if (found := readExtensions(program)) `isinstance` Just
+            else (nothing, [])
+        )
+
+
+def readExtensions(text: str) -> Maybe[(Maybe[Language]; Extension[])] =
+    """
+    readExtensions :: String -> Maybe (Maybe Language, [Extension])
+    -- what the LANGUAGE pragmas at the top of a file say, unless they're about
+    --  more than one language
+    """
+    match getTopPragmas(text):
+        case ParseFailed(_, _) = nothing
+        case ParseOk(pragmas) = nothing if len({*languages(pragmas)}) > 1 else Just((
+            Just(languages(pragmas)[0]) if languages(pragmas) else nothing,
+            [
+                classifyExtension(name) for name in named(pragmas)
+                if classifyLanguage(name) `isinstance` UnknownLanguage
+            ][::-1],
+        ))
+    where:
+        named = pragmas => [
+            name.text
+            for p in pragmas if p `isinstance` LanguagePragma
+            for name in p.names
+        ]
+        languages = pragmas => [
+            language for name in named(pragmas)
+            for language in [classifyLanguage(name)]
+            if not language `isinstance` UnknownLanguage
+        ]
+
+
+__all__ = [
+    "parseFile",
+    "parseFileContents",
+    "parseFileContentsWithComments",
+    "parseFileContentsWithCommentsAndPragmas",
+    "parseFileContentsWithExts",
+    "parseFileContentsWithMode",
+    "parseFileWithComments",
+    "parseFileWithCommentsAndPragmas",
+    "parseFileWithExts",
+    "parseFileWithMode",
+    "readExtensions",
+]
+__all__.extend(_Build.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Comments.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ExactPrint.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Extension.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Fixity.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Lexer.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parser.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Pretty.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SrcLoc.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Syntax.__all__)  # NOQA (re-exported; pyright reads this form)

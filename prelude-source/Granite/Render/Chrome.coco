@@ -1,0 +1,521 @@
+"""
+Granite.Render.Chrome: what's around the data: axes with their labels, titles, and
+legends, and how much room those need.
+"""
+
+import math
+import typing as T
+
+from prelude.base.types import Just, Maybe, maybe
+from prelude.Granite.Color import Color, Default, nearestColor, parseHex
+from prelude.Granite.Internal.Util import estLabelWidthPx, truncatePx
+from prelude.Granite.Render.Scene import (
+    AnchorEnd,
+    AnchorMiddle,
+    AnchorStart,
+    Mark,
+    MAxisLine,
+    MPolyline,
+    MRect,
+    MText,
+    Point,
+    Rect,
+    Style,
+    TextStyle,
+)
+from prelude.Granite.Scale import TrainedScale
+from prelude.Granite.Spec import (
+    RGB,
+    ColorSpec,
+    Coord,
+    CoordCartesian,
+    CoordFlip,
+    CoordPolar,
+    Hex,
+    NamedColor,
+    PolarAes,
+    PolarCCW,
+    PolarCW,
+    PolarDir,
+    Size,
+    SizeChars,
+    SizePixels,
+    SizeResponsive,
+    Theme,
+    ThetaX,
+    ThetaY,
+)
+from prelude.Text.Read import readMaybe
+
+
+data PlotBox(
+    boxSceneW: float,
+    boxSceneH: float,
+    boxX: float,
+    boxY: float,
+    boxW: float,
+    boxH: float,
+):
+    """
+    data PlotBox = PlotBox { boxSceneW, boxSceneH, boxX, boxY, boxW, boxH :: Double }
+    -- where the data is, in a picture of a size
+    """
+
+    __record_syntax__ = True
+
+
+case def sceneDims:
+    """How many pixels wide and high a chart is."""
+    type(size: Size, theme: Theme) -> (float; float)
+    case(SizeChars(w, h), theme) = (w * theme.themePxPerChar, h * theme.themePxPerLine)
+    case(SizePixels(w, h), _) = (w, h)
+    case(SizeResponsive(ratio), _) = (320 * ratio, 320)
+
+
+data Margins(
+    marHasTitle: bool,
+    marHasRightLegend: bool,
+    marHasBottomLegend: bool,
+    marExtraBottom: float,
+    marLeftWanted: float,
+):
+    """
+    data Margins = Margins
+      { marHasTitle, marHasRightLegend, marHasBottomLegend :: Bool, marExtraBottom, marLeftWanted :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+def computePlotBox(size: Size, theme: Theme, m: Margins) -> PlotBox =
+    """
+    computePlotBox :: Size -> Theme -> Margins -> PlotBox
+    """
+    PlotBox(
+        scene_w,
+        scene_h,
+        left,
+        top,
+        max(1, scene_w - left - _right_margin(m.marHasRightLegend)),
+        max(1, scene_h - top - bottom),
+    ) where:
+        scene_w, scene_h = sceneDims(size, theme)
+        top = theme.themeTitleSize + 20 if m.marHasTitle else 10
+        bottom = (30 if m.marHasBottomLegend else 0) + max(
+            theme.themeFontSize * 1.8 + 8, m.marExtraBottom
+        )
+        left = max(theme.themeFontSize * 5, m.marLeftWanted)
+
+
+def _right_margin(legend: bool) -> float = 120 if legend else 20
+
+
+# How the labels below fit
+
+
+union XPolicy:
+    """What to do with labels that don't all fit: leave some out, or turn them."""
+
+    data XUpright()
+    data XThin()
+    data XRotate()
+
+
+union XLabelMode:
+    """What's decided for the whole chart, or by each panel (which turns none)."""
+
+    data XFixed(policy: XPolicy)
+    data XLocalNoRotate()
+
+
+#: xModeNoRotate :: XLabelMode
+xModeNoRotate = XLocalNoRotate()
+
+
+def _policy(fontSize: float, room: float, labels: str[]) -> XPolicy = (
+    XUpright()
+    if _widest(fontSize, labels) <= room
+    else XThin()
+    if all(map(_is_number, labels))
+    else XRotate()
+)
+
+
+def _widest(fontSize: float, labels: str$[]) -> float =
+    max(map(estLabelWidthPx$(fontSize), labels), default=0)
+
+
+def _is_number(label: str) -> bool =
+    set(label.strip()) <= set("0123456789.eE+-") and bool(
+        readMaybe(label.strip(), float)
+    )
+
+
+# how long a label that's turned can be, and how much of that is its height
+_TURNED_LIMIT = 130
+_SIN_45 = math.sqrt(2) / 2
+
+
+data AxisLayout(alMode: XLabelMode, alExtraBottom: float, alLeftWanted: float):
+    """
+    data AxisLayout = AxisLayout { alMode :: XLabelMode, alExtraBottom, alLeftWanted :: Double }
+    """
+
+
+def axisLayout(
+    theme: Theme,
+    size: Size,
+    legend: bool,
+    faceted: bool,
+    bottom: str[],
+    left: str[],
+) -> AxisLayout =
+    """
+    axisLayout :: Theme -> Size -> Bool -> Bool -> [Text] -> [Text] -> AxisLayout
+    -- from the labels below the chart and to the left of it
+    """
+    AxisLayout(
+        XLocalNoRotate() if faceted else XFixed(policy),
+        font + 4 + extent + 8 if turned else 0,
+        min(most, max(wanted, extent if turned else 0)),
+    ) where:
+        width, _ = sceneDims(size, theme)
+        font = theme.themeFontSize
+        most = 0.42 * width
+        wanted = min(most, max(font * 5, _widest(font, left) + 12))
+        room = max(1, width - wanted - _right_margin(legend)) / max(1, len(bottom))
+        policy = _policy(font, room, bottom)
+        turned = not faceted and policy `isinstance` XRotate
+        extent = _SIN_45 * min(_widest(font, bottom), _TURNED_LIMIT)
+
+
+# Axes
+
+
+case def axesMarks:
+    """
+    axesMarks :: Theme -> PlotBox -> Coord -> XLabelMode -> TrainedScale -> TrainedScale -> [Mark]
+    """
+    type(
+        theme: Theme,
+        box: PlotBox,
+        coord: Coord,
+        mode: XLabelMode,
+        xs: TrainedScale,
+        ys: TrainedScale,
+    ) -> Mark[]
+    case(theme, box, CoordCartesian(), mode, xs, ys) =
+        _cartesian(theme, box, False, mode, xs, ys)
+    case(theme, box, CoordFlip(), mode, xs, ys) =
+        _cartesian(theme, box, True, mode, ys, xs)
+    case(theme, box, CoordPolar(ThetaX(), start, way), _, xs, ys) =
+        _polar(theme, box, start, way, xs, ys)
+    case(theme, box, CoordPolar(ThetaY(), start, way), _, xs, ys) =
+        _polar(theme, box, start, way, ys, xs)
+
+
+def _cartesian(
+    theme: Theme,
+    box: PlotBox,
+    flipped: bool,
+    mode: XLabelMode,
+    xs: TrainedScale,
+    ys: TrainedScale,
+) -> Mark[] =
+    (
+        MAxisLine(corner, Point(box.boxX + box.boxW, box.boxY + box.boxH), spine),
+        MAxisLine(Point(box.boxX, box.boxY), corner, spine),
+        *_x_labels(theme, box, mode, xs),
+        *_y_labels(theme, box, flipped, ys),
+    ) where:
+        corner = Point(box.boxX, box.boxY + box.boxH)
+        spine = Style(styleStroke=Just(colorOfSpec(theme.themeAxisColor)))
+
+
+def _x_labels(
+    theme: Theme,
+    box: PlotBox,
+    mode: XLabelMode,
+    xs: TrainedScale,
+) -> T.List[Mark] =
+    _placed_labels(theme, box, _chosen(mode, font, room, labels), labels) where:
+        font = theme.themeFontSize
+        labels = [
+            (box.boxX + xs.tsProject(v) * box.boxW, label) for v, label in _shown(xs)
+        ]
+        room = box.boxW / max(1, len(labels))
+
+
+case def _chosen:
+    type(mode: XLabelMode, font: float, room: float, labels: (float; str)[]) -> XPolicy
+    case(XFixed(policy), _, _, _) = policy
+    case(XLocalNoRotate(), font, room, labels) =
+        XUpright() if policy `isinstance` XRotate else policy where:
+            policy = _policy(font, room, [label for _, label in labels])
+
+
+case def _placed_labels:
+    type(
+        theme: Theme,
+        box: PlotBox,
+        policy: XPolicy,
+        labels: (float; str)[],
+    ) -> T.List[Mark]
+    case(theme, box, XUpright(), labels) =
+        map(_below$(theme, box, False, box.boxW / max(1, len(labels))), labels) |> list
+    case(theme, box, XThin(), labels) =
+        [
+            _below(theme, box, False, box.boxW / max(1, len(kept)), labels[i])
+            for i in kept
+        ] where:
+            kept = _thinned(
+                len(labels),
+                _widest(theme.themeFontSize, [label for _, label in labels]),
+                box.boxW,
+            )
+    case(theme, box, XRotate(), labels) =
+        map(_below$(theme, box, True, _TURNED_LIMIT), labels) |> list
+
+
+def _below(
+    theme: Theme,
+    box: PlotBox,
+    turned: bool,
+    room: float,
+    label: (float; str),
+) -> Mark =
+    MText(
+        Point(label[0], box.boxY + box.boxH + theme.themeFontSize + 4),
+        text,
+        TextStyle(
+            colorOfSpec(theme.themeTextColor),
+            theme.themeFontSize,
+            AnchorEnd() if turned else AnchorMiddle(),
+            -45 if turned else 0,
+            title,
+        ),
+    ) where:
+        text, title = truncatePx(theme.themeFontSize, room, label[1])
+
+
+def _thinned(n: int, widest: float, width: float) -> T.List[int] =
+    """Which labels to leave, evenly."""
+    (
+        list(range(n))
+        if n <= 2
+        else list(dict.fromkeys(round(j * (n - 1) / (fit - 1)) for j in range(fit)))
+    ) where:
+        fit = max(2, min(n, math.floor(width / max(1, widest))))
+
+
+def _y_labels(
+    theme: Theme,
+    box: PlotBox,
+    flipped: bool,
+    ys: TrainedScale,
+) -> T.List[Mark] =
+    [
+        MText(
+            Point(
+                box.boxX - 6,
+                (
+                    top + part if flipped else top + box.boxH - part
+                ) + theme.themeFontSize / 3,
+            ),
+            text,
+            TextStyle(
+                textFill=colorOfSpec(theme.themeTextColor),
+                textSize=theme.themeFontSize,
+                textAnchor=AnchorEnd(),
+                textTitle=title,
+            ),
+        )
+        for v, label in _shown(ys)
+        for part in [ys.tsProject(v) * box.boxH]
+        for text, title in [truncatePx(theme.themeFontSize, box.boxX - 10, label)]
+    ] where:
+        top = box.boxY
+
+
+case def polarPlace:
+    """Where data is in polar coordinates: a function of the angle's and the radius's values."""
+    type(
+        aes: PolarAes,
+        start: float,
+        way: PolarDir,
+        box: PlotBox,
+        xs: TrainedScale,
+        ys: TrainedScale,
+    ) -> ((float, float) -> Point)
+    case(ThetaX(), start, way, box, xs, ys) =
+        (x, y) => _at_angle(
+            box, _angle(start, way, xs, x), ys.tsProject(y) * _radius(box)
+        )
+    case(ThetaY(), start, way, box, xs, ys) =
+        (x, y) => _at_angle(
+            box, _angle(start, way, ys, y), xs.tsProject(x) * _radius(box)
+        )
+
+
+def _radius(box: PlotBox) -> float = min(box.boxW, box.boxH) / 2
+
+
+case def _angle:
+    type(start: float, way: PolarDir, scale: TrainedScale, v: float) -> float
+    case(start, PolarCW(), scale, v) = start + scale.tsProject(v) * 2 * math.pi
+    case(start, PolarCCW(), scale, v) = start - scale.tsProject(v) * 2 * math.pi
+
+
+def _at_angle(
+    box: PlotBox,
+    angle: float,
+    r: float,
+    dx: float = 0,
+    dy: float = 0,
+) -> Point =
+    Point(
+        box.boxX + box.boxW / 2 + r * math.cos(angle) + dx,
+        box.boxY + box.boxH / 2 + r * math.sin(angle) + dy,
+    )
+
+
+def _polar(
+    theme: Theme,
+    box: PlotBox,
+    start: float,
+    way: PolarDir,
+    angles: TrainedScale,
+    radii: TrainedScale,
+) -> Mark[] =
+    (
+        *(_ring(box, r, grid) for r, _ in rings),
+        *(
+            MPolyline([_at_angle(box, 0, 0), _at_angle(box, a, _radius(box))], grid)
+            for a, _ in spokes
+        ),
+        _ring(
+            box, _radius(box), Style(styleStroke=Just(colorOfSpec(theme.themeAxisColor)))
+        ),
+        *(
+            MText(
+                _at_angle(box, a, _radius(box) + 10, 0, theme.themeFontSize / 3),
+                label,
+                text._replace(textAnchor=AnchorMiddle()),
+            )
+            for a, label in spokes
+        ),
+        *(MText(_at_angle(box, start, r, 3, -2), label, text) for r, label in rings),
+    ) where:
+        grid = Style(
+            styleStroke=Just(colorOfSpec(theme.themeGridColor)), styleStrokeWidth=0.5
+        )
+        text = TextStyle(colorOfSpec(theme.themeTextColor), theme.themeFontSize)
+        rings = [
+            (radii.tsProject(v) * _radius(box), label)
+            for v, label in _shown(radii)
+            if radii.tsProject(v) > 1e-6
+        ]
+        spokes = [(_angle(start, way, angles, v), label) for v, label in _shown(angles)]
+
+
+def _ring(box: PlotBox, r: float, sty: Style) -> Mark =
+    MPolyline([_at_angle(box, i / 64 * 2 * math.pi, r) for i in range(65)], sty)
+
+
+def _shown(scale: TrainedScale) -> T.List[(float; str)] =
+    """The ticks of an axis, with their labels, without those beyond its ends."""
+    [
+        (v, label)
+        for v, label in zip(scale.tsBreaks, scale.tsLabels)
+        if scale.tsDomain[0] - 1e-9 <= v <= scale.tsDomain[1] + 1e-9
+    ]
+
+
+def domainLabels(scale: TrainedScale) -> T.List[str] =
+    """
+    domainLabels :: TrainedScale -> [Text]
+    """
+    [label for _, label in _shown(scale)]
+
+
+# Titles and legends
+
+
+def titleMarks(theme: Theme, box: PlotBox, title: Maybe[str]) -> Mark[] =
+    """
+    titleMarks :: Theme -> PlotBox -> Maybe Text -> [Mark]
+    """
+    [
+        MText(
+            Point(box.boxX + box.boxW / 2, box.boxY - 8),
+            text,
+            TextStyle(
+                colorOfSpec(theme.themeTextColor), theme.themeTitleSize, AnchorMiddle()
+            ),
+        )
+        for text in [maybe("", ident, title)]
+        if text
+    ]
+
+
+def legendMarks(theme: Theme, box: PlotBox, entries: (str; ColorSpec)[]) -> Mark[] =
+    """
+    legendMarks :: Theme -> PlotBox -> [(Text, ColorSpec)] -> [Mark]
+    """
+    [
+        mark
+        for i, (name, color) in enumerate(entries)
+        for x in [box.boxX + box.boxW + 15]
+        for y in [box.boxY + 5 + i * (theme.themeFontSize + 6)]
+        for mark in (
+            MRect(Rect(x, y, 12, 12), Style(styleFill=Just(exactColor(color)))),
+            MText(
+                Point(x + 16, y + theme.themeFontSize - 1),
+                name,
+                TextStyle(
+                    colorOfSpec(theme.themeTextColor), theme.themeFontSize, AnchorStart()
+                ),
+            ),
+        )
+    ]
+
+
+case def exactColor:
+    """The color that's meant."""
+    type(spec: ColorSpec, default: Color = ...) -> Color
+    case(NamedColor(c), default=Default) = c
+    case(RGB(r, g, b), default=Default) = Color(r, g, b)
+    case(Hex(digits), default=Default) = maybe(default, ident, parseHex(digits))
+
+
+case def colorOfSpec:
+    """One of a terminal's colors, for what's around the data."""
+    type(spec: ColorSpec) -> Color
+    case(NamedColor(c)) = c
+    case(RGB(r, g, b)) = nearestColor(Color(r, g, b))
+    case(Hex(digits)) = maybe(Default, nearestColor, parseHex(digits))
+
+
+__all__ = [
+    "axesMarks",
+    "axisLayout",
+    "AxisLayout",
+    "colorOfSpec",
+    "computePlotBox",
+    "domainLabels",
+    "exactColor",
+    "legendMarks",
+    "Margins",
+    "PlotBox",
+    "polarPlace",
+    "sceneDims",
+    "titleMarks",
+    "XFixed",
+    "XLabelMode",
+    "XLocalNoRotate",
+    "xModeNoRotate",
+    "XPolicy",
+    "XRotate",
+    "XThin",
+    "XUpright",
+]

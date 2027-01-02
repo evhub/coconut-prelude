@@ -44,8 +44,8 @@ def interactIO[W](
 __all__ = [
     "interactIO",
     "Controller",
-    *_Color.__all__,
-    *_Display.__all__,
-    *_Picture.__all__,
-    *_Event.__all__,
 ]
+__all__.extend(_Color.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Display.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Picture.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Event.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -14,8 +14,7 @@ from prelude.Proto3.Suite.DotProto.AST import *  # NOQA (re-exported)
 from prelude.Proto3.Suite.DotProto.Parsing import *  # NOQA (re-exported)
 from prelude.Proto3.Suite.DotProto.Rendering import *  # NOQA (re-exported)
 
-__all__ = [
-    *_AST.__all__,
-    *_Parsing.__all__,
-    *_Rendering.__all__,
-]
+__all__ = []
+__all__.extend(_AST.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parsing.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Rendering.__all__)  # NOQA (re-exported; pyright reads this form)

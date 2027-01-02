@@ -48,7 +48,7 @@ __all__ = [
     "pack",
     "unpack",
     "Assoc",
-    *_Get.__all__,
-    *_Object.__all__,
-    *_Put.__all__,
 ]
+__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Object.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)

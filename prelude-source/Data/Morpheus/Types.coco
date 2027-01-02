@@ -48,7 +48,6 @@ def liftEither(x: Monadic[Either[T.Any, T.Any]]) -> Resolver =
 
 
 __all__ = [
-    *_Types.__all__,
     "App",
     "Data",
     "defaultRootResolver",
@@ -70,3 +69,4 @@ __all__ = [
     "SUBSCRIPTION",
     "SubscriptionField",
 ]
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)

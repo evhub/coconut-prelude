@@ -1,0 +1,92 @@
+"""
+DataFrame.Record: data frames from values of a data type, and back.
+
+data Player(name: str, score: int)
+
+fromRecords([Player("ada", 3), Player("bob", 5)])
+toRecords(Player, df)
+"""
+import typing as T
+from prelude.base.types import Just
+from prelude.DataFrame.Errors import EmptyDataSetException
+from prelude.DataFrame.Internal.Column import asColumnOf, fromList
+from prelude.DataFrame.Internal.DataFrame import DataFrame, fromColumns, unsafeGetColumn
+from prelude.DataFrame.Internal.Expression import Expr
+from prelude.DataFrame.Internal.Interpreter import Ctx, \eval
+from prelude.DataFrame.Internal.Types import Type
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts, unalias
+
+
+def fromRecords(records: T.Any[], tp: T.Any = None) -> DataFrame:
+    """
+    fromRecords :: HasSchema a => [a] -> DataFrame
+    -- a column for each field of the records' type, which has to be given if there
+    --  might not be any records
+    """
+    if tp is None and not records:
+        raise EmptyDataSetException("fromRecords")
+    return fromColumns([
+        (name, fromList([getattr(record, name) for record in records], field_type))
+        for name, field_type in _fields(tp ?? type(records[0]))
+    ])
+
+
+def toRecords[A](tp: TypeForm[A], df: DataFrame) -> T.List[A]:
+    """
+    toRecords :: HasSchema a => DataFrame -> Either Text [a]
+    -- a value for each row, from the columns with the names of the type's fields
+    """
+    make: T.Any = type_parts(unalias(tp))[0]
+    columns = [
+        asColumnOf(
+            field_type,
+            unsafeGetColumn(name, df, "toRecords"),
+            Just(name),
+            Just("toRecords"),
+        ).values
+        for name, field_type in _fields(tp)
+    ]
+    return list(starmap(make, zip(*columns)))
+
+
+def toRowList(df: DataFrame) -> T.List[T.Mapping[str, T.Any]] =
+    """
+    toRowList :: DataFrame -> [[(Text, Any)]]
+    -- each row's values by their columns' names
+    """
+    toRowVector(list(df.columns), df)
+
+
+def toRowVector(names: str[], df: DataFrame) -> T.List[T.Mapping[str, T.Any]]:
+    """
+    toRowVector :: [Text] -> DataFrame -> Vector Row
+    -- the same, of some of the columns
+    """
+    columns = [unsafeGetColumn(name, df, "toRowVector").values for name in names]
+    return [frozendict(zip(names, row)) for row in zip(*columns)]
+
+
+def rowValue(expr: Expr, row: T.Mapping[str, T.Any]) -> T.Any =
+    """
+    rowValue :: Columnable a => Expr a -> [(Text, Any)] -> Maybe a
+    -- what a column has in a row, or what any expression of its values is there
+    """
+    eval(
+        Ctx(fromColumns([(name, fromList([x])) for name, x in row.items()])), expr
+    ).column.values[0]
+
+
+def _fields(tp: T.Any) -> T.List[(str; Type)]:
+    """The names and types of a data type's fields."""
+    cls, args = type_parts(unalias(tp))
+    return list(field_types(cls, args).items())
+
+
+__all__ = [
+    "fromRecords",
+    "rowValue",
+    "toRecords",
+    "toRowList",
+    "toRowVector",
+]

@@ -369,7 +369,6 @@ def thumbprint(alg: HashAlgorithm, key: JWK) -> Digest =
 
 
 __all__ = [
-    *_JWK.__all__,
     "JWKAlg",
     "JWSAlg",
     "JWEAlg",
@@ -401,3 +400,4 @@ __all__ = [
     "negotiateJWSAlg",
     "thumbprint",
 ]
+__all__.extend(_JWK.__all__)  # NOQA (re-exported; pyright reads this form)

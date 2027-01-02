@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e411a0
+# __coconut_hash__ = 0xe162660b
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Pipes/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -234,11 +234,11 @@ def stateP(func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #71 (line in Coc
     stateP :: Monad m => (s -> Proxy a' a b' b m (r, s)) -> Proxy a' a b' b (StateT s m) r
     -- the opposite of runStateP
     """  #75 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #76 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #76 (line in Coconut source)
         if TYPE_CHECKING:  #76 (line in Coconut source)
             s = _coconut.typing.cast(_coconut.typing.Any, None)  #76 (line in Coconut source)
         else:  #76 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #76 (line in Coconut source)
+            try: s = _coconut_lambda_refs_0()[0]()  #76 (line in Coconut source)
             except _coconut.NameError: pass  #76 (line in Coconut source)
         @_coconut_tco  #76 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #76 (line in Coconut source)
@@ -268,7 +268,7 @@ def stateP(func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #71 (line in Coc
 
         return _coconut_lambda_1  #76 (line in Coconut source)
     return _coconut_tail_call_of((bind))(_Action(get), (lambda s: (bind)(  #76 (line in Coconut source)
-        _lifted(func(s)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))))  #77 (line in Coconut source)
+        _lifted(func(s)), (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, )))))))  #77 (line in Coconut source)
 
 
 # ReaderT:

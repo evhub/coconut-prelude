@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcfaad0e
+# __coconut_hash__ = 0xc3cf2184
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Aeson/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -58,7 +58,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -5185,9 +5185,11 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either:  #16
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_8,)))  #1694 (line in Coconut source)
             _coconut_match_set_name_x = _coconut.unmatched  #1694 (line in Coconut source)
             x = _coconut.unmatched  #1694 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3) and (_coconut.isinstance(_coconut_case_match_to_8[0], _coconut.abc.Set)) and (_coconut.len(_coconut_case_match_to_8[0]) == 1) and ("This" in _coconut_case_match_to_8[0]):  #1694 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3):  #1694 (line in Coconut source)
+            _coconut_match_temp_180 = _coconut_case_match_to_8[0]  #1694 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_case_match_to_8[1]  #1694 (line in Coconut source)
-            _coconut_case_match_check_8 = True  #1694 (line in Coconut source)
+            if (_coconut.isinstance(_coconut_match_temp_180, _coconut.abc.Set)) and (_coconut.len(_coconut_match_temp_180) == 1) and ("This" in _coconut_match_temp_180):  #1694 (line in Coconut source)
+                _coconut_case_match_check_8 = True  #1694 (line in Coconut source)
         if _coconut_case_match_check_8:  #1694 (line in Coconut source)
             x = _coconut_match_set_name_x  #1694 (line in Coconut source)
         if _coconut_case_match_check_8 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_8, _coconut.str_like_types)):  #1694 (line in Coconut source)
@@ -5201,9 +5203,11 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either:  #16
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_8,)))  #1695 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut.unmatched  #1695 (line in Coconut source)
                 y = _coconut.unmatched  #1695 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3) and (_coconut.isinstance(_coconut_case_match_to_8[0], _coconut.abc.Set)) and (_coconut.len(_coconut_case_match_to_8[0]) == 1) and ("That" in _coconut_case_match_to_8[0]):  #1695 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3):  #1695 (line in Coconut source)
+                _coconut_match_temp_181 = _coconut_case_match_to_8[0]  #1695 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut_case_match_to_8[2]  #1695 (line in Coconut source)
-                _coconut_case_match_check_8 = True  #1695 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_181, _coconut.abc.Set)) and (_coconut.len(_coconut_match_temp_181) == 1) and ("That" in _coconut_match_temp_181):  #1695 (line in Coconut source)
+                    _coconut_case_match_check_8 = True  #1695 (line in Coconut source)
             if _coconut_case_match_check_8:  #1695 (line in Coconut source)
                 y = _coconut_match_set_name_y  #1695 (line in Coconut source)
             if _coconut_case_match_check_8 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_8, _coconut.str_like_types)):  #1695 (line in Coconut source)
@@ -5219,10 +5223,12 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either:  #16
                 _coconut_match_set_name_y = _coconut.unmatched  #1696 (line in Coconut source)
                 x = _coconut.unmatched  #1696 (line in Coconut source)
                 y = _coconut.unmatched  #1696 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3) and (_coconut.isinstance(_coconut_case_match_to_8[0], _coconut.abc.Set)) and (_coconut.len(_coconut_case_match_to_8[0]) == 2) and ("This" in _coconut_case_match_to_8[0]) and ("That" in _coconut_case_match_to_8[0]):  #1696 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_8, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_8) == 3):  #1696 (line in Coconut source)
+                _coconut_match_temp_182 = _coconut_case_match_to_8[0]  #1696 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_8[1]  #1696 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut_case_match_to_8[2]  #1696 (line in Coconut source)
-                _coconut_case_match_check_8 = True  #1696 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_182, _coconut.abc.Set)) and (_coconut.len(_coconut_match_temp_182) == 2) and ("This" in _coconut_match_temp_182) and ("That" in _coconut_match_temp_182):  #1696 (line in Coconut source)
+                    _coconut_case_match_check_8 = True  #1696 (line in Coconut source)
             if _coconut_case_match_check_8:  #1696 (line in Coconut source)
                 x = _coconut_match_set_name_x  #1696 (line in Coconut source)
                 y = _coconut_match_set_name_y  #1696 (line in Coconut source)
@@ -5245,16 +5251,16 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either:  #16
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1696 (line in Coconut source)
                     if not (_coconut_match_args_len == 1):  #1696 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #1696 (line in Coconut source)
-                    _coconut_match_temp_180 = _coconut_match_args[0]  #1696 (line in Coconut source)
-                    if not (((_coconut.isinstance(_coconut_match_temp_180, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_180, _coconut.list) or _coconut.isinstance(_coconut_match_temp_180, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_180, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_180) == 2)):  #1696 (line in Coconut source)
+                    _coconut_match_temp_183 = _coconut_match_args[0]  #1696 (line in Coconut source)
+                    if not (((_coconut.isinstance(_coconut_match_temp_183, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_183, _coconut.list) or _coconut.isinstance(_coconut_match_temp_183, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_183, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_183) == 2)):  #1696 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #1696 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_180[0]  #1696 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_180[1]  #1696 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_183[0]  #1696 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_183[1]  #1696 (line in Coconut source)
                     if _coconut_match_kwargs:  #1696 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #1696 (line in Coconut source)
                     x = _coconut_match_set_name_x  #1696 (line in Coconut source)
                     y = _coconut_match_set_name_y  #1696 (line in Coconut source)
-                    if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_180, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_180, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_180, _coconut.str_like_types)):  #1696 (line in Coconut source)
+                    if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_183, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_183, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_183, _coconut.str_like_types)):  #1696 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1696 (line in Coconut source)
                     return _coconut_tail_call_of(These)(x, y)  #1697 (line in Coconut source)
 

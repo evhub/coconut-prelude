@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf9be0be
+# __coconut_hash__ = 0xb81f2109
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/FitSpec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -49,7 +49,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -164,40 +164,40 @@ from prelude.Test.LeanCheck.Utils.Types import Word4  #66 (line in Coconut sourc
 
 
 __all__ = [  #79 (line in Coconut source)
-    *_LeanCheck.__all__,  #80 (line in Coconut source)
-    "args",  #81 (line in Coconut source)
-    "Args",  #82 (line in Coconut source)
-    "Bindings",  #83 (line in Coconut source)
-    "defaultMain",  #84 (line in Coconut source)
-    "Definition",  #85 (line in Coconut source)
-    "fixargs",  #86 (line in Coconut source)
-    "getArgs",  #87 (line in Coconut source)
-    "getArgsWith",  #88 (line in Coconut source)
-    "Int1",  #89 (line in Coconut source)
-    "Int2",  #90 (line in Coconut source)
-    "Int3",  #91 (line in Coconut source)
-    "Int4",  #92 (line in Coconut source)
-    "mainWith",  #93 (line in Coconut source)
-    "mutants",  #94 (line in Coconut source)
-    "mutantS",  #95 (line in Coconut source)
-    "mutantSEq",  #96 (line in Coconut source)
-    "mutiers",  #97 (line in Coconut source)
-    "mutiersEq",  #98 (line in Coconut source)
-    "Nat",  #99 (line in Coconut source)
-    "NestedTuple",  #100 (line in Coconut source)
-    "Properties",  #101 (line in Coconut source)
-    "Property",  #102 (line in Coconut source)
-    "property",  #103 (line in Coconut source)
-    "report",  #104 (line in Coconut source)
-    "reportWith",  #105 (line in Coconut source)
-    "reportWithExtra",  #106 (line in Coconut source)
-    "ShowMutantAs",  #107 (line in Coconut source)
-    "showMutantAsTuple",  #108 (line in Coconut source)
-    "showMutantBindings",  #109 (line in Coconut source)
-    "showMutantDefinition",  #110 (line in Coconut source)
-    "showMutantNested",  #111 (line in Coconut source)
-    "Tuple",  #112 (line in Coconut source)
-    "Word1",  #113 (line in Coconut source)
-    "Word2",  #114 (line in Coconut source)
-    "Word3",  #115 (line in Coconut source)
-    "Word4"]  #116 (line in Coconut source)
+    "args",  #80 (line in Coconut source)
+    "Args",  #81 (line in Coconut source)
+    "Bindings",  #82 (line in Coconut source)
+    "defaultMain",  #83 (line in Coconut source)
+    "Definition",  #84 (line in Coconut source)
+    "fixargs",  #85 (line in Coconut source)
+    "getArgs",  #86 (line in Coconut source)
+    "getArgsWith",  #87 (line in Coconut source)
+    "Int1",  #88 (line in Coconut source)
+    "Int2",  #89 (line in Coconut source)
+    "Int3",  #90 (line in Coconut source)
+    "Int4",  #91 (line in Coconut source)
+    "mainWith",  #92 (line in Coconut source)
+    "mutants",  #93 (line in Coconut source)
+    "mutantS",  #94 (line in Coconut source)
+    "mutantSEq",  #95 (line in Coconut source)
+    "mutiers",  #96 (line in Coconut source)
+    "mutiersEq",  #97 (line in Coconut source)
+    "Nat",  #98 (line in Coconut source)
+    "NestedTuple",  #99 (line in Coconut source)
+    "Properties",  #100 (line in Coconut source)
+    "Property",  #101 (line in Coconut source)
+    "property",  #102 (line in Coconut source)
+    "report",  #103 (line in Coconut source)
+    "reportWith",  #104 (line in Coconut source)
+    "reportWithExtra",  #105 (line in Coconut source)
+    "ShowMutantAs",  #106 (line in Coconut source)
+    "showMutantAsTuple",  #107 (line in Coconut source)
+    "showMutantBindings",  #108 (line in Coconut source)
+    "showMutantDefinition",  #109 (line in Coconut source)
+    "showMutantNested",  #110 (line in Coconut source)
+    "Tuple",  #111 (line in Coconut source)
+    "Word1",  #112 (line in Coconut source)
+    "Word2",  #113 (line in Coconut source)
+    "Word3",  #114 (line in Coconut source)
+    "Word4"]  #115 (line in Coconut source)
+__all__.extend(_LeanCheck.__all__)  # NOQA (re-exported; pyright reads this form)  #117 (line in Coconut source)

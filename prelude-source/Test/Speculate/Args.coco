@@ -354,7 +354,6 @@ def getArgs(args: Args) -> IO[Args] =
 
 
 __all__ = [
-    *_Testing.__all__,
     "about",
     "allAbout",
     "Args",
@@ -376,3 +375,4 @@ __all__ = [
     "showConstant",
     "types",
 ]
+__all__.extend(_Testing.__all__)  # NOQA (re-exported; pyright reads this form)

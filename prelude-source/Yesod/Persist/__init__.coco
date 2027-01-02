@@ -17,7 +17,6 @@ import prelude.Yesod.Persist.Core as _Core
 from prelude.Database.Persist import *  # NOQA (re-exported)
 from prelude.Yesod.Persist.Core import *  # NOQA (re-exported)
 
-__all__ = [
-    *_Persist.__all__,
-    *_Core.__all__,
-]
+__all__ = []
+__all__.extend(_Persist.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Core.__all__)  # NOQA (re-exported; pyright reads this form)

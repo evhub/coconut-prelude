@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4abd541a
+# __coconut_hash__ = 0x7760a93d
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Control/Monad/Par.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -357,11 +357,11 @@ _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_var
 @_coconut_tco  # (waits for all of the forks, and any that they start in the meantime)  #124 (line in Coconut source)
 def _finish(forks: Forks, result: Either[Exception, _coconut_typevar_A_6]) -> IO[Either[Exception, _coconut_typevar_A_6]]:  #123 (line in Coconut source)
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #125 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #125 (line in Coconut source)
         if TYPE_CHECKING:  #125 (line in Coconut source)
             started = _coconut.typing.cast(_coconut.typing.Any, None)  #125 (line in Coconut source)
         else:  #125 (line in Coconut source)
-            try: started = _coconut_lambda_locals_0['started'] if 'started' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #125 (line in Coconut source)
+            try: started = _coconut_lambda_refs_0()[0]()  #125 (line in Coconut source)
             except _coconut.NameError: pass  #125 (line in Coconut source)
         @_coconut_tco  #125 (line in Coconut source)
         def _coconut_lambda_0(first: Maybe[Exception]) -> Either[Exception, _coconut_typevar_A_6]:  #130 (line in Coconut source)
@@ -377,7 +377,7 @@ def _finish(forks: Forks, result: Either[Exception, _coconut_typevar_A_6]) -> IO
     return _coconut_tail_call_of((bind))(atomicModifyIORef(forks.started, lambda started: ([], started)),  #125 (line in Coconut source)
         (lambda started: (bind)(traverse(waitCatch, started), (lambda _: _finish(forks, result)))  #126 (line in Coconut source)
         if started  #127 (line in Coconut source)
-        else (fmap)((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: started, )))), readTVarIO(forks.failure))))  #128 (line in Coconut source)
+        else (fmap)((_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: started, )))), readTVarIO(forks.failure))))  #128 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #123 (line in Coconut source)

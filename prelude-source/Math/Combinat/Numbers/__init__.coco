@@ -6,4 +6,5 @@ series. Its functions of prime numbers and square roots are in Math.NumberTheory
 import prelude.Math.Combinat.Numbers.Sequences as _Sequences
 from prelude.Math.Combinat.Numbers.Sequences import *  # NOQA (re-exported)
 
-__all__ = [*_Sequences.__all__]
+__all__ = []
+__all__.extend(_Sequences.__all__)  # NOQA (re-exported; pyright reads this form)

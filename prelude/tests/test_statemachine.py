@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f0b063d
+# __coconut_hash__ = 0x3a8790b1
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_statemachine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -583,11 +583,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (
 
 @_coconut_tco  #156 (line in Coconut source)
 def _sequential(sm: T.Any) -> T.Any:  #156 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #156 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #156 (line in Coconut source)
         if TYPE_CHECKING:  #156 (line in Coconut source)
             cmds = _coconut.typing.cast(_coconut.typing.Any, None)  #156 (line in Coconut source)
         else:  #156 (line in Coconut source)
-            try: cmds = _coconut_lambda_locals_0['cmds'] if 'cmds' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #156 (line in Coconut source)
+            try: cmds = _coconut_lambda_refs_0()[0]()  #156 (line in Coconut source)
             except _coconut.NameError: pass  #156 (line in Coconut source)
         if TYPE_CHECKING:  #156 (line in Coconut source)
             _coconut_lambda_0 = (  #158 (line in Coconut source)
@@ -625,7 +625,7 @@ def _sequential(sm: T.Any) -> T.Any:  #156 (line in Coconut source)
     return _coconut_tail_call_of(forAllCommands)(sm, nothing, lambda cmds: monadicIO(  #156 (line in Coconut source)
         runCommands(sm, cmds).__bind__(((lambda _coconut_lambda_arg_0: ([((  #157 (line in Coconut source)
             prettyCommands(sm, hist, checkCommandNames(cmds, isOK(reason))))) for  #158 (line in Coconut source)
-        [hist, _coconut_wildcard, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: cmds, )))))))  #157 (line in Coconut source)
+        [hist, _coconut_wildcard, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: cmds, )))))))  #157 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sequential)  #156 (line in Coconut source)
@@ -1560,11 +1560,11 @@ def test_exists():  #359 (line in Coconut source)
         lambda m: pure(Write(m.refs[0][0], 3)),  #362 (line in Coconut source)
         lambda m: pure(Increment(m.refs[0][0])),  #363 (line in Coconut source)
         lambda m: pure(ReadRef(m.refs[0][0]))]  #364 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #366 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #366 (line in Coconut source)
         if TYPE_CHECKING:  #366 (line in Coconut source)
             cmds = _coconut.typing.cast(_coconut.typing.Any, None)  #366 (line in Coconut source)
         else:  #366 (line in Coconut source)
-            try: cmds = _coconut_lambda_locals_1['cmds'] if 'cmds' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #366 (line in Coconut source)
+            try: cmds = _coconut_lambda_refs_1()[0]()  #366 (line in Coconut source)
             except _coconut.NameError: pass  #366 (line in Coconut source)
         if TYPE_CHECKING:  #366 (line in Coconut source)
             _coconut_lambda_1 = (  #368 (line in Coconut source)
@@ -1604,7 +1604,7 @@ def test_exists():  #359 (line in Coconut source)
         runCommands(memory(), cmds).__fmap__(((lambda _coconut_lambda_arg_0: ([((  #367 (line in Coconut source)
             isOK(reason) and [x for _, x in model.refs] == [4,]  #368 (line in Coconut source)
             and commandNamesInOrder(cmds) == ["Create", "Write", "Increment", "ReadRef"])) for  #369 (line in Coconut source)
-        [_coconut_wildcard, model, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: cmds, )))))))))  #367 (line in Coconut source)
+        [_coconut_wildcard, model, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: cmds, )))))))))  #367 (line in Coconut source)
 
 
 
@@ -1660,11 +1660,11 @@ def test_shrunk_parallel_commands():  #400 (line in Coconut source)
 
 
 def test_saved(tmp_path, capsys):  #416 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #417 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #417 (line in Coconut source)
         if TYPE_CHECKING:  #417 (line in Coconut source)
             cmds = _coconut.typing.cast(_coconut.typing.Any, None)  #417 (line in Coconut source)
         else:  #417 (line in Coconut source)
-            try: cmds = _coconut_lambda_locals_2['cmds'] if 'cmds' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #417 (line in Coconut source)
+            try: cmds = _coconut_lambda_refs_2()[0]()  #417 (line in Coconut source)
             except _coconut.NameError: pass  #417 (line in Coconut source)
         if TYPE_CHECKING:  #417 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(isOK(reason)) for [_coconut_wildcard, _coconut_wildcard, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #420 (line in Coconut source)
@@ -1695,7 +1695,7 @@ def test_saved(tmp_path, capsys):  #416 (line in Coconut source)
     prop = forAllCommands(memory("logic"), nothing, lambda cmds: saveCommands(  #417 (line in Coconut source)
         str(tmp_path / "saved"), cmds, monadicIO(  #418 (line in Coconut source)
             runCommands(memory("logic"), cmds).__fmap__(  #419 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([(isOK(reason)) for [_coconut_wildcard, _coconut_wildcard, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: cmds, ))))))))  #420 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([(isOK(reason)) for [_coconut_wildcard, _coconut_wildcard, reason] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: cmds, ))))))))  #420 (line in Coconut source)
     assert not isSuccess(check(prop, 500))  #424 (line in Coconut source)
     path = max((tmp_path / "saved").iterdir())  #425 (line in Coconut source)
     if TYPE_CHECKING:  #426 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x194afa6c
+# __coconut_hash__ = 0xfb3c401
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Colonnade/Encode.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1881,11 +1881,11 @@ def headersMonoidal(  #503 (line in Coconut source)
     -- wrapRow, its function is called with something for each row (a list of them is the Fascia)
     """  #516 (line in Coconut source)
     functions = list(fromContents)  #517 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #518 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #518 (line in Coconut source)
         if TYPE_CHECKING:  #518 (line in Coconut source)
             level = _coconut.typing.cast(_coconut.typing.Any, None)  #518 (line in Coconut source)
         else:  #518 (line in Coconut source)
-            try: level = _coconut_lambda_locals_0['level'] if 'level' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #518 (line in Coconut source)
+            try: level = _coconut_lambda_refs_0()[0]()  #518 (line in Coconut source)
             except _coconut.NameError: pass  #518 (line in Coconut source)
         @_coconut_tco  #518 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #518 (line in Coconut source)
@@ -1911,11 +1911,11 @@ def headersMonoidal(  #503 (line in Coconut source)
             wrap = _coconut_match_set_name_wrap  #518 (line in Coconut source)
             if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_64, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_64, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_64, _coconut.str_like_types)):  #518 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((from_content, wrap))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #518 (line in Coconut source)
-            def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #518 (line in Coconut source)
+            def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #518 (line in Coconut source)
                 if TYPE_CHECKING:  #518 (line in Coconut source)
                     level = _coconut.typing.cast(_coconut.typing.Any, None)  #518 (line in Coconut source)
                 else:  #518 (line in Coconut source)
-                    try: level = _coconut_lambda_locals_1['level'] if 'level' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #518 (line in Coconut source)
+                    try: level = _coconut_lambda_refs_1()[0]()  #518 (line in Coconut source)
                     except _coconut.NameError: pass  #518 (line in Coconut source)
                 if TYPE_CHECKING:  #518 (line in Coconut source)
                     _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(from_content(size_, content)) for [size_, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #521 (line in Coconut source)
@@ -1948,13 +1948,13 @@ def headersMonoidal(  #503 (line in Coconut source)
 
                 return _coconut_lambda_2  #518 (line in Coconut source)
             return _coconut_tail_call_of(wrap)(  #520 (line in Coconut source)
-                        foldMap((((lambda _coconut_lambda_arg_0: ([(from_content(size_, content)) for [size_, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #521 (line in Coconut source)
+                        foldMap((((lambda _coconut_lambda_arg_0: ([(from_content(size_, content)) for [size_, content] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or  #521 (line in Coconut source)
                 (lambda: (lambda: level, ))))), level))  #525 (line in Coconut source)
 
         return _coconut_lambda_1  #518 (line in Coconut source)
     rows = [  #518 (line in Coconut source)
         foldMap(  #519 (line in Coconut source)
-            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #520 (line in Coconut source)
+            (_coconut_lambda_builder_0(TYPE_CHECKING or  #520 (line in Coconut source)
                 (lambda: (lambda: level, )))),  #521 (line in Coconut source)
             functions)  #523 (line in Coconut source)
         for level in _levels(cornice)]  #525 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7490a12c
+# __coconut_hash__ = 0x23f3d02e
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Hasql/Session.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -296,11 +296,11 @@ def onLibpqConnection(  #100 (line in Coconut source)
     -- anything that Database.PostgreSQL.LibPQ can do, which gives back the
     --  connection, or another one to go on with
     """  #107 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #108 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #108 (line in Coconut source)
         if TYPE_CHECKING:  #108 (line in Coconut source)
             state = _coconut.typing.cast(_coconut.typing.Any, None)  #108 (line in Coconut source)
         else:  #108 (line in Coconut source)
-            try: state = _coconut_lambda_locals_0['state'] if 'state' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #108 (line in Coconut source)
+            try: state = _coconut_lambda_refs_0()[0]()  #108 (line in Coconut source)
             except _coconut.NameError: pass  #108 (line in Coconut source)
         @_coconut_tco  #108 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #108 (line in Coconut source)
@@ -329,7 +329,7 @@ def onLibpqConnection(  #100 (line in Coconut source)
             return _coconut_tail_call_of((IO))(_coconut_partial(_returned, state, conn, result))  #109 (line in Coconut source)
 
         return _coconut_lambda_0  #108 (line in Coconut source)
-    return Session(ReaderT(lambda state: (bind)(func(state.conn), ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #108 (line in Coconut source)
+    return Session(ReaderT(lambda state: (bind)(func(state.conn), ((_coconut_lambda_builder_0(TYPE_CHECKING or  #108 (line in Coconut source)
         (lambda: (lambda: state, ))))))))  #109 (line in Coconut source)
 
 

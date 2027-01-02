@@ -1,0 +1,141 @@
+"""
+DataFrame.IO.JSON: data frames from JSON arrays of objects, or a line for each.
+"""
+import sys as _sys
+import typing as T
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+    eitherDecode,
+)
+from prelude.DataFrame.Internal.Column import Column, fromList
+from prelude.DataFrame.Internal.DataFrame import DataFrame, fromColumns
+
+
+def readJSONEither(content: bytes | str) -> Either[str, DataFrame] =
+    """
+    readJSONEither :: ByteString -> Either String DataFrame
+    -- from an array of objects, whose keys are the columns
+    """
+    eitherDecode(Value, content).__bind__(_objects_of).__fmap__(_from_objects)
+
+
+def readJSON(path: str) -> IO[DataFrame] =
+    """
+    readJSON :: FilePath -> IO DataFrame
+    -- a file whose name ends in .jsonl or .ndjson can have an object on each line
+    """
+    IO(() => _read(path))
+
+
+def _read(path: str) -> DataFrame:
+    with open(path, encoding="utf-8") as file:
+        content = file.read()
+    by_lines = (
+        path.lower().endswith((".jsonl", ".ndjson"))
+        and not content.lstrip().startswith("[")
+    )
+    return either(_failed, ident, (readLines if by_lines else readJSONEither)(content))
+
+
+def _failed(problem: str) -> DataFrame:
+    raise OSError("user error (readJSON: " + problem + ")")
+
+
+def readLines(content: str) -> Either[str, DataFrame]:
+    """
+    readLines :: ByteString -> Either String DataFrame
+    -- from an object on each line
+    """
+    found = [
+        _record(i, line) for i, line in enumerate(content.split("\n"), 1) if line.strip()
+    ]
+    problems = [x.x for x in found if x `isinstance` Left]
+    return (
+        Left(problems[0]) if problems
+        else Left("No JSON objects found") if not found
+        else Right(_from_objects([x.x for x in found if x `isinstance` Right]))
+    )
+
+
+type Record = T.Mapping[str, Value]
+
+
+case def _as_record:
+    type(i: int, found: Either[str, Value]) -> Either[str, Record]
+    case(_, Right(Object(items))) = Right(items)
+    case(i, Right(_)) = Left(f"line {i}: expected a JSON object")
+    case(i, Left(problem)) = Left(f"line {i}: {problem}")
+
+
+def _record(i: int, line: str) -> Either[str, Record] =
+    _as_record(i, eitherDecode(Value, line))
+
+
+case def _objects_of:
+    type(value: Value) -> Either[str, Record[]]
+    case(Array(elems) if not elems) = Left("Top-level JSON array is empty")
+    case(Array(elems)):
+        wrong = [i for i, x in enumerate(elems, 1) if not x `isinstance` Object]
+        return (
+            Left(f"Expected a JSON object at row {wrong[0]}") if wrong
+            else Right([x.items for x in elems if x `isinstance` Object])
+        )
+    case(_) = Left("Top-level JSON value must be a JSON array of objects")
+
+
+def _from_objects(rows: Record[]) -> DataFrame:
+    names = dict.fromkeys(key for row in rows for key in sorted(row))
+    return (
+        fromColumns([(name, _column([row.get(name) for row in rows])) for name in names])
+        if names else DataFrame(fd{}, len(rows))
+    )
+
+
+def _column(cells: Value?[]) -> Column:
+    """The values of a key in each object, as Python's if they're all alike."""
+    present = [x for x in cells if x is not None and not x `isinstance` Null]
+    values: Maybe[Value][] = [
+        nothing if x is None or x `isinstance` Null else Just(x) for x in cells
+    ]
+    plain = [x.__fmap__(_plain) for x in values]
+    alike = (
+        len(set(map(type, present))) == 1
+        and not present[0] `isinstance` Object
+        and all(map(_exact, present))
+    )
+    return fromList(
+        (plain if alike else values) if len(present) < len(cells)
+        else [x.x for x in (plain if alike else values) if x `isinstance` Just]
+    )
+
+
+case def _exact:
+    """Whether a value stays the same as Python's, whose numbers are floats."""
+    type(value: Value) -> bool
+    case(Number(n)) = (float(n) == n) if abs(n) <= _sys.float_info.max else False
+    case(_) = True
+
+
+case def _plain:
+    type(value: Value) -> T.Any
+    case(String(text)) = text
+    case(Number(n)) = float(n)
+    case(Bool(b)) = b
+    case(Array(elems)) = list(elems)
+    case(x) = x
+
+
+__all__ = [
+    "readJSON",
+    "readJSONEither",
+    "readLines",
+    "Record",
+]

@@ -697,7 +697,11 @@ def _contexts(parts: T.Tuple[T.Any, ...], context: Context) -> T.List[Context] =
 
 
 case def _finish:
-    """Runs the handler, if all of the checks have been passed."""
+    """
+    Runs the handler, if all of the checks have been passed. An endpoint of some
+    other kind defines __answer__(handler, req, respond), and a static
+    __endpointChecks__().
+    """
     type(
         route: Route,
         server: T.Any,
@@ -713,6 +717,10 @@ case def _finish:
         headers = [h for x in results if x `isinstance` AddingHeaders for h in x.headers]
         if route.endpoint `isinstance` _A.Raw:
             return found(req, _with_headers$(headers) ..> Matched ..> respond)
+        if route.endpoint `defines` "__answer__":
+            return method(route.endpoint, "__answer__")(
+                found, req, _add_headers$(headers) ..> respond
+            )
         return runHandler(found) `bind` (result => respond(either(
             Matched <.. responseServerError,
             renderResult$(route.endpoint, req) ..> _add_headers$(headers),

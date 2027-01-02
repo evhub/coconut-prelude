@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc3253d0b
+# __coconut_hash__ = 0xcab1072c
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Data/Vector/Primitive/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -96,4 +96,5 @@ from prelude.Data.Vector import *  # NOQA (re-exported)  #7 (line in Coconut sou
 _coconut_star_import_0.finish()  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
-__all__ = [*_V.__all__,]  #10 (line in Coconut source)
+__all__ = []  #10 (line in Coconut source)
+__all__.extend(_V.__all__)  # NOQA (re-exported; pyright reads this form)  #11 (line in Coconut source)

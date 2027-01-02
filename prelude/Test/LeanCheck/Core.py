@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa8d5c803
+# __coconut_hash__ = 0xd2fa65c7
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/LeanCheck/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -674,11 +674,11 @@ def productWith(func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_
     _coconut_where_after_0 = memoize(lambda: next((n for n in count() if _coconut_where_rights_0.at(n) is None)))  #296 (line in Coconut source)
 
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #284 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #284 (line in Coconut source)
         if TYPE_CHECKING:  #284 (line in Coconut source)
             n = _coconut.typing.cast(_coconut.typing.Any, None)  #284 (line in Coconut source)
         else:  #284 (line in Coconut source)
-            try: n = _coconut_lambda_locals_0['n'] if 'n' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #284 (line in Coconut source)
+            try: n = _coconut_lambda_refs_0()[0]()  #284 (line in Coconut source)
             except _coconut.NameError: pass  #284 (line in Coconut source)
         if TYPE_CHECKING:  #284 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(tier is not None) for [_coconut_wildcard, tier] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #287 (line in Coconut source)
@@ -710,7 +710,7 @@ def productWith(func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_
                 is None else lefts),  #290 (line in Coconut source)
         _coconut_where_rights_0.at(n - i))  #285 (line in Coconut source)
         for i, lefts in takewhile(  #286 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(tier is not None) for [_coconut_wildcard, tier] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: n, ))))), (  #287 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(tier is not None) for [_coconut_wildcard, tier] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: n, ))))), (  #287 (line in Coconut source)
                 (i, _coconut_where_firsts_0.at(i))  #289 (line in Coconut source)
                 for i in range(n - _coconut_where_after_0() + 1 if _coconut_where_rights_0.at(n) is None else 0, n + 1))))))  #290 (line in Coconut source)
 

@@ -1,0 +1,401 @@
+"""Tests of Network.JSONRPC, which are mostly Haskell's."""
+
+import socket
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Nothing, Right, mapM_, mappend, nothing, pure, unIO
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM.TBMChan import (
+    closeTBMChan, readTBMChan, writeTBMChan,
+)
+from prelude.Control.Exception import Handler
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.STM import atomically
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Retry import constantDelay, limitRetries, recovering
+from prelude.Data.Aeson import (
+    Null, Number, String, Value, decode, eitherDecode, encode, parseJSON, toJSON,
+)
+from prelude.Data.Conduit import fuse, sourceToList
+import prelude.Data.Conduit.Combinators as C
+from prelude.Data.Conduit.Combinators import sinkNull, yieldMany
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Maybe import fromJust
+from prelude.Network.JSONRPC import *  # NOQA (all of it is tested)
+from prelude.System.Timeout import timeout
+from prelude.Test.QuickCheck import (
+    Gen, arbitrary, assertProperty, elements, forAll, listOf, oneof, resize, stdArgs,
+)
+
+
+SOME = stdArgs._replace(maxSuccess=60, chatty=False)
+
+
+# Random messages:
+
+
+values: Gen[Value] = oneof([
+    arbitrary(str).__fmap__(String),
+    arbitrary(int).__fmap__(Number),
+    arbitrary(type int[]).__fmap__(toJSON),
+    arbitrary(type T.Dict[str, int]).__fmap__(toJSON),
+])
+maybe_values: Gen[Value] = oneof([pure(Null()), values])
+ids: Gen[Id] = oneof([arbitrary(int).__fmap__(IdInt), arbitrary(str).__fmap__(IdTxt)])
+vers: Gen[Ver] = elements([V1(), V2()])
+
+
+@do
+async def an_error() -> Gen[AnyErrorObj]:
+    return pure(ErrorObj(
+        await arbitrary(str), await arbitrary(int), await maybe_values
+    ))
+
+
+errors: Gen[AnyErrorObj] = oneof([
+    an_error(), arbitrary(str).__fmap__(String ..> ErrorVal)
+])
+
+
+@do
+async def a_request() -> Gen[AnyRequest]:
+    ver = await vers
+    name = await arbitrary(str)
+    params = await maybe_values
+    id_ = await ids
+    return pure(
+        Notif(ver, name, params) if await arbitrary(bool)
+        else Request(ver, name, params, id_)
+    )
+
+
+@do
+async def a_response() -> Gen[AnyResponse]:
+    ver = await vers
+    id_ = await ids
+    err = await errors
+    result = await values
+    return elements([
+        Response(ver, result, id_), ResponseError(ver, err, id_), OrphanError(ver, err)
+    ])
+
+
+single_messages: Gen[Message] = oneof([
+    a_request().__fmap__(MsgRequest), a_response().__fmap__(MsgResponse)
+])
+messages: Gen[Message] = oneof([
+    single_messages, resize(4, listOf(single_messages)).__fmap__(MsgBatch)
+])
+
+
+def test_round_trips() -> None:
+    def same(tp: T.Any) -> (T.Any -> bool) = x => parseJSON(tp, toJSON(x)) == Right(x)
+
+    assertProperty(forAll(a_request(), same(AnyRequest)), SOME)
+    assertProperty(forAll(a_response(), same(AnyResponse)), SOME)
+    assertProperty(forAll(messages, same(Message)), SOME)
+
+
+@pytest.mark.parametrize("message,written", [
+    (
+        Request(V2(), "subtract", toJSON([42, 23]), IdInt(1)),
+        '{"jsonrpc":"2.0","method":"subtract","id":1,"params":[42,23]}',
+    ),
+    (Notif(V2(), "foobar", Null()), '{"jsonrpc":"2.0","method":"foobar"}'),
+    (Notif(V1(), "foobar", Null()), '{"method":"foobar","id":null,"params":null}'),
+    (Response(V2(), Number(19), IdInt(1)), '{"jsonrpc":"2.0","id":1,"result":19}'),
+    (Response(V1(), Number(1), IdTxt("a")), '{"id":"a","result":1,"error":null}'),
+    (
+        ResponseError(V2(), errorMethod("foobar"), IdTxt("1")),
+        '{"jsonrpc":"2.0","id":"1","error":'
+        + '{"message":"Method not found","code":-32601,"data":"foobar"}}',
+    ),
+    (
+        OrphanError(V1(), ErrorVal(String("oh"))),
+        '{"id":null,"error":"oh","result":null}',
+    ),
+])
+def test_written(message, written) -> None:
+    assert parseJSON(Value, toJSON(message)) == eitherDecode(Value, written)
+
+
+# Bytes:
+
+
+def _decoded(pieces: bytes[], ver: Ver = V2()) -> T.List[T.Any] =
+    unIO(sourceToList(fuse(yieldMany(pieces), decodeConduit(ver))))
+
+
+def _cut(s: bytes, n: int) -> bytes[] = [s[i : i + n] for i in range(0, len(s), n)]
+
+
+def test_conduits() -> None:
+    def prop(sent: Message[], n: int) -> bool =
+        written = unIO(sourceToList(fuse(yieldMany(sent), encodeConduit())))
+        _decoded(_cut(b"".join(written), n)) == [Right(toJSON(x)) for x in sent]
+
+    assertProperty(forAll(resize(6, listOf(messages)), sent => (
+        forAll(elements([1, 2, 7, 16, 1000]), n => prop(sent, n))
+    )), SOME)
+
+
+def test_garbage() -> None:
+    def prop(pieces: int[][]) -> bool =
+        found = _decoded([bytes(n % 256 for n in piece) for piece in pieces])
+        all([x `isinstance` (Left, Right) for x in found])
+
+    assertProperty(prop, SOME)
+
+
+@pytest.mark.parametrize("pieces,found", [
+    ([b"1 2", b"3"], [1, 23]),
+    ([b"[1.", b"5,", b"-", b"2e", b"1, tr", b"ue]"], [[1.5, -20, True]]),
+    ([b'"a\\', b'"b\\u00', b'e9"'], ['a"b\u00e9']),
+    ([b'"\xc3', b'\xa9"'], ["\u00e9"]),
+    ([b'{"a": "}', b'"}[]{', b"}"], [{"a": "}"}, [], {}]),
+    ([b"  ", b"\n"], []),
+    ([b"null", b"{}\n{}"], [None, {}, {}]),
+])
+def test_pieces(pieces, found) -> None:
+    assert _decoded(pieces) == [Right(toJSON(x)) for x in found]
+
+
+@pytest.mark.parametrize("pieces,text", [
+    ([b'{"method": "foobar, "params": "bar", "baz]'], None),
+    ([b"[1,", b"2"], "[1,2"),
+    ([b"[1 2]", b""], "[1 2]"),
+    ([b'"\xff"'], '"\ufffd"'),
+])
+def test_bad_json(pieces, text) -> None:
+    [found] = _decoded(pieces)
+    assert found.x.getError.getErrCode == -32700
+    assert text is None or found.x.getError.getErrData == String(text)
+
+
+def test_long_values() -> None:
+    one = toJSON([{"key": "[" * 50, "n": n} for n in range(20_000)])
+    written = encode(one) + b"[3"
+    assert _decoded([*_cut(written, 4096), b"]"]) == [Right(one), Right(toJSON([3]))]
+
+
+# What a session does:
+
+
+def _process(ignore: bool, *incoming: T.Any) -> (T.List[T.Any]; T.List[T.Any]):
+    """What's sent, and what there is to answer, after something has come in."""
+
+    @do
+    async def run() -> IO[T.Any]:
+        qs = await atomically(initSession(V2(), ignore))
+        await atomically(mapM_(
+            x => writeTBMChan(
+                qs.inCh, x if x `isinstance` Left else Right(toJSON(x))
+            ), incoming,
+        ))
+        await atomically(closeTBMChan(qs.inCh))
+        await runReaderT(processIncoming(), qs)
+        await atomically(closeTBMChan(qs.outCh))
+        sent = await _all_of(qs.outCh)
+        return pure((sent, [] if ignore else await _all_of(fromJust(qs.reqCh))))
+
+    return unIO(run())
+
+
+@do
+async def _all_of(chan: T.Any) -> IO[T.List[T.Any]]:
+    match await atomically(readTBMChan(chan)):
+        case Just(x):
+            return pure([x, *await _all_of(chan)])
+        case Nothing():
+            return pure([])
+
+
+_REQ = Request(V2(), "a", Null(), IdInt(1))
+_NOTIF = Notif(V2(), "b", toJSON([1]))
+_NO_METHOD = MsgResponse(ResponseError(V2(), errorMethod("a"), IdInt(1)))
+
+
+def test_incoming() -> None:
+    assert _process(False, _REQ, _NOTIF) == (
+        [], [SingleRequest(_REQ), SingleRequest(_NOTIF)]
+    )
+    assert _process(True, _REQ, _NOTIF) == ([_NO_METHOD], [])
+    assert _process(False, [_REQ, _NOTIF]) == ([], [BatchRequest([_REQ, _NOTIF])])
+    assert _process(True, [_REQ, _NOTIF]) == ([MsgBatch([_NO_METHOD])], [])
+    wrong = OrphanError(V2(), errorParse(b"?"))
+    assert _process(False, Left(wrong)) == ([MsgResponse(wrong)], [])
+
+    invalid = x => MsgResponse(OrphanError(V2(), errorInvalid(toJSON(x))))
+    assert _process(False, [], 3, {"a": 1}) == (
+        [invalid([]), invalid(3), invalid({"a": 1})],
+        [],
+    )
+    assert _process(False, [1, 2]) == ([MsgBatch([invalid(1), invalid(2)])], [])
+    # (Haskell leaves out what's wrong here, which the specification doesn't)
+    assert _process(False, [1, _REQ]) == (
+        [MsgBatch([invalid(1)])],
+        [BatchRequest([_REQ])],
+    )
+    # (nobody is waiting for these)
+    assert _process(False, Response(V2(), Number(1), IdInt(5)), wrong) == ([], [])
+
+
+# Types:
+
+
+union Req:
+    data Now()
+    data Add(x: int, y: int)
+    data Divide(x: int, y: int)
+
+    data Said(text: str):
+        __isNotif__ = True
+
+    data Own(x: int):
+        __rpcMethod__ = "math/own"
+
+
+def test_types() -> None:
+    assert buildRequest(V2(), Add(1, 2), IdInt(3)) == Request(
+        V2(), "add", toJSON({"x": 1, "y": 2}), IdInt(3)
+    )
+    assert buildRequest(V2(), Now(), IdInt(3)) == Request(V2(), "now", Null(), IdInt(3))
+    assert buildRequest(V2(), Said("a"), IdInt(3)) `isinstance` Notif
+    assert requestMethod(Own(1)) == "math/own" and requestMethod(toJSON(1)) == "json"
+
+    ask: T.Any = (name, params) => fromRequest(
+        Req, Request(V2(), name, toJSON(params), IdInt(1))
+    )
+    assert ask("add", {"x": 1, "y": 2}) == Right(Add(1, 2)) == ask("add", [1, 2])
+    assert ask("now", None) == Right(Now()) == ask("now", []) == ask("now", {})
+    assert ask("math/own", [1]) == Right(Own(1))
+    assert ask("nope", []) == Left(errorMethod("nope"))
+    assert ask("add", [1]).x.getErrCode == -32602
+    assert fromError(ErrorObj("Oh", 3, Number(1))) == "3: Oh: 1"
+    assert fromError(ErrorVal(String("no"))) == "no"
+    assert (
+        errorId(IdTxt("x")) == ErrorObj("Id not recognized", -32000, String("x"))
+        and fromId(IdInt(3)) == "3"
+    )
+
+
+# Both ends:
+
+
+def _respond(said: T.Any) -> (T.Any -> T.Any):
+    case def respond:
+        type(req: Req) -> T.Any
+        case(Now()) = pure(Right("now"))
+        case(Add(x, y)) = pure(Right(x + y))
+        case(Divide(_, 0)) = pure(Left(ErrorObj("Division by zero", 1)))
+        case(Divide(x, y)) = pure(Right(x // y))
+        case(Said(text)) = liftIO(putMVar(said, text)).__fmap__(const(Right(())))
+        case(Own(x)) = sendRequest(Own(x + 1), int).__fmap__(
+            answer => Right(f"the client says {T.cast(T.Any, answer).x.x}")
+        )
+
+    return respond
+
+
+@do
+async def _client() -> JSONRPC[T.Any]:
+    one = await sendRequest(Add(1, 2), int)
+    wrong = await sendRequest(Divide(1, 0), int)
+    several = await sendBatchRequest([Now(), Said("hi"), Add(3, 4), Divide(9, 2)], T.Any)
+    back = await sendRequest(Own(3), str)
+    other = await sendRequest(toJSON({}), int)
+    odd = await sendRequest(Now(), int)
+    return pure(
+        [one, wrong, several, back, other.__fmap__(T.cast(T.Any, .x.getErrCode)), odd]
+    )
+
+
+def _answering_too(client: JSONRPC[T.Any]) -> JSONRPC[T.Any] =
+    withRunInIO(run => withAsync(
+        run(serveRequests(Req, req => pure(Right(req[0] * 10)))), _ => run(client)
+    ))
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def test_tcp() -> None:
+    port = _free_port()
+
+    @do
+    async def run() -> IO[T.Any]:
+        said = await newEmptyMVar
+        server = await forkIO(jsonrpcTCPServer(
+            V2(), False, Just("127.0.0.1"), port, serveRequests(Req, _respond(said))
+        ))
+        found = await recovering(
+            constantDelay(20_000) `mappend` limitRetries(200),
+            [_ => Handler(_if_refused)],
+            _ => jsonrpcTCPClient(
+                V2(), False, "127.0.0.1", port, _answering_too(_client())
+            ),
+        )
+        text = await takeMVar(said)
+        await killThread(server)
+        return pure((found, text))
+
+    found, text = unIO(timeout(60_000_000, run())).x
+    assert text == "hi"
+    assert found == [
+        Just(Right(3)),
+        Just(Left(ErrorObj("Division by zero", 1))),
+        [Just(Right("now")), nothing, Just(Right(7)), Just(Right(4))],
+        Just(Right("the client says 40")),
+        Just(-32601),
+        nothing,
+    ]
+
+
+def _if_refused(_exc: OSError) -> IO[bool] = pure(True)
+
+
+def test_hanging_up() -> None:
+    """Nobody waits forever for an end that's gone."""
+
+    def ends(action: JSONRPC[T.Any]) -> T.Any = unIO(timeout(20_000_000, runJSONRPCT(
+        V2(), False, sinkNull, yieldMany([b"{}"]), action
+    ))).x
+
+    assert ends(sendRequest(Now(), str)) == nothing
+    assert ends(receiveBatchRequest) == nothing and ends(receiveRequest) == nothing
+
+
+def _session(action: JSONRPC[T.Any], *pieces: bytes) -> (T.Any; T.List[AnyResponse]):
+    """What an action results in, and what it sends, when that's all it gets."""
+    got = unIO(newIORef([]))
+    sink = C.mapM_(x => modifyIORef(got, xs => [*xs, x]))
+    result = unIO(timeout(20_000_000, runJSONRPCT(
+        V2(), False, sink, yieldMany(pieces), action
+    )))
+    return (
+        fromJust(result),
+        [fromJust(decode(AnyResponse, x)) for x in unIO(readIORef(got))],
+    )
+
+
+def test_no_batches() -> None:
+    assert _session(receiveRequest, encode([_REQ, _REQ])) == (
+        nothing, [OrphanError(V2(), errorInvalid(String("not accepting batches")))]
+    )
+
+
+def test_answers_after_the_last_request() -> None:
+    requests = [buildRequest(V2(), Add(n, 1), IdInt(n)) for n in range(5)]
+    serve = serveRequests(Req, req => pure(Right(req.x + req.y)))
+    assert _session(serve, *map(encode, requests)) == (
+        (), [Response(V2(), Number(n + 1), IdInt(n)) for n in range(5)]
+    )

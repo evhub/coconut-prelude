@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49e3a368
+# __coconut_hash__ = 0xa855657
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Graphics/UI/Threepenny/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -51,7 +51,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -160,13 +160,13 @@ _coconut_star_import_8 = _coconut_star_import(_coconut.globals(), "prelude.Graph
 from prelude.Graphics.UI.Threepenny.Widgets import *  # NOQA (re-exported)  #56 (line in Coconut source)
 _coconut_star_import_8.finish()  # NOQA (re-exported)  #56 (line in Coconut source)
 
-__all__ = [  #58 (line in Coconut source)
-    *_Attributes.__all__,  #59 (line in Coconut source)
-    *_Canvas.__all__,  #60 (line in Coconut source)
-    *_Core.__all__,  #61 (line in Coconut source)
-    *_DragNDrop.__all__,  #62 (line in Coconut source)
-    *_Elements.__all__,  #63 (line in Coconut source)
-    *_Events.__all__,  #64 (line in Coconut source)
-    *_JQuery.__all__,  #65 (line in Coconut source)
-    *_Timer.__all__,  #66 (line in Coconut source)
-    *_Widgets.__all__]  #67 (line in Coconut source)
+__all__ = []  #58 (line in Coconut source)
+__all__.extend(_Attributes.__all__)  # NOQA (re-exported; pyright reads this form)  #59 (line in Coconut source)
+__all__.extend(_Canvas.__all__)  # NOQA (re-exported; pyright reads this form)  #60 (line in Coconut source)
+__all__.extend(_Core.__all__)  # NOQA (re-exported; pyright reads this form)  #61 (line in Coconut source)
+__all__.extend(_DragNDrop.__all__)  # NOQA (re-exported; pyright reads this form)  #62 (line in Coconut source)
+__all__.extend(_Elements.__all__)  # NOQA (re-exported; pyright reads this form)  #63 (line in Coconut source)
+__all__.extend(_Events.__all__)  # NOQA (re-exported; pyright reads this form)  #64 (line in Coconut source)
+__all__.extend(_JQuery.__all__)  # NOQA (re-exported; pyright reads this form)  #65 (line in Coconut source)
+__all__.extend(_Timer.__all__)  # NOQA (re-exported; pyright reads this form)  #66 (line in Coconut source)
+__all__.extend(_Widgets.__all__)  # NOQA (re-exported; pyright reads this form)  #67 (line in Coconut source)

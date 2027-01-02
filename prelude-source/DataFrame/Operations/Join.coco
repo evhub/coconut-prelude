@@ -1,0 +1,217 @@
+"""
+DataFrame.Operations.Join: rows of two data frames that have the same keys.
+
+Other columns with the same name in both become a column of Theses.
+"""
+import typing as T
+from prelude.base.types import Just, error, nothing
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    ensureNullable,
+    fromList,
+    gather,
+    gatherMaybe,
+    hashable,
+    zipTheseColumns,
+)
+from prelude.DataFrame.Internal.DataFrame import DataFrame, insertColumn
+from prelude.DataFrame.Internal.Types import baseType
+from prelude.DataFrame.Operations.Core import missingColumns, renameMany
+
+
+union JoinType:
+    """
+    data JoinType = INNER | LEFT | RIGHT | FULL_OUTER
+    """
+    data INNER()
+    data LEFT()
+    data RIGHT()
+    data FULL_OUTER()
+
+
+case def join:
+    """
+    join :: JoinType -> [Text] -> DataFrame -> DataFrame -> DataFrame
+    """
+    type(how: JoinType, keys: str[], left: DataFrame, right: DataFrame) -> DataFrame
+    case(INNER(), keys, left, right) = innerJoin(keys, left, right)
+    case(LEFT(), keys, left, right) = leftJoin(keys, left, right)
+    case(RIGHT(), keys, left, right) = rightJoin(keys, left, right)
+    case(FULL_OUTER(), keys, left, right) = fullOuterJoin(keys, left, right)
+
+
+def joinOn(
+    how: JoinType,
+    keys: (str; str)[],
+    left: DataFrame,
+    right: DataFrame,
+) -> DataFrame =
+    """
+    joinOn :: JoinType -> [(Text, Text)] -> DataFrame -> DataFrame -> DataFrame
+    -- by keys with other names on the right, whose names in the result are the left's
+    """
+    join(
+        how,
+        [a for a, _ in keys],
+        left,
+        renameMany([(b, a) for a, b in keys if a != b], right),
+    )
+
+
+def _keys(names: str[], df: DataFrame) -> T.List[T.Any] =
+    """Each row's key."""
+    list(zip(*[map(hashable, df.columns[name].values) for name in names]))
+
+
+def _checked(name: str, keys: str[], left: DataFrame, right: DataFrame) -> None:
+    missingColumns(keys, name, left)
+    missingColumns(keys, name, right)
+
+
+def _places(keys: str[], right: DataFrame) -> T.Mapping[T.Any, int[]]:
+    """The rows that have each key."""
+    found = _keys(keys, right)
+    return collectby(found[], range(right.size))
+
+
+def _pairs(
+    keys: str[],
+    left: DataFrame,
+    right: DataFrame,
+    outer: bool,
+) -> T.List[(int; int?)]:
+    """Rows of the left and of the right that go together."""
+    places = _places(keys, right)
+    unmatched: int?[] = [None] if outer else []
+    return [
+        (i, j)
+        for i, key in enumerate(_keys(keys, left))
+        for j in places.get(key, unmatched)
+    ]
+
+
+def _assembled(
+    keys: str[],
+    size: int,
+    left: T.Mapping[str, Column],
+    right: T.Mapping[str, Column],
+) -> DataFrame =
+    """The left's columns, and the right's that aren't keys."""
+    reduce(
+        (df, named) => insertColumn(
+            named[0],
+            zipTheseColumns(left[named[0]], named[1]) if named[0] in left else named[1],
+            df,
+        ),
+        [(name, c) for name, c in right.items() if name not in keys],
+        DataFrame(frozendict(left), size),
+    )
+
+
+def _gathered(
+    f: (T.Any, Column) -> Column,
+    indices: T.Any,
+    df: DataFrame,
+) -> T.Mapping[str, Column] =
+    frozendict([(name, f(indices, c)) for name, c in df.columns.items()])
+
+
+def innerJoin(keys: str[], left: DataFrame, right: DataFrame) -> DataFrame:
+    """
+    innerJoin :: [Text] -> DataFrame -> DataFrame -> DataFrame
+    -- every pair of rows with the same keys
+    """
+    _checked("innerJoin", keys, left, right)
+    pairs = _pairs(keys, left, right, False)
+    return _assembled(
+        keys,
+        len(pairs),
+        _gathered(gather, [i for i, _ in pairs], left),
+        _gathered(gather, [j for _, j in pairs], right),
+    )
+
+
+def leftJoin(keys: str[], left: DataFrame, right: DataFrame) -> DataFrame =
+    """
+    leftJoin, rightJoin :: [Text] -> DataFrame -> DataFrame -> DataFrame
+    -- also the rows of one side whose keys the other hasn't got
+    """
+    _left_join("leftJoin", keys, left, right)
+
+
+def _left_join(
+    name: str,
+    keys: str[],
+    left: DataFrame,
+    right: DataFrame,
+) -> DataFrame:
+    if not left.size or not right.size:
+        return left
+    _checked(name, keys, left, right)
+    pairs = _pairs(keys, left, right, True)
+    return _assembled(
+        keys,
+        len(pairs),
+        _gathered(gather, [i for i, _ in pairs], left),
+        _gathered(gatherMaybe, [j for _, j in pairs], right),
+    )
+
+
+def rightJoin(keys: str[], left: DataFrame, right: DataFrame) -> DataFrame =
+    _left_join("rightJoin", keys, right, left)
+
+
+def fullOuterJoin(keys: str[], left: DataFrame, right: DataFrame) -> DataFrame:
+    """
+    fullOuterJoin :: [Text] -> DataFrame -> DataFrame -> DataFrame
+    -- also the rows of both sides whose keys the other hasn't got
+    """
+    if not right.size:
+        return left
+    if not left.size:
+        return right
+    _checked("fullOuterJoin", keys, left, right)
+    theirs = set(_keys(keys, left))
+    pairs = _pairs(keys, left, right, True) + [
+        (None, j) for j, key in enumerate(_keys(keys, right)) if key not in theirs
+    ]
+    ours = _gathered(gatherMaybe, [i for i, _ in pairs], left)
+    others = _gathered(gatherMaybe, [j for _, j in pairs], right)
+    return _assembled(
+        keys,
+        len(pairs),
+        frozendict([
+            (name, _either_key(c, others[name]) if name in keys else c)
+            for name, c in ours.items()
+        ]),
+        others,
+    )
+
+
+def _either_key(a: Column, b: Column) -> Column:
+    """A key from whichever side has it."""
+    if baseType(a.tp) != baseType(b.tp):
+        return error("Cannot join columns of different types")
+    found = [
+        x if x `isinstance` Just else y
+        for x, y in zip(ensureNullable(a).values, ensureNullable(b).values)
+    ]
+    return (
+        fromList(found, ensureNullable(a).tp) if nothing in found
+        else fromList([x.x for x in found], baseType(a.tp))
+    )
+
+
+__all__ = [
+    "FULL_OUTER",
+    "fullOuterJoin",
+    "INNER",
+    "innerJoin",
+    "join",
+    "joinOn",
+    "JoinType",
+    "LEFT",
+    "leftJoin",
+    "RIGHT",
+    "rightJoin",
+]

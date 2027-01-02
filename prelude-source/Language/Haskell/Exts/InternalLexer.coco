@@ -1,0 +1,1535 @@
+"""
+Language.Haskell.Exts.InternalLexer: what Haskell's source is made of. The
+lexer goes along with the parser, since where blocks end depends on both.
+"""
+
+from fractions import Fraction
+import re
+import typing as T
+import unicodedata
+
+from prelude.base.show import showLitChar
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Language.Haskell.Exts.Comments import Comment
+from prelude.Language.Haskell.Exts.Extension import (
+    Arrows,
+    BinaryLiterals,
+    CApiFFI,
+    DataKinds,
+    DerivingStrategies,
+    DerivingVia,
+    DoRec,
+    ExistentialQuantification,
+    ExplicitForAll,
+    ForeignFunctionInterface,
+    ImplicitParams,
+    InterruptibleFFI,
+    KindSignatures,
+    MagicHash,
+    NondecreasingIndentation,
+    OverloadedLabels,
+    ParallelArrays,
+    PatternSynonyms,
+    QuasiQuotes,
+    RecursiveDo,
+    RegularPatterns,
+    ScopedTypeVariables,
+    RoleAnnotations,
+    Safe,
+    SafeImports,
+    TemplateHaskell,
+    TransformListComp,
+    Trustworthy,
+    TypeApplications,
+    TypeFamilies,
+    UnboxedSums,
+    UnboxedTuples,
+    UnicodeSyntax,
+    XmlSyntax,
+)
+from prelude.Language.Haskell.Exts.ExtScheme import All, Any, ExtScheme
+from prelude.Language.Haskell.Exts.ParseMonad import (
+    ChildCtxt, CloseTagCtxt, CodeTagCtxt, ExtContext, HarpCtxt, P, ParseState, TagCtxt,
+    failing,
+)
+from prelude.Language.Haskell.Exts.SrcLoc import Loc, SrcLoc, SrcSpan
+
+
+# Tokens:
+
+
+union Token:
+    """
+    data Token
+    -- what a source is made of: those with a payload hold it as value, along
+    --  with how it was written if that can differ
+    """
+    data VarId(value: str)
+    data LabelVarId(value: str)
+    data QVarId(value: (str; str))
+    data IDupVarId(value: str)
+    data ILinVarId(value: str)
+    data ConId(value: str)
+    data QConId(value: (str; str))
+    data DVarId(value: str[])
+    data VarSym(value: str)
+    data ConSym(value: str)
+    data QVarSym(value: (str; str))
+    data QConSym(value: (str; str))
+    data IntTok(value: (int; str))
+    data FloatTok(value: (Fraction; str))
+    data Character(value: (str; str))
+    data StringTok(value: (str; str))
+    data IntTokHash(value: (int; str))
+    data WordTokHash(value: (int; str))
+    data FloatTokHash(value: (Fraction; str))
+    data DoubleTokHash(value: (Fraction; str))
+    data CharacterHash(value: (str; str))
+    data StringHash(value: (str; str))
+    data LeftParen()
+    data RightParen()
+    data LeftHashParen()
+    data RightHashParen()
+    data SemiColon()
+    data LeftCurly()
+    data RightCurly()
+    data VRightCurly()
+    data LeftSquare()
+    data RightSquare()
+    data ParArrayLeftSquare()
+    data ParArrayRightSquare()
+    data Comma()
+    data Underscore()
+    data BackQuote()
+    data Dot()
+    data DotDot()
+    data Colon()
+    data QuoteColon()
+    data DoubleColon()
+    data Equals()
+    data Backslash()
+    data Bar()
+    data LeftArrow()
+    data RightArrow()
+    data At()
+    data TApp()
+    data Tilde()
+    data DoubleArrow()
+    data Minus()
+    data Exclamation()
+    data Star()
+    data LeftArrowTail()
+    data RightArrowTail()
+    data LeftDblArrowTail()
+    data RightDblArrowTail()
+    data OpenArrowBracket()
+    data CloseArrowBracket()
+    data THExpQuote()
+    data THTExpQuote()
+    data THPatQuote()
+    data THDecQuote()
+    data THTypQuote()
+    data THCloseQuote()
+    data THTCloseQuote()
+    data THIdEscape(value: str)
+    data THParenEscape()
+    data THTIdEscape(value: str)
+    data THTParenEscape()
+    data THVarQuote()
+    data THTyQuote()
+    data THQuasiQuote(value: (str; str))
+    data RPGuardOpen()
+    data RPGuardClose()
+    data RPCAt()
+    data XCodeTagOpen()
+    data XCodeTagClose()
+    data XStdTagOpen()
+    data XStdTagClose()
+    data XCloseTagOpen()
+    data XEmptyTagClose()
+    data XChildTagOpen()
+    data XPCDATA(value: str)
+    data XRPatOpen()
+    data XRPatClose()
+    data PragmaEnd()
+    data RULES()
+    data INLINE(value: bool)
+    data INLINE_CONLIKE()
+    data SPECIALISE()
+    data SPECIALISE_INLINE(value: bool)
+    data SOURCE()
+    data DEPRECATED()
+    data WARNING()
+    data SCC()
+    data GENERATED()
+    data CORE()
+    data UNPACK()
+    data NOUNPACK()
+    data OPTIONS(value: (Maybe[str]; str))
+    data LANGUAGE()
+    data ANN()
+    data MINIMAL()
+    data NO_OVERLAP()
+    data OVERLAP()
+    data OVERLAPPING()
+    data OVERLAPPABLE()
+    data OVERLAPS()
+    data INCOHERENT()
+    data COMPLETE()
+    data KW_As()
+    data KW_By()
+    data KW_Case()
+    data KW_Class()
+    data KW_Data()
+    data KW_Default()
+    data KW_Deriving()
+    data KW_Do()
+    data KW_MDo()
+    data KW_Else()
+    data KW_Family()
+    data KW_Forall()
+    data KW_Group()
+    data KW_Hiding()
+    data KW_If()
+    data KW_Import()
+    data KW_In()
+    data KW_Infix()
+    data KW_InfixL()
+    data KW_InfixR()
+    data KW_Instance()
+    data KW_Let()
+    data KW_Module()
+    data KW_NewType()
+    data KW_Of()
+    data KW_Proc()
+    data KW_Rec()
+    data KW_Role()
+    data KW_Then()
+    data KW_Type()
+    data KW_Using()
+    data KW_Where()
+    data KW_Qualified()
+    data KW_Pattern()
+    data KW_Stock()
+    data KW_Anyclass()
+    data KW_Via()
+    data KW_Foreign()
+    data KW_Export()
+    data KW_Safe()
+    data KW_Unsafe()
+    data KW_Threadsafe()
+    data KW_Interruptible()
+    data KW_StdCall()
+    data KW_CCall()
+    data KW_CPlusPlus()
+    data KW_DotNet()
+    data KW_Jvm()
+    data KW_Js()
+    data KW_JavaScript()
+    data KW_CApi()
+    data EOF()
+
+
+#: What tokens without a payload look like.
+_SHOWN: T.Mapping[type, str] = {
+    LeftParen: "(",
+    RightParen: ")",
+    LeftHashParen: "(#",
+    RightHashParen: "#)",
+    SemiColon: ";",
+    LeftCurly: "{",
+    RightCurly: "}",
+    VRightCurly: "virtual }",
+    LeftSquare: "[",
+    RightSquare: "]",
+    ParArrayLeftSquare: "[:",
+    ParArrayRightSquare: ":]",
+    Comma: ",",
+    Underscore: "_",
+    BackQuote: "`",
+    Dot: ".",
+    DotDot: "..",
+    Colon: ":",
+    QuoteColon: "':",
+    DoubleColon: "::",
+    Equals: "=",
+    Backslash: "\\",
+    Bar: "|",
+    LeftArrow: "<-",
+    RightArrow: "->",
+    At: "@",
+    TApp: "@",
+    Tilde: "~",
+    DoubleArrow: "=>",
+    Minus: "-",
+    Exclamation: "!",
+    Star: "*",
+    LeftArrowTail: "-<",
+    RightArrowTail: ">-",
+    LeftDblArrowTail: "-<<",
+    RightDblArrowTail: ">>-",
+    OpenArrowBracket: "(|",
+    CloseArrowBracket: "|)",
+    THExpQuote: "[|",
+    THTExpQuote: "[||",
+    THPatQuote: "[p|",
+    THDecQuote: "[d|",
+    THTypQuote: "[t|",
+    THCloseQuote: "|]",
+    THTCloseQuote: "||]",
+    THParenEscape: "$(",
+    THTParenEscape: "$$(",
+    THVarQuote: "'",
+    THTyQuote: "''",
+    RPGuardOpen: "(|",
+    RPGuardClose: "|)",
+    RPCAt: "@:",
+    XCodeTagOpen: "<%",
+    XCodeTagClose: "%>",
+    XStdTagOpen: "<",
+    XStdTagClose: ">",
+    XCloseTagOpen: "</",
+    XEmptyTagClose: "/>",
+    XChildTagOpen: "<%>",
+    XRPatOpen: "<[",
+    XRPatClose: "]>",
+    PragmaEnd: "#-}",
+    RULES: "{-# RULES",
+    INLINE_CONLIKE: "{-# INLINE CONLIKE",
+    SPECIALISE: "{-# SPECIALISE",
+    SOURCE: "{-# SOURCE",
+    DEPRECATED: "{-# DEPRECATED",
+    WARNING: "{-# WARNING",
+    SCC: "{-# SCC",
+    GENERATED: "{-# GENERATED",
+    CORE: "{-# CORE",
+    UNPACK: "{-# UNPACK",
+    NOUNPACK: "{-# NOUNPACK",
+    LANGUAGE: "{-# LANGUAGE",
+    ANN: "{-# ANN",
+    MINIMAL: "{-# MINIMAL",
+    NO_OVERLAP: "{-# NO_OVERLAP",
+    OVERLAP: "{-# OVERLAP",
+    OVERLAPPING: "{-# OVERLAPPING",
+    OVERLAPPABLE: "{-# OVERLAPPABLE",
+    OVERLAPS: "{-# OVERLAPS",
+    INCOHERENT: "{-# INCOHERENT",
+    COMPLETE: "{-# COMPLETE",
+    KW_As: "as",
+    KW_By: "by",
+    KW_Case: "case",
+    KW_Class: "class",
+    KW_Data: "data",
+    KW_Default: "default",
+    KW_Deriving: "deriving",
+    KW_Do: "do",
+    KW_MDo: "mdo",
+    KW_Else: "else",
+    KW_Family: "family",
+    KW_Forall: "forall",
+    KW_Group: "group",
+    KW_Hiding: "hiding",
+    KW_If: "if",
+    KW_Import: "import",
+    KW_In: "in",
+    KW_Infix: "infix",
+    KW_InfixL: "infixl",
+    KW_InfixR: "infixr",
+    KW_Instance: "instance",
+    KW_Let: "let",
+    KW_Module: "module",
+    KW_NewType: "newtype",
+    KW_Of: "of",
+    KW_Proc: "proc",
+    KW_Rec: "rec",
+    KW_Role: "role",
+    KW_Then: "then",
+    KW_Type: "type",
+    KW_Using: "using",
+    KW_Where: "where",
+    KW_Qualified: "qualified",
+    KW_Pattern: "pattern",
+    KW_Stock: "stock",
+    KW_Anyclass: "anyclass",
+    KW_Via: "via",
+    KW_Foreign: "foreign",
+    KW_Export: "export",
+    KW_Safe: "safe",
+    KW_Unsafe: "unsafe",
+    KW_Threadsafe: "threadsafe",
+    KW_Interruptible: "interruptible",
+    KW_StdCall: "stdcall",
+    KW_CCall: "ccall",
+    KW_CPlusPlus: "cplusplus",
+    KW_DotNet: "dotnet",
+    KW_Jvm: "jvm",
+    KW_Js: "js",
+    KW_JavaScript: "javascript",
+    KW_CApi: "capi",
+    EOF: "EOF",
+}
+
+
+type _Words = T.Mapping[str, (Token; ExtScheme?)]
+
+
+_RESERVED_OPS: _Words = {
+    "..": (DotDot(), None),
+    ":": (Colon(), None),
+    "::": (DoubleColon(), None),
+    "=": (Equals(), None),
+    "\\": (Backslash(), None),
+    "|": (Bar(), None),
+    "<-": (LeftArrow(), None),
+    "->": (RightArrow(), None),
+    "@": (At(), None),
+    "@:": (RPCAt(), Any([RegularPatterns])),
+    "~": (Tilde(), None),
+    "=>": (DoubleArrow(), None),
+    "*": (Star(), Any([KindSignatures])),
+    "[:": (ParArrayLeftSquare(), Any([ParallelArrays])),
+    ":]": (ParArrayRightSquare(), Any([ParallelArrays])),
+    "-<": (LeftArrowTail(), Any([Arrows])),
+    ">-": (RightArrowTail(), Any([Arrows])),
+    "-<<": (LeftDblArrowTail(), Any([Arrows])),
+    ">>-": (RightDblArrowTail(), Any([Arrows])),
+    "\u2190": (LeftArrow(), Any([UnicodeSyntax])),
+    "\u2192": (RightArrow(), Any([UnicodeSyntax])),
+    "\u21d2": (DoubleArrow(), Any([UnicodeSyntax])),
+    "\u2237": (DoubleColon(), Any([UnicodeSyntax])),
+    "\u2919": (LeftArrowTail(), All([UnicodeSyntax, Arrows])),
+    "\u291a": (RightArrowTail(), All([UnicodeSyntax, Arrows])),
+    "\u291b": (LeftDblArrowTail(), All([UnicodeSyntax, Arrows])),
+    "\u291c": (RightDblArrowTail(), All([UnicodeSyntax, Arrows])),
+    "\u2605": (Star(), All([UnicodeSyntax, KindSignatures])),
+    "\u2200": (KW_Forall(), All([UnicodeSyntax, ExplicitForAll])),
+}
+
+
+_SPECIAL_OPS: _Words = {
+    ".": (Dot(), Any([ExplicitForAll, ExistentialQuantification])),
+    "-": (Minus(), None),
+    "!": (Exclamation(), None),
+}
+
+
+_RESERVED_IDS: _Words = {
+    "_": (Underscore(), None),
+    "by": (KW_By(), Any([TransformListComp])),
+    "case": (KW_Case(), None),
+    "class": (KW_Class(), None),
+    "data": (KW_Data(), None),
+    "default": (KW_Default(), None),
+    "deriving": (KW_Deriving(), None),
+    "do": (KW_Do(), None),
+    "else": (KW_Else(), None),
+    "family": (KW_Family(), Any([TypeFamilies])),
+    "forall": (KW_Forall(), Any([ExplicitForAll, ExistentialQuantification])),
+    "group": (KW_Group(), Any([TransformListComp])),
+    "if": (KW_If(), None),
+    "import": (KW_Import(), None),
+    "in": (KW_In(), None),
+    "infix": (KW_Infix(), None),
+    "infixl": (KW_InfixL(), None),
+    "infixr": (KW_InfixR(), None),
+    "instance": (KW_Instance(), None),
+    "let": (KW_Let(), None),
+    "mdo": (KW_MDo(), Any([RecursiveDo])),
+    "module": (KW_Module(), None),
+    "newtype": (KW_NewType(), None),
+    "of": (KW_Of(), None),
+    "proc": (KW_Proc(), Any([Arrows])),
+    "rec": (KW_Rec(), Any([Arrows, RecursiveDo, DoRec])),
+    "then": (KW_Then(), None),
+    "type": (KW_Type(), None),
+    "using": (KW_Using(), Any([TransformListComp])),
+    "where": (KW_Where(), None),
+    "role": (KW_Role(), Any([RoleAnnotations])),
+    "pattern": (KW_Pattern(), Any([PatternSynonyms])),
+    "stock": (KW_Stock(), Any([DerivingStrategies])),
+    "anyclass": (KW_Anyclass(), Any([DerivingStrategies])),
+    "via": (KW_Via(), Any([DerivingVia])),
+    "foreign": (KW_Foreign(), Any([ForeignFunctionInterface])),
+}
+
+
+_SPECIAL_IDS: _Words = {
+    "as": (KW_As(), None),
+    "qualified": (KW_Qualified(), None),
+    "hiding": (KW_Hiding(), None),
+    "export": (KW_Export(), Any([ForeignFunctionInterface])),
+    "safe": (KW_Safe(), Any([ForeignFunctionInterface, SafeImports, Safe, Trustworthy])),
+    "unsafe": (KW_Unsafe(), Any([ForeignFunctionInterface])),
+    "threadsafe": (KW_Threadsafe(), Any([ForeignFunctionInterface])),
+    "interruptible": (KW_Interruptible(), Any([InterruptibleFFI])),
+    "stdcall": (KW_StdCall(), Any([ForeignFunctionInterface])),
+    "ccall": (KW_CCall(), Any([ForeignFunctionInterface])),
+    "cplusplus": (KW_CPlusPlus(), Any([ForeignFunctionInterface])),
+    "dotnet": (KW_DotNet(), Any([ForeignFunctionInterface])),
+    "jvm": (KW_Jvm(), Any([ForeignFunctionInterface])),
+    "js": (KW_Js(), Any([ForeignFunctionInterface])),
+    "javascript": (KW_JavaScript(), Any([ForeignFunctionInterface])),
+    "capi": (KW_CApi(), Any([CApiFFI])),
+}
+
+
+_PRAGMAS: T.Mapping[str, Token] = {
+    "rules": RULES(),
+    "inline": INLINE(True),
+    "noinline": INLINE(False),
+    "notinline": INLINE(False),
+    "specialise": SPECIALISE(),
+    "specialize": SPECIALISE(),
+    "source": SOURCE(),
+    "deprecated": DEPRECATED(),
+    "warning": WARNING(),
+    "ann": ANN(),
+    "scc": SCC(),
+    "generated": GENERATED(),
+    "core": CORE(),
+    "unpack": UNPACK(),
+    "nounpack": NOUNPACK(),
+    "language": LANGUAGE(),
+    "minimal": MINIMAL(),
+    "no_overlap": NO_OVERLAP(),
+    "overlap": OVERLAP(),
+    "overlaps": OVERLAPS(),
+    "overlapping": OVERLAPPING(),
+    "overlappable": OVERLAPPABLE(),
+    "incoherent": INCOHERENT(),
+    "complete": COMPLETE(),
+}
+
+
+case def showToken:
+    """
+    showToken :: Token -> String
+    -- what it looks like in a source
+    """
+    type(token: Token) -> str
+    case(t `isinstance` (VarId, ConId, VarSym, ConSym)) = t.value
+    case(LabelVarId(s)) = "#" + s
+    case(IDupVarId(s)) = "?" + s
+    case(ILinVarId(s)) = "%" + s
+    case(t `isinstance` (QVarId, QConId, QVarSym, QConSym)) = ".".join(t.value)
+    case(DVarId(parts)) = "-".join(parts)
+    case(t `isinstance` (IntTok, FloatTok)) = t.value[1]
+    case(Character((_, s))) = f"'{s}'"
+    case(StringTok((_, s))) = f'"{s}"'
+    case(t `isinstance` (IntTokHash, FloatTokHash)) = t.value[1] + "#"
+    case(t `isinstance` (WordTokHash, DoubleTokHash)) = t.value[1] + "##"
+    case(CharacterHash((_, s))) = f"'{s}'#"
+    case(StringHash((_, s))) = f'"{s}"#'
+    case(THIdEscape(s)) = "$" + s
+    case(THTIdEscape(s)) = "$$" + s
+    case(THQuasiQuote((name, body))) = f"[${name}|{body}]"
+    case(XPCDATA(s)) = "PCDATA " + s
+    case(INLINE(on)) = "{-# INLINE" if on else "{-# NOINLINE"
+    case(SPECIALISE_INLINE(on)) = "{-# SPECIALISE " + ("INLINE" if on else "NOINLINE")
+    case(OPTIONS((tool, _))) =
+        "{-# OPTIONS" + (":" + tool.x if tool `isinstance` Just else "") + " ..."
+    case(t) = _SHOWN[type(t)]
+
+
+# Kinds of characters:
+
+
+_IDENTIFIER = re.compile(r"[\w']*")
+_SYMBOLS = re.compile(r"[!#$%&*+./<=>?@\\^|~:\-]*")
+_SPACES = re.compile(r"[^\S\n\t]+")
+_DIGITS = re.compile(r"[0-9]*")
+
+
+def _is_ident(c: str) -> bool = c == "'" or c == "_" or c.isalnum()
+
+
+def _is_start(c: str) -> bool =
+    """Can a variable start with this?"""
+    c == "_" or c.isalpha() and not _is_upper(c)
+
+
+def _is_upper(c: str) -> bool = c.isupper() or c.istitle()
+
+
+def _is_symbol(c: str) -> bool = c != "" and (
+    c in "!#$%&*+./<=>?@\\^|~:-"
+    or c > "\x7f"
+    and unicodedata.category(c)[0] in "SP"
+)
+
+
+def _is_digit(c: str) -> bool = c != "" and c in "0123456789"
+
+
+def _symbols_from(text: str, at: int) -> int =
+    """Where the operator that starts here ends."""
+    (
+        _symbols_from(text, end + 1)
+        if end < len(text) and text[end] > "\x7f" and _is_symbol(text[end])
+        else end
+    ) where:
+        end = T.cast(T.Any, _SYMBOLS.match(text, at)).end()
+
+
+# Going along the source:
+
+
+def _past(s: ParseState, n: int) -> ParseState =
+    """
+    discard
+    -- past characters that are all on this line
+    """
+    s._replace(at=s.at + n, column=s.column + n)
+
+
+def _to(s: ParseState, end: int, tabs: bool = True) -> ParseState:
+    """Past any text, where tabs may go on to columns that are multiples of 8."""
+    passed = s.text[s.at : end]
+    newlines = passed.count("\n")
+    last = passed[passed.rfind("\n") + 1 :]
+    start = 1 if newlines else s.column
+    return s._replace(
+        at=end,
+        line=s.line + newlines,
+        column=_after_tabs(start, last) if tabs and "\t" in last else start + len(last),
+    )
+
+
+def _after_tabs(column: int, text: str) -> int =
+    reduce(
+        (c, part) => (c + 7) // 8 * 8 + 1 + len(part), parts[1:], column + len(parts[0])
+    ) where:
+        parts = text.split("\t")
+
+
+def _here(s: ParseState) -> SrcLoc = SrcLoc(s.filename, s.line, s.column)
+
+
+def _taking(s: ParseState, pattern: re.Pattern[str]) -> (str; ParseState) =
+    """
+    lexWhile
+    """
+    (found, _past(s, len(found))) where:
+        found = T.cast(T.Any, pattern.match(s.text, s.at))[0]
+
+
+def _next(s: ParseState, n: int = 1) -> str = s.text[s.at : s.at + n]
+
+
+# Space:
+
+
+def _space(
+    s: ParseState,
+    newline: bool,
+    any_: bool = False,
+    sure: bool = False,
+) -> (bool; bool; ParseState):
+    """
+    lexWhiteSpace
+    -- is what comes next at the start of a line, and was there any space? A
+    --  newline is sure to start a line, unlike one in a comment
+    """
+    c = _next(s)
+    if c == "\n":
+        return _space(
+            s._replace(at=s.at + 1, line=s.line + 1, column=1), True, True, True
+        )
+    if c == "\t":
+        return _space(_to(s, s.at + 1), newline, True, sure)
+    if c == "{" and _next(s, 2) == "{-":
+        pragma = _pragma_at(s)
+        if pragma == "line" and not s.ignoreLinePragmas:
+            return _space(_line_pragma(s), True, True, True)
+        if pragma is not None and _known_pragma(pragma) is not None:
+            return (newline, any_, s)
+        end = _comment_end(s, s.at + 2, 1)
+        after = _to(s, end)
+        return _space(
+            _noting(after, True, _here(s), s.text[s.at + 2 : end - 2]),
+            newline or after.line > s.line,
+            True,
+            sure,
+        )
+    if c == "-" and _next(s, 2) == "--":
+        stop = s.text.find("\n", s.at)
+        if set(s.text[s.at : _symbols_from(s.text, s.at)]) != {"-"}:
+            return (newline, any_, s)
+        noted = _line_comment(s, len(s.text) if stop < 0 else stop)
+        return (sure, True, noted) if stop < 0 else _space(noted, newline, True, sure)
+    found = _SPACES.match(s.text, s.at)
+    return (
+        (newline, any_, s) if found is None
+        else _space(_past(s, len(found[0])), newline, True, sure)
+    )
+
+
+def _line_comment(s: ParseState, end: int) -> ParseState =
+    _noting(_to(s, end, False), False, _here(s), s.text[s.at + 2 : end])
+
+
+def _noting(s: ParseState, multiline: bool, start: SrcLoc, text: str) -> ParseState =
+    """
+    pushComment
+    """
+    s._replace(comments=(
+        Comment(multiline, SrcSpan(*start, s.line, s.column), text), s.comments
+    ))
+
+
+_PRAGMA = re.compile(r"\{-#\s*(\w*)")
+_COMMENT = re.compile(r"\{-|-\}")
+_LINE_PRAGMA = re.compile(r'\{-#\s*\w{4}\s*([0-9]+)\s*"([^"]*)"\s*#-\}\n')
+
+
+def _pragma_at(s: ParseState) -> str? =
+    """What the pragma here is called, if there is one."""
+    found[1].lower() if (found := _PRAGMA.match(s.text, s.at)) is not None else None
+
+
+def _comment_end(s: ParseState, at: int, depth: int) -> int:
+    """
+    lexNestedComment
+    """
+    found = _COMMENT.search(s.text, at)
+    if found is None:
+        return failing(s, "Unterminated nested comment")
+    if found[0] == "{-":
+        return _comment_end(s, found.end(), depth + 1)
+    return found.end() if depth == 1 else _comment_end(s, found.end(), depth - 1)
+
+
+def _line_pragma(s: ParseState) -> ParseState:
+    """
+    lexLinePragma
+    """
+    found = _LINE_PRAGMA.match(s.text, s.at)
+    if found is None:
+        return failing(s, "Improperly formatted LINE pragma")
+    return s._replace(at=found.end(), line=int(found[1]), column=1, filename=found[2])
+
+
+# Tokens in their places:
+
+
+def nextToken(s: ParseState) -> (Loc[Token]; ParseState):
+    """
+    topLexer
+    -- and the end of a block, where a line starts further to the left than
+    --  the block, or a semicolon, where it starts at the same column
+    """
+    if s.closing:
+        return _closing(0, s._replace(closing=False))
+    newline, any_, s2 = _space(
+        s._replace(column=s.loc.srcColumn) if s.column == 0 else s, s.column == 0
+    )
+    if any_ and not newline and s2.tags and s2.tags[0] `isinstance` ChildCtxt:
+        return _located(s2, XPCDATA(" "), s2)
+    started = s2._replace(loc=_here(s2))
+    if newline and started.column < started.indent():
+        return _closing(started.column, started.popped())
+    if newline and started.column == started.indent():
+        return _located(started, _SEMICOLON, started)
+    token, end = _token(started)
+    return (
+        Loc(SrcSpan(s2.filename, s2.line, s2.column, end.line, end.column), token), end
+    )
+
+
+def _located(at: ParseState, token: Token, s: ParseState) -> (Loc[Token]; ParseState) =
+    """A token that takes up no space."""
+    (
+        Loc(SrcSpan(at.filename, at.line, at.column, at.line, at.column), token), s
+    )
+
+
+def _closing(column: int, s: ParseState) -> (Loc[Token]; ParseState) =
+    """
+    The end of a block. What ends at column 0 is still at the start of its line,
+    and Haskell's tokens say so too.
+    """
+    (
+        Loc(SrcSpan(s.filename, s.line, column, s.line, 0), _VIRTUAL_CLOSE),
+        s._replace(column=0),
+    )
+
+
+_VIRTUAL_CLOSE = VRightCurly()
+_SEMICOLON = SemiColon()
+
+
+#: lexer :: (Loc Token -> P a) -> P a
+#: -- the action that gives the next token
+lexer: P[Loc[Token]] = P(nextToken)
+
+
+case def _token:
+    """
+    lexToken
+    """
+    type(s: ParseState) -> (Token; ParseState)
+    case(s if not s.tags) = _standard(s)
+    case(s) = _in_context(s.tags[0], s)
+
+
+case def _in_context:
+    """A token within XML, or a regular pattern."""
+    type(context: ExtContext, s: ParseState) -> (Token; ParseState)
+    case(HarpCtxt(), s if _next(s, 2) == "]>") = (XRPatClose(), _leaving(s, 2))
+    case(TagCtxt(), s if _next(s, 2) == "/>") = (XEmptyTagClose(), _leaving(s, 2))
+    case(TagCtxt(), s if _next(s) == ">") =
+        (XStdTagClose(), _entering(_leaving(s, 1), 0, ChildCtxt()))
+    case(CloseTagCtxt(), s if _next(s, 2) == "%>") = (XCodeTagClose(), _leaving(s, 2))
+    case(CloseTagCtxt(), s if _next(s) == ">") = (XStdTagClose(), _leaving(s, 1))
+    case(CodeTagCtxt(), s if _next(s, 2) == "%>") = (XCodeTagClose(), _leaving(s, 2))
+    case(ChildCtxt(), s) = _child(s)
+    case(_, s) = _standard(s)
+
+
+def _entering(s: ParseState, n: int, context: ExtContext) -> ParseState =
+    """
+    pushExtContextL
+    """
+    _past(s, n)._replace(tags=(context, *s.tags))
+
+
+def _leaving(s: ParseState, n: int) -> ParseState =
+    """
+    popExtContextL
+    """
+    _past(s, n)._replace(tags=s.tags[1:])
+
+
+def _child(s: ParseState) -> (Token; ParseState):
+    """
+    lexChildCtxt
+    """
+    found = next((c for c in _CHILDREN if s.text.startswith(c[0], s.at)), None)
+    if found is not None:
+        opening, token, context = found
+        outside = _leaving(s, 0) if opening == "</" else s
+        return (token, _entering(outside, len(opening), context))
+    end = s.text.find("<", s.at)
+    return (
+        (EOF(), _to(s, len(s.text))) if end < 0
+        else (XPCDATA(s.text[s.at : end]), _to(s, end, False))
+    )
+
+
+_CHILDREN: ((str; Token; ExtContext))[] = [
+    ("<%>", XChildTagOpen(), ChildCtxt()),
+    ("<%", XCodeTagOpen(), CodeTagCtxt()),
+    ("</", XCloseTagOpen(), CloseTagCtxt()),
+    ("<[", XRPatOpen(), HarpCtxt()),
+    ("<", XStdTagOpen(), TagCtxt()),
+]
+
+
+def _standard(s: ParseState) -> (Token; ParseState):
+    """
+    lexStdToken
+    -- first whatever only some extension has, by what it starts with
+    """
+    c = _next(s)
+    if c == "":
+        return (EOF(), s)
+    special = _EXTENDED[c](s) if c in _EXTENDED else None
+    if special is not None:
+        return special
+    if c in _SINGLE:
+        return (_SINGLE[c], _past(s, 1))
+    if _is_digit(c):
+        return _number(s)
+    if _is_upper(c):
+        return _constructor(s, "")
+    if _is_start(c):
+        return _variable(s)
+    if _is_symbol(c):
+        end = _symbols_from(s.text, s.at)
+        return (_operator(s, s.text[s.at : end]), _past(s, end - s.at))
+    return _other(c, s)
+
+
+_SINGLE: T.Mapping[str, Token] = {
+    "(": LeftParen(),
+    ")": RightParen(),
+    ",": Comma(),
+    ";": _SEMICOLON,
+    "[": LeftSquare(),
+    "]": RightSquare(),
+    "`": BackQuote(),
+}
+
+
+case def _other:
+    type(c: str, s: ParseState) -> (Token; ParseState)
+    case("{", s) = (LeftCurly(), _past(s, 1)._replace(layouts=(0, *s.layouts)))
+    case("}", s) = (RightCurly(), _past(s.popped(), 1))
+    case("'", s) = _character(_past(s, 1))
+    case('"', s) = _string(s, s.at + 1, [])
+    case(c, s) = failing(s, f"Illegal character '{showLitChar(c)}'\n")
+
+
+def _reserved(s: ParseState, name: str, words: _Words) -> Token? =
+    """The word that it is, if its extensions are on."""
+    words[name][0] if name in words and s.enabled(words[name][1]) else None
+
+
+def _operator(s: ParseState, name: str) -> Token = (
+    _reserved(s, name, _RESERVED_OPS)
+    ?? _reserved(s, name, _SPECIAL_OPS)
+    ?? (ConSym(name) if name[0] == ":" else VarSym(name))
+)
+
+
+def _variable(s: ParseState) -> (Token; ParseState):
+    parts, end = _identifiers(s, [])
+    if len(parts) > 1:
+        return (DVarId(parts), end)
+    word = _reserved(s, parts[0], _RESERVED_IDS) ?? _reserved(s, parts[0], _SPECIAL_IDS)
+    return (
+        (VarId(parts[0]), end) if word is None
+        else (word, end._replace(afterDo=True))
+        if word `isinstance` (KW_Do, KW_MDo) and s.enabled(NondecreasingIndentation)
+        else (word, end)
+    )
+
+
+def _identifiers(s: ParseState, before: str[]) -> (str[]; ParseState):
+    """
+    lexIdents
+    -- XML's names can have hyphens in them
+    """
+    name, s2 = _taking(s, _IDENTIFIER)
+    if (
+        _next(s2) == "-"
+        and s2.enabled(XmlSyntax)
+        and s2.text[s2.at + 1 : s2.at + 2].isalpha()
+    ):
+        return _identifiers(_past(s2, 1), [*before, name])
+    hashes, s3 = _hashes(s2)
+    return ([*before, name + hashes], s3)
+
+
+_HASHES = re.compile("#*")
+
+
+def _hashes(s: ParseState) -> (str; ParseState) =
+    _taking(s, _HASHES) if s.enabled(MagicHash) else ("", s)
+
+
+def _constructor(s: ParseState, module: str) -> (Token; ParseState):
+    """
+    lexConIdOrQual
+    -- or something that a module's name comes before
+    """
+    name, end = _taking(s, _IDENTIFIER)
+    con = QConId((module, name)) if module else ConId(name)
+    full = f"{module}.{name}" if module else name
+    c, after = _next(end), end.text[end.at + 1 : end.at + 2]
+    inner = _past(end, 1)
+    if c == "." and after != "":
+        if _is_start(after):
+            var, s2 = _taking(inner, _IDENTIFIER)
+            hashed = _next(s2) == "#" and s2.enabled(MagicHash)
+            variable = var + "#" if hashed else var
+            return (
+                (con, end) if _reserved(s, variable, _RESERVED_IDS) is not None
+                else (QVarId((full, variable)), _past(s2, 1) if hashed else s2)
+            )
+        if _is_upper(after):
+            return _constructor(inner, full)
+        if _is_symbol(after):
+            stop = _symbols_from(s.text, inner.at)
+            sym = s.text[inner.at : stop]
+            return (
+                (con, end) if _reserved(s, sym, _RESERVED_OPS) is not None
+                else (
+                    (QConSym if after == ":" else QVarSym)((full, sym)),
+                    _past(inner, len(sym)),
+                )
+            )
+    if c == "#" and (
+        after == ""
+        or not _is_symbol(after) and not _is_ident(after) and s.enabled(MagicHash)
+    ):
+        return (QConId((module, name + "#")) if module else ConId(name + "#"), inner)
+    return (con, end)
+
+
+# Numbers:
+
+
+_BASED = re.compile(r"0(?:[oO]([0-7]+)|[xX]([0-9a-fA-F]+)|([bB][01]+))")
+_DECIMAL = re.compile(r"([0-9]+)(?:\.([0-9]+))?(?:([eE])([+-]?)([0-9]+)?)?")
+
+
+def _number(s: ParseState) -> (Token; ParseState):
+    """
+    lexDecimalOrFloat
+    """
+    based = _BASED.match(s.text, s.at)
+    decimal = T.cast(T.Any, _DECIMAL.match(s.text, s.at))
+    return (
+        _based(s, based[0])
+        if based is not None and (based[3] is None or s.enabled(BinaryLiterals))
+        else _decimal(s, decimal[0], *decimal.groups())
+    )
+
+
+def _based(s: ParseState, raw: str) -> (Token; ParseState) =
+    _hashed(_past(s, len(raw)), (n, raw), IntTok, IntTokHash, WordTokHash) where:
+        n = int(raw[2:], {"o": 8, "x": 16, "b": 2}[raw[1].lower()])
+
+
+def _decimal(
+    s: ParseState,
+    raw: str,
+    whole: str,
+    part: str?,
+    e: str?,
+    sign: str?,
+    power: str?,
+) -> (Token; ParseState):
+    if e is not None and power is None:
+        return failing(s, "Float with missing exponent")
+    end = _past(s, len(raw))
+    if part is None and e is None:
+        return _hashed(end, (int(raw), raw), IntTok, IntTokHash, WordTokHash)
+    exponent = (-1 if sign == "-" else 1) * int(power ?? 0) - len(part ?? "")
+    n = int(whole + (part ?? "")) * Fraction(10) ** exponent
+    return _hashed(end, (n, raw), FloatTok, FloatTokHash, DoubleTokHash)
+
+
+def _hashed(
+    s: ParseState,
+    value: T.Any,
+    plain: T.Any,
+    one: T.Any,
+    two: T.Any,
+) -> (Token; ParseState) =
+    """
+    lexHash
+    -- the kinds of literals without hashes after them, with one, and with two
+    """
+    (
+        (plain(value), s) if not s.enabled(MagicHash) or _next(s) != "#"
+        else (one(value), _past(s, 1)) if _next(s, 2) != "##"
+        else failing(
+            s, "Double hash not available for character literals"
+        ) if two is None
+        else (two(value), _past(s, 2))
+    )
+
+
+# Characters and strings:
+
+
+def _character(s: ParseState) -> (Token; ParseState):
+    """
+    lexCharacter
+    -- or one of Template Haskell's quotes of names, 'x and ''T
+    """
+    c = _next(s)
+    if c == "'" and s.enabled(TemplateHaskell):
+        return (THTyQuote(), _past(s, 1))
+    if c == "\\":
+        value, end = _escape(s, s.at + 1)
+        if s.text[end : end + 1] != "'":
+            return failing(s, "Improperly terminated character constant")
+        return _hashed(
+            _past(s, end + 1 - s.at),
+            (value, s.text[s.at : end]),
+            Character,
+            CharacterHash,
+            None,
+        )
+    if c != "" and s.text[s.at + 1 : s.at + 2] == "'":
+        return _hashed(_past(s, 2), (c, c), Character, CharacterHash, None)
+    if s.enabled(TemplateHaskell) or s.enabled(DataKinds):
+        return (THVarQuote(), s)
+    return failing(s, "Improper character constant or misplaced '")
+
+
+_PLAIN = re.compile(r'[^\\"\n]+')
+_GAP = re.compile(r"\\\s+")
+
+
+def _string(s: ParseState, at: int, parts: str[]) -> (Token; ParseState):
+    """
+    lexString
+    """
+    c = s.text[at : at + 1]
+    plain = _PLAIN.match(s.text, at)
+    if plain is not None:
+        return _string(s, plain.end(), [*parts, plain[0]])
+    if c == '"':
+        literal = ("".join(parts), s.text[s.at + 1 : at])
+        hashed = s.text[at + 1 : at + 2] == "#" and s.enabled(MagicHash)
+        return (
+            (StringHash(literal), _to(s, at + 2)) if hashed
+            else (StringTok(literal), _to(s, at + 1))
+        )
+    if c != "\\":
+        return failing(s, "Improperly terminated string")
+    if s.text[at + 1 : at + 2] == "&":
+        return _string(s, at + 2, parts)
+    gap = _GAP.match(s.text, at)
+    if gap is not None:
+        return (
+            _string(s, gap.end() + 1, parts) if s.text[gap.end() : gap.end() + 1] == "\\"
+            else failing(s, "Illegal character in string gap")
+        )
+    value, end = _escape(s, at + 1)
+    return _string(s, end, [*parts, value])
+
+
+_ESCAPES: T.Mapping[str, str] = {
+    "a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v",
+    "\\": "\\", '"': '"', "'": "'",
+    **{name: chr(n) for n, name in enumerate(
+        """NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI DLE DC1 DC2 DC3 DC4
+        NAK SYN ETB CAN EM SUB ESC FS GS RS US SP""".split()
+    )},
+    "DEL": "\x7f",
+}
+_ESCAPE = re.compile(
+    r"\^([@-_])|o([0-7]+)|x([0-9a-fA-F]+)|([0-9]+)|("
+    + "|".join(map(re.escape, sorted(_ESCAPES, key=len, reverse=True)))
+    + ")"
+)
+
+
+def _escape(s: ParseState, at: int) -> (str; int):
+    """
+    lexEscape
+    -- what's after a backslash, and where it ends
+    """
+    found = _ESCAPE.match(s.text, at)
+    if found is None:
+        return failing(s, (
+            "Illegal control character" if s.text[at : at + 1] == "^" and at + 1 < len(s.text)
+            else "Illegal escape sequence"
+        ))
+    control, octal, hexadecimal, decimal, name = found.groups()
+    if control is not None:
+        return (chr(ord(control) - 64), found.end())
+    if name is not None:
+        return (_ESCAPES[name], found.end())
+    n = (
+        int(octal, 8) if octal is not None
+        else int(hexadecimal, 16) if hexadecimal is not None
+        else int(decimal)
+    )
+    return (chr(n), found.end()) if n <= 0x10FFFF else failing(
+        s, "Character constant out of range"
+    )
+
+
+# What only some extensions have:
+
+
+type _Lexed = (Token; ParseState)?
+
+
+def _named(token: str -> Token, s: ParseState) -> _Lexed =
+    """A token that holds the name that's here."""
+    (token(name), end) where:
+        name, end = _taking(s, _IDENTIFIER)
+
+
+def _question(s: ParseState) -> _Lexed = (
+    _named(IDupVarId, _past(s, 1))
+    if _starts(s, 1) and s.enabled(ImplicitParams)
+    else None
+)
+
+
+def _percent(s: ParseState) -> _Lexed = (
+    _named(ILinVarId, _past(s, 1))
+    if _starts(s, 1) and s.enabled(ImplicitParams)
+    else None
+)
+
+
+def _starts(s: ParseState, n: int) -> bool =
+    """Does a variable start a few characters from here?"""
+    c != "" and _is_start(c) where:
+        c = s.text[s.at + n : s.at + n + 1]
+
+
+def _paren(s: ParseState) -> _Lexed:
+    two, third = _next(s, 2), s.text[s.at + 2 : s.at + 3]
+    if third == "" or _is_symbol(third):
+        return None
+    if two == "(|" and s.enabled(RegularPatterns):
+        return (RPGuardOpen(), _past(s, 2))
+    if two == "(|" and s.enabled(Arrows):
+        return (OpenArrowBracket(), _past(s, 2))
+    if two == "(#" and s.enabled(_UNBOXED):
+        return (LeftHashParen(), _past(s, 2))
+    return None
+
+
+_UNBOXED = Any([UnboxedSums, UnboxedTuples])
+
+
+def _bar(s: ParseState) -> _Lexed:
+    two = _next(s, 2)
+    if two == "|)" and s.enabled(RegularPatterns):
+        return (RPGuardClose(), _past(s, 2))
+    if two == "|)" and s.enabled(Arrows):
+        return (CloseArrowBracket(), _past(s, 2))
+    if _next(s, 3) == "||]" and s.enabled(TemplateHaskell):
+        return (THTCloseQuote(), _past(s, 3))
+    if two == "|]" and s.enabled(TemplateHaskell):
+        return (THCloseQuote(), _past(s, 2))
+    return None
+
+
+_QUOTES: ((str; Token))[] = [
+    ("[||", THTExpQuote()),
+    ("[e||", THTExpQuote()),
+    ("[|", THExpQuote()),
+    ("[e|", THExpQuote()),
+    ("[p|", THPatQuote()),
+    ("[d|", THDecQuote()),
+    ("[t|", THTypQuote()),
+]
+_QUASI = re.compile(r"\[(?:\$?(?=[^\W\d])(?:[\w']+)|[\w'.]+)\|")
+
+
+def _square(s: ParseState) -> _Lexed:
+    """Quotes, and brackets of parallel arrays."""
+    quote = next(
+        (q for q in _QUOTES if s.text.startswith(q[0], s.at)), None
+    ) if s.enabled(TemplateHaskell) else None
+    if quote is not None:
+        return (quote[1], _past(s, len(quote[0])))
+    if s.enabled(QuasiQuotes) and _QUASI.match(s.text, s.at) is not None:
+        return _quasi_quote(_past(s, 2 if _next(s, 2) == "[$" else 1))
+    if _next(s, 2) == "[:" and s.enabled(ParallelArrays):
+        return (ParArrayLeftSquare(), _past(s, 2))
+    return None
+
+
+_QUASI_BODY = re.compile(r"((?:\\[\]|]|[^|]|\|(?!\]))*)\|\]")
+
+
+def _quasi_quote(s: ParseState) -> _Lexed:
+    """
+    lexQuasiQuote
+    """
+    bar = s.text.index("|", s.at)
+    found = _QUASI_BODY.match(s.text, bar + 1)
+    if found is None:
+        return failing(s, "Unexpected end of input while lexing quasi-quoter")
+    return (
+        THQuasiQuote((s.text[s.at : bar], re.sub(r"\\([\]|])", r"\1", found[1]))),
+        _to(s, found.end(), False),
+    )
+
+
+def _dollar(s: ParseState) -> _Lexed:
+    """Splices."""
+    if not s.enabled(TemplateHaskell):
+        return None
+    if _next(s, 3) == "$$(":
+        return (THTParenEscape(), _past(s, 3))
+    if _next(s, 2) == "$(":
+        return (THParenEscape(), _past(s, 2))
+    if _next(s, 2) == "$$" and _starts(s, 2):
+        return _named(THTIdEscape, _past(s, 2))
+    return _named(THIdEscape, _past(s, 1)) if _starts(s, 1) else None
+
+
+def _less(s: ParseState) -> _Lexed:
+    """XML's tags."""
+    if not s.enabled(XmlSyntax):
+        return None
+    if _next(s, 3) == "<%>":
+        return (XChildTagOpen(), _entering(s, 3, ChildCtxt()))
+    if _next(s, 2) == "<%":
+        return (XCodeTagOpen(), _entering(s, 2, CodeTagCtxt()))
+    if s.text[s.at + 1 : s.at + 2].isalpha():
+        return (XStdTagOpen(), _entering(s, 1, TagCtxt()))
+    return None
+
+
+def _hash(s: ParseState) -> _Lexed:
+    """The ends of unboxed tuples and of pragmas, and labels."""
+    if _next(s, 2) == "#)" and s.enabled(_UNBOXED):
+        return (RightHashParen(), _past(s, 2))
+    if _next(s, 3) == "#-}":
+        if not s.saved:
+            return failing(s, "Internal error: empty extension stack")
+        before, *rest = s.saved
+        return (
+            PragmaEnd(), _past(s, 3)._replace(extensions=before, saved=tuple(rest))
+        )
+    if _starts(s, 1) and s.enabled(OverloadedLabels):
+        names, end = _identifiers(_past(s, 1), [])
+        return (LabelVarId(names[0]), end)
+    return None
+
+
+def _colon(s: ParseState) -> _Lexed = (
+    (ParArrayRightSquare(), _past(s, 2))
+    if _next(s, 2) == ":]" and s.enabled(ParallelArrays)
+    else None
+)
+
+
+def _at(s: ParseState) -> _Lexed:
+    """Types as arguments, unless there's a name just before."""
+    after = s.text[s.at + 1 : s.at + 2]
+    if (
+        after == ""
+        or after in "!#$%&*+./<=>?@\\^|~:-"
+        or not s.enabled(TypeApplications)
+    ):
+        return None
+    return (At() if s.at > 0 and _is_ident(s.text[s.at - 1]) else TApp(), _past(s, 1))
+
+
+def _curly(s: ParseState) -> _Lexed =
+    _pragma(s._replace(saved=(s.extensions, *s.saved))) if _next(s, 3) == "{-#" else None
+
+
+_EXTENDED: T.Mapping[str, ParseState -> _Lexed] = {
+    "?": _question,
+    "%": _percent,
+    "(": _paren,
+    "|": _bar,
+    "[": _square,
+    "$": _dollar,
+    "<": _less,
+    "#": _hash,
+    ":": _colon,
+    "@": _at,
+    "{": _curly,
+}
+
+
+# Pragmas:
+
+
+def _known_pragma(name: str) -> Token? =
+    """
+    lookupKnownPragma
+    """
+    (
+        OPTIONS((Just(name[8:]), "")) if name.lower().startswith("options_")
+        else OPTIONS((nothing, "")) if name.lower() == "options"
+        else _PRAGMAS.get(name.lower())
+    )
+
+
+_SPECIALISE_HOW = re.compile(r"\s*(inline|noinline|notinline)", re.IGNORECASE)
+
+
+def _pragma(s: ParseState) -> (Token; ParseState):
+    """
+    lexPragmaStart
+    """
+    found = T.cast(T.Any, _PRAGMA.match(s.text, s.at))
+    start = _to(s, found.end(), False)
+    token = _known_pragma(found[1])
+    match token:
+        case INLINE(True) if _next(start, 8).lower() == " conlike":
+            return (INLINE_CONLIKE(), _past(start, 8))
+        case SPECIALISE():
+            how = _SPECIALISE_HOW.match(s.text, start.at)
+            return (SPECIALISE(), start) if how is None else (
+                SPECIALISE_INLINE(how[1].lower() == "inline"),
+                _to(start, how.end(), False),
+            )
+        case OPTIONS((tool, _)):
+            end = s.text.find("#-}", start.at)
+            if tool == nothing and not _next(start).isspace():
+                return failing(s, "Malformed Options pragma")
+            if end < 0:
+                return failing(s, "End-of-file inside pragma")
+            text = s.text[start.at : end]
+            return (
+                OPTIONS((tool, text[1:] if text.startswith(" ") else text)),
+                _to(start, end, False),
+            )
+        case RULES():
+            return (RULES(), start.adding(ScopedTypeVariables))
+        case None:
+            return failing(s, "Internal error: Unrecognised recognised pragma")
+        case _:
+            return (T.cast(T.Any, token), start)
+
+
+__all__ = [
+    "ANN",
+    "At",
+    "BackQuote",
+    "Backslash",
+    "Bar",
+    "Character",
+    "CharacterHash",
+    "CloseArrowBracket",
+    "Colon",
+    "Comma",
+    "COMPLETE",
+    "ConId",
+    "ConSym",
+    "CORE",
+    "DEPRECATED",
+    "Dot",
+    "DotDot",
+    "DoubleArrow",
+    "DoubleColon",
+    "DoubleTokHash",
+    "DVarId",
+    "EOF",
+    "Equals",
+    "Exclamation",
+    "FloatTok",
+    "FloatTokHash",
+    "GENERATED",
+    "IDupVarId",
+    "ILinVarId",
+    "INCOHERENT",
+    "INLINE",
+    "INLINE_CONLIKE",
+    "IntTok",
+    "IntTokHash",
+    "KW_Anyclass",
+    "KW_As",
+    "KW_By",
+    "KW_CApi",
+    "KW_Case",
+    "KW_CCall",
+    "KW_Class",
+    "KW_CPlusPlus",
+    "KW_Data",
+    "KW_Default",
+    "KW_Deriving",
+    "KW_Do",
+    "KW_DotNet",
+    "KW_Else",
+    "KW_Export",
+    "KW_Family",
+    "KW_Forall",
+    "KW_Foreign",
+    "KW_Group",
+    "KW_Hiding",
+    "KW_If",
+    "KW_Import",
+    "KW_In",
+    "KW_Infix",
+    "KW_InfixL",
+    "KW_InfixR",
+    "KW_Instance",
+    "KW_Interruptible",
+    "KW_JavaScript",
+    "KW_Js",
+    "KW_Jvm",
+    "KW_Let",
+    "KW_MDo",
+    "KW_Module",
+    "KW_NewType",
+    "KW_Of",
+    "KW_Pattern",
+    "KW_Proc",
+    "KW_Qualified",
+    "KW_Rec",
+    "KW_Role",
+    "KW_Safe",
+    "KW_StdCall",
+    "KW_Stock",
+    "KW_Then",
+    "KW_Threadsafe",
+    "KW_Type",
+    "KW_Unsafe",
+    "KW_Using",
+    "KW_Via",
+    "KW_Where",
+    "LabelVarId",
+    "LANGUAGE",
+    "LeftArrow",
+    "LeftArrowTail",
+    "LeftCurly",
+    "LeftDblArrowTail",
+    "LeftHashParen",
+    "LeftParen",
+    "LeftSquare",
+    "lexer",
+    "MINIMAL",
+    "Minus",
+    "nextToken",
+    "NO_OVERLAP",
+    "NOUNPACK",
+    "OpenArrowBracket",
+    "OPTIONS",
+    "OVERLAP",
+    "OVERLAPPABLE",
+    "OVERLAPPING",
+    "OVERLAPS",
+    "ParArrayLeftSquare",
+    "ParArrayRightSquare",
+    "PragmaEnd",
+    "QConId",
+    "QConSym",
+    "QuoteColon",
+    "QVarId",
+    "QVarSym",
+    "RightArrow",
+    "RightArrowTail",
+    "RightCurly",
+    "RightDblArrowTail",
+    "RightHashParen",
+    "RightParen",
+    "RightSquare",
+    "RPCAt",
+    "RPGuardClose",
+    "RPGuardOpen",
+    "RULES",
+    "SCC",
+    "SemiColon",
+    "showToken",
+    "SOURCE",
+    "SPECIALISE",
+    "SPECIALISE_INLINE",
+    "Star",
+    "StringHash",
+    "StringTok",
+    "TApp",
+    "THCloseQuote",
+    "THDecQuote",
+    "THExpQuote",
+    "THIdEscape",
+    "THParenEscape",
+    "THPatQuote",
+    "THQuasiQuote",
+    "THTCloseQuote",
+    "THTExpQuote",
+    "THTIdEscape",
+    "THTParenEscape",
+    "THTypQuote",
+    "THTyQuote",
+    "THVarQuote",
+    "Tilde",
+    "Token",
+    "Underscore",
+    "UNPACK",
+    "VarId",
+    "VarSym",
+    "VRightCurly",
+    "WARNING",
+    "WordTokHash",
+    "XChildTagOpen",
+    "XCloseTagOpen",
+    "XCodeTagClose",
+    "XCodeTagOpen",
+    "XEmptyTagClose",
+    "XPCDATA",
+    "XRPatClose",
+    "XRPatOpen",
+    "XStdTagClose",
+    "XStdTagOpen",
+]

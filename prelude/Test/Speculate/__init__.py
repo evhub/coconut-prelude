@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9ce1f63
+# __coconut_hash__ = 0x52c9c594
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/Speculate/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -49,7 +49,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -172,28 +172,28 @@ async def speculate(args: Args) -> IO[Unit]:  #71 (line in Coconut source)
 
 
 __all__ = [  #84 (line in Coconut source)
-    *_LeanCheck.__all__,  #85 (line in Coconut source)
-    "args",  #86 (line in Coconut source)
-    "Args",  #87 (line in Coconut source)
-    "background",  #88 (line in Coconut source)
-    "constant",  #89 (line in Coconut source)
-    "Expr",  #90 (line in Coconut source)
-    "foreground",  #91 (line in Coconut source)
-    "getArgs",  #92 (line in Coconut source)
-    "hole",  #93 (line in Coconut source)
-    "Instances",  #94 (line in Coconut source)
-    "mkEq",  #95 (line in Coconut source)
-    "mkListable",  #96 (line in Coconut source)
-    "mkNameWith",  #97 (line in Coconut source)
-    "mkOrd",  #98 (line in Coconut source)
-    "mkOrdLessEqual",  #99 (line in Coconut source)
-    "prepareArgs",  #100 (line in Coconut source)
-    "reifyEq",  #101 (line in Coconut source)
-    "reifyEqOrd",  #102 (line in Coconut source)
-    "reifyInstances",  #103 (line in Coconut source)
-    "reifyListable",  #104 (line in Coconut source)
-    "reifyName",  #105 (line in Coconut source)
-    "reifyOrd",  #106 (line in Coconut source)
-    "report",  #107 (line in Coconut source)
-    "showConstant",  #108 (line in Coconut source)
-    "speculate"]  #109 (line in Coconut source)
+    "args",  #85 (line in Coconut source)
+    "Args",  #86 (line in Coconut source)
+    "background",  #87 (line in Coconut source)
+    "constant",  #88 (line in Coconut source)
+    "Expr",  #89 (line in Coconut source)
+    "foreground",  #90 (line in Coconut source)
+    "getArgs",  #91 (line in Coconut source)
+    "hole",  #92 (line in Coconut source)
+    "Instances",  #93 (line in Coconut source)
+    "mkEq",  #94 (line in Coconut source)
+    "mkListable",  #95 (line in Coconut source)
+    "mkNameWith",  #96 (line in Coconut source)
+    "mkOrd",  #97 (line in Coconut source)
+    "mkOrdLessEqual",  #98 (line in Coconut source)
+    "prepareArgs",  #99 (line in Coconut source)
+    "reifyEq",  #100 (line in Coconut source)
+    "reifyEqOrd",  #101 (line in Coconut source)
+    "reifyInstances",  #102 (line in Coconut source)
+    "reifyListable",  #103 (line in Coconut source)
+    "reifyName",  #104 (line in Coconut source)
+    "reifyOrd",  #105 (line in Coconut source)
+    "report",  #106 (line in Coconut source)
+    "showConstant",  #107 (line in Coconut source)
+    "speculate"]  #108 (line in Coconut source)
+__all__.extend(_LeanCheck.__all__)  # NOQA (re-exported; pyright reads this form)  #110 (line in Coconut source)

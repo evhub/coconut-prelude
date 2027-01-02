@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f6ba947
+# __coconut_hash__ = 0x5b3f5cfc
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Codec/Xlsx/Types/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -528,34 +528,34 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRows)  #173 (line in Coconu
 
 
 __all__ = [  #180 (line in Coconut source)
-    *_AutoFilter.__all__,  #181 (line in Coconut source)
-    *_Cell.__all__,  #182 (line in Coconut source)
-    *_Comment.__all__,  #183 (line in Coconut source)
-    *_Common.__all__,  #184 (line in Coconut source)
-    *_ConditionalFormatting.__all__,  #185 (line in Coconut source)
-    *_DataValidation.__all__,  #186 (line in Coconut source)
-    *_Drawing.__all__,  #187 (line in Coconut source)
-    *_Chart.__all__,  #188 (line in Coconut source)
-    *_DrawingCommon.__all__,  #189 (line in Coconut source)
-    *_PageSetup.__all__,  #190 (line in Coconut source)
-    *_PivotTable.__all__,  #191 (line in Coconut source)
-    *_Protection.__all__,  #192 (line in Coconut source)
-    *_RichText.__all__,  #193 (line in Coconut source)
-    *_SheetViews.__all__,  #194 (line in Coconut source)
-    *_StyleSheet.__all__,  #195 (line in Coconut source)
-    *_Table.__all__,  #196 (line in Coconut source)
-    *_Variant.__all__,  #197 (line in Coconut source)
-    "RowHeight",  #198 (line in Coconut source)
-    "CustomHeight",  #199 (line in Coconut source)
-    "AutomaticHeight",  #200 (line in Coconut source)
-    "RowProperties",  #201 (line in Coconut source)
-    "ColumnsProperties",  #202 (line in Coconut source)
-    "SheetState",  #203 (line in Coconut source)
-    "Worksheet",  #204 (line in Coconut source)
-    "emptyStyles",  #205 (line in Coconut source)
-    "DefinedNames",  #206 (line in Coconut source)
-    "Xlsx",  #207 (line in Coconut source)
-    "renderStyleSheet",  #208 (line in Coconut source)
-    "parseStyleSheet",  #209 (line in Coconut source)
-    "toRows",  #210 (line in Coconut source)
-    "fromRows"]  #211 (line in Coconut source)
+    "RowHeight",  #181 (line in Coconut source)
+    "CustomHeight",  #182 (line in Coconut source)
+    "AutomaticHeight",  #183 (line in Coconut source)
+    "RowProperties",  #184 (line in Coconut source)
+    "ColumnsProperties",  #185 (line in Coconut source)
+    "SheetState",  #186 (line in Coconut source)
+    "Worksheet",  #187 (line in Coconut source)
+    "emptyStyles",  #188 (line in Coconut source)
+    "DefinedNames",  #189 (line in Coconut source)
+    "Xlsx",  #190 (line in Coconut source)
+    "renderStyleSheet",  #191 (line in Coconut source)
+    "parseStyleSheet",  #192 (line in Coconut source)
+    "toRows",  #193 (line in Coconut source)
+    "fromRows"]  #194 (line in Coconut source)
+__all__.extend(_AutoFilter.__all__)  # NOQA (re-exported; pyright reads this form)  #196 (line in Coconut source)
+__all__.extend(_Cell.__all__)  # NOQA (re-exported; pyright reads this form)  #197 (line in Coconut source)
+__all__.extend(_Comment.__all__)  # NOQA (re-exported; pyright reads this form)  #198 (line in Coconut source)
+__all__.extend(_Common.__all__)  # NOQA (re-exported; pyright reads this form)  #199 (line in Coconut source)
+__all__.extend(_ConditionalFormatting.__all__)  # NOQA (re-exported; pyright reads this form)  #200 (line in Coconut source)
+__all__.extend(_DataValidation.__all__)  # NOQA (re-exported; pyright reads this form)  #201 (line in Coconut source)
+__all__.extend(_Drawing.__all__)  # NOQA (re-exported; pyright reads this form)  #202 (line in Coconut source)
+__all__.extend(_Chart.__all__)  # NOQA (re-exported; pyright reads this form)  #203 (line in Coconut source)
+__all__.extend(_DrawingCommon.__all__)  # NOQA (re-exported; pyright reads this form)  #204 (line in Coconut source)
+__all__.extend(_PageSetup.__all__)  # NOQA (re-exported; pyright reads this form)  #205 (line in Coconut source)
+__all__.extend(_PivotTable.__all__)  # NOQA (re-exported; pyright reads this form)  #206 (line in Coconut source)
+__all__.extend(_Protection.__all__)  # NOQA (re-exported; pyright reads this form)  #207 (line in Coconut source)
+__all__.extend(_RichText.__all__)  # NOQA (re-exported; pyright reads this form)  #208 (line in Coconut source)
+__all__.extend(_SheetViews.__all__)  # NOQA (re-exported; pyright reads this form)  #209 (line in Coconut source)
+__all__.extend(_StyleSheet.__all__)  # NOQA (re-exported; pyright reads this form)  #210 (line in Coconut source)
+__all__.extend(_Table.__all__)  # NOQA (re-exported; pyright reads this form)  #211 (line in Coconut source)
+__all__.extend(_Variant.__all__)  # NOQA (re-exported; pyright reads this form)  #212 (line in Coconut source)

@@ -1,0 +1,569 @@
+"""
+Network.JSONRPC.Data: the messages of JSON-RPC, and types for what's in them.
+
+A union of the requests that there are, or a data type by itself, says what they
+are called, and what they take:
+
+    union Req:
+        data Time()
+        data Add(x: int, y: int)
+
+Add(1, 2) is the method "add" with the parameters {"x": 1, "y": 2}, for which
+[1, 2] does as well when it's received. To call one something else, give it an
+__rpcMethod__ = "math/add", and if it has no response, __isNotif__ = True. Or
+for full control, define __requestMethod__(self), __requestIsNotif__(self), and a
+static __parseParams__(method), which gives a Maybe of a parser.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Right, either, maybe, nothing,
+)
+from prelude.Data.Aeson import (
+    Array,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+    encode,
+    field,
+    fieldMaybe,
+    \object as _object,
+    parseFail,
+    parseJSON,
+    toJSON,
+    withObject,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.typevars import TypeForm
+from prelude.util import _union_variants, type_parts
+
+#: type Method = Text
+type Method = str
+
+
+union Ver:
+    """
+    data Ver = V1 | V2
+    """
+    data V1()
+    data V2()
+
+
+union Id:
+    """
+    data Id = IdInt {getIdInt :: Int} | IdTxt {getIdTxt :: Text}
+    """
+    data IdInt(getIdInt: int)
+    data IdTxt(getIdTxt: str)
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(self[0])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Id] = _parse_id(v)
+
+        @staticmethod
+        def __toEnum__(n: int) -> Id = IdInt(n)
+
+        def __fromEnum__(self) -> int = self[0]  # type: ignore
+
+
+case def _parse_id:
+    type(v: Value) -> Either[str, Id]
+    case(String(text)) = Right(IdTxt(text))
+    case(Number(n) if n == int(n)) = Right(IdInt(int(n)))
+    case(_) = parseFail("an id is an integer or a string")
+
+
+def fromId(id_: Id) -> str =
+    """
+    fromId :: Id -> String
+    """
+    str(id_[0])
+
+
+# Errors:
+
+
+union AnyErrorObj:
+    """
+    data ErrorObj
+        = ErrorObj {getErrMsg :: String, getErrCode :: Int, getErrData :: Value}
+        | ErrorVal {getErrData :: Value}
+    -- an ErrorVal is anything else that version 1 allows
+    """
+    data ErrorObj(getErrMsg: str, getErrCode: int, getErrData: Value = Null())
+    data ErrorVal(getErrData: Value)
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(ErrorVal(v)) = v
+            case(ErrorObj(message, code, data)) = _object(
+                [("message", message), ("code", code)]
+                + ([] if data == Null() else [("data", data)])
+            )
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyErrorObj] = _parse_error(v)
+
+
+case def _parse_error:
+    type(v: Value) -> Either[str, AnyErrorObj]
+    case(Null()) = parseFail("an error can't be null")
+    case(Object(o) as v) = either(const(Right(ErrorVal(v))), Right, _error_of(o))
+    case(v) = Right(ErrorVal(v))
+
+
+@do
+async def _error_of(o: T.Mapping[str, Value]) -> Either[str, AnyErrorObj]:
+    message = await field(o, "message", str)
+    code = await field(o, "code", int)
+    data = await fieldMaybe(o, "data", Value)
+    return Right(ErrorObj(message, code, fromMaybe(Null(), data)))
+
+
+case def fromError:
+    """
+    fromError :: ErrorObj -> String
+    """
+    type(err: AnyErrorObj) -> str
+    case(ErrorObj(message, code, data)) = f"{code}: {message}: {_as_text(data)}"
+    case(ErrorVal(String(text))) = text
+    case(ErrorVal(v)) = _as_text(v)
+
+
+def _as_text(v: Value) -> str = encode(v).decode()
+
+
+def errorParse(s: bytes) -> AnyErrorObj =
+    """
+    errorParse :: ByteString -> ErrorObj
+    """
+    ErrorObj("Parse error", -32700, String(s.decode("utf-8", "replace")))
+
+
+def errorInvalid(v: Value) -> AnyErrorObj =
+    """
+    errorInvalid :: Value -> ErrorObj
+    """
+    ErrorObj("Invalid request", -32600, v)
+
+
+def errorParams(v: Value, problem: str) -> AnyErrorObj =
+    """
+    errorParams :: Value -> String -> ErrorObj
+    """
+    ErrorObj("Invalid params: " + problem, -32602, v)
+
+
+def errorMethod(name: Method) -> AnyErrorObj =
+    """
+    errorMethod :: Method -> ErrorObj
+    """
+    ErrorObj("Method not found", -32601, String(name))
+
+
+def errorId(id_: Id) -> AnyErrorObj =
+    """
+    errorId :: Id -> ErrorObj
+    """
+    ErrorObj("Id not recognized", -32000, toJSON(id_))
+
+
+# Requests:
+
+
+def _versioned(ver: Ver) -> T.List[(str; T.Any)] =
+    [("jsonrpc", "2.0")] if ver == V2() else []
+
+
+def _parse_ver(o: T.Mapping[str, Value]) -> Ver =
+    V2() if o.get("jsonrpc") == String("2.0") else V1()
+
+
+union AnyRequest:
+    """
+    data Request
+        = Request {getReqVer :: Ver, getReqMethod :: Method, getReqParams :: Value, getReqId :: Id}
+        | Notif {getReqVer :: Ver, getReqMethod :: Method, getReqParams :: Value}
+    -- a Notif is a request that isn't answered
+    """
+    data Request(getReqVer: Ver, getReqMethod: Method, getReqParams: Value, getReqId: Id)
+    data Notif(getReqVer: Ver, getReqMethod: Method, getReqParams: Value)
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(Request(ver, name, params, id_)) =
+                _request_json(ver, name, params, [("id", id_)])
+            case(Notif(V1() as ver, name, params)) =
+                _request_json(ver, name, params, [("id", None)])
+            case(Notif(ver, name, params)) = _request_json(ver, name, params, [])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyRequest] =
+            withObject("request", _parse_request, v)
+
+
+def _request_json(
+    ver: Ver,
+    name: Method,
+    params: Value,
+    id_: (str; T.Any)[],
+) -> Value = _object([
+    *_versioned(ver),
+    ("method", name),
+    *id_,
+    *([("params", params)] if ver == V1() or params != Null() else []),
+])
+
+
+@do
+async def _parse_request(o: T.Mapping[str, Value]) -> Either[str, AnyRequest]:
+    name = await field(o, "method", str)
+    found = await fieldMaybe(o, "id", Id)
+    params = o.get("params", Null())
+    return Right(maybe(
+        Notif(_parse_ver(o), name, params),
+        id_ => Request(_parse_ver(o), name, params, id_),
+        found,
+    ))
+
+
+def methodOf(cls: T.Any) -> Method =
+    """What a type's requests are called: its __rpcMethod__, or its name, in lowercase to begin with."""
+    getattr(cls, "__rpcMethod__", None) ?? cls.__name__[:1].lower() + cls.__name__[1:]
+
+
+def requestMethod(x: T.Any) -> Method =
+    """
+    requestMethod :: ToRequest q => q -> Method
+    """
+    (
+        method(x, "__requestMethod__")()
+        if x `defines` "__requestMethod__"
+        else "json" if x `isinstance` Value or x == ()
+        else methodOf(type(x))
+    )
+
+
+def requestIsNotif(x: T.Any) -> bool =
+    """
+    requestIsNotif :: ToRequest q => q -> Bool
+    """
+    (
+        method(x, "__requestIsNotif__")()
+        if x `defines` "__requestIsNotif__"
+        else getattr(x, "__isNotif__", False)
+    )
+
+
+def _params_of(x: T.Any) -> Value =
+    """A request's parameters, without saying which of a union's it is."""
+    (
+        _object([(name, getattr(x, name)) for name in x._fields])
+        if x `hasattr` "_fields"
+        and not x `isinstance` Value
+        and not x `defines` "__toJSON__"
+        else toJSON(x)
+    ) |> (v => Null() if v == Object(frozendict()) else v)
+
+
+def buildRequest(ver: Ver, x: T.Any, id_: Id) -> AnyRequest =
+    """
+    buildRequest :: (ToJSON q, ToRequest q) => Ver -> q -> Id -> Request
+    """
+    (
+        Notif(ver, requestMethod(x), _params_of(x))
+        if requestIsNotif(x)
+        else Request(ver, requestMethod(x), _params_of(x), id_)
+    )
+
+
+case def parseParams:
+    """
+    parseParams :: FromRequest q => Method -> Maybe (Value -> Parser q)
+    """
+    type(tp: T.Any, name: Method) -> Maybe[Value -> Either[str, T.Any]]
+    case(tp, name) = _parser_of(*type_parts(tp), tp, name)
+
+
+case def _parser_of:
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        name: Method,
+    ) -> Maybe[Value -> Either[str, T.Any]]
+    case(
+        origin,
+        args,
+        _,
+        name,
+        if origin `defines` "__parseParams__"
+    ) = method(origin, "__parseParams__")(name, *args)
+    case(==Value, _, _, _) = Just(Right)
+    case(==tuple, (), _, _) = Just(const(Right(())))
+    case(origin, args, _, name) =
+        found = [
+            variant for variant in _union_variants(origin) ?? [origin]
+            if methodOf(variant) == name
+        ]
+        Just(_read_params$(found[0], args)) if found else nothing
+
+
+def _read_params(cls: T.Any, args: T.Any, v: Value) -> Either[str, T.Any] =
+    parseJSON(cls[args] if args else cls, _named(cls, v))
+
+
+case def _named:
+    """A type's parameters by their names, if they were given in order."""
+    type(cls: T.Any, v: Value) -> Value
+    case(cls, Null()) = Object(frozendict())
+    case(cls, Array(elems) if 0 < len(elems) <= len(cls._fields)) =
+        Object(frozendict(zip(cls._fields, elems)))
+    case(cls, Array(())) = Object(frozendict())
+    case(_, v) = v
+
+
+def fromRequest[Q](tp: TypeForm[Q], req: AnyRequest) -> Either[AnyErrorObj, Q] =
+    """
+    fromRequest :: FromRequest q => Request -> Either ErrorObj q
+    """
+    maybe(
+        Left(errorMethod(req.getReqMethod)),
+        parser => either(
+            Left <.. errorParams$(req.getReqParams), Right, parser(req.getReqParams)
+        ),
+        parseParams(tp, req.getReqMethod),
+    )
+
+
+# Responses:
+
+
+union AnyResponse:
+    """
+    data Response
+        = Response {getResVer :: Ver, getResult :: Value, getResId :: Id}
+        | ResponseError {getResVer :: Ver, getError :: ErrorObj, getResId :: Id}
+        | OrphanError {getResVer :: Ver, getError :: ErrorObj}
+    -- an OrphanError is for something that couldn't be understood
+    """
+    data Response(getResVer: Ver, getResult: Value, getResId: Id)
+    data ResponseError(getResVer: Ver, getError: AnyErrorObj, getResId: Id)
+    data OrphanError(getResVer: Ver, getError: AnyErrorObj)
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(Response(V1(), result, id_)) =
+                _object([("id", id_), ("result", result), ("error", None)])
+            case(Response(ver, result, id_)) =
+                _object([*_versioned(ver), ("id", id_), ("result", result)])
+            case(ResponseError(ver, err, id_)) = _error_json(ver, err, id_)
+            case(OrphanError(ver, err)) = _error_json(ver, err, None)
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyResponse] =
+            withObject("response", _parse_response, v)
+
+
+def _error_json(ver: Ver, err: AnyErrorObj, id_: Id?) -> Value = _object([
+    *_versioned(ver), ("id", id_), ("error", err),
+    *([("result", None)] if ver == V1() else []),
+])
+
+
+@do
+async def _parse_response(o: T.Mapping[str, Value]) -> Either[str, AnyResponse]:
+    ver = _parse_ver(o)
+    id_ = await fieldMaybe(o, "id", Id)
+    result = o.get("result", Null())
+    problem = await (
+        fieldMaybe(o, "error", AnyErrorObj)
+        if ver == V2()
+        else field(o, "error", AnyErrorObj).__fmap__(Just) if result == Null()
+        else Right(nothing)
+    )
+    return _response(ver, id_, result, problem)
+
+
+case def _response:
+    type(
+        ver: Ver,
+        id_: Maybe[Id],
+        result: Value,
+        problem: Maybe[AnyErrorObj],
+    ) -> Either[str, AnyResponse]
+    case(ver, Just(id_), _, Just(err)) = Right(ResponseError(ver, err, id_))
+    case(ver, _, _, Just(err)) = Right(OrphanError(ver, err))
+    case(ver, Just(id_), result, _) = Right(Response(ver, result, id_))
+    case(_, _, _, _) = parseFail("a response without an id")
+
+
+def fromResponse[R](tp: TypeForm[R], name: Method, res: AnyResponse) -> Maybe[R] =
+    """
+    fromResponse :: FromResponse r => Method -> Response -> Maybe r
+    -- by the JSON of the type, or for one that depends on the method, a static
+    --  __parseResult__(method) that gives a Maybe of a parser
+    """
+    (
+        nothing if not res `isinstance` Response
+        else parser(name).__bind__(
+            parse => either(const(nothing), Just, parse(res.getResult))
+        )
+    ) where:
+        origin, args = type_parts(tp)
+        parser = (
+            method(origin, "__parseResult__")
+            if origin `defines` "__parseResult__"
+            else const(Just(parseJSON$(tp)))
+        )
+
+
+#: type Respond q m r = q -> m (Either ErrorObj r)
+type Respond[Q, R] = Q -> T.Any
+
+
+def buildResponse(tp: T.Any, respond: T.Any -> T.Any, req: AnyRequest) -> T.Any =
+    """
+    buildResponse :: (Monad m, FromRequest q, ToJSON r) => Respond q m r -> Request -> m (Maybe Response)
+    -- what to answer a request with, by a function from a tp to an action that
+    --  results in an Either of an ErrorObj and the result. (Haskell doesn't run
+    --  it for a Notif; here, it's run, but there's nothing to answer with.)
+    """
+    either(
+        err => pure(answer(ResponseError$(?, err, ?))),
+        x => respond(x).__fmap__(either$(
+            err => answer(ResponseError$(?, err, ?)),
+            r => answer(Response$(?, toJSON(r), ?)),
+        )),
+        fromRequest(tp, req),
+    ) where:
+        def answer(make: (Ver, Id) -> AnyResponse) -> Maybe[AnyResponse] = (
+            Just(make(req.getReqVer, req.getReqId))
+            if req `isinstance` Request
+            else nothing
+        )
+
+
+# Batches, and messages of any kind:
+
+
+union AnyBatchRequest:
+    """
+    data BatchRequest
+        = BatchRequest {getBatchRequest :: [Request]}
+        | SingleRequest {getSingleRequest :: Request}
+    """
+    data BatchRequest(getBatchRequest: AnyRequest[])
+    data SingleRequest(getSingleRequest: AnyRequest)
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(self[0])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyBatchRequest] = (
+            parseJSON(type AnyRequest[], v).__fmap__(BatchRequest)
+            if v `isinstance` Array
+            else parseJSON(AnyRequest, v).__fmap__(SingleRequest)
+        )
+
+
+union AnyBatchResponse:
+    """
+    data BatchResponse
+        = BatchResponse {getBatchResponse :: [Response]}
+        | SingleResponse {getSingleResponse :: Response}
+    """
+    data BatchResponse(getBatchResponse: AnyResponse[])
+    data SingleResponse(getSingleResponse: AnyResponse)
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(self[0])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyBatchResponse] = (
+            parseJSON(type AnyResponse[], v).__fmap__(BatchResponse)
+            if v `isinstance` Array
+            else parseJSON(AnyResponse, v).__fmap__(SingleResponse)
+        )
+
+
+union Message:
+    """
+    data Message
+        = MsgRequest {getMsgRequest :: Request}
+        | MsgResponse {getMsgResponse :: Response}
+        | MsgBatch {getBatch :: [Message]}
+    """
+    data MsgRequest(getMsgRequest: AnyRequest)
+    data MsgResponse(getMsgResponse: AnyResponse)
+    data MsgBatch(getBatch: Message[])
+
+    with:
+        def __toJSON__(self) -> Value = toJSON(self[0])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Message] = (
+            parseJSON(type Message[], v).__fmap__(MsgBatch)
+            if v `isinstance` Array
+            else parseJSON(AnyRequest, v)
+            .__fmap__(MsgRequest)
+            .__alt__(parseJSON(AnyResponse, v).__fmap__(MsgResponse))
+        )
+
+
+__all__ = [
+    "AnyBatchRequest",
+    "AnyBatchResponse",
+    "AnyErrorObj",
+    "AnyRequest",
+    "AnyResponse",
+    "BatchRequest",
+    "BatchResponse",
+    "buildRequest",
+    "buildResponse",
+    "errorId",
+    "errorInvalid",
+    "errorMethod",
+    "ErrorObj",
+    "errorParams",
+    "errorParse",
+    "ErrorVal",
+    "fromError",
+    "fromId",
+    "fromRequest",
+    "fromResponse",
+    "Id",
+    "IdInt",
+    "IdTxt",
+    "Message",
+    "Method",
+    "methodOf",
+    "MsgBatch",
+    "MsgRequest",
+    "MsgResponse",
+    "Notif",
+    "OrphanError",
+    "parseParams",
+    "Request",
+    "requestIsNotif",
+    "requestMethod",
+    "Respond",
+    "Response",
+    "ResponseError",
+    "SingleRequest",
+    "SingleResponse",
+    "V1",
+    "V2",
+    "Ver",
+]

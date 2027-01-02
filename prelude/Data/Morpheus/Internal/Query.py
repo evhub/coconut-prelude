@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x840601c9
+# __coconut_hash__ = 0xe6ab4020
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Data/Morpheus/Internal/Query.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1160,11 +1160,11 @@ if TYPE_CHECKING:  #404 (line in Coconut source)
             content = _coconut.data_fields_tuple(_coconut.fields_of(Field)(x))[5]  #413 (line in Coconut source)
             _coconut_case_x_0 = x  #410 (line in Coconut source)
             _coconut_where_ctx_1 = outer.onType(tp).inScope(fieldName=name, position=Just(place))  #426 (line in Coconut source)
-            def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #410 (line in Coconut source)
+            def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #410 (line in Coconut source)
                 if TYPE_CHECKING:  #410 (line in Coconut source)
                     found = _coconut.typing.cast(_coconut.typing.Any, None)  #410 (line in Coconut source)
                 else:  #410 (line in Coconut source)
-                    try: found = _coconut_lambda_locals_0['found'] if 'found' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #410 (line in Coconut source)
+                    try: found = _coconut_lambda_refs_0()[0]()  #410 (line in Coconut source)
                     except _coconut.NameError: pass  #410 (line in Coconut source)
                 if TYPE_CHECKING:  #410 (line in Coconut source)
                     _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([([T.cast(T.Any, _coconut_case_x_0)._replace(  #419 (line in Coconut source)
@@ -1210,7 +1210,7 @@ if TYPE_CHECKING:  #404 (line in Coconut source)
                         selectionArguments=valid,  #420 (line in Coconut source)
                         selectionDirectives=found,  #421 (line in Coconut source)
                         selectionContent=inside),]) for  #422 (line in Coconut source)
-                    [valid, inside] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: found, ))))))  #419 (line in Coconut source)
+                    [valid, inside] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: found, ))))))  #419 (line in Coconut source)
 
         if _coconut.isinstance(x, Spread):  #427 (line in Coconut source)
             _coconut_case_directives_3 = _coconut.data_fields_tuple(_coconut.fields_of(Spread)(x))[0]  #427 (line in Coconut source)
@@ -1277,11 +1277,11 @@ else:  #404 (line in Coconut source)
                 content = _coconut_match_set_name_content  #410 (line in Coconut source)
 
                 _coconut_where_ctx_1 = outer.onType(tp).inScope(fieldName=name, position=Just(place))  #426 (line in Coconut source)
-                def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #410 (line in Coconut source)
+                def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #410 (line in Coconut source)
                     if TYPE_CHECKING:  #410 (line in Coconut source)
                         found = _coconut.typing.cast(_coconut.typing.Any, None)  #410 (line in Coconut source)
                     else:  #410 (line in Coconut source)
-                        try: found = _coconut_lambda_locals_0['found'] if 'found' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #410 (line in Coconut source)
+                        try: found = _coconut_lambda_refs_0()[0]()  #410 (line in Coconut source)
                         except _coconut.NameError: pass  #410 (line in Coconut source)
                     if TYPE_CHECKING:  #410 (line in Coconut source)
                         _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([([T.cast(T.Any, x)._replace(  #419 (line in Coconut source)
@@ -1328,7 +1328,7 @@ else:  #404 (line in Coconut source)
                             selectionArguments=valid,  #420 (line in Coconut source)
                             selectionDirectives=found,  #421 (line in Coconut source)
                             selectionContent=inside),]) for  #422 (line in Coconut source)
-                        [valid, inside] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: found, ))))))  #419 (line in Coconut source)
+                        [valid, inside] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: found, ))))))  #419 (line in Coconut source)
 
 
         if not _coconut_match_check_4:  #427 (line in Coconut source)

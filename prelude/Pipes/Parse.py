@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x992527b7
+# __coconut_hash__ = 0x94e17143
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Pipes/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -665,30 +665,30 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseForever_)  #256 (line in C
 
 
 __all__ = [  #263 (line in Coconut source)
-    *_Pipes.__all__,  #264 (line in Coconut source)
-    "Parser",  #265 (line in Coconut source)
-    "draw",  #266 (line in Coconut source)
-    "skip",  #267 (line in Coconut source)
-    "drawAll",  #268 (line in Coconut source)
-    "skipAll",  #269 (line in Coconut source)
-    "unDraw",  #270 (line in Coconut source)
-    "peek",  #271 (line in Coconut source)
-    "isEndOfInput",  #272 (line in Coconut source)
-    "foldAll",  #273 (line in Coconut source)
-    "foldAllM",  #274 (line in Coconut source)
-    "splitting",  #275 (line in Coconut source)
-    "span",  #276 (line in Coconut source)
-    "splitAt",  #277 (line in Coconut source)
-    "groupBy",  #278 (line in Coconut source)
-    "group",  #279 (line in Coconut source)
-    "toParser",  #280 (line in Coconut source)
-    "toParser_",  #281 (line in Coconut source)
-    "parsed",  #282 (line in Coconut source)
-    "parsed_",  #283 (line in Coconut source)
-    "parseForever",  #284 (line in Coconut source)
-    "parseForever_",  #285 (line in Coconut source)
-    "zoom",  #286 (line in Coconut source)
-    "StateT",  #287 (line in Coconut source)
-    "runStateT",  #288 (line in Coconut source)
-    "evalStateT",  #289 (line in Coconut source)
-    "execStateT"]  #290 (line in Coconut source)
+    "Parser",  #264 (line in Coconut source)
+    "draw",  #265 (line in Coconut source)
+    "skip",  #266 (line in Coconut source)
+    "drawAll",  #267 (line in Coconut source)
+    "skipAll",  #268 (line in Coconut source)
+    "unDraw",  #269 (line in Coconut source)
+    "peek",  #270 (line in Coconut source)
+    "isEndOfInput",  #271 (line in Coconut source)
+    "foldAll",  #272 (line in Coconut source)
+    "foldAllM",  #273 (line in Coconut source)
+    "splitting",  #274 (line in Coconut source)
+    "span",  #275 (line in Coconut source)
+    "splitAt",  #276 (line in Coconut source)
+    "groupBy",  #277 (line in Coconut source)
+    "group",  #278 (line in Coconut source)
+    "toParser",  #279 (line in Coconut source)
+    "toParser_",  #280 (line in Coconut source)
+    "parsed",  #281 (line in Coconut source)
+    "parsed_",  #282 (line in Coconut source)
+    "parseForever",  #283 (line in Coconut source)
+    "parseForever_",  #284 (line in Coconut source)
+    "zoom",  #285 (line in Coconut source)
+    "StateT",  #286 (line in Coconut source)
+    "runStateT",  #287 (line in Coconut source)
+    "evalStateT",  #288 (line in Coconut source)
+    "execStateT"]  #289 (line in Coconut source)
+__all__.extend(_Pipes.__all__)  # NOQA (re-exported; pyright reads this form)  #291 (line in Coconut source)

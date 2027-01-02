@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcbb34fb7
+# __coconut_hash__ = 0xf8eb843a
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Monoid/Textual.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -458,13 +458,13 @@ def _scanned(  #216 (line in Coconut source)
     Each part, with a character replaced by what func makes of the one before it (which is
     start, for the first, or if that's None, nothing) and itself.
     """  #225 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #226 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #226 (line in Coconut source)
         if TYPE_CHECKING:  #226 (line in Coconut source)
             acc = part = _coconut.typing.cast(_coconut.typing.Any, None)  #226 (line in Coconut source)
         else:  #232 (line in Coconut source)
-            try: acc = _coconut_lambda_locals_0['acc'] if 'acc' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #232 (line in Coconut source)
+            try: acc = _coconut_lambda_refs_0()[0]()  #232 (line in Coconut source)
             except _coconut.NameError: pass  #232 (line in Coconut source)
-            try: part = _coconut_lambda_locals_0['part'] if 'part' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #232 (line in Coconut source)
+            try: part = _coconut_lambda_refs_0()[1]()  #232 (line in Coconut source)
             except _coconut.NameError: pass  #232 (line in Coconut source)
         def _coconut_lambda_0(c):  #232 (line in Coconut source)
             new = c if acc[1] is None else func(acc[1], c)  #232 (line in Coconut source)
@@ -476,7 +476,7 @@ def _scanned(  #216 (line in Coconut source)
         for part, _ in scan(  #228 (line in Coconut source)
             lambda acc, part: _either(  #229 (line in Coconut source)
                 lambda other: (other, acc[1]),  #230 (line in Coconut source)
-                (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #231 (line in Coconut source)
+                (_coconut_lambda_builder_0(TYPE_CHECKING or  #231 (line in Coconut source)
                     (lambda: (lambda: acc,  #232 (line in Coconut source)
                 lambda: part, )))), part),  #235 (line in Coconut source)
             parts,  #237 (line in Coconut source)
@@ -555,13 +555,13 @@ def _accumulated(  #275 (line in Coconut source)
     parts: T.List[_coconut_typevar_M_15]) -> (  #279 (line in Coconut source)
     _coconut.typing.Tuple[_coconut_typevar_A_4, T.List[_coconut_typevar_M_15]]):  #280 (line in Coconut source)
     """The state after going through some parts, and what became of each."""  #281 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #282 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #282 (line in Coconut source)
         if TYPE_CHECKING:  #282 (line in Coconut source)
             acc = part = _coconut.typing.cast(_coconut.typing.Any, None)  #282 (line in Coconut source)
         else:  #286 (line in Coconut source)
-            try: acc = _coconut_lambda_locals_1['acc'] if 'acc' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #286 (line in Coconut source)
+            try: acc = _coconut_lambda_refs_1()[0]()  #286 (line in Coconut source)
             except _coconut.NameError: pass  #286 (line in Coconut source)
-            try: part = _coconut_lambda_locals_1['part'] if 'part' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #286 (line in Coconut source)
+            try: part = _coconut_lambda_refs_1()[1]()  #286 (line in Coconut source)
             except _coconut.NameError: pass  #286 (line in Coconut source)
         def _coconut_lambda_1(c):  #286 (line in Coconut source)
             state, new = func(acc[0], c)  #286 (line in Coconut source)
@@ -571,7 +571,7 @@ def _accumulated(  #275 (line in Coconut source)
     states = (list)(scan(  #282 (line in Coconut source)
         lambda acc, part: _either(  #283 (line in Coconut source)
             lambda other: (acc[0], other),  #284 (line in Coconut source)
-            (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #285 (line in Coconut source)
+            (_coconut_lambda_builder_1(TYPE_CHECKING or  #285 (line in Coconut source)
                 (lambda: (lambda: acc,  #286 (line in Coconut source)
             lambda: part, )))), part),  #289 (line in Coconut source)
         parts,  #291 (line in Coconut source)

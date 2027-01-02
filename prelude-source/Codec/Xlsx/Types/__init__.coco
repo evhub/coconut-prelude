@@ -178,23 +178,6 @@ def fromRows(rows: (RowIndex; (ColumnIndex; Cell)$[])$[]) -> CellMap =
 
 
 __all__ = [
-    *_AutoFilter.__all__,
-    *_Cell.__all__,
-    *_Comment.__all__,
-    *_Common.__all__,
-    *_ConditionalFormatting.__all__,
-    *_DataValidation.__all__,
-    *_Drawing.__all__,
-    *_Chart.__all__,
-    *_DrawingCommon.__all__,
-    *_PageSetup.__all__,
-    *_PivotTable.__all__,
-    *_Protection.__all__,
-    *_RichText.__all__,
-    *_SheetViews.__all__,
-    *_StyleSheet.__all__,
-    *_Table.__all__,
-    *_Variant.__all__,
     "RowHeight",
     "CustomHeight",
     "AutomaticHeight",
@@ -210,3 +193,20 @@ __all__ = [
     "toRows",
     "fromRows",
 ]
+__all__.extend(_AutoFilter.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Cell.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Comment.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Common.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ConditionalFormatting.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_DataValidation.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Drawing.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Chart.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_DrawingCommon.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PageSetup.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PivotTable.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Protection.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_RichText.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SheetViews.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_StyleSheet.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Table.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Variant.__all__)  # NOQA (re-exported; pyright reads this form)

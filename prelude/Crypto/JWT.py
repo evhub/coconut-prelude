@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65a9c1bc
+# __coconut_hash__ = 0x7bdb072
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Crypto/JWT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -42,7 +42,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -889,27 +889,27 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(signClaims)  #391 (line in Coco
 
 
 __all__ = [  #398 (line in Coconut source)
-    *_JOSE.__all__,  #399 (line in Coconut source)
-    "StringOrURI",  #400 (line in Coconut source)
-    "Arbitrary",  #401 (line in Coconut source)
-    "OrURI",  #402 (line in Coconut source)
-    "stringOrUri",  #403 (line in Coconut source)
-    "stringOrUriText",  #404 (line in Coconut source)
-    "NumericDate",  #405 (line in Coconut source)
-    "Audience",  #406 (line in Coconut source)
-    "ClaimsSet",  #407 (line in Coconut source)
-    "emptyClaimsSet",  #408 (line in Coconut source)
-    "addClaim",  #409 (line in Coconut source)
-    "JWTValidationSettings",  #410 (line in Coconut source)
-    "defaultJWTValidationSettings",  #411 (line in Coconut source)
-    "validateClaimsSetAt",  #412 (line in Coconut source)
-    "validateClaimsSet",  #413 (line in Coconut source)
-    "SignedJWT",  #414 (line in Coconut source)
-    "unsafeGetJWTPayload",  #415 (line in Coconut source)
-    "unsafeGetJWTClaimsSet",  #416 (line in Coconut source)
-    "verifyJWTAt",  #417 (line in Coconut source)
-    "verifyJWT",  #418 (line in Coconut source)
-    "verifyClaims",  #419 (line in Coconut source)
-    "verifyClaimsAt",  #420 (line in Coconut source)
-    "signJWT",  #421 (line in Coconut source)
-    "signClaims"]  #422 (line in Coconut source)
+    "StringOrURI",  #399 (line in Coconut source)
+    "Arbitrary",  #400 (line in Coconut source)
+    "OrURI",  #401 (line in Coconut source)
+    "stringOrUri",  #402 (line in Coconut source)
+    "stringOrUriText",  #403 (line in Coconut source)
+    "NumericDate",  #404 (line in Coconut source)
+    "Audience",  #405 (line in Coconut source)
+    "ClaimsSet",  #406 (line in Coconut source)
+    "emptyClaimsSet",  #407 (line in Coconut source)
+    "addClaim",  #408 (line in Coconut source)
+    "JWTValidationSettings",  #409 (line in Coconut source)
+    "defaultJWTValidationSettings",  #410 (line in Coconut source)
+    "validateClaimsSetAt",  #411 (line in Coconut source)
+    "validateClaimsSet",  #412 (line in Coconut source)
+    "SignedJWT",  #413 (line in Coconut source)
+    "unsafeGetJWTPayload",  #414 (line in Coconut source)
+    "unsafeGetJWTClaimsSet",  #415 (line in Coconut source)
+    "verifyJWTAt",  #416 (line in Coconut source)
+    "verifyJWT",  #417 (line in Coconut source)
+    "verifyClaims",  #418 (line in Coconut source)
+    "verifyClaimsAt",  #419 (line in Coconut source)
+    "signJWT",  #420 (line in Coconut source)
+    "signClaims"]  #421 (line in Coconut source)
+__all__.extend(_JOSE.__all__)  # NOQA (re-exported; pyright reads this form)  #423 (line in Coconut source)

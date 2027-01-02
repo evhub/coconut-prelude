@@ -46,6 +46,7 @@ from prelude.examples import (
     library,
     links,
     logo,
+    orders,
     pendulum,
     recipes,
     site,
@@ -54,9 +55,11 @@ from prelude.examples import (
     tasks,
     theater,
     todo,
+    translate,
     weather,
 )
 from prelude.Codec.Xlsx import simpleCellFormula, toXlsx
+from prelude.Language.Haskell.Exts import defaultParseMode
 from prelude.Euterpea import renderSF
 from prelude.Graphics.Gloss.Export import pictureToImage
 from prelude.Graphics.Gloss.Interface.Pure.Game import (
@@ -92,7 +95,7 @@ from prelude.Data.Serialize.Put import runPut
 from prelude.Control.Monad.State import evalState
 from prelude.Proto3.Suite.DotProto import parseProto
 from prelude.tests.brick_helpers import press
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import compiled, raised
 from prelude.tests.postgres_server import PostgresServer, can_run
 from prelude.tests.shake_helpers import build, read, write
 
@@ -774,6 +777,29 @@ def test_sudoku(tmp_path, capsys) -> None:
     )
 
 
+_ORDERS = """day,region,product,price,amount
+2026-01-02,north,tea,4.5,3
+2026-01-02,south,coffee,,2
+2026-01-03,south,coffee,6,1
+2026-01-03,north,cake,3.25,10
+2026-01-04,south,tea,5,4
+2026-01-05,east,coffee,7,8
+"""
+
+
+def test_orders(tmp_path, capsys) -> None:
+    path = tmp_path / "orders.csv"
+    path.write_text(_ORDERS)
+    unIO(withArgs([str(path)], orders.main()))
+    drawn = capsys.readouterr().out
+    # (the coffee without a price costs 6.5, between the others)
+    assert "coffee  | 11   | 75.00  | 53%" in drawn
+    assert "north  | cake    | 32.50" in drawn and "sum(earned) by product" in drawn
+    path.write_text("day,region\n2026-01-02,north\n")
+    assert raised(() => unIO(withArgs([str(path)], orders.main()))) is not None
+    assert "no column for amount, price, product" in capsys.readouterr().err
+
+
 def test_sudokus_that_arent() -> None:
     assert sudoku.parse("123") is None
     empty = [[0] * 9 for _ in range(9)]
@@ -919,3 +945,94 @@ def test_auction_proto_file() -> None:
     parsed = parseProto(auction.proto_file())
     assert parsed `isinstance` Right
     assert "  rpc Watch (Thing) returns (stream Lot);\n" in auction.proto_file()
+
+
+SHAPES = r"""
+-- | Shapes, and a few functions of lists.
+module Shapes where
+
+data Shape = Circle Double | Rect { width :: Double, height :: Double }
+  deriving (Eq, Show, Ord)
+
+data Tree a = Leaf | Node (Tree a) a (Tree a)
+
+area :: Shape -> Double
+area (Circle r) = 3 * r * r
+area (Rect w h) = w * h
+
+collatz :: Int -> [Int]
+collatz 1 = [1]
+collatz n
+  | even n    = n : collatz (n `div` 2)
+  | otherwise = n : collatz (3 * n + 1)
+
+insert :: Ord a => a -> Tree a -> Tree a
+insert x Leaf = Node Leaf x Leaf
+insert x t@(Node l y r)
+  | x < y     = Node (insert x l) y r
+  | x > y     = Node l y (insert x r)
+  | otherwise = t
+
+toList' :: Tree a -> [a]
+toList' Leaf = []
+toList' (Node l x r) = toList' l ++ [x] ++ toList' r
+
+sorted :: [Int] -> [Int]
+sorted xs = toList' (foldr insert Leaf xs)
+
+total :: [Shape] -> Double
+total = sum . map area
+
+quicksort :: [Int] -> [Int]
+quicksort [] = []
+quicksort (p:xs) = quicksort smaller ++ [p] ++ quicksort (filter (>= p) xs)
+  where
+    smaller = [x | x <- xs, x < p]
+
+describe :: Maybe Int -> String
+describe m = case m of
+  Just n -> "it's " ++ show (negate n)
+  Nothing -> "nothing"
+
+sums :: [(Int, Int)] -> [Int]
+sums ps = map (\(a, b) -> a + b) ps
+
+power :: Int -> Int -> Int
+power b n = (b ^ 2) ^ n - (n - 1) - 1
+
+limited :: Int -> Int -> Int
+limited most n = if n > most then most else n
+
+small :: [Int]
+small = map (limited 3) [1 .. 5]
+"""
+
+
+def test_translate(monkeypatch: pytest.MonkeyPatch) -> None:
+    code = translate.translated(defaultParseMode, SHAPES)
+    assert "    case(n if even(n)) = [n, *collatz(n // 2)]\n" in code
+    assert "total: Shape[] -> float = sum .. map$(area)\n" in code
+    assert "case def insert[A]:\n    type(x: A, t: Tree[A]) -> Tree[A]\n" in code
+    made = compiled(monkeypatch, code, "shapes")
+    assert made["collatz"](6) == [6, 3, 10, 5, 16, 8, 4, 2, 1]
+    assert made["sorted"]([3, 1, 2, 1]) == [1, 2, 3]
+    assert made["total"]([made["Circle"](1.0), made["Rect"](2.0, 3.0)]) == 9
+    assert made["Circle"](2.0) < made["Rect"](1.0, 1.0)
+    assert made["quicksort"]([3, 1, 2, 3]) == [1, 2, 3, 3]
+    assert [made["describe"](m) for m in [Just(3), nothing]] == ["it's -3", "nothing"]
+    assert made["sums"]([(1, 2), (3, 4)]) == [3, 7]
+    assert made["power"](2, 3) == 61
+    assert made["small"] == [1, 2, 3, 3, 3]
+
+
+def test_translate_something_else(
+    tmp_path: T.Any,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = tmp_path / "Main.hs"
+    path.write_text("x = 1\n\nmain = do\n  print x\n", encoding="utf-8")
+    problem = raised(() => unIO(withArgs([str(path)], translate.main())))
+    assert str(problem).endswith("Main.hs:3:8: can't translate do print x")
+    path.write_text("x = 1\n", encoding="utf-8")
+    unIO(withArgs([str(path)], translate.main()))
+    assert capsys.readouterr().out.endswith("x = 1\n")

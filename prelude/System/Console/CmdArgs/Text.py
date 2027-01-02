@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b111f8b
+# __coconut_hash__ = 0xcc3bfadc
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/System/Console/CmdArgs/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -508,18 +508,20 @@ def _show_html(text: _coconut.typing.Sequence[Text]) -> str:  #112 (line in Coco
                     _coconut_match_temp_8 = _coconut_match_args[0]  #119 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_8, Cols):  #119 (line in Coconut source)
                         _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Cols and _coconut.len(_coconut_match_temp_8) == 1 else _coconut_match_data_fields(_coconut_match_temp_8, Cols, 'Cols', 1)  #119 (line in Coconut source)
-                        if (_coconut_match_temp_9 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_9[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9[0], "ndim", 1) != 0))):  #119 (line in Coconut source)
-                            _coconut_match_temp_10 = _coconut.list(_coconut_match_temp_9[0])  #119 (line in Coconut source)
-                            if _coconut.len(_coconut_match_temp_10) >= 1:  #119 (line in Coconut source)
-                                _coconut_match_set_name_last = _coconut_match_temp_10[-1]  #119 (line in Coconut source)
-                                _coconut_match_temp_11 = _coconut_match_temp_10[:-1]  #119 (line in Coconut source)
-                                _coconut_match_set_name_columns = _coconut_match_temp_11  #119 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #119 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #119 (line in Coconut source)
+                        if _coconut_match_temp_9 is not None:  #119 (line in Coconut source)
+                            _coconut_match_temp_10 = _coconut_match_temp_9[0]  #119 (line in Coconut source)
+                            if (not TYPE_CHECKING and _coconut_type(_coconut_match_temp_10) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_10, "ndim", 1) != 0)):  #119 (line in Coconut source)
+                                _coconut_match_temp_11 = _coconut.list(_coconut_match_temp_10) if TYPE_CHECKING or _coconut_type(_coconut_match_temp_10) is not _coconut.list else _coconut_match_temp_10  #119 (line in Coconut source)
+                                if _coconut.len(_coconut_match_temp_11) >= 1:  #119 (line in Coconut source)
+                                    _coconut_match_set_name_last = _coconut_match_temp_11[-1]  #119 (line in Coconut source)
+                                    _coconut_match_temp_12 = _coconut_match_temp_11[:-1]  #119 (line in Coconut source)
+                                    _coconut_match_set_name_columns = _coconut_match_temp_12  #119 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                                        _coconut_match_check_1 = True  #119 (line in Coconut source)
                 if _coconut_match_check_1:  #119 (line in Coconut source)
                     last = _coconut_match_set_name_last  #119 (line in Coconut source)
                     columns = _coconut_match_set_name_columns  #119 (line in Coconut source)
-                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.str_like_types))):  #119 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types))):  #119 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(Cols([*columns, last]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
 
                     return "".join([  #119 (line in Coconut source)

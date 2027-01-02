@@ -1,0 +1,96 @@
+"""
+Granite.Format: how the numbers at an axis are written.
+"""
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import Just
+from prelude.Numeric import showEFloat, showFFloat
+
+
+@deriving(Read)
+union Formatter:
+    """
+    data Formatter = FormatDefault | FormatPrecision Int | FormatScientific Int | FormatPercent Int
+      | FormatComma | FormatDateTime Text | FormatTemplate Text | FormatSI
+    -- fixed point or scientific notation with so many decimals, a percentage,
+    --  1,234,567, a template whose {} is the number, or 1.2k
+    """
+
+    data FormatDefault()
+    data FormatPrecision(decimals: int)
+    data FormatScientific(decimals: int)
+    data FormatPercent(decimals: int)
+    data FormatComma()
+    data FormatDateTime(pattern: str)
+    data FormatTemplate(template: str)
+    data FormatSI()
+
+
+case def runFormatter:
+    """
+    runFormatter :: Formatter -> Double -> Text
+    """
+    type(f: Formatter, v: float) -> str
+    case(FormatDefault(), v) = shortly(v)
+    case(FormatPrecision(n), v) = fixed(n, v)
+    case(FormatScientific(n), v) = scientific(n, v)
+    case(FormatPercent(n), v) = fixed(n, v * 100) + "%"
+    case(FormatComma(), v) = f"{round(v):,}"
+    case(FormatDateTime(_), v) = repr(float(v))
+    case(FormatTemplate(t), v) = t.replace("{}", shortly(v))
+    case(FormatSI(), v) = _with_suffix(v)
+
+
+def fixed(decimals: int, v: float) -> str =
+    """A number with so many decimals."""
+    showFFloat(Just(decimals), v)("")
+
+
+def scientific(decimals: int, v: float) -> str =
+    """A number in Haskell's scientific notation, such as 1.0e-3."""
+    showEFloat(Just(decimals), v)("")
+
+
+def shortly(v: float) -> str =
+    """With one decimal, and an exponent if it's a very large or small one."""
+    scientific(1, v) if abs(v) >= 10000 or 0 < abs(v) < 0.01 else fixed(1, v)
+
+
+_SUFFIXES = (
+    (1e12, "T"),
+    (1e9, "G"),
+    (1e6, "M"),
+    (1e3, "k"),
+    (1, ""),
+    (1e-3, "m"),
+    (1e-6, "\xb5"),
+)
+
+
+def _with_suffix(v: float) -> str =
+    next(
+        (
+            # (multiplied by 1e3 rather than divided by 1e-3, which isn't exact)
+            fixed(1, v / unit if unit >= 1 else v * round(1 / unit)) + suffix
+            for unit, suffix in _SUFFIXES
+            if abs(v) >= unit
+        ),
+        scientific(1, v),
+    )
+
+
+__all__ = [
+    "fixed",
+    "FormatComma",
+    "FormatDateTime",
+    "FormatDefault",
+    "FormatPercent",
+    "FormatPrecision",
+    "FormatScientific",
+    "FormatSI",
+    "FormatTemplate",
+    "Formatter",
+    "runFormatter",
+    "scientific",
+    "shortly",
+]

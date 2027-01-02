@@ -261,7 +261,6 @@ def parseForever_[A, B](parser: Parser[A, Maybe[B]]) -> Pipe[A, B, Unit] =
 
 
 __all__ = [
-    *_Pipes.__all__,
     "Parser",
     "draw",
     "skip",
@@ -289,3 +288,4 @@ __all__ = [
     "evalStateT",
     "execStateT",
 ]
+__all__.extend(_Pipes.__all__)  # NOQA (re-exported; pyright reads this form)

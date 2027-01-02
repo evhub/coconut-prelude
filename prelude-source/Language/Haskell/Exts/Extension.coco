@@ -1,0 +1,752 @@
+"""
+Language.Haskell.Exts.Extension: the versions of Haskell, and the extensions of
+the language that a module can turn on.
+
+    LambdaCase                                    # a KnownExtension
+    EnableExtension(LambdaCase)                   # what a mode has a list of
+    parseExtension("NoImplicitPrelude")           # DisableExtension(ImplicitPrelude)
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Just, Maybe, error
+
+
+@deriving(Ord, Read)
+union Language:
+    """
+    data Language = Haskell98 | Haskell2010 | HaskellAllDisabled
+                  | UnknownLanguage String
+    -- the version of Haskell that extensions are added to
+    """
+    data Haskell98()
+    data Haskell2010()
+    # Without any extensions, even ones that every version has.
+    data HaskellAllDisabled()
+    data UnknownLanguage(name: str)
+
+
+#: knownLanguages :: [Language]
+knownLanguages: Language[] = [Haskell98(), Haskell2010()]
+
+
+def classifyLanguage(name: str) -> Language =
+    """
+    classifyLanguage :: String -> Language
+    """
+    {"Haskell98": Haskell98(), "Haskell2010": Haskell2010()}.get(
+        name, UnknownLanguage(name)
+    )
+
+
+case def prettyLanguage:
+    """
+    prettyLanguage :: Language -> String
+    """
+    type(language: Language) -> str
+    case(UnknownLanguage(name)) = name
+    case(Haskell98()) = "Haskell98"
+    case(Haskell2010()) = "Haskell2010"
+    case(HaskellAllDisabled()) = "HaskellAllDisabled"
+
+
+@deriving(Ord)
+data KnownExtension(number: int, name: str):
+    """
+    data KnownExtension = OverlappingInstances | UndecidableInstances | ...
+    -- each one is a value here, with its Haskell name
+    """
+
+    def __show__(self) -> str = self.name
+
+    def __repr__(self) -> str = self.name
+
+    def __fromEnum__(self) -> int = self.number
+
+    @staticmethod
+    def __toEnum__(n: int) -> KnownExtension = knownExtensionList[n]
+
+    @staticmethod
+    def __minBound__() -> KnownExtension = knownExtensionList[0]
+
+    @staticmethod
+    def __maxBound__() -> KnownExtension = knownExtensionList[-1]
+
+
+@deriving(Ord)
+union Extension:
+    """
+    data Extension
+        = EnableExtension KnownExtension
+        | DisableExtension KnownExtension
+        | UnknownExtension String
+    """
+    data EnableExtension(extension: KnownExtension)
+    data DisableExtension(extension: KnownExtension)
+    data UnknownExtension(name: str)
+
+
+# Every extension:
+
+
+#: Allow overlapping class instances, provided there is a unique most specific
+#:  instance for each use.
+OverlappingInstances = KnownExtension(0, "OverlappingInstances")
+#: Ignore structural rules guaranteeing the termination of class instance resolution.
+UndecidableInstances = KnownExtension(1, "UndecidableInstances")
+#: Implies OverlappingInstances.
+IncoherentInstances = KnownExtension(2, "IncoherentInstances")
+#: Allow type signatures in instances.
+InstanceSigs = KnownExtension(3, "InstanceSigs")
+#: Deprecated in GHC. Allows recursive bindings in do blocks, using the rec keyword.
+DoRec = KnownExtension(4, "DoRec")
+#: Allows recursive bindings using mdo, a variant of do, and rec.
+RecursiveDo = KnownExtension(5, "RecursiveDo")
+#: Provide syntax for writing list comprehensions which iterate over several lists
+#:  together, like the zipWith family of functions.
+ParallelListComp = KnownExtension(6, "ParallelListComp")
+#: Allow multiple parameters in a type class.
+MultiParamTypeClasses = KnownExtension(7, "MultiParamTypeClasses")
+#: Enable the dreaded monomorphism restriction.
+MonomorphismRestriction = KnownExtension(8, "MonomorphismRestriction")
+#: Allow a specification attached to a multi-parameter type class which indicates that
+#:  some parameters are entirely determined by others.
+FunctionalDependencies = KnownExtension(9, "FunctionalDependencies")
+#: Like RankNTypes but does not allow a higher-rank type to itself appear on the left
+#:  of a function arrow.
+Rank2Types = KnownExtension(10, "Rank2Types")
+#: Allow a universally-quantified type to occur on the left of a function arrow.
+RankNTypes = KnownExtension(11, "RankNTypes")
+#: Allow data constructors to have polymorphic arguments.
+PolymorphicComponents = KnownExtension(12, "PolymorphicComponents")
+#: Allow existentially-quantified data constructors.
+ExistentialQuantification = KnownExtension(13, "ExistentialQuantification")
+#: Cause a type variable in a signature, which has an explicit forall quantifier, to
+#:  scope over the definition of the accompanying value declaration.
+ScopedTypeVariables = KnownExtension(14, "ScopedTypeVariables")
+#: Deprecated, use ScopedTypeVariables instead.
+PatternSignatures = KnownExtension(15, "PatternSignatures")
+#: Enable implicit function parameters with dynamic scope.
+ImplicitParams = KnownExtension(16, "ImplicitParams")
+#: Relax some restrictions on the form of the context of a type signature.
+FlexibleContexts = KnownExtension(17, "FlexibleContexts")
+#: Relax some restrictions on the form of the context of an instance declaration.
+FlexibleInstances = KnownExtension(18, "FlexibleInstances")
+#: Allow data type declarations with no constructors.
+EmptyDataDecls = KnownExtension(19, "EmptyDataDecls")
+#: Run the C preprocessor on Haskell source code.
+CPP = KnownExtension(20, "CPP")
+#: Allow an explicit kind signature giving the kind of types over which a type
+#:  variable ranges.
+KindSignatures = KnownExtension(21, "KindSignatures")
+#: Enable a form of pattern which forces evaluation before an attempted match, and a
+#:  form of strict let/where binding.
+BangPatterns = KnownExtension(22, "BangPatterns")
+#: Allow type synonyms in instance heads.
+TypeSynonymInstances = KnownExtension(23, "TypeSynonymInstances")
+#: Enable Template Haskell, a system for compile-time metaprogramming.
+TemplateHaskell = KnownExtension(24, "TemplateHaskell")
+#: Enable the Foreign Function Interface.
+ForeignFunctionInterface = KnownExtension(25, "ForeignFunctionInterface")
+#: Enable arrow notation.
+Arrows = KnownExtension(26, "Arrows")
+#: Enable generic type classes, with default instances defined in terms of the
+#:  algebraic structure of a type.
+Generics = KnownExtension(27, "Generics")
+#: Enable the implicit importing of the module Prelude.
+ImplicitPrelude = KnownExtension(28, "ImplicitPrelude")
+#: Enable syntax for implicitly binding local names corresponding to the field names
+#:  of a record.
+NamedFieldPuns = KnownExtension(29, "NamedFieldPuns")
+#: Enable a form of guard which matches a pattern and binds variables.
+PatternGuards = KnownExtension(30, "PatternGuards")
+#: Allow a type declared with newtype to use deriving for any class with an instance
+#:  for the underlying type.
+GeneralizedNewtypeDeriving = KnownExtension(31, "GeneralizedNewtypeDeriving")
+#: Allow use of any typeclass in deriving clauses.
+DeriveAnyClass = KnownExtension(32, "DeriveAnyClass")
+#: Enable the "Trex" extensible records system.
+ExtensibleRecords = KnownExtension(33, "ExtensibleRecords")
+#: Enable type synonyms which are transparent in some definitions and opaque
+#:  elsewhere, as a way of implementing abstract datatypes.
+RestrictedTypeSynonyms = KnownExtension(34, "RestrictedTypeSynonyms")
+#: Enable an alternate syntax for string literals, with string templating.
+HereDocuments = KnownExtension(35, "HereDocuments")
+#: Allow the character # as a postfix modifier on identifiers.
+MagicHash = KnownExtension(36, "MagicHash")
+#: Binary integer literals.
+BinaryLiterals = KnownExtension(37, "BinaryLiterals")
+#: Allow data types and type synonyms which are indexed by types, i.e.
+TypeFamilies = KnownExtension(38, "TypeFamilies")
+#: Allow a standalone declaration which invokes the type class deriving mechanism.
+StandaloneDeriving = KnownExtension(39, "StandaloneDeriving")
+#: Allow certain Unicode characters to stand for certain ASCII character sequences,
+#:  e.g.
+UnicodeSyntax = KnownExtension(40, "UnicodeSyntax")
+#: Allow the use of unboxed types as foreign types, e.g.
+UnliftedFFITypes = KnownExtension(41, "UnliftedFFITypes")
+#: Defer validity checking of types until after expanding type synonyms, relaxing the
+#:  constraints on how synonyms may be used.
+LiberalTypeSynonyms = KnownExtension(42, "LiberalTypeSynonyms")
+#: Allow the name of a type constructor, type class, or type variable to be an infix
+#:  operator.
+TypeOperators = KnownExtension(43, "TypeOperators")
+#: Parallel arrays for Data Parallel Haskell.
+ParallelArrays = KnownExtension(44, "ParallelArrays")
+#: Enable syntax for implicitly binding local names corresponding to the field names
+#:  of a record.
+RecordWildCards = KnownExtension(45, "RecordWildCards")
+#: Deprecated, use NamedFieldPuns instead.
+RecordPuns = KnownExtension(46, "RecordPuns")
+#: Allow a record field name to be disambiguated by the type of the record it's in.
+DisambiguateRecordFields = KnownExtension(47, "DisambiguateRecordFields")
+#: Enable overloading of string literals using a type class, much like integer
+#:  literals.
+OverloadedStrings = KnownExtension(48, "OverloadedStrings")
+#: Enable generalized algebraic data types, in which type variables may be
+#:  instantiated on a per-constructor basis.
+GADTs = KnownExtension(49, "GADTs")
+#: Make pattern bindings monomorphic.
+MonoPatBinds = KnownExtension(50, "MonoPatBinds")
+#: Relax the requirements on mutually-recursive polymorphic functions.
+RelaxedPolyRec = KnownExtension(51, "RelaxedPolyRec")
+#: Allow default instantiation of polymorphic types in more situations.
+ExtendedDefaultRules = KnownExtension(52, "ExtendedDefaultRules")
+#: Enable unboxed tuples.
+UnboxedTuples = KnownExtension(53, "UnboxedTuples")
+#: Enable deriving for classes Data.Typeable.Typeable and Data.Generics.Data.
+DeriveDataTypeable = KnownExtension(54, "DeriveDataTypeable")
+#: Allow a class method's type to place additional constraints on a class type
+#:  variable.
+ConstrainedClassMethods = KnownExtension(55, "ConstrainedClassMethods")
+#: Allow imports to say which package they're from.
+PackageImports = KnownExtension(56, "PackageImports")
+ImportQualifiedPost = KnownExtension(57, "ImportQualifiedPost")
+LambdaCase = KnownExtension(58, "LambdaCase")
+#: Allow case expressions with no alternatives.
+EmptyCase = KnownExtension(59, "EmptyCase")
+#: Deprecated in GHC 6.12 and will be removed in GHC 7.
+ImpredicativeTypes = KnownExtension(60, "ImpredicativeTypes")
+#: Change the syntax for qualified infix operators.
+NewQualifiedOperators = KnownExtension(61, "NewQualifiedOperators")
+#: Relax the interpretation of left operator sections to allow unary postfix
+#:  operators.
+PostfixOperators = KnownExtension(62, "PostfixOperators")
+#: Enable quasi-quotation, a mechanism for defining new concrete syntax for
+#:  expressions and patterns.
+QuasiQuotes = KnownExtension(63, "QuasiQuotes")
+#: Enable generalized list comprehensions, supporting operations such as sorting and
+#:  grouping.
+TransformListComp = KnownExtension(64, "TransformListComp")
+#: Enable view patterns, which match a value by applying a function and matching on
+#:  the result.
+ViewPatterns = KnownExtension(65, "ViewPatterns")
+#: Allow XML in expressions and patterns.
+XmlSyntax = KnownExtension(66, "XmlSyntax")
+#: Allow regular pattern matching over lists, as discussed in the paper "Regular
+#:  Expression Patterns" by Niklas Broberg, Andreas Farre and Josef Svenningsson, from
+#:  ICFP '04.
+RegularPatterns = KnownExtension(67, "RegularPatterns")
+#: Allow tuples with parts left out, such as (, True).
+TupleSections = KnownExtension(68, "TupleSections")
+#: Allows GHC primops, written in C--, to be imported into a Haskell file.
+GHCForeignImportPrim = KnownExtension(69, "GHCForeignImportPrim")
+#: Allow patterns of the form n + k.
+NPlusKPatterns = KnownExtension(70, "NPlusKPatterns")
+#: Improve the layout rule when if expressions are used in a do block.
+DoAndIfThenElse = KnownExtension(71, "DoAndIfThenElse")
+#: Makes much of the Haskell sugar be desugared into calls to the function with a
+#:  particular name that is in scope.
+RebindableSyntax = KnownExtension(72, "RebindableSyntax")
+#: Make forall a keyword in types, which can be used to give the generalisation
+#:  explicitly.
+ExplicitForAll = KnownExtension(73, "ExplicitForAll")
+#: Allow contexts to be put on datatypes, e.g.
+DatatypeContexts = KnownExtension(74, "DatatypeContexts")
+#: Local (let and where) bindings are monomorphic.
+MonoLocalBinds = KnownExtension(75, "MonoLocalBinds")
+#: Enable deriving for the Data.Functor.Functor class.
+DeriveFunctor = KnownExtension(76, "DeriveFunctor")
+#: Enable deriving for the Generic and Generic1 classes.
+DeriveGeneric = KnownExtension(77, "DeriveGeneric")
+#: Enable deriving for the Data.Traversable.Traversable class.
+DeriveTraversable = KnownExtension(78, "DeriveTraversable")
+#: Enable deriving for the Data.Foldable.Foldable class.
+DeriveFoldable = KnownExtension(79, "DeriveFoldable")
+#: Enable non-decreasing indentation for do blocks.
+NondecreasingIndentation = KnownExtension(80, "NondecreasingIndentation")
+#: Enable interruptible FFI.
+InterruptibleFFI = KnownExtension(81, "InterruptibleFFI")
+#: Enable the capi calling convention in the foreign function interface.
+CApiFFI = KnownExtension(82, "CApiFFI")
+#: GHCJS FFI extension with convenient import patterns, asynchronous FFI and a JSVal
+#:  FFI type.
+JavaScriptFFI = KnownExtension(83, "JavaScriptFFI")
+#: Enable explicit namespaces in import/export.
+ExplicitNamespaces = KnownExtension(84, "ExplicitNamespaces")
+DataKinds = KnownExtension(85, "DataKinds")
+PolyKinds = KnownExtension(86, "PolyKinds")
+#: Enable the multi-way if-expressions extension to accept conditional expressions
+#:  with multiple branches.
+MultiWayIf = KnownExtension(87, "MultiWayIf")
+#: Allow imports to be qualified with a safe keyword that requires the imported module
+#:  be trusted as according to the Safe Haskell definition of trust.
+SafeImports = KnownExtension(88, "SafeImports")
+#: Compile a module in the Safe, Safe Haskell mode -- a restricted form of the Haskell
+#:  language to ensure type safety.
+Safe = KnownExtension(89, "Safe")
+#: Compile a module in the Trustworthy, Safe Haskell mode -- no restrictions apply but
+#:  the module is marked as trusted as long as the package the module resides in is
+#:  trusted.
+Trustworthy = KnownExtension(90, "Trustworthy")
+#: Allow default signatures in class definitions.
+DefaultSignatures = KnownExtension(91, "DefaultSignatures")
+#: Allow constraints to be used as types, of the kind Constraint.
+ConstraintKinds = KnownExtension(92, "ConstraintKinds")
+#: Allow role annotations.
+RoleAnnotations = KnownExtension(93, "RoleAnnotations")
+#: Enable giving names to parametrized pattern schemes.
+PatternSynonyms = KnownExtension(94, "PatternSynonyms")
+#: Allow partial specified type signatures.
+PartialTypeSignatures = KnownExtension(95, "PartialTypeSignatures")
+#: This extension treats type variables which start with an underscore as wildcards.
+NamedWildCards = KnownExtension(96, "NamedWildCards")
+TypeApplications = KnownExtension(97, "TypeApplications")
+TypeFamilyDependencies = KnownExtension(98, "TypeFamilyDependencies")
+OverloadedLabels = KnownExtension(99, "OverloadedLabels")
+#: Allow several deriving clauses, each with a strategy.
+DerivingStrategies = KnownExtension(100, "DerivingStrategies")
+UnboxedSums = KnownExtension(101, "UnboxedSums")
+TypeInType = KnownExtension(102, "TypeInType")
+Strict = KnownExtension(103, "Strict")
+StrictData = KnownExtension(104, "StrictData")
+#: Enable deriving instances via types of the same runtime representation.
+DerivingVia = KnownExtension(105, "DerivingVia")
+QuantifiedConstraints = KnownExtension(106, "QuantifiedConstraints")
+BlockArguments = KnownExtension(107, "BlockArguments")
+
+
+#: What's above, in order.
+knownExtensionList: KnownExtension[] = [
+    OverlappingInstances,
+    UndecidableInstances,
+    IncoherentInstances,
+    InstanceSigs,
+    DoRec,
+    RecursiveDo,
+    ParallelListComp,
+    MultiParamTypeClasses,
+    MonomorphismRestriction,
+    FunctionalDependencies,
+    Rank2Types,
+    RankNTypes,
+    PolymorphicComponents,
+    ExistentialQuantification,
+    ScopedTypeVariables,
+    PatternSignatures,
+    ImplicitParams,
+    FlexibleContexts,
+    FlexibleInstances,
+    EmptyDataDecls,
+    CPP,
+    KindSignatures,
+    BangPatterns,
+    TypeSynonymInstances,
+    TemplateHaskell,
+    ForeignFunctionInterface,
+    Arrows,
+    Generics,
+    ImplicitPrelude,
+    NamedFieldPuns,
+    PatternGuards,
+    GeneralizedNewtypeDeriving,
+    DeriveAnyClass,
+    ExtensibleRecords,
+    RestrictedTypeSynonyms,
+    HereDocuments,
+    MagicHash,
+    BinaryLiterals,
+    TypeFamilies,
+    StandaloneDeriving,
+    UnicodeSyntax,
+    UnliftedFFITypes,
+    LiberalTypeSynonyms,
+    TypeOperators,
+    ParallelArrays,
+    RecordWildCards,
+    RecordPuns,
+    DisambiguateRecordFields,
+    OverloadedStrings,
+    GADTs,
+    MonoPatBinds,
+    RelaxedPolyRec,
+    ExtendedDefaultRules,
+    UnboxedTuples,
+    DeriveDataTypeable,
+    ConstrainedClassMethods,
+    PackageImports,
+    ImportQualifiedPost,
+    LambdaCase,
+    EmptyCase,
+    ImpredicativeTypes,
+    NewQualifiedOperators,
+    PostfixOperators,
+    QuasiQuotes,
+    TransformListComp,
+    ViewPatterns,
+    XmlSyntax,
+    RegularPatterns,
+    TupleSections,
+    GHCForeignImportPrim,
+    NPlusKPatterns,
+    DoAndIfThenElse,
+    RebindableSyntax,
+    ExplicitForAll,
+    DatatypeContexts,
+    MonoLocalBinds,
+    DeriveFunctor,
+    DeriveGeneric,
+    DeriveTraversable,
+    DeriveFoldable,
+    NondecreasingIndentation,
+    InterruptibleFFI,
+    CApiFFI,
+    JavaScriptFFI,
+    ExplicitNamespaces,
+    DataKinds,
+    PolyKinds,
+    MultiWayIf,
+    SafeImports,
+    Safe,
+    Trustworthy,
+    DefaultSignatures,
+    ConstraintKinds,
+    RoleAnnotations,
+    PatternSynonyms,
+    PartialTypeSignatures,
+    NamedWildCards,
+    TypeApplications,
+    TypeFamilyDependencies,
+    OverloadedLabels,
+    DerivingStrategies,
+    UnboxedSums,
+    TypeInType,
+    Strict,
+    StrictData,
+    DerivingVia,
+    QuantifiedConstraints,
+    BlockArguments,
+]
+
+_BY_NAME = {e.name: e for e in knownExtensionList}
+
+
+#: knownExtensions :: [Extension]
+#: -- each of them, turned on and turned off
+knownExtensions: Extension[] = [
+    x for e in knownExtensionList for x in (EnableExtension(e), DisableExtension(e))
+]
+
+
+#: deprecatedExtensions :: [(Extension, Maybe Extension)]
+#: -- with what replaces each of them
+deprecatedExtensions: ((Extension; Maybe[Extension]))[] = [
+    (EnableExtension(RecordPuns), Just(EnableExtension(NamedFieldPuns))),
+    (EnableExtension(PatternSignatures), Just(EnableExtension(ScopedTypeVariables))),
+]
+
+
+#: glasgowExts :: [Extension]
+#: -- what -fglasgow-exts turns on
+glasgowExts: Extension[] = [
+    EnableExtension(e)
+    for e in [
+        ForeignFunctionInterface,
+        UnliftedFFITypes,
+        GADTs,
+        ImplicitParams,
+        ScopedTypeVariables,
+        UnboxedTuples,
+        TypeSynonymInstances,
+        StandaloneDeriving,
+        DeriveDataTypeable,
+        FlexibleContexts,
+        FlexibleInstances,
+        ConstrainedClassMethods,
+        MultiParamTypeClasses,
+        FunctionalDependencies,
+        MagicHash,
+        PolymorphicComponents,
+        ExistentialQuantification,
+        UnicodeSyntax,
+        PostfixOperators,
+        PatternGuards,
+        LiberalTypeSynonyms,
+        RankNTypes,
+        ImpredicativeTypes,
+        TypeOperators,
+        RecursiveDo,
+        ParallelListComp,
+        EmptyDataDecls,
+        KindSignatures,
+        GeneralizedNewtypeDeriving,
+        TypeFamilies,
+    ]
+]
+
+
+#: ghcDefault :: [Extension]
+#: -- what GHC turns on by itself
+ghcDefault: Extension[] = [
+    EnableExtension(e) for e in [
+        NondecreasingIndentation, MonomorphismRestriction, MonoPatBinds, ImplicitPrelude
+    ]
+]
+
+
+# What extensions are called:
+
+
+def classifyExtension(name: str) -> Extension =
+    """
+    classifyExtension :: String -> Extension
+    -- NoX turns X off
+    """
+    (
+        EnableExtension(_BY_NAME[name])
+        if name in _BY_NAME
+        else DisableExtension(_BY_NAME[name[2:]])
+        if name.startswith("No") and name[2:] in _BY_NAME
+        else UnknownExtension(name)
+    )
+
+
+def parseExtension(name: str) -> Extension =
+    """
+    parseExtension :: String -> Extension
+    -- the same, with spaces around it
+    """
+    (
+        UnknownExtension(name) if found `isinstance` UnknownExtension else found
+    ) where:
+        found = classifyExtension(name.strip())
+
+
+case def prettyExtension:
+    """
+    prettyExtension :: Extension -> String
+    """
+    type(extension: Extension) -> str
+    case(EnableExtension(e)) = e.name
+    case(DisableExtension(e)) = "No" + e.name
+    case(UnknownExtension(name)) = name
+
+
+# What extensions bring with them:
+
+
+_IMPLIED: T.Mapping[KnownExtension, KnownExtension[]] = {
+    TypeFamilies: [KindSignatures],
+    ScopedTypeVariables: [TypeOperators, ExplicitForAll],
+    XmlSyntax: [RegularPatterns],
+    RegularPatterns: [PatternGuards],
+    RankNTypes: [Rank2Types, ExplicitForAll],
+    Rank2Types: [PolymorphicComponents, ExplicitForAll],
+    PolymorphicComponents: [ExplicitForAll],
+    LiberalTypeSynonyms: [ExplicitForAll],
+    ExistentialQuantification: [ExplicitForAll],
+    ImpredicativeTypes: [ExplicitForAll],
+    PolyKinds: [KindSignatures],
+    TypeFamilyDependencies: [TypeFamilies],
+    TypeInType: [PolyKinds, DataKinds, KindSignatures],
+    TypeOperators: [ExplicitNamespaces],
+    RecordPuns: [NamedFieldPuns],
+    PatternSignatures: [ScopedTypeVariables],
+    DerivingVia: [DerivingStrategies],
+}
+
+
+def impliesExts(extensions: KnownExtension[]) -> T.List[KnownExtension] =
+    """
+    impliesExts :: [KnownExtension] -> [KnownExtension]
+    -- with everything that they imply, and what that implies
+    """
+    (
+        [*extensions, *impliesExts(more)] if more else [*extensions]
+    ) where:
+        more = [
+            e for x in extensions for e in _IMPLIED.get(x, []) if e not in extensions
+        ]
+
+
+_ALWAYS: KnownExtension[] = [MonomorphismRestriction, MonoPatBinds, ImplicitPrelude]
+
+
+case def _extensions_of:
+    type(language: Language) -> KnownExtension[]
+    case(Haskell98()) = [NPlusKPatterns, *_ALWAYS]
+    case(Haskell2010()) = [
+        DoAndIfThenElse,
+        PatternGuards,
+        ForeignFunctionInterface,
+        EmptyDataDecls,
+        *_ALWAYS,
+    ]
+    case(HaskellAllDisabled()) = []
+    case(UnknownLanguage(name)) = error(f"toExtensionList: Unknown language {name}")
+
+
+def toExtensionList(
+    language: Language,
+    extensions: Extension[],
+) -> T.List[KnownExtension] =
+    """
+    toExtensionList :: Language -> [Extension] -> [KnownExtension]
+    -- everything that's on, where later extensions go over earlier ones
+    """
+    impliesExts(
+        [*dict.fromkeys(reduce(_changed, extensions, [*_extensions_of(language)]))]
+    )
+
+
+case def _changed:
+    type(on: KnownExtension[], extension: Extension) -> KnownExtension[]
+    case(on, EnableExtension(x)) = [x, *on]
+    case(on, DisableExtension(x)) = [e for e in on if e != x]
+    case(on, UnknownExtension(_)) = on
+
+
+__all__ = [
+    "Arrows",
+    "BangPatterns",
+    "BinaryLiterals",
+    "BlockArguments",
+    "CApiFFI",
+    "classifyExtension",
+    "classifyLanguage",
+    "ConstrainedClassMethods",
+    "ConstraintKinds",
+    "CPP",
+    "DataKinds",
+    "DatatypeContexts",
+    "DefaultSignatures",
+    "deprecatedExtensions",
+    "DeriveAnyClass",
+    "DeriveDataTypeable",
+    "DeriveFoldable",
+    "DeriveFunctor",
+    "DeriveGeneric",
+    "DeriveTraversable",
+    "DerivingStrategies",
+    "DerivingVia",
+    "DisableExtension",
+    "DisambiguateRecordFields",
+    "DoAndIfThenElse",
+    "DoRec",
+    "EmptyCase",
+    "EmptyDataDecls",
+    "EnableExtension",
+    "ExistentialQuantification",
+    "ExplicitForAll",
+    "ExplicitNamespaces",
+    "ExtendedDefaultRules",
+    "ExtensibleRecords",
+    "Extension",
+    "FlexibleContexts",
+    "FlexibleInstances",
+    "ForeignFunctionInterface",
+    "FunctionalDependencies",
+    "GADTs",
+    "GeneralizedNewtypeDeriving",
+    "Generics",
+    "ghcDefault",
+    "GHCForeignImportPrim",
+    "glasgowExts",
+    "Haskell2010",
+    "Haskell98",
+    "HaskellAllDisabled",
+    "HereDocuments",
+    "ImplicitParams",
+    "ImplicitPrelude",
+    "impliesExts",
+    "ImportQualifiedPost",
+    "ImpredicativeTypes",
+    "IncoherentInstances",
+    "InstanceSigs",
+    "InterruptibleFFI",
+    "JavaScriptFFI",
+    "KindSignatures",
+    "KnownExtension",
+    "knownExtensionList",
+    "knownExtensions",
+    "knownLanguages",
+    "LambdaCase",
+    "Language",
+    "LiberalTypeSynonyms",
+    "MagicHash",
+    "MonoLocalBinds",
+    "MonomorphismRestriction",
+    "MonoPatBinds",
+    "MultiParamTypeClasses",
+    "MultiWayIf",
+    "NamedFieldPuns",
+    "NamedWildCards",
+    "NewQualifiedOperators",
+    "NondecreasingIndentation",
+    "NPlusKPatterns",
+    "OverlappingInstances",
+    "OverloadedLabels",
+    "OverloadedStrings",
+    "PackageImports",
+    "ParallelArrays",
+    "ParallelListComp",
+    "parseExtension",
+    "PartialTypeSignatures",
+    "PatternGuards",
+    "PatternSignatures",
+    "PatternSynonyms",
+    "PolyKinds",
+    "PolymorphicComponents",
+    "PostfixOperators",
+    "prettyExtension",
+    "prettyLanguage",
+    "QuantifiedConstraints",
+    "QuasiQuotes",
+    "Rank2Types",
+    "RankNTypes",
+    "RebindableSyntax",
+    "RecordPuns",
+    "RecordWildCards",
+    "RecursiveDo",
+    "RegularPatterns",
+    "RelaxedPolyRec",
+    "RestrictedTypeSynonyms",
+    "RoleAnnotations",
+    "Safe",
+    "SafeImports",
+    "ScopedTypeVariables",
+    "StandaloneDeriving",
+    "Strict",
+    "StrictData",
+    "TemplateHaskell",
+    "toExtensionList",
+    "TransformListComp",
+    "Trustworthy",
+    "TupleSections",
+    "TypeApplications",
+    "TypeFamilies",
+    "TypeFamilyDependencies",
+    "TypeInType",
+    "TypeOperators",
+    "TypeSynonymInstances",
+    "UnboxedSums",
+    "UnboxedTuples",
+    "UndecidableInstances",
+    "UnicodeSyntax",
+    "UnknownExtension",
+    "UnknownLanguage",
+    "UnliftedFFITypes",
+    "ViewPatterns",
+    "XmlSyntax",
+]

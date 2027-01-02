@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7574846b
+# __coconut_hash__ = 0x90eafea5
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/examples/todo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -214,11 +214,11 @@ def change(  #89 (line in Coconut source)
     store: Store,  #90 (line in Coconut source)
     func: _coconut.typing.Callable[[frozendict[int, Item]], (_coconut.typing.Tuple[_coconut_typevar_A_0, frozendict[int, Item]])]  #91 (line in Coconut source)
     ) -> STM[_coconut_typevar_A_0]:  #92 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #93 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #93 (line in Coconut source)
         if TYPE_CHECKING:  #93 (line in Coconut source)
             items = _coconut.typing.cast(_coconut.typing.Any, None)  #93 (line in Coconut source)
         else:  #93 (line in Coconut source)
-            try: items = _coconut_lambda_locals_0['items'] if 'items' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #93 (line in Coconut source)
+            try: items = _coconut_lambda_refs_0()[0]()  #93 (line in Coconut source)
             except _coconut.NameError: pass  #93 (line in Coconut source)
         @_coconut_tco  #93 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #93 (line in Coconut source)
@@ -247,7 +247,7 @@ def change(  #89 (line in Coconut source)
             return _coconut_tail_call_of((seqM))(writeTVar(store, after), STM.__pure__(result))  #94 (line in Coconut source)
 
         return _coconut_lambda_0  #93 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(store), (lambda items: ((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: items, ))  #93 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(store), (lambda items: ((_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: items, ))  #93 (line in Coconut source)
         ))(  #94 (line in Coconut source)
             func(items)))))  #95 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94275d21
+# __coconut_hash__ = 0xb344e1a2
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_unliftio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -371,13 +371,13 @@ def test_throw_string():  #253 (line in Coconut source)
 sync_io, async_io = E.throwIO(exception1), E.throwIO(killed)  #264 (line in Coconut source)
 
 
-def _coconut_lambda_builder_1(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #267 (line in Coconut source)
+def _coconut_lambda_builder_1(_coconut_lambda_refs_0):  #267 (line in Coconut source)
     if TYPE_CHECKING:  #267 (line in Coconut source)
         after = m = _coconut.typing.cast(_coconut.typing.Any, None)  #267 (line in Coconut source)
     else:  #269 (line in Coconut source)
-        try: after = _coconut_lambda_locals_0['after'] if 'after' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #269 (line in Coconut source)
+        try: after = _coconut_lambda_refs_0()[0]()  #269 (line in Coconut source)
         except _coconut.NameError: pass  #269 (line in Coconut source)
-        try: m = _coconut_lambda_locals_0['m'] if 'm' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #269 (line in Coconut source)
+        try: m = _coconut_lambda_refs_0()[1]()  #269 (line in Coconut source)
         except _coconut.NameError: pass  #269 (line in Coconut source)
     def _coconut_lambda_4(_: BaseException):  #269 (line in Coconut source)
         return after  #269 (line in Coconut source)
@@ -389,7 +389,7 @@ def _coconut_lambda_builder_1(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
     return _coconut_lambda_4  #267 (line in Coconut source)
 @pytest.mark.parametrize("cleanup", [  #267 (line in Coconut source)
     Safe.onException,  #268 (line in Coconut source)
-    lambda m, after: Safe.withException(m, _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: after, lambda: m, )))),  #269 (line in Coconut source)
+    lambda m, after: Safe.withException(m, _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: after, lambda: m, )))),  #269 (line in Coconut source)
     lambda m, after: Safe.bracket_(pure(()), after, m),  #270 (line in Coconut source)
     Safe.finally_,  #271 (line in Coconut source)
     lambda m, after: Safe.bracketOnError_(pure(()), after, m)])  #272 (line in Coconut source)
@@ -659,11 +659,11 @@ async def with_thrown(f, throw_to) -> IO:  #522 (line in Coconut source)
 
 
 def test_catching_async():  #531 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #532 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_1):  #532 (line in Coconut source)
         if TYPE_CHECKING:  #532 (line in Coconut source)
             m = _coconut.typing.cast(_coconut.typing.Any, None)  #532 (line in Coconut source)
         else:  #532 (line in Coconut source)
-            try: m = _coconut_lambda_locals_1['m'] if 'm' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #532 (line in Coconut source)
+            try: m = _coconut_lambda_refs_1()[0]()  #532 (line in Coconut source)
             except _coconut.NameError: pass  #532 (line in Coconut source)
         @_coconut_tco  #532 (line in Coconut source)
         def _coconut_lambda_5(e: BaseException):  #532 (line in Coconut source)
@@ -674,7 +674,7 @@ def test_catching_async():  #531 (line in Coconut source)
 
 
         return _coconut_lambda_5  #532 (line in Coconut source)
-    catch_it = lambda m: catchSyncOrAsync(m, _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: m, ))))  #532 (line in Coconut source)
+    catch_it = lambda m: catchSyncOrAsync(m, _coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: m, ))))  #532 (line in Coconut source)
     assert unIO(catch_it(throwIO(exception1))) is exception1  #533 (line in Coconut source)
     assert unIO(with_thrown(catch_it, cancel)) == AsyncCancelled()  #534 (line in Coconut source)
     thrown = unIO(with_thrown(catch_it, lambda a: throwTo(a.asyncThreadId, exception1)))  #535 (line in Coconut source)

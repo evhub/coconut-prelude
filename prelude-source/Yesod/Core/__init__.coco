@@ -192,17 +192,6 @@ def unauthorizedI(msg: T.Any) -> HandlerFor[T.Any, AuthResult] =
 
 
 __all__ = [
-    *_LiteApp.__all__,
-    *_Content.__all__,
-    *_Dispatch.__all__,
-    *_Handler.__all__,
-    *_Widget.__all__,
-    *_Json.__all__,
-    *_Util.__all__,
-    *_Class.__all__,
-    *_Breadcrumbs.__all__,
-    *_Routes.__all__,
-    *_Parse.__all__,
     "AddCookie",
     "Application",
     "Approot",
@@ -292,3 +281,14 @@ __all__ = [
     "yesodRunner",
     "yesodSubDispatch",
 ]
+__all__.extend(_LiteApp.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Content.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Dispatch.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Handler.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Widget.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Json.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Util.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Class.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Breadcrumbs.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Routes.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parse.__all__)  # NOQA (re-exported; pyright reads this form)

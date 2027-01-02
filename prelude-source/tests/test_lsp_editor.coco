@@ -14,6 +14,7 @@ from prelude.examples.editor import problems, value_on
 from prelude.Language.LSP.Protocol.Capabilities import fullLatestClientCaps
 from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
 from prelude.Language.LSP.Test import (
+    MessageSendError,
     Session,
     UnexpectedServerTermination,
     changeDoc,
@@ -108,4 +109,5 @@ def test_server_that_ends_by_itself():
             )
         )
     )
-    assert exc `isinstance` UnexpectedServerTermination
+    # if it has ended by then, sending it the first message is what fails
+    assert exc `isinstance` (UnexpectedServerTermination, MessageSendError)

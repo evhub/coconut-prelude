@@ -1,0 +1,593 @@
+"""
+Granite.Spec: what a chart is, in the terms of the grammar of graphics: layers,
+each with a geometry, a statistic, and a mapping from columns to what's drawn,
+with scales, coordinates, facets, and a theme.
+"""
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import Maybe, nothing
+from prelude.Granite.Color import (
+    BrightBlack,
+    BrightBlue,
+    BrightCyan,
+    BrightGreen,
+    BrightMagenta,
+    BrightRed,
+    BrightWhite,
+    BrightYellow,
+    Color,
+)
+from prelude.Granite.Data.Frame import *  # NOQA (re-exported)
+from prelude.Granite.Data.Frame import DataFrame, emptyFrame
+from prelude.Granite.Format import *  # NOQA (re-exported)
+from prelude.Granite.Format import FormatDefault, Formatter
+
+
+@deriving(Read)
+data ColumnRef(name: str):
+    """
+    newtype ColumnRef = ColumnRef Text
+    """
+
+
+@deriving(Read)
+data Mapping(
+    aesX: Maybe[ColumnRef] = nothing,
+    aesY: Maybe[ColumnRef] = nothing,
+    aesColor: Maybe[ColumnRef] = nothing,
+    aesFill: Maybe[ColumnRef] = nothing,
+    aesSize: Maybe[ColumnRef] = nothing,
+    aesAlpha: Maybe[ColumnRef] = nothing,
+    aesGroup: Maybe[ColumnRef] = nothing,
+    aesYmin: Maybe[ColumnRef] = nothing,
+    aesYmax: Maybe[ColumnRef] = nothing,
+    aesLabel: Maybe[ColumnRef] = nothing,
+):
+    """
+    data Mapping = Mapping { aesX, aesY, aesColor, aesFill, aesSize, aesAlpha, aesGroup, aesYmin, aesYmax, aesLabel :: Maybe ColumnRef }
+    -- the columns that decide where things are, and how they look
+    """
+
+    __record_syntax__ = True
+
+
+#: emptyMapping :: Mapping
+emptyMapping = Mapping()
+
+
+@deriving(Read)
+union ColorSpec:
+    """
+    data ColorSpec = NamedColor Color | RGB Word8 Word8 Word8 | Hex Text
+    """
+
+    data NamedColor(color: Color)
+    data RGB(red: int, green: int, blue: int)
+    data Hex(digits: str)
+
+
+@deriving(Read)
+data AesDefaults(
+    defColor: Maybe[ColorSpec] = nothing,
+    defFill: Maybe[ColorSpec] = nothing,
+    defSize: Maybe[float] = nothing,
+    defAlpha: Maybe[float] = nothing,
+    defLineWidth: Maybe[float] = nothing,
+    defLineDash: Maybe[float[]] = nothing,
+):
+    """
+    data AesDefaults = AesDefaults { defColor, defFill :: Maybe ColorSpec, defSize, defAlpha, defLineWidth :: Maybe Double, defLineDash :: Maybe [Double] }
+    -- how everything in a layer looks that no column decides
+    """
+
+    __record_syntax__ = True
+
+
+#: emptyAesDefaults :: AesDefaults
+emptyAesDefaults = AesDefaults()
+
+
+@deriving(Read)
+union Geom:
+    """
+    data Geom = GeomPoint | GeomLine | GeomBar | GeomCol | GeomRibbon | GeomErrorbar | GeomTile
+      | GeomBoxplot | GeomDensity | GeomHistogram | GeomText | GeomArc
+    """
+
+    data GeomPoint()
+    data GeomLine()
+    data GeomBar()
+    data GeomCol()
+    data GeomRibbon()
+    data GeomErrorbar()
+    data GeomTile()
+    data GeomBoxplot()
+    data GeomDensity()
+    data GeomHistogram()
+    data GeomText()
+    data GeomArc()
+
+
+@deriving(Read)
+union BinSpec:
+    """
+    data BinSpec = BinByCount Int | BinByWidth Double | BinByEdges [Double]
+    """
+
+    data BinByCount(size: int)
+    data BinByWidth(width: float)
+    data BinByEdges(edges: float[])
+
+
+@deriving(Read)
+union SmoothMethod:
+    """
+    data SmoothMethod = SmoothLm | SmoothLoess Double | SmoothMovingAvg Int
+    """
+
+    data SmoothLm()
+    data SmoothLoess(part: float)
+    data SmoothMovingAvg(window: int)
+
+
+@deriving(Read)
+union SummaryFun:
+    """
+    data SummaryFun = SumMean | SumMedian | SumQuantile Double | SumSum
+    """
+
+    data SumMean()
+    data SumMedian()
+    data SumQuantile(p: float)
+    data SumSum()
+
+
+@deriving(Read)
+union Stat:
+    """
+    data Stat = StatIdentity | StatBin BinSpec | StatDensity | StatSmooth SmoothMethod
+      | StatBoxplot | StatCount | StatSummary SummaryFun
+    """
+
+    data StatIdentity()
+    data StatBin(spec: BinSpec)
+    data StatDensity()
+    data StatSmooth(way: SmoothMethod)
+    data StatBoxplot()
+    data StatCount()
+    data StatSummary(func: SummaryFun)
+
+
+@deriving(Read)
+union Position:
+    """
+    data Position = PosIdentity | PosStack | PosDodge Double | PosJitter Double Double | PosFill
+    """
+
+    data PosIdentity()
+    data PosStack()
+    data PosDodge(gap: float)
+    data PosJitter(dx: float, dy: float)
+    data PosFill()
+
+
+@deriving(Read)
+data Layer(
+    layerData: Maybe[DataFrame],
+    layerMapping: Mapping,
+    layerGeom: Geom,
+    layerStat: Stat,
+    layerPosition: Position,
+    layerAesDef: AesDefaults,
+):
+    """
+    data Layer = Layer
+      { layerData :: Maybe DataFrame, layerMapping :: Mapping, layerGeom :: Geom, layerStat :: Stat
+      , layerPosition :: Position, layerAesDef :: AesDefaults }
+    """
+
+    __record_syntax__ = True
+
+
+def defLayer(geom: Geom) -> Layer =
+    """
+    defLayer :: Geom -> Layer
+    -- of the chart's own data
+    """
+    Layer(
+        nothing,
+        emptyMapping,
+        geom,
+        _usual_stat(geom),
+        PosIdentity(),
+        emptyAesDefaults,
+    )
+
+
+case def _usual_stat:
+    type(geom: Geom) -> Stat
+    case(GeomBar()) = StatCount()
+    case(GeomBoxplot()) = StatBoxplot()
+    case(GeomDensity()) = StatDensity()
+    case(GeomHistogram()) = StatBin(BinByCount(30))
+    case(_) = StatIdentity()
+
+
+@deriving(Read)
+union LogBase:
+    """
+    data LogBase = Base2 | BaseE | Base10
+    """
+
+    data Base2()
+    data BaseE()
+    data Base10()
+
+
+@deriving(Read)
+data Expand(expandMult: float, expandAdd: float):
+    """
+    data Expand = Expand { expandMult :: Double, expandAdd :: Double }
+    -- how much room there is at both ends of an axis
+    """
+
+    __record_syntax__ = True
+
+
+@deriving(Read)
+union BreaksSpec:
+    """
+    data BreaksSpec = BreaksNice | BreaksCount Int | BreaksAt [Double]
+    """
+
+    data BreaksNice()
+    data BreaksCount(size: int)
+    data BreaksAt(breaks: float[])
+
+
+@deriving(Read)
+data ScaleOpts(
+    scaleDomain: Maybe[(float; float)] = nothing,
+    scaleBreaks: BreaksSpec = BreaksNice(),
+    scaleLabels: Formatter = FormatDefault(),
+    scaleExpand: Expand = Expand(0.05, 0),
+    scaleClip: bool = False,
+):
+    """
+    data ScaleOpts = ScaleOpts
+      { scaleDomain :: Maybe (Double, Double), scaleBreaks :: BreaksSpec, scaleLabels :: Formatter
+      , scaleExpand :: Expand, scaleClip :: Bool }
+    """
+
+    __record_syntax__ = True
+
+
+#: defScaleOpts :: ScaleOpts
+defScaleOpts = ScaleOpts()
+
+
+@deriving(Read)
+union Scale:
+    """
+    data Scale = SLinear ScaleOpts | SLog LogBase ScaleOpts | SSqrt ScaleOpts | SReverse Scale
+      | SIdentity | SDiscrete | SColorContinuous [ColorSpec] | SColorDiscrete [ColorSpec]
+      | SColorManual [(Text, ColorSpec)]
+    """
+
+    data SLinear(opts: ScaleOpts)
+    data SLog(base: LogBase, opts: ScaleOpts)
+    data SSqrt(opts: ScaleOpts)
+    data SReverse(scale: Scale)
+    data SIdentity()
+    data SDiscrete()
+    data SColorContinuous(colors: ColorSpec[])
+    data SColorDiscrete(colors: ColorSpec[])
+    data SColorManual(table: (str; ColorSpec)[])
+
+
+@deriving(Read)
+data Scales(
+    scaleX: Scale = SLinear(defScaleOpts),
+    scaleY: Scale = SLinear(defScaleOpts),
+    scaleColor: Maybe[Scale] = nothing,
+    scaleFill: Maybe[Scale] = nothing,
+    scaleSize: Maybe[Scale] = nothing,
+):
+    """
+    data Scales = Scales { scaleX, scaleY :: Scale, scaleColor, scaleFill, scaleSize :: Maybe Scale }
+    """
+
+    __record_syntax__ = True
+
+
+#: defScales :: Scales
+defScales = Scales()
+
+
+@deriving(Read)
+union PolarAes:
+    """
+    data PolarAes = ThetaX | ThetaY
+    """
+
+    data ThetaX()
+    data ThetaY()
+
+
+@deriving(Read)
+union PolarDir:
+    """
+    data PolarDir = PolarCW | PolarCCW
+    """
+
+    data PolarCW()
+    data PolarCCW()
+
+
+@deriving(Read)
+union Coord:
+    """
+    data Coord = CoordCartesian | CoordFlip | CoordPolar PolarAes Double PolarDir
+    """
+
+    data CoordCartesian()
+    data CoordFlip()
+    data CoordPolar(theta: PolarAes, start: float, way: PolarDir)
+
+
+@deriving(Read)
+union FacetScales:
+    """
+    data FacetScales = ScalesFixed | ScalesFreeX | ScalesFreeY | ScalesFree
+    """
+
+    data ScalesFixed()
+    data ScalesFreeX()
+    data ScalesFreeY()
+    data ScalesFree()
+
+
+@deriving(Read)
+union Facet:
+    """
+    data Facet = FacetNull | FacetWrap ColumnRef (Maybe Int) (Maybe Int) FacetScales
+      | FacetGrid [ColumnRef] [ColumnRef] FacetScales
+    -- a panel for each value of a column, in so many columns and rows, or in a grid
+    """
+
+    data FacetNull()
+
+    data FacetWrap(
+        by: ColumnRef,
+        columns: Maybe[int],
+        rows: Maybe[int],
+        scales: FacetScales,
+    )
+
+    data FacetGrid(down: ColumnRef[], across: ColumnRef[], scales: FacetScales)
+
+
+def _named(*colors: Color) -> ColorSpec[] = (
+    colors
+    |> map$(NamedColor)
+    |> tuple
+)
+
+
+@deriving(Read)
+data Theme(
+    themePalette: ColorSpec[] = _named(
+        BrightBlue,
+        BrightMagenta,
+        BrightCyan,
+        BrightGreen,
+        BrightYellow,
+        BrightRed,
+        BrightWhite,
+        BrightBlack,
+    ),
+    themePieColors: ColorSpec[] = _named(
+        BrightRed,
+        BrightGreen,
+        BrightYellow,
+        BrightBlue,
+        BrightMagenta,
+        BrightCyan,
+        BrightWhite,
+        BrightBlack,
+    ),
+    themeAxisColor: ColorSpec = Hex("#aaaaaa"),
+    themeGridColor: ColorSpec = Hex("#eeeeee"),
+    themeTextColor: ColorSpec = Hex("#555555"),
+    themeBackground: ColorSpec = Hex("#ffffff"),
+    themeFontSize: float = 11,
+    themeTitleSize: float = 14,
+    themeStrokeWidth: float = 1,
+    themePxPerChar: float = 10,
+    themePxPerLine: float = 16,
+):
+    """
+    data Theme = Theme
+      { themePalette, themePieColors :: [ColorSpec], themeAxisColor, themeGridColor, themeTextColor, themeBackground :: ColorSpec
+      , themeFontSize, themeTitleSize, themeStrokeWidth, themePxPerChar, themePxPerLine :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+#: defTheme :: Theme
+defTheme = Theme()
+
+
+@deriving(Read)
+union Size:
+    """
+    data Size = SizeChars Int Int | SizePixels Int Int | SizeResponsive Double
+    -- as wide and high as so many characters or pixels, or as wide as there's
+    --  room for, with a ratio of width to height
+    """
+
+    data SizeChars(width: int, height: int)
+    data SizePixels(width: int, height: int)
+    data SizeResponsive(ratio: float)
+
+
+@deriving(Read)
+data Chart(
+    chartData: DataFrame = emptyFrame,
+    chartLayers: Layer[] = (),
+    chartScales: Scales = defScales,
+    chartCoord: Coord = CoordCartesian(),
+    chartFacet: Facet = FacetNull(),
+    chartTheme: Theme = defTheme,
+    chartTitle: Maybe[str] = nothing,
+    chartSize: Size = SizeChars(60, 20),
+):
+    """
+    data Chart = Chart
+      { chartData :: DataFrame, chartLayers :: [Layer], chartScales :: Scales, chartCoord :: Coord
+      , chartFacet :: Facet, chartTheme :: Theme, chartTitle :: Maybe Text, chartSize :: Size }
+    """
+
+    __record_syntax__ = True
+
+
+#: emptyChart :: Chart
+emptyChart = Chart()
+
+
+__all__ = [
+    "addColumn",
+    "AesDefaults",
+    "Base10",
+    "Base2",
+    "BaseE",
+    "BinByCount",
+    "BinByEdges",
+    "BinByWidth",
+    "BinSpec",
+    "BreaksAt",
+    "BreaksCount",
+    "BreaksNice",
+    "BreaksSpec",
+    "Chart",
+    "ColBool",
+    "ColCat",
+    "ColNum",
+    "ColorSpec",
+    "ColTime",
+    "Column",
+    "columnAsNum",
+    "columnAsText",
+    "columnLength",
+    "columnNames",
+    "ColumnRef",
+    "Coord",
+    "CoordCartesian",
+    "CoordFlip",
+    "CoordPolar",
+    "DataFrame",
+    "defLayer",
+    "defScaleOpts",
+    "defScales",
+    "defTheme",
+    "emptyAesDefaults",
+    "emptyChart",
+    "emptyFrame",
+    "emptyMapping",
+    "Expand",
+    "Facet",
+    "FacetGrid",
+    "FacetNull",
+    "FacetScales",
+    "FacetWrap",
+    "filterByRows",
+    "fixed",
+    "FormatComma",
+    "FormatDateTime",
+    "FormatDefault",
+    "FormatPercent",
+    "FormatPrecision",
+    "FormatScientific",
+    "FormatSI",
+    "FormatTemplate",
+    "Formatter",
+    "frameLength",
+    "fromColumns",
+    "Geom",
+    "GeomArc",
+    "GeomBar",
+    "GeomBoxplot",
+    "GeomCol",
+    "GeomDensity",
+    "GeomErrorbar",
+    "GeomHistogram",
+    "GeomLine",
+    "GeomPoint",
+    "GeomRibbon",
+    "GeomText",
+    "GeomTile",
+    "Hex",
+    "Layer",
+    "LogBase",
+    "lookupColumn",
+    "Mapping",
+    "NamedColor",
+    "pickRows",
+    "PolarAes",
+    "PolarCCW",
+    "PolarCW",
+    "PolarDir",
+    "PosDodge",
+    "PosFill",
+    "PosIdentity",
+    "Position",
+    "PosJitter",
+    "PosStack",
+    "RGB",
+    "runFormatter",
+    "Scale",
+    "ScaleOpts",
+    "Scales",
+    "ScalesFixed",
+    "ScalesFree",
+    "ScalesFreeX",
+    "ScalesFreeY",
+    "scientific",
+    "SColorContinuous",
+    "SColorDiscrete",
+    "SColorManual",
+    "SDiscrete",
+    "shortly",
+    "SIdentity",
+    "Size",
+    "SizeChars",
+    "SizePixels",
+    "SizeResponsive",
+    "SLinear",
+    "SLog",
+    "SmoothLm",
+    "SmoothLoess",
+    "SmoothMethod",
+    "SmoothMovingAvg",
+    "SReverse",
+    "SSqrt",
+    "Stat",
+    "StatBin",
+    "StatBoxplot",
+    "StatCount",
+    "StatDensity",
+    "StatIdentity",
+    "StatSmooth",
+    "StatSummary",
+    "SummaryFun",
+    "SumMean",
+    "SumMedian",
+    "SumQuantile",
+    "SumSum",
+    "textOr",
+    "Theme",
+    "ThetaX",
+    "ThetaY",
+    "uniqueText",
+]

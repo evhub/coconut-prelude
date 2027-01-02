@@ -1,0 +1,1393 @@
+"""
+Language.Haskell.Exts.ExactPrint: a program just as it was written, from its
+syntax with where everything was, and its comments.
+
+    found = parseFileContentsWithComments(defaultParseMode, text)
+    exactPrint(*found.x)      # text
+
+Only what the syntax doesn't keep is different: tabs are spaces, Unicode's
+arrows are ASCII's, pragmas are in upper case, and a fixity is a decimal number.
+
+What's changed in between has to have annotations that say where to put it: a
+node goes where its span starts, or right after what's before it, if that's
+already past there.
+"""
+
+import typing as T
+
+from prelude.Language.Haskell.Exts.Comments import Comment
+from prelude.Language.Haskell.Exts.Pretty import _WORDS, _is_operator
+from prelude.Language.Haskell.Exts.SrcLoc import (
+    SrcSpan, SrcSpanInfo, isNullSpan, mkSrcSpan, noLoc,
+)
+from prelude.Language.Haskell.Exts.Syntax import *  # NOQA (all of the syntax)
+from prelude.base.deriving import constructors_of
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, error
+
+
+type L = SrcSpanInfo
+
+
+# What a node is printed as: a list of strs, which go right after what's before
+# them, things that go to a place of their own, and nodes, which go to theirs.
+
+
+data _At(span: SrcSpan, text: str)
+
+
+data _Here(node: T.Any):
+    """A node that starts where its parent does, or right after what's before it."""
+
+
+data _Guard(ann: L, node: GuardedRhs[L], sign: str):
+    """
+    newtype GuardedAlt l
+    -- a guard, with what's between it and its expression: = or ->
+    """
+
+
+type _Piece = T.Any
+type _Pieces = T.List[_Piece]
+
+
+def exactPrint(node: T.Any, comments: Comment[]) -> str =
+    """
+    exactPrint :: ExactP ast => ast SrcSpanInfo -> [Comment] -> String
+    """
+    "".join(map(
+        .text,
+        scan(_placed$(comments), unfold(_first_of, (node, None)), _State(1, 1, 0, "")),
+    ))
+
+
+type _Stack = (_Piece; T.Any)?
+
+
+case def _first_of:
+    """The next str or _At, and what's left after it."""
+    type(stack: _Stack) -> (str | _At; _Stack)?
+    case(None) = None
+    case((piece `isinstance` (str, _At), rest)) = (piece, rest)
+    case((_Here(node), rest)) = _first_of(_pushed(_parts(node), rest))
+    case((node, rest)) = (_At(node.ann.srcInfoSpan, ""), _pushed(_parts(node), rest))
+
+
+def _pushed(pieces: _Pieces, rest: _Stack) -> _Stack =
+    reduce((stack, piece) => (piece, stack), pieces[::-1], rest)
+
+
+data _State(line: int, column: int, done: int, text: str):
+    """
+    newtype EP
+    -- where the next thing goes, how many of the comments have been printed, and
+    --  what was printed last
+    """
+
+
+def _placed(comments: Comment[], s: _State, piece: str | _At) -> _State:
+    here = s._replace(text="")
+    if piece `isinstance` str:
+        return _printed(here, piece)
+    return _printed(
+        _moved(_past_comments(comments, here, place), place), piece.text
+    ) where:
+        place = _place(piece.span)
+
+
+def _place(span: SrcSpan) -> (int; int) =
+    (span.srcSpanStartLine, span.srcSpanStartColumn)
+
+
+def _printed(s: _State, text: str) -> _State =
+    """
+    printString
+    """
+    s._replace(
+        line=s.line + text.count("\n"),
+        column=len(text) - text.rindex("\n") if "\n" in text else s.column + len(text),
+        text=s.text + text,
+    )
+
+
+def _moved(s: _State, place: (int; int)) -> _State =
+    """
+    padUntil
+    """
+    _printed(s, (
+        "\n" * (line - s.line) + " " * (column - 1) if s.line < line
+        else " " * (column - s.column)
+    )) where:
+        line, column = place
+
+
+def _past_comments(comments: Comment[], s: _State, place: (int; int)) -> _State =
+    """
+    mPrintComments
+    -- with all of the comments that come before a place
+    """
+    (
+        _past_comments(
+            comments,
+            _printed(_moved(s, _place(span)), shown)._replace(
+                line=span.srcSpanEndLine, column=span.srcSpanEndColumn, done=s.done + 1
+            ),
+            place,
+        )
+        if s.done < len(comments) and _place(comments[s.done].span) < place
+        else s
+    ) where:
+        multiline, span, text = (
+            comments[s.done]
+            if s.done < len(comments)
+            else Comment(False, mkSrcSpan(noLoc, noLoc), "")
+        )
+        shown = f"{{-{text}-}}" if multiline else f"--{text}"
+
+
+# Places of words:
+
+
+def _at(l: L, i: int, text: str) -> _At =
+    """
+    printStringAt
+    -- a word that belongs at one of a node's points
+    """
+    (
+        _At(l.srcInfoPoints[i], text) if -len(l.srcInfoPoints) <= i < len(l.srcInfoPoints)
+        else _lost(text)
+    )
+
+
+def _words(points: SrcSpan[], words: str$[]) -> _Pieces =
+    """
+    printStrs
+    """
+    [_At(at, word) for at, word in zip(points, words)]
+
+
+def _listed(points: SrcSpan[], start: str, between: str, end: str) -> _Pieces =
+    """
+    pList
+    """
+    (
+        _words(points, [start, *[between] * (len(points) - 2), end]) if len(points) > 1
+        else _lost(start)
+    )
+
+
+def _lost(word: str) -> T.NoReturn =
+    """
+    errorEP
+    """
+    error(
+        f"exactPrint: a node has nothing that says where its {word!r} is; was its"
+        + " annotation changed?"
+    )
+
+
+def _interleaved(words: _Pieces, nodes: T.Any$[]) -> _Pieces =
+    """
+    printInterleaved
+    """
+    [x for pair in zip_longest(words, nodes) for x in pair if x is not None]
+
+
+def _joined(nodes: T.Any[], words: _Pieces) -> _Pieces =
+    """
+    printInterleaved'
+    -- with a node first
+    """
+    [*nodes[:1], *_interleaved(words, nodes[1:])]
+
+
+def _merged(words: _Pieces, nodes: T.Any$[]) -> _Pieces =
+    """
+    printStreams
+    -- in the order of their places
+    """
+    sorted([*words, *nodes], key=(
+        x => _place(x.span if x `isinstance` _At else x.ann.srcInfoSpan)
+    ))
+
+
+def _bracketed(l: L, start: str, between: str, end: str, nodes: T.Any$[]) -> _Pieces =
+    """
+    bracketList
+    """
+    _interleaved(_listed(l.srcInfoPoints, start, between, end), nodes)
+
+
+def _layout(points: SrcSpan[], nodes: T.Any$[]) -> _Pieces =
+    """
+    layoutList
+    -- a block, whose braces and semicolons may not have been written
+    """
+    _merged(
+        [
+            _At(at, "" if isNullSpan(at) else word.text)
+            for at, word in zip(points, _listed(points, "{", ";", "}"))
+        ],
+        nodes,
+    )
+
+
+def _semis(points: SrcSpan[]) -> _Pieces =
+    """
+    printSemi
+    """
+    [_At(at, "" if isNullSpan(at) else ";") for at in points]
+
+
+def _some(node: Maybe[T.Any]) -> _Pieces = [node.x] if node `isinstance` Just else []
+
+
+def _quoted(quoter: str, text: str) -> _Pieces =
+    [f"[{quoter}|", text, "|]"]
+
+
+# Names:
+
+
+def _bare(name: QName[L]) -> _Pieces =
+    """
+    epQName
+    """
+    match name:
+        case Qual(_, module, inner) = [_Here(module), ".", _Here(inner)]
+        case UnQual(_, inner) = [_Here(inner)]
+        case Special(_, con) = [_Here(con)]
+
+
+def _infix(name: T.Any, bare: _Pieces) -> _Pieces =
+    """
+    epInfixQName and epInfixName
+    """
+    (
+        [_At(name.ann.srcInfoSpan, ""), *bare] if _is_operator(name)
+        else [_at(l, 0, "`"), _at(l, 1, ""), *bare, _at(l, 2, "`")]
+    ) where:
+        l = name.ann
+
+
+def _infix_name(name: T.Any) -> _Pieces =
+    _infix(
+        name,
+        [_Here(name)] if name `isinstance` (Ident, Symbol) else _bare(name),
+    )
+
+
+case def _qualified:
+    type(name: QName[L]) -> _Pieces
+    # A pattern synonym's operator has the parentheses itself.
+    case(UnQual(_, inner) if inner.ann.srcInfoPoints) = [_Here(inner)]
+    case(name if _is_operator(name)) =
+        ["(", _at(name.ann, 1, ""), *_bare(name), _at(name.ann, 2, ")")]
+    case(name) = _bare(name)
+
+
+case def _name:
+    type(name: Name[L]) -> _Pieces
+    case(Symbol(l, text) if l.srcInfoPoints) = ["(", _at(l, 1, text), _at(l, 2, ")")]
+    case(Symbol(_, text)) = [text]
+    case(Ident(_, text)) = [text]
+
+
+case def _special:
+    type(con: SpecialCon[L]) -> _Pieces
+    case(UnitCon(l)) = _words(l.srcInfoPoints, ["(", ")"])
+    case(ListCon(l)) = _words(l.srcInfoPoints, ["[", "]"])
+    case(FunCon(l)) = [_at(l, 1, "->")]
+    case(TupleCon(l, Boxed(), _)) = _listed(l.srcInfoPoints, "(", ",", ")")
+    case(TupleCon(l, _, _)) = _listed(l.srcInfoPoints, "(#", ",", "#)")
+    case(Cons(_)) = [":"]
+    case(UnboxedSingleCon(l)) = _words(l.srcInfoPoints, ["(#", "#)"])
+    case(ExprHole(_)) = ["_"]
+
+
+case def _implicit:
+    type(name: IPName[L]) -> _Pieces
+    case(IPDup(_, text)) = ["?" + text]
+    case(IPLin(_, text)) = ["%" + text]
+
+
+# Modules:
+
+
+case def _module:
+    type(node: AnyModule[L]) -> _Pieces
+    case(Module(l, head, pragmas, imports, decls)) =
+        [
+            *_layout(start, pragmas),
+            *_some(head),
+            *_layout(rest, [*imports, *_apart(decls)]),
+        ] where:
+            start, rest = _start_of(l, pragmas)
+    case(XmlPage(l, _, pragmas, name, attrs, attr, children)) =
+        [*_layout(start, pragmas), *_tag(rest, name, attrs, attr, children)] where:
+            start, rest = _start_of(l, pragmas)
+    case(XmlHybrid(l, head, pragmas, imports, decls, name, attrs, attr, children)) =
+        [
+            *_layout(start, pragmas),
+            *_some(head),
+            *_layout(rest[:-5], [*imports, *_apart(decls)]),
+            *_tag(rest[-5:], name, attrs, attr, children),
+        ] where:
+            start, rest = _start_of(l, pragmas)
+
+
+def _start_of(l: L, pragmas: T.Any[]) -> (SrcSpan[]; SrcSpan[]) =
+    """A module's points up to the end of its pragmas, and those after them."""
+    (l.srcInfoPoints[:n], l.srcInfoPoints[n:]) where:
+        n = max(len(pragmas) + 1, 2)
+
+
+case def _apart_from:
+    type(decl: T.Any) -> T.Any[]
+    case(FunBind(_, matches)) = [FunBind(m.ann, [m]) for m in matches]
+    case(ClsDecl(_, FunBind(_, matches))) =
+        [ClsDecl(m.ann, FunBind(m.ann, [m])) for m in matches]
+    case(InsDecl(_, FunBind(_, matches))) =
+        [InsDecl(m.ann, FunBind(m.ann, [m])) for m in matches]
+    case(decl) = [decl]
+
+
+def _apart(decls: T.Any[]) -> T.Any[] =
+    """
+    sepFunBinds
+    -- with each clause of a function on its own, since there are semicolons
+    --  between them
+    """
+    [part for decl in decls for part in _apart_from(decl)]
+
+
+def _head(l: L, node: ModuleHead[L]) -> _Pieces =
+    [
+        "module",
+        node.module,
+        *_some(node.warning),
+        *_some(node.exports),
+        _at(l, 1, "where"),
+    ]
+
+
+case def _export:
+    type(node: ExportSpec[L]) -> _Pieces
+    case(EVar(_, name)) = [name]
+    case(EAbs(_, space, name)) = [space, name]
+    case(EThingWith(l, EWildcard(w, n), name, names)) = [
+        _Here(name),
+        *_bracketed(
+            l, "(", ",", ")", [*names[:n], VarName(w, Ident(w, "..")), *names[n:]]
+        ),
+    ]
+    case(EThingWith(l, _, name, names)) = [
+        _Here(name),
+        *_bracketed(l, "(", ",", ")", names),
+    ]
+    case(EModuleContents(_, module)) = ["module", module]
+
+
+def _import_list(l: L, node: ImportSpecList[L]) -> _Pieces =
+    [
+        *(["hiding"] if node.hiding else []),
+        *_interleaved(
+            _listed(l.srcInfoPoints[1 if node.hiding else 0 :], "(", ",", ")"),
+            node.specs,
+        ),
+    ]
+
+
+case def _import_spec:
+    type(node: ImportSpec[L]) -> _Pieces
+    case(IVar(_, name)) = [name]
+    case(IAbs(_, space, name)) = [space, name]
+    case(IThingAll(l, name)) = [_Here(name), *_words(l.srcInfoPoints, ["(", "..", ")"])]
+    case(IThingWith(l, name, names)) = [
+        _Here(name),
+        *_bracketed(l, "(", ",", ")", names),
+    ]
+
+
+def _import(l: L, node: ImportDecl[L]) -> _Pieces =
+    [
+        "import",
+        *_words(points, before),
+        node.importModule,
+        *_words(points[len(before) :], ["qualified"] if late else []),
+        *(
+            [
+                _at(l, 1 + len(before) + (1 if late else 0), "as"),
+                node.importAs.x,
+            ] if node.importAs `isinstance` Just else []
+        ),
+        *_some(node.importSpecs),
+    ] where:
+        points = l.srcInfoPoints[1:]
+        first = [
+            *(["{-# SOURCE", "#-}"] if node.importSrc else []),
+            *(["safe"] if node.importSafe else []),
+        ]
+        # It can also come after the module's name:
+        module = node.importModule.ann.srcInfoSpan
+        late = node.importQualified and len(points) > len(first) and (
+            0 < module.srcSpanEndLine
+            and (module.srcSpanEndLine, module.srcSpanEndColumn) <= _place(
+                points[len(first)]
+            )
+        )
+        before = [
+            *first,
+            *(["qualified"] if node.importQualified and not late else []),
+            *([show(node.importPkg.x)] if node.importPkg `isinstance` Just else []),
+        ]
+
+
+case def _module_pragma:
+    type(node: ModulePragma[L]) -> _Pieces
+    case(LanguagePragma(l, names)) = _interleaved(
+        _words(
+            points, ["{-# LANGUAGE", *[","] * n, *[""] * (len(points) - n - 2), "#-}"]
+        ),
+        names,
+    ) where:
+        points = l.srcInfoPoints
+        n = len(names) - 1
+    case(OptionsPragma(l, tool, options)) = _listed(l.srcInfoPoints, (
+        "{-# OPTIONS"
+        + (
+            f"_{tool.x.text if tool.x `isinstance` UnknownTool else show(tool.x)}"
+            if tool `isinstance` Just
+            else ""
+        )
+        + ("" if options.startswith("\n") else " ")
+        + options
+    ), "", "#-}")
+    case(AnnModulePragma(l, annotation)) = ["{-# ANN", annotation, _at(l, 1, "#-}")]
+
+
+case def _warning:
+    type(node: WarningText[L]) -> _Pieces
+    case(DeprText(l, text)) = _words(
+        l.srcInfoPoints, ["{-# DEPRECATED", show(text), "#-}"]
+    )
+    case(WarnText(l, text)) = _words(l.srcInfoPoints, ["{-# WARNING", show(text), "#-}"])
+
+
+# Declarations:
+
+
+case def _decl:
+    type(node: Decl[L]) -> _Pieces
+    case(TypeDecl(l, head, typ)) = ["type", head, _at(l, 1, "="), typ]
+    case(TypeFamDecl(l, head, result, injectivity)) =
+        ["type", _at(l, 1, "family"), head, *_some(result), *_some(injectivity)]
+    case(ClosedTypeFamDecl(l, head, result, injectivity, equations)) = [
+        "type",
+        _at(l, 1, "family"),
+        head,
+        *_some(result),
+        *_some(injectivity),
+        _at(l, 2, "where"),
+        *equations,
+    ]
+    case(DataDecl(l, new, context, head, cons, derivings)) = [
+        _Here(new), *_some(context), head, *_cons(l.srcInfoPoints, cons), *derivings
+    ]
+    case(GDataDecl(l, new, context, head, kind, cons, derivings)) =
+        [_Here(new), *_some(context), head, *_gadt(l, 0, kind, cons, derivings)]
+    case(DataFamDecl(l, context, head, result)) =
+        ["data", _at(l, 1, "family"), *_some(context), head, *_some(result)]
+    case(TypeInsDecl(l, left, right)) =
+        ["type", _at(l, 1, "instance"), left, _at(l, 2, "="), right]
+    case(DataInsDecl(l, new, typ, cons, derivings)) = [
+        _Here(new),
+        _at(l, 0, "instance"),
+        typ,
+        *_cons(l.srcInfoPoints[1:], cons),
+        *derivings,
+    ]
+    case(GDataInsDecl(l, new, typ, kind, cons, derivings)) =
+        [_Here(new), _at(l, 0, "instance"), typ, *_gadt(l, 1, kind, cons, derivings)]
+    case(ClassDecl(l, context, head, deps, decls)) = [
+        "class",
+        *_some(context),
+        head,
+        *_interleaved(_words(l.srcInfoPoints[1:], ["|", *[","] * (n - 1)][:n]), deps),
+        *_where(l, 1 + n, decls),
+    ] where:
+        n = len(deps)
+    case(InstDecl(l, overlap, rule, decls)) =
+        ["instance", *_some(overlap), rule, *_where(l, 1, decls)]
+    case(DerivDecl(l, strategy, overlap, rule)) =
+        ["deriving", *_some(strategy), _at(l, 1, "instance"), *_some(overlap), rule]
+    case(InfixDecl(l, assoc, precedence, ops)) = [
+        _Here(assoc),
+        *_words(l.srcInfoPoints, digits),
+        *_joined(ops, _words(l.srcInfoPoints[len(digits) :], cycle([","]))),
+    ] where:
+        digits = [str(precedence.x)] if precedence `isinstance` Just else []
+    case(DefaultDecl(l, types)) =
+        ["default", *_interleaved(_listed(l.srcInfoPoints[1:], "(", ",", ")"), types)]
+    case(SpliceDecl(_, exp)) = [_Here(exp)]
+    case(TSpliceDecl(_, exp)) = [_Here(exp)]
+    case(TypeSig(l, names, typ)) = [*_names(l.srcInfoPoints, names, "::"), typ]
+    case(FunBind(_, matches)) = [*matches]
+    case(PatBind(l, pat, rhs, binds)) = [_Here(pat), rhs, *_binds(l, binds)]
+    case(node) = _other_decl(node)
+
+
+case def _other_decl:
+    type(node: Decl[L]) -> _Pieces
+    case(PatSynSig(l, names, vars_, context, vars2, context2, typ)) = [
+        "pattern",
+        *_names(l.srcInfoPoints[1 : n + 1], names, "::"),
+        *_forall(l, n + 1, vars_),
+        *_some(context),
+        # The parser doesn't keep where these words were.
+        *([" forall", *vars2.x, "."] if vars2 `isinstance` Just else []),
+        *_some(context2),
+        typ,
+    ] where:
+        n = len(names)
+    case(PatSyn(l, left, right, direction)) = [
+        "pattern",
+        left,
+        _at(l, 1, "=" if direction `isinstance` ImplicitBidirectional else "<-"),
+        right,
+        *(
+            [
+                _at(direction.ann, 0, "where"),
+                *_layout(direction.ann.srcInfoPoints[1:], _apart(direction.decls)),
+            ] if direction `isinstance` ExplicitBidirectional else []
+        ),
+    ]
+    case(ForImp(l, conv, safety, entity, name, typ)) =
+        [
+            "foreign",
+            _at(l, 1, "import"),
+            conv,
+            *_some(safety),
+            *_foreign(l, entity, name, typ),
+        ]
+    case(ForExp(l, conv, entity, name, typ)) =
+        ["foreign", _at(l, 1, "export"), conv, *_foreign(l, entity, name, typ)]
+    case(RulePragmaDecl(l, rules)) = ["{-# RULES", *rules, _at(l, 1, "#-}")]
+    case(DeprPragmaDecl(l, warnings)) = ["{-# DEPRECATED", *_warnings(l, warnings)]
+    case(WarnPragmaDecl(l, warnings)) = ["{-# WARNING", *_warnings(l, warnings)]
+    case(InlineSig(l, inline, activation, name)) = [
+        "{-# INLINE" if inline else "{-# NOINLINE",
+        *_some(activation),
+        name,
+        _at(l, 1, "#-}"),
+    ]
+    case(InlineConlikeSig(l, activation, name)) =
+        ["{-# INLINE CONLIKE", *_some(activation), name, _at(l, 1, "#-}")]
+    case(SpecSig(l, activation, name, types)) =
+        ["{-# SPECIALISE", *_specialised(l, activation, name, types)]
+    case(SpecInlineSig(l, inline, activation, name, types)) = [
+        "{-# SPECIALISE " + ("INLINE" if inline else "NOINLINE"),
+        *_specialised(l, activation, name, types),
+    ]
+    case(InstSig(l, rule)) =
+        ["{-# SPECIALISE", _at(l, 1, "instance"), rule, _at(l, 2, "#-}")]
+    case(AnnPragma(l, annotation)) = ["{-# ANN", annotation, _at(l, 1, "#-}")]
+    case(MinimalPragma(l, formula)) = ["{-# MINIMAL", *_some(formula), _at(l, 1, "#-}")]
+    case(RoleAnnotDecl(l, name, roles)) = ["type", _at(l, 1, "role"), name, *roles]
+    case(CompletePragma(l, names, typ)) = [
+        "{-# COMPLETE",
+        *_joined(names, _words(l.srcInfoPoints[1:n], cycle([","]))),
+        *([_at(l, n, "::"), typ.x] if typ `isinstance` Just else []),
+        _at(l, -1, "#-}"),
+    ] where:
+        n = len(names)
+    case(node) = error(f"exactPrint: {show(node)} isn't a declaration")
+
+
+def _cons(points: SrcSpan[], cons: T.Any[]) -> _Pieces =
+    _interleaved(_words(points, ["="] :: cycle(["|"])), cons)
+
+
+def _gadt(
+    l: L,
+    i: int,
+    kind: Maybe[T.Any],
+    cons: T.Any[],
+    derivings: T.Any[],
+) -> _Pieces =
+    """What comes after a data type's head, from one of its points."""
+    [
+        *([_at(l, i, "::"), kind.x] if kind `isinstance` Just else []),
+        _at(l, j, "where"),
+        *_layout(l.srcInfoPoints[j + 1 :], cons),
+        *derivings,
+    ] where:
+        j = i + 1 if kind `isinstance` Just else i
+
+
+def _where(l: L, i: int, decls: Maybe[T.Any[]]) -> _Pieces = (
+    [_at(l, i, "where"), *_layout(l.srcInfoPoints[i + 1 :], _apart(decls.x))]
+    if decls `isinstance` Just
+    else []
+)
+
+
+def _binds(l: L, binds: Maybe[Binds[L]]) -> _Pieces =
+    [_at(l, -1, "where"), binds.x] if binds `isinstance` Just else []
+
+
+def _names(points: SrcSpan[], names: T.Any[], end: str) -> _Pieces =
+    """Names with commas between them, and something after them."""
+    _joined(names, _words(points, [*[","] * (len(points) - 1), end]))
+
+
+def _forall(l: L, i: int, vars_: Maybe[T.Any[]]) -> _Pieces = (
+    [_at(l, i, "forall"), *vars_.x, _at(l, i + 1, ".")]
+    if vars_ `isinstance` Just
+    else []
+)
+
+
+def _foreign(l: L, entity: T.Any, name: T.Any, typ: T.Any) -> _Pieces =
+    [
+        *_words(l.srcInfoPoints[2:], quoted),
+        name,
+        _at(l, 2 + len(quoted), "::"),
+        typ,
+    ] where:
+        quoted = [show(entity.x)] if entity `isinstance` Just else []
+
+
+def _warnings(l: L, warnings: T.Any[]) -> _Pieces =
+    """
+    printWarndeprs
+    """
+    [
+        *[
+            piece
+            for start, (names, why) in zip(starts, warnings)
+            for piece in _joined(
+                names,
+                _words(
+                    l.srcInfoPoints[start:], [*[","] * (len(names) - 1), show(why)]
+                ),
+            )
+        ],
+        _at(l, -1, "#-}"),
+    ] where:
+        starts = [*scan((+), [max(1, len(names)) for names, _ in warnings], 1)]
+
+
+def _specialised(
+    l: L,
+    activation: Maybe[T.Any],
+    name: T.Any,
+    types: T.Any[],
+) -> _Pieces =
+    [
+        *_some(activation),
+        name,
+        *_interleaved(_listed(l.srcInfoPoints[1:], "::", ",", "#-}"), types),
+    ]
+
+
+case def _annotation:
+    type(node: Annotation[L]) -> _Pieces
+    case(Ann(_, name, exp)) = [_Here(name), exp]
+    case(TypeAnn(_, name, exp)) = ["type", name, exp]
+    case(ModuleAnn(_, exp)) = ["module", exp]
+
+
+case def _formula:
+    type(node: BooleanFormula[L]) -> _Pieces
+    case(VarFormula(_, name)) = [name]
+    case(AndFormula(l, formulas)) =
+        _merged(_words(l.srcInfoPoints, cycle([","])), formulas)
+    case(OrFormula(l, formulas)) = _merged(
+        _words(l.srcInfoPoints, cycle(["|"])), formulas
+    )
+    case(ParenFormula(l, formula)) = ["(", formula, _at(l, 1, ")")]
+
+
+def _equation(l: L, node: TypeEqn[L]) -> _Pieces = [
+    node.left,
+    _at(l, 0, "="),
+    node.right,
+]
+
+
+def _injectivity(l: L, node: InjectivityInfo[L]) -> _Pieces =
+    ["|", node.result, _at(l, 1, "->"), *node.vars]
+
+
+case def _result:
+    type(node: ResultSig[L]) -> _Pieces
+    case(KindSig(_, kind)) = ["::", kind]
+    case(TyVarSig(_, var)) = ["=", var]
+
+
+case def _decl_head:
+    type(node: DeclHead[L]) -> _Pieces
+    case(DHead(l, name) if l.srcInfoPoints) = ["(", name, _at(l, 2, ")")]
+    case(DHead(_, name)) = [_Here(name)]
+    case(DHInfix(_, left, name)) = [_Here(left), *_infix_name(name)]
+    case(DHParen(l, head)) = ["(", head, _at(l, 1, ")")]
+    case(DHApp(_, head, var)) = [_Here(head), var]
+
+
+case def _rule:
+    type(node: InstRule[L]) -> _Pieces
+    case(IRule(l, vars_, context, head)) = [*_forall(l, 0, vars_), *_some(context), head]
+    case(IParen(l, rule)) = ["(", rule, _at(l, 1, ")")]
+
+
+case def _inst_head:
+    type(node: InstHead[L]) -> _Pieces
+    case(IHCon(_, name)) = [name]
+    case(IHInfix(_, left, name)) = [left, *_infix_name(name)]
+    case(IHParen(l, head)) = ["(", head, _at(l, 1, ")")]
+    case(IHApp(_, head, arg)) = [head, arg]
+
+
+def _deriving(l: L, node: Deriving[L]) -> _Pieces =
+    ["deriving", *([] if late else strategy), *rules, *(strategy if late else [])] where:
+        strategy = _some(node.strategy)
+        late = any(map((. `isinstance` DerivVia), strategy))
+        points = l.srcInfoPoints[1:]
+        rules = (
+            _interleaved(_listed(points, "(", ",", ")"), node.rules) if points
+            else [*node.rules]
+        )
+
+
+case def _class_decl:
+    type(node: AnyClassDecl[L]) -> _Pieces
+    case(ClsDecl(_, decl)) = [_Here(decl)]
+    case(ClsDataFam(l, context, head, result)) =
+        [
+            "data",
+            *_words(l.srcInfoPoints[1:], ["family"]),
+            *_some(context),
+            head,
+            *_some(result),
+        ]
+    case(ClsTyFam(l, head, result, injectivity)) = [
+        "type",
+        *_words(l.srcInfoPoints[1:], ["family"]),
+        head,
+        *_some(result),
+        *_some(injectivity),
+    ]
+    case(ClsTyDef(l, equation)) =
+        ["type", *_words(l.srcInfoPoints[1:], ["instance"]), equation]
+    case(ClsDefSig(l, name, typ)) = ["default", name, _at(l, 1, "::"), typ]
+
+
+case def _inst_decl:
+    type(node: AnyInstDecl[L]) -> _Pieces
+    case(InsDecl(_, decl)) = [_Here(decl)]
+    case(InsType(l, left, right)) = ["type", left, _at(l, 1, "="), right]
+    case(InsData(l, new, typ, cons, derivings)) =
+        [_Here(new), typ, *_cons(l.srcInfoPoints, cons), *derivings]
+    case(InsGData(l, new, typ, kind, cons, derivings)) =
+        [_Here(new), typ, *_gadt(l, 0, kind, cons, derivings)]
+
+
+def _fun_dep(l: L, node: FunDep[L]) -> _Pieces =
+    [*node.vars, _at(l, 0, "->"), *node.determined]
+
+
+def _qual_con(l: L, node: QualConDecl[L]) -> _Pieces =
+    [*_forall(l, 0, node.vars), *_some(node.context), node.con]
+
+
+case def _con:
+    type(node: AnyConDecl[L]) -> _Pieces
+    # Nothing says where its parentheses are, but it always has them.
+    case(ConDecl(_, Symbol(l, text), types) if not l.srcInfoPoints) =
+        [f"({text})", *types]
+    case(ConDecl(_, name, types)) = [_Here(name), *types]
+    case(InfixConDecl(_, left, name, right)) = [_Here(left), *_infix_name(name), right]
+    case(RecDecl(l, name, fields)) = [_Here(name), *_bracketed(l, "{", ",", "}", fields)]
+
+
+def _gadt_con(l: L, node: GadtDecl[L]) -> _Pieces =
+    match node.fields:
+        case Just(fields) = [
+            _Here(node.name),
+            _at(l, 0, "::"),
+            *_some(node.context),
+            _at(l, 1, "{"),
+            *_joined(fields, _words(l.srcInfoPoints[4:], cycle([","]))),
+            _at(l, 2, "}"),
+            _at(l, 3, "->"),
+            node.typ,
+        ]
+        case Nothing() = [_Here(node.name), _at(l, 0, "::"), node.typ]
+
+
+def _field(l: L, node: FieldDecl[L]) -> _Pieces =
+    [*_names(l.srcInfoPoints, node.names, "::"), node.typ]
+
+
+case def _unpack:
+    type(node: Unpackedness[L]) -> _Pieces
+    case(Unpack(l)) = ["{-# UNPACK", _at(l, 1, "#-}")]
+    case(NoUnpack(l)) = ["{-# NOUNPACK", _at(l, 1, "#-}")]
+    case(NoUnpackPragma(_)) = []
+
+
+case def _match:
+    type(node: AnyMatch[L]) -> _Pieces
+    case(Match(l, name, pats, rhs, binds)) = [
+        *_words(l.srcInfoPoints[:n], cycle(["("])),
+        name,
+        *_merged(_words(l.srcInfoPoints[n : 2 * n], cycle([")"])), pats),
+        rhs,
+        *_binds(l, binds),
+    ] where:
+        n = len(l.srcInfoPoints) // 2
+    case(InfixMatch(l, left, name, pats, rhs, binds)) = [
+        *_words(l.srcInfoPoints[:n], cycle(["("])),
+        left,
+        *_infix_name(name),
+        *_joined(pats, _words(l.srcInfoPoints[n : 2 * n], cycle([")"]))),
+        rhs,
+        *_binds(l, binds),
+    ] where:
+        n = len(l.srcInfoPoints) // 2
+
+
+def _rewrite(l: L, node: Rule[L]) -> _Pieces =
+    [
+        show(node[1]),
+        *_some(node[2]),
+        *_forall(l, 1, node[3]),
+        node[4],
+        _at(l, -1, "="),
+        node[5],
+    ]
+
+
+case def _rule_var:
+    type(node: AnyRuleVar[L]) -> _Pieces
+    case(RuleVar(_, name)) = [_Here(name)]
+    case(TypedRuleVar(l, name, typ)) = ["(", name, _at(l, 1, "::"), typ, _at(l, 2, ")")]
+
+
+case def _activation:
+    type(node: Activation[L]) -> _Pieces
+    case(ActiveFrom(l, n)) = _words(l.srcInfoPoints, ["[", str(n), "]"])
+    case(ActiveUntil(l, n)) = _words(l.srcInfoPoints, ["[", "~", str(n), "]"])
+
+
+# Types:
+
+
+case def _type:
+    type(node: Type[L]) -> _Pieces
+    case(TyForall(l, vars_, context, typ)) = [
+        *_forall(l, 0, vars_),
+        *_some(context),
+        typ,
+    ]
+    case(TyStar(_)) = ["*"]
+    case(TyFun(l, arg, result)) = [_Here(arg), _at(l, 0, "->"), result]
+    case(TyTuple(l, boxed, types)) = _tuple(l, boxed, types)
+    case(TyUnboxedSum(l, types)) = _bracketed(l, "(#", "|", "#)", types)
+    case(TyList(l, typ)) = ["[", typ, _at(l, 1, "]")]
+    case(TyParArray(l, typ)) = ["[:", typ, _at(l, 1, ":]")]
+    case(TyApp(_, func, arg)) = [_Here(func), arg]
+    case(TyVar(_, name)) = [_Here(name)]
+    case(TyCon(_, name)) = [_Here(name)]
+    case(TyParen(l, typ)) = ["(", typ, _at(l, 1, ")")]
+    case(TyInfix(_, left, op, right)) = [_Here(left), _Here(op), right]
+    case(TyKind(l, typ, kind)) = ["(", typ, _at(l, 1, "::"), kind, _at(l, 2, ")")]
+    case(TyPromoted(_, promoted)) = [promoted]
+    case(TyEquals(l, left, right)) = [left, _at(l, 0, "~"), right]
+    case(TySplice(_, splice)) = [_Here(splice)]
+    case(TyBang(_, bang, unpack, typ)) = [unpack, bang, typ]
+    case(TyWildCard(_, name)) = ["_", *_some(name)]
+    case(TyQuasiQuote(_, quoter, quoted)) = _quoted(quoter, quoted)
+
+
+case def _type_operator:
+    type(node: MaybePromotedName[L]) -> _Pieces
+    case(PromotedName(l, name)) = [_at(l, 0, "'"), *_infix_name(name)]
+    case(UnpromotedName(_, name)) = _infix_name(name)
+
+
+case def _promoted:
+    type(node: Promoted[L]) -> _Pieces
+    case(PromotedInteger(_, _, raw)) = [raw]
+    case(PromotedString(_, _, raw)) = [f'"{raw}"']
+    case(PromotedCon(l, quoted, name)) =
+        [*([_at(l, 0, "'")] if quoted else []), _Here(name)]
+    case(PromotedList(l, quoted, types)) =
+        _bracketed(l, "'[" if quoted else "[", ",", "]", types)
+    case(PromotedTuple(l, types)) = _bracketed(l, "'(", ",", ")", types)
+    case(PromotedUnit(l)) = ["(", _at(l, 1, ")")]
+
+
+case def _type_var:
+    type(node: TyVarBind[L]) -> _Pieces
+    case(KindedVar(l, name, kind)) = ["(", name, _at(l, 1, "::"), kind, _at(l, 2, ")")]
+    case(UnkindedVar(l, name) if l.srcInfoPoints) = ["(", name, _at(l, 2, ")")]
+    case(UnkindedVar(_, name)) = [name]
+
+
+case def _context:
+    type(node: Context[L]) -> _Pieces
+    case(CxSingle(l, asst)) = [_Here(asst), _at(l, -1, "=>")]
+    case(CxEmpty(l)) = _words(l.srcInfoPoints, ["(", ")", "=>"])
+    case(CxTuple(l, assts)) = [
+        *_interleaved(_listed(l.srcInfoPoints[:-1], "(", ",", ")"), assts),
+        _at(l, -1, "=>"),
+    ]
+
+
+case def _asst:
+    type(node: Asst[L]) -> _Pieces
+    case(TypeA(_, typ)) = [_Here(typ)]
+    case(IParam(l, name, typ)) = [_Here(name), _at(l, 0, "::"), typ]
+    case(ParenA(l, asst)) = ["(", asst, _at(l, 1, ")")]
+
+
+# Expressions:
+
+
+def _tuple(l: L, boxed: AnyBoxed, nodes: T.Any[]) -> _Pieces =
+    _bracketed(l, "(" if b else "(#", ",", ")" if b else "#)", nodes) where:
+        b = boxed `isinstance` Boxed
+
+
+def _sum(l: L, before: int, node: T.Any) -> _Pieces =
+    """
+    unboxedSumEP
+    """
+    [*words[: before + 1], node, *words[before + 1 :]] where:
+        words = _listed(l.srcInfoPoints, "(#", "|", "#)")
+
+
+def _tag(
+    points: SrcSpan[],
+    name: T.Any,
+    attrs: T.Any[],
+    attr: Maybe[T.Any],
+    children: T.Any[],
+) -> _Pieces =
+    """An XML element, which may have a semicolon that isn't there before its end."""
+    [
+        _At(points[0], "<"),
+        name,
+        *attrs,
+        *_some(attr),
+        _At(points[1], ">"),
+        *children,
+        *_semis(points[2:-3]),
+        _At(points[-3], "</"),
+        _At(points[-2], ""),
+        _Here(name),
+        _At(points[-1], ">"),
+    ]
+
+
+def _empty_tag(l: L, name: T.Any, attrs: T.Any[], attr: Maybe[T.Any]) -> _Pieces =
+    ["<", name, *attrs, *_some(attr), _at(l, 1, "/>")]
+
+
+case def _literal:
+    type(node: Literal[L]) -> _Pieces
+    case(Char(_, _, raw)) = [f"'{raw}'"]
+    case(String(_, _, raw)) = [f'"{raw}"']
+    case(Int(_, _, raw)) = [raw]
+    case(Frac(_, _, raw)) = [raw]
+    case(PrimInt(_, _, raw)) = [raw + "#"]
+    case(PrimWord(_, _, raw)) = [raw + "##"]
+    case(PrimFloat(_, _, raw)) = [raw + "#"]
+    case(PrimDouble(_, _, raw)) = [raw + "##"]
+    case(PrimChar(_, _, raw)) = [f"'{raw}'#"]
+    case(PrimString(_, _, raw)) = [f'"{raw}"#']
+
+
+case def _exp:
+    type(node: Exp[L]) -> _Pieces
+    case(Var(_, name)) = [_Here(name)]
+    case(Con(_, name)) = [_Here(name)]
+    case(Lit(_, literal)) = [_Here(literal)]
+    case(App(_, func, arg)) = [_Here(func), arg]
+    case(InfixApp(_, left, op, right)) = [_Here(left), op, right]
+    case(Paren(l, exp)) = ["(", exp, _at(l, 1, ")")]
+    case(NegApp(_, exp)) = ["-", exp]
+    case(Lambda(l, pats, exp)) = ["\\", *pats, _at(l, 1, "->"), exp]
+    case(Let(l, binds, exp)) = ["let", binds, _at(l, 1, "in"), exp]
+    case(If(l, cond, yes, no)) = [
+        "if",
+        cond,
+        *_semis(points[1:then]),
+        _at(l, then, "then"),
+        yes,
+        *_semis(points[then + 1 : -1]),
+        _at(l, -1, "else"),
+        no,
+    ] where:
+        points = l.srcInfoPoints
+        # There can be a semicolon before it, which isn't four characters.
+        then = 1 if len(points) < 4 or _width(points[1]) == 4 else 2
+    case(MultiIf(l, guards)) =
+        ["if", *_layout(l.srcInfoPoints[1:], [_Guard(g.ann, g, "->") for g in guards])]
+    case(Case(l, exp, alts)) =
+        ["case", exp, _at(l, 1, "of"), *_layout(l.srcInfoPoints[2:], alts)]
+    case(LCase(l, alts)) = ["\\", _at(l, 1, "case"), *_layout(l.srcInfoPoints[2:], alts)]
+    case(Do(l, stmts)) = ["do", *_layout(l.srcInfoPoints[1:], stmts)]
+    case(MDo(l, stmts)) = ["mdo", *_layout(l.srcInfoPoints[1:], stmts)]
+    case(Tuple(l, boxed, exps)) = _tuple(l, boxed, exps)
+    case(TupleSection(l, boxed, exps)) =
+        _tuple(l, boxed, [e.x if e `isinstance` Just else "" for e in exps])
+    case(UnboxedSum(l, before, _, exp)) = _sum(l, before, exp)
+    case(LeftSection(l, exp, op)) = ["(", exp, op, _at(l, 1, ")")]
+    case(RightSection(l, op, exp)) = ["(", op, exp, _at(l, 1, ")")]
+    case(RecConstr(l, name, updates)) = [
+        _Here(name),
+        *_bracketed(l, "{", ",", "}", updates),
+    ]
+    case(RecUpdate(l, exp, updates)) = [
+        _Here(exp),
+        *_bracketed(l, "{", ",", "}", updates),
+    ]
+    case(ExpTypeSig(l, exp, typ)) = [_Here(exp), _at(l, 0, "::"), typ]
+    case(node) = _list_exp(node)
+
+
+def _width(span: SrcSpan) -> int = (
+    span.srcSpanEndColumn - span.srcSpanStartColumn
+    if span.srcSpanEndLine == span.srcSpanStartLine
+    else -1
+)
+
+
+case def _list_exp:
+    type(node: Exp[L]) -> _Pieces
+    case(List(l, exps)) = _bracketed(l, "[", ",", "]", exps)
+    case(ParArray(l, exps)) = _bracketed(l, "[:", ",", ":]", exps)
+    case(EnumFrom(l, a)) = ["[", a, _at(l, 1, ".."), _at(l, 2, "]")]
+    case(EnumFromTo(l, a, z)) = ["[", a, _at(l, 1, ".."), z, _at(l, 2, "]")]
+    case(EnumFromThen(l, a, b)) =
+        ["[", a, _at(l, 1, ","), b, _at(l, 2, ".."), _at(l, 3, "]")]
+    case(EnumFromThenTo(l, a, b, z)) =
+        ["[", a, _at(l, 1, ","), b, _at(l, 2, ".."), z, _at(l, 3, "]")]
+    case(ParArrayFromTo(l, a, z)) = ["[:", a, _at(l, 1, ".."), z, _at(l, 2, ":]")]
+    case(ParArrayFromThenTo(l, a, b, z)) =
+        ["[:", a, _at(l, 1, ","), b, _at(l, 2, ".."), z, _at(l, 3, ":]")]
+    case(ListComp(l, exp, stmts)) =
+        ["[", exp, *_interleaved(_listed(l.srcInfoPoints[1:], "|", ",", "]"), stmts)]
+    case(ParComp(l, exp, branches)) = ["[", exp, *_branches(l, branches, "]")]
+    case(ParArrayComp(l, exp, branches)) = ["[:", exp, *_branches(l, branches, ":]")]
+    case(node) = _special_exp(node)
+
+
+def _branches(l: L, branches: T.Any[][], end: str) -> _Pieces =
+    _interleaved(
+        _words(l.srcInfoPoints[1:], [
+            *[
+                "|" if i == 0 else ","
+                for branch in branches
+                for i, _ in enumerate(branch)
+            ],
+            end,
+        ]),
+        flatten(branches),
+    )
+
+
+case def _special_exp:
+    type(node: Exp[L]) -> _Pieces
+    case(OverloadedLabel(_, name)) = ["#" + name]
+    case(IPVar(_, name)) = [_Here(name)]
+    case(TypeApp(_, typ)) = ["@", _Here(typ)]
+    case(VarQuote(_, name)) = ["'", name]
+    case(TypQuote(_, name)) = ["''", name]
+    case(BracketExp(_, bracket)) = [_Here(bracket)]
+    case(SpliceExp(_, splice)) = [_Here(splice)]
+    case(QuasiQuote(_, quoter, quoted)) = _quoted(quoter, quoted)
+    case(XTag(l, name, attrs, attr, children)) =
+        _tag(l.srcInfoPoints, name, attrs, attr, children)
+    case(XETag(l, name, attrs, attr)) = _empty_tag(l, name, attrs, attr)
+    case(XPcdata(_, text)) = [text]
+    case(XExpTag(l, exp)) = ["<%", exp, _at(l, 1, "%>")]
+    case(XChildTag(l, children)) = [
+        "<%>",
+        *children,
+        *_semis(l.srcInfoPoints[1:-2]),
+        _at(l, -2, "</"),
+        _at(l, -1, "%>"),
+    ]
+    case(CorePragma(l, name, exp)) = [f"{{-# CORE {show(name)}", _at(l, 1, "#-}"), exp]
+    case(SCCPragma(l, name, exp)) = [f"{{-# SCC {show(name)}", _at(l, 1, "#-}"), exp]
+    case(GenPragma(l, name, start, end, exp)) = [
+        *_words(l.srcInfoPoints, [
+            "{-# GENERATED",
+            show(name),
+            str(start[0]),
+            ":",
+            str(start[1]),
+            "-",
+            str(end[0]),
+            ":",
+            str(end[1]),
+            "#-}",
+        ]),
+        exp,
+    ]
+    case(Proc(l, pat, exp)) = ["proc", pat, _at(l, 1, "->"), exp]
+    case(LeftArrApp(l, left, right)) = [_Here(left), _at(l, 0, "-<"), right]
+    case(RightArrApp(l, left, right)) = [_Here(left), _at(l, 0, ">-"), right]
+    case(LeftArrHighApp(l, left, right)) = [_Here(left), _at(l, 0, "-<<"), right]
+    case(RightArrHighApp(l, left, right)) = [_Here(left), _at(l, 0, ">>-"), right]
+    case(ArrOp(l, exp)) = ["(|", exp, _at(l, 1, "|)")]
+    case(node) = error(f"exactPrint: {show(node)} isn't an expression")
+
+
+case def _xml_name:
+    type(node: AnyXName[L]) -> _Pieces
+    case(XName(_, name)) = [name]
+    case(XDomName(l, domain, name)) = [domain, _at(l, 1, ":"), _at(l, 2, name)]
+
+
+case def _bracket:
+    type(node: Bracket[L]) -> _Pieces
+    case(ExpBracket(l, exp)) = ["[|", exp, _at(l, 1, "|]")]
+    case(TExpBracket(l, exp)) = ["[||", exp, _at(l, 1, "||]")]
+    case(PatBracket(l, pat)) = ["[p|", pat, _at(l, 1, "|]")]
+    case(TypeBracket(l, typ)) = ["[t|", typ, _at(l, 1, "|]")]
+    case(DeclBracket(l, decls)) =
+        ["[d|", *_layout(l.srcInfoPoints[:-1], _apart(decls)), _at(l, -1, "|]")]
+
+
+case def _splice:
+    type(node: Splice[L]) -> _Pieces
+    case(IdSplice(_, name)) = ["$" + name]
+    case(TIdSplice(_, name)) = ["$$" + name]
+    case(ParenSplice(l, exp)) = ["$(", exp, _at(l, 1, ")")]
+    case(TParenSplice(l, exp)) = ["$$(", exp, _at(l, 1, ")")]
+
+
+case def _update:
+    type(node: AnyFieldUpdate[L]) -> _Pieces
+    case(FieldUpdate(l, name, exp)) = [_Here(name), _at(l, 0, "="), exp]
+    case(FieldPun(_, name)) = [_Here(name)]
+    case(FieldWildcard(_)) = [".."]
+
+
+def _alt(l: L, node: Alt[L]) -> _Pieces =
+    [_Here(node.pat), *right, *_binds(l, node.binds)] where:
+        right = match node.rhs:
+            case UnGuardedRhs(at, exp) = [_At(at.srcInfoSpan, "->"), exp]
+            case GuardedRhss(_, guards) = [_Guard(g.ann, g, "->") for g in guards]
+
+
+case def _rhs:
+    type(node: Rhs[L]) -> _Pieces
+    case(UnGuardedRhs(_, exp)) = ["=", exp]
+    case(GuardedRhss(_, guards)) = [*guards]
+
+
+def _guarded(sign: str, node: GuardedRhs[L]) -> _Pieces =
+    ["|", *_names(node.ann.srcInfoPoints[1:], node.stmts, sign), node.exp]
+
+
+case def _stmt:
+    type(node: Stmt[L]) -> _Pieces
+    case(Generator(l, pat, exp)) = [_Here(pat), _at(l, 0, "<-"), exp]
+    case(Qualifier(_, exp)) = [_Here(exp)]
+    case(LetStmt(_, binds)) = ["let", binds]
+    case(RecStmt(l, stmts)) = ["rec", *_layout(l.srcInfoPoints[1:], stmts)]
+
+
+case def _qual_stmt:
+    type(node: AnyQualStmt[L]) -> _Pieces
+    case(QualStmt(_, stmt)) = [_Here(stmt)]
+    case(ThenTrans(_, exp)) = ["then", exp]
+    case(ThenBy(l, exp, by)) = ["then", exp, _at(l, 1, "by"), by]
+    case(GroupBy(l, by)) = [*_words(l.srcInfoPoints, ["then", "group", "by"]), by]
+    case(GroupUsing(l, using)) = [
+        *_words(l.srcInfoPoints, ["then", "group", "using"]),
+        using,
+    ]
+    case(GroupByUsing(l, by, using)) =
+        [
+            *_words(l.srcInfoPoints, ["then", "group", "by"]),
+            by,
+            _at(l, 3, "using"),
+            using,
+        ]
+
+
+case def _block:
+    type(node: Binds[L]) -> _Pieces
+    case(BDecls(l, decls)) = _layout(l.srcInfoPoints, _apart(decls))
+    case(IPBinds(l, binds)) = _layout(l.srcInfoPoints, binds)
+
+
+# Patterns:
+
+
+case def _pat:
+    type(node: Pat[L]) -> _Pieces
+    case(PVar(l, name)) = [name._replace(ann=l)]
+    case(PLit(_, sign, literal)) = [
+        *(["-"] if sign `isinstance` Negative else []),
+        literal,
+    ]
+    case(PNPlusK(l, name, n)) = [_Here(name), _at(l, 0, "+"), _at(l, 1, str(n))]
+    case(PInfixApp(_, left, name, right)) = [_Here(left), *_infix_name(name), right]
+    case(PApp(_, name, pats)) = [_Here(name), *pats]
+    case(PTuple(l, boxed, pats)) = _tuple(l, boxed, pats)
+    case(PUnboxedSum(l, before, _, pat)) = _sum(l, before, pat)
+    case(PList(l, pats)) = _bracketed(l, "[", ",", "]", pats)
+    case(PParen(l, pat)) = ["(", pat, _at(l, 1, ")")]
+    case(PRec(l, name, fields)) = [_Here(name), *_bracketed(l, "{", ",", "}", fields)]
+    case(PAsPat(l, name, pat)) = [_Here(name), _at(l, 0, "@"), pat]
+    case(PWildCard(_)) = ["_"]
+    case(PIrrPat(_, pat)) = ["~", pat]
+    case(PBangPat(_, pat)) = ["!", pat]
+    case(PatTypeSig(l, pat, typ)) = [_Here(pat), _at(l, 0, "::"), typ]
+    case(PViewPat(l, exp, pat)) = [_Here(exp), _at(l, 0, "->"), pat]
+    case(PRPat(l, pats)) = _bracketed(l, "[", ",", "]", pats)
+    case(PXTag(l, name, attrs, attr, children)) =
+        _tag(l.srcInfoPoints, name, attrs, attr, children)
+    case(PXETag(l, name, attrs, attr)) = _empty_tag(l, name, attrs, attr)
+    case(PXPcdata(_, text)) = [text]
+    case(PXPatTag(l, pat)) = ["<%", pat, _at(l, 1, "%>")]
+    case(PXRPats(l, pats)) = _bracketed(l, "<[", ",", "]>", pats)
+    case(PSplice(_, splice)) = [_Here(splice)]
+    case(PQuasiQuote(_, quoter, quoted)) = _quoted(quoter, quoted)
+
+
+case def _pat_field:
+    type(node: PatField[L]) -> _Pieces
+    case(PFieldPat(l, name, pat)) = [_Here(name), _at(l, 0, "="), pat]
+    case(PFieldPun(_, name)) = [_Here(name)]
+    case(PFieldWildcard(_)) = [".."]
+
+
+case def _regular:
+    type(node: RPat[L]) -> _Pieces
+    case(RPOp(_, pat, op)) = [_Here(pat), op]
+    case(RPEither(l, left, right)) = [_Here(left), _at(l, 0, "|"), right]
+    case(RPSeq(l, pats)) = _bracketed(l, "(|", ",", "|)", pats)
+    case(RPGuard(l, pat, stmts)) =
+        ["(|", pat, *_interleaved(_listed(l.srcInfoPoints[1:], "|", ",", "|)"), stmts)]
+    case(RPCAs(l, name, pat)) = [_Here(name), _at(l, 0, "@:"), pat]
+    case(RPAs(l, name, pat)) = [_Here(name), _at(l, 0, "@"), pat]
+    case(RPParen(l, pat)) = ["(", pat, _at(l, 1, ")")]
+    case(RPPat(_, pat)) = [_Here(pat)]
+
+
+def _assigned(l: L, node: T.Any) -> _Pieces = [_Here(node[1]), _at(l, 0, "="), node[2]]
+
+
+# Each type's pieces:
+
+
+def _with_ann(func: (L, T.Any) -> _Pieces) -> T.Any -> _Pieces = node => func(
+    node.ann, node
+)
+
+
+_PARTS: T.List[(T.Any; T.Any -> _Pieces)] = [
+    (Exp, _exp),
+    (Pat, _pat),
+    (Type, _type),
+    (Name, _name),
+    (QName, _qualified),
+    (SpecialCon, _special),
+    (QOp, node => _infix_name(node.name)),
+    (Op, node => _infix_name(node.name)),
+    (CName, node => [_Here(node.name)]),
+    (IPName, _implicit),
+    (Literal, _literal),
+    (AnyModule, _module),
+    (ModuleHead, _with_ann(_head)),
+    (ModuleName, node => [node.name]),
+    (WarningText, _warning),
+    (ExportSpecList, node => _bracketed(node.ann, "(", ",", ")", node.specs)),
+    (NoNamespace, _node => []),
+    (TypeNamespace, _node => ["type"]),
+    (PatternNamespace, _node => ["pattern"]),
+    (ExportSpec, _export),
+    (ImportDecl, _with_ann(_import)),
+    (ImportSpecList, _with_ann(_import_list)),
+    (ImportSpec, _import_spec),
+    (ModulePragma, _module_pragma),
+    (Decl, _decl),
+    (FunDep, _with_ann(_fun_dep)),
+    (TypeEqn, _with_ann(_equation)),
+    (InjectivityInfo, _with_ann(_injectivity)),
+    (ResultSig, _result),
+    (InstRule, _rule),
+    (InstHead, _inst_head),
+    (DeclHead, _decl_head),
+    (Annotation, _annotation),
+    (BooleanFormula, _formula),
+    (AnyMatch, _match),
+    (AnyClassDecl, _class_decl),
+    (AnyInstDecl, _inst_decl),
+    (Rule, _with_ann(_rewrite)),
+    (AnyRuleVar, _rule_var),
+    (Activation, _activation),
+    (PlaySafe, node => ["threadsafe" if node.threadsafe else "safe"]),
+    (QualConDecl, _with_ann(_qual_con)),
+    (GadtDecl, _with_ann(_gadt_con)),
+    (AnyConDecl, _con),
+    (FieldDecl, _with_ann(_field)),
+    (Deriving, _with_ann(_deriving)),
+    (DerivVia, node => ["via", node.typ]),
+    (NoStrictAnnot, _node => []),
+    (Unpackedness, _unpack),
+    (MaybePromotedName, _type_operator),
+    (Promoted, _promoted),
+    (TyVarBind, _type_var),
+    (Context, _context),
+    (Asst, _asst),
+    (Rhs, _rhs),
+    (GuardedRhs, _guarded$("=")),
+    (_Guard, guard => _guarded(guard.sign, guard.node)),
+    (Alt, _with_ann(_alt)),
+    (AnyXName, _xml_name),
+    (XAttr, _with_ann(_assigned)),
+    (PXAttr, _with_ann(_assigned)),
+    (IPBind, _with_ann(_assigned)),
+    (Bracket, _bracket),
+    (Splice, _splice),
+    (Binds, _block),
+    (PatField, _pat_field),
+    (RPat, _regular),
+    (Stmt, _stmt),
+    (AnyQualStmt, _qual_stmt),
+    (AnyFieldUpdate, _update),
+]
+
+
+@memoize()
+def _printers() -> T.Mapping[T.Any, T.Any -> _Pieces] =
+    {
+        **{tp: (_node, word=word) => [word] for tp, word in _WORDS.items()},
+        **{con: func for tp, func in _PARTS for con in constructors_of(tp)},
+    }
+
+
+def _parts(node: T.Any) -> _Pieces =
+    """
+    class Annotated ast => ExactP ast where
+        exactP :: ast SrcSpanInfo -> EP ()
+    """
+    func(node) where:
+        func = _printers().get(type(node)) ?? error(
+            f"exactPrint: {show(node)} isn't a part of a Haskell program"
+        )
+
+
+__all__ = [
+    "exactPrint",
+]

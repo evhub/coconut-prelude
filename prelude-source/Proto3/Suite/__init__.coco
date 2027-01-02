@@ -21,11 +21,11 @@ from prelude.Proto3.Wire.Decode import ParseError
 from prelude.Proto3.Wire.Types import FieldNumber
 
 __all__ = [
-    *_Class.__all__,
-    *_Types.__all__,
     "ProtoEnum",
     "toProtoEnumMay",
     "fromProtoEnum",
     "ParseError",
     "FieldNumber",
 ]
+__all__.extend(_Class.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)

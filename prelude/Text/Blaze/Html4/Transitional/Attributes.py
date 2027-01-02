@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1befc177
+# __coconut_hash__ = 0x9d19ad6a
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Text/Blaze/Html4/Transitional/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -112,15 +112,15 @@ vspace = attribute_("vspace")  #22 (line in Coconut source)
 
 
 __all__ = [  #25 (line in Coconut source)
-    *_Base.__all__,  #26 (line in Coconut source)
-    "background",  #27 (line in Coconut source)
-    "bgcolor",  #28 (line in Coconut source)
-    "clear",  #29 (line in Coconut source)
-    "compact",  #30 (line in Coconut source)
-    "hspace",  #31 (line in Coconut source)
-    "language",  #32 (line in Coconut source)
-    "noshade",  #33 (line in Coconut source)
-    "nowrap",  #34 (line in Coconut source)
-    "start",  #35 (line in Coconut source)
-    "target",  #36 (line in Coconut source)
-    "vspace"]  #37 (line in Coconut source)
+    "background",  #26 (line in Coconut source)
+    "bgcolor",  #27 (line in Coconut source)
+    "clear",  #28 (line in Coconut source)
+    "compact",  #29 (line in Coconut source)
+    "hspace",  #30 (line in Coconut source)
+    "language",  #31 (line in Coconut source)
+    "noshade",  #32 (line in Coconut source)
+    "nowrap",  #33 (line in Coconut source)
+    "start",  #34 (line in Coconut source)
+    "target",  #35 (line in Coconut source)
+    "vspace"]  #36 (line in Coconut source)
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #38 (line in Coconut source)

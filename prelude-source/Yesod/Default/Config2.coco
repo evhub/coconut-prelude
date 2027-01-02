@@ -88,7 +88,6 @@ def makeYesodLogger(loggerSet: LoggerSet) -> IO[Logger] =
 
 
 __all__ = [
-    *_Config.__all__,
     "MergedValue",
     "configSettingsYml",
     "develMainHelper",
@@ -97,3 +96,4 @@ __all__ = [
     "loadAppSettingsArgs",
     "makeYesodLogger",
 ]
+__all__.extend(_Config.__all__)  # NOQA (re-exported; pyright reads this form)

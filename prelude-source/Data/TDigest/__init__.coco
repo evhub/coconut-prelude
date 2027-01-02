@@ -20,4 +20,5 @@ import prelude.Data.TDigest.Tree as _Tree
 from prelude.Data.TDigest.Tree import *  # NOQA (re-exported)
 
 
-__all__ = [*_Tree.__all__]
+__all__ = []
+__all__.extend(_Tree.__all__)  # NOQA (re-exported; pyright reads this form)

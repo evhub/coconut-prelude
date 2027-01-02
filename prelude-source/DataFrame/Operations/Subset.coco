@@ -1,0 +1,315 @@
+"""
+DataFrame.Operations.Subset: some of a data frame's rows or columns.
+"""
+import builtins as _builtins
+import typing as T
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Nothing
+from prelude.DataFrame.Internal.Column import Column, fromList
+from prelude.DataFrame.Internal.DataFrame import DataFrame, empty, unsafeGetColumn
+from prelude.DataFrame.Internal.Expression import Expr
+from prelude.DataFrame.Internal.Interpreter import interpret, rowsAtIndices
+from prelude.DataFrame.Internal.Types import baseType, isNullable
+from prelude.DataFrame.Operations.Core import missingColumns
+from prelude.System.Random import randoms, split
+
+
+def take(n: int, df: DataFrame) -> DataFrame =
+    """
+    take, takeLast, drop, dropLast :: Int -> DataFrame -> DataFrame
+    """
+    \range((0, n), df)
+
+
+def takeLast(n: int, df: DataFrame) -> DataFrame = \range((df.size - n, df.size), df)
+
+
+def drop(n: int, df: DataFrame) -> DataFrame = \range((n, df.size), df)
+
+
+def dropLast(n: int, df: DataFrame) -> DataFrame = \range((0, df.size - n), df)
+
+
+def \range(rows: (int; int), df: DataFrame) -> DataFrame =
+    """
+    range :: (Int, Int) -> DataFrame -> DataFrame
+    -- the rows from one up to another
+    """
+    rowsAtIndices(_builtins.range(_clip(rows[0], df), _clip(rows[1], df)), df)
+
+
+def _clip(i: int, df: DataFrame) -> int = min(max(i, 0), df.size)
+
+
+def selectRows(rows: int[], df: DataFrame) -> DataFrame =
+    """
+    selectRows :: [Int] -> DataFrame -> DataFrame
+    -- the rows with these indices, in this order
+    """
+    rowsAtIndices([i for i in rows if 0 <= i < df.size], df)
+
+
+def filterBy(predicate: T.Any -> bool, expr: Expr, df: DataFrame) -> DataFrame =
+    """
+    filterBy :: Columnable a => (a -> Bool) -> Expr a -> DataFrame -> DataFrame
+    """
+    rowsAtIndices(
+        [i for i, x in enumerate(interpret(df, expr).values) if predicate(x)], df
+    )
+
+
+def \filter(condition: Expr, df: DataFrame) -> DataFrame =
+    """
+    filter :: Expr Bool -> DataFrame -> DataFrame
+    -- the rows for which a condition holds, and isn't missing
+    """
+    filterBy(x => x in (True, Just(True)), condition, df)
+
+
+def filterJust(name: str, df: DataFrame) -> DataFrame:
+    """
+    filterJust :: Text -> DataFrame -> DataFrame
+    -- the rows that have a value in this column, which then holds no more Maybes
+    """
+    column = unsafeGetColumn(name, df, "filterJust")
+    if not isNullable(column.tp):
+        return df
+    found = rowsAtIndices([
+        i for i, x in enumerate(column.values) if x `isinstance` Just
+    ], df)
+    return found._replace(columns=frozendict([
+        (key, _unwrapped(c) if key == name else c) for key, c in found.columns.items()
+    ]))
+
+
+def _unwrapped(column: Column) -> Column =
+    fromList([x.x for x in column.values], baseType(column.tp))
+
+
+def filterNothing(name: str, df: DataFrame) -> DataFrame =
+    """
+    filterNothing :: Text -> DataFrame -> DataFrame
+    """
+    rowsAtIndices([
+        i for i, x in enumerate(unsafeGetColumn(name, df, "filterNothing").values)
+        if x `isinstance` Nothing
+    ], df)
+
+
+def filterAllJust(df: DataFrame) -> DataFrame =
+    """
+    filterAllJust, filterAllNothing :: DataFrame -> DataFrame
+    -- the rows that have a value, or none, in every column
+    """
+    reduce((d, name) => filterJust(name, d), df.columns, df)
+
+
+def filterAllNothing(df: DataFrame) -> DataFrame =
+    reduce((d, name) => filterNothing(name, d), df.columns, df)
+
+
+def cube(size: (int; int), df: DataFrame) -> DataFrame =
+    """
+    cube :: (Int, Int) -> DataFrame -> DataFrame
+    -- the first rows, and the first columns
+    """
+    select(list(df.columns)[: size[1]], take(size[0], df))
+
+
+def select(names: str[], df: DataFrame) -> DataFrame:
+    """
+    select, exclude :: [Text] -> DataFrame -> DataFrame
+    """
+    missingColumns(names, "select", df)
+    return DataFrame(
+        frozendict([(name, df.columns[name]) for name in names]),
+        df.size if names else 0,
+    )
+
+
+def exclude(names: str[], df: DataFrame) -> DataFrame =
+    select([name for name in df.columns if name not in names], df)
+
+
+type SelectionCriteria = ((str, Column, DataFrame) -> bool)
+
+
+def byName(name: str) -> SelectionCriteria =
+    """
+    byName :: Text -> SelectionCriteria
+    """
+    (found, _c, _df) => found == name
+
+
+def byProperty(f: Column -> bool) -> SelectionCriteria =
+    """
+    byProperty :: (Column -> Bool) -> SelectionCriteria
+    """
+    (_name, column, _df) => f(column)
+
+
+def byNameProperty(f: str -> bool) -> SelectionCriteria =
+    """
+    byNameProperty :: (Text -> Bool) -> SelectionCriteria
+    """
+    (name, _c, _df) => f(name)
+
+
+def byNameRange(names: (str; str)) -> SelectionCriteria =
+    """
+    byNameRange :: (Text, Text) -> SelectionCriteria
+    -- the columns from one to another
+    """
+    (name, _c, df) => name in _between(names, list(df.columns))
+
+
+def _between(names: (str; str), columns: str[]) -> str[] =
+    """The columns from the first name to the last, or to the end if there isn't one."""
+    columns[_place(names[0], columns) : _place(names[1], columns) + 1]
+
+
+def _place(name: str, columns: str[]) -> int =
+    columns.index(name) if name in columns else len(columns)
+
+
+def byIndexRange(indices: (int; int)) -> SelectionCriteria =
+    """
+    byIndexRange :: (Int, Int) -> SelectionCriteria
+    """
+    (name, _c, df) => indices[0] <= list(df.columns).index(name) <= indices[1]
+
+
+def selectBy(criteria: SelectionCriteria[], df: DataFrame) -> DataFrame =
+    """
+    selectBy :: [SelectionCriteria] -> DataFrame -> DataFrame
+    -- the columns that meet any of these
+    """
+    select(
+        [
+            name for name, c in df.columns.items()
+            if any(meets(name, c, df) for meets in criteria)
+        ],
+        df,
+    )
+
+
+# By chance:
+
+
+def _chances(gen: T.Any, n: int) -> T.List[float] =
+    """That many random numbers from 0 to 1."""
+    list(randoms(float, gen)$[:n])
+
+
+def sample(gen: T.Any, p: float, df: DataFrame) -> DataFrame =
+    """
+    sample :: RandomGen g => g -> Double -> DataFrame -> DataFrame
+    -- each row, with this probability
+    """
+    rowsAtIndices([i for i, x in enumerate(_chances(gen, df.size)) if x >= 1 - p], df)
+
+
+def randomSplit(gen: T.Any, p: float, df: DataFrame) -> (DataFrame; DataFrame):
+    """
+    randomSplit
+        :: RandomGen g => g -> Double -> DataFrame -> (DataFrame, DataFrame)
+    -- each row goes to the first with this probability, and the others to the second
+    """
+    chances = _chances(gen, df.size)
+    return (
+        rowsAtIndices([i for i, x in enumerate(chances) if x <= p], df),
+        rowsAtIndices([i for i, x in enumerate(chances) if x > p], df),
+    )
+
+
+def kFolds(gen: T.Any, folds: int, df: DataFrame) -> T.List[DataFrame]:
+    """
+    kFolds :: RandomGen g => g -> Int -> DataFrame -> [DataFrame]
+    -- rows in one of as many parts as that
+    """
+    places = [min(int(x * folds), folds - 1) for x in _chances(gen, df.size)]
+    return [
+        rowsAtIndices([i for i, place in enumerate(places) if place == k], df)
+        for k in reversed(_builtins.range(folds))
+    ]
+
+
+def _strata(expr: Expr, df: DataFrame) -> T.List[DataFrame]:
+    """The rows with each value, in the order of how those are shown."""
+    values = interpret(df, expr).values
+    groups = collectby(i => str(values[i]), _builtins.range(df.size))
+    return [rowsAtIndices(groups[key], df) for key in sorted(groups)]
+
+
+def stratifiedSample(gen: T.Any, p: float, expr: Expr, df: DataFrame) -> DataFrame =
+    """
+    stratifiedSample
+        :: (SplittableGen g, Columnable a)
+        => g -> Double -> Expr a -> DataFrame -> DataFrame
+    -- a sample of the rows with each value of the expression
+    """
+    reduce(
+        (<>),
+        [sample(g, p, stratum) for g, stratum in _generators(gen, _strata(expr, df))],
+        empty,
+    )
+
+
+def _generators(gen: T.Any, strata: DataFrame[]) -> T.List[(T.Any; DataFrame)] =
+    """Each with a generator of its own."""
+    [
+        (state[0], stratum) for state, stratum in zip(
+            scan((state, _s) => split(state[1]), strata[1:], split(gen)), strata
+        )
+    ]
+
+
+def stratifiedSplit(
+    gen: T.Any,
+    p: float,
+    expr: Expr,
+    df: DataFrame,
+) -> (DataFrame; DataFrame):
+    """
+    stratifiedSplit
+        :: (SplittableGen g, Columnable a)
+        => g -> Double -> Expr a -> DataFrame -> (DataFrame, DataFrame)
+    """
+    parts = [
+        randomSplit(g, p, stratum) for g, stratum in _generators(gen, _strata(expr, df))
+    ]
+    return (
+        reduce((<>), map(.[0], parts), empty),
+        reduce((<>), map(.[1], parts), empty),
+    )
+
+
+__all__ = [
+    "byIndexRange",
+    "byName",
+    "byNameProperty",
+    "byNameRange",
+    "byProperty",
+    "cube",
+    "drop",
+    "dropLast",
+    "exclude",
+    "filter",
+    "filterAllJust",
+    "filterAllNothing",
+    "filterBy",
+    "filterJust",
+    "filterNothing",
+    "kFolds",
+    "randomSplit",
+    "range",
+    "sample",
+    "select",
+    "selectBy",
+    "SelectionCriteria",
+    "selectRows",
+    "stratifiedSample",
+    "stratifiedSplit",
+    "take",
+    "takeLast",
+]

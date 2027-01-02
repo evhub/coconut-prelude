@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf48b0f66
+# __coconut_hash__ = 0xf0a8e279
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/MSF/Writer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -117,13 +117,13 @@ def writerS(msf: AnyMSF[T.Any, _coconut_typevar_A_0, (_coconut.typing.Tuple[_coc
     """
     writerS :: (Monad m, Monoid w) => MSF m a (w, b) -> MSF (WriterT w m) a b
     """  #15 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #16 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #16 (line in Coconut source)
         if TYPE_CHECKING:  #16 (line in Coconut source)
             f = x = _coconut.typing.cast(_coconut.typing.Any, None)  #17 (line in Coconut source)
         else:  #16 (line in Coconut source)
-            try: f = _coconut_lambda_locals_0['f'] if 'f' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #16 (line in Coconut source)
+            try: f = _coconut_lambda_refs_0()[0]()  #16 (line in Coconut source)
             except _coconut.NameError: pass  #16 (line in Coconut source)
-            try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #16 (line in Coconut source)
+            try: x = _coconut_lambda_refs_0()[1]()  #16 (line in Coconut source)
             except _coconut.NameError: pass  #16 (line in Coconut source)
         if TYPE_CHECKING:  #16 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((y, after), w)) for [_coconut_lambda_arg_0_0, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [w, y] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #17 (line in Coconut source)
@@ -162,7 +162,7 @@ def writerS(msf: AnyMSF[T.Any, _coconut_typevar_A_0, (_coconut.typing.Tuple[_coc
 
         return _coconut_lambda_0  #16 (line in Coconut source)
     return _coconut_tail_call_of(morphGS)(  #16 (line in Coconut source)
-        lambda f, x: WriterT(fmap((((lambda _coconut_lambda_arg_0: ([(((y, after), w)) for [_coconut_lambda_arg_0_0, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [w, y] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: f, lambda: x, ))))), f(x))), msf)  #17 (line in Coconut source)
+        lambda f, x: WriterT(fmap((((lambda _coconut_lambda_arg_0: ([(((y, after), w)) for [_coconut_lambda_arg_0_0, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [w, y] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: f, lambda: x, ))))), f(x))), msf)  #17 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writerS)  #12 (line in Coconut source)
@@ -176,13 +176,13 @@ def runWriterS(msf: AnyMSF[T.Any, _coconut_typevar_A_1, _coconut_typevar_B_1]) -
     """
     runWriterS :: Monad m => MSF (WriterT s m) a b -> MSF m a (s, b)
     """  #24 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #25 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #25 (line in Coconut source)
         if TYPE_CHECKING:  #25 (line in Coconut source)
             f = x = _coconut.typing.cast(_coconut.typing.Any, None)  #26 (line in Coconut source)
         else:  #25 (line in Coconut source)
-            try: f = _coconut_lambda_locals_1['f'] if 'f' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #25 (line in Coconut source)
+            try: f = _coconut_lambda_refs_1()[0]()  #25 (line in Coconut source)
             except _coconut.NameError: pass  #25 (line in Coconut source)
-            try: x = _coconut_lambda_locals_1['x'] if 'x' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #25 (line in Coconut source)
+            try: x = _coconut_lambda_refs_1()[1]()  #25 (line in Coconut source)
             except _coconut.NameError: pass  #25 (line in Coconut source)
         if TYPE_CHECKING:  #25 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(((w, y), after)) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [y, after] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #26 (line in Coconut source)
@@ -221,7 +221,7 @@ def runWriterS(msf: AnyMSF[T.Any, _coconut_typevar_A_1, _coconut_typevar_B_1]) -
 
         return _coconut_lambda_1  #25 (line in Coconut source)
     return _coconut_tail_call_of(morphGS)(  #25 (line in Coconut source)
-        lambda f, x: fmap((((lambda _coconut_lambda_arg_0: ([(((w, y), after)) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [y, after] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: f, lambda: x, ))))), runWriterT(f(x))), msf)  #26 (line in Coconut source)
+        lambda f, x: fmap((((lambda _coconut_lambda_arg_0: ([(((w, y), after)) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [y, after] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: f, lambda: x, ))))), runWriterT(f(x))), msf)  #26 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWriterS)  #21 (line in Coconut source)

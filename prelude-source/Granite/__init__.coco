@@ -1,0 +1,165 @@
+"""
+Granite: charts in a terminal, from the granite package, each a function from data
+and a `Plot` to text. `Granite.Svg` has the same ones as SVG, and `Granite.Spec` has
+the grammar of graphics that charts of any kind can be described in.
+
+    bars([("A", 3), ("B", 5)], defPlot._replace(widthChars=20, heightChars=5))
+"""
+
+from prelude.Granite.Color import *  # NOQA (re-exported)
+from prelude.Granite.Flame import *  # NOQA (re-exported)
+import prelude.Granite.Internal.Charts as _Charts
+from prelude.Granite.Internal.Terminal import (  # NOQA (re-exported)
+    bars,
+    boxPlot,
+    gauss,
+    heatmap,
+    histogram,
+    lineGraph,
+    pie,
+    scatter,
+    stackedBars,
+)
+from prelude.Granite.Internal.Types import (  # NOQA (re-exported)
+    AxisEnv,
+    Bins,
+    LabelFormatter,
+    LegendBottom,
+    LegendNone,
+    LegendPos,
+    LegendRight,
+    Plot,
+    bins,
+    defPlot,
+    series,
+)
+from prelude.Granite.Render.Pipeline import renderChartTerminal
+
+
+def area(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    area :: [(Text, [(Double, Double)])] -> Plot -> Text
+    -- with the area below each line filled
+    """
+    renderChartTerminal(_Charts.areaChart(sers, plot))
+
+
+def ribbon(sers: (str; (float; float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    ribbon :: [(Text, [(Double, Double, Double)])] -> Plot -> Text
+    -- between two numbers at each place
+    """
+    renderChartTerminal(_Charts.ribbonChart(sers, plot))
+
+
+def density(sers: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    density :: [(Text, [Double])] -> Plot -> Text
+    """
+    renderChartTerminal(_Charts.densityChart(sers, plot))
+
+
+def errorBars(
+    sers: (str; (float; float; float; float)[])[],
+    plot: Plot = defPlot,
+) -> str =
+    """
+    errorBars :: [(Text, [(Double, Double, Double, Double)])] -> Plot -> Text
+    -- x, y, and the ends of the bar
+    """
+    renderChartTerminal(_Charts.errorBarsChart(sers, plot))
+
+
+def funnel(stages: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    funnel :: [(Text, Double)] -> Plot -> Text
+    -- stages, from the top
+    """
+    renderChartTerminal(_Charts.funnelChart(stages, plot))
+
+
+def polarLine(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    polarLine :: [(Text, [(Double, Double)])] -> Plot -> Text
+    -- by angle and radius
+    """
+    renderChartTerminal(_Charts.polarLineChart(sers, plot))
+
+
+def waterfall(rows: (str; float; float)[], plot: Plot = defPlot) -> str =
+    """
+    waterfall :: [(Text, Double, Double)] -> Plot -> Text
+    -- bars from one number to another
+    """
+    renderChartTerminal(_Charts.waterfallChart(rows, plot))
+
+
+def distPlot(sers: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    distPlot :: [(Text, [Double])] -> Plot -> Text
+    -- histograms with their densities
+    """
+    renderChartTerminal(_Charts.distPlotChart(sers, plot))
+
+
+__all__ = [
+    "ansiCode",
+    "ansiOff",
+    "ansiOn",
+    "area",
+    "AxisEnv",
+    "bars",
+    "bins",
+    "Bins",
+    "Black",
+    "Blue",
+    "boxPlot",
+    "BrightBlack",
+    "BrightBlue",
+    "BrightCyan",
+    "BrightGreen",
+    "BrightMagenta",
+    "BrightRed",
+    "BrightWhite",
+    "BrightYellow",
+    "Color",
+    "colorHex",
+    "Cyan",
+    "Default",
+    "defFlameOpts",
+    "defPlot",
+    "density",
+    "distPlot",
+    "errorBars",
+    "flameDiff",
+    "FlameNode",
+    "FlameOpts",
+    "funnel",
+    "gauss",
+    "Green",
+    "heatmap",
+    "histogram",
+    "LabelFormatter",
+    "LegendBottom",
+    "LegendNone",
+    "LegendPos",
+    "LegendRight",
+    "lineGraph",
+    "Magenta",
+    "nearestColor",
+    "paint",
+    "paletteColors",
+    "parseHex",
+    "pie",
+    "pieColors",
+    "Plot",
+    "polarLine",
+    "Red",
+    "ribbon",
+    "scatter",
+    "series",
+    "stackedBars",
+    "waterfall",
+    "White",
+    "Yellow",
+]

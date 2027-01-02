@@ -1,0 +1,639 @@
+"""
+DataFrame.Internal.DataFrame: data frames, and how they're shown.
+"""
+import typing as T
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Aeson import Value, encode
+from prelude.DataFrame.Display.Format import (
+    DefaultFloat,
+    DefaultInt,
+    Fixed,
+    FloatFormat,
+    Fraction,
+    IntFormat,
+    IntThousands,
+    MixedFraction,
+    Percent,
+    Scientific,
+    Significant,
+    WithThousands,
+    formatDouble,
+    formatInteger,
+)
+from prelude.DataFrame.Display.Terminal.PrettyPrint import (
+    Markdown,
+    Plain,
+    RenderFormat,
+    showTable,
+)
+from prelude.DataFrame.Errors import ColumnsNotFoundException
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    appendColumns,
+    columnLength,
+    columnTypeString,
+    expandColumn,
+    fromList,
+    leftExpandColumn,
+    toColumn,
+    zipTheseColumns,
+)
+from prelude.DataFrame.Internal.Types import Type, baseType, isNullable
+
+
+data DataFrame(columns: T.Mapping[str, Column], size: int):
+    """
+    data DataFrame
+    -- columns of the same length, by their names and in order; they're equal
+    --  with the same columns in any order. a <> b has the rows of both, and
+    --  a ||| b the columns
+    """
+
+    def __mappend__(self, other: DataFrame) -> DataFrame = _append_rows(self, other)
+
+    @staticmethod
+    def __mempty__() -> DataFrame = empty
+
+    def __show__(self) -> str = renderWith(Plain(), defaultDisplayOptions, self)
+
+    def __str__(self) -> str = self.__show__()
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: empty :: DataFrame
+empty: DataFrame = DataFrame(fd{}, 0)
+
+
+def _append_rows(a: DataFrame, b: DataFrame) -> DataFrame =
+    """The rows of both, with missing values where one doesn't have a column."""
+    (
+        b if not a.columns
+        else a if not b.columns
+        else DataFrame(
+            frozendict({
+                name: _append_column(a, b, name)
+                for name in dict.fromkeys((*a.columns, *b.columns))
+            }),
+            a.size + b.size,
+        )
+    )
+
+
+case def _append_column:
+    type(a: DataFrame, b: DataFrame, name: str) -> Column
+    case(a, b, name if name not in b.columns) =
+        expandColumn(a.size + b.size, a.columns[name])
+    case(a, b, name if name not in a.columns) =
+        leftExpandColumn(a.size + b.size, b.columns[name])
+    case(a, b, name) = appendColumns([a.columns[name], b.columns[name]])
+
+
+operator |||
+
+
+def (a: DataFrame) ||| (b: DataFrame) -> DataFrame =
+    """
+    (|||) :: DataFrame -> DataFrame -> DataFrame
+    -- the columns of both; ones with the same name are joined into Theses
+    """
+    reduce(_beside, b.columns.items(), a)
+
+
+def _beside(df: DataFrame, item: (str; Column)) -> DataFrame:
+    name, column = item
+    joined = (
+        zipTheseColumns(df.columns[name], column) if name in df.columns else column
+    )
+    return insertColumn(name, joined, df)
+
+
+def columnNames(df: DataFrame) -> T.List[str] =
+    """
+    columnNames :: DataFrame -> [Text]
+    """
+    list(df.columns)
+
+
+def insertColumn(name: str, column: Column | T.Any$[], df: DataFrame) -> DataFrame:
+    """
+    insertColumn :: Text -> Column -> DataFrame -> DataFrame
+    -- the data frame with a column (or a list) in place of the one with that
+    --  name, or at the end. Shorter columns get missing values
+    """
+    new = {**df.columns, name: toColumn(column)}
+    n = max(df.size, columnLength(new[name]))
+    return DataFrame(frozendict({k: expandColumn(n, c) for k, c in new.items()}), n)
+
+
+def fromColumns(
+    named: T.Mapping[str, Column | T.Any$[]] | (str; Column | T.Any$[])$[],
+) -> DataFrame:
+    """
+    fromColumns :: [(Text, Column)] -> DataFrame
+    -- from pairs of a name and a column, or a list of its values; or a dict of those
+    """
+    pairs: T.Any = named.items() if named `isinstance` T.Mapping else named
+    columns: T.Dict[str, Column] = {name: toColumn(values) for name, values in pairs}
+    n = max(map(columnLength, columns.values()), default=0)
+    return DataFrame(
+        frozendict({k: expandColumn(n, c) for k, c in columns.items()}), n
+    )
+
+
+def mkColumn(name: str, xs: T.Any$[], tp: Type = None) -> (str; Column) =
+    """
+    mkColumn, (=:) :: Columnable a => Text -> [a] -> (Text, Column)
+    """
+    (name, fromList(xs, tp))
+
+
+def getColumn(name: str, df: DataFrame) -> Maybe[Column] =
+    """
+    getColumn :: Text -> DataFrame -> Maybe Column
+    """
+    Just(df.columns[name]) if name in df.columns else nothing
+
+
+def unsafeGetColumn(name: str, df: DataFrame, function: str = "") -> Column:
+    """
+    unsafeGetColumn :: Text -> DataFrame -> Column
+    -- the column, or a ColumnsNotFoundException, for the function that's given
+    """
+    if name not in df.columns:
+        raise ColumnsNotFoundException([name], function, columnNames(df))
+    return df.columns[name]
+
+
+def \null(df: DataFrame) -> bool =
+    """
+    null :: DataFrame -> Bool
+    -- whether it has no columns
+    """
+    not df.columns
+
+
+# Showing:
+
+
+union NestedFormat:
+    """
+    data NestedFormat
+        = NestedDimensions | NestedSchema | NestedCustom (DataFrame -> Text)
+    -- how data frames in the cells of others are shown
+    """
+    data NestedDimensions()
+    data NestedSchema()
+    data NestedCustom(function: DataFrame -> str)
+
+
+union ColumnFormatter:
+    """
+    data ColumnFormatter
+        = TypedFormatter CellFormatter | ColFloatFormatter FloatFormat
+        | ColIntFormatter IntFormat
+    """
+    data TypedFormatter(tp: Type, function: T.Any -> str)
+    data ColFloatFormatter(floats: FloatFormat)
+    data ColIntFormatter(ints: IntFormat)
+
+
+data DisplayOptions(
+    displayMaxRows: Maybe[int] = Just(20),
+    displayMaxColumns: Maybe[int] = Just(10),
+    displayMaxCellWidth: Maybe[int] = Just(30),
+    displayFloatFormat: FloatFormat = DefaultFloat(),
+    displayIntFormat: IntFormat = DefaultInt(),
+    displayNestedFormat: NestedFormat = NestedDimensions(),
+    displayNullText: str = "null",
+    displayShowFooter: bool = True,
+    displayTypeFormatters: T.Mapping[T.Any, T.Any -> str] = fd{},
+    displayColumnFormatters: T.Mapping[str, ColumnFormatter] = fd{},
+):
+    """
+    data DisplayOptions
+    """
+
+
+#: defaultDisplayOptions :: DisplayOptions
+defaultDisplayOptions: DisplayOptions = DisplayOptions()
+
+#: newtype DisplayOption = DisplayOption (DisplayOptions -> DisplayOptions)
+type DisplayOption = DisplayOptions -> DisplayOptions
+
+
+def applyDisplayOptions(
+    options: DisplayOption[],
+    base: DisplayOptions,
+) -> DisplayOptions =
+    """
+    applyDisplayOptions :: [DisplayOption] -> DisplayOptions -> DisplayOptions
+    """
+    reduce((opts, option) => option(opts), options, base)
+
+
+def _limit(n: int) -> Maybe[int] = Just(n) if n > 0 else nothing
+
+
+def rows(n: int) -> DisplayOption =
+    """
+    rows, cols, cellWidth :: Int -> DisplayOption
+    -- at most this many rows; 0 is for all of them
+    """
+    ._replace(displayMaxRows=_limit(n))
+
+
+def cols(n: int) -> DisplayOption = ._replace(displayMaxColumns=_limit(n))
+
+
+def cellWidth(n: int) -> DisplayOption = ._replace(displayMaxCellWidth=_limit(n))
+
+
+#: allRows, allCols, allWidth, noTruncate :: DisplayOption
+allRows: DisplayOption = rows(0)
+allCols: DisplayOption = cols(0)
+allWidth: DisplayOption = cellWidth(0)
+noTruncate: DisplayOption = allRows ..> allCols ..> allWidth
+
+
+def withFloatFormat(fmt: FloatFormat) -> DisplayOption =
+    """
+    withFloatFormat :: FloatFormat -> DisplayOption
+    """
+    ._replace(displayFloatFormat=fmt)
+
+
+def fixed(n: int) -> DisplayOption =
+    """
+    fixed, scientific, significant, percent, fraction, mixedFraction
+        :: Int -> DisplayOption
+    """
+    withFloatFormat(Fixed(n))
+
+
+def scientific(n: int) -> DisplayOption = withFloatFormat(Scientific(n))
+
+
+def significant(n: int) -> DisplayOption = withFloatFormat(Significant(n))
+
+
+def percent(n: int) -> DisplayOption = withFloatFormat(Percent(n))
+
+
+def fraction(n: int) -> DisplayOption = withFloatFormat(Fraction(n))
+
+
+def mixedFraction(n: int) -> DisplayOption = withFloatFormat(MixedFraction(n))
+
+
+def thousands(separator: str) -> DisplayOption =
+    """
+    thousands :: Char -> DisplayOption
+    """
+    o => o._replace(
+        displayFloatFormat=WithThousands(separator, o.displayFloatFormat),
+        displayIntFormat=IntThousands(separator),
+    )
+
+
+def withIntFormat(fmt: IntFormat) -> DisplayOption =
+    """
+    withIntFormat :: IntFormat -> DisplayOption
+    """
+    ._replace(displayIntFormat=fmt)
+
+
+def withNestedFormat(fmt: NestedFormat) -> DisplayOption =
+    """
+    withNestedFormat :: NestedFormat -> DisplayOption
+    """
+    ._replace(displayNestedFormat=fmt)
+
+
+#: nestedSchema :: DisplayOption
+nestedSchema: DisplayOption = withNestedFormat(NestedSchema())
+
+
+def withNullText(text: str) -> DisplayOption =
+    """
+    withNullText :: Text -> DisplayOption
+    """
+    ._replace(displayNullText=text)
+
+
+def withFooter(shown: bool) -> DisplayOption =
+    """
+    withFooter :: Bool -> DisplayOption
+    """
+    ._replace(displayShowFooter=shown)
+
+
+#: noFooter :: DisplayOption
+noFooter: DisplayOption = withFooter(False)
+
+
+def formatType(tp: Type, function: T.Any -> str) -> DisplayOption =
+    """
+    formatType :: Typeable a => (a -> Text) -> DisplayOption
+    -- every value of this type with this function
+    """
+    o => o._replace(
+        displayTypeFormatters=frozendict({**o.displayTypeFormatters, tp: function})
+    )
+
+
+def _format_column(name: str, formatter: ColumnFormatter) -> DisplayOption =
+    o => o._replace(
+        displayColumnFormatters=frozendict(
+            {**o.displayColumnFormatters, name: formatter}
+        )
+    )
+
+
+def formatCol(name: str, function: T.Any -> str, tp: Type = T.Any) -> DisplayOption =
+    """
+    formatCol :: Typeable a => Text -> (a -> Text) -> DisplayOption
+    """
+    _format_column(name, TypedFormatter(tp, function))
+
+
+def formatColFloat(name: str, fmt: FloatFormat) -> DisplayOption =
+    """
+    formatColFloat :: Text -> FloatFormat -> DisplayOption
+    """
+    _format_column(name, ColFloatFormatter(fmt))
+
+
+def formatColInt(name: str, fmt: IntFormat) -> DisplayOption =
+    """
+    formatColInt :: Text -> IntFormat -> DisplayOption
+    """
+    _format_column(name, ColIntFormatter(fmt))
+
+
+def toMarkdown(df: DataFrame) -> str =
+    """
+    toMarkdown :: DataFrame -> Text
+    -- all of it, as a table in Markdown
+    """
+    toMarkdownWith([], df)
+
+
+def toMarkdownWith(options: DisplayOption[], df: DataFrame) -> str =
+    """
+    toMarkdownWith :: [DisplayOption] -> DataFrame -> Text
+    """
+    renderWith(
+        Markdown(),
+        applyDisplayOptions([noTruncate, noFooter, *options], defaultDisplayOptions),
+        df,
+    )
+
+
+def toTextWith(options: DisplayOption[], df: DataFrame) -> str =
+    """
+    toTextWith :: [DisplayOption] -> DataFrame -> Text
+    """
+    renderWith(Plain(), applyDisplayOptions(options, defaultDisplayOptions), df)
+
+
+def renderWith(fmt: RenderFormat, options: DisplayOptions, df: DataFrame) -> str:
+    """
+    renderWith :: RenderFormat -> DisplayOptions -> DataFrame -> Text
+    """
+    shown = (
+        min(df.size, options.displayMaxRows.x)
+        if options.displayMaxRows `isinstance` Just else df.size
+    )
+    names = columnNames(df)
+    before, after = _picked(options.displayMaxColumns, names)
+    elided = len(before) + len(after) < len(names)
+    table = (
+        [_described(options, shown, name, df) for name in before]
+        + ([("…", "…", ["…"] * shown)] if elided else [])
+        + [_described(options, shown, name, df) for name in after]
+    )
+    clip = _clipped$(options.displayMaxCellWidth)
+    return showTable(
+        fmt,
+        [clip(name) for name, _, _ in table],
+        [clip(kind) for _, kind, _ in table],
+        [[clip(cell) for cell in cells] for _, _, cells in table],
+    ) + (
+        _footer(shown, df.size, len(before) + len(after), len(names))
+        if fmt `isinstance` Plain and options.displayShowFooter else ""
+    )
+
+
+def _described(
+    options: DisplayOptions,
+    n: int,
+    name: str,
+    df: DataFrame,
+) -> (str; str; T.List[str]):
+    column = df.columns[name]
+    return (
+        name,
+        columnTypeString(column),
+        [
+            formatElement(options, name, column.tp, x)
+            for x in column.values[:n]
+        ],
+    )
+
+
+case def _picked:
+    """The first and the last columns, if there are too many."""
+    type(limit: Maybe[int], names: T.List[str]) -> (T.List[str]; T.List[str])
+    case(Just(n), names if len(names) > n + 1) =
+        (names[: (n + 1) // 2], names[len(names) - (n - (n + 1) // 2) :])
+    case(_, names) = (names, [])
+
+
+case def _clipped:
+    type(limit: Maybe[int], text: str) -> str
+    case(Just(n), text if len(text) > n) = text[: n - 1] + "…"
+    case(_, text) = text
+
+
+case def _footer:
+    type(shownRows: int, allRows: int, shownColumns: int, allColumns: int) -> str
+    case(r, all_r, c, all_c if r < all_r and c < all_c) =
+        f"\nShowing {r} of {all_r} rows, {c} of {all_c} columns"
+    case(r, all_r, _, _ if r < all_r) = f"\nShowing {r} rows out of {all_r}"
+    case(_, _, c, all_c if c < all_c) = f"\nShowing {c} of {all_c} columns"
+    case(_, _, _, _) = ""
+
+
+def formatElement(
+    options: DisplayOptions,
+    name: str,
+    tp: Type,
+    x: T.Any,
+) -> str =
+    """An element's text: as its column's formatter has it, or its type's, or as usual."""
+    (
+        _format_with(options.displayColumnFormatters[name], tp, x)
+        if name in options.displayColumnFormatters else None
+    ) ?? (
+        options.displayTypeFormatters[tp](x)
+        if tp in options.displayTypeFormatters
+        else _format_maybe(options, name, baseType(tp), x) if isNullable(tp)
+        else formatValue(options, x)
+    )
+
+
+case def _format_maybe:
+    type(options: DisplayOptions, name: str, tp: Type, x: T.Any) -> str
+    case(options, name, tp, Just(x)) = formatElement(options, name, tp, x)
+    case(options, _, _, _) = options.displayNullText
+
+
+case def _format_with:
+    """What a column's formatter makes of a value, if it's for values of this type."""
+    type(formatter: ColumnFormatter, tp: Type, x: T.Any) -> str?
+    case(TypedFormatter(for_tp, function), tp, x if for_tp in (tp, T.Any)) =
+        None if isNullable(tp) and for_tp is T.Any else function(x)
+    case(ColFloatFormatter(floats), _, x `isinstance` float) = formatDouble(floats, x)
+    case(ColIntFormatter(ints), _, x `isinstance` int if not x `isinstance` bool) =
+        formatInteger(ints, x)
+    case(_, _, _) = None
+
+
+case def formatValue:
+    """A value's text on its own."""
+    type(options: DisplayOptions, x: T.Any) -> str
+    case(_, x `isinstance` str) = x
+    case(options, x `isinstance` DataFrame) =
+        formatNestedDataFrame(options.displayNestedFormat, x)
+    case(options, x `isinstance` float) = formatDouble(options.displayFloatFormat, x)
+    case(options, x `isinstance` int if not x `isinstance` bool) =
+        formatInteger(options.displayIntFormat, x)
+    case(_, x if _is_json(x)) = encode(x).decode("utf-8")
+    case(options, ==nothing) = options.displayNullText
+    case(_, x) = show(x)
+
+
+case def _is_json:
+    """Whether something is written as JSON: an object, or anything from a JSON file."""
+    type(x: T.Any) -> bool
+    case(x `isinstance` (dict, Value)) = True
+    case(x `isinstance` list) = bool(x) and all(y `isinstance` Value for y in x)
+    case(_) = False
+
+
+def showElement(column: Column, i: int) -> str =
+    """
+    showElement :: Column -> Int -> Text
+    """
+    formatElement(defaultDisplayOptions, "", column.tp, column.values[i])
+
+
+def summarizeDataFrame(df: DataFrame) -> str =
+    """
+    summarizeDataFrame :: DataFrame -> Text
+    """
+    formatNestedDataFrame(NestedDimensions(), df)
+
+
+case def formatNestedDataFrame:
+    """
+    formatNestedDataFrame :: NestedFormat -> DataFrame -> Text
+    """
+    type(fmt: NestedFormat, df: DataFrame) -> str
+    case(NestedDimensions(), df) = f"DataFrame ({df.size} x {len(df.columns)})"
+    case(NestedSchema(), df) = summarizeDataFrame(df) + (
+        " [" + ", ".join(df.columns) + "]" if df.columns else ""
+    )
+    case(NestedCustom(function), df) = function(df)
+
+
+def toCsv(df: DataFrame) -> str =
+    """
+    toCsv :: DataFrame -> Text
+    """
+    toSeparated(",", df)
+
+
+def toSeparated(separator: str, df: DataFrame) -> str:
+    """
+    toSeparated :: Char -> DataFrame -> Text
+    """
+    escape = _escape_field$(separator)
+    lines = [list(df.columns)] + [
+        [showElement(column, i) for column in df.columns.values()]
+        for i in range(df.size)
+    ]
+    return (
+        "".join(separator.join(map(escape, line)) + "\n" for line in lines)
+        if df.columns else ""
+    )
+
+
+def _escape_field(separator: str, field: str) -> str = (
+    '"' + field.replace('"', '""') + '"'
+    if any(c in field for c in (separator, '"', "\n", "\r")) else field
+)
+
+
+__all__ = [
+    "allCols",
+    "allRows",
+    "allWidth",
+    "applyDisplayOptions",
+    "cellWidth",
+    "ColFloatFormatter",
+    "ColIntFormatter",
+    "cols",
+    "ColumnFormatter",
+    "columnNames",
+    "DataFrame",
+    "defaultDisplayOptions",
+    "DisplayOption",
+    "DisplayOptions",
+    "empty",
+    "fixed",
+    "formatCol",
+    "formatColFloat",
+    "formatColInt",
+    "formatElement",
+    "formatNestedDataFrame",
+    "formatType",
+    "formatValue",
+    "fraction",
+    "fromColumns",
+    "getColumn",
+    "insertColumn",
+    "mixedFraction",
+    "mkColumn",
+    "NestedCustom",
+    "NestedDimensions",
+    "NestedFormat",
+    "NestedSchema",
+    "nestedSchema",
+    "noFooter",
+    "noTruncate",
+    "null",
+    "percent",
+    "renderWith",
+    "rows",
+    "scientific",
+    "showElement",
+    "significant",
+    "summarizeDataFrame",
+    "thousands",
+    "toCsv",
+    "toMarkdown",
+    "toMarkdownWith",
+    "toSeparated",
+    "toTextWith",
+    "TypedFormatter",
+    "unsafeGetColumn",
+    "withFloatFormat",
+    "withFooter",
+    "withIntFormat",
+    "withNestedFormat",
+    "withNullText",
+    (|||).__name__,
+]

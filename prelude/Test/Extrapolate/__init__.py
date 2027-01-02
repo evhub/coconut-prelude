@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb346976a
+# __coconut_hash__ = 0x1ba41824
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/Extrapolate/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -49,7 +49,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -167,27 +167,27 @@ from prelude.System.IO import putStr  #65 (line in Coconut source)
 
 
 __all__ = [  #68 (line in Coconut source)
-    *_LeanCheck.__all__,  #69 (line in Coconut source)
-    "check",  #70 (line in Coconut source)
-    "checkFor",  #71 (line in Coconut source)
-    "checkResult",  #72 (line in Coconut source)
-    "checkResultFor",  #73 (line in Coconut source)
-    "counterExampleWithGeneralizations",  #74 (line in Coconut source)
-    "background",  #75 (line in Coconut source)
-    "candidateGeneralizations",  #76 (line in Coconut source)
-    "instancesOf",  #77 (line in Coconut source)
-    "counterExampleGeneralizations",  #78 (line in Coconut source)
-    "conditionalCounterExampleGeneralizations",  #79 (line in Coconut source)
-    "Option",  #80 (line in Coconut source)
-    "constant",  #81 (line in Coconut source)
-    "mkEq",  #82 (line in Coconut source)
-    "mkListable",  #83 (line in Coconut source)
-    "mkNameWith",  #84 (line in Coconut source)
-    "mkOrd",  #85 (line in Coconut source)
-    "mkOrdLessEqual",  #86 (line in Coconut source)
-    "reifyInstances",  #87 (line in Coconut source)
-    "Expr",  #88 (line in Coconut source)
-    "value"]  #89 (line in Coconut source)
+    "check",  #69 (line in Coconut source)
+    "checkFor",  #70 (line in Coconut source)
+    "checkResult",  #71 (line in Coconut source)
+    "checkResultFor",  #72 (line in Coconut source)
+    "counterExampleWithGeneralizations",  #73 (line in Coconut source)
+    "background",  #74 (line in Coconut source)
+    "candidateGeneralizations",  #75 (line in Coconut source)
+    "instancesOf",  #76 (line in Coconut source)
+    "counterExampleGeneralizations",  #77 (line in Coconut source)
+    "conditionalCounterExampleGeneralizations",  #78 (line in Coconut source)
+    "Option",  #79 (line in Coconut source)
+    "constant",  #80 (line in Coconut source)
+    "mkEq",  #81 (line in Coconut source)
+    "mkListable",  #82 (line in Coconut source)
+    "mkNameWith",  #83 (line in Coconut source)
+    "mkOrd",  #84 (line in Coconut source)
+    "mkOrdLessEqual",  #85 (line in Coconut source)
+    "reifyInstances",  #86 (line in Coconut source)
+    "Expr",  #87 (line in Coconut source)
+    "value"]  #88 (line in Coconut source)
+__all__.extend(_LeanCheck.__all__)  # NOQA (re-exported; pyright reads this form)  #90 (line in Coconut source)
 
 
 @_coconut_tco  #93 (line in Coconut source)

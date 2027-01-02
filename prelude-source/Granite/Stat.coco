@@ -1,0 +1,390 @@
+"""
+Granite.Stat: the statistics that layers show in place of their data: histograms,
+densities, trends, box plots, counts, and summaries.
+"""
+
+from bisect import bisect_right
+from collections import Counter
+import math
+import typing as T
+
+from prelude.base.types import Maybe, maybe
+from prelude.Granite.Data.Frame import (
+    ColCat,
+    ColNum,
+    DataFrame,
+    columnAsNum,
+    fromColumns,
+    lookupColumn,
+    textOr,
+)
+from prelude.Granite.Spec import (
+    BinByCount,
+    BinByEdges,
+    BinByWidth,
+    BinSpec,
+    ColumnRef,
+    Mapping,
+    SmoothLm,
+    SmoothLoess,
+    SmoothMethod,
+    SmoothMovingAvg,
+    Stat,
+    StatBin,
+    StatBoxplot,
+    StatCount,
+    StatDensity,
+    StatIdentity,
+    StatSmooth,
+    StatSummary,
+    SummaryFun,
+    SumMean,
+    SumMedian,
+    SumQuantile,
+    SumSum,
+)
+
+
+case def applyStat:
+    """
+    applyStat :: Stat -> Mapping -> DataFrame -> DataFrame
+    -- what there is to draw, in columns with the same names (or the data itself,
+    --  if it doesn't have the numbers that this needs)
+    """
+    type(stat: Stat, m: Mapping, df: DataFrame) -> DataFrame
+    case(StatIdentity(), _, df) = df
+    case(StatBin(spec), m, df) =
+        _of_numbers(m.aesX, df, xs => _curve(m, "x", "count", binData(spec, xs)))
+    case(StatDensity(), m, df) =
+        _of_numbers(m.aesX, df, xs => _curve(m, "x", "density", kdeData(128, xs)))
+    case(StatSmooth(way), m, df) =
+        _of_numbers(
+            m.aesX,
+            df,
+            xs => _of_numbers(
+                m.aesY, df, ys => _curve(m, "x", "y", _smoothed(way, xs, ys))
+            ),
+        )
+    case(StatBoxplot(), m, df) =
+        _of_numbers(m.aesY, df, ys => _boxes(m, _groups(m, df, ys)))
+    case(StatCount(), m, df) =
+        fromColumns(
+            [
+                (refName(m.aesX, "x"), ColCat([name for name, _ in found])),
+                (refName(m.aesY, "count"), ColNum([float(n) for _, n in found])),
+            ]
+        ) where:
+            found = countByCategory(textOr("", m.aesX, df, 0))
+    case(StatSummary(func), m, df) =
+        _of_numbers(
+            m.aesY,
+            df,
+            ys => _summary(
+                m, [(name, _summarized(func, vs)) for name, vs in _groups(m, df, ys)]
+            ),
+        )
+
+
+def _of_numbers(
+    ref: Maybe[ColumnRef],
+    df: DataFrame,
+    func: float[] -> DataFrame,
+) -> DataFrame =
+    """What a function makes of a column, or the data itself if it isn't there."""
+    maybe(df, func, numbers(ref, df))
+
+
+def numbers(ref: Maybe[ColumnRef], df: DataFrame) -> Maybe[float[]] =
+    """The numbers that a mapping refers to."""
+    ref.__bind__(r => lookupColumn(r.name, df)).__bind__(columnAsNum)
+
+
+def refName(ref: Maybe[ColumnRef], default: str) -> str =
+    """The name of a column that a mapping refers to, or another one."""
+    maybe(default, .name, ref)
+
+
+def _curve(
+    m: Mapping,
+    x_name: str,
+    y_name: str,
+    found: (float[]; float[]),
+) -> DataFrame =
+    fromColumns(
+        [
+            (refName(m.aesX, x_name), ColNum(found[0])),
+            (refName(m.aesY, y_name), ColNum(found[1])),
+        ]
+    )
+
+
+def _groups(m: Mapping, df: DataFrame, ys: float[]) -> T.List[(str; T.List[float])] =
+    """The ys by what's in the x column, in the order in which that comes up."""
+    _grouped(zip(textOr("all", m.aesX, df, len(ys)), ys))
+
+
+def _grouped[A](pairs: (str; A)$[]) -> T.List[(str; T.List[A])] =
+    list(collectby(.[0], pairs, .[1]).items())
+
+
+def _summary(m: Mapping, found: (str; float)[]) -> DataFrame =
+    fromColumns(
+        [
+            (refName(m.aesX, "x"), ColCat([name for name, _ in found])),
+            (refName(m.aesY, "y"), ColNum([v for _, v in found])),
+        ]
+    )
+
+
+# Histograms
+
+
+def binData(spec: BinSpec, xs: float[]) -> (float[]; float[]) =
+    """
+    binData :: BinSpec -> [Double] -> ([Double], [Double])
+    -- the middle of each bin, and how much is in it
+    """
+    (
+        (
+            [(low + high) / 2 for low, high in zip(edges, edges[1:])],
+            [float(counts[i]) for i in range(max(1, len(edges) - 1))],
+        )
+        if xs
+        else ([], [])
+    ) where:
+        edges = _edges(spec, min(xs), max(xs)) if xs else []
+        counts = Counter(map(_bin_of$(edges), xs))
+
+
+case def _edges:
+    type(spec: BinSpec, low: float, high: float) -> float[]
+    case(BinByCount(n), low, high) = _even_edges(n, low, high)
+    case(BinByWidth(w), low, high if w <= 0) = _even_edges(1, low, high)
+    case(BinByWidth(w), low, high if low == high) = [low - w / 2, high + w / 2]
+    case(BinByWidth(w), low, high) =
+        [low + w * i for i in range(max(1, math.ceil((high - low) / w)) + 1)]
+    case(BinByEdges(edges), _, _) = sorted(edges)
+
+
+def _even_edges(n: int, low: float, high: float) -> float[] = (
+    [low, high]
+    if n < 1
+    else [low - 0.5, high + 0.5]
+    if low == high
+    else [low + (high - low) / n * i for i in range(n + 1)]
+)
+
+
+def _bin_of(edges: float[], x: float) -> int =
+    """The bin that a number is in, where the last one includes its end."""
+    (
+        -1
+        if len(edges) < 2 or x + close < edges[0] or x > edges[-1] + close
+        else min(len(edges) - 2, bisect_right(edges, x + close, 1) - 1)
+    ) where:
+        close = 1e-9
+
+
+# Densities
+
+
+def kdeData(n: int, xs: float[]) -> (float[]; float[]) =
+    """
+    kdeData :: Int -> [Double] -> ([Double], [Double])
+    -- a density at so many places, by a sum of normal distributions
+    """
+    (grid, [_density(xs, h, at) for at in grid]) where:
+        mean = sum(xs) / max(1, len(xs))
+        variance = sum((x - mean) ** 2 for x in xs) / max(1, len(xs) - 1)
+        h = 1.06 * math.sqrt(max(variance, 1e-12)) * max(1, len(xs)) ** -0.2
+        grid = _spaced(n, min(xs) - 3 * h, max(xs) + 3 * h) if xs else []
+
+
+def _density(xs: float[], h: float, at: float) -> float =
+    sum(
+        math.exp(-((at - x) ** 2) / (2 * h * h)) / (h * math.sqrt(2 * math.pi))
+        for x in xs
+    ) / len(xs)
+
+
+def _spaced(n: int, low: float, high: float) -> float[] =
+    [low] if n < 2 else [low + (high - low) / (n - 1) * i for i in range(n)]
+
+
+# Trends
+
+
+def _smoothed(way: SmoothMethod, xs: float[], ys: float[]) -> (float[]; float[]) =
+    (in_order, _smooth(way, in_order, [y for _, y in pairs])) where:
+        pairs = sorted(zip(xs, ys), key=.[0])
+        in_order = [x for x, _ in pairs]
+
+
+case def _smooth:
+    type(way: SmoothMethod, xs: float[], ys: float[]) -> float[]
+    case(SmoothLm(), xs, ys) = smoothLm(xs, ys)
+    case(SmoothLoess(part), xs, ys) = smoothLoess(part, xs, ys)
+    case(SmoothMovingAvg(window), _, ys) = smoothMovingAvg(window, ys)
+
+
+def smoothLm(xs: float[], ys: float[]) -> float[] =
+    """
+    smoothLm :: [Double] -> [Double] -> [Double]
+    -- the line that fits best
+    """
+    (
+        ys
+        if len(xs) < 2
+        else [mean_y - slope * mean_x + slope * x for x in xs]
+    ) where:
+        mean_x, mean_y = (sum(vs) / max(1, len(xs)) for vs in (xs, ys))
+        across = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
+        spread = sum((x - mean_x) ** 2 for x in xs)
+        slope = across / spread if spread else 0
+
+
+def smoothMovingAvg(window: int, ys: float[]) -> float[] =
+    """
+    smoothMovingAvg :: Int -> [Double] -> [Double]
+    -- the mean of each and those before it, so many together
+    """
+    (
+        ys
+        if window <= 1
+        else [
+            sum(near) / len(near)
+            for i in range(len(ys))
+            for near in [ys[max(0, i - window + 1) : i + 1]]
+        ]
+    )
+
+
+def smoothLoess(part: float, xs: float[], ys: float[]) -> float[] =
+    """
+    smoothLoess :: Double -> [Double] -> [Double] -> [Double]
+    -- at each place, a line that fits that part of the data that's nearest
+    """
+    ys if len(xs) < 2 else [_loess(xs, ys, max(2, round(part * len(xs))), x) for x in xs]
+
+
+def _loess(xs: float[], ys: float[], k: int, at: float) -> float =
+    intercept + slope * at where:
+        near = sorted(
+            ((abs(x - at), x, y) for x, y in zip(xs, ys)), key=.[0]
+        )[:k]
+        furthest = max(d for d, _, _ in near) + 1e-12
+        weighted = [(_tricube(d / furthest), x, y) for d, x, y in near]
+        sw = sum(w for w, _, _ in weighted)
+        swx = sum(w * x for w, x, _ in weighted)
+        swy = sum(w * y for w, _, y in weighted)
+        swxx = sum(w * x * x for w, x, _ in weighted)
+        swxy = sum(w * x * y for w, x, y in weighted)
+        spread = sw * swxx - swx * swx
+        slope = (sw * swxy - swx * swy) / spread if spread else 0
+        intercept = (swy - slope * swx) / sw if sw else 0
+
+
+def _tricube(u: float) -> float = 0 if abs(u) >= 1 else (1 - abs(u) ** 3) ** 3
+
+
+# Box plots
+
+
+data BoxStats(yMin: float, q1: float, med: float, q3: float, yMax: float):
+    """
+    data BoxStats = BoxStats { yMin, q1, med, q3, yMax :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+def boxplotSummary(xs: float[]) -> BoxStats =
+    """
+    boxplotSummary :: [Double] -> BoxStats
+    -- the quartiles are the medians of both halves (with the middle in both)
+    """
+    (
+        BoxStats(
+            in_order[0],
+            _median(in_order[:half]),
+            _median(in_order),
+            _median(in_order[len(xs) - half :]),
+            in_order[-1],
+        )
+        if xs
+        else BoxStats(0, 0, 0, 0, 0)
+    ) where:
+        in_order = sorted(xs)
+        half = (len(xs) + 1) // 2
+
+
+def _median(in_order: float[]) -> float = (
+    in_order[n // 2]
+    if n % 2
+    else (in_order[n // 2 - 1] + in_order[n // 2]) / 2
+) where:
+    n = len(in_order)
+
+
+def _boxes(m: Mapping, groups: (str; T.List[float])[]) -> DataFrame =
+    fromColumns(
+        [
+            (refName(m.aesX, "group"), ColCat([name for name, _ in groups])),
+            *(
+                (f"__{column}", ColNum([getattr(box, field) for box in boxes]))
+                for column, field in [
+                    ("ymin", "yMin"),
+                    ("q1", "q1"),
+                    ("median", "med"),
+                    ("q3", "q3"),
+                    ("ymax", "yMax"),
+                ]
+            ),
+        ]
+    ) where:
+        boxes = [boxplotSummary(ys) for _, ys in groups]
+
+
+# Counts and summaries
+
+
+def countByCategory(xs: str[]) -> T.List[(str; int)] =
+    """
+    countByCategory :: [Text] -> [(Text, Int)]
+    """
+    list(Counter(xs).items())
+
+
+def summarizeByCategory(
+    func: SummaryFun,
+    pairs: (str; float)[],
+) -> T.List[(str; float)] =
+    """
+    summarizeByCategory :: SummaryFun -> [(Text, Double)] -> [(Text, Double)]
+    """
+    [(name, _summarized(func, vs)) for name, vs in _grouped(pairs)]
+
+
+case def _summarized:
+    type(func: SummaryFun, xs: float[]) -> float
+    case(SumMean(), xs) = sum(xs) / len(xs)
+    case(SumSum(), xs) = sum(xs)
+    case(SumMedian(), xs) = _median(sorted(xs))
+    case(SumQuantile(p), xs) =
+        sorted(xs)[max(0, min(len(xs) - 1, round(p * (len(xs) - 1))))]
+
+
+__all__ = [
+    "applyStat",
+    "binData",
+    "boxplotSummary",
+    "BoxStats",
+    "countByCategory",
+    "kdeData",
+    "numbers",
+    "refName",
+    "smoothLm",
+    "smoothLoess",
+    "smoothMovingAvg",
+    "summarizeByCategory",
+]

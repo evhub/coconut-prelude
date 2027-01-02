@@ -134,5 +134,5 @@ __all__ = [
     "destroyCookieJar",
     "mkManagerSettings",
     "tlsManagerSettings",
-    *_Client.__all__,
 ]
+__all__.extend(_Client.__all__)  # NOQA (re-exported; pyright reads this form)

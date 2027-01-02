@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x66fe2dc1
+# __coconut_hash__ = 0xd1a4302b
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -647,7 +647,7 @@ def test_pieces_make_no_difference() -> None:  #469 (line in Coconut source)
 
     @_coconut_tco  #486 (line in Coconut source)
     def same(chars: T.List[int], size: int) -> bool:  #486 (line in Coconut source)
-        _coconut_where_s_0 = "".join(["aAbB1.,e- "[n % 10] for n in chars])  #490 (line in Coconut source)
+        _coconut_where_s_0 = "".join(["aAbB1.,e- "[_coconut_comp_n % 10] for _coconut_comp_n in chars])  #490 (line in Coconut source)
 
         return _coconut_tail_call_of(all)(  #487 (line in Coconut source)
             (in_pieces(p, _coconut_where_s_0, abs(size) + 1) == feed(parse(p, _coconut_where_s_0), "") for p in parsers))  #488 (line in Coconut source)

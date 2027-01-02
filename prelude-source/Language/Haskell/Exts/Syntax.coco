@@ -1,0 +1,2499 @@
+"""
+Language.Haskell.Exts.Syntax: the syntax of Haskell, with its extensions, as
+data. Every node has an annotation first, which the parser makes a SrcSpanInfo:
+where it is, and where the keywords and brackets in it are.
+
+    App((), Var((), name), Lit((), Int((), 3, "3")))
+
+Each type of node is a union with the name that it has in Haskell, except that
+there's Any in front if one of its constructors has the same name, such as
+AnyModule, whose constructors are Module, XmlPage, and XmlHybrid. They're all
+Functors of their annotations, as well as Foldable and Traversable.
+"""
+
+from fractions import Fraction
+import typing as T
+
+from prelude.base.deriving import (
+    Bounded, Enum, Foldable, Functor, Ord, Traversable, deriving,
+)
+from prelude.base.show import (
+    ShowS, show, showLitChar, showParen, showPrec,
+)
+from prelude.base.types import Maybe
+
+
+operator =~=
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data ModuleName[L](ann: L, name: str):
+    """
+    data ModuleName l
+    The name of a Haskell module.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union SpecialCon[L]:
+    """
+    data SpecialCon l
+    Constructors with special syntax.
+    These names are never qualified, and always refer to builtin type or
+    data constructors.
+    """
+    # unit type and data constructor ()
+    data UnitCon(ann: L)
+    # list type and data constructor []
+    data ListCon(ann: L)
+    # function type constructor ->
+    data FunCon(ann: L)
+    # n-ary tuple type and data constructors (,) etc, possibly boxed (#,#)
+    data TupleCon(ann: L, boxed: AnyBoxed, size: int)
+    # list data constructor (:)
+    data Cons(ann: L)
+    # unboxed singleton tuple constructor (# #)
+    data UnboxedSingleCon(ann: L)
+    # An expression hole _
+    data ExprHole(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union QName[L]:
+    """
+    data QName l
+    This type is used to represent qualified variables, and also
+    qualified constructors.
+    """
+    # name qualified with a module name
+    data Qual(ann: L, module: ModuleName[L], name: Name[L])
+    # unqualified local name
+    data UnQual(ann: L, name: Name[L])
+    # built-in constructor with special syntax
+    data Special(ann: L, con: SpecialCon[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Name[L]:
+    """
+    data Name l
+    This type is used to represent variables, and also constructors.
+    """
+    # varid or conid.
+    data Ident(ann: L, text: str)
+    # varsym or consym
+    data Symbol(ann: L, text: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union IPName[L]:
+    """
+    data IPName l
+    An implicit parameter name.
+    """
+    # ?ident, non-linear implicit parameter
+    data IPDup(ann: L, text: str)
+    # %ident, linear implicit parameter
+    data IPLin(ann: L, text: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union QOp[L]:
+    """
+    data QOp l
+    Possibly qualified infix operators (qop), appearing in expressions.
+    """
+    # variable operator (qvarop)
+    data QVarOp(ann: L, name: QName[L])
+    # constructor operator (qconop)
+    data QConOp(ann: L, name: QName[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Op[L]:
+    """
+    data Op l
+    Operators appearing in infix declarations are never qualified.
+    """
+    # variable operator (varop)
+    data VarOp(ann: L, name: Name[L])
+    # constructor operator (conop)
+    data ConOp(ann: L, name: Name[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union CName[L]:
+    """
+    data CName l
+    A name (cname) of a component of a class or data type in an import
+    or export specification.
+    """
+    # name of a method or field
+    data VarName(ann: L, name: Name[L])
+    # name of a data constructor
+    data ConName(ann: L, name: Name[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyModule[L]:
+    """
+    data Module l
+    A complete Haskell source module.
+    """
+
+    # an ordinary Haskell module
+    data Module(
+        ann: L,
+        head: Maybe[ModuleHead[L]],
+        pragmas: ModulePragma[L][],
+        imports: ImportDecl[L][],
+        decls: Decl[L][],
+    )
+
+    # a module consisting of a single XML document. The ModuleName never appears in the
+    #  source but is needed for semantic purposes, it will be the same as the file name.
+    data XmlPage(
+        ann: L,
+        module: ModuleName[L],
+        pragmas: ModulePragma[L][],
+        name: AnyXName[L],
+        attrs: XAttr[L][],
+        attr: Maybe[Exp[L]],
+        children: Exp[L][],
+    )
+
+    # a hybrid module combining an XML document with an ordinary module
+    data XmlHybrid(
+        ann: L,
+        head: Maybe[ModuleHead[L]],
+        pragmas: ModulePragma[L][],
+        imports: ImportDecl[L][],
+        decls: Decl[L][],
+        name: AnyXName[L],
+        attrs: XAttr[L][],
+        attr: Maybe[Exp[L]],
+        children: Exp[L][],
+    )
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data ModuleHead[L](
+    ann: L,
+    module: ModuleName[L],
+    warning: Maybe[WarningText[L]],
+    exports: Maybe[ExportSpecList[L]],
+):
+    """
+    data ModuleHead l
+    The head of a module, including the name and export specification.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data ExportSpecList[L](ann: L, specs: ExportSpec[L][]):
+    """
+    data ExportSpecList l
+    An explicit export specification.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union ExportSpec[L]:
+    """
+    data ExportSpec l
+    An item in a module's export specification.
+    """
+    # variable.
+    data EVar(ann: L, name: QName[L])
+    # T: a class or datatype exported abstractly, or a type synonym.
+    data EAbs(ann: L, namespace: Namespace[L], name: QName[L])
+
+    # T(C_1,...,C_n): a class exported with some of its methods, or a datatype exported
+    #  with some of its constructors.
+    data EThingWith(
+        ann: L,
+        wildcard: AnyEWildcard[L],
+        name: QName[L],
+        cnames: CName[L][],
+    )
+
+    # module M: re-export a module.
+    data EModuleContents(ann: L, module: ModuleName[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyEWildcard[L]:
+    """
+    data EWildcard l
+    Indicates the position of the wildcard in an export list
+    """
+    data NoWildcard(ann: L)
+    data EWildcard(ann: L, position: int)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Namespace[L]:
+    """
+    data Namespace l
+    Namespaces for imports/exports.
+    """
+    data NoNamespace(ann: L)
+    data TypeNamespace(ann: L)
+    data PatternNamespace(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data ImportDecl[L](
+    importAnn: L,
+    importModule: ModuleName[L],
+    importQualified: bool,
+    importSrc: bool,
+    importSafe: bool,
+    importPkg: Maybe[str],
+    importAs: Maybe[ModuleName[L]],
+    importSpecs: Maybe[ImportSpecList[L]],
+):
+    """
+    data ImportDecl l
+    An import declaration.
+    """
+
+    __record_syntax__ = True
+
+    @property
+    def ann(self) -> L = self.importAnn
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data ImportSpecList[L](ann: L, hiding: bool, specs: ImportSpec[L][]):
+    """
+    data ImportSpecList l
+    An explicit import specification list.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union ImportSpec[L]:
+    """
+    data ImportSpec l
+    An import specification, representing a single explicit item imported
+    (or hidden) from a module.
+    """
+    # variable
+    data IVar(ann: L, name: Name[L])
+    # T: the name of a class, datatype or type synonym.
+    data IAbs(ann: L, namespace: Namespace[L], name: Name[L])
+    # T(..): a class imported with all of its methods, or a datatype imported with all
+    #  of its constructors.
+    data IThingAll(ann: L, name: Name[L])
+    # T(C_1,...,C_n): a class imported with some of its methods, or a datatype imported
+    #  with some of its constructors.
+    data IThingWith(ann: L, name: Name[L], cnames: CName[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Assoc[L]:
+    """
+    data Assoc l
+    Associativity of an operator.
+    """
+    # non-associative operator (declared with infix)
+    data AssocNone(ann: L)
+    # left-associative operator (declared with infixl).
+    data AssocLeft(ann: L)
+    # right-associative operator (declared with infixr)
+    data AssocRight(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Decl[L]:
+    """
+    data Decl l
+    A top-level declaration.
+    """
+    # A type declaration
+    data TypeDecl(ann: L, head: DeclHead[L], typ: Type[L])
+
+    # A type family declaration
+    data TypeFamDecl(
+        ann: L,
+        head: DeclHead[L],
+        result: Maybe[ResultSig[L]],
+        injectivity: Maybe[InjectivityInfo[L]],
+    )
+
+    # A closed type family declaration
+    data ClosedTypeFamDecl(
+        ann: L,
+        head: DeclHead[L],
+        result: Maybe[ResultSig[L]],
+        injectivity: Maybe[InjectivityInfo[L]],
+        equations: TypeEqn[L][],
+    )
+
+    # A data OR newtype declaration
+    data DataDecl(
+        ann: L,
+        new: DataOrNew[L],
+        context: Maybe[Context[L]],
+        head: DeclHead[L],
+        cons: QualConDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+    # A data OR newtype declaration, GADT style
+    data GDataDecl(
+        ann: L,
+        new: DataOrNew[L],
+        context: Maybe[Context[L]],
+        head: DeclHead[L],
+        kind: Maybe[Type[L]],
+        cons: GadtDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+    # A data family declaration
+    data DataFamDecl(
+        ann: L,
+        context: Maybe[Context[L]],
+        head: DeclHead[L],
+        result: Maybe[ResultSig[L]],
+    )
+
+    # A type family instance declaration
+    data TypeInsDecl(ann: L, left: Type[L], right: Type[L])
+
+    # A data family instance declaration
+    data DataInsDecl(
+        ann: L,
+        new: DataOrNew[L],
+        typ: Type[L],
+        cons: QualConDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+    # A data family instance declaration, GADT style
+    data GDataInsDecl(
+        ann: L,
+        new: DataOrNew[L],
+        typ: Type[L],
+        kind: Maybe[Type[L]],
+        cons: GadtDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+    # A declaration of a type class
+    data ClassDecl(
+        ann: L,
+        context: Maybe[Context[L]],
+        head: DeclHead[L],
+        deps: FunDep[L][],
+        decls: Maybe[AnyClassDecl[L][]],
+    )
+
+    # An declaration of a type class instance
+    data InstDecl(
+        ann: L,
+        overlap: Maybe[AnyOverlap[L]],
+        rule: InstRule[L],
+        decls: Maybe[AnyInstDecl[L][]],
+    )
+
+    # A standalone deriving declaration
+    data DerivDecl(
+        ann: L,
+        strategy: Maybe[DerivStrategy[L]],
+        overlap: Maybe[AnyOverlap[L]],
+        rule: InstRule[L],
+    )
+
+    # A declaration of operator fixity
+    data InfixDecl(ann: L, assoc: Assoc[L], precedence: Maybe[int], ops: Op[L][])
+    # A declaration of default types
+    data DefaultDecl(ann: L, types: Type[L][])
+    # A Template Haskell splicing declaration
+    data SpliceDecl(ann: L, exp: Exp[L])
+    # A typed Template Haskell splicing declaration
+    data TSpliceDecl(ann: L, exp: Exp[L])
+    # A type signature declaration
+    data TypeSig(ann: L, names: Name[L][], typ: Type[L])
+
+    # A pattern synonym signature declation
+    data PatSynSig(
+        ann: L,
+        names: Name[L][],
+        universals: Maybe[TyVarBind[L][]],
+        required: Maybe[Context[L]],
+        existentials: Maybe[TyVarBind[L][]],
+        provided: Maybe[Context[L]],
+        typ: Type[L],
+    )
+
+    # A set of function binding clauses
+    data FunBind(ann: L, matches: AnyMatch[L][])
+    # A pattern binding
+    data PatBind(ann: L, pat: Pat[L], rhs: Rhs[L], binds: Maybe[Binds[L]])
+    # A pattern synonym binding
+    data PatSyn(ann: L, left: Pat[L], right: Pat[L], direction: PatternSynDirection[L])
+
+    # A foreign import declaration
+    data ForImp(
+        ann: L,
+        conv: CallConv[L],
+        safety: Maybe[Safety[L]],
+        entity: Maybe[str],
+        name: Name[L],
+        typ: Type[L],
+    )
+
+    # A foreign export declaration
+    data ForExp(
+        ann: L,
+        conv: CallConv[L],
+        entity: Maybe[str],
+        name: Name[L],
+        typ: Type[L],
+    )
+
+    # A RULES pragma
+    data RulePragmaDecl(ann: L, rules: Rule[L][])
+    # A DEPRECATED pragma
+    data DeprPragmaDecl(ann: L, warnings: (Name[L][]; str)[])
+    # A WARNING pragma
+    data WarnPragmaDecl(ann: L, warnings: (Name[L][]; str)[])
+
+    # An INLINE pragma
+    data InlineSig(
+        ann: L,
+        inline: bool,
+        activation: Maybe[Activation[L]],
+        name: QName[L],
+    )
+
+    # An INLINE CONLIKE pragma
+    data InlineConlikeSig(ann: L, activation: Maybe[Activation[L]], name: QName[L])
+
+    # A SPECIALISE pragma
+    data SpecSig(
+        ann: L,
+        activation: Maybe[Activation[L]],
+        name: QName[L],
+        types: Type[L][],
+    )
+
+    # A SPECIALISE INLINE pragma
+    data SpecInlineSig(
+        ann: L,
+        inline: bool,
+        activation: Maybe[Activation[L]],
+        name: QName[L],
+        types: Type[L][],
+    )
+
+    # A SPECIALISE instance pragma
+    data InstSig(ann: L, rule: InstRule[L])
+    # An ANN pragma
+    data AnnPragma(ann: L, annotation: Annotation[L])
+    # A MINIMAL pragma
+    data MinimalPragma(ann: L, formula: Maybe[BooleanFormula[L]])
+    # A role annotation
+    data RoleAnnotDecl(ann: L, name: QName[L], roles: Role[L][])
+    # A COMPLETE pragma
+    data CompletePragma(ann: L, names: Name[L][], typ: Maybe[QName[L]])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union PatternSynDirection[L]:
+    """
+    data PatternSynDirection l
+    """
+    # A unidirectional pattern synonym with "<-"
+    data Unidirectional()
+    # A bidirectional pattern synonym with "="
+    data ImplicitBidirectional()
+    # A birectional pattern synonym with the construction specified.
+    data ExplicitBidirectional(ann: L, decls: Decl[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data TypeEqn[L](ann: L, left: Type[L], right: Type[L]):
+    """
+    data TypeEqn l
+    A type equation as found in closed type families.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Annotation[L]:
+    """
+    data Annotation l
+    An annotation through an ANN pragma.
+    """
+    # An annotation for a declared name.
+    data Ann(ann: L, name: Name[L], exp: Exp[L])
+    # An annotation for a declared type.
+    data TypeAnn(ann: L, name: Name[L], exp: Exp[L])
+    # An annotation for the defining module.
+    data ModuleAnn(ann: L, exp: Exp[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union BooleanFormula[L]:
+    """
+    data BooleanFormula l
+    A boolean formula for MINIMAL pragmas.
+    """
+    # A variable.
+    data VarFormula(ann: L, name: Name[L])
+    # And boolean formulas.
+    data AndFormula(ann: L, formulas: BooleanFormula[L][])
+    # Or boolean formulas.
+    data OrFormula(ann: L, formulas: BooleanFormula[L][])
+    # Parenthesized boolean formulas.
+    data ParenFormula(ann: L, formula: BooleanFormula[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Role[L]:
+    """
+    data Role l
+    """
+    data Nominal(ann: L)
+    data Representational(ann: L)
+    data Phantom(ann: L)
+    data RoleWildcard(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union DataOrNew[L]:
+    """
+    data DataOrNew l
+    A flag stating whether a declaration is a data or newtype declaration.
+    """
+    data DataType(ann: L)
+    data NewType(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data InjectivityInfo[L](ann: L, result: Name[L], vars: Name[L][]):
+    """
+    data InjectivityInfo l
+    Injectivity info for injective type families
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union ResultSig[L]:
+    """
+    data ResultSig l
+    """
+    data KindSig(ann: L, kind: Type[L])
+    data TyVarSig(ann: L, var: TyVarBind[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union DeclHead[L]:
+    """
+    data DeclHead l
+    The head of a type or class declaration, which consists of the type
+    or class name applied to some type variables
+
+    class C a b is represented as
+
+        DHApp
+           ()
+           (DHApp
+              () (DHead () (Ident () "C")) (UnkindedVar () (Ident () "a")))
+           (UnkindedVar () (Ident () "b"))
+
+    (where the annotation type l is instantiated with ())
+
+    class (a :< b) c is represented as
+
+        DHApp
+           ()
+           (DHParen
+              ()
+              (DHApp
+                 ()
+                 (DHInfix () (UnkindedVar () (Ident () "a")) (Symbol () ":<"))
+                 (UnkindedVar () (Ident () "b"))))
+           (UnkindedVar () (Ident () "c"))
+    """
+    # type or class name
+    data DHead(ann: L, name: Name[L])
+    # infix application of the type/class name to the left operand
+    data DHInfix(ann: L, left: TyVarBind[L], name: Name[L])
+    # parenthesized declaration head
+    data DHParen(ann: L, head: DeclHead[L])
+    # application to one more type variable
+    data DHApp(ann: L, head: DeclHead[L], var: TyVarBind[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union InstRule[L]:
+    """
+    data InstRule l
+    The instance declaration rule, which is, roughly, the part of the instance declaration before the where keyword.
+
+    Example: instance Ord a => Ord (Maybe a) is represented as
+
+        IRule
+           ()
+           Nothing
+           (Just
+              (CxSingle
+                 ()
+                 (ClassA
+                    () (UnQual () (Ident () "Ord")) [ TyVar () (Ident () "a") ])))
+           (IHApp
+              ()
+              (IHCon () (UnQual () (Ident () "Ord")))
+              (TyParen
+                 ()
+                 (TyApp
+                    ()
+                    (TyCon () (UnQual () (Ident () "Maybe")))
+                    (TyVar () (Ident () "a")))))
+
+    An optional explicit forall after instance is supported:
+    instance forall a . Ord a => Ord (Maybe a) where becomes
+
+        IRule
+           ()
+           (Just [ UnkindedVar () (Ident () "a") ])
+           ...
+    """
+
+    data IRule(
+        ann: L,
+        vars: Maybe[TyVarBind[L][]],
+        context: Maybe[Context[L]],
+        head: InstHead[L],
+    )
+
+    data IParen(ann: L, rule: InstRule[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union InstHead[L]:
+    """
+    data InstHead l
+    See bugs #7 and #31 for more details and use cases for the rationale
+    of the split. DeclOrInstHead should be used by DeclHead as the name implies.
+    The instance head. The split between rule/head allow us to represent
+    instance (Bounded a => Bounded [a]) where faithfully.
+
+    The structure of InstHead follows one of DeclHead.
+
+    For example, instance C (Maybe a) Int where is represented as
+
+        IHApp
+           ()
+           (IHApp
+              ()
+              (IHCon () (UnQual () (Ident () "C")))
+              (TyParen
+                 ()
+                 (TyApp
+                    ()
+                    (TyCon () (UnQual () (Ident () "Maybe")))
+                    (TyVar () (Ident () "a")))))
+           (TyCon () (UnQual () (Ident () "Int")))))
+    """
+    # type or class name
+    data IHCon(ann: L, name: QName[L])
+    # infix application of the type/class name to the left operand
+    data IHInfix(ann: L, left: Type[L], name: QName[L])
+    # parenthesized instance head
+    data IHParen(ann: L, head: InstHead[L])
+    # application to one more type
+    data IHApp(ann: L, head: InstHead[L], arg: Type[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data Deriving[L](ann: L, strategy: Maybe[DerivStrategy[L]], rules: InstRule[L][]):
+    """
+    data Deriving l
+    A deriving clause following a data type declaration.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union DerivStrategy[L]:
+    """
+    data DerivStrategy l
+    Which technique the user explicitly requested when deriving an instance.
+    """
+    # GHC's "standard" strategy, which is to implement a custom instance for the data
+    #  type. This only works for certain types that GHC knows about (e.g., Eq, Show,
+    #  Functor when -XDeriveFunctor is enabled, etc.)
+    data DerivStock(ann: L)
+    # -XDeriveAnyClass
+    data DerivAnyclass(ann: L)
+    # -XGeneralizedNewtypeDeriving
+    data DerivNewtype(ann: L)
+    # -XDerivingVia
+    data DerivVia(ann: L, typ: Type[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Binds[L]:
+    """
+    data Binds l
+    A binding group inside a let or where clause.
+    """
+    # An ordinary binding group
+    data BDecls(ann: L, decls: Decl[L][])
+    # A binding group for implicit parameters
+    data IPBinds(ann: L, binds: IPBind[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data IPBind[L](ann: L, name: IPName[L], exp: Exp[L]):
+    """
+    data IPBind l
+    A binding of an implicit parameter.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyMatch[L]:
+    """
+    data Match l
+    Clauses of a function binding.
+    """
+
+    # A clause defined with prefix notation, i.e. the function name followed by its
+    #  argument patterns, the right-hand side and an optional where clause.
+    data Match(
+        ann: L,
+        name: Name[L],
+        pats: Pat[L][],
+        rhs: Rhs[L],
+        binds: Maybe[Binds[L]],
+    )
+
+    # A clause defined with infix notation, i.e. first its first argument pattern, then
+    #  the function name, then its following argument(s), the right-hand side and an
+    #  optional where clause. Note that there can be more than two arguments to a
+    #  function declared infix, hence the list of pattern arguments.
+    data InfixMatch(
+        ann: L,
+        left: Pat[L],
+        name: Name[L],
+        pats: Pat[L][],
+        rhs: Rhs[L],
+        binds: Maybe[Binds[L]],
+    )
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data QualConDecl[L](
+    ann: L,
+    vars: Maybe[TyVarBind[L][]],
+    context: Maybe[Context[L]],
+    con: AnyConDecl[L],
+):
+    """
+    data QualConDecl l
+    A single constructor declaration within a data type declaration,
+    which may have an existential quantification binding.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyConDecl[L]:
+    """
+    data ConDecl l
+    Declaration of an ordinary data constructor.
+    """
+    # ordinary data constructor
+    data ConDecl(ann: L, name: Name[L], types: Type[L][])
+    # infix data constructor
+    data InfixConDecl(ann: L, left: Type[L], name: Name[L], right: Type[L])
+    # record constructor
+    data RecDecl(ann: L, name: Name[L], fields: FieldDecl[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data FieldDecl[L](ann: L, names: Name[L][], typ: Type[L]):
+    """
+    data FieldDecl l
+    Declaration of a (list of) named field(s).
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data GadtDecl[L](
+    ann: L,
+    name: Name[L],
+    vars: Maybe[TyVarBind[L][]],
+    context: Maybe[Context[L]],
+    fields: Maybe[FieldDecl[L][]],
+    typ: Type[L],
+):
+    """
+    data GadtDecl l
+    A single constructor declaration in a GADT data type declaration.
+
+    If the GADT is declared using the record syntax, e.g.
+
+        data Ty where
+          TCon :: { field1 :: Int, field2 :: Bool } -> Ty
+
+    then the fields are stored as a list of FieldDecls, and the final type
+    (Ty in the above example) is stored in the last Type field.
+
+    If the GADT is declared using the ordinary syntax, e.g.
+
+        data Ty where
+          TCon :: Int -> Bool -> Ty
+
+    then Maybe [FieldDecl l] is Nothing, and the whole constructor's
+    type (such as Int -> Bool -> Ty) is stored in the last Type field.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyClassDecl[L]:
+    """
+    data ClassDecl l
+    Declarations inside a class declaration.
+    """
+    # ordinary declaration
+    data ClsDecl(ann: L, decl: Decl[L])
+
+    # declaration of an associated data type
+    data ClsDataFam(
+        ann: L,
+        context: Maybe[Context[L]],
+        head: DeclHead[L],
+        result: Maybe[ResultSig[L]],
+    )
+
+    # declaration of an associated type synonym
+    data ClsTyFam(
+        ann: L,
+        head: DeclHead[L],
+        result: Maybe[ResultSig[L]],
+        injectivity: Maybe[InjectivityInfo[L]],
+    )
+
+    # default choice for an associated type synonym
+    data ClsTyDef(ann: L, equation: TypeEqn[L])
+    # default signature
+    data ClsDefSig(ann: L, name: Name[L], typ: Type[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyInstDecl[L]:
+    """
+    data InstDecl l
+    Declarations inside an instance declaration.
+    """
+    # ordinary declaration
+    data InsDecl(ann: L, decl: Decl[L])
+    # an associated type definition
+    data InsType(ann: L, left: Type[L], right: Type[L])
+
+    # an associated data type implementation
+    data InsData(
+        ann: L,
+        new: DataOrNew[L],
+        typ: Type[L],
+        cons: QualConDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+    # an associated data type implemented using GADT style
+    data InsGData(
+        ann: L,
+        new: DataOrNew[L],
+        typ: Type[L],
+        kind: Maybe[Type[L]],
+        cons: GadtDecl[L][],
+        derivings: Deriving[L][],
+    )
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union BangType[L]:
+    """
+    data BangType l
+    The type of a constructor argument or field, optionally including
+    a strictness annotation.
+    """
+    # strict component, marked with "!"
+    data BangedTy(ann: L)
+    # lazy component, marked with "~"
+    data LazyTy(ann: L)
+    # No strictness information
+    data NoStrictAnnot(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Unpackedness[L]:
+    """
+    data Unpackedness l
+    """
+    # "@@"
+    data Unpack(ann: L)
+    # "@@"
+    data NoUnpack(ann: L)
+    # No unpack pragma
+    data NoUnpackPragma(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Rhs[L]:
+    """
+    data Rhs l
+    The right hand side of a function binding, pattern binding, or a case
+    alternative.
+    """
+    # unguarded right hand side (exp)
+    data UnGuardedRhs(ann: L, exp: Exp[L])
+    # guarded right hand side (gdrhs)
+    data GuardedRhss(ann: L, guards: GuardedRhs[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data GuardedRhs[L](ann: L, stmts: Stmt[L][], exp: Exp[L]):
+    """
+    data GuardedRhs l
+    A guarded right hand side | stmts = exp, or | stmts -> exp
+    for case alternatives.
+    The guard is a series of statements when using pattern guards,
+    otherwise it will be a single qualifier expression.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Type[L]:
+    """
+    data Type l
+    A type qualified with a context.
+    An unqualified type has an empty context.
+    """
+
+    # qualified type
+    data TyForall(
+        ann: L,
+        vars: Maybe[TyVarBind[L][]],
+        context: Maybe[Context[L]],
+        typ: Type[L],
+    )
+
+    # *, the type of types
+    data TyStar(ann: L)
+    # function type
+    data TyFun(ann: L, arg: Type[L], result: Type[L])
+    # tuple type, possibly boxed
+    data TyTuple(ann: L, boxed: AnyBoxed, types: Type[L][])
+    # unboxed tuple type
+    data TyUnboxedSum(ann: L, types: Type[L][])
+    # list syntax, e.g. [a], as opposed to [] a
+    data TyList(ann: L, typ: Type[L])
+    # parallel array syntax, e.g. [:a:]
+    data TyParArray(ann: L, typ: Type[L])
+    # application of a type constructor
+    data TyApp(ann: L, func: Type[L], arg: Type[L])
+    # type variable
+    data TyVar(ann: L, name: Name[L])
+    # named type or type constructor
+    data TyCon(ann: L, name: QName[L])
+    # type surrounded by parentheses
+    data TyParen(ann: L, typ: Type[L])
+    # infix type constructor
+    data TyInfix(ann: L, left: Type[L], op: MaybePromotedName[L], right: Type[L])
+    # type with explicit kind signature
+    data TyKind(ann: L, typ: Type[L], kind: Type[L])
+    # 'K, a promoted data type (-XDataKinds).
+    data TyPromoted(ann: L, promoted: Promoted[L])
+    # type equality predicate enabled by ConstraintKinds
+    data TyEquals(ann: L, left: Type[L], right: Type[L])
+    # template haskell splice type
+    data TySplice(ann: L, splice: Splice[L])
+    # Strict type marked with "!" or type marked with UNPACK pragma.
+    data TyBang(ann: L, bang: BangType[L], unpack: Unpackedness[L], typ: Type[L])
+    # Either an anonymous of named type wildcard
+    data TyWildCard(ann: L, name: Maybe[Name[L]])
+    # [$name| string |]
+    data TyQuasiQuote(ann: L, quoter: str, text: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union MaybePromotedName[L]:
+    """
+    data MaybePromotedName l
+    """
+    data PromotedName(ann: L, name: QName[L])
+    data UnpromotedName(ann: L, name: QName[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Promoted[L]:
+    """
+    data Promoted l
+    Bools here are True if there was a leading quote which may be
+    left out. For example '[k1,k2] means the same thing as [k1,k2].
+    """
+    # parsed value and raw string
+    data PromotedInteger(ann: L, value: int, raw: str)
+    # parsed value and raw string
+    data PromotedString(ann: L, value: str, raw: str)
+    data PromotedCon(ann: L, quoted: bool, name: QName[L])
+    data PromotedList(ann: L, quoted: bool, types: Type[L][])
+    data PromotedTuple(ann: L, types: Type[L][])
+    data PromotedUnit(ann: L)
+
+
+@deriving(Ord, Enum, Bounded)
+union AnyBoxed:
+    """
+    data Boxed
+    Flag denoting whether a tuple is boxed or unboxed.
+    """
+    data Boxed()
+    data Unboxed()
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union TyVarBind[L]:
+    """
+    data TyVarBind l
+    A type variable declaration, optionally with an explicit kind annotation.
+    """
+    # variable binding with kind annotation
+    data KindedVar(ann: L, name: Name[L], kind: Type[L])
+    # ordinary variable binding
+    data UnkindedVar(ann: L, name: Name[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data FunDep[L](ann: L, vars: Name[L][], determined: Name[L][]):
+    """
+    data FunDep l
+    A functional dependency, given on the form
+    l1 l2 ... ln -> r2 r3 .. rn
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Context[L]:
+    """
+    data Context l
+    A context is a set of assertions
+    """
+    data CxSingle(ann: L, asst: Asst[L])
+    data CxTuple(ann: L, assts: Asst[L][])
+    data CxEmpty(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Asst[L]:
+    """
+    data Asst l
+    Class assertions.
+    """
+    # type assertion
+    data TypeA(ann: L, typ: Type[L])
+    # implicit parameter assertion
+    data IParam(ann: L, name: IPName[L], typ: Type[L])
+    # parenthesised class assertion
+    data ParenA(ann: L, asst: Asst[L])
+
+
+def _show_char(literal: T.Any, d: int) -> ShowS =
+    """Haskell's characters are shown in single quotes, and would be strs here."""
+    showParen(d > 10, out => (
+        f"{type(literal).__name__} {showPrec(11, literal.ann)}"
+        + f" {showLitChar(literal.value)} {show(literal.raw)}{out}"
+    ))
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Literal[L]:
+    """
+    data Literal l
+    literal
+    Values of this type hold the abstract value of the literal, along with the
+    precise string representation used.  For example, 10, 0o12 and 0xa
+    have the same value representation, but each carry a different string representation.
+    """
+
+    # character literal
+    data Char(ann: L, value: str, raw: str):
+        def __showsPrec__(self, d: int) -> ShowS = _show_char(self, d)
+
+    # string literal
+    data String(ann: L, value: str, raw: str)
+    # integer literal
+    data Int(ann: L, value: int, raw: str)
+    # floating point literal
+    data Frac(ann: L, value: Fraction, raw: str)
+    # unboxed integer literal
+    data PrimInt(ann: L, value: int, raw: str)
+    # unboxed word literal
+    data PrimWord(ann: L, value: int, raw: str)
+    # unboxed float literal
+    data PrimFloat(ann: L, value: Fraction, raw: str)
+    # unboxed double literal
+    data PrimDouble(ann: L, value: Fraction, raw: str)
+
+    # unboxed character literal
+    data PrimChar(ann: L, value: str, raw: str):
+        def __showsPrec__(self, d: int) -> ShowS = _show_char(self, d)
+
+    # unboxed string literal
+    data PrimString(ann: L, value: str, raw: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Sign[L]:
+    """
+    data Sign l
+    An indication whether a literal pattern has been negated or not.
+    """
+    data Signless(ann: L)
+    data Negative(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Exp[L]:
+    """
+    data Exp l
+    Haskell expressions.
+    """
+    # variable
+    data Var(ann: L, name: QName[L])
+    # Overloaded label #foo
+    data OverloadedLabel(ann: L, text: str)
+    # implicit parameter variable
+    data IPVar(ann: L, name: IPName[L])
+    # data constructor
+    data Con(ann: L, name: QName[L])
+    # literal constant
+    data Lit(ann: L, literal: Literal[L])
+    # infix application
+    data InfixApp(ann: L, left: Exp[L], op: QOp[L], right: Exp[L])
+    # ordinary application
+    data App(ann: L, func: Exp[L], arg: Exp[L])
+    # negation expression -exp (unary minus)
+    data NegApp(ann: L, exp: Exp[L])
+    # lambda expression
+    data Lambda(ann: L, pats: Pat[L][], exp: Exp[L])
+    # local declarations with let ... in ...
+    data Let(ann: L, binds: Binds[L], exp: Exp[L])
+    # if exp then exp else exp
+    data If(ann: L, cond: Exp[L], then: Exp[L], otherwise: Exp[L])
+    # if | stmts -> exp ...
+    data MultiIf(ann: L, guards: GuardedRhs[L][])
+    # case exp of alts
+    data Case(ann: L, exp: Exp[L], alts: Alt[L][])
+    # do-expression: the last statement in the list should be an expression.
+    data Do(ann: L, stmts: Stmt[L][])
+    # mdo-expression
+    data MDo(ann: L, stmts: Stmt[L][])
+    # tuple expression
+    data Tuple(ann: L, boxed: AnyBoxed, exps: Exp[L][])
+    # unboxed sum
+    data UnboxedSum(ann: L, before: int, after: int, exp: Exp[L])
+    # tuple section expression, e.g. (,,3)
+    data TupleSection(ann: L, boxed: AnyBoxed, exps: Maybe[Exp[L]][])
+    # list expression
+    data List(ann: L, exps: Exp[L][])
+    # parallel array expression
+    data ParArray(ann: L, exps: Exp[L][])
+    # parenthesised expression
+    data Paren(ann: L, exp: Exp[L])
+    # left section (exp qop)
+    data LeftSection(ann: L, exp: Exp[L], op: QOp[L])
+    # right section (qop exp)
+    data RightSection(ann: L, op: QOp[L], exp: Exp[L])
+    # record construction expression
+    data RecConstr(ann: L, name: QName[L], updates: AnyFieldUpdate[L][])
+    # record update expression
+    data RecUpdate(ann: L, exp: Exp[L], updates: AnyFieldUpdate[L][])
+    # unbounded arithmetic sequence, incrementing by 1: [from ..]
+    data EnumFrom(ann: L, first: Exp[L])
+    # bounded arithmetic sequence, incrementing by 1 [from .. to]
+    data EnumFromTo(ann: L, first: Exp[L], last: Exp[L])
+    # unbounded arithmetic sequence, with first two elements given [from, then ..]
+    data EnumFromThen(ann: L, first: Exp[L], second: Exp[L])
+    # bounded arithmetic sequence, with first two elements given [from, then .. to]
+    data EnumFromThenTo(ann: L, first: Exp[L], second: Exp[L], last: Exp[L])
+    # Parallel array bounded arithmetic sequence, incrementing by 1 [:from .. to:]
+    data ParArrayFromTo(ann: L, first: Exp[L], last: Exp[L])
+    # bounded arithmetic sequence, with first two elements given [:from, then .. to:]
+    data ParArrayFromThenTo(ann: L, first: Exp[L], second: Exp[L], last: Exp[L])
+    # ordinary list comprehension
+    data ListComp(ann: L, exp: Exp[L], stmts: AnyQualStmt[L][])
+    # parallel list comprehension
+    data ParComp(ann: L, exp: Exp[L], branches: AnyQualStmt[L][][])
+    # parallel array comprehension
+    data ParArrayComp(ann: L, exp: Exp[L], branches: AnyQualStmt[L][][])
+    # expression with explicit type signature
+    data ExpTypeSig(ann: L, exp: Exp[L], typ: Type[L])
+    # 'x for template haskell reifying of expressions
+    data VarQuote(ann: L, name: QName[L])
+    # ''T for template haskell reifying of types
+    data TypQuote(ann: L, name: QName[L])
+    # template haskell bracket expression
+    data BracketExp(ann: L, bracket: Bracket[L])
+    # template haskell splice expression
+    data SpliceExp(ann: L, splice: Splice[L])
+    # quasi-quotaion: [$name| string |]
+    data QuasiQuote(ann: L, quoter: str, text: str)
+    # Visible type application
+    data TypeApp(ann: L, typ: Type[L])
+
+    # xml element, with attributes and children
+    data XTag(
+        ann: L,
+        name: AnyXName[L],
+        attrs: XAttr[L][],
+        attr: Maybe[Exp[L]],
+        children: Exp[L][],
+    )
+
+    # empty xml element, with attributes
+    data XETag(ann: L, name: AnyXName[L], attrs: XAttr[L][], attr: Maybe[Exp[L]])
+    # PCDATA child element
+    data XPcdata(ann: L, text: str)
+    # escaped haskell expression inside xml
+    data XExpTag(ann: L, exp: Exp[L])
+    # children of an xml element
+    data XChildTag(ann: L, children: Exp[L][])
+    # CORE pragma
+    data CorePragma(ann: L, text: str, exp: Exp[L])
+    # SCC pragma
+    data SCCPragma(ann: L, text: str, exp: Exp[L])
+    # GENERATED pragma
+    data GenPragma(ann: L, text: str, start: (int; int), end: (int; int), exp: Exp[L])
+    # arrows proc: proc pat -> exp
+    data Proc(ann: L, pat: Pat[L], exp: Exp[L])
+    # arrow application (from left): exp -< exp
+    data LeftArrApp(ann: L, left: Exp[L], right: Exp[L])
+    # arrow application (from right): exp >- exp
+    data RightArrApp(ann: L, left: Exp[L], right: Exp[L])
+    # higher-order arrow application (from left): exp -<< exp
+    data LeftArrHighApp(ann: L, left: Exp[L], right: Exp[L])
+    # higher-order arrow application (from right): exp >>- exp
+    data RightArrHighApp(ann: L, left: Exp[L], right: Exp[L])
+    # arrow control operators: (| exp |)
+    data ArrOp(ann: L, exp: Exp[L])
+    # \case alts
+    data LCase(ann: L, alts: Alt[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyXName[L]:
+    """
+    data XName l
+    The name of an xml element or attribute,
+    possibly qualified with a namespace.
+    """
+    # <name ...
+    data XName(ann: L, name: str)
+    # <dom:name ...
+    data XDomName(ann: L, domain: str, name: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data XAttr[L](ann: L, name: AnyXName[L], value: Exp[L]):
+    """
+    data XAttr l
+    An xml attribute, which is a name-expression pair.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Bracket[L]:
+    """
+    data Bracket l
+    A template haskell bracket expression.
+    """
+    # expression bracket: [| ... |]
+    data ExpBracket(ann: L, exp: Exp[L])
+    # typed expression bracket: [|| ... ||]
+    data TExpBracket(ann: L, exp: Exp[L])
+    # pattern bracket: [p| ... |]
+    data PatBracket(ann: L, pat: Pat[L])
+    # type bracket: [t| ... |]
+    data TypeBracket(ann: L, typ: Type[L])
+    # declaration bracket: [d| ... |]
+    data DeclBracket(ann: L, decls: Decl[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Splice[L]:
+    """
+    data Splice l
+    A template haskell splice expression
+    """
+    # variable splice: $var
+    data IdSplice(ann: L, text: str)
+    # typed variable splice: $$var
+    data TIdSplice(ann: L, text: str)
+    # parenthesised expression splice: $(exp)
+    data ParenSplice(ann: L, exp: Exp[L])
+    # parenthesised typed expression splice: $$(exp)
+    data TParenSplice(ann: L, exp: Exp[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Safety[L]:
+    """
+    data Safety l
+    The safety of a foreign function call.
+    """
+    # unsafe
+    data PlayRisky(ann: L)
+    # safe (False) or threadsafe (True)
+    data PlaySafe(ann: L, threadsafe: bool)
+    # interruptible
+    data PlayInterruptible(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union CallConv[L]:
+    """
+    data CallConv l
+    The calling convention of a foreign function call.
+    """
+    data StdCall(ann: L)
+    data CCall(ann: L)
+    data CPlusPlus(ann: L)
+    data DotNet(ann: L)
+    data Jvm(ann: L)
+    data Js(ann: L)
+    data JavaScript(ann: L)
+    data CApi(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union ModulePragma[L]:
+    """
+    data ModulePragma l
+    A top level options pragma, preceding the module header.
+    """
+    # LANGUAGE pragma
+    data LanguagePragma(ann: L, names: Name[L][])
+    # OPTIONS pragma, possibly qualified with a tool, e.g. OPTIONS_GHC
+    data OptionsPragma(ann: L, tool: Maybe[Tool], options: str)
+    # ANN pragma with module scope
+    data AnnModulePragma(ann: L, annotation: Annotation[L])
+
+
+@deriving(Ord)
+union Tool:
+    """
+    data Tool
+    Recognised tools for OPTIONS pragmas.
+    """
+    data GHC()
+    data HUGS()
+    data NHC98()
+    data YHC()
+    data HADDOCK()
+    data UnknownTool(text: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyOverlap[L]:
+    """
+    data Overlap l
+    Recognised overlaps for overlap pragmas.
+    """
+    # NO_OVERLAP pragma
+    data NoOverlap(ann: L)
+    # OVERLAP pragma
+    data Overlap(ann: L)
+    data Overlapping(ann: L)
+    data Overlaps(ann: L)
+    data Overlappable(ann: L)
+    # INCOHERENT pragma
+    data Incoherent(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Activation[L]:
+    """
+    data Activation l
+    Activation clause of a RULES pragma.
+    """
+    data ActiveFrom(ann: L, phase: int)
+    data ActiveUntil(ann: L, phase: int)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data Rule[L](
+    ann: L,
+    name: str,
+    activation: Maybe[Activation[L]],
+    vars: Maybe[AnyRuleVar[L][]],
+    left: Exp[L],
+    right: Exp[L],
+):
+    """
+    data Rule l
+    The body of a RULES pragma.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyRuleVar[L]:
+    """
+    data RuleVar l
+    Variables used in a RULES pragma, optionally annotated with types
+    """
+    data RuleVar(ann: L, name: Name[L])
+    data TypedRuleVar(ann: L, name: Name[L], typ: Type[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union WarningText[L]:
+    """
+    data WarningText l
+    Warning text to optionally use in the module header of e.g.
+    a deprecated module.
+    """
+    data DeprText(ann: L, text: str)
+    data WarnText(ann: L, text: str)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Pat[L]:
+    """
+    data Pat l
+    A pattern, to be matched against a value.
+    """
+    # variable
+    data PVar(ann: L, name: Name[L])
+    # literal constant
+    data PLit(ann: L, sign: Sign[L], literal: Literal[L])
+    # n+k pattern
+    data PNPlusK(ann: L, name: Name[L], k: int)
+    # pattern with an infix data constructor
+    data PInfixApp(ann: L, left: Pat[L], name: QName[L], right: Pat[L])
+    # data constructor and argument patterns
+    data PApp(ann: L, name: QName[L], pats: Pat[L][])
+    # tuple pattern
+    data PTuple(ann: L, boxed: AnyBoxed, pats: Pat[L][])
+    # unboxed sum
+    data PUnboxedSum(ann: L, before: int, after: int, pat: Pat[L])
+    # list pattern
+    data PList(ann: L, pats: Pat[L][])
+    # parenthesized pattern
+    data PParen(ann: L, pat: Pat[L])
+    # labelled pattern, record style
+    data PRec(ann: L, name: QName[L], fields: PatField[L][])
+    # @-pattern
+    data PAsPat(ann: L, name: Name[L], pat: Pat[L])
+    # wildcard pattern: _
+    data PWildCard(ann: L)
+    # irrefutable pattern: ~pat
+    data PIrrPat(ann: L, pat: Pat[L])
+    # pattern with type signature
+    data PatTypeSig(ann: L, pat: Pat[L], typ: Type[L])
+    # view patterns of the form (exp -> pat)
+    data PViewPat(ann: L, exp: Exp[L], pat: Pat[L])
+    # regular list pattern
+    data PRPat(ann: L, pats: RPat[L][])
+
+    # XML element pattern
+    data PXTag(
+        ann: L,
+        name: AnyXName[L],
+        attrs: PXAttr[L][],
+        attr: Maybe[Pat[L]],
+        children: Pat[L][],
+    )
+
+    # XML singleton element pattern
+    data PXETag(ann: L, name: AnyXName[L], attrs: PXAttr[L][], attr: Maybe[Pat[L]])
+    # XML PCDATA pattern
+    data PXPcdata(ann: L, text: str)
+    # XML embedded pattern
+    data PXPatTag(ann: L, pat: Pat[L])
+    # XML regular list pattern
+    data PXRPats(ann: L, pats: RPat[L][])
+    # template haskell splice pattern
+    data PSplice(ann: L, splice: Splice[L])
+    # quasi quote pattern: [$name| string |]
+    data PQuasiQuote(ann: L, quoter: str, text: str)
+    # strict (bang) pattern: f !x = ...
+    data PBangPat(ann: L, pat: Pat[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data PXAttr[L](ann: L, name: AnyXName[L], value: Pat[L]):
+    """
+    data PXAttr l
+    An XML attribute in a pattern.
+    """
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union RPatOp[L]:
+    """
+    data RPatOp l
+    A regular pattern operator.
+    """
+    # * = 0 or more
+    data RPStar(ann: L)
+    # *! = 0 or more, greedy
+    data RPStarG(ann: L)
+    # + = 1 or more
+    data RPPlus(ann: L)
+    # +! = 1 or more, greedy
+    data RPPlusG(ann: L)
+    # ? = 0 or 1
+    data RPOpt(ann: L)
+    # ?! = 0 or 1, greedy
+    data RPOptG(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union RPat[L]:
+    """
+    data RPat l
+    An entity in a regular pattern.
+    """
+    # operator pattern, e.g. pat*
+    data RPOp(ann: L, pat: RPat[L], op: RPatOp[L])
+    # choice pattern, e.g. (1 | 2)
+    data RPEither(ann: L, left: RPat[L], right: RPat[L])
+    # sequence pattern, e.g. (| 1, 2, 3 |)
+    data RPSeq(ann: L, pats: RPat[L][])
+    # guarded pattern, e.g. (| p | p < 3 |)
+    data RPGuard(ann: L, pat: Pat[L], stmts: Stmt[L][])
+    # non-linear variable binding, e.g. (foo@:(1 | 2))*
+    data RPCAs(ann: L, name: Name[L], pat: RPat[L])
+    # linear variable binding, e.g. foo@(1 | 2)
+    data RPAs(ann: L, name: Name[L], pat: RPat[L])
+    # parenthesised pattern, e.g. (2*)
+    data RPParen(ann: L, pat: RPat[L])
+    # an ordinary pattern
+    data RPPat(ann: L, pat: Pat[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union PatField[L]:
+    """
+    data PatField l
+    An fpat in a labeled record pattern.
+    """
+    # ordinary label-pattern pair
+    data PFieldPat(ann: L, name: QName[L], pat: Pat[L])
+    # record field pun
+    data PFieldPun(ann: L, name: QName[L])
+    # record field wildcard
+    data PFieldWildcard(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union Stmt[L]:
+    """
+    data Stmt l
+    A statement, representing both a stmt in a do-expression,
+    an ordinary qual in a list comprehension, as well as a stmt
+    in a pattern guard.
+    """
+    # a generator: pat <- exp
+    data Generator(ann: L, pat: Pat[L], exp: Exp[L])
+    # an exp by itself: in a do-expression, an action whose result is discarded; in a
+    #  list comprehension and pattern guard, a guard expression
+    data Qualifier(ann: L, exp: Exp[L])
+    # local bindings
+    data LetStmt(ann: L, binds: Binds[L])
+    # a recursive binding group for arrows
+    data RecStmt(ann: L, stmts: Stmt[L][])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyQualStmt[L]:
+    """
+    data QualStmt l
+    A general transqual in a list comprehension,
+    which could potentially be a transform of the kind
+    enabled by TransformListComp.
+    """
+    # an ordinary statement
+    data QualStmt(ann: L, stmt: Stmt[L])
+    # then exp
+    data ThenTrans(ann: L, exp: Exp[L])
+    # then exp by exp
+    data ThenBy(ann: L, exp: Exp[L], by: Exp[L])
+    # then group by exp
+    data GroupBy(ann: L, by: Exp[L])
+    # then group using exp
+    data GroupUsing(ann: L, using: Exp[L])
+    # then group by exp using exp
+    data GroupByUsing(ann: L, by: Exp[L], using: Exp[L])
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+union AnyFieldUpdate[L]:
+    """
+    data FieldUpdate l
+    An fbind in a labeled construction or update expression.
+    """
+    # ordinary label-expresion pair
+    data FieldUpdate(ann: L, name: QName[L], exp: Exp[L])
+    # record field pun
+    data FieldPun(ann: L, name: QName[L])
+    # record field wildcard
+    data FieldWildcard(ann: L)
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data Alt[L](ann: L, pat: Pat[L], rhs: Rhs[L], binds: Maybe[Binds[L]]):
+    """
+    data Alt l
+    An alt alternative in a case expression.
+    """
+
+
+# Annotations:
+
+
+def ann(node: T.Any) -> T.Any =
+    """
+    class Functor ast => Annotated ast where
+        ann :: ast l -> l
+    -- the annotation of a node
+    """
+    node.ann
+
+
+def amap[N](func: T.Any -> T.Any, node: N) -> N =
+    """
+    class Functor ast => Annotated ast where
+        amap :: (l -> l) -> ast l -> ast l
+    -- changes the annotation of a node alone, where fmap changes those of all
+    --  of the nodes in it, too
+    """
+    (
+        T.cast(T.Any, node)._replace(importAnn=func(node.ann))
+        if node `isinstance` ImportDecl
+        else T.cast(T.Any, node)._replace(ann=func(T.cast(T.Any, node).ann))
+    )
+
+
+def (a: T.Any) =~= (b: T.Any) -> bool =
+    """
+    (=~=) :: (Annotated a, Eq (a ())) => a l1 -> a l2 -> Bool
+    -- are they equal, except for their annotations?
+    """
+    type(a) is type(b) and _bare(a) == _bare(b)
+
+
+def _bare(node: T.Any) -> T.Any = node |> fmap$(const(()))
+
+
+# Names with a meaning:
+
+
+def prelude_mod[L](l: L) -> ModuleName[L] =
+    """
+    prelude_mod :: l -> ModuleName l
+    """
+    ModuleName(l, "Prelude")
+
+
+def main_mod[L](l: L) -> ModuleName[L] =
+    """
+    main_mod :: l -> ModuleName l
+    """
+    ModuleName(l, "Main")
+
+
+def main_name[L](l: L) -> Name[L] =
+    """
+    main_name :: l -> Name l
+    """
+    Ident(l, "main")
+
+
+def as_name[L](l: L) -> Name[L] =
+    """
+    as_name :: l -> Name l
+    """
+    Ident(l, "as")
+
+
+def qualified_name[L](l: L) -> Name[L] =
+    """
+    qualified_name :: l -> Name l
+    """
+    Ident(l, "qualified")
+
+
+def hiding_name[L](l: L) -> Name[L] =
+    """
+    hiding_name :: l -> Name l
+    """
+    Ident(l, "hiding")
+
+
+def minus_name[L](l: L) -> Name[L] =
+    """
+    minus_name :: l -> Name l
+    """
+    Symbol(l, "-")
+
+
+def bang_name[L](l: L) -> Name[L] =
+    """
+    bang_name :: l -> Name l
+    """
+    Symbol(l, "!")
+
+
+def dot_name[L](l: L) -> Name[L] =
+    """
+    dot_name :: l -> Name l
+    """
+    Symbol(l, ".")
+
+
+def star_name[L](l: L) -> Name[L] =
+    """
+    star_name :: l -> Name l
+    """
+    Symbol(l, "*")
+
+
+def export_name[L](l: L) -> Name[L] =
+    """
+    export_name :: l -> Name l
+    """
+    Ident(l, "export")
+
+
+def safe_name[L](l: L) -> Name[L] =
+    """
+    safe_name :: l -> Name l
+    """
+    Ident(l, "safe")
+
+
+def unsafe_name[L](l: L) -> Name[L] =
+    """
+    unsafe_name :: l -> Name l
+    """
+    Ident(l, "unsafe")
+
+
+def interruptible_name[L](l: L) -> Name[L] =
+    """
+    interruptible_name :: l -> Name l
+    """
+    Ident(l, "interruptible")
+
+
+def threadsafe_name[L](l: L) -> Name[L] =
+    """
+    threadsafe_name :: l -> Name l
+    """
+    Ident(l, "threadsafe")
+
+
+def stdcall_name[L](l: L) -> Name[L] =
+    """
+    stdcall_name :: l -> Name l
+    """
+    Ident(l, "stdcall")
+
+
+def ccall_name[L](l: L) -> Name[L] =
+    """
+    ccall_name :: l -> Name l
+    """
+    Ident(l, "ccall")
+
+
+def cplusplus_name[L](l: L) -> Name[L] =
+    """
+    cplusplus_name :: l -> Name l
+    """
+    Ident(l, "cplusplus")
+
+
+def dotnet_name[L](l: L) -> Name[L] =
+    """
+    dotnet_name :: l -> Name l
+    """
+    Ident(l, "dotnet")
+
+
+def jvm_name[L](l: L) -> Name[L] =
+    """
+    jvm_name :: l -> Name l
+    """
+    Ident(l, "jvm")
+
+
+def js_name[L](l: L) -> Name[L] =
+    """
+    js_name :: l -> Name l
+    """
+    Ident(l, "js")
+
+
+def javascript_name[L](l: L) -> Name[L] =
+    """
+    javascript_name :: l -> Name l
+    """
+    Ident(l, "javascript")
+
+
+def capi_name[L](l: L) -> Name[L] =
+    """
+    capi_name :: l -> Name l
+    """
+    Ident(l, "capi")
+
+
+def forall_name[L](l: L) -> Name[L] =
+    """
+    forall_name :: l -> Name l
+    """
+    Ident(l, "forall")
+
+
+def family_name[L](l: L) -> Name[L] =
+    """
+    family_name :: l -> Name l
+    """
+    Ident(l, "family")
+
+
+def role_name[L](l: L) -> Name[L] =
+    """
+    role_name :: l -> Name l
+    """
+    Ident(l, "role")
+
+
+def stock_name[L](l: L) -> Name[L] =
+    """
+    stock_name :: l -> Name l
+    """
+    Ident(l, "stock")
+
+
+def anyclass_name[L](l: L) -> Name[L] =
+    """
+    anyclass_name :: l -> Name l
+    """
+    Ident(l, "anyclass")
+
+
+def via_name[L](l: L) -> Name[L] =
+    """
+    via_name :: l -> Name l
+    """
+    Ident(l, "via")
+
+
+def hole_name[L](l: L) -> QName[L] =
+    """
+    hole_name :: l -> QName l
+    """
+    Special(l, ExprHole(l))
+
+
+def unit_con_name[L](l: L) -> QName[L] =
+    """
+    unit_con_name :: l -> QName l
+    """
+    Special(l, UnitCon(l))
+
+
+def list_con_name[L](l: L) -> QName[L] =
+    """
+    list_con_name :: l -> QName l
+    """
+    Special(l, ListCon(l))
+
+
+def list_cons_name[L](l: L) -> QName[L] =
+    """
+    list_cons_name :: l -> QName l
+    """
+    Special(l, Cons(l))
+
+
+def unboxed_singleton_con_name[L](l: L) -> QName[L] =
+    """
+    unboxed_singleton_con_name :: l -> QName l
+    """
+    Special(l, UnboxedSingleCon(l))
+
+
+def unit_tycon_name[L](l: L) -> QName[L] =
+    """
+    unit_tycon_name :: l -> QName l
+    """
+    Special(l, UnitCon(l))
+
+
+def fun_tycon_name[L](l: L) -> QName[L] =
+    """
+    fun_tycon_name :: l -> QName l
+    """
+    Special(l, FunCon(l))
+
+
+def list_tycon_name[L](l: L) -> QName[L] =
+    """
+    list_tycon_name :: l -> QName l
+    """
+    Special(l, ListCon(l))
+
+
+def unboxed_singleton_tycon_name[L](l: L) -> QName[L] =
+    """
+    unboxed_singleton_tycon_name :: l -> QName l
+    """
+    Special(l, UnboxedSingleCon(l))
+
+
+def unit_con[L](l: L) -> Exp[L] =
+    """
+    unit_con :: l -> Exp l
+    """
+    Con(l, unit_con_name(l))
+
+
+def unboxed_singleton_con[L](l: L) -> Exp[L] =
+    """
+    unboxed_singleton_con :: l -> Exp l
+    """
+    Con(l, unboxed_singleton_con_name(l))
+
+
+def unit_tycon[L](l: L) -> Type[L] =
+    """
+    unit_tycon :: l -> Type l
+    """
+    TyCon(l, unit_tycon_name(l))
+
+
+def fun_tycon[L](l: L) -> Type[L] =
+    """
+    fun_tycon :: l -> Type l
+    """
+    TyCon(l, fun_tycon_name(l))
+
+
+def list_tycon[L](l: L) -> Type[L] =
+    """
+    list_tycon :: l -> Type l
+    """
+    TyCon(l, list_tycon_name(l))
+
+
+def unboxed_singleton_tycon[L](l: L) -> Type[L] =
+    """
+    unboxed_singleton_tycon :: l -> Type l
+    """
+    TyCon(l, unboxed_singleton_tycon_name(l))
+
+
+def tuple_con_name[L](l: L, boxed: AnyBoxed, commas: int) -> QName[L] =
+    """
+    tuple_con_name :: l -> Boxed -> Int -> QName l
+    -- by how many commas it has
+    """
+    Special(l, TupleCon(l, boxed, commas + 1))
+
+
+def tuple_tycon_name[L](l: L, boxed: AnyBoxed, commas: int) -> QName[L] =
+    """
+    tuple_tycon_name :: l -> Boxed -> Int -> QName l
+    """
+    tuple_con_name(l, boxed, commas)
+
+
+def tuple_con[L](l: L, boxed: AnyBoxed, commas: int) -> Exp[L] =
+    """
+    tuple_con :: l -> Boxed -> Int -> Exp l
+    """
+    Con(l, tuple_con_name(l, boxed, commas))
+
+
+def tuple_tycon[L](l: L, boxed: AnyBoxed, commas: int) -> Type[L] =
+    """
+    tuple_tycon :: l -> Boxed -> Int -> Type l
+    """
+    TyCon(l, tuple_con_name(l, boxed, commas))
+
+
+__all__ = [
+    "Activation",
+    "ActiveFrom",
+    "ActiveUntil",
+    "Alt",
+    "amap",
+    "AndFormula",
+    "Ann",
+    "ann",
+    "AnnModulePragma",
+    "Annotation",
+    "AnnPragma",
+    "AnyBoxed",
+    "anyclass_name",
+    "AnyClassDecl",
+    "AnyConDecl",
+    "AnyEWildcard",
+    "AnyFieldUpdate",
+    "AnyInstDecl",
+    "AnyMatch",
+    "AnyModule",
+    "AnyOverlap",
+    "AnyQualStmt",
+    "AnyRuleVar",
+    "AnyXName",
+    "App",
+    "ArrOp",
+    "as_name",
+    "Assoc",
+    "AssocLeft",
+    "AssocNone",
+    "AssocRight",
+    "Asst",
+    "bang_name",
+    "BangedTy",
+    "BangType",
+    "BDecls",
+    "Binds",
+    "BooleanFormula",
+    "Boxed",
+    "Bracket",
+    "BracketExp",
+    "CallConv",
+    "CApi",
+    "capi_name",
+    "Case",
+    "CCall",
+    "ccall_name",
+    "Char",
+    "ClassDecl",
+    "ClosedTypeFamDecl",
+    "ClsDataFam",
+    "ClsDecl",
+    "ClsDefSig",
+    "ClsTyDef",
+    "ClsTyFam",
+    "CName",
+    "CompletePragma",
+    "Con",
+    "ConDecl",
+    "ConName",
+    "ConOp",
+    "Cons",
+    "Context",
+    "CorePragma",
+    "CPlusPlus",
+    "cplusplus_name",
+    "CxEmpty",
+    "CxSingle",
+    "CxTuple",
+    "DataDecl",
+    "DataFamDecl",
+    "DataInsDecl",
+    "DataOrNew",
+    "DataType",
+    "Decl",
+    "DeclBracket",
+    "DeclHead",
+    "DefaultDecl",
+    "DeprPragmaDecl",
+    "DeprText",
+    "DerivAnyclass",
+    "DerivDecl",
+    "Deriving",
+    "DerivNewtype",
+    "DerivStock",
+    "DerivStrategy",
+    "DerivVia",
+    "DHApp",
+    "DHead",
+    "DHInfix",
+    "DHParen",
+    "Do",
+    "dot_name",
+    "DotNet",
+    "dotnet_name",
+    "EAbs",
+    "EModuleContents",
+    "EnumFrom",
+    "EnumFromThen",
+    "EnumFromThenTo",
+    "EnumFromTo",
+    "EThingWith",
+    "EVar",
+    "EWildcard",
+    "Exp",
+    "ExpBracket",
+    "ExplicitBidirectional",
+    "export_name",
+    "ExportSpec",
+    "ExportSpecList",
+    "ExprHole",
+    "ExpTypeSig",
+    "family_name",
+    "FieldDecl",
+    "FieldPun",
+    "FieldUpdate",
+    "FieldWildcard",
+    "forall_name",
+    "ForExp",
+    "ForImp",
+    "Frac",
+    "fun_tycon",
+    "fun_tycon_name",
+    "FunBind",
+    "FunCon",
+    "FunDep",
+    "GadtDecl",
+    "GDataDecl",
+    "GDataInsDecl",
+    "Generator",
+    "GenPragma",
+    "GHC",
+    "GroupBy",
+    "GroupByUsing",
+    "GroupUsing",
+    "GuardedRhs",
+    "GuardedRhss",
+    "HADDOCK",
+    "hiding_name",
+    "hole_name",
+    "HUGS",
+    "IAbs",
+    "Ident",
+    "IdSplice",
+    "If",
+    "IHApp",
+    "IHCon",
+    "IHInfix",
+    "IHParen",
+    "ImplicitBidirectional",
+    "ImportDecl",
+    "ImportSpec",
+    "ImportSpecList",
+    "Incoherent",
+    "InfixApp",
+    "InfixConDecl",
+    "InfixDecl",
+    "InfixMatch",
+    "InjectivityInfo",
+    "InlineConlikeSig",
+    "InlineSig",
+    "InsData",
+    "InsDecl",
+    "InsGData",
+    "InstDecl",
+    "InstHead",
+    "InstRule",
+    "InstSig",
+    "InsType",
+    "Int",
+    "interruptible_name",
+    "IParam",
+    "IParen",
+    "IPBind",
+    "IPBinds",
+    "IPDup",
+    "IPLin",
+    "IPName",
+    "IPVar",
+    "IRule",
+    "IThingAll",
+    "IThingWith",
+    "IVar",
+    "JavaScript",
+    "javascript_name",
+    "Js",
+    "js_name",
+    "Jvm",
+    "jvm_name",
+    "KindedVar",
+    "KindSig",
+    "Lambda",
+    "LanguagePragma",
+    "LazyTy",
+    "LCase",
+    "LeftArrApp",
+    "LeftArrHighApp",
+    "LeftSection",
+    "Let",
+    "LetStmt",
+    "List",
+    "list_con_name",
+    "list_cons_name",
+    "list_tycon",
+    "list_tycon_name",
+    "ListComp",
+    "ListCon",
+    "Lit",
+    "Literal",
+    "main_mod",
+    "main_name",
+    "Match",
+    "MaybePromotedName",
+    "MDo",
+    "MinimalPragma",
+    "minus_name",
+    "Module",
+    "ModuleAnn",
+    "ModuleHead",
+    "ModuleName",
+    "ModulePragma",
+    "MultiIf",
+    "Name",
+    "Namespace",
+    "NegApp",
+    "Negative",
+    "NewType",
+    "NHC98",
+    "Nominal",
+    "NoNamespace",
+    "NoOverlap",
+    "NoStrictAnnot",
+    "NoUnpack",
+    "NoUnpackPragma",
+    "NoWildcard",
+    "Op",
+    "OptionsPragma",
+    "OrFormula",
+    "Overlap",
+    "Overlappable",
+    "Overlapping",
+    "Overlaps",
+    "OverloadedLabel",
+    "PApp",
+    "ParArray",
+    "ParArrayComp",
+    "ParArrayFromThenTo",
+    "ParArrayFromTo",
+    "ParComp",
+    "Paren",
+    "ParenA",
+    "ParenFormula",
+    "ParenSplice",
+    "PAsPat",
+    "Pat",
+    "PatBind",
+    "PatBracket",
+    "PatField",
+    "PatSyn",
+    "PatSynSig",
+    "PatternNamespace",
+    "PatternSynDirection",
+    "PatTypeSig",
+    "PBangPat",
+    "PFieldPat",
+    "PFieldPun",
+    "PFieldWildcard",
+    "Phantom",
+    "PInfixApp",
+    "PIrrPat",
+    "PlayInterruptible",
+    "PlayRisky",
+    "PlaySafe",
+    "PList",
+    "PLit",
+    "PNPlusK",
+    "PParen",
+    "PQuasiQuote",
+    "PRec",
+    "prelude_mod",
+    "PrimChar",
+    "PrimDouble",
+    "PrimFloat",
+    "PrimInt",
+    "PrimString",
+    "PrimWord",
+    "Proc",
+    "Promoted",
+    "PromotedCon",
+    "PromotedInteger",
+    "PromotedList",
+    "PromotedName",
+    "PromotedString",
+    "PromotedTuple",
+    "PromotedUnit",
+    "PRPat",
+    "PSplice",
+    "PTuple",
+    "PUnboxedSum",
+    "PVar",
+    "PViewPat",
+    "PWildCard",
+    "PXAttr",
+    "PXETag",
+    "PXPatTag",
+    "PXPcdata",
+    "PXRPats",
+    "PXTag",
+    "QConOp",
+    "QName",
+    "QOp",
+    "Qual",
+    "QualConDecl",
+    "qualified_name",
+    "Qualifier",
+    "QualStmt",
+    "QuasiQuote",
+    "QVarOp",
+    "RecConstr",
+    "RecDecl",
+    "RecStmt",
+    "RecUpdate",
+    "Representational",
+    "ResultSig",
+    "Rhs",
+    "RightArrApp",
+    "RightArrHighApp",
+    "RightSection",
+    "Role",
+    "role_name",
+    "RoleAnnotDecl",
+    "RoleWildcard",
+    "RPAs",
+    "RPat",
+    "RPatOp",
+    "RPCAs",
+    "RPEither",
+    "RPGuard",
+    "RPOp",
+    "RPOpt",
+    "RPOptG",
+    "RPParen",
+    "RPPat",
+    "RPPlus",
+    "RPPlusG",
+    "RPSeq",
+    "RPStar",
+    "RPStarG",
+    "Rule",
+    "RulePragmaDecl",
+    "RuleVar",
+    "safe_name",
+    "Safety",
+    "SCCPragma",
+    "Sign",
+    "Signless",
+    "Special",
+    "SpecialCon",
+    "SpecInlineSig",
+    "SpecSig",
+    "Splice",
+    "SpliceDecl",
+    "SpliceExp",
+    "star_name",
+    "StdCall",
+    "stdcall_name",
+    "Stmt",
+    "stock_name",
+    "String",
+    "Symbol",
+    "TExpBracket",
+    "ThenBy",
+    "ThenTrans",
+    "threadsafe_name",
+    "TIdSplice",
+    "Tool",
+    "TParenSplice",
+    "TSpliceDecl",
+    "Tuple",
+    "tuple_con",
+    "tuple_con_name",
+    "tuple_tycon",
+    "tuple_tycon_name",
+    "TupleCon",
+    "TupleSection",
+    "TyApp",
+    "TyBang",
+    "TyCon",
+    "TyEquals",
+    "TyForall",
+    "TyFun",
+    "TyInfix",
+    "TyKind",
+    "TyList",
+    "TyParArray",
+    "TyParen",
+    "Type",
+    "TypeA",
+    "TypeAnn",
+    "TypeApp",
+    "TypeBracket",
+    "TypeDecl",
+    "TypedRuleVar",
+    "TypeEqn",
+    "TypeFamDecl",
+    "TypeInsDecl",
+    "TypeNamespace",
+    "TypeSig",
+    "TypQuote",
+    "TyPromoted",
+    "TyQuasiQuote",
+    "TySplice",
+    "TyStar",
+    "TyTuple",
+    "TyUnboxedSum",
+    "TyVar",
+    "TyVarBind",
+    "TyVarSig",
+    "TyWildCard",
+    "Unboxed",
+    "unboxed_singleton_con",
+    "unboxed_singleton_con_name",
+    "unboxed_singleton_tycon",
+    "unboxed_singleton_tycon_name",
+    "UnboxedSingleCon",
+    "UnboxedSum",
+    "UnGuardedRhs",
+    "Unidirectional",
+    "unit_con",
+    "unit_con_name",
+    "unit_tycon",
+    "unit_tycon_name",
+    "UnitCon",
+    "UnkindedVar",
+    "UnknownTool",
+    "Unpack",
+    "Unpackedness",
+    "UnpromotedName",
+    "UnQual",
+    "unsafe_name",
+    "Var",
+    "VarFormula",
+    "VarName",
+    "VarOp",
+    "VarQuote",
+    "via_name",
+    "WarningText",
+    "WarnPragmaDecl",
+    "WarnText",
+    "XAttr",
+    "XChildTag",
+    "XDomName",
+    "XETag",
+    "XExpTag",
+    "XmlHybrid",
+    "XmlPage",
+    "XName",
+    "XPcdata",
+    "XTag",
+    "YHC",
+    (=~=).__name__,
+]

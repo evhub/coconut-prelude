@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd7d49c6
+# __coconut_hash__ = 0x57c5b779
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Database/Esqueleto/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -2612,13 +2612,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refs_to)  #1117 (line in Cocon
 
 
 def _named(columns: T.List[(_coconut.typing.Tuple[str, Render])]) -> T.List[Render]:  #1133 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #1134 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #1134 (line in Coconut source)
         if TYPE_CHECKING:  #1134 (line in Coconut source)
             label = render = _coconut.typing.cast(_coconut.typing.Any, None)  #1140 (line in Coconut source)
         else:  #1134 (line in Coconut source)
-            try: label = _coconut_lambda_locals_0['label'] if 'label' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #1134 (line in Coconut source)
+            try: label = _coconut_lambda_refs_0()[0]()  #1134 (line in Coconut source)
             except _coconut.NameError: pass  #1134 (line in Coconut source)
-            try: render = _coconut_lambda_locals_0['render'] if 'render' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #1134 (line in Coconut source)
+            try: render = _coconut_lambda_refs_0()[1]()  #1134 (line in Coconut source)
             except _coconut.NameError: pass  #1134 (line in Coconut source)
         @_coconut_tco  #1134 (line in Coconut source)
         def _coconut_lambda_4(ctx: Context) -> Clause:  #1136 (line in Coconut source)
@@ -2631,7 +2631,7 @@ def _named(columns: T.List[(_coconut.typing.Tuple[str, Render])]) -> T.List[Rend
 
 
         return _coconut_lambda_4  #1134 (line in Coconut source)
-    return [(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #1134 (line in Coconut source)
+    return [(_coconut_lambda_builder_0(TYPE_CHECKING or  #1134 (line in Coconut source)
         (lambda: (lambda: label, lambda: render, )))) for label, render in columns]  #1140 (line in Coconut source)
 
 
@@ -2968,11 +2968,11 @@ def selectQuery(query: T.Any) -> From:  #1219 (line in Coconut source)
     -- a query (or several, with union_) as something to select from, which
     --  from_ does by itself
     """  #1224 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #1225 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #1225 (line in Coconut source)
         if TYPE_CHECKING:  #1225 (line in Coconut source)
             name = _coconut.typing.cast(_coconut.typing.Any, None)  #1225 (line in Coconut source)
         else:  #1225 (line in Coconut source)
-            try: name = _coconut_lambda_locals_1['name'] if 'name' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #1225 (line in Coconut source)
+            try: name = _coconut_lambda_refs_1()[0]()  #1225 (line in Coconut source)
             except _coconut.NameError: pass  #1225 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #1225 (line in Coconut source)
         def _coconut_lambda_8(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1225 (line in Coconut source)
@@ -2997,11 +2997,11 @@ def selectQuery(query: T.Any) -> From:  #1219 (line in Coconut source)
             render = _coconut_match_set_name_render  #1225 (line in Coconut source)
             if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_47, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_47, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_47, _coconut.str_like_types)):  #1225 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((result, render))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1225 (line in Coconut source)
-            def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #1225 (line in Coconut source)
+            def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #1225 (line in Coconut source)
                 if TYPE_CHECKING:  #1225 (line in Coconut source)
                     name = _coconut.typing.cast(_coconut.typing.Any, None)  #1225 (line in Coconut source)
                 else:  #1225 (line in Coconut source)
-                    try: name = _coconut_lambda_locals_2['name'] if 'name' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #1225 (line in Coconut source)
+                    try: name = _coconut_lambda_refs_2()[0]()  #1225 (line in Coconut source)
                     except _coconut.NameError: pass  #1225 (line in Coconut source)
                 @_coconut_tco  #1225 (line in Coconut source)
                 def _coconut_lambda_9(ctx: Context):  #1229 (line in Coconut source)
@@ -3016,12 +3016,12 @@ def selectQuery(query: T.Any) -> From:  #1219 (line in Coconut source)
                 return _coconut_lambda_9  #1225 (line in Coconut source)
 
             return (((_refs_to(name, result),),  #1227 (line in Coconut source)
-                    (_coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or  #1228 (line in Coconut source)
+                    (_coconut_lambda_builder_2(TYPE_CHECKING or  #1228 (line in Coconut source)
                 (lambda: (lambda: name, ))))))  #1225 (line in Coconut source)
 
 
         return _coconut_lambda_8  #1225 (line in Coconut source)
-    return From(_new_name("q").__bind__(lambda name: _inner_query(query).__fmap__(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or  #1225 (line in Coconut source)
+    return From(_new_name("q").__bind__(lambda name: _inner_query(query).__fmap__(_coconut_lambda_builder_1(TYPE_CHECKING or  #1225 (line in Coconut source)
             (lambda: (lambda: name, ))))))  #1227 (line in Coconut source)
 
 
@@ -3073,11 +3073,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_)  #1257 (line in Coconut 
 
 @_coconut_tco  #1267 (line in Coconut source)
 def _with(query: T.Any, hint: str="") -> SqlQuery[From]:  #1267 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #1268 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #1268 (line in Coconut source)
         if TYPE_CHECKING:  #1268 (line in Coconut source)
             name = _coconut.typing.cast(_coconut.typing.Any, None)  #1268 (line in Coconut source)
         else:  #1268 (line in Coconut source)
-            try: name = _coconut_lambda_locals_3['name'] if 'name' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #1268 (line in Coconut source)
+            try: name = _coconut_lambda_refs_3()[0]()  #1268 (line in Coconut source)
             except _coconut.NameError: pass  #1268 (line in Coconut source)
         if TYPE_CHECKING:  #1268 (line in Coconut source)
             _coconut_lambda_11 = (  #1269 (line in Coconut source)
@@ -3114,7 +3114,7 @@ def _with(query: T.Any, hint: str="") -> SqlQuery[From]:  #1267 (line in Coconut
         return _coconut_lambda_11  #1268 (line in Coconut source)
     return _coconut_tail_call_of(_new_name("cte").__bind__)(lambda name: _inner_query(query).__bind__(((lambda _coconut_lambda_arg_0: ([((  #1268 (line in Coconut source)
         _define(name, render, hint).__fmap__(lambda _: _cte(name, result)))) for  #1269 (line in Coconut source)
-        [result, render] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: name, ))))))  #1268 (line in Coconut source)
+        [result, render] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: name, ))))))  #1268 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with)  #1267 (line in Coconut source)

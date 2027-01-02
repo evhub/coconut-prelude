@@ -1,0 +1,119 @@
+"""
+Language.Haskell.Exts.Comments: comments, and which part of a program each one
+of Haddock's belongs to.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.foldable import mapAccumL
+from prelude.Language.Haskell.Exts.SrcLoc import SrcSpan, SrcSpanInfo, srcSpanEnd
+
+
+@deriving(Ord)
+data Comment(multiline: bool, span: SrcSpan, text: str):
+    """
+    data Comment = Comment Bool SrcSpan String
+    -- is it between {- and -}?
+    """
+
+
+@deriving(Ord)
+data UnknownPragma(span: SrcSpan, text: str):
+    """
+    data UnknownPragma = UnknownPragma SrcSpan String
+    """
+
+
+type _Noted = (SrcSpanInfo; Comment[])
+
+
+data _Finding(comments: Comment[], past: SrcSpanInfo[], noted: _Noted[]):
+    """
+    data CommentAccumulator
+    -- the comments that are left, the nodes since the last one, latest first,
+    --  and comments that came after their nodes
+    """
+
+
+def associateHaddock(tree: T.Any, comments: Comment[]) -> T.Any =
+    """
+    associateHaddock
+        :: (Annotated ast, Traversable ast)
+        => (ast SrcSpanInfo, [Comment]) -> ast (SrcSpanInfo, [Comment])
+    -- puts each comment that starts with | into the first node after it, and
+    --  each that starts with ^ into the last one before it, with the comments
+    --  that go on from them
+    """
+    mapAccumL(_merge, _last(found), noted)[1] where:
+        found, noted = mapAccumL(_associate, _Finding(comments, [], []), tree)
+
+
+def _merge(noted: _Noted[], node: _Noted) -> (_Noted[]; _Noted) = (
+    (noted[1:], (node[0], [*node[1], *noted[0][1]]))
+    if noted and noted[0][0] == node[0]
+    else (noted, node)
+)
+
+
+def _last(found: _Finding) -> _Noted[] = (
+    [
+        *found.noted,
+        (_previous(found.past), [
+            found.comments[0], *takewhile((c => _mark(c) == ""), found.comments[1:])
+        ]),
+    ]
+    if found.comments and _mark(found.comments[0]) == "^"
+    else found.noted
+)
+
+
+def _mark(comment: Comment) -> str =
+    """What kind of comment it is: | or ^, or nothing."""
+    text[:1] if text[:1] in ("|", "^") else "" where:
+        text = comment.text.lstrip()
+
+
+def _associate(found: _Finding, src: SrcSpanInfo) -> (_Finding; _Noted):
+    """
+    associate1
+    """
+    if not found.comments:
+        return (found, (src, []))
+    first, *rest = found.comments
+    past = [src, *found.past]
+    if _mark(first) == "":
+        return (_Finding(rest, past, found.noted), (src, []))
+    if first.span >= src.srcInfoSpan:
+        return (
+            found._replace(past=past if _mark(first) == "^" else []), (src, [])
+        )
+    more = [*takewhile(
+        (c => _mark(c) == "" and c.span < src.srcInfoSpan), rest
+    )]
+    left = rest[len(more) :]
+    if _mark(first) == "|":
+        return (_Finding(left, [], found.noted), (src, [first, *more]))
+    return _associate(
+        _Finding(left, [], (
+            [*found.noted, (_previous(found.past), [first, *more])] if found.past
+            else found.noted
+        )),
+        src,
+    )
+
+
+def _previous(past: SrcSpanInfo[]) -> SrcSpanInfo =
+    """
+    matchPreviousSrc
+    -- the largest of those that end where the last one does
+    """
+    [x for x in past if srcSpanEnd(x.srcInfoSpan) == end][-1] where:
+        end = srcSpanEnd(past[0].srcInfoSpan)
+
+
+__all__ = [
+    "associateHaddock",
+    "Comment",
+    "UnknownPragma",
+]

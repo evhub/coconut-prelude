@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6004f222
+# __coconut_hash__ = 0xb25f3a96
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/Async/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -756,11 +756,11 @@ if TYPE_CHECKING:  #395 (line in Coconut source)
             # rebuild a general Traversable by traversing it with a supply of results
             from prelude.Control.Monad.State import evalState  #407 (line in Coconut source)
             from prelude.Control.Monad.State import state  #407 (line in Coconut source)
-            def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #408 (line in Coconut source)
+            def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #408 (line in Coconut source)
                 if TYPE_CHECKING:  #408 (line in Coconut source)
                     _ = _coconut.typing.cast(_coconut.typing.Any, None)  #410 (line in Coconut source)
                 else:  #408 (line in Coconut source)
-                    try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #408 (line in Coconut source)
+                    try: _ = _coconut_lambda_refs_0()[0]()  #408 (line in Coconut source)
                     except _coconut.NameError: pass  #408 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #408 (line in Coconut source)
                 def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #408 (line in Coconut source)
@@ -793,7 +793,7 @@ if TYPE_CHECKING:  #395 (line in Coconut source)
                 return _coconut_lambda_2  #408 (line in Coconut source)
             return fmap(  #408 (line in Coconut source)
                 _coconut_lambda_partial(evalState,  #409 (line in Coconut source)
-                    method(_coconut_case_xs_1, "__traverse__")(lambda _: state(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))))),  #410 (line in Coconut source)
+                    method(_coconut_case_xs_1, "__traverse__")(lambda _: state(_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: _, )))))),  #410 (line in Coconut source)
                 _run_all((map)(func, toList(_coconut_case_xs_1))))  #412 (line in Coconut source)
         _coconut_case_xs_2 = _coconut_sentinel  #414 (line in Coconut source)
         return (fmap)(_coconut_partial(rebuild, _coconut_case_xs_2), _run_all((map)(func, toList(_coconut_case_xs_2))))  #414 (line in Coconut source)
@@ -848,11 +848,11 @@ else:  #395 (line in Coconut source)
 
                     from prelude.Control.Monad.State import evalState  #407 (line in Coconut source)
                     from prelude.Control.Monad.State import state  #407 (line in Coconut source)
-                    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #408 (line in Coconut source)
+                    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #408 (line in Coconut source)
                         if TYPE_CHECKING:  #408 (line in Coconut source)
                             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #410 (line in Coconut source)
                         else:  #408 (line in Coconut source)
-                            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #408 (line in Coconut source)
+                            try: _ = _coconut_lambda_refs_0()[0]()  #408 (line in Coconut source)
                             except _coconut.NameError: pass  #408 (line in Coconut source)
                         @_coconut_match_params('1 _coconut_match_arg_0')  #408 (line in Coconut source)
                         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #408 (line in Coconut source)
@@ -885,7 +885,7 @@ else:  #395 (line in Coconut source)
                         return _coconut_lambda_2  #408 (line in Coconut source)
                     return _coconut_tail_call_of(fmap)(_coconut_lambda_partial(  #408 (line in Coconut source)
                         evalState,  #409 (line in Coconut source)
-                            method(xs, "__traverse__")(lambda _: state(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))))),  #410 (line in Coconut source)
+                            method(xs, "__traverse__")(lambda _: state(_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: _, )))))),  #410 (line in Coconut source)
                         _run_all((map)(func, toList(xs))))  #412 (line in Coconut source)
                 else:  #405 (line in Coconut source)
                     _coconut_match_check_0 = False  #405 (line in Coconut source)

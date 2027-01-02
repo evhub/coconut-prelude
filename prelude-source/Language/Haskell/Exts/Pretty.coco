@@ -1,0 +1,1604 @@
+"""
+Language.Haskell.Exts.Pretty: Haskell from its syntax, laid out nicely.
+
+    prettyPrint(exp)                                       # "map f xs"
+    prettyPrintWithMode(PPHsMode(caseIndent=2), module)
+
+It puts parentheses where they're needed, and doesn't look at where anything was
+in a file, which Language.Haskell.Exts.ExactPrint does.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.Language.Haskell.Exts.ParseSyntax import (
+    AsPat, BangPat, CAsRP, EitherRP, GuardRP, IrrPat, OnlyParsed, PostOp, PreOp, SeqRP,
+    TyPred, ViewPat, XRPats,
+)
+from prelude.Language.Haskell.Exts.SrcLoc import SrcLoc, SrcSpan
+from prelude.Language.Haskell.Exts.Syntax import *  # NOQA (all of the syntax)
+from prelude.Text.PrettyPrint.HughesPJ import (
+    Doc, Mode, Style, brackets, comma, double, empty, equals, fsep, hcat, hsep, integer,
+    nest, parens, punctuate, renderStyle, semi, style, text, vcat, operator $$,
+    operator $+$, operator <+>,
+)
+from prelude.base.deriving import constructors_of
+from prelude.base.show import show, showLitChar
+from prelude.base.types import Just, Maybe, Nothing, error
+
+
+union PPLayout:
+    """
+    data PPLayout
+        = PPOffsideRule   -- with indentation alone
+        | PPSemiColon     -- with braces and semicolons, and also indentation
+        | PPInLine        -- blocks in one line, and declarations on lines of their own
+        | PPNoLayout      -- everything on a single line
+    """
+    data PPOffsideRule()
+    data PPSemiColon()
+    data PPInLine()
+    data PPNoLayout()
+
+
+data PPHsMode(
+    classIndent: int = 8,
+    doIndent: int = 3,
+    multiIfIndent: int = 3,
+    caseIndent: int = 4,
+    letIndent: int = 4,
+    whereIndent: int = 6,
+    onsideIndent: int = 2,
+    spacing: bool = True,
+    layout: PPLayout = PPOffsideRule(),
+    linePragmas: bool = False,
+):
+    """
+    data PPHsMode
+    -- how far things are indented, and whether there are empty lines between
+    --  declarations
+    """
+
+    __record_syntax__ = True
+
+
+#: defaultMode :: PPHsMode
+defaultMode = PPHsMode()
+
+
+def prettyPrintStyleMode(look: Style, mode: PPHsMode, node: T.Any) -> str =
+    """
+    prettyPrintStyleMode :: Pretty a => Style -> PPHsMode -> a -> String
+    """
+    renderStyle(look, prettyPrimWithMode(mode, node))
+
+
+def prettyPrintWithMode(mode: PPHsMode, node: T.Any) -> str =
+    """
+    prettyPrintWithMode :: Pretty a => PPHsMode -> a -> String
+    """
+    prettyPrintStyleMode(style, mode, node)
+
+
+def prettyPrint(node: T.Any) -> str =
+    """
+    prettyPrint :: Pretty a => a -> String
+    -- anything that Language.Haskell.Exts.Syntax has, or a place in a file
+    """
+    prettyPrintWithMode(defaultMode, node)
+
+
+def prettyPrimWithMode(mode: PPHsMode, node: T.Any) -> Doc =
+    """
+    prettyPrimWithMode :: Pretty a => PPHsMode -> a -> Doc
+    """
+    _pretty(mode, node)
+
+
+def prettyPrim(node: T.Any) -> Doc =
+    """
+    prettyPrim :: Pretty a => a -> Doc
+    """
+    prettyPrimWithMode(defaultMode, node)
+
+
+# Any node:
+
+
+def _prec(m: PPHsMode, p: int, node: T.Any) -> Doc =
+    """
+    prettyPrec
+    """
+    func(m, p, node) where:
+        func = _printers().get(type(node)) ?? _not_syntax
+
+
+def _not_syntax(_m: PPHsMode, _p: int, node: T.Any) -> Doc =
+    error(f"prettyPrint: {show(node)} isn't a part of a Haskell program")
+
+
+def _pretty(m: PPHsMode, node: T.Any) -> Doc = _prec(m, 0, node)
+
+
+def _all(m: PPHsMode, nodes: T.Any$[], p: int = 0) -> T.List[Doc] =
+    [_prec(m, p, node) for node in nodes]
+
+
+case def _maybe:
+    """
+    maybePP pretty
+    """
+    type(m: PPHsMode, node: Maybe[T.Any]) -> Doc
+    case(m, Just(node)) = _pretty(m, node)
+    case(_, _) = empty
+
+
+def _some(m: PPHsMode, node: Maybe[T.Any]) -> T.List[Doc] =
+    [_pretty(m, node.x)] if node `isinstance` Just else []
+
+
+# Joining things:
+
+
+def _is_tall(m: PPHsMode) -> bool = m.layout `isinstance` (PPOffsideRule, PPSemiColon)
+
+
+def _above(m: PPHsMode, *docs: Doc) -> Doc =
+    """
+    ($$$)
+    -- one above the other, if things can be on several lines
+    """
+    reduce((($$) if _is_tall(m) else (<+>)), docs)
+
+
+def _sep(m: PPHsMode, docs: T.List[Doc]) -> Doc =
+    """
+    mySep
+    """
+    (
+        hsep(docs) if not _is_tall(m)
+        else docs[0] if len(docs) == 1
+        else docs[0] <+> fsep(docs[1:])
+    )
+
+
+def _vcat(m: PPHsMode, docs: T.List[Doc]) -> Doc =
+    """
+    myVcat
+    """
+    vcat(docs) if _is_tall(m) else hsep(docs)
+
+
+def _fill(m: PPHsMode, docs: T.List[Doc]) -> Doc =
+    """
+    myFsepSimple
+    """
+    fsep(docs) if _is_tall(m) else hsep(docs)
+
+
+def _fsep(m: PPHsMode, *docs: Doc) -> Doc =
+    """
+    myFsep
+    -- where further lines are indented, as they'd start something new otherwise
+    """
+    (
+        hsep(docs) if not _is_tall(m)
+        else nest(n, fsep([nest(-n, docs[0]), *docs[1:]])) if docs
+        else empty
+    ) where:
+        n = m.onsideIndent
+
+
+def _flat_block(docs: T.List[Doc]) -> Doc =
+    """
+    flatBlock
+    -- with a space at the start, as {- would be a comment
+    """
+    hcat([text("{ "), hsep(punctuate(semi, docs)), text("}")])
+
+
+def _tall_block(docs: T.List[Doc]) -> Doc =
+    """
+    prettyBlock
+    """
+    hcat([text("{ "), vcat(punctuate(semi, docs)), text("}")])
+
+
+def _body(m: PPHsMode, indent: int, docs: T.List[Doc]) -> Doc =
+    """
+    ppBody
+    """
+    match m.layout:
+        case PPOffsideRule() = nest(indent, vcat(docs))
+        case PPSemiColon() = nest(indent, _tall_block(docs))
+        case _ = _flat_block(docs)
+
+
+def _top_level(m: PPHsMode, header: Doc, docs: T.List[Doc]) -> Doc =
+    """
+    topLevel
+    """
+    match m.layout:
+        case PPOffsideRule() = header $$ vcat(docs)
+        case PPNoLayout() = header <+> _flat_block(docs)
+        case _ = header $$ _tall_block(docs)
+
+
+def _blank_line(m: PPHsMode, doc: Doc) -> Doc =
+    text("") $+$ doc if m.spacing and not m.layout `isinstance` PPNoLayout else doc
+
+
+def _parens_if(cond: bool, doc: Doc) -> Doc = parens(doc) if cond else doc
+
+
+def _hash_parens(doc: Doc) -> Doc = parens(text("#") <+> doc <+> text("#"))
+
+
+def _commas(docs: T.List[Doc]) -> T.List[Doc] = punctuate(comma, docs)
+
+
+def _paren_list(m: PPHsMode, docs: T.List[Doc]) -> Doc = parens(_fill(m, _commas(docs)))
+
+
+def _brace_list(m: PPHsMode, docs: T.List[Doc]) -> Doc =
+    hcat([text("{"), _fill(m, _commas(docs)), text("}")])
+
+
+def _bracket_list(m: PPHsMode, *docs: Doc) -> Doc = brackets(_fill(m, [*docs]))
+
+
+def _par_array(m: PPHsMode, *docs: Doc) -> Doc =
+    """
+    bracketColonList
+    """
+    brackets(hcat([text(":"), _fill(m, [*docs]), text(":")]))
+
+
+case def _tuple:
+    type(m: PPHsMode, boxed: AnyBoxed, docs: T.List[Doc]) -> Doc
+    case(m, Boxed(), docs) = _paren_list(m, docs)
+    case(m, Unboxed(), docs) = _hash_parens(_fill(m, _commas(docs)))
+
+
+def _unboxed_sum(m: PPHsMode, before: int, after: int, node: T.Any) -> Doc =
+    """
+    printUnboxedSum
+    """
+    _hash_parens(_fsep(m, *bars(before), _pretty(m, node), *bars(after))) where:
+        bars = n => [text("|")] * n
+
+
+def _pragma(m: PPHsMode, name: str, *docs: Doc) -> Doc =
+    _sep(m, [text("{-# " + name), *docs, text("#-}")])
+
+
+def _alternatives(m: PPHsMode, cons: T.Any[], derivings: T.Any[]) -> Doc =
+    """
+    What's after a data type's head: its constructors, and the classes that are
+    derived for it.
+    """
+    _above(
+        m,
+        _vcat(m, [
+            start <+> con
+            for start, con in zip([equals] :: cycle([text("|")]), _all(m, cons))
+        ]),
+        nest(m.letIndent, vcat(_all(m, derivings))),
+    )
+
+
+def _gadt(
+    m: PPHsMode,
+    head: T.List[Doc],
+    kind: Maybe[T.Any],
+    cons: T.Any[],
+    derivings: T.Any[],
+) -> Doc =
+    _above(
+        m,
+        _sep(m, [*head, *_kind(m, kind), text("where")]),
+        _body(m, m.classIndent, _all(m, cons)),
+        nest(m.letIndent, vcat(_all(m, derivings))),
+    )
+
+
+def _kind(m: PPHsMode, kind: Maybe[T.Any]) -> T.List[Doc] =
+    """
+    ppOptKind
+    """
+    [text("::"), _pretty(m, kind.x)] if kind `isinstance` Just else []
+
+
+def _forall(m: PPHsMode, vars_: Maybe[T.Any[]]) -> Doc =
+    """
+    ppForall
+    """
+    (
+        _fsep(m, text("forall"), *_all(m, vars_.x), text("."))
+        if vars_ `isinstance` Just and vars_.x
+        else empty
+    )
+
+
+# Modules:
+
+
+case def _module:
+    type(m: PPHsMode, node: AnyModule[T.Any]) -> Doc
+    case(m, Module(_, head, pragmas, imports, decls)) = _vcat(
+        m, [*_all(m, pragmas), *_contents(m, head, pragmas, imports, decls, [])]
+    )
+    case(m, XmlPage(_, _, pragmas, name, attrs, attr, children)) =
+        _vcat(m, [*_all(m, pragmas), _tag(m, name, attrs, attr, children)])
+    case(m, XmlHybrid(_, head, pragmas, imports, decls, name, attrs, attr, children)) =
+        _vcat(m, [
+            *_all(m, pragmas),
+            text("<%"),
+            *_contents(
+                m, head, pragmas, imports, decls, [_tag(m, name, attrs, attr, children)]
+            ),
+        ])
+
+
+def _contents(
+    m: PPHsMode,
+    head: Maybe[T.Any],
+    pragmas: T.Any[],
+    imports: T.Any[],
+    decls: T.Any[],
+    more: T.List[Doc],
+) -> T.List[Doc] =
+    [_top_level(m, _pretty(m, head.x), docs)] if head `isinstance` Just else docs where:
+        apart = isJust(head) or len(imports) > 0 or len(pragmas) > 0
+        docs = [*_all(m, imports), *_decls(m, apart, decls), *more]
+
+
+def _tag(
+    m: PPHsMode,
+    name: T.Any,
+    attrs: T.Any[],
+    attr: Maybe[T.Any],
+    children: T.Any[],
+) -> Doc =
+    """An XML element, in an expression or a pattern."""
+    hcat([
+        _fsep(
+            m, _open_tag(m, name), *_all(m, attrs), *_some(m, attr), text(">")
+        ),
+        *_all(m, children),
+        _fsep(m, hcat([text("</"), _pretty(m, name)]), text(">")),
+    ])
+
+
+def _empty_tag(m: PPHsMode, name: T.Any, attrs: T.Any[], attr: Maybe[T.Any]) -> Doc =
+    _fsep(m, _open_tag(m, name), *_all(m, attrs), *_some(m, attr), text("/>"))
+
+
+def _open_tag(m: PPHsMode, name: T.Any) -> Doc = hcat([text("<"), _pretty(m, name)])
+
+
+def _module_head(m: PPHsMode, node: ModuleHead[T.Any]) -> Doc =
+    _sep(m, [
+        text("module"),
+        _pretty(m, node.module),
+        _maybe(m, node.warning),
+        _maybe(m, node.exports),
+        text("where"),
+    ])
+
+
+case def _warning:
+    type(m: PPHsMode, node: WarningText[T.Any]) -> Doc
+    case(m, DeprText(_, message)) = _pragma(m, "DEPRECATED", text(show(message)))
+    case(m, WarnText(_, message)) = _pragma(m, "WARNING", text(show(message)))
+
+
+case def _namespace:
+    type(m: PPHsMode, node: Namespace[T.Any]) -> Doc
+    case(_, NoNamespace(_)) = empty
+    case(_, TypeNamespace(_)) = text("type")
+    case(_, PatternNamespace(_)) = text("pattern")
+
+
+case def _export:
+    type(m: PPHsMode, node: ExportSpec[T.Any]) -> Doc
+    case(m, EVar(_, name)) = _pretty(m, name)
+    case(m, EAbs(_, space, name)) = _pretty(m, space) <+> _pretty(m, name)
+    case(m, EThingWith(_, wildcard, name, names)) =
+        hcat([_pretty(m, name), _paren_list(m, shown)]) where:
+            docs = _all(m, names)
+            shown = (
+                [*docs[: wildcard.position], text(".."), *docs[wildcard.position :]]
+                if wildcard `isinstance` EWildcard
+                else docs
+            )
+    case(m, EModuleContents(_, module)) = text("module") <+> _pretty(m, module)
+
+
+def _import(m: PPHsMode, node: ImportDecl[T.Any]) -> Doc =
+    _sep(m, [
+        text("import"),
+        text("{-# SOURCE #-}") if node.importSrc else empty,
+        text("safe") if node.importSafe else empty,
+        text("qualified") if node.importQualified else empty,
+        text(show(node.importPkg.x)) if node.importPkg `isinstance` Just else empty,
+        _pretty(m, node.importModule),
+        text("as") <+> _pretty(m, node.importAs.x)
+        if node.importAs `isinstance` Just
+        else empty,
+        _maybe(m, node.importSpecs),
+    ])
+
+
+def _import_list(m: PPHsMode, node: ImportSpecList[T.Any]) -> Doc =
+    (text("hiding") if node.hiding else empty) <+> _paren_list(m, _all(m, node.specs))
+
+
+case def _import_spec:
+    type(m: PPHsMode, node: ImportSpec[T.Any]) -> Doc
+    case(m, IVar(_, name)) = _pretty(m, name)
+    case(m, IAbs(_, space, name)) = _pretty(m, space) <+> _pretty(m, name)
+    case(m, IThingAll(_, name)) = hcat([_pretty(m, name), text("(..)")])
+    case(m, IThingWith(_, name, names)) =
+        hcat([_pretty(m, name), _paren_list(m, _all(m, names))])
+
+
+case def _module_pragma:
+    type(m: PPHsMode, node: ModulePragma[T.Any]) -> Doc
+    case(m, LanguagePragma(_, names)) =
+        _fsep(m, text("{-# LANGUAGE"), *_commas(_all(m, names)), text("#-}"))
+    case(m, OptionsPragma(_, tool, options)) = _options(m, tool, options)
+    case(m, AnnModulePragma(_, annotation)) =
+        _fsep(m, text("{-# ANN"), _pretty(m, annotation), text("#-}"))
+
+
+def _options(m: PPHsMode, tool: Maybe[Tool], options: str) -> Doc = (
+    hcat([start, end]) if options.startswith("\n") else _fsep(m, start, end)
+) where:
+    start = text("{-# OPTIONS" + ("_" + _tool(tool.x) if tool `isinstance` Just else ""))
+    end = text(options + "#-}")
+
+
+def _tool(tool: Tool) -> str = tool.text if tool `isinstance` UnknownTool else show(tool)
+
+
+# Declarations:
+
+
+case def _apart:
+    """
+    wantsBlankline
+    -- is there an empty line before this declaration?
+    """
+    type(node: T.Any) -> bool
+    case(ClsDecl(_, decl)) = _apart(decl)
+    case(InsDecl(_, decl)) = _apart(decl)
+    case(ClsDefSig(_, _, _)) = True
+    case(node) = not node `isinstance` (
+        FunBind,
+        PatBind,
+        IPBind,
+        ClsDataFam,
+        ClsTyFam,
+        ClsTyDef,
+        InsType,
+        InsData,
+        InsGData,
+    )
+
+
+def _decls(m: PPHsMode, blank_first: bool, nodes: T.Any[]) -> T.List[Doc] =
+    """
+    ppDecls
+    """
+    [
+        _blank_line(m, _pretty(m, node))
+        if (blank_first or i > 0) and _apart(node)
+        else _pretty(m, node)
+        for i, node in enumerate(nodes)
+    ]
+
+
+case def _where:
+    """
+    ppWhere
+    """
+    type(m: PPHsMode, binds: Maybe[Binds[T.Any]]) -> Doc
+    case(m, Just(binds)) = nest(
+        2, _above(m, text("where"), _body(m, m.whereIndent, _decls(m, False, binds[1])))
+    )
+    case(_, _) = empty
+
+
+case def _decl:
+    type(m: PPHsMode, node: Decl[T.Any]) -> Doc
+    case(m, TypeDecl(_, head, typ)) =
+        _sep(m, [text("type"), _pretty(m, head), equals, _pretty(m, typ)])
+    case(m, DataDecl(_, new, context, head, cons, derivings)) = (
+        _sep(m, [_pretty(m, new), _maybe(m, context), _pretty(m, head)])
+        <+> _alternatives(m, cons, derivings)
+    )
+    case(m, GDataDecl(_, new, context, head, kind, cons, derivings)) = _gadt(
+        m, [_pretty(m, new), _maybe(m, context), _pretty(m, head)], kind, cons, derivings
+    )
+    case(m, TypeFamDecl(_, head, result, injectivity)) = _sep(m, [
+        text("type"),
+        text("family"),
+        _pretty(m, head),
+        _maybe(m, result),
+        _maybe(m, injectivity),
+    ])
+    case(m, ClosedTypeFamDecl(_, head, result, injectivity, equations)) = _above(
+        m,
+        _sep(m, [
+            text("type"),
+            text("family"),
+            _pretty(m, head),
+            _maybe(m, result),
+            _maybe(m, injectivity),
+            text("where"),
+        ]),
+        _body(m, m.classIndent, _all(m, equations)),
+    )
+    case(m, DataFamDecl(_, context, head, result)) = _sep(m, [
+        text("data"),
+        text("family"),
+        _maybe(m, context),
+        _pretty(m, head),
+        _maybe(m, result),
+    ])
+    case(m, TypeInsDecl(_, left, right)) = _sep(m, [
+        text("type"), text("instance"), _pretty(m, left), equals, _pretty(m, right)
+    ])
+    case(m, DataInsDecl(_, new, typ, cons, derivings)) = (
+        _sep(m, [_pretty(m, new), text("instance "), _pretty(m, typ)])
+        <+> _alternatives(m, cons, derivings)
+    )
+    case(m, GDataInsDecl(_, new, typ, kind, cons, derivings)) = _gadt(
+        m, [_pretty(m, new), text("instance "), _pretty(m, typ)], kind, cons, derivings
+    )
+    case(m, ClassDecl(_, context, head, deps, decls)) = _with_body(
+        m,
+        [text("class"), _maybe(m, context), _pretty(m, head), _fun_deps(m, deps)],
+        decls,
+    )
+    case(m, InstDecl(_, overlap, rule, decls)) = _with_body(
+        m, [text("instance"), _maybe(m, overlap), _pretty(m, rule)], decls
+    )
+    case(m, DerivDecl(_, strategy, overlap, rule)) = _sep(m, [
+        text("deriving"),
+        _maybe(m, strategy),
+        text("instance"),
+        _maybe(m, overlap),
+        _pretty(m, rule),
+    ])
+    case(m, DefaultDecl(_, types)) = text("default") <+> _paren_list(m, _all(m, types))
+    case(m, SpliceDecl(_, exp)) = _pretty(m, exp)
+    case(m, TSpliceDecl(_, exp)) = _pretty(m, exp)
+    case(m, TypeSig(_, names, typ)) =
+        _sep(m, [*_commas(_all(m, names)), text("::"), _pretty(m, typ)])
+    case(m, PatSynSig(_, names, vars_, required, vars2, provided, typ)) = _sep(m, [
+        text("pattern"),
+        *_commas(_all(m, names)),
+        text("::"),
+        _forall(m, vars_),
+        _maybe(m, required),
+        _forall(m, vars2),
+        _maybe(m, provided),
+        _pretty(m, typ),
+    ])
+    case(m, FunBind(_, matches)) = (
+        vcat(docs)
+        if m.layout `isinstance` PPOffsideRule
+        else hsep(punctuate(semi, docs))
+    ) where:
+        docs = _all(m, matches)
+    case(m, PatBind(_, pat, rhs, binds)) =
+        _above(m, _fsep(m, _pretty(m, pat), _pretty(m, rhs)), _where(m, binds))
+    case(m, InfixDecl(_, assoc, precedence, ops)) = _sep(m, [
+        _pretty(m, assoc),
+        integer(precedence.x) if precedence `isinstance` Just else empty,
+        *_commas(_all(m, ops)),
+    ])
+    case(m, PatSyn(_, left, right, direction)) = _above(
+        m,
+        _sep(m, [
+            text("pattern"),
+            _pretty(m, left),
+            text("=" if direction `isinstance` ImplicitBidirectional else "<-"),
+            _pretty(m, right),
+        ]),
+        nest(2, _above(
+            m,
+            text("where"),
+            _body(m, m.whereIndent, _decls(m, False, direction.decls)),
+        )) if direction `isinstance` ExplicitBidirectional
+        else empty,
+    )
+    case(m, ForImp(_, conv, safety, entity, name, typ)) = _sep(m, [
+        text("foreign import"),
+        _pretty(m, conv),
+        _maybe(m, safety),
+        text(show(entity.x)) if entity `isinstance` Just else empty,
+        _pretty(m, name),
+        text("::"),
+        _pretty(m, typ),
+    ])
+    case(m, ForExp(_, conv, entity, name, typ)) = _sep(m, [
+        text("foreign export"),
+        _pretty(m, conv),
+        text(show(entity)),
+        _pretty(m, name),
+        text("::"),
+        _pretty(m, typ),
+    ])
+    case(m, node) = _pragma_decl(m, node)
+
+
+case def _pragma_decl:
+    type(m: PPHsMode, node: Decl[T.Any]) -> Doc
+    case(m, RulePragmaDecl(_, rules)) =
+        _vcat(m, [text("{-# RULES"), *_all(m, rules), text(" #-}")])
+    case(m, DeprPragmaDecl(_, warnings)) = _warnings(m, "DEPRECATED", warnings)
+    case(m, WarnPragmaDecl(_, warnings)) = _warnings(m, "WARNING", warnings)
+    case(m, InlineSig(_, inline, activation, name)) = _pragma(
+        m, "INLINE" if inline else "NOINLINE", _maybe(m, activation), _pretty(m, name)
+    )
+    case(m, InlineConlikeSig(_, activation, name)) =
+        _pragma(m, "INLINE CONLIKE", _maybe(m, activation), _pretty(m, name))
+    case(m, SpecSig(_, activation, name, types)) = _pragma(
+        m,
+        "SPECIALISE",
+        _maybe(m, activation),
+        _pretty(m, name),
+        text("::"),
+        *_commas(_all(m, types)),
+    )
+    case(m, SpecInlineSig(_, inline, activation, name, types)) = _pragma(
+        m,
+        "SPECIALISE",
+        text("INLINE" if inline else "NOINLINE"),
+        _maybe(m, activation),
+        _pretty(m, name),
+        text("::"),
+        *_commas(_all(m, types)),
+    )
+    case(m, InstSig(_, rule)) =
+        _pragma(m, "SPECIALISE", text("instance"), _pretty(m, rule))
+    case(m, AnnPragma(_, annotation)) = _pragma(m, "ANN", _pretty(m, annotation))
+    case(m, MinimalPragma(_, formula)) =
+        _fsep(m, text("{-# MINIMAL"), _maybe(m, formula), text("#-}"))
+    case(m, RoleAnnotDecl(_, name, roles)) =
+        _sep(m, [text("type"), text("role"), _pretty(m, name), *_all(m, roles)])
+    case(m, CompletePragma(_, names, typ)) = _fsep(
+        m,
+        text("{-# COMPLETE"),
+        *_commas(_all(m, names)),
+        text("::") <+> _pretty(m, typ.x) if typ `isinstance` Just else empty,
+        text("#-}"),
+    )
+    case(_, node) = _not_syntax(defaultMode, 0, node)
+
+
+def _with_body(m: PPHsMode, head: T.List[Doc], decls: Maybe[T.Any[]]) -> Doc = (
+    _above(
+        m,
+        _sep(m, [*head, text("where")]),
+        _body(m, m.classIndent, _decls(m, False, decls.x)),
+    )
+    if decls `isinstance` Just
+    else _sep(m, head)
+)
+
+
+def _warnings(m: PPHsMode, name: str, warnings: T.Any[]) -> Doc =
+    """
+    ppWarnDepr
+    """
+    _vcat(m, [
+        text("{-# " + name),
+        *[
+            _sep(m, [*_commas(_all(m, names)), text(show(why))])
+            for names, why in warnings
+        ],
+        text(" #-}"),
+    ])
+
+
+def _fun_deps(m: PPHsMode, deps: T.Any[]) -> Doc =
+    """
+    ppFunDeps
+    """
+    _fsep(m, text("|"), *_commas(_all(m, deps))) if deps else empty
+
+
+def _fun_dep(m: PPHsMode, node: FunDep[T.Any]) -> Doc =
+    _fsep(m, *_all(m, node.vars), text("->"), *_all(m, node.determined))
+
+
+def _equation(m: PPHsMode, node: TypeEqn[T.Any]) -> Doc =
+    _sep(m, [_pretty(m, node.left), equals, _pretty(m, node.right)])
+
+
+def _injectivity(m: PPHsMode, node: InjectivityInfo[T.Any]) -> Doc = (
+    text("|") <+> _pretty(m, node.result) <+> text("->") <+> hsep(_all(m, node.vars))
+)
+
+
+case def _result:
+    type(m: PPHsMode, node: ResultSig[T.Any]) -> Doc
+    case(m, KindSig(_, kind)) = text("::") <+> _pretty(m, kind)
+    case(m, TyVarSig(_, var)) = text("=") <+> _pretty(m, var)
+
+
+case def _rule:
+    type(m: PPHsMode, node: InstRule[T.Any]) -> Doc
+    case(m, IRule(_, vars_, context, head)) =
+        _sep(m, [_forall(m, vars_), _maybe(m, context), _pretty(m, head)])
+    case(m, IParen(_, rule)) = parens(_pretty(m, rule))
+
+
+case def _inst_head:
+    type(m: PPHsMode, node: InstHead[T.Any]) -> Doc
+    case(m, IHCon(_, name)) = _pretty(m, name)
+    case(m, IHInfix(_, left, name)) = _sep(m, [_pretty(m, left), _pretty(m, name)])
+    case(m, IHParen(_, head)) = parens(_pretty(m, head))
+    case(m, IHApp(_, head, arg)) = _fsep(m, _pretty(m, head), _pretty(m, arg))
+
+
+case def _decl_head:
+    type(m: PPHsMode, node: DeclHead[T.Any]) -> Doc
+    case(m, DHead(_, name)) = _pretty(m, name)
+    case(m, DHInfix(_, left, name)) = _pretty(m, left) <+> _infix(name)
+    case(m, DHParen(_, head)) = parens(_pretty(m, head))
+    case(m, DHApp(_, head, var)) = _pretty(m, head) <+> _pretty(m, var)
+
+
+case def _annotation:
+    type(m: PPHsMode, node: Annotation[T.Any]) -> Doc
+    case(m, Ann(_, name, exp)) = _fsep(m, _pretty(m, name), _pretty(m, exp))
+    case(m, TypeAnn(_, name, exp)) =
+        _fsep(m, text("type"), _pretty(m, name), _pretty(m, exp))
+    case(m, ModuleAnn(_, exp)) = _fsep(m, text("module"), _pretty(m, exp))
+
+
+case def _formula:
+    type(m: PPHsMode, node: BooleanFormula[T.Any]) -> Doc
+    case(m, VarFormula(_, name)) = _pretty(m, name)
+    case(m, AndFormula(_, formulas)) =
+        _fsep(m, *punctuate(text(" ,"), _all(m, formulas)))
+    case(m, OrFormula(_, formulas)) = _fsep(m, *punctuate(text(" |"), _all(m, formulas)))
+    case(m, ParenFormula(_, formula)) = parens(_pretty(m, formula))
+
+
+#: What the nodes that are only a word or two are written as.
+_WORDS: T.Mapping[T.Any, str] = {
+    RoleWildcard: "_",
+    Nominal: "nominal",
+    Representational: "representational",
+    Phantom: "phantom",
+    DataType: "data",
+    NewType: "newtype",
+    AssocNone: "infix",
+    AssocLeft: "infixl",
+    AssocRight: "infixr",
+    PlayRisky: "unsafe",
+    PlayInterruptible: "interruptible",
+    StdCall: "stdcall",
+    CCall: "ccall",
+    CPlusPlus: "cplusplus",
+    DotNet: "dotnet",
+    Jvm: "jvm",
+    Js: "js",
+    JavaScript: "javascript",
+    CApi: "capi",
+    Overlap: "{-# OVERLAP #-}",
+    Overlaps: "{-# OVERLAPS #-}",
+    Overlapping: "{-# OVERLAPPING #-}",
+    Overlappable: "{-# OVERLAPPABLE #-}",
+    NoOverlap: "{-# NO_OVERLAP #-}",
+    Incoherent: "{-# INCOHERENT #-}",
+    BangedTy: "!",
+    LazyTy: "~",
+    Unpack: "{-# UNPACK #-} ",
+    NoUnpack: "{-# NOUNPACK #-} ",
+    DerivStock: "stock",
+    DerivAnyclass: "anyclass",
+    DerivNewtype: "newtype",
+    TyStar: "*",
+    PromotedUnit: "'()",
+    PWildCard: "_",
+    PFieldWildcard: "..",
+    FieldWildcard: "..",
+    RPStar: "*",
+    RPStarG: "*!",
+    RPPlus: "+",
+    RPPlusG: "+!",
+    RPOpt: "?",
+    RPOptG: "?!",
+    UnitCon: "()",
+    ListCon: "[]",
+    FunCon: "->",
+    Cons: ":",
+    UnboxedSingleCon: "(# #)",
+    ExprHole: "_",
+}
+
+
+def _word(_m: PPHsMode, _p: int, node: T.Any) -> Doc = text(_WORDS[type(node)])
+
+
+def _nothing(_m: PPHsMode, _p: int, _node: T.Any) -> Doc = empty
+
+
+case def _match:
+    type(m: PPHsMode, node: AnyMatch[T.Any]) -> Doc
+    case(m, Match(_, name, pats, rhs, binds)) = _above(
+        m,
+        _fsep(m, _pretty(m, name), *_all(m, pats, 3), _pretty(m, rhs)),
+        _where(m, binds),
+    )
+    case(m, InfixMatch(_, left, name, pats, rhs, binds)) =
+        _above(m, _fsep(m, *head, _pretty(m, rhs)), _where(m, binds)) where:
+            first = [_prec(m, 2, left), _infix(name), *_all(m, pats[:1], 2)]
+            head = (
+                [parens(_fsep(m, *first)), *_all(m, pats[1:], 3)] if len(pats) > 1
+                else first
+            )
+
+
+case def _class_decl:
+    type(m: PPHsMode, node: AnyClassDecl[T.Any]) -> Doc
+    case(m, ClsDecl(_, decl)) = _pretty(m, decl)
+    case(m, ClsDataFam(_, context, head, result)) =
+        _sep(m, [text("data"), _maybe(m, context), _pretty(m, head), _maybe(m, result)])
+    case(m, ClsTyFam(_, head, result, injectivity)) = _sep(m, [
+        text("type"), _pretty(m, head), _maybe(m, result), _maybe(m, injectivity)
+    ])
+    case(m, ClsTyDef(_, equation)) = _sep(m, [text("type"), _pretty(m, equation)])
+    case(m, ClsDefSig(_, name, typ)) =
+        _sep(m, [text("default"), _pretty(m, name), text("::"), _pretty(m, typ)])
+
+
+case def _inst_decl:
+    type(m: PPHsMode, node: AnyInstDecl[T.Any]) -> Doc
+    case(m, InsDecl(_, decl)) = _pretty(m, decl)
+    case(m, InsType(_, left, right)) =
+        _sep(m, [text("type"), _pretty(m, left), equals, _pretty(m, right)])
+    case(m, InsData(_, new, typ, cons, derivings)) = (
+        _sep(m, [_pretty(m, new), _pretty(m, typ)]) <+> _alternatives(m, cons, derivings)
+    )
+    case(m, InsGData(_, new, typ, kind, cons, derivings)) =
+        _gadt(m, [_pretty(m, new), _pretty(m, typ)], kind, cons, derivings)
+
+
+def _rewrite(m: PPHsMode, node: Rule[T.Any]) -> Doc =
+    """A rule of a RULES pragma."""
+    _sep(m, [
+        text(show(node[1])),
+        _maybe(m, node[2]),
+        _sep(m, [text("forall"), *_all(m, vars_.x), text(".")])
+        if vars_ `isinstance` Just and vars_.x
+        else empty,
+        _pretty(m, node[4]),
+        equals,
+        _pretty(m, node[5]),
+    ]) where:
+        vars_ = node[3]
+
+
+case def _rule_var:
+    type(m: PPHsMode, node: AnyRuleVar[T.Any]) -> Doc
+    case(m, RuleVar(_, name)) = _pretty(m, name)
+    case(m, TypedRuleVar(_, name, typ)) =
+        parens(_sep(m, [_pretty(m, name), text("::"), _pretty(m, typ)]))
+
+
+case def _activation:
+    type(m: PPHsMode, node: Activation[T.Any]) -> Doc
+    case(_, ActiveFrom(_, n)) = text(f"[{n}]")
+    case(_, ActiveUntil(_, n)) = text(f"[~{n}]")
+
+
+def _qual_con(m: PPHsMode, node: QualConDecl[T.Any]) -> Doc =
+    _fsep(m, _forall(m, node.vars), _maybe(m, node.context), _pretty(m, node.con))
+
+
+def _gadt_con(m: PPHsMode, node: GadtDecl[T.Any]) -> Doc =
+    match node.fields:
+        case Just(fields) = _fsep(
+            m,
+            _pretty(m, node.name),
+            text("::"),
+            _forall(m, node.vars),
+            _maybe(m, node.context),
+            _brace_list(m, _all(m, fields)),
+            text("->"),
+            _pretty(m, node.typ),
+        )
+        case Nothing() =
+            _fsep(m, _pretty(m, node.name), text("::"), _pretty(m, node.typ))
+
+
+case def _con:
+    type(m: PPHsMode, node: AnyConDecl[T.Any]) -> Doc
+    case(m, RecDecl(_, name, fields)) =
+        hcat([_pretty(m, name), _brace_list(m, _all(m, fields))])
+    case(m, ConDecl(_, name, types)) =
+        _sep(m, [_pretty(m, name), *_all(m, types, _ATYPE)])
+    case(m, InfixConDecl(_, left, name, right)) =
+        _fsep(m, _prec(m, _BTYPE, left), _infix(name), _prec(m, _BTYPE, right))
+
+
+def _field(m: PPHsMode, node: FieldDecl[T.Any]) -> Doc =
+    _fill(m, [*_commas(_all(m, node.names)), text("::"), _pretty(m, node.typ)])
+
+
+def _deriving(m: PPHsMode, node: Deriving[T.Any]) -> Doc =
+    hsep([
+        text("deriving"),
+        empty if via else _maybe(m, node.strategy),
+        _pretty(m, node.rules[0]) if len(node.rules) == 1
+        else _paren_list(m, _all(m, node.rules)),
+        _maybe(m, node.strategy) if via else empty,
+    ]) where:
+        via = fromMaybe(None, node.strategy) `isinstance` DerivVia
+
+
+# Types, whose precedences are 1 for an argument of -> and 2 for one of a type or
+# constructor:
+
+
+_BTYPE = 1
+_ATYPE = 2
+
+
+case def _type:
+    type(m: PPHsMode, p: int, node: Type[T.Any]) -> Doc
+    case(m, p, TyForall(_, vars_, context, typ)) = _parens_if(
+        p > 0, _fsep(m, _forall(m, vars_), _maybe(m, context), _pretty(m, typ))
+    )
+    case(m, p, TyFun(_, arg, result)) =
+        _parens_if(
+            p > 0, _fsep(m, _prec(m, _BTYPE, arg), text("->"), _pretty(m, result))
+        )
+    case(m, _, TyTuple(_, boxed, types)) = _tuple(m, boxed, _all(m, types))
+    case(m, _, TyUnboxedSum(_, types)) =
+        _hash_parens(_fill(m, punctuate(text(" |"), _all(m, types))))
+    case(m, _, TyList(_, typ)) = brackets(_pretty(m, typ))
+    case(m, _, TyParArray(_, typ)) = _par_array(m, _pretty(m, typ))
+    case(m, p, TyApp(_, func, arg)) =
+        _parens_if(p > _BTYPE, _fsep(m, _pretty(m, func), _prec(m, _ATYPE, arg)))
+    case(m, _, TyVar(_, name)) = _pretty(m, name)
+    case(m, _, TyCon(_, name)) = _pretty(m, name)
+    case(m, _, TyParen(_, typ)) = parens(_pretty(m, typ))
+    case(m, _, TyInfix(_, left, op, right)) =
+        _fsep(m, _pretty(m, left), _pretty(m, op), _pretty(m, right))
+    case(m, _, TyKind(_, typ, kind)) =
+        parens(_fsep(m, _pretty(m, typ), text("::"), _pretty(m, kind)))
+    case(m, _, TyPromoted(_, promoted)) = _pretty(m, promoted)
+    case(m, p, TyEquals(_, left, right)) =
+        _parens_if(p > 0, _fsep(m, _pretty(m, left), text("~"), _pretty(m, right)))
+    case(m, _, TySplice(_, splice)) = _pretty(m, splice)
+    case(m, _, TyBang(_, bang, unpack, typ)) =
+        hcat([_pretty(m, unpack), _pretty(m, bang), _prec(m, _ATYPE, typ)])
+    case(m, _, TyWildCard(_, name)) = hcat([text("_"), _maybe(m, name)])
+    case(_, _, TyQuasiQuote(_, quoter, quoted)) = text(f"[{quoter}|{quoted}|]")
+    case(m, p, node `isinstance` TyStar) = _word(m, p, node)
+
+
+case def _type_operator:
+    type(m: PPHsMode, node: MaybePromotedName[T.Any]) -> Doc
+    case(_, PromotedName(_, name)) = hcat([text("'"), _qualified_infix(name)])
+    case(_, UnpromotedName(_, name)) = _qualified_infix(name)
+
+
+case def _promoted:
+    type(m: PPHsMode, node: Promoted[T.Any]) -> Doc
+    case(_, PromotedInteger(_, n, _)) = integer(n)
+    case(_, PromotedString(_, value, _)) = text(f'"{value}"')
+    case(m, PromotedCon(_, quoted, name)) = _quoted(quoted, _pretty(m, name))
+    case(m, PromotedList(_, quoted, types)) =
+        _quoted(quoted, brackets(_promoted_types(m, types)))
+    case(m, PromotedTuple(_, types)) = _quoted(True, parens(_promoted_types(m, types)))
+    case(_, PromotedUnit(_)) = text("'()")
+
+
+def _quoted(quoted: bool, doc: Doc) -> Doc = hcat([text("'"), doc]) if quoted else doc
+
+
+def _promoted_types(m: PPHsMode, types: T.Any[]) -> Doc =
+    """With a space at the start if '[' would look like a character otherwise."""
+    hcat([text(" "), docs]) if types and starts_quoted(types[0]) else docs where:
+        docs = _fill(m, _commas(_all(m, types)))
+
+        def starts_quoted(typ: T.Any) -> bool =
+            typ `isinstance` TyPromoted and (
+                typ.promoted `isinstance` PromotedTuple
+                or typ.promoted `isinstance` (
+                    PromotedCon,
+                    PromotedList,
+                ) and typ.promoted.quoted
+            )
+
+
+case def _type_var:
+    type(m: PPHsMode, node: TyVarBind[T.Any]) -> Doc
+    case(m, KindedVar(_, name, kind)) =
+        parens(_fsep(m, _pretty(m, name), text("::"), _pretty(m, kind)))
+    case(m, UnkindedVar(_, name)) = _pretty(m, name)
+
+
+case def _context:
+    type(m: PPHsMode, node: Context[T.Any]) -> Doc
+    case(_, CxEmpty(_)) = text("() =>")
+    case(m, CxSingle(_, asst)) = _pretty(m, asst) <+> text("=>")
+    case(m, CxTuple(_, assts)) = _sep(m, [_paren_list(m, _all(m, assts)), text("=>")])
+
+
+case def _asst:
+    type(m: PPHsMode, node: Asst[T.Any]) -> Doc
+    case(m, TypeA(_, typ)) = _pretty(m, typ)
+    case(m, IParam(_, name, typ)) =
+        _fsep(m, _pretty(m, name), text("::"), _pretty(m, typ))
+    case(m, ParenA(_, asst)) = parens(_pretty(m, asst))
+
+
+# Right-hand sides:
+
+
+def _right(m: PPHsMode, sign: str, node: Rhs[T.Any]) -> Doc =
+    """What comes after the = of a declaration, or the -> of a case."""
+    match node:
+        case UnGuardedRhs(_, exp) = text(sign) <+> _pretty(m, exp)
+        case GuardedRhss(_, guards) = _vcat(m, [_guarded(m, sign, g) for g in guards])
+
+
+def _guarded(m: PPHsMode, sign: str, node: GuardedRhs[T.Any]) -> Doc =
+    _fsep(
+        m,
+        text("|"),
+        *_commas(_all(m, node.stmts)),
+        text(sign),
+        _pretty(m, node.exp),
+    )
+
+
+def _alt(m: PPHsMode, node: Alt[T.Any]) -> Doc =
+    _above(m, _pretty(m, node.pat) <+> _right(m, "->", node.rhs), _where(m, node.binds))
+
+
+# Expressions:
+
+
+case def _literal:
+    type(m: PPHsMode, node: Literal[T.Any]) -> Doc
+    case(_, Int(_, n, _)) = integer(n)
+    case(_, Char(_, c, _)) = text(showLitChar(c))
+    case(_, String(_, value, _)) = text(show(value))
+    case(_, Frac(_, x, _)) = double(float(x))
+    case(_, PrimChar(_, c, _)) = text(showLitChar(c) + "#")
+    case(_, PrimString(_, value, _)) = text(show(value) + "#")
+    case(_, PrimInt(_, n, _)) = text(f"{n}#")
+    case(_, PrimWord(_, n, _)) = text(f"{n}##")
+    case(_, PrimFloat(_, x, _)) = hcat([double(float(x)), text("#")])
+    case(_, PrimDouble(_, x, _)) = hcat([double(float(x)), text("##")])
+
+
+case def _exp:
+    type(m: PPHsMode, p: int, node: Exp[T.Any]) -> Doc
+    case(m, _, Lit(_, literal)) = _pretty(m, literal)
+    case(m, _, Var(_, name)) = _pretty(m, name)
+    case(m, _, Con(_, name)) = _pretty(m, name)
+    case(m, p, App(_, func, arg)) =
+        _parens_if(p > 3, _fsep(m, _prec(m, 3, func), _prec(m, 4, arg)))
+    case(m, p, InfixApp(_, left, op, right)) = _parens_if(
+        p > 2, _fsep(m, _prec(m, 1, left), _pretty(m, op), _prec(m, 1, right))
+    )
+    case(m, _, Paren(_, exp)) = parens(_pretty(m, exp))
+    case(m, p, NegApp(_, exp)) = _parens_if(p > 0, hcat([text("-"), _prec(m, 2, exp)]))
+    case(m, p, Lambda(_, pats, exp)) = _parens_if(
+        p > 1, _fsep(m, text("\\"), *_all(m, pats, 3), text("->"), _pretty(m, exp))
+    )
+    case(m, p, Let(_, binds, exp)) = _parens_if(p > 1, _fsep(
+        m,
+        text("let") <+> _body(m, m.letIndent, _decls(m, False, binds[1])),
+        text("in"),
+        _pretty(m, exp),
+    ))
+    case(m, p, If(_, cond, yes, no)) = _parens_if(p > 1, _fsep(
+        m,
+        text("if"),
+        _pretty(m, cond),
+        text("then"),
+        _pretty(m, yes),
+        text("else"),
+        _pretty(m, no),
+    ))
+    case(m, p, MultiIf(_, guards)) = _parens_if(p > 1, _above(
+        m,
+        text("if"),
+        _body(m, m.multiIfIndent, [_guarded(m, "->", g) for g in guards]),
+    ))
+    case(m, p, Case(_, exp, alts)) =
+        _parens_if(p > 1, _cases(m, [text("case"), _pretty(m, exp), text("of")], alts))
+    case(m, p, LCase(_, alts)) = _parens_if(p > 1, _cases(m, [text("\\case")], alts))
+    case(m, p, Do(_, stmts)) = _parens_if(
+        p > 1, _above(m, text("do"), _body(m, m.doIndent, _all(m, stmts)))
+    )
+    case(m, p, MDo(_, stmts)) = _parens_if(
+        p > 1, _above(m, text("mdo"), _body(m, m.doIndent, _all(m, stmts)))
+    )
+    case(m, _, Tuple(_, boxed, exps)) = _tuple(m, boxed, _all(m, exps))
+    case(m, _, TupleSection(_, boxed, exps)) =
+        _tuple(m, boxed, [_maybe(m, exp) for exp in exps])
+    case(m, _, UnboxedSum(_, before, after, exp)) = _unboxed_sum(m, before, after, exp)
+    case(m, _, LeftSection(_, exp, op)) = parens(_pretty(m, exp) <+> _pretty(m, op))
+    case(m, _, RightSection(_, op, exp)) = parens(_pretty(m, op) <+> _pretty(m, exp))
+    case(m, _, RecConstr(_, name, updates)) =
+        hcat([_pretty(m, name), _brace_list(m, _all(m, updates))])
+    case(m, _, RecUpdate(_, exp, updates)) =
+        hcat([_pretty(m, exp), _brace_list(m, _all(m, updates))])
+    case(m, p, ExpTypeSig(_, exp, typ)) =
+        _parens_if(p > 0, _fsep(m, _pretty(m, exp), text("::"), _pretty(m, typ)))
+    case(m, p, node) = _list_exp(m, p, node)
+
+
+def _cases(m: PPHsMode, head: T.List[Doc], alts: T.Any[]) -> Doc =
+    _above(
+        m,
+        _fsep(m, *head, *([] if alts else [text("{"), text("}")])),
+        _body(m, m.caseIndent, _all(m, alts)),
+    )
+
+
+case def _list_exp:
+    """Lists, parallel arrays, and their comprehensions."""
+    type(m: PPHsMode, p: int, node: Exp[T.Any]) -> Doc
+    case(m, _, List(_, exps)) = _bracket_list(m, *_commas(_all(m, exps)))
+    case(m, _, ParArray(_, exps)) = _par_array(m, *_all(m, exps))
+    case(m, _, EnumFrom(_, a)) = _bracket_list(m, _pretty(m, a), text(".."))
+    case(m, _, EnumFromTo(_, a, z)) =
+        _bracket_list(m, _pretty(m, a), text(".."), _pretty(m, z))
+    case(m, _, EnumFromThen(_, a, b)) =
+        _bracket_list(m, *_commas(_all(m, [a, b])), text(".."))
+    case(m, _, EnumFromThenTo(_, a, b, z)) =
+        _bracket_list(m, *_commas(_all(m, [a, b])), text(".."), _pretty(m, z))
+    case(m, _, ParArrayFromTo(_, a, z)) =
+        _par_array(m, _pretty(m, a), text(".."), _pretty(m, z))
+    case(m, _, ParArrayFromThenTo(_, a, b, z)) =
+        _par_array(m, *_commas(_all(m, [a, b])), text(".."), _pretty(m, z))
+    case(m, _, ListComp(_, exp, stmts)) =
+        _bracket_list(m, _pretty(m, exp), text("|"), *_commas(_all(m, stmts)))
+    case(m, _, ParComp(_, exp, branches)) =
+        _bracket_list(m, *_branches(m, exp, branches))
+    case(m, _, ParArrayComp(_, exp, branches)) =
+        _par_array(m, *_branches(m, exp, branches))
+    case(m, p, node) = _special_exp(m, p, node)
+
+
+def _branches(m: PPHsMode, exp: T.Any, branches: T.Any[][]) -> T.List[Doc] =
+    punctuate(
+        text("|"), [_pretty(m, exp), *[hsep(_commas(_all(m, b))) for b in branches]]
+    )
+
+
+case def _special_exp:
+    """What only some extensions have."""
+    type(m: PPHsMode, p: int, node: Exp[T.Any]) -> Doc
+    case(_, _, OverloadedLabel(_, name)) = text("#" + name)
+    case(m, _, IPVar(_, name)) = _pretty(m, name)
+    case(m, _, TypeApp(_, typ)) = hcat([text("@"), _pretty(m, typ)])
+    case(m, _, BracketExp(_, bracket)) = _pretty(m, bracket)
+    case(m, _, SpliceExp(_, splice)) = _pretty(m, splice)
+    case(m, _, TypQuote(_, name)) = hcat([text("''"), _pretty(m, name)])
+    case(m, _, VarQuote(_, name)) = hcat([text("'"), _pretty(m, name)])
+    case(_, _, QuasiQuote(_, quoter, quoted)) = text(f"[{quoter}|{quoted}|]")
+    case(m, _, XTag(_, name, attrs, attr, children)) = _tag(
+        m, name, attrs, attr, children
+    )
+    case(m, _, XETag(_, name, attrs, attr)) = _empty_tag(m, name, attrs, attr)
+    case(_, _, XPcdata(_, chars)) = text(chars)
+    case(m, _, XExpTag(_, exp)) = _fsep(m, text("<%"), _pretty(m, exp), text("%>"))
+    case(m, _, XChildTag(_, children)) =
+        _fsep(m, text("<%>"), *_all(m, children), text("</%>"))
+    case(m, _, CorePragma(_, name, exp)) =
+        _fsep(m, text("{-# CORE"), text(show(name)), text("#-}"), _pretty(m, exp))
+    case(m, _, SCCPragma(_, name, exp)) =
+        _fsep(m, text("{-# SCC"), text(show(name)), text("#-}"), _pretty(m, exp))
+    case(m, _, GenPragma(_, name, start, end, exp)) = _fsep(
+        m,
+        text("{-# GENERATED"),
+        text(show(name)),
+        integer(start[0]),
+        text(":"),
+        integer(start[1]),
+        text("-"),
+        integer(end[0]),
+        text(":"),
+        integer(end[1]),
+        text("#-}"),
+        _pretty(m, exp),
+    )
+    case(m, p, Proc(_, pat, exp)) = _parens_if(
+        p > 1, _fsep(m, text("proc"), _pretty(m, pat), text("->"), _pretty(m, exp))
+    )
+    case(m, p, LeftArrApp(_, left, right)) = _arrow(m, p, left, "-<", right)
+    case(m, p, RightArrApp(_, left, right)) = _arrow(m, p, left, ">-", right)
+    case(m, p, LeftArrHighApp(_, left, right)) = _arrow(m, p, left, "-<<", right)
+    case(m, p, RightArrHighApp(_, left, right)) = _arrow(m, p, left, ">>-", right)
+    case(m, _, ArrOp(_, exp)) = _fsep(m, text("(|"), _pretty(m, exp), text("|)"))
+    case(m, p, node) = _not_syntax(m, p, node)
+
+
+def _arrow(m: PPHsMode, p: int, left: T.Any, tail: str, right: T.Any) -> Doc =
+    _parens_if(p > 0, _fsep(m, _pretty(m, left), text(tail), _pretty(m, right)))
+
+
+case def _xml_name:
+    type(m: PPHsMode, node: AnyXName[T.Any]) -> Doc
+    case(_, XName(_, name)) = text(name)
+    case(_, XDomName(_, domain, name)) = text(f"{domain}:{name}")
+
+
+def _assigned(m: PPHsMode, _p: int, node: T.Any) -> Doc =
+    """Something that's called something: an implicit parameter, or an attribute."""
+    _fsep(m, _pretty(m, node[1]), equals, _pretty(m, node[2]))
+
+
+case def _bracket:
+    type(m: PPHsMode, node: Bracket[T.Any]) -> Doc
+    case(m, ExpBracket(_, exp)) = _fsep(m, text("[|"), _pretty(m, exp), text("|]"))
+    case(m, TExpBracket(_, exp)) = _fsep(m, text("[||"), _pretty(m, exp), text("||]"))
+    case(m, PatBracket(_, pat)) = _fsep(m, text("[p|"), _pretty(m, pat), text("|]"))
+    case(m, TypeBracket(_, typ)) = _fsep(m, text("[t|"), _pretty(m, typ), text("|]"))
+    case(m, DeclBracket(_, decls)) =
+        _fsep(m, text("[d|"), *_decls(m, True, decls), text("|]"))
+
+
+case def _splice:
+    type(m: PPHsMode, node: Splice[T.Any]) -> Doc
+    case(_, IdSplice(_, name)) = text("$" + name)
+    case(_, TIdSplice(_, name)) = text("$$" + name)
+    case(m, ParenSplice(_, exp)) = _fsep(m, text("$("), _pretty(m, exp), text(")"))
+    case(m, TParenSplice(_, exp)) = _fsep(m, text("$$("), _pretty(m, exp), text(")"))
+
+
+# Patterns:
+
+
+case def _pat:
+    type(m: PPHsMode, p: int, node: Pat[T.Any]) -> Doc
+    case(m, _, PVar(_, name)) = _pretty(m, name)
+    case(m, _, PLit(_, Signless(_), literal)) = _pretty(m, literal)
+    case(m, p, PLit(_, _, literal)) =
+        _parens_if(p > 1, hcat([text("-"), _pretty(m, literal)]))
+    case(m, p, PInfixApp(_, left, name, right)) = _parens_if(
+        p > 0, _fsep(m, _prec(m, 1, left), _qualified_infix(name), _prec(m, 1, right))
+    )
+    case(m, p, PApp(_, name, pats)) =
+        _parens_if(
+            p > 2 and len(pats) > 0, _fsep(m, _pretty(m, name), *_all(m, pats, 3))
+        )
+    case(m, _, PTuple(_, boxed, pats)) = _tuple(m, boxed, _all(m, pats))
+    case(m, _, PUnboxedSum(_, before, after, pat)) = _unboxed_sum(m, before, after, pat)
+    case(m, _, PList(_, pats)) = _bracket_list(m, *_commas(_all(m, pats)))
+    case(m, _, PParen(_, pat)) = parens(_pretty(m, pat))
+    case(m, _, PRec(_, name, fields)) =
+        hcat([_pretty(m, name), _brace_list(m, _all(m, fields))])
+    case(m, _, PAsPat(_, name, PIrrPat(_, pat))) =
+        _fsep(
+            m, hcat([_pretty(m, name), text("@")]), hcat([text("~"), _prec(m, 3, pat)])
+        )
+    case(m, _, PAsPat(_, name, pat)) =
+        hcat([_pretty(m, name), text("@"), _prec(m, 3, pat)])
+    case(_, _, PWildCard(_)) = text("_")
+    case(m, _, PIrrPat(_, pat)) = hcat([text("~"), _prec(m, 3, pat)])
+    case(m, _, PBangPat(_, pat)) = hcat([text("!"), _prec(m, 3, pat)])
+    case(m, p, PatTypeSig(_, pat, typ)) =
+        _parens_if(p > 0, _fsep(m, _pretty(m, pat), text("::"), _pretty(m, typ)))
+    case(m, p, PViewPat(_, exp, pat)) =
+        _parens_if(p > 0, _fsep(m, _pretty(m, exp), text("->"), _pretty(m, pat)))
+    case(m, p, PNPlusK(_, name, n)) =
+        _parens_if(p > 0, _fsep(m, _pretty(m, name), text("+"), integer(n)))
+    case(m, _, PRPat(_, pats)) = _bracket_list(m, *_commas(_all(m, pats)))
+    case(m, _, PXTag(_, name, attrs, attr, children)) =
+        _tag(m, name, attrs, attr, children)
+    case(m, _, PXETag(_, name, attrs, attr)) = _empty_tag(m, name, attrs, attr)
+    case(_, _, PXPcdata(_, chars)) = text(chars)
+    case(m, _, PXPatTag(_, pat)) = _fsep(m, text("<%"), _pretty(m, pat), text("%>"))
+    case(m, _, PXRPats(_, pats)) = _fsep(m, text("<["), *_all(m, pats), text("%>"))
+    case(m, _, PSplice(_, splice)) = _pretty(m, splice)
+    case(_, _, PQuasiQuote(_, quoter, quoted)) = text(f"[${quoter}|{quoted}|]")
+
+
+case def _pat_field:
+    type(m: PPHsMode, node: PatField[T.Any]) -> Doc
+    case(m, PFieldPat(_, name, pat)) =
+        _fsep(m, _pretty(m, name), equals, _pretty(m, pat))
+    case(m, PFieldPun(_, name)) = _pretty(m, name)
+    case(_, PFieldWildcard(_)) = text("..")
+
+
+case def _regular:
+    """A regular pattern."""
+    type(m: PPHsMode, node: RPat[T.Any]) -> Doc
+    case(m, RPOp(_, pat, op)) = hcat([_pretty(m, pat), _pretty(m, op)])
+    case(m, RPEither(_, left, right)) =
+        parens(_fsep(m, _pretty(m, left), text("|"), _pretty(m, right)))
+    case(m, RPSeq(_, pats)) =
+        _fsep(m, text("(|"), *_commas(_all(m, pats)), text("|)"))
+    case(m, RPGuard(_, pat, stmts)) = _fsep(
+        m, text("(|"), _pretty(m, pat), text("|"), *_commas(_all(m, stmts)), text("|)")
+    )
+    case(m, RPCAs(_, name, RPPat(_, PIrrPat(_, pat)))) =
+        _fsep(
+            m, hcat([_pretty(m, name), text("@:")]), hcat([text("~"), _pretty(m, pat)])
+        )
+    case(m, RPCAs(_, name, pat)) =
+        hcat([_pretty(m, name), text("@:"), _pretty(m, pat)])
+    case(m, RPAs(_, name, RPPat(_, PIrrPat(_, pat)))) =
+        _fsep(
+            m, hcat([_pretty(m, name), text("@:")]), hcat([text("~"), _pretty(m, pat)])
+        )
+    case(m, RPAs(_, name, pat)) = hcat([_pretty(m, name), text("@"), _pretty(m, pat)])
+    case(m, RPPat(_, pat)) = _pretty(m, pat)
+    case(m, RPParen(_, pat)) = parens(_pretty(m, pat))
+
+
+# Statements:
+
+
+case def _stmt:
+    type(m: PPHsMode, node: Stmt[T.Any]) -> Doc
+    case(m, Generator(_, pat, exp)) =
+        _pretty(m, pat) <+> text("<-") <+> _pretty(m, exp)
+    case(m, Qualifier(_, exp)) = _pretty(m, exp)
+    case(m, LetStmt(_, binds)) =
+        _above(m, text("let"), _body(m, m.letIndent, _all(m, binds[1])))
+    case(m, RecStmt(_, stmts)) =
+        _above(m, text("rec"), _body(m, m.letIndent, _all(m, stmts)))
+
+
+case def _qual_stmt:
+    type(m: PPHsMode, node: AnyQualStmt[T.Any]) -> Doc
+    case(m, QualStmt(_, stmt)) = _pretty(m, stmt)
+    case(m, ThenTrans(_, exp)) = _fsep(m, text("then"), _pretty(m, exp))
+    case(m, ThenBy(_, exp, by)) =
+        _fsep(m, text("then"), _pretty(m, exp), text("by"), _pretty(m, by))
+    case(m, GroupBy(_, by)) =
+        _fsep(m, text("then"), text("group"), text("by"), _pretty(m, by))
+    case(m, GroupUsing(_, using)) =
+        _fsep(m, text("then"), text("group"), text("using"), _pretty(m, using))
+    case(m, GroupByUsing(_, by, using)) = _fsep(
+        m,
+        text("then"),
+        text("group"),
+        text("by"),
+        _pretty(m, by),
+        text("using"),
+        _pretty(m, using),
+    )
+
+
+case def _update:
+    type(m: PPHsMode, node: AnyFieldUpdate[T.Any]) -> Doc
+    case(m, FieldUpdate(_, name, exp)) =
+        _fsep(m, _pretty(m, name), equals, _pretty(m, exp))
+    case(m, FieldPun(_, name)) = _pretty(m, name)
+    case(_, FieldWildcard(_)) = text("..")
+
+
+# Names:
+
+
+case def _bare:
+    """
+    ppName and ppQName
+    -- a name as it is, without parentheses or backquotes
+    """
+    type(name: T.Any) -> str
+    case(Ident(_, name)) = name
+    case(Symbol(_, name)) = name
+    case(UnQual(_, name)) = _bare(name)
+    case(Qual(_, module, name)) = f"{module.name}.{_bare(name)}"
+    case(Special(_, TupleCon(_, boxed, n))) =
+        f"({commas})" if boxed `isinstance` Boxed else f"(# {commas} #)" where:
+            commas = "," * (n - 1)
+    case(Special(_, con)) = _WORDS[type(con)]
+    case(name) = error(f"prettyPrint: {show(name)} isn't a name")
+
+
+case def _is_operator:
+    """
+    isSymbolName and isSymbolQName
+    """
+    type(name: T.Any) -> bool
+    case(Symbol(_, _)) = True
+    case(UnQual(_, name)) = _is_operator(name)
+    case(Qual(_, _, name)) = _is_operator(name)
+    case(Special(_, con)) = con `isinstance` (Cons, FunCon)
+    case(_) = False
+
+
+def _name(_m: PPHsMode, _p: int, name: T.Any) -> Doc =
+    """A name that isn't between two things."""
+    text(
+        bare if not _is_operator(name)
+        else f"( {bare} )" if bare.startswith("#")
+        else f"({bare})"
+    ) where:
+        bare = _bare(name)
+
+
+def _infix(name: T.Any) -> Doc =
+    """
+    ppNameInfix
+    """
+    text(_bare(name) if _is_operator(name) else f"`{_bare(name)}`")
+
+
+_qualified_infix = _infix
+
+
+def _operator(_m: PPHsMode, _p: int, node: T.Any) -> Doc = _infix(node.name)
+
+
+def _special(_m: PPHsMode, _p: int, node: T.Any) -> Doc = text(_bare(Special((), node)))
+
+
+case def _implicit:
+    type(m: PPHsMode, node: IPName[T.Any]) -> Doc
+    case(_, IPDup(_, name)) = text("?" + name)
+    case(_, IPLin(_, name)) = text("%" + name)
+
+
+# What's only in the parser, for its errors:
+
+
+case def _only_parsed:
+    type(m: PPHsMode, node: OnlyParsed[T.Any]) -> Doc
+    case(m, AsPat(_, name, IrrPat(_, exp))) =
+        _fsep(m, hcat([_pretty(m, name), text("@")]), hcat([text("~"), _pretty(m, exp)]))
+    case(m, AsPat(_, name, exp)) = hcat([_pretty(m, name), text("@"), _pretty(m, exp)])
+    case(m, IrrPat(_, exp)) = hcat([text("~"), _pretty(m, exp)])
+    case(m, PostOp(_, exp, op)) = _pretty(m, exp) <+> _pretty(m, op)
+    case(m, PreOp(_, op, exp)) = _pretty(m, op) <+> _pretty(m, exp)
+    case(m, ViewPat(_, exp, pat)) = _fsep(
+        m, _pretty(m, exp), text("->"), _pretty(m, pat)
+    )
+    case(m, SeqRP(_, exps)) = _fsep(m, text("(|"), *_commas(_all(m, exps)), text("|)"))
+    case(m, GuardRP(_, exp, stmts)) = _fsep(
+        m, text("(|"), _pretty(m, exp), text("|"), *_commas(_all(m, stmts)), text("|)")
+    )
+    case(m, EitherRP(_, left, right)) =
+        parens(_fsep(m, _pretty(m, left), text("|"), _pretty(m, right)))
+    case(m, CAsRP(_, name, IrrPat(_, exp))) =
+        _fsep(
+            m, hcat([_pretty(m, name), text("@:")]), hcat([text("~"), _pretty(m, exp)])
+        )
+    case(m, CAsRP(_, name, exp)) = hcat([_pretty(m, name), text("@:"), _pretty(m, exp)])
+    case(m, XRPats(_, exps)) = _fsep(m, text("<["), *_all(m, exps), text("%>"))
+    case(m, BangPat(_, exp)) = hcat([text("!"), _pretty(m, exp)])
+    case(m, TyPred(_, asst)) = _pretty(m, asst)
+
+
+# What prints each type of node:
+
+
+type _Printer = (PPHsMode, int, T.Any) -> Doc
+
+
+def _plain(func: (PPHsMode, T.Any) -> Doc) -> _Printer =
+    """For nodes that never need parentheses around them."""
+    (m, _, node) => func(m, node)
+
+
+#: The types whose printers care about what's around them, and then the others.
+_BY_PRECEDENCE: T.List[(T.Any; _Printer)] = [
+    (Exp, _exp),
+    (Pat, _pat),
+    (Type, _type),
+    (Name, _name),
+    (QName, _name),
+    (SpecialCon, _special),
+    (IPBind, _assigned),
+    (XAttr, _assigned),
+    (PXAttr, _assigned),
+    (QOp, _operator),
+    (Op, _operator),
+]
+_OTHERS: T.List[(T.Any; (PPHsMode, T.Any) -> Doc)] = [
+    (OnlyParsed, _only_parsed),
+    (AnyModule, _module),
+    (ModuleHead, _module_head),
+    (ModuleName, (_, node) => text(node.name)),
+    (WarningText, _warning),
+    (ExportSpecList, (m, node) => _paren_list(m, _all(m, node.specs))),
+    (Namespace, _namespace),
+    (ExportSpec, _export),
+    (ImportDecl, _import),
+    (ImportSpecList, _import_list),
+    (ImportSpec, _import_spec),
+    (ModulePragma, _module_pragma),
+    (Decl, _decl),
+    (FunDep, _fun_dep),
+    (TypeEqn, _equation),
+    (InjectivityInfo, _injectivity),
+    (ResultSig, _result),
+    (InstRule, _rule),
+    (InstHead, _inst_head),
+    (DeclHead, _decl_head),
+    (Annotation, _annotation),
+    (BooleanFormula, _formula),
+    (AnyMatch, _match),
+    (AnyClassDecl, _class_decl),
+    (AnyInstDecl, _inst_decl),
+    (Rule, _rewrite),
+    (AnyRuleVar, _rule_var),
+    (Activation, _activation),
+    (PlaySafe, (_, node) => text("threadsafe" if node.threadsafe else "safe")),
+    (QualConDecl, _qual_con),
+    (GadtDecl, _gadt_con),
+    (AnyConDecl, _con),
+    (FieldDecl, _field),
+    (Deriving, _deriving),
+    (DerivVia, (m, node) => text("via") <+> _pretty(m, node.typ)),
+    (MaybePromotedName, _type_operator),
+    (Promoted, _promoted),
+    (TyVarBind, _type_var),
+    (Context, _context),
+    (Asst, _asst),
+    (Rhs, _right$(?, "=")),
+    (GuardedRhs, _guarded$(?, "=")),
+    (Alt, _alt),
+    (Literal, _literal),
+    (AnyXName, _xml_name),
+    (Bracket, _bracket),
+    (Splice, _splice),
+    (PatField, _pat_field),
+    (RPat, _regular),
+    (Stmt, _stmt),
+    (AnyQualStmt, _qual_stmt),
+    (AnyFieldUpdate, _update),
+    (CName, (m, node) => _pretty(m, node.name)),
+    (IPName, _implicit),
+    (SrcLoc, (_, at) => text(f"{at.srcFilename}:{at.srcLine}:{at.srcColumn}")),
+    (SrcSpan, (_, at) => text(
+        f"{at.srcSpanFilename}: ({at.srcSpanStartLine}:{at.srcSpanStartColumn}) -"
+        + f" ({at.srcSpanEndLine}:{at.srcSpanEndColumn})"
+    )),
+]
+
+
+@memoize()
+def _printers() -> T.Mapping[T.Any, _Printer] =
+    {
+        **{tp: _word for tp in _WORDS},
+        NoStrictAnnot: _nothing,
+        NoUnpackPragma: _nothing,
+        **{
+            con: func
+            for tp, func in _BY_PRECEDENCE :: [(tp, _plain(f)) for tp, f in _OTHERS]
+            for con in constructors_of(tp)
+        },
+    }
+
+
+__all__ = [
+    "defaultMode",
+    "Mode",
+    "PPHsMode",
+    "PPInLine",
+    "PPLayout",
+    "PPNoLayout",
+    "PPOffsideRule",
+    "PPSemiColon",
+    "prettyPrim",
+    "prettyPrimWithMode",
+    "prettyPrint",
+    "prettyPrintStyleMode",
+    "prettyPrintWithMode",
+    "Style",
+    "style",
+]

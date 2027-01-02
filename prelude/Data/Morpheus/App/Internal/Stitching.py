@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x357c1176
+# __coconut_hash__ = 0xd9c3028f
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Data/Morpheus/App/Internal/Stitching.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -1009,11 +1009,11 @@ else:  #167 (line in Coconut source)
 
 @_coconut_tco  #177 (line in Coconut source)
 def _stitch_named(x: NamedResolver, y: NamedResolver) -> GQLResult[NamedResolver]:  #177 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #178 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #178 (line in Coconut source)
         if TYPE_CHECKING:  #178 (line in Coconut source)
             args = _coconut.typing.cast(_coconut.typing.Any, None)  #180 (line in Coconut source)
         else:  #178 (line in Coconut source)
-            try: args = _coconut_lambda_locals_0['args'] if 'args' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #178 (line in Coconut source)
+            try: args = _coconut_lambda_refs_0()[0]()  #178 (line in Coconut source)
             except _coconut.NameError: pass  #178 (line in Coconut source)
         if TYPE_CHECKING:  #178 (line in Coconut source)
             _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(resolveAll(map(_stitch_results, xs, ys))) for [xs, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #181 (line in Coconut source)
@@ -1048,7 +1048,7 @@ def _stitch_named(x: NamedResolver, y: NamedResolver) -> GQLResult[NamedResolver
     return _coconut_tail_call_of(Success)(NamedResolver(  #178 (line in Coconut source)
         x.resolverName,  #179 (line in Coconut source)
         lambda args: resolveAll([x.resolverFun(args), y.resolverFun(args)]).__bind__(  #180 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(resolveAll(map(_stitch_results, xs, ys))) for [xs, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #181 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(resolveAll(map(_stitch_results, xs, ys))) for [xs, ys] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #181 (line in Coconut source)
         (lambda: (lambda: args, ))))))))  #180 (line in Coconut source)
 
 

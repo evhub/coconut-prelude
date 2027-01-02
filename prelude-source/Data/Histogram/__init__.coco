@@ -18,4 +18,5 @@ qualified for map, zip, sum, and others.
 import prelude.Data.Histogram.Generic as _Generic
 from prelude.Data.Histogram.Generic import *  # NOQA (re-exported)
 
-__all__ = [*_Generic.__all__]
+__all__ = []
+__all__.extend(_Generic.__all__)  # NOQA (re-exported; pyright reads this form)

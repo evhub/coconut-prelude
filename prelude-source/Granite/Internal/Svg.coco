@@ -1,0 +1,644 @@
+"""
+Granite.Internal.Svg: the quick charts as SVG, without a `Chart`.
+"""
+
+from itertools import accumulate
+import math
+import typing as T
+
+from prelude.Granite.Color import (
+    Blue,
+    BrightBlue,
+    BrightCyan,
+    BrightGreen,
+    BrightRed,
+    BrightYellow,
+    Color,
+    Cyan,
+    Green,
+    Magenta,
+    Red,
+    Yellow,
+    colorHex,
+)
+from prelude.Granite.Format import fixed
+from prelude.Granite.Internal.Gauss import Standard, sigmas, standard, wrapped
+from prelude.Granite.Internal.Terminal import binCounts, boxRange
+from prelude.Granite.Internal.Types import (
+    AxisEnv,
+    Bins,
+    LegendBottom,
+    LegendNone,
+    LegendPos,
+    LegendRight,
+    Plot,
+    boundsXY,
+    defPlot,
+)
+from prelude.Granite.Internal.Util import (
+    clamp,
+    eps,
+    normalize,
+    quartiles,
+    showD,
+    ticks1D,
+)
+from prelude.Granite.Render.Svg import (
+    attr,
+    slicePath,
+    svgCircle,
+    svgDoc,
+    svgLine,
+    svgPath,
+    svgPolyline,
+    svgRect,
+    svgText,
+)
+
+_FONT = 11
+_TITLE = 14
+
+
+data _Layout(w: float, h: float, x: float, y: float, wide: float, high: float):
+    """How big a picture is, and where the data is in it."""
+
+    @property
+    def bottom(self) -> float = self.y + self.high
+
+    def across(self, low: float, high: float, v: float) -> float =
+        self.x + (v - low) / (high - low + eps) * self.wide
+
+    def up(self, low: float, high: float, v: float) -> float =
+        self.bottom - (v - low) / (high - low + eps) * self.high
+
+
+def _layout(plot: Plot) -> _Layout =
+    _Layout(left + wide + right, top + high + bottom, left, top, wide, high) where:
+        wide = plot.widthChars * 10
+        high = plot.heightChars * 16
+        left = plot.leftMargin * 10 + 10
+        top = _TITLE + 20 if plot.plotTitle else 10
+        right = 120 if plot.legendPos `isinstance` LegendRight else 20
+        bottom = (
+            plot.bottomMargin * 16
+            + 10
+            + (30 if plot.legendPos `isinstance` LegendBottom else 0)
+        )
+
+
+def _document(plot: Plot, lay: _Layout, *parts: str) -> str =
+    """A picture with its title."""
+    svgDoc(
+        lay.w,
+        lay.h,
+        (
+            svgText(
+                lay.x + lay.wide / 2, lay.y - 8, "middle", "#222", _TITLE, plot.plotTitle
+            )
+            if plot.plotTitle
+            else ""
+        )
+        + "".join(parts),
+    )
+
+
+def _label(x: float, y: float, anchor: str, text: str, color: str = "#555") -> str =
+    svgText(x, y, anchor, color, _FONT, text)
+
+
+def _y_axis(plot: Plot, lay: _Layout, low: float, high: float) -> str =
+    """Both axes' lines, with the numbers at the one to the left."""
+    svgLine(lay.x, lay.bottom, lay.x + lay.wide, lay.bottom, "#aaa", 1) + svgLine(
+        lay.x, lay.y, lay.x, lay.bottom, "#aaa", 1
+    ) + "".join(
+        svgLine(lay.x, y, lay.x - 4, y, "#aaa", 1)
+        + _label(
+            lay.x - 8,
+            y + 4,
+            "end",
+            plot.yFormatter(
+                AxisEnv((low, high), i, plot.yNumTicks), max(1, plot.leftMargin), v
+            ),
+        )
+        + svgLine(lay.x, y, lay.x + lay.wide, y, "#eee", 0.5)
+        for i, (at, v) in enumerate(
+            ticks1D(round(lay.high), plot.yNumTicks, (low, high), True)
+        )
+        for y in [lay.y + at / max(1, lay.high - 1) * lay.high]
+    )
+
+
+def _x_axis(plot: Plot, lay: _Layout, low: float, high: float) -> str =
+    """The numbers below."""
+    "".join(
+        svgLine(x, lay.bottom, x, lay.bottom + 4, "#aaa", 1)
+        + _label(
+            x,
+            lay.bottom + 16,
+            "middle",
+            plot.xFormatter(
+                AxisEnv((low, high), i, plot.xNumTicks),
+                max(1, round(lay.wide) // max(1, plot.xNumTicks)),
+                v,
+            ),
+        )
+        + svgLine(x, lay.y, x, lay.bottom, "#eee", 0.5)
+        for i, (at, v) in enumerate(
+            ticks1D(round(lay.wide), plot.xNumTicks, (low, high), False)
+        )
+        for x in [lay.x + at / max(1, lay.wide - 1) * lay.wide]
+    )
+
+
+def _x_names(lay: _Layout, names: str[]) -> str =
+    """The names of categories below."""
+    "".join(
+        _label(
+            lay.x + (i + 0.5) * lay.wide / len(names), lay.bottom + 16, "middle", name
+        )
+        for i, name in enumerate(names)
+    )
+
+
+case def _legend:
+    type(place: LegendPos, lay: _Layout, entries: (str; Color)$[]) -> str
+    case(LegendNone(), _, _) = ""
+    case(LegendRight(), lay, entries) =
+        "".join(
+            _entry(lay.x + lay.wide + 15, lay.y + 5 + i * 20, name, color, 10)
+            for i, (name, color) in enumerate(entries)
+        )
+    case(LegendBottom(), lay, entries) =
+        "".join(
+            _entry(x, lay.h - 19, name, color, 10)
+            for x, (name, color) in zip(starts, found)
+        ) where:
+            found = list(entries)
+            widths = [30 + len(name) * 7 for name, _ in found]
+            starts = accumulate([lay.x + (lay.wide - sum(widths)) / 2, *widths])
+
+
+def _entry(x: float, y: float, name: str, color: Color, down: float) -> str =
+    svgRect(x, y, 12, 12, colorHex(color)) + _label(x + 16, y + down, "start", name)
+
+
+def scatter(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    scatter :: [(Text, [(Double, Double)])] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, ymin, ymax),
+        _x_axis(plot, lay, xmin, xmax),
+        *(
+            svgCircle(
+                lay.across(xmin, xmax, x), lay.up(ymin, ymax, y), 3, colorHex(color)
+            )
+            for (_, points), color in styled
+            for x, y in points
+        ),
+        _legend(plot.legendPos, lay, [(name, color) for (name, _), color in styled]),
+    ) where:
+        lay = _layout(plot)
+        xmin, xmax, ymin, ymax = boundsXY(
+            plot, [p for _, points in sers for p in points]
+        )
+        styled = list(zip(sers, cycle(plot.colorPalette)))
+
+
+def lineGraph(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    lineGraph :: [(Text, [(Double, Double)])] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, ymin, ymax),
+        _x_axis(plot, lay, xmin, xmax),
+        *(
+            svgPolyline(
+                [
+                    (lay.across(xmin, xmax, x), lay.up(ymin, ymax, y))
+                    for x, y in sorted(points, key=.[0])
+                ],
+                colorHex(color),
+                2,
+            )
+            for (_, points), color in styled
+        ),
+        _legend(plot.legendPos, lay, [(name, color) for (name, _), color in styled]),
+    ) where:
+        lay = _layout(plot)
+        xmin, xmax, ymin, ymax = boundsXY(
+            plot, [p for _, points in sers for p in points]
+        )
+        styled = list(zip(sers, cycle(plot.colorPalette)))
+
+
+def bars(kvs: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    bars :: [(Text, Double)] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, 0, most),
+        _x_names(lay, [name for name, _ in kvs]),
+        *(
+            svgRect(
+                lay.x + i * group + group * 0.15,
+                lay.bottom - height,
+                group * (1 - 2 * 0.15),
+                height,
+                colorHex(color),
+                attr("rx", "2"),
+            )
+            for i, ((_, v), color) in enumerate(styled)
+            for height in [abs(v) / (most + eps) * lay.high]
+        ),
+        _legend(plot.legendPos, lay, [(name, color) for (name, _), color in styled]),
+    ) where:
+        lay = _layout(plot)
+        most = max((abs(v) for _, v in kvs), default=1)
+        group = lay.wide / max(1, len(kvs))
+        styled = list(zip(kvs, cycle(plot.colorPalette)))
+
+
+def stackedBars(categories: (str; (str; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    stackedBars :: [(Text, [(Text, Double)])] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, 0, most),
+        _x_names(lay, [name for name, _ in categories]),
+        *(
+            svgRect(
+                lay.x + i * group + group * 0.1,
+                lay.bottom - end * lay.high,
+                group * (1 - 2 * 0.1),
+                (end - start) * lay.high,
+                colorHex(colors.get(name, BrightBlue)),
+                attr("rx", "1"),
+            )
+            for i, (_, parts) in enumerate(categories)
+            for heights in [list(accumulate([0.0, *(v / most for _, v in parts)]))]
+            for (name, _), start, end in zip(parts, heights, heights[1:])
+        ),
+        _legend(plot.legendPos, lay, colors.items()),
+    ) where:
+        lay = _layout(plot)
+        most = max([1e-12, *(sum(v for _, v in parts) for _, parts in categories)])
+        group = lay.wide / max(1, len(categories))
+        colors = dict(
+            zip(
+                [name for _, parts in categories[:1] for name, _ in parts],
+                cycle(plot.colorPalette),
+            )
+        )
+
+
+def histogram(bins: Bins, xs: float[], plot: Plot = defPlot) -> str =
+    """
+    histogram :: Bins -> [Double] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, 0, most),
+        _x_axis(plot, lay, bins.lo, bins.hi),
+        *(
+            svgRect(
+                lay.x + i * width,
+                lay.bottom - height,
+                width - 1,
+                height,
+                colorHex(BrightCyan),
+            )
+            for i, size in enumerate(counts)
+            for height in [size / (most + eps) * lay.high]
+        ),
+        _legend(plot.legendPos, lay, [("count", BrightCyan)]),
+    ) where:
+        lay = _layout(plot)
+        counts = binCounts(bins, xs)
+        most = max(1, *counts)
+        width = lay.wide / bins.nBins
+
+
+def pie(parts: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    pie :: [(Text, Double)] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        *(
+            svgPath(
+                slicePath(
+                    (cx, cy),
+                    r,
+                    (cx + r * math.cos(start), cy - r * math.sin(start)),
+                    (cx + r * math.cos(end), cy - r * math.sin(end)),
+                    end - start > math.pi,
+                ),
+                colorHex(color),
+                attr("stroke", "white") + attr("stroke-width", "2"),
+            )
+            for (_, color), start, end in zip(named, angles, angles[1:])
+        ),
+        _legend(plot.legendPos, lay, named),
+    ) where:
+        lay = _layout(plot)
+        cx = lay.x + lay.wide / 2
+        cy = lay.y + lay.high / 2
+        r = min(lay.wide / 2, lay.high / 2) * 0.85
+        sizes = normalize(parts)
+        named = list(zip([name for name, _ in sizes], cycle(plot.colorPalette)))
+        angles = list(accumulate([0.0, *(part * 2 * math.pi for _, part in sizes)]))
+
+
+_HEAT = (
+    Blue,
+    BrightBlue,
+    Cyan,
+    BrightCyan,
+    Green,
+    BrightGreen,
+    BrightYellow,
+    Yellow,
+    Magenta,
+    BrightRed,
+    Red,
+)
+
+
+def _heat(low: float, high: float, v: float) -> str =
+    colorHex(
+        _HEAT[len(_HEAT) // 2]
+        if high - low < eps
+        else _HEAT[math.floor(clamp(0, 1, (v - low) / (high - low)) * (len(_HEAT) - 1))]
+    )
+
+
+def heatmap(matrix: float[][], plot: Plot = defPlot) -> str =
+    """
+    heatmap :: [[Double]] -> Plot -> Text
+    -- with the first row at the bottom
+    """
+    _document(
+        plot,
+        lay,
+        *(
+            svgRect(
+                lay.x + j * width, lay.y + i * height, width, height, _heat(low, high, v)
+            )
+            for i, row in enumerate(reversed(matrix))
+            for j, v in enumerate(row)
+        ),
+        *(
+            _label(lay.x + (j + 0.5) * width, lay.bottom + 16, "middle", str(j))
+            for j in range(columns)
+        ),
+        *(
+            _label(
+                lay.x - 8,
+                lay.y + (i + 0.5) * height + 4,
+                "end",
+                str(len(matrix) - 1 - i),
+            )
+            for i in range(len(matrix))
+        ),
+        svgRect(
+            lay.x,
+            lay.y,
+            lay.wide,
+            lay.high,
+            "none",
+            attr("stroke", "#aaa") + attr("stroke-width", "1"),
+        ),
+        _heat_legend(lay, low, high),
+    ) where:
+        lay = _layout(plot)
+        columns = max(map(len, matrix[:1]), default=0)
+        width = lay.wide / max(1, columns)
+        height = lay.high / max(1, len(matrix))
+        values = [v for row in matrix for v in row]
+        low, high = min(values, default=0), max(values, default=1)
+
+
+def _heat_legend(lay: _Layout, low: float, high: float) -> str =
+    _label(x - 5, y + 10, "end", fixed(2, low)) + "".join(
+        svgRect(
+            x + i * width / 20,
+            y,
+            width / 20,
+            12,
+            _heat(low, high, low + i / 20 * (high - low)),
+        )
+        for i in range(20)
+    ) + _label(x + width + 5, y + 10, "start", fixed(2, high)) where:
+        width = min(200, lay.wide * 0.5)
+        x = lay.x + (lay.wide - width) / 2
+        y = lay.h - 22
+
+
+def boxPlot(datasets: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    boxPlot :: [(Text, [Double])] -> Plot -> Text
+    """
+    _document(
+        plot,
+        lay,
+        _y_axis(plot, lay, low, high),
+        _x_names(lay, [name for name, _ in datasets]),
+        *(
+            _box(
+                lay.x + i * group + group * (1 - 0.6) / 2,
+                group * 0.6,
+                [lay.up(low, high, v) for v in quartiles(xs)],
+                colorHex(color),
+            )
+            for i, ((_, xs), color) in enumerate(styled)
+        ),
+        _legend(plot.legendPos, lay, [(name, color) for (name, _), color in styled]),
+    ) where:
+        lay = _layout(plot)
+        low, high = boxRange(datasets)
+        group = lay.wide / max(1, len(datasets))
+        styled = list(zip(datasets, cycle(plot.colorPalette)))
+
+
+def _box(x: float, width: float, ys: float[], color: str) -> str =
+    """A box from its left edge, and where its five numbers are."""
+    "".join(
+        [
+            svgLine(middle, least, middle, first, color, 1.5),
+            svgLine(x + width * 0.25, least, x + width * 0.75, least, color, 1.5),
+            svgLine(middle, third, middle, most, color, 1.5),
+            svgLine(x + width * 0.25, most, x + width * 0.75, most, color, 1.5),
+            svgRect(
+                x,
+                third,
+                width,
+                first - third,
+                color,
+                attr("fill-opacity", "0.3")
+                + attr("stroke", color)
+                + attr("stroke-width", "1.5")
+                + attr("rx", "2"),
+            ),
+            svgLine(x, median, x + width, median, color, 2.5),
+        ]
+    ) where:
+        least, first, median, third, most = ys
+        middle = x + width / 2
+
+
+# A population
+
+
+def gauss(population: float[], markers: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    gauss :: [Double] -> [(Text, Double)] -> Plot -> Text
+    -- the density of a population, and where some are in it, in standard deviations
+    """
+    _document(
+        plot,
+        lay,
+        svgPath(
+            " ".join(
+                [
+                    f"M {showD(curve[0][0])} {showD(lay.bottom)}",
+                    *(f"L {showD(x)} {showD(y)}" for x, y in curve),
+                    f"L {showD(curve[-1][0])} {showD(lay.bottom)} Z",
+                ]
+            ),
+            "#dfe4e8",
+            attr("fill-opacity", "0.6"),
+        ),
+        svgLine(
+            across(0),
+            lay.y,
+            across(0),
+            lay.bottom,
+            "#cfd6dc",
+            1,
+            attr("stroke-dasharray", "3 4"),
+        ),
+        *(
+            svgCircle(x, y, 1.3, "#aeb4bb")
+            for i in range(columns)
+            for z in [found.low + (i + 0.5) / columns * (found.high - found.low)]
+            for x, y in _sprinkled(
+                lay, i, across(z), up(found.density(z)), lay.wide / columns
+            )
+        ),
+        svgPolyline(curve, "#5b6770", 2),
+        svgLine(lay.x, lay.bottom, lay.x + lay.wide, lay.bottom, "#aaa", 1),
+        *(
+            svgLine(across(k), lay.bottom, across(k), lay.bottom + 5, "#aaa", 1)
+            + _label(across(k), lay.bottom + 18, "middle", f"{k}σ", "#777")
+            for k in range(math.ceil(found.low), math.floor(found.high) + 1)
+            if k != 0
+        ),
+        _label(across(0), lay.bottom + 18, "middle", "average", "#999"),
+        svgText(
+            across(0), lay.bottom + 32, "middle", "#bbb", _FONT - 1, fixed(2, found.mean)
+        ),
+        *_marks(lay, found, across),
+    ) where:
+        lay = _layout(plot)
+        found = standard(population, markers)
+        columns = max(4, plot.widthChars)
+        size = max(8, plot.widthChars * 3)
+        places = [
+            found.low + i / size * (found.high - found.low) for i in range(size + 1)
+        ]
+        densities = [found.density(z) for z in places]
+        most = max(densities) + eps
+
+        def across(z: float) -> float = lay.across(found.low, found.high, z)
+
+        def up(density: float) -> float = lay.bottom - density / most * 0.9 * lay.high
+
+        curve = [(across(z), up(density)) for z, density in zip(places, densities)]
+
+
+def _sprinkled(
+    lay: _Layout,
+    column: int,
+    x: float,
+    top: float,
+    width: float,
+) -> T.List[(float; float)] =
+    """Dots below the curve, at random but always the same."""
+    [
+        (
+            x + (_random(k * 3 + 1) - 0.5) * width,
+            top + (row + 0.5) / rows * (lay.bottom - top) + (
+                _random(k * 5 + 2) - 0.5
+            ) * 14,
+        )
+        for row in range(rows)
+        for k in [column * 1000 + row]
+        if abs(_hashed(k * 31 + 7)) % 100 < 78
+    ] where:
+        rows = max(0, math.floor((lay.bottom - top) / 14))
+
+
+def _hashed(k: int) -> int =
+    wrapped((k * 1103515245 + 12345) * 1103515245 + 12345)
+
+
+def _random(k: int) -> float = abs(_hashed(k)) % 1000 / 1000
+
+
+def _marks(lay: _Layout, found: Standard, across: float -> float) -> T.List[str] =
+    """A line for each mark, with its name as far up as it has to be."""
+    [
+        svgLine(x, lay.bottom, x, y + 4, color, 1.8 if highest else 1)
+        + svgCircle(x, lay.bottom, 6 if highest else 3, color)
+        + svgText(x, y, _anchor(lay, x), color, _FONT + 2 if highest else _FONT, text)
+        for row, x, text, z in placed
+        for y in [lay.y + 12 + row * 15]
+        for highest in [found.is_highest(z)]
+        for color in ["#ff2e88" if highest else "#3a86c8"]
+    ] where:
+        def put(before: T.Any, mark: (str; float)) -> T.Any =
+            (*before, (row, x, text, mark[1])) where:
+                x = across(mark[1])
+                text = f"{mark[0]} {sigmas(mark[1])}"
+                # the end of the last name in each row
+                ends = {r: at + len(t) * 6.2 / 2 for r, at, t, _ in before}
+                row = next(
+                    r
+                    for r in count()
+                    if x - len(text) * 6.2 / 2 > ends.get(r, -math.inf) + 6
+                )
+
+        placed = reduce(put, sorted(found.marks, key=mark => across(mark[1])), ())
+
+
+def _anchor(lay: _Layout, x: float) -> str = (
+    "end"
+    if x > lay.x + lay.wide * 0.82
+    else "start"
+    if x < lay.x + lay.wide * 0.18
+    else "middle"
+)
+
+
+__all__ = [
+    "bars",
+    "boxPlot",
+    "gauss",
+    "heatmap",
+    "histogram",
+    "lineGraph",
+    "pie",
+    "scatter",
+    "stackedBars",
+]

@@ -1,0 +1,379 @@
+"""
+Servant.Multipart.API: forms with files in an API, and what's in them.
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Monad.Trans.Resource import InternalState
+from prelude.Data.Conduit import yield_
+from prelude.Data.Conduit.Combinators import sourceFile
+from prelude.Network.Wai.Parse import BackEnd, lbsBackEnd, tempFileBackEndOpts
+from prelude.Servant.API.Internal import Combinator
+from prelude.Servant.API.Modifiers import Modifiers
+from prelude.System.Directory import getTemporaryDirectory
+from prelude.typevars import TypeForm
+from prelude.util import field_defaults, field_types, type_parts
+from prelude.Web.FormUrlEncoded import Form, toForm, _from_values
+from prelude.Web.HttpApiData import parseQueryParam
+
+# Forms:
+
+
+class Mem:
+    """
+    data Mem
+    -- files are kept in memory: their fdPayload is bytes
+    --
+    -- For another way to keep files, write a class with these methods: what the
+    --  default options are, what does it (a BackEnd of Network.Wai.Parse, given
+    --  the options and where to register what's to be cleaned up after the
+    --  response), and for clients, a conduit of what's in a file.
+    """
+
+    @staticmethod
+    def __defaultBackendOptions__() -> Unit = ()
+
+    @staticmethod
+    def __backend__(_options: T.Any, _state: InternalState) -> BackEnd[bytes] =
+        lbsBackEnd
+
+    @staticmethod
+    def __loadFile__(payload: bytes) -> T.Any = yield_(payload)
+
+
+data TmpBackendOptions(
+    getTmpDir: IO[str] = getTemporaryDirectory,
+    filenamePat: str = "servant-multipart.buf",
+):
+    """
+    data TmpBackendOptions = TmpBackendOptions {getTmpDir :: IO FilePath, filenamePat :: String}
+    -- where temporary files go, and how their names end
+    """
+
+
+#: defaultTmpBackendOptions :: TmpBackendOptions
+defaultTmpBackendOptions: TmpBackendOptions = TmpBackendOptions()
+
+
+class Tmp:
+    """
+    data Tmp
+    -- files are saved in temporary ones, which are deleted after the response:
+    --  their fdPayload is a path
+    """
+
+    @staticmethod
+    def __defaultBackendOptions__() -> TmpBackendOptions = defaultTmpBackendOptions
+
+    @staticmethod
+    def __backend__(options: TmpBackendOptions, state: InternalState) -> BackEnd[str] =
+        tempFileBackEndOpts$(options.getTmpDir, options.filenamePat, state)
+
+    @staticmethod
+    def __loadFile__(payload: str) -> T.Any = sourceFile(payload)
+
+
+data Input(iName: str, iValue: str):
+    """
+    data Input = Input {iName :: Text, iValue :: Text}
+    -- anything in a form that isn't a file
+    """
+    __record_syntax__ = True
+
+
+data FileData[P](fdInputName: str, fdFileName: str, fdFileCType: str, fdPayload: P):
+    """
+    data FileData tag = FileData
+        {fdInputName :: Text, fdFileName :: Text, fdFileCType :: Text, fdPayload :: MultipartResult tag}
+    -- a file: what the form calls it, what it was called where it's from (don't
+    --  use that as a path), its type, and what's in it, or for Tmp, where it is
+    """
+    __record_syntax__ = True
+
+
+data MultipartData[P](inputs: Input[], files: FileData[P][]):
+    """
+    data MultipartData tag = MultipartData {inputs :: [Input], files :: [FileData tag]}
+    """
+    __record_syntax__ = True
+
+    def __mappend__[Q](self, other: MultipartData[Q]) -> MultipartData[P | Q] =
+        MultipartData([*self.inputs, *other.inputs], [*self.files, *other.files])
+
+    @staticmethod
+    def __mempty__() -> MultipartData[T.Any] = MultipartData([], [])
+
+
+# What's in them:
+
+
+def lookupAllInputs(name: str, form: MultipartData[T.Any]) -> T.List[str] =
+    """
+    lookupAllInputs :: Text -> MultipartData tag -> [Text]
+    """
+    [x.iValue for x in form.inputs if x.iName == name]
+
+
+def lookupAllFiles[P](name: str, form: MultipartData[P]) -> T.List[FileData[P]] =
+    """
+    lookupAllFiles :: Text -> MultipartData tag -> [FileData tag]
+    """
+    [x for x in form.files if x.fdInputName == name]
+
+
+def lookupInput(name: str, form: MultipartData[T.Any]) -> Either[str, str] =
+    """
+    lookupInput :: Text -> MultipartData tag -> Either String Text
+    """
+    _first(f"Field {name} not found", lookupAllInputs(name, form))
+
+
+def lookupFile[P](name: str, form: MultipartData[P]) -> Either[str, FileData[P]] =
+    """
+    lookupFile :: Text -> MultipartData tag -> Either String (FileData tag)
+    """
+    _first(f"File {name} not found", lookupAllFiles(name, form))
+
+
+def _first[A](missing: str, found: T.List[A]) -> Either[str, A] =
+    Right(found[0]) if found else Left(missing)
+
+
+def lookupInputAs[A](
+    tp: TypeForm[A],
+    name: str,
+    form: MultipartData[T.Any],
+) -> Either[str, A] =
+    """
+    lookupInputAs :: FromHttpApiData a => Text -> MultipartData tag -> Either String a
+    """
+    lookupInput(name, form).__bind__(parseQueryParam$(tp))
+
+
+def lookupAllInputsAs[A](
+    tp: TypeForm[A],
+    name: str,
+    form: MultipartData[T.Any],
+) -> Either[str, A[]] =
+    """
+    lookupAllInputsAs :: FromHttpApiData a => Text -> MultipartData tag -> Either String [a]
+    """
+    _all_right([parseQueryParam(tp, x) for x in lookupAllInputs(name, form)])
+
+
+def _all_right(results: Either[str, T.Any][]) -> Either[str, T.Any] = asTypeOf(
+    traverse(ident, results), Right([])
+)
+
+
+# Types from them, and to them:
+
+
+case def fromMultipart[A]:
+    """
+    fromMultipart :: FromMultipart tag a => MultipartData tag -> Either String a
+    -- a data type's fields are looked up by their names: FileData for a file,
+    --  lists for all of that name, Maybes for what needn't be there, and
+    --  otherwise whatever a URL can have in it. For your own type, define a
+    --  static __fromMultipart__(form, *args) method.
+    """
+    type(tp: TypeForm[A], form: MultipartData[T.Any]) -> Either[str, A]
+    case(tp, form) = _from_multipart(*type_parts(tp), form)
+
+
+case def _from_multipart:
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        form: MultipartData[T.Any],
+    ) -> Either[str, T.Any]
+    case(==MultipartData, _, form) = Right(form)
+    case(
+        origin,
+        args,
+        form,
+        if origin `defines` "__fromMultipart__"
+    ) = method(origin, "__fromMultipart__")(form, *args)
+    case(origin, args, form if origin `hasattr` "_fields") =
+        defaults = field_defaults(origin)
+        present = {
+            *map(.iName, form.inputs), *map(.fdInputName, form.files)
+        }
+        \fmap(fields => origin(*fields), _all_right([
+            Right(defaults[name])
+            if name in defaults and name not in present
+            else _field(*type_parts(tp), tp, name, form)
+            for name, tp in field_types(origin, args).items()
+        ]))
+    case(origin, _, _):
+        raise TypeError(
+            f"no FromMultipart instance for {getattr(origin, '__name__', origin)}"
+        )
+
+
+def _is_file(tp: T.Any) -> bool = type_parts(tp)[0] is FileData
+
+
+case def _field:
+    """What a form has for a field of a type."""
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        name: str,
+        form: MultipartData[T.Any],
+    ) -> Either[str, T.Any]
+    case(==FileData, _, _, name, form) = lookupFile(name, form)
+    case(
+        origin,
+        args,
+        _,
+        name,
+        form,
+        if origin in (Maybe, Just) and _is_file(args[0])
+    ) = Right(_perhaps(lookupAllFiles(name, form)))
+    case(==T.Union, args, _, name, form if any(map(_is_file, args))) =
+        Right(next(iter(lookupAllFiles(name, form)), None))
+    case(
+        origin,
+        args,
+        _,
+        name,
+        form,
+        if origin in (list, _abc.Sequence, _abc.Iterable) and _is_file(args[0])
+    ) = Right(lookupAllFiles(name, form))
+    case(origin, args, tp, name, form) =
+        pairs = [(name, x) for x in lookupAllInputs(name, form)]
+        # (said as it is for a file, or by lookupInput)
+        (
+            lookupInput(name, form)
+            if not pairs and _is_needed(origin, args)
+            else _from_values(origin, args, tp, name, Form.fromList(pairs))
+        )
+
+
+def _perhaps(found: T.Any[]) -> Maybe[T.Any] = Just(found[0]) if found else nothing
+
+
+def _is_needed(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool = not (
+    origin in (Maybe, Just, list, _abc.Sequence, _abc.Iterable)
+    or origin is T.Union and type(None) in args
+)
+
+
+case def toMultipart:
+    """
+    toMultipart :: ToMultipart tag a => a -> MultipartData tag
+    -- the other way: each field by its name, and files by the name of the field
+    --  that they're in. For your own type, define __toMultipart__(self).
+    """
+    type(x: T.Any) -> MultipartData[T.Any]
+    case(form `isinstance` MultipartData) = form
+    case(x if x `defines` "__toMultipart__") = method(x, "__toMultipart__")()
+    case(x if x `hasattr` "_fields") =
+        files = [
+            file._replace(fdInputName=name)
+            for name in x._fields for file in _files_of(getattr(x, name))
+        ]
+        others = {
+            name: getattr(x, name)
+            for name in x._fields if not _files_of(getattr(x, name))
+        }
+        MultipartData(
+            [
+                Input(name, value)
+                for name, field in others.items()
+                for value in toForm({name: _listed(field)}).unForm.get(name, [])
+            ],
+            files,
+        )
+    case(x):
+        raise TypeError(f"no ToMultipart instance for {type(x).__name__}")
+
+
+case def _files_of:
+    """The files that a field has, if that's what it holds."""
+    type(field: T.Any) -> T.List[FileData[T.Any]]
+    case(file `isinstance` FileData) = [file]
+    case(Just(file `isinstance` FileData)) = [file]
+    case(
+        files,
+        if type(files) in (list, tuple) and all(map(isinstance$(?, FileData), files))
+    ) =
+        list(files)
+    case(_) = []
+
+
+case def _listed:
+    type(field: T.Any) -> T.Any$[]
+    case(Just(x)) = [x]
+    case(Nothing()) = []
+    case(None) = []
+    case(xs if type(xs) in (list, tuple)) = xs
+    case(x) = [x]
+
+
+# In an API:
+
+
+data MultipartFormOf[S, C](
+    mods: Modifiers,
+    backend: T.Any,
+    formType: T.Any,
+) from Combinator[S, C]:
+    """
+    data MultipartForm' (mods :: [*]) tag a
+    -- what a MultipartForm is
+    """
+
+
+def MultipartForm[A](
+    backend: T.Any,
+    tp: TypeForm[A],
+) -> MultipartFormOf[(A;), (A;)] =
+    """
+    type MultipartForm tag a = MultipartForm' '[] tag a
+    -- a body that's a form, whose files go in memory (Mem) or temporary files
+    --  (Tmp): "posts" / MultipartForm(Mem, Post_) / Post([JSON], int)
+    """
+    MultipartFormOf([], backend, tp)
+
+
+def MultipartForm_[A](
+    mods: Modifiers,
+    backend: T.Any,
+    tp: TypeForm[A],
+) -> MultipartFormOf[(T.Any;), (A;)] =
+    """
+    data MultipartForm' (mods :: [*]) tag a
+    -- with [Lenient], the server gets an Either[CheckError, A]
+    """
+    MultipartFormOf(mods, backend, tp)
+
+
+__all__ = [
+    "defaultTmpBackendOptions",
+    "FileData",
+    "fromMultipart",
+    "Input",
+    "lookupAllFiles",
+    "lookupAllInputs",
+    "lookupAllInputsAs",
+    "lookupFile",
+    "lookupInput",
+    "lookupInputAs",
+    "Mem",
+    "MultipartData",
+    "MultipartForm",
+    "MultipartForm_",
+    "MultipartFormOf",
+    "Tmp",
+    "TmpBackendOptions",
+    "toMultipart",
+]

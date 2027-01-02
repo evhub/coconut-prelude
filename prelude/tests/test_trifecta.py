@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x46fca038
+# __coconut_hash__ = 0x5b3af4c9
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_trifecta.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -169,11 +169,11 @@ def test_haskells_properties() -> None:  #33 (line in Coconut source)
     assertProperty(given(lambda x: given(lambda y: (  #37 (line in Coconut source)
         parsed((_coconut_op_U2a_U3e)(notFollowedBy(char(y)), anyChar), x) == x if x != y  #38 (line in Coconut source)
         else fails((_coconut_op_U2a_U3e)(notFollowedBy(char(y)), anyChar), x)))))  #39 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #41 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #41 (line in Coconut source)
         if TYPE_CHECKING:  #41 (line in Coconut source)
             y = _coconut.typing.cast(_coconut.typing.Any, None)  #41 (line in Coconut source)
         else:  #41 (line in Coconut source)
-            try: y = _coconut_lambda_locals_0['y'] if 'y' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #41 (line in Coconut source)
+            try: y = _coconut_lambda_refs_0()[0]()  #41 (line in Coconut source)
             except _coconut.NameError: pass  #41 (line in Coconut source)
         @_coconut_tco  #41 (line in Coconut source)
         def _coconut_lambda_2(s: str):  #41 (line in Coconut source)
@@ -185,7 +185,7 @@ def test_haskells_properties() -> None:  #33 (line in Coconut source)
 
 
         return _coconut_lambda_2  #41 (line in Coconut source)
-    assertProperty(given(lambda y: _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #41 (line in Coconut source)
+    assertProperty(given(lambda y: _coconut_lambda_builder_0(TYPE_CHECKING or  #41 (line in Coconut source)
         (lambda: (lambda: y, )))))  #42 (line in Coconut source)
     assertProperty(given(lambda x: not fails((_coconut_op_U3c_U7c_U3e)(  #44 (line in Coconut source)
         notFollowedBy(char(x)), ((_coconut_op_U2a_U3e)(char(x), pure(())))), x)))  #45 (line in Coconut source)

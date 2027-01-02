@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4124e326
+# __coconut_hash__ = 0xd88cbe7d
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -895,15 +895,15 @@ if TYPE_CHECKING:  #370 (line in Coconut source)
         if _coconut.isinstance(acts, _coconut.abc.Sequence) and _coconut.len(acts) == 1:  #373 (line in Coconut source)
             _coconut_case_act_0 = acts[0]  # pyright: ignore[reportGeneralTypeIssues]  #373 (line in Coconut source)
             return (fmap)(lambda x: [x,], _coconut_case_act_0)  #373 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #374 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #374 (line in Coconut source)
             if TYPE_CHECKING:  #374 (line in Coconut source)
                 env = parts = resume = _coconut.typing.cast(_coconut.typing.Any, None)  #374 (line in Coconut source)
             else:  #374 (line in Coconut source)
-                try: env = _coconut_lambda_locals_0['env'] if 'env' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #374 (line in Coconut source)
+                try: env = _coconut_lambda_refs_0()[0]()  #374 (line in Coconut source)
                 except _coconut.NameError: pass  #374 (line in Coconut source)
-                try: parts = _coconut_lambda_locals_0['parts'] if 'parts' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #374 (line in Coconut source)
+                try: parts = _coconut_lambda_refs_0()[1]()  #374 (line in Coconut source)
                 except _coconut.NameError: pass  #374 (line in Coconut source)
-                try: resume = _coconut_lambda_locals_0['resume'] if 'resume' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #374 (line in Coconut source)
+                try: resume = _coconut_lambda_refs_0()[2]()  #374 (line in Coconut source)
                 except _coconut.NameError: pass  #374 (line in Coconut source)
             if TYPE_CHECKING:  #374 (line in Coconut source)
                 _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #378 (line in Coconut source)
@@ -938,7 +938,7 @@ if TYPE_CHECKING:  #370 (line in Coconut source)
         return (bind)(  #374 (line in Coconut source)
             timed(capture(lambda env, resume: (bind)(newIORef(_Parts(len(acts), frozendict(), False)),  #376 (line in Coconut source)
             (lambda parts: mapM_(  #377 (line in Coconut source)
-                (((lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: parts, lambda: resume, ))))),  #378 (line in Coconut source)
+                (((lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: env, lambda: parts, lambda: resume, ))))),  #378 (line in Coconut source)
                 enumerate(acts)))))),  #379 (line in Coconut source)
             (lambda results:  #381 (line in Coconut source)
             ((seqM)(  #383 (line in Coconut source)
@@ -994,15 +994,15 @@ else:  #370 (line in Coconut source)
             if _coconut_match_check_2:  #374 (line in Coconut source)
                 acts = _coconut_match_set_name_acts  #374 (line in Coconut source)
 
-                def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #374 (line in Coconut source)
+                def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #374 (line in Coconut source)
                     if TYPE_CHECKING:  #374 (line in Coconut source)
                         env = parts = resume = _coconut.typing.cast(_coconut.typing.Any, None)  #374 (line in Coconut source)
                     else:  #374 (line in Coconut source)
-                        try: env = _coconut_lambda_locals_0['env'] if 'env' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #374 (line in Coconut source)
+                        try: env = _coconut_lambda_refs_0()[0]()  #374 (line in Coconut source)
                         except _coconut.NameError: pass  #374 (line in Coconut source)
-                        try: parts = _coconut_lambda_locals_0['parts'] if 'parts' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #374 (line in Coconut source)
+                        try: parts = _coconut_lambda_refs_0()[1]()  #374 (line in Coconut source)
                         except _coconut.NameError: pass  #374 (line in Coconut source)
-                        try: resume = _coconut_lambda_locals_0['resume'] if 'resume' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #374 (line in Coconut source)
+                        try: resume = _coconut_lambda_refs_0()[2]()  #374 (line in Coconut source)
                         except _coconut.NameError: pass  #374 (line in Coconut source)
                     if TYPE_CHECKING:  #374 (line in Coconut source)
                         _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #378 (line in Coconut source)
@@ -1037,7 +1037,7 @@ else:  #370 (line in Coconut source)
                 return _coconut_tail_call_of((bind))(  #381 (line in Coconut source)
                     timed(capture(lambda env, resume: (bind)(newIORef(_Parts(len(acts), frozendict(), False)),  #376 (line in Coconut source)
                     (lambda parts: mapM_(  #377 (line in Coconut source)
-                        (((lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: parts, lambda: resume, ))))),  #378 (line in Coconut source)
+                        (((lambda _coconut_lambda_arg_0: ([(_start_part(env, parts, i, act, _requeue(env, resume))) for [i, act] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: env, lambda: parts, lambda: resume, ))))),  #378 (line in Coconut source)
                         enumerate(acts)))))),  #379 (line in Coconut source)
                     (lambda results:  #381 (line in Coconut source)
                     ((seqM)(  #383 (line in Coconut source)
@@ -1549,13 +1549,13 @@ def newCacheIO(act: _coconut.typing.Callable[[_coconut_typevar_K_0], Action[_coc
     """
     newCacheIO :: (Eq k, Hashable k) => (k -> Action v) -> IO (k -> Action v)
     """  #552 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #553 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #553 (line in Coconut source)
         if TYPE_CHECKING:  #553 (line in Coconut source)
             cache = key = _coconut.typing.cast(_coconut.typing.Any, None)  #553 (line in Coconut source)
         else:  #553 (line in Coconut source)
-            try: cache = _coconut_lambda_locals_1['cache'] if 'cache' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #553 (line in Coconut source)
+            try: cache = _coconut_lambda_refs_1()[0]()  #553 (line in Coconut source)
             except _coconut.NameError: pass  #553 (line in Coconut source)
-            try: key = _coconut_lambda_locals_1['key'] if 'key' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #553 (line in Coconut source)
+            try: key = _coconut_lambda_refs_1()[1]()  #553 (line in Coconut source)
             except _coconut.NameError: pass  #553 (line in Coconut source)
         @_coconut_tco  #553 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #553 (line in Coconut source)
@@ -1589,7 +1589,7 @@ def newCacheIO(act: _coconut.typing.Callable[[_coconut_typevar_K_0], Action[_coc
     return _coconut_tail_call_of((fmap))(lambda cache: lambda key: (bind)(withEnv(lambda _:  #553 (line in Coconut source)
         (bind)(  #555 (line in Coconut source)
         newFence(),  #553 (line in Coconut source)
-        (lambda fence: atomicModifyIORef(cache, _coconut_partial(_cached, key, fence))))), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: cache,  #554 (line in Coconut source)
+        (lambda fence: atomicModifyIORef(cache, _coconut_partial(_cached, key, fence))))), (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: cache,  #554 (line in Coconut source)
         lambda: key, ))))),  #555 (line in Coconut source)
         newIORef(frozendict()))  #553 (line in Coconut source)
 

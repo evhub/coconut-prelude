@@ -247,7 +247,6 @@ def _folds(fold: T.Any -> T.Any, groups: FreeT) -> Producer[T.Any, T.Any] =
 
 
 __all__ = [
-    *_Pipes.__all__,
     "Groups",
     "groups",
     "groupsBy",
@@ -270,3 +269,4 @@ __all__ = [
     "runFreeT",
     "transFreeT",
 ]
+__all__.extend(_Pipes.__all__)  # NOQA (re-exported; pyright reads this form)

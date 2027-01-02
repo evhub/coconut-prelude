@@ -32,4 +32,9 @@ def \map[A, B](f: A -> B, t: RTree[A]) -> RTree[B] =
     T.cast(T.Any, \fmap(f, t))
 
 
-__all__ = [*_RTree.__all__, "toLazy", "toStrict", "map"]
+__all__ = [
+    "toLazy",
+    "toStrict",
+    "map",
+]
+__all__.extend(_RTree.__all__)  # NOQA (re-exported; pyright reads this form)

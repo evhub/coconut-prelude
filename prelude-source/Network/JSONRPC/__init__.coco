@@ -1,0 +1,92 @@
+r"""
+Network.JSONRPC (the json-rpc package): JSON-RPC 2.0 and 1.0, over TCP or
+whatever else carries bytes. Both ends can send requests, on their own and in
+batches, and answer them.
+
+    union Req:
+        data Time()
+        data Add(x: int, y: int)
+
+    case def respond:
+        type(req: Req) -> JSONRPC[Either[AnyErrorObj, T.Any]]
+        case(Time()) = liftIO(getCurrentTime).__fmap__(Right)
+        case(Add(x, y)) = pure(Right(x + y))
+
+    server = jsonrpcTCPServer(
+        V2(), False, Just("localhost"), 31337, serveRequests(Req, respond)
+    )
+    client = jsonrpcTCPClient(
+        V2(), True, "localhost", 31337, sendRequest(Add(1, 2), int)
+    )
+
+The client results in Just(Right(3)). See Network.JSONRPC.Data for how requests
+are written. (Haskell's logs what it does, by MonadLogger; this runs over IO.)
+"""
+
+from prelude.Network.JSONRPC.Data import *  # NOQA (re-exported)
+from prelude.Network.JSONRPC.Interface import *  # NOQA (re-exported)
+
+
+__all__ = [
+    "AnyBatchRequest",
+    "AnyBatchResponse",
+    "AnyErrorObj",
+    "AnyRequest",
+    "AnyResponse",
+    "BatchRequest",
+    "BatchResponse",
+    "buildRequest",
+    "buildResponse",
+    "decodeConduit",
+    "encodeConduit",
+    "errorId",
+    "errorInvalid",
+    "errorMethod",
+    "ErrorObj",
+    "errorParams",
+    "errorParse",
+    "ErrorVal",
+    "fromError",
+    "fromId",
+    "fromRequest",
+    "fromResponse",
+    "Id",
+    "IdInt",
+    "IdTxt",
+    "initSession",
+    "JSONRPC",
+    "jsonrpcTCPClient",
+    "jsonrpcTCPServer",
+    "Message",
+    "Method",
+    "methodOf",
+    "MsgBatch",
+    "MsgRequest",
+    "MsgResponse",
+    "Notif",
+    "OrphanError",
+    "parseParams",
+    "processIncoming",
+    "receiveBatchRequest",
+    "receiveRequest",
+    "Request",
+    "requestIsNotif",
+    "requestMethod",
+    "Respond",
+    "Response",
+    "ResponseError",
+    "runJSONRPCT",
+    "sendBatchRequest",
+    "sendBatchResponse",
+    "sendMessage",
+    "sendRequest",
+    "sendResponse",
+    "SentRequests",
+    "serveRequests",
+    "Session",
+    "SingleRequest",
+    "SingleResponse",
+    "V1",
+    "V2",
+    "Ver",
+]

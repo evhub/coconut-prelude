@@ -1,0 +1,156 @@
+"""
+DataFrame.Internal.Statistics: the statistics of lists of numbers.
+"""
+import math as _math
+import typing as T
+from prelude.base.types import Just, Maybe, nothing
+from prelude.DataFrame.Errors import (
+    EmptyDataSetException,
+    WrongQuantileIndexException,
+    WrongQuantileNumberException,
+)
+
+
+def _not_empty(name: str, xs: T.Any[]) -> T.Any[]:
+    if not xs:
+        raise EmptyDataSetException(name)
+    return xs
+
+
+def mean(xs: float[]) -> float =
+    """
+    mean :: Vector Double -> Double
+    """
+    _math.fsum(_not_empty("mean", xs)) / len(xs)
+
+
+def median(xs: float[]) -> float:
+    """
+    median :: Vector Double -> Double
+    """
+    ordered, middle = sorted(_not_empty("median", xs)), len(xs) // 2
+    return float(
+        ordered[middle] if len(xs) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+    )
+
+
+def variance(xs: float[]) -> float:
+    """
+    variance :: Vector Double -> Double
+    -- of a sample, and 0 if there are less than two values
+    """
+    if len(xs) < 2:
+        return 0.0
+    middle = mean(xs)
+    return _math.fsum((x - middle) ** 2 for x in xs) / (len(xs) - 1)
+
+
+def standardDeviation(xs: float[]) -> float =
+    """
+    standardDeviation :: Vector Double -> Double
+    """
+    _math.sqrt(variance(xs))
+
+
+def skewness(xs: float[]) -> float:
+    """
+    skewness :: Vector Double -> Double
+    -- 0 if there are less than three values
+    """
+    if len(xs) < 3:
+        return 0.0
+    middle = mean(xs)
+    m2, m3 = (_math.fsum((x - middle) ** k for x in xs) for k in (2, 3))
+    return _math.sqrt(len(xs)) * m3 / _math.sqrt(m2**3) if m2 else _math.nan
+
+
+def quantiles(indexes: int[], q: int, xs: float[]) -> T.List[float]:
+    """
+    quantiles :: Vector Int -> Int -> Vector Double -> Vector Double
+    -- between two values, as far from either as their ranks are
+    """
+    places = _places("quantiles", indexes, q, xs)
+    ordered = sorted(xs)
+    return [
+        float(ordered[i]) if not rest
+        else (1 - rest) * ordered[i] + rest * ordered[i + 1]
+        for i, rest in places
+    ]
+
+
+def _places(name: str, indexes: int[], q: int, xs: T.Any[]) -> T.List[(int; float)]:
+    _not_empty(name, xs)
+    if q < 2:
+        raise WrongQuantileNumberException(q)
+    if any(not 0 <= i <= q for i in indexes):
+        raise WrongQuantileIndexException(indexes, q)
+    return [
+        (_math.floor(place), place - _math.floor(place))
+        for place in (i / q * (len(xs) - 1) for i in indexes)
+    ]
+
+
+def percentile(n: int, xs: float[]) -> float =
+    """
+    percentile :: Int -> Vector Double -> Double
+    """
+    quantiles([n], 100, xs)[0]
+
+
+def percentileOrd(n: int, xs: T.Any[]) -> T.Any =
+    """
+    percentileOrd :: Ord a => Int -> Vector a -> a
+    -- one of the values themselves, of any type that has an order
+    """
+    sorted(xs)[_places("quantiles", [n], 100, xs)[0][0]]
+
+
+def interQuartileRange(xs: float[]) -> float:
+    """
+    interQuartileRange :: Vector Double -> Double
+    """
+    low, high = quantiles([1, 3], 4, xs)
+    return high - low
+
+
+def correlation(xs: float[], ys: float[]) -> Maybe[float]:
+    """
+    correlation :: Vector Double -> Vector Double -> Maybe Double
+    """
+    n = len(xs)
+    if n < 2 or len(ys) != n:
+        return nothing
+    sum_x, sum_y = map(_math.fsum, (xs, ys))
+    product, square_x, square_y = (
+        n * _math.fsum(a * b for a, b in zip(us, vs))
+        for us, vs in ((xs, ys), (xs, xs), (ys, ys))
+    )
+    scale = _math.sqrt(
+        max(0.0, (square_x - sum_x * sum_x) * (square_y - sum_y * sum_y))
+    )
+    return Just((product - sum_x * sum_y) / scale if scale else _math.nan)
+
+
+def meanSquaredError(target: float[], prediction: float[]) -> Maybe[float] =
+    """
+    meanSquaredError :: Vector Double -> Vector Double -> Maybe Double
+    """
+    (
+        nothing if not target or len(target) != len(prediction)
+        else Just(mean([(p - t) ** 2 for t, p in zip(target, prediction)]))
+    )
+
+
+__all__ = [
+    "correlation",
+    "interQuartileRange",
+    "mean",
+    "meanSquaredError",
+    "median",
+    "percentile",
+    "percentileOrd",
+    "quantiles",
+    "skewness",
+    "standardDeviation",
+    "variance",
+]

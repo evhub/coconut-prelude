@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa22f7fb6
+# __coconut_hash__ = 0xbc0c809a
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -492,13 +492,13 @@ def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable
     modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
     -- exception-safe: restores the old value if func raises
     """  #235 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #236 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #236 (line in Coconut source)
         if TYPE_CHECKING:  #236 (line in Coconut source)
             restore = value = _coconut.typing.cast(_coconut.typing.Any, None)  #236 (line in Coconut source)
         else:  #236 (line in Coconut source)
-            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #236 (line in Coconut source)
+            try: restore = _coconut_lambda_refs_0()[0]()  #236 (line in Coconut source)
             except _coconut.NameError: pass  #236 (line in Coconut source)
-            try: value = _coconut_lambda_locals_0['value'] if 'value' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #236 (line in Coconut source)
+            try: value = _coconut_lambda_refs_0()[1]()  #236 (line in Coconut source)
             except _coconut.NameError: pass  #236 (line in Coconut source)
         @_coconut_tco  #236 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #236 (line in Coconut source)
@@ -530,7 +530,7 @@ def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable
     return _coconut_tail_call_of(mask)(lambda restore:  #236 (line in Coconut source)
         ((bind)(takeMVar(mvar), (lambda value:  #237 (line in Coconut source)
             (bind)(  #239 (line in Coconut source)
-            onException(restore(_calling(func, value)), putMVar(mvar, value)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: value, )))))))))  #238 (line in Coconut source)
+            onException(restore(_calling(func, value)), putMVar(mvar, value)), (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: restore, lambda: value, )))))))))  #238 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #231 (line in Coconut source)
@@ -562,11 +562,11 @@ def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Ca
     modifyMVarMasked :: MVar a -> (a -> IO (a, b)) -> IO b
     -- like modifyMVar, but func runs masked too
     """  #262 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #263 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #263 (line in Coconut source)
         if TYPE_CHECKING:  #263 (line in Coconut source)
             value = _coconut.typing.cast(_coconut.typing.Any, None)  #263 (line in Coconut source)
         else:  #263 (line in Coconut source)
-            try: value = _coconut_lambda_locals_1['value'] if 'value' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #263 (line in Coconut source)
+            try: value = _coconut_lambda_refs_1()[0]()  #263 (line in Coconut source)
             except _coconut.NameError: pass  #263 (line in Coconut source)
         @_coconut_tco  #263 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #263 (line in Coconut source)
@@ -600,7 +600,7 @@ def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Ca
         (  #263 (line in Coconut source)
         takeMVar(mvar), (lambda value:  #264 (line in Coconut source)
             (bind)(  #266 (line in Coconut source)
-            onException(_calling(func, value), putMVar(mvar, value)), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: value, ))))))))  #265 (line in Coconut source)
+            onException(_calling(func, value), putMVar(mvar, value)), (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: value, ))))))))  #265 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked)  #258 (line in Coconut source)

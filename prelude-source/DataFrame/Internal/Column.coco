@@ -1,0 +1,264 @@
+"""
+DataFrame.Internal.Column: a column, which is its elements and the type that they have.
+"""
+import typing as T
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.These import That, These, These_, This
+from prelude.DataFrame.Errors import TypeMismatchException
+from prelude.DataFrame.Internal.Types import (
+    Type,
+    baseType,
+    commonType,
+    conform,
+    isNullable,
+    nullable,
+    sameType,
+    typeName,
+)
+
+
+data Column(tp: Type, values: T.Tuple[T.Any, ...]):
+    """
+    data Column
+    -- a column of Maybes with nothing missing equals one of what's in them
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Column and tuple(narrowed(self)) == tuple(narrowed(other))
+
+    def __hash__(self) -> int = hash(tuple(narrowed(self)))
+
+    def __show__(self) -> str = show(self.values |> list)
+
+
+def fromList(xs: T.Any$[], tp: Type = None) -> Column:
+    """
+    fromList :: Columnable a => [a] -> Column
+    -- a column of these elements, whose type can be given too:
+    --  fromList([1, None]) is a column of Maybe[int]
+    """
+    values = tuple(xs)
+    found = commonType(values) if tp is None else tp
+    return Column(found, tuple(conform(found, x) for x in values))
+
+
+#: fromVector :: Columnable a => Vector a -> Column
+fromVector = fromList
+
+
+def toColumn(xs: Column | T.Any$[]) -> Column =
+    """The column that a list is, for functions that take either."""
+    xs if xs `isinstance` Column else fromList(xs)
+
+
+def toList(column: Column) -> T.List[T.Any] =
+    """
+    toList :: Columnable a => Column -> [a]
+    """
+    list(column.values)
+
+
+def columnLength(column: Column) -> int =
+    """
+    columnLength :: Column -> Int
+    """
+    len(column.values)
+
+
+def columnTypeString(column: Column) -> str =
+    """
+    columnTypeString :: Column -> String
+    """
+    typeName(column.tp)
+
+
+def hasMissing(column: Column) -> bool =
+    """
+    hasMissing :: Column -> Bool
+    """
+    isNullable(column.tp) and nothing in column.values
+
+
+def numElements(column: Column) -> int =
+    """
+    numElements :: Column -> Int
+    -- how many aren't missing
+    """
+    len(presentValues(column))
+
+
+def presentValues(column: Column) -> T.List[T.Any] =
+    """The elements that aren't missing, without their Justs."""
+    (
+        [x.x for x in column.values if x `isinstance` Just] if isNullable(column.tp)
+        else list(column.values)
+    )
+
+
+def isNumeric(column: Column) -> bool =
+    """
+    isNumeric :: Column -> Bool
+    """
+    baseType(column.tp) in (int, float)
+
+
+def ensureNullable(column: Column) -> Column =
+    """
+    ensureNullable :: Column -> Column
+    """
+    column if isNullable(column.tp) else Column(
+        nullable(column.tp), tuple(map(Just, column.values))
+    )
+
+
+def narrowed(column: Column) -> Column =
+    """The column without its Justs, if nothing is missing."""
+    (
+        Column(baseType(column.tp), tuple(x.x for x in column.values))
+        if isNullable(column.tp) and nothing not in column.values else column
+    )
+
+
+def expandColumn(n: int, column: Column) -> Column =
+    """
+    expandColumn :: Int -> Column -> Column
+    -- at least n elements, with missing ones at the end
+    """
+    column if columnLength(column) >= n else _padded(column, (), n)
+
+
+def leftExpandColumn(n: int, column: Column) -> Column =
+    """
+    leftExpandColumn :: Int -> Column -> Column
+    """
+    column if columnLength(column) >= n else _padded(
+        column, (nothing,) * (n - columnLength(column)), n
+    )
+
+
+def _padded(column: Column, before: T.Tuple[T.Any, ...], n: int) -> Column:
+    full = ensureNullable(column)
+    values = before + full.values
+    return Column(full.tp, values + (nothing,) * (n - len(values)))
+
+
+def gather(indices: int[], column: Column) -> Column =
+    """
+    atIndicesStable :: VU.Vector Int -> Column -> Column
+    -- the elements at these places
+    """
+    column._replace(values=tuple(map(column.values.__getitem__, indices)))
+
+
+def gatherMaybe(indices: int?[], column: Column) -> Column:
+    """
+    gatherWithSentinel :: VU.Vector Int -> Column -> Column
+    -- the same, where None is for one that's missing
+    """
+    if None not in indices:
+        return gather(T.cast(type int[], indices), column)
+    full = ensureNullable(column)
+    return Column(
+        full.tp, tuple(nothing if i is None else full.values[i] for i in indices)
+    )
+
+
+def appendColumns(columns: Column[]) -> Column =
+    """
+    mappendColumnsEither :: Column -> Column -> Column
+    -- one after the other, which are of Any if their types differ
+    """
+    (
+        Column(columns[0].tp, tuple(flatten(c.values for c in columns)))
+        if all(c.tp == columns[0].tp for c in columns)
+        else _append_different(columns)
+    )
+
+
+def _append_different(columns: Column[]) -> Column:
+    missing = any(isNullable(c.tp) for c in columns)
+    bases = list(dict.fromkeys(baseType(c.tp) for c in columns))
+    base = (
+        bases[0] if len(bases) == 1
+        else float if set(bases) == {int, float}
+        else T.Any
+    )
+    tp = nullable(base) if missing else base
+    return Column(tp, tuple(conform(tp, x) for c in columns for x in c.values))
+
+
+def zipTheseColumns(a: Column, b: Column) -> Column:
+    """
+    zipTheseColumns :: Column -> Column -> Column
+    -- Theses of what's in the same row of both, and of what's only in one
+    """
+    n = max(columnLength(a), columnLength(b))
+    xs, ys = (expandColumn(n, ensureNullable(c)).values for c in (a, b))
+    tp = T.cast(T.Any, These_)[baseType(a.tp), baseType(b.tp)]
+    return narrowed(Column(nullable(tp), tuple(map(_these, xs, ys))))
+
+
+case def _these:
+    type(a: Maybe[T.Any], b: Maybe[T.Any]) -> Maybe[T.Any]
+    case(Just(a), Just(b)) = Just(These(a, b))
+    case(Just(a), Nothing()) = Just(This(a))
+    case(Nothing(), Just(b)) = Just(That(b))
+    case(Nothing(), Nothing()) = nothing
+
+
+def asColumnOf(
+    tp: Type,
+    column: Column,
+    name: Maybe[str] = nothing,
+    function: Maybe[str] = nothing,
+) -> Column:
+    """
+    The column as one of another type, which has to be the one that it has, give
+    or take Maybe: one that could have missing values, but doesn't, can be used
+    as one that couldn't.
+    """
+    if tp is T.Any or column.tp == tp:
+        return column
+    if sameType(tp, column.tp):
+        return column
+    if isNullable(tp) and sameType(baseType(tp), column.tp):
+        return ensureNullable(column)
+    if sameType(tp, baseType(column.tp)) and not hasMissing(column):
+        return narrowed(column)
+    raise TypeMismatchException(typeName(tp), typeName(column.tp), name, function)
+
+
+case def hashable:
+    """An element as something that can be in a set, which a list can't."""
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` list) = ("list", tuple(map(hashable, x)))
+    case(Just(x)) = ("Just", hashable(x))
+    case(x `isinstance` dict) =
+        ("Map", frozenset((k, hashable(v)) for k, v in x.items()))
+    case(x) = x
+
+
+__all__ = [
+    "appendColumns",
+    "asColumnOf",
+    "Column",
+    "columnLength",
+    "columnTypeString",
+    "ensureNullable",
+    "expandColumn",
+    "fromList",
+    "fromVector",
+    "gather",
+    "gatherMaybe",
+    "hashable",
+    "hasMissing",
+    "isNumeric",
+    "leftExpandColumn",
+    "narrowed",
+    "numElements",
+    "presentValues",
+    "toColumn",
+    "toList",
+    "zipTheseColumns",
+]

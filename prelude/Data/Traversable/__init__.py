@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4ac7b1d
+# __coconut_hash__ = 0x15b2cf60
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Traversable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -267,13 +267,13 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((ys, s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
             return (s, ys)  #78 (line in Coconut source)
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #70 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #70 (line in Coconut source)
         if TYPE_CHECKING:  #70 (line in Coconut source)
             s = x = _coconut.typing.cast(_coconut.typing.Any, None)  #70 (line in Coconut source)
         else:  #70 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
+            try: s = _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
             except _coconut.NameError: pass  #70 (line in Coconut source)
-            try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
+            try: x = _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
             except _coconut.NameError: pass  #70 (line in Coconut source)
         if TYPE_CHECKING:  #70 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #73 (line in Coconut source)
@@ -308,7 +308,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
         (runStateT)(  #77 (line in Coconut source)
         traverse(  #71 (line in Coconut source)
             lambda x: StateT(  #72 (line in Coconut source)
-                lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))),  #73 (line in Coconut source)
+                lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))),  #73 (line in Coconut source)
             xs),  #75 (line in Coconut source)
         init))  #77 (line in Coconut source)
 

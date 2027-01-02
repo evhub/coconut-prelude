@@ -157,7 +157,6 @@ wbr = leaf("wbr", False)
 
 
 __all__ = [
-    *_Html.__all__,
     "docType",
     "docTypeHtml",
     "a",
@@ -277,3 +276,4 @@ __all__ = [
     "track",
     "wbr",
 ]
+__all__.extend(_Html.__all__)  # NOQA (re-exported; pyright reads this form)

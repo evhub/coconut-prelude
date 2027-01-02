@@ -1,0 +1,91 @@
+"""
+DataFrame.Internal.Parsing: reading the values of text.
+"""
+import re as _re
+import typing as T
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Format import defaultTimeLocale, parseTimeM
+from prelude.Text.Read import readMaybe
+
+#: the texts that stand for a missing value
+MISSING: T.AbstractSet[str] = fs{
+    "Nothing", "NULL", "", " ", "nan", "null", "N/A", "NaN", "NAN", "NA"
+}
+
+
+def isNullish(text: str) -> bool =
+    """
+    isNullish :: Text -> Bool
+    """
+    text in MISSING
+
+
+def readBool(text: str) -> Maybe[bool] =
+    """
+    readBool :: Text -> Maybe Bool
+    """
+    (
+        Just(True) if text in ("True", "true", "TRUE")
+        else Just(False) if text in ("False", "false", "FALSE")
+        else nothing
+    )
+
+
+def readInt(text: str) -> Maybe[int] =
+    """
+    readInt :: Text -> Maybe Int
+    """
+    (
+        Just(int(text))
+        if _re.fullmatch(r"[+-]?[0-9]+", text.strip()) else nothing
+    )
+
+
+def readDouble(text: str) -> Maybe[float] =
+    """
+    readDouble :: Text -> Maybe Double
+    """
+    (
+        Just(float(text))
+        if _re.fullmatch(
+            r"[+-]?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?", text.strip()
+        )
+        else nothing
+    )
+
+
+def parseTimeOpt(dateFormat: str, text: str) -> Maybe[Day] =
+    """
+    parseTimeOpt :: DateFormat -> Text -> Maybe Day
+    """
+    readTime(Day, dateFormat, text)
+
+
+def readTime(tp: T.Any, dateFormat: str, text: str) -> Maybe[T.Any] =
+    """A time of any type, in a format such as %Y-%m-%d, with space around it or not."""
+    parseTimeM(tp, True, defaultTimeLocale, dateFormat, text) `asTypeOf` nothing
+
+
+case def parseAs:
+    """Text as a value of a type."""
+    type(tp: T.Any, text: str) -> Maybe[T.Any]
+    case(==str, text) = Just(text)
+    case(==bool, text) = readBool(text)
+    case(==int, text) = readInt(text)
+    case(==float, text) = readDouble(text)
+    case(==Day, text) = parseTimeOpt("%Y-%m-%d", text)
+    case(tp, text) = readMaybe(text, tp)
+
+
+__all__ = [
+    "isNullish",
+    "MISSING",
+    "parseAs",
+    "parseTimeOpt",
+    "readBool",
+    "readDouble",
+    "readInt",
+    "readTime",
+]

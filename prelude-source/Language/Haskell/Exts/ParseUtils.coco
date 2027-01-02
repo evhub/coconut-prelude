@@ -1,0 +1,1473 @@
+"""
+Language.Haskell.Exts.ParseUtils: what the grammar can't say about a program.
+These functions turn what was parsed into what it is, such as the expression
+on the left of an equation into a function and the patterns of its arguments,
+and fail where that's not possible, or only with an extension that isn't on.
+Each of them gets the parser's state first, for the extensions and for where
+it is.
+"""
+
+from itertools import groupby
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.base.show import show
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Nothing, Right, error, maybe, nothing,
+)
+from prelude.Language.Haskell.Exts.Syntax import (
+    amap, ann, AnyBoxed, AnyClassDecl, AnyFieldUpdate, AnyInstDecl, AnyMatch,
+    AnyModule, AnyXName, App, ArrOp, Asst, BangType, Binds, Boxed, BracketExp, Case,
+    ClsDecl, ClsTyDef, ClsTyFam, CName, Con, Context, CorePragma, CxEmpty, CxSingle,
+    CxTuple, DataOrNew, Decl, DeclHead, DHApp, DHead, DHInfix, DHParen, Do,
+    EnumFrom, EnumFromThen, EnumFromThenTo, EnumFromTo, EThingWith, EWildcard, Exp,
+    ExplicitBidirectional, ExportSpec, ExprHole, ExpTypeSig, FieldPun, FieldUpdate,
+    FieldWildcard, Frac, FunBind, GadtDecl, GenPragma, GHC, HADDOCK, HUGS, Ident,
+    If, IHApp, IHCon, IHInfix, IHParen, InfixApp, InfixConDecl, InfixMatch,
+    InjectivityInfo, InsDecl, InstHead, InstRule, Int, IParam, IParen, IPVar, IRule,
+    KindedVar, Lambda, LazyTy, LCase, LeftArrApp, LeftArrHighApp, LeftSection, Let,
+    List, list_cons_name, ListComp, ListCon, Lit, Match, MDo, Module, ModuleName,
+    ModulePragma, MultiIf, Name, NegApp, Negative, NewType, NHC98, Nominal,
+    NoStrictAnnot, NoUnpackPragma, NoWildcard, OverloadedLabel, PApp, ParArray,
+    ParArrayComp, ParArrayFromThenTo, ParArrayFromTo, ParComp, Paren, ParenA,
+    PAsPat, Pat, PatBind, PatField, PatternSynDirection, PatTypeSig, PBangPat,
+    PFieldPat, PFieldPun, PFieldWildcard, Phantom, PInfixApp, PIrrPat, PList, PLit,
+    PNPlusK, PParen, PQuasiQuote, PRec, PrimDouble, PrimFloat, PrimInt, PrimWord,
+    Proc, PRPat, PSplice, PTuple, PUnboxedSum, PVar, PViewPat, PWildCard, PXAttr,
+    PXETag, PXPatTag, PXPcdata, PXRPats, PXTag, QConOp, QName, QOp, Qual,
+    QualConDecl, Qualifier, QuasiQuote, QVarOp, RecConstr, RecUpdate,
+    Representational, ResultSig, Rhs, RightArrApp, RightArrHighApp, RightSection,
+    Role, RoleAnnotDecl, RoleWildcard, RPAs, RPat, RPatOp, RPCAs, RPEither, RPGuard,
+    RPOp, RPOpt, RPOptG, RPParen, RPPat, RPPlus, RPPlusG, RPSeq, RPStar, RPStarG,
+    SCCPragma, Signless, Special, SpliceExp, Stmt, Symbol, Tool, Tuple, tuple_con,
+    TupleSection, TyApp, TyBang, TyCon, TyEquals, TyForall, TyFun, TyInfix, TyKind,
+    TyList, TyParArray, TyParen, Type, TypeA, TypeApp, TypeEqn, TypeSig, TypQuote,
+    TyPromoted, TyQuasiQuote, TySplice, TyStar, TyTuple, TyUnboxedSum, TyVar,
+    TyVarBind, TyVarSig, TyWildCard, Unboxed, unboxed_singleton_con, UnboxedSum,
+    unit_con, UnitCon, UnkindedVar, UnknownTool, Unpackedness, UnQual, Var,
+    VarQuote, XAttr, XChildTag, XETag, XExpTag, XmlHybrid, XmlPage, XPcdata, XTag,
+    YHC,
+)
+from prelude.Language.Haskell.Exts.ParseSyntax import (
+    AsPat, BangPat, CAsRP, EitherRP, GuardRP, IrrPat, PExp, PostOp, PreOp, PType,
+    SeqRP, SSum, STuple, SumOrTuple, TyPred, ViewPat, XRPats,
+)
+from prelude.Language.Haskell.Exts.Extension import (
+    BangPatterns, ConstraintKinds, ExplicitForAll, FlexibleContexts, GADTs,
+    KnownExtension, MultiParamTypeClasses, NamedWildCards, NPlusKPatterns,
+    PatternGuards, PatternSynonyms, QuantifiedConstraints, QuasiQuotes,
+    RegularPatterns, ScopedTypeVariables, TemplateHaskell, TupleSections,
+    TypeFamilies, TypeOperators,
+)
+from prelude.Language.Haskell.Exts.ExtScheme import ExtScheme
+from prelude.Language.Haskell.Exts.ParseMonad import failing, ParseState
+from prelude.Language.Haskell.Exts.SrcLoc import (
+    combSpanInfo, getPointLoc, infoSpan, noInfoSpan, noSrcSpan, SrcSpan,
+    SrcSpanInfo, operator <++>, operator <?+>, operator <**, operator <^^>,
+)
+from prelude.Language.Haskell.Exts.Pretty import prettyPrint
+
+
+type L = SrcSpanInfo
+
+
+def annOf(node: Maybe[T.Any]) -> Maybe[L] =
+    """fmap ann"""
+    node |> fmap$(.ann)
+
+
+# Extensions:
+
+
+def checkEnabled(p: ParseState, needed: KnownExtension | ExtScheme):
+    """
+    checkEnabled :: (Show e, Enabled e) => e -> P ()
+    """
+    if not p.enabled(needed):
+        failing(p, (
+            f"{show(needed)} language extension is not enabled. Please add "
+            + f"{{-# LANGUAGE {show(needed)} #-}} pragma at the top of your module."
+        ))
+
+
+def checkEnabledOneOf(p: ParseState, needed: KnownExtension[]):
+    """
+    checkEnabledOneOf :: (Show e, Enabled e) => [e] -> P ()
+    """
+    if not any(e in p.extensions for e in needed):
+        pragmas = " or ".join(f"{{-# LANGUAGE {e.name} #-}}" for e in needed)
+        failing(p, (
+            f"At least one of {' or '.join(map(.name, needed))} language extensions needs"
+            + f" to be enabled. Please add: {pragmas} language pragma at the top of"
+            + " your module."
+        ))
+
+
+def checkPatternGuards(p: ParseState, stmts: Stmt[L][]):
+    """
+    checkPatternGuards :: [Stmt L] -> P ()
+    """
+    if len(stmts) != 1 or not stmts[0] `isinstance` Qualifier:
+        checkEnabled(p, PatternGuards)
+
+
+def checkToplevel(p: ParseState, exp: PExp):
+    """
+    checkToplevel :: PExp t -> P ()
+    -- is an expression among the declarations a splice?
+    """
+    if not (exp `isinstance` QuasiQuote and QuasiQuotes in p.extensions):
+        checkEnabled(p, TemplateHaskell)
+
+
+# Names:
+
+
+def pexprToQName(p: ParseState, exp: PExp) -> QName[L] =
+    """
+    pexprToQName :: PExp l -> P (QName l)
+    """
+    match exp:
+        case Con(_, name) = name
+        case List(l, ==[]) = Special(l, ListCon(l))
+        case _ = failing(p, "pexprToQName")
+
+
+def getGConName(p: ParseState, exp: Exp[L]) -> QName[L] =
+    """
+    getGConName :: S.Exp L -> P (QName L)
+    """
+    match exp:
+        case Con(_, name) = name
+        case List(l, ==[]) = list_cons_name(l)
+        case _ = failing(p, "Expression in reification is not a name")
+
+
+def checkUnQual(p: ParseState, name: QName[L]) -> Name[L] =
+    """
+    checkUnQual :: QName L -> P (Name L)
+    """
+    match name:
+        case UnQual(l, inner) = T.cast(T.Any, inner)._replace(ann=l)
+        case Qual(_, _, _) = failing(p, "Illegal qualified name")
+        case Special(_, _) = failing(p, "Illegal special name")
+
+
+def checkQualOrUnQual(p: ParseState, name: QName[L]) -> QName[L] =
+    """
+    checkQualOrUnQual :: QName L -> P (QName L)
+    """
+    failing(p, "Illegal special name") if name `isinstance` Special else name
+
+
+def checkEqNames(p: ParseState, a: AnyXName[L], b: AnyXName[L]) -> AnyXName[L] =
+    """
+    checkEqNames :: XName L -> XName L -> P (XName L)
+    """
+    a if type(a) is type(b) and a[1:] == b[1:] else failing(
+        p,
+        f"opening tag '{':'.join(a[1:])}' does not match closing tag '{':'.join(b[1:])}'",
+    )
+
+
+def updateQNameLoc(l: L, name: QName[L]) -> QName[L] =
+    """
+    updateQNameLoc :: l -> QName l -> QName l
+    """
+    T.cast(T.Any, name)._replace(ann=l)
+
+
+def mkDVar(parts: str[]) -> str =
+    """
+    mkDVar :: [String] -> String
+    """
+    "-".join(parts)
+
+
+def checkPrec(p: ParseState, n: int) -> int =
+    """
+    checkPrec :: Integer -> P Int
+    """
+    n if 0 <= n <= 9 else failing(p, f"Illegal precedence {n}")
+
+
+case def readTool:
+    """
+    readTool :: Maybe String -> Maybe Tool
+    """
+    type(name: Maybe[str]) -> Maybe[Tool]
+    case(Nothing()) = nothing
+    case(Just(name)) = Just(_TOOLS.get(name, UnknownTool(name)))
+
+
+_TOOLS: T.Mapping[str, Tool] = {
+    "GHC": GHC(), "HUGS": HUGS(), "NHC98": NHC98(), "YHC": YHC(), "HADDOCK": HADDOCK()
+}
+
+
+# Contexts:
+
+
+case def checkPContext:
+    """
+    checkPContext :: PType L -> P (PContext L)
+    -- a type before =>
+    """
+    type(p: ParseState, t: PType) -> Context[L]
+    case(p, TyTuple(l, Boxed(), ts)) = CxTuple(l, [checkAssertion(p, t) for t in ts])
+    case(_, TyCon(l, Special(_, UnitCon(_)))) = CxEmpty(l)
+    case(p, TyParen(l, t)) = CxSingle(l, ParenA(l, checkAssertion(p, t)))
+    case(p, TyEquals(l, _, _) as t):
+        checkEnabledOneOf(p, [TypeFamilies, GADTs])
+        return CxSingle(l, TypeA(l, t))
+    case(p, t) = CxSingle(ann(asst), asst) where:
+        asst = checkAssertion(p, t)
+
+
+case def checkAssertion:
+    """
+    checkAssertion :: PType L -> P (PAsst L)
+    """
+    type(p: ParseState, t: PType) -> Asst[L]
+    case(p, TyParen(l, t)) = ParenA(l, checkAssertion(p, t))
+    case(p, TyPred(_, asst)) = _assertion(p, asst)
+    case(p, t) = TypeA(ann(checked), checked) where:
+        checked = _asserted(p, t, None, [])
+
+
+case def _assertion:
+    """
+    checkAAssertion
+    """
+    type(p: ParseState, asst: Asst[L]) -> Asst[L]
+    case(p, TypeA(_, t)) = checkAssertion(p, t)
+    case(p, ParenA(l, asst)) = ParenA(l, _assertion(p, asst))
+    case(_, asst) = asst
+
+
+case def _asserted:
+    """A class and its arguments, which all get the annotation of the whole."""
+    type(p: ParseState, t: PType, l: L?, args: PType[]) -> PType
+    case(_, t `isinstance` (TyEquals, TyWildCard), _, _) = t
+    case(p, TyCon(l, name), whole, args):
+        if not args:
+            checkEnabled(p, FlexibleContexts)
+        checkTypeOperators(p, name)
+        return _applied(whole ?? l, TyCon(whole ?? l, name), args)
+    case(p, TyApp(l, func, arg), whole, args) =
+        _asserted(p, func, whole ?? l, [arg, *args])
+    case(p, TyInfix(l, a, op, b), whole, _):
+        checkTypeOperators(p, op.name)
+        return TyInfix(whole ?? l, a, op, b)
+    case(p, TyParen(l, t), whole, args) = _asserted(p, t, whole ?? l, args)
+    case(p, TyVar(l, name), whole, args):
+        checkEnabled(p, ConstraintKinds)
+        return _applied(whole ?? l, TyVar(whole ?? l, name), args)
+    case(p, t, _, _):
+        checkEnabled(p, QuantifiedConstraints)
+        return t
+
+
+def _applied(l: L, func: PType, args: PType[]) -> PType =
+    reduce(TyApp$(l), args, func)
+
+
+def checkTypeOperators(p: ParseState, name: QName[L]):
+    """
+    checkAndWarnTypeOperators :: QName L -> P ()
+    """
+    if name `isinstance` (UnQual, Qual) and name.name `isinstance` Symbol:
+        if name.name.text == ".":
+            checkEnabledOneOf(p, [ExplicitForAll, TypeOperators])
+        else:
+            checkEnabled(p, TypeOperators)
+
+
+def checkContext(p: ParseState, context: Maybe[Context[L]]) -> Maybe[Context[L]] =
+    """
+    checkContext :: Maybe (PContext L) -> P (Maybe (S.Context L))
+    """
+    match context:
+        case Nothing() = nothing
+        case Just(CxEmpty(_)) = context
+        case Just(CxSingle(l, asst)) = Just(CxSingle(l, _checked_asst(p, asst)))
+        case Just(CxTuple(l, assts)) =
+            Just(CxTuple(l, [_checked_asst(p, a) for a in assts]))
+        case _ = context
+
+
+case def _checked_asst:
+    """
+    checkAsst
+    """
+    type(p: ParseState, asst: Asst[L]) -> Asst[L]
+    case(p, TypeA(l, t)) = TypeA(l, checkType(p, t))
+    case(p, IParam(l, name, t)) = IParam(l, name, checkType(p, t))
+    case(p, ParenA(l, asst)) = ParenA(l, _checked_asst(p, asst))
+
+
+# The heads of declarations:
+
+
+def checkDataHeader(p: ParseState, t: PType) -> (Maybe[Context[L]]; DeclHead[L]) =
+    """
+    checkDataHeader :: PType L -> P (Maybe (S.Context L), DeclHead L)
+    """
+    (
+        (checkContext(p, t.context), dh) if qualified else (nothing, dh)
+    ) where:
+        qualified = t `isinstance` TyForall and t.vars == nothing
+        dh = checkSimple(p, "data/newtype", t.typ if qualified else t)
+
+
+def checkClassHeader(p: ParseState, t: PType) -> (Maybe[Context[L]]; DeclHead[L]):
+    """
+    checkClassHeader :: PType L -> P (Maybe (S.Context L), DeclHead L)
+    """
+    context, head = (
+        (t.context, t.typ) if t `isinstance` TyForall and t.vars == nothing
+        else (nothing, t)
+    )
+    _check_multi_param(p, head, 0)
+    dh = checkSimple(p, "class", head)
+    return (checkContext(p, context), dh)
+
+
+case def _check_multi_param:
+    """
+    checkMultiParam
+    -- classes have one parameter, unless there's an extension
+    """
+    type(p: ParseState, t: PType, args: int) -> None
+    case(p, TyCon(_, _), args):
+        if args != 1:
+            checkEnabled(p, MultiParamTypeClasses)
+    case(p, TyApp(_, t, _), args) = _check_multi_param(p, t, args + 1)
+    case(p, TyInfix(_, _, _, _), _) = checkEnabled(p, MultiParamTypeClasses)
+    case(p, TyParen(_, t), args) = _check_multi_param(p, t, args)
+    case(_, _, _) = None
+
+
+case def checkSimple:
+    """
+    checkSimple :: String -> PType L -> P (DeclHead L)
+    -- a name and type variables
+    """
+    type(p: ParseState, what: str, t: PType) -> DeclHead[L]
+    case(p, what, TyApp(l, head, t)) = DHApp(l, checkSimple(p, what, head), var) where:
+        var = _bound_var(p, what, t)
+    case(p, what, TyInfix(l, t1, op, t2) if op.name `isinstance` UnQual):
+        checkTypeOperators(p, op.name)
+        var1, var2 = _bound_var(p, what, t1), _bound_var(p, what, t2)
+        return DHApp(l, DHInfix(l, var1, T.cast(T.Any, op.name).name), var2)
+    case(p, _, TyCon(_, UnQual(l, name) as con)):
+        checkTypeOperators(p, con)
+        return DHead(l, name)
+    case(p, what, TyParen(l, t)) = DHParen(l, checkSimple(p, what, t))
+    case(p, what, _) = failing(p, f"Illegal {what} declaration")
+
+
+def checkSimpleType(p: ParseState, t: PType) -> DeclHead[L] =
+    """
+    checkSimpleType :: PType L -> P (DeclHead L)
+    """
+    checkSimple(p, "test", t)
+
+
+case def _bound_var:
+    """
+    mkTyVarBind
+    """
+    type(p: ParseState, what: str, t: PType) -> TyVarBind[L]
+    case(_, _, TyVar(l, name)) = UnkindedVar(l, name)
+    case(_, _, TyKind(l, TyVar(_, name), kind)) = KindedVar(l, name, kind)
+    case(p, _, TyCon(l, UnQual(_, Symbol(_, _) as name) as con)):
+        checkTypeOperators(p, con)
+        return UnkindedVar(l, name)
+    case(p, _, TyKind(l, TyCon(_, UnQual(_, Symbol(_, _) as name) as con), kind)):
+        checkTypeOperators(p, con)
+        return KindedVar(l, name, kind)
+    case(p, what, _) = failing(p, f"Illegal {what} declaration")
+
+
+case def checkInstHeader:
+    """
+    checkInstHeader :: PType L -> P (InstRule L)
+    """
+    type(p: ParseState, t: PType) -> InstRule[L]
+    case(p, TyParen(l, t)) = IParen(l, checkInstHeader(p, t))
+    case(p, TyForall(l, vars_, context, t)):
+        checked = checkContext(p, context)
+        _check_multi_param(p, t, 0)
+        return _instance_rule(p, l, vars_, checked, t)
+    case(p, t):
+        _check_multi_param(p, t, 0)
+        return _instance_rule(p, None, nothing, nothing, t)
+
+
+case def _instance_rule:
+    """
+    checkInsts
+    """
+    type(
+        p: ParseState,
+        l: L?,
+        vars_: Maybe[TyVarBind[L][]],
+        context: Maybe[Context[L]],
+        t: PType,
+    ) -> InstRule[L]
+    case(p, _, vars_, context, TyParen(l, t)) =
+        IParen(l, _instance_rule(p, None, vars_, context, t))
+    case(p, l, vars_, context, t) =
+        IRule(l ?? (annOf(context) <?+> ann(head)), vars_, context, head) where:
+            head = _instance_head(p, t)
+
+
+case def _instance_head:
+    """
+    checkInstsGuts
+    """
+    type(p: ParseState, t: PType) -> InstHead[L]
+    case(p, TyApp(l, head, t)) = IHApp(l, _instance_head(p, head), arg) where:
+        arg = checkType(p, t)
+    case(p, TyCon(l, name)):
+        checkTypeOperators(p, name)
+        return IHCon(l, name)
+    case(p, TyInfix(l, a, op, b)):
+        checkTypeOperators(p, op.name)
+        left, right = _check_type(p, a, True), _check_type(p, b, True)
+        return IHApp(l, IHInfix(l, left, op.name), right)
+    case(p, TyParen(l, t)) = IHParen(l, _instance_head(p, t))
+    case(p, _) = failing(p, "Illegal instance declaration")
+
+
+def checkDeriving(p: ParseState, types: PType[]) -> T.List[InstRule[L]] =
+    """
+    checkDeriving :: [PType L] -> P [InstRule L]
+    """
+    [_instance_rule(p, None, nothing, nothing, t) for t in types]
+
+
+def splitTyConApp(p: ParseState, t: PType) -> (Name[L]; T.List[Type[L]]) =
+    """
+    splitTyConApp :: PType L -> P (Name L, [S.Type L])
+    -- a constructor and its arguments
+    """
+    _split_con(p, t, [])
+
+
+case def _split_con:
+    type(p: ParseState, t: PType, args: PType[]) -> (Name[L]; T.List[Type[L]])
+    case(p, TyApp(_, t, u), args) = _split_con(p, t, [u, *args])
+    case(p, TyCon(_, UnQual(_, name)), args) = (name, [checkType(p, t) for t in args])
+    case(p, TyInfix(l, a, op, b), args) =
+        _split_con(p, TyCon(l, op.name), [a, b, *args])
+    case(p, _, _) = failing(p, "Illegal data/newtype declaration")
+
+
+def checkDataOrNew(p: ParseState, new: DataOrNew[L], constrs: QualConDecl[L][]):
+    """
+    checkDataOrNew :: DataOrNew L -> [QualConDecl L] -> P ()
+    """
+    if new `isinstance` NewType:
+        if len(constrs) != 1:
+            failing(p, "newtype declaration must have exactly one constructor.")
+        con = constrs[0].con
+        if con `isinstance` InfixConDecl or len(con[2]) != 1:
+            failing(p, (
+                "newtype declaration constructor must have exactly one parameter."
+            ))
+
+
+def checkDataOrNewG(p: ParseState, new: DataOrNew[L], constrs: GadtDecl[L][]):
+    """
+    checkDataOrNewG :: DataOrNew L -> [GadtDecl L] -> P ()
+    """
+    if new `isinstance` NewType and len(constrs) != 1:
+        failing(p, "newtype declaration must have exactly one constructor.")
+
+
+# Patterns:
+
+
+def checkPattern(p: ParseState, exp: PExp) -> Pat[L] =
+    """
+    checkPattern :: PExp L -> P (Pat L)
+    """
+    _pattern(p, exp, [])
+
+
+def _bad_pattern(p: ParseState, message: str) -> T.Any =
+    """
+    patFail
+    """
+    failing(p, "Parse error in pattern: " + message)
+
+
+case def _pattern:
+    """
+    checkPat
+    -- the pattern that an expression stands for, with the arguments that come
+    --  after it
+    """
+    type(p: ParseState, e: PExp, args: Pat[L][]) -> Pat[L]
+    case(_, Con(l, name), args) =
+        PApp(reduce(combSpanInfo, map(.ann, args), l), name, args)
+    case(p, App(_, func, arg), args) = _pattern(p, func, [_pattern(p, arg, []), *args])
+    case(p, InfixApp(_, left, op, right), args if _is_bang(op)):
+        checkEnabled(p, BangPatterns)
+        first, rest = _split_bang(right, [])
+        more = [
+            checkPattern(p, e) for e in [BangPat(op.ann <++> ann(first), first), *rest]
+        ]
+        return _pattern(p, left, [*more, *args])
+    case(p, e, args if args) = _bad_pattern(p, prettyPrint(e))
+    case(p, e, _) = _simple_pattern(p, e)
+
+
+def _is_bang(op: QOp[L]) -> bool =
+    op `isinstance` QVarOp and _is_symbol(op.name, "!")
+
+
+def _is_symbol(name: QName[L], text: str) -> bool = (
+    name `isinstance` UnQual
+    and name.name `isinstance` Symbol
+    and name.name.text == text
+)
+
+
+def _split_bang(e: PExp, args: PExp[]) -> (PExp; PExp[]) =
+    """
+    splitBang
+    """
+    _split_bang(e.func, [e.arg, *args]) if e `isinstance` App else (e, args)
+
+
+case def _simple_pattern:
+    type(p: ParseState, e: PExp) -> Pat[L]
+    case(_, Var(_, UnQual(l, name))) = PVar(l, name)
+    case(_, Var(_, Special(l, ExprHole(_)))) = PWildCard(l)
+    case(_, Lit(l, lit)) = PLit(l, Signless(noInfoSpan(l.srcInfoSpan)), lit)
+    case(p, InfixApp(l, left, QConOp(_, name), right)) = PInfixApp(l, a, name, b) where:
+        a = _pattern(p, left, [])
+        b = _pattern(p, right, [])
+    case(p, InfixApp(l, left, QVarOp(at, name), right) if _is_symbol(name, "+")):
+        checkEnabled(p, NPlusKPatterns)
+        return (
+            PNPlusK(
+                l <** [at.srcInfoSpan, right.literal.ann.srcInfoSpan],
+                left.name.name,
+                right.literal.value,
+            )
+            if left `isinstance` Var
+            and left.name `isinstance` UnQual
+            and left.name.name `isinstance` Ident
+            and right `isinstance` Lit
+            and right.literal `isinstance` Int
+            else _bad_pattern(p, "")
+        )
+    case(p, TupleSection(l, boxed, exps)) = (
+        failing(p, "Illegal tuple section in pattern") if nothing in exps
+        else PTuple(l, boxed, [checkPattern(p, e.x) for e in exps])
+    )
+    case(p, UnboxedSum(l, before, after, e)) =
+        PUnboxedSum(l, before, after, checkPattern(p, e))
+    case(p, List(l, exps)) = _list_pattern(p, l, [checkRPattern(p, e) for e in exps])
+    case(p, Paren(l, e)) = PParen(l, checkPattern(p, e))
+    case(p, AsPat(l, name, e)) = PAsPat(l, name, checkPattern(p, e))
+    case(p, IrrPat(l, e)) = PIrrPat(l, checkPattern(p, e))
+    case(p, ViewPat(l, e, pat)) = PViewPat(l, checkExpr(p, e), pat)
+    case(p, RecConstr(l, name, fields)) = PRec(l, name, [_field(p, f) for f in fields])
+    case(p, NegApp(l, Lit(_, lit)) as e) = (
+        PLit(l, Negative(infoSpan(sign, [sign])), lit)
+        if lit `isinstance` (Int, Frac, PrimInt, PrimFloat, PrimDouble)
+        else _bad_pattern(p, prettyPrint(e))
+    ) where:
+        sign = l.srcInfoPoints[-1]
+    case(p, ExpTypeSig(l, e, t)):
+        checkEnabled(p, ScopedTypeVariables)
+        return PatTypeSig(l, checkPattern(p, e), t)
+    case(p, XTag(l, name, attrs, attr, children)) = PXTag(
+        l,
+        name,
+        [_attr(p, a) for a in attrs],
+        attr |> fmap$(checkPattern$(p)),
+        _children([checkPattern(p, c) for c in children], []),
+    )
+    case(p, XETag(l, name, attrs, attr)) =
+        PXETag(l, name, [_attr(p, a) for a in attrs], attr |> fmap$(checkPattern$(p)))
+    case(_, XPcdata(l, text)) = PXPcdata(l, text)
+    case(p, XExpTag(l, e)) = PXPatTag(l, checkPattern(p, e))
+    case(p, XRPats(l, exps)) =
+        PXRPats(l, [_ordered(checkRPattern(p, e)) for e in exps])
+    case(_, SpliceExp(l, splice)) = PSplice(l, splice)
+    case(_, QuasiQuote(l, name, text)) = PQuasiQuote(l, name, text)
+    case(p, BangPat(l, e)) = PBangPat(l, checkPattern(p, e))
+    case(p, PreOp(l, op, e) if _is_bang(op)):
+        checkEnabled(p, BangPatterns)
+        return PBangPat(l, checkPattern(p, e))
+    case(p, e) = _bad_pattern(p, prettyPrint(e))
+
+
+case def _field:
+    """
+    checkPatField
+    """
+    type(p: ParseState, field: AnyFieldUpdate[L]) -> PatField[L]
+    case(p, FieldUpdate(l, name, e)) = PFieldPat(l, name, checkPattern(p, e))
+    case(_, FieldPun(l, name)) = PFieldPun(l, name)
+    case(_, FieldWildcard(l)) = PFieldWildcard(l)
+
+
+def _attr(p: ParseState, attr: XAttr[L]) -> PXAttr[L] =
+    """
+    checkPAttr
+    """
+    PXAttr(attr.ann, attr.name, checkPattern(p, attr.value))
+
+
+# Regular patterns:
+
+
+def _list_pattern(p: ParseState, l: L, pats: RPat[L][]) -> Pat[L]:
+    """A list, or a regular pattern if anything in it is one."""
+    plain = [_plain(q) for q in pats]
+    if None not in plain:
+        return PList(l, T.cast(T.Any, plain))
+    checkEnabled(p, RegularPatterns)
+    return PRPat(l, [_ordered(q) for q in pats])
+
+
+case def _plain:
+    """
+    stripRP
+    -- the ordinary pattern that it is, if there's no more to it
+    """
+    type(pat: RPat[L]) -> Pat[L]?
+    case(RPPat(_, p)) = p
+    case(RPAs(l, name, p)) = PAsPat(l, name, q) if (q := _plain(p)) is not None else None
+    case(RPParen(l, p)) = PParen(l, q) if (q := _plain(p)) is not None else None
+    case(_) = None
+
+
+case def checkRPattern:
+    """
+    checkRPattern :: PExp L -> P (RPat L)
+    """
+    type(p: ParseState, e: PExp) -> RPat[L]
+    case(p, SeqRP(l, exps)) = RPSeq(l, [checkRPattern(p, e) for e in exps])
+    case(p, PostOp(l, e, op)) = RPOp(l, checkRPattern(p, e), kind) where:
+        kind = _repetition(p, op)
+    case(p, GuardRP(l, e, stmts)) = RPGuard(l, checkPattern(p, e), stmts)
+    case(p, EitherRP(l, a, b)) = RPEither(l, checkRPattern(p, a), checkRPattern(p, b))
+    case(p, CAsRP(l, name, e)) = RPCAs(l, name, checkRPattern(p, e))
+    case(p, AsPat(l, name, e)) = RPAs(l, name, checkRPattern(p, e))
+    case(p, Paren(l, e)) = RPParen(l, checkRPattern(p, e))
+    case(p, e) = RPPat(ann(pat), pat) where:
+        pat = checkPattern(p, e)
+
+
+_REPETITIONS: T.Mapping[str, L -> RPatOp[L]] = {
+    "*": RPStar,
+    "*!": RPStarG,
+    "+": RPPlus,
+    "+!": RPPlusG,
+    "?": RPOpt,
+    "?!": RPOptG,
+}
+
+
+def _repetition(p: ParseState, op: QOp[L]) -> RPatOp[L] =
+    """
+    checkRPatOp
+    """
+    (
+        _REPETITIONS[name.name.text](op.ann)
+        if op `isinstance` QVarOp
+        and name `isinstance` UnQual
+        and name.name `isinstance` Symbol
+        and name.name.text in _REPETITIONS
+        else failing(p, f"Unrecognized regular pattern operator: {prettyPrint(op)}")
+    ) where:
+        name = op.name
+
+
+case def _ordered:
+    """
+    fixRPOpPrec
+    -- what comes after a name, as in x@p*, belongs to the pattern, and not the
+    --  name
+    """
+    type(pat: RPat[L]) -> RPat[L]
+    case(RPOp(l, p, op)) = _under_names(p, q => RPOp(l, q, op))
+    case(RPEither(l, a, b)) = RPEither(l, _ordered(a), _ordered(b))
+    case(RPSeq(l, pats)) = RPSeq(l, [_ordered(p) for p in pats])
+    case(p `isinstance` (RPCAs, RPAs)) =
+        type(p)(p.ann, T.cast(T.Any, p.name), _ordered(p.pat))
+    case(RPParen(l, p)) = RPParen(l, _ordered(p))
+    case(p) = p
+
+
+case def _under_names:
+    type(pat: RPat[L], func: RPat[L] -> RPat[L]) -> RPat[L]
+    case(RPOp(l, p, op), func) = _under_names(p, q => func(RPOp(l, q, op)))
+    case(p `isinstance` (RPCAs, RPAs), func) =
+        type(p)(p.ann, T.cast(T.Any, p.name), _name_last(p.pat, func))
+    case(p, func) = func(_ordered(p))
+
+
+def _name_last(pat: RPat[L], func: RPat[L] -> RPat[L]) -> RPat[L] =
+    """
+    fPrecAs
+    """
+    (
+        type(pat)(pat.ann, T.cast(T.Any, pat.name), _name_last(pat.pat, func))
+        if pat `isinstance` (RPCAs, RPAs)
+        else func(_ordered(pat))
+    )
+
+
+def _children(pats: Pat[L][], before: Pat[L][]) -> T.List[Pat[L]] =
+    """
+    mkChildrenPat
+    -- if one of a tag's children is a regular pattern, it goes on for all
+    """
+    (
+        [*before] if not pats
+        else [PXRPats(
+            [pats[0].ann, *(q.ann for q in pats[1:] if not q `isinstance` PXRPats)][-1]
+            if not pats[-1] `isinstance` PXRPats or len(pats) == 1
+            else pats[-1].ann,
+            [*map(_as_regular, before), *pats[0].pats, *flatten(
+                q.pats if q `isinstance` PXRPats else [_as_regular(q)] for q in pats[1:]
+            )],
+        )]
+        if pats[0] `isinstance` PRPat
+        else _children(pats[1:], [*before, pats[0]])
+    )
+
+
+def _as_regular(pat: Pat[L]) -> RPat[L] = RPPat(pat.ann, pat)
+
+
+# Expressions:
+
+
+#: Which fields of an expression have expressions in them that aren't checked
+#:  yet: themselves, lists of them, or Maybes.
+_PARTS: T.Mapping[type, int[]] = {
+    **dict.fromkeys([
+        Var, OverloadedLabel, IPVar, Con, Lit, MultiIf, BracketExp, SpliceExp, TypQuote,
+        VarQuote, QuasiQuote, XPcdata, LCase, TypeApp, FieldPun, FieldWildcard,
+    ], ()),
+    **dict.fromkeys([
+        NegApp, Case, List, ParArray, Paren, EnumFrom, ParArrayComp, ExpTypeSig, XExpTag,
+        XChildTag, ArrOp,
+    ], (1,)),
+    **dict.fromkeys([
+        Lambda, Let, CorePragma, SCCPragma, Proc, RecConstr, FieldUpdate, XAttr,
+    ], (2,)),
+    **dict.fromkeys([
+        RecUpdate, EnumFromTo, EnumFromThen, ParArrayFromTo, LeftArrApp, RightArrApp,
+        LeftArrHighApp, RightArrHighApp,
+    ], (1, 2)),
+    **dict.fromkeys([If, EnumFromThenTo, ParArrayFromThenTo], (1, 2, 3)),
+    UnboxedSum: (3,),
+    GenPragma: (4,),
+    XTag: (2, 3, 4),
+    XETag: (2, 3),
+}
+
+
+case def checkExpr:
+    """
+    checkExpr :: PExp L -> P (S.Exp L)
+    """
+    type(p: ParseState, e: PExp) -> Exp[L]
+    case(p, e if type(e) in _PARTS and not e `isinstance` (Paren, NegApp)) =
+        _checked_parts(p, e, _PARTS[type(e)])
+    # Long ones would take up too much of the stack.
+    case(p, e `isinstance` (App, InfixApp)) =
+        reduce(_applied_to$(p), nodes[::-1], checkExpr(p, nodes[-1][1])) where:
+            nodes: T.List[T.Any] = [
+                *takewhile((x => x is not None), iterate(_further$(type(e)), e))
+            ]
+    case(p, NegApp(_, Lit(_, PrimWord(_, _, _))) as e) =
+        failing(
+            p, f"Parse error: negative primitive word literal: - {prettyPrint(e.exp)}"
+        )
+    case(p, NegApp(l, e)) = NegApp(l, checkExpr(p, e))
+    case(p, Paren(l, PostOp(_, e, op))) = LeftSection(l, checkExpr(p, e), op)
+    case(p, Paren(l, PreOp(_, op, e))) = RightSection(l, op, checkExpr(p, e))
+    case(p, Paren(l, e)) = Paren(l, checkExpr(p, e))
+    case(p, e `isinstance` (Do, MDo)) = (
+        e if e.stmts and e.stmts[-1] `isinstance` Qualifier else failing(
+            p, "Parse error: Last statement in a do-block must be an expression"
+        )
+    )
+    case(p, TupleSection(l, boxed, exps) if nothing not in exps) =
+        Tuple(l, boxed, [checkExpr(p, e.x) for e in exps])
+    case(p, TupleSection(l, boxed, exps)):
+        checkEnabled(p, TupleSections)
+        return TupleSection(l, boxed, [e |> fmap$(checkExpr$(p)) for e in exps])
+    case(p, ParComp(l, e, branches)) = (
+        ListComp(l, checked, branches[0]) if len(branches) == 1
+        else ParComp(l, checked, branches)
+    ) where:
+        checked = checkExpr(p, e)
+    case(p, e) = failing(p, f"Parse error in expression: {prettyPrint(e)}")
+
+
+def _further(tp: type, e: PExp) -> PExp? =
+    """What's on the left of it, if that's another of the same kind."""
+    e[1] if e is not None and type(e[1]) is tp else None
+
+
+def _applied_to(p: ParseState, left: Exp[L], e: PExp) -> Exp[L] =
+    """An application, or an operator's, whose left side has been checked."""
+    makedata(type(e), e[0], left, *e[2:-1], checkExpr(p, e[-1]))
+
+
+def _checked_parts(p: ParseState, e: PExp, parts: int[]) -> PExp = (
+    e if not parts
+    else makedata(
+        type(e), *(_checked_part(p, x) if i in parts else x for i, x in enumerate(e))
+    )
+)
+
+
+def _checked_part(p: ParseState, x: T.Any) -> T.Any = (
+    [checkExpr(p, y) for y in x] if x `isinstance` list
+    else Just(checkExpr(p, x.x)) if x `isinstance` Just
+    else x if x == nothing
+    else checkExpr(p, x)
+)
+
+
+def checkRuleExpr(p: ParseState, e: PExp) -> Exp[L] =
+    """
+    checkRuleExpr :: PExp L -> P (S.Exp L)
+    """
+    checkExpr(p, e)
+
+
+def mkRecConstrOrUpdate(p: ParseState, e: PExp, fields: AnyFieldUpdate[L][]) -> PExp =
+    """
+    mkRecConstrOrUpdate :: PExp L -> [PFieldUpdate L] -> P (PExp L)
+    """
+    (RecConstr(e.ann, e.name, fields) if e `isinstance` Con
+    else RecUpdate(e.ann, e, fields) if fields
+    else failing(p, "Empty record update"))
+
+
+case def mkSumOrTuple:
+    """
+    mkSumOrTuple :: Boxed -> L -> SumOrTuple L -> P (PExp L)
+    """
+    type(p: ParseState, boxed: AnyBoxed, l: L, e: SumOrTuple) -> PExp
+    case(_, Unboxed(), l, SSum(before, after, e)) = UnboxedSum(l, before, after, e)
+    case(_, boxed, l, STuple(exps)) = TupleSection(l, boxed, exps)
+    case(p, _, _, _) = failing(p, "Boxed sums are not implemented")
+
+
+def p_unit_con(l: L) -> PExp =
+    """
+    p_unit_con :: l -> PExp l
+    """
+    unit_con(l)
+
+
+def p_tuple_con(l: L, boxed: AnyBoxed, commas: int) -> PExp =
+    """
+    p_tuple_con :: l -> Boxed -> Int -> PExp l
+    """
+    tuple_con(l, boxed, commas)
+
+
+def p_unboxed_singleton_con(l: L) -> PExp =
+    """
+    p_unboxed_singleton_con :: l -> PExp l
+    """
+    unboxed_singleton_con(l)
+
+
+# Definitions:
+
+
+def checkValDef(
+    p: ParseState,
+    l: L,
+    left: PExp,
+    sig: Maybe[(Type[L]; SrcSpan)],
+    rhs: Rhs[L],
+    binds: Maybe[Binds[L]],
+) -> Decl[L]:
+    """
+    checkValDef :: L -> PExp L -> Maybe (S.Type L, S) -> Rhs L -> Maybe (Binds L) -> P (Decl L)
+    -- an equation of a function, or a pattern and its value
+    """
+    found = _function_of(p, left, [])
+    if found is None:
+        pat = checkPattern(p, left)
+        typed = (
+            PatTypeSig(pat.ann <++> sig.x[0].ann <** [sig.x[1]], pat, sig.x[0])
+            if sig `isinstance` Just
+            else pat
+        )
+        return PatBind(l, typed, rhs, binds)
+    name, args, prefix, points = found
+    pats = [checkPattern(p, e) for e in args]
+    l2 = infoSpan(l.srcInfoSpan, [*points, *l.srcInfoPoints])
+    if sig `isinstance` Just:
+        return failing(
+            p, "Cannot give an explicit type signature to a function binding"
+        )
+    return FunBind(l, [(
+        Match(l2, name, pats, rhs, binds) if prefix
+        else InfixMatch(l2, pats[0], name, pats[1:], rhs, binds)
+    )])
+
+
+case def _function_of:
+    """
+    isFunLhs
+    -- the function that this is the left side of, its arguments, whether it
+    --  comes first, and the places of parentheses; or None for a pattern
+    """
+    type(p: ParseState, e: PExp, args: PExp[]) -> (Name[L]; PExp[]; bool; SrcSpan[])?
+    case(p, InfixApp(_, left, QVarOp(l, UnQual(_, name)) as op, right), args) = (
+        _function_of(
+            p, left, [BangPat(combSpanInfo(l, ann(first)), first), *rest, *args]
+        )
+        if bang and BangPatterns in p.extensions
+        else (
+            name if bang else amap(
+                (at => infoSpan(at.srcInfoSpan, l.srcInfoPoints)), name
+            ),
+            [left, right, *args],
+            False,
+            [],
+        )
+    ) where:
+        bang = _is_bang(op)
+        first, rest = _split_bang(right, [])
+    case(_, App(_, Var(l, UnQual(_, name)), e), args) =
+        (name, [e, *args], True, l.srcInfoPoints)
+    case(p, App(_, func, e), args) = _function_of(p, func, [e, *args])
+    case(_, Var(_, UnQual(_, name)), args if args) = (name, args, True, [])
+    case(p, Paren(l, func), args if args) = (
+        None if found is None
+        else (*found[:3], [l.srcInfoPoints[0], *found[3], l.srcInfoPoints[1]])
+    ) where:
+        found = _function_of(p, func, args)
+    case(_, _, _) = None
+
+
+def checkSigVar(p: ParseState, e: PExp) -> Name[L] =
+    """
+    checkSigVar :: PExp L -> P (Name L)
+    """
+    match e:
+        case Var(_, UnQual(l, name)) = T.cast(T.Any, name)._replace(ann=l)
+        case _ = failing(
+            p, f"Left-hand side of type signature is not a variable: {prettyPrint(e)}"
+        )
+
+
+def checkDefSigDef(p: ParseState, decl: Decl[L]) -> (Name[L]; Type[L]; SrcSpan) =
+    """
+    checkDefSigDef :: Decl L -> P (Name L, S.Type L, S)
+    """
+    match decl:
+        case TypeSig(l, [name], typ) = (name, typ, l.srcInfoPoints[0])
+        case TypeSig(_, _, _) =
+            failing(p, "default signature must be for a single name")
+        case _ = failing(p, "default signature must be a type signature")
+
+
+def checkExplicitPatSyn(
+    p: ParseState,
+    where_: SrcSpan,
+    opened: SrcSpan,
+    decls: (Decl[L][]; SrcSpan[]),
+    close: SrcSpan,
+) -> PatternSynDirection[L]:
+    """
+    checkExplicitPatSyn :: S -> S -> ([Decl L], [S]) -> S -> P (PatternSynDirection L)
+    """
+    others = [d for d in decls[0] if not d `isinstance` PatBind]
+    if others:
+        failing(p, "pattern synonym 'where' clause must contain a PatBind")
+    if not all(d.pat `isinstance` (PApp, PInfixApp) for d in T.cast(T.Any, decls[0])):
+        failing(p, "Illegal pattern binding in PatternSynonym")
+    return ExplicitBidirectional(
+        where_ <^^> close <** [where_, opened, *decls[1], close], decls[0]
+    )
+
+
+def _check_methods(p: ParseState, decls: T.Any$[]):
+    """
+    checkMethodDef
+    """
+    wrong = next(
+        (
+            d.decl for d in decls if d `isinstance` (ClsDecl, InsDecl)
+            and d.decl `isinstance` PatBind and not d.decl.pat `isinstance` PVar
+        ),
+        None,
+    )
+    if wrong is not None:
+        failing(p, "illegal method definition", getPointLoc(wrong.ann))
+
+
+def checkClassBody(p: ParseState, decls: AnyClassDecl[L][]) -> AnyClassDecl[L][]:
+    """
+    checkClassBody :: [ClassDecl L] -> P [ClassDecl L]
+    """
+    _check_methods(p, decls)
+    return decls
+
+
+def checkInstBody(p: ParseState, decls: AnyInstDecl[L][]) -> AnyInstDecl[L][]:
+    """
+    checkInstBody :: [InstDecl L] -> P [InstDecl L]
+    """
+    _check_methods(p, decls)
+    return decls
+
+
+def checkSingleDecl(p: ParseState, decls: Decl[L][]) -> Decl[L] =
+    """
+    checkSingleDecl :: [Decl L] -> P (Decl L)
+    """
+    decls[0] if len(decls) == 1 else failing(
+        p, f"Expected a single declaration, found {len(decls)}"
+    )
+
+
+def checkRevDecls(p: ParseState, decls: Decl[L][]) -> T.List[Decl[L]] =
+    """
+    checkRevDecls :: [Decl L] -> P [Decl L]
+    -- puts a function's equations together, and the declarations, which are
+    --  given from last to first, in order
+    """
+    _joined(p, decls, ident, (_, d) => d)
+
+
+def checkRevClsDecls(
+    p: ParseState,
+    decls: AnyClassDecl[L][],
+) -> T.List[AnyClassDecl[L]] =
+    """
+    checkRevClsDecls :: [ClassDecl L] -> P [ClassDecl L]
+    """
+    _joined(p, decls, (d => d.decl if d `isinstance` ClsDecl else d), ClsDecl)
+
+
+def checkRevInstDecls(p: ParseState, decls: AnyInstDecl[L][]) -> T.List[AnyInstDecl[L]] =
+    """
+    checkRevInstDecls :: [InstDecl L] -> P [InstDecl L]
+    """
+    _joined(p, decls, (d => d.decl if d `isinstance` InsDecl else d), InsDecl)
+
+
+def _joined(
+    p: ParseState,
+    decls: T.Any[],
+    inside: T.Any -> T.Any,
+    wrap: (L, T.Any) -> T.Any,
+) -> T.List[T.Any] =
+    [
+        _equations(p, [d for _, d in group], inside, wrap)
+        for _, group in groupby(
+            enumerate(decls), pair => _equation_of(pair[0], inside(pair[1]))
+        )
+    ][::-1]
+
+
+def _equation_of(i: int, decl: T.Any) -> T.Any = (
+    _function_in(decl.matches[0]) if decl `isinstance` FunBind else i
+)
+
+
+def _function_in(m: AnyMatch[L]) -> T.Any = (type(m), type(m.name), m.name.text)
+
+
+def _equations(
+    p: ParseState,
+    decls: T.Any[],
+    inside: T.Any -> T.Any,
+    wrap: (L, T.Any) -> T.Any,
+) -> T.Any:
+    """
+    mergeMatches
+    """
+    if len(decls) == 1:
+        return decls[0]
+    funs = [inside(d) for d in decls]
+    last = funs[0].matches[0]
+    wrong = next(
+        (
+            m for f in funs for m in f.matches[:1]
+            if m `isinstance` Match and len(m.pats) != len(last.pats)
+        ),
+        None,
+    )
+    if wrong is not None and not p.ignoreFunctionArity:
+        failing(
+            p,
+            f"arity mismatch for '{prettyPrint(last.name)}'",
+            getPointLoc(wrong.ann),
+        )
+    l = reduce((l, f) => f.matches[0].ann <++> l, funs[1:], decls[0].ann)
+    return wrap(l, FunBind(l, [m for f in funs[::-1] for m in f.matches]))
+
+
+# Types:
+
+
+def bangType(
+    strict: Maybe[(L -> BangType[L]; SrcSpan)],
+    unpack: Maybe[Unpackedness[L]],
+    t: PType,
+) -> PType =
+    """
+    bangType :: Maybe (L -> BangType L, S) -> Maybe (Unpackedness L) -> PType L -> PType L
+    """
+    match strict:
+        case Just((make, at)) = TyBang(
+            (annOf(unpack) <?+> noInfoSpan(at)) <++> ann(t),
+            make(noInfoSpan(at)),
+            fromMaybe(NoUnpackPragma(noSrcSpan), unpack),
+            t,
+        )
+        case Nothing() = maybe(
+            t, (u => TyBang(u.ann <++> ann(t), NoStrictAnnot(noSrcSpan), u, t)), unpack
+        )
+
+
+def checkType(p: ParseState, t: PType) -> Type[L] =
+    """
+    checkType :: PType L -> P (S.Type L)
+    """
+    _check_type(p, t, False)
+
+
+#: Which fields of a type have types in them that aren't checked yet.
+_TYPE_PARTS: T.Mapping[type, int[]] = {
+    **dict.fromkeys([TyStar, TyVar, TyPromoted, TyWildCard], ()),
+    **dict.fromkeys([TyUnboxedSum, TyList, TyParArray, TyParen, TyKind], (1,)),
+    **dict.fromkeys([TyFun, TyApp, TyEquals], (1, 2)),
+    TyTuple: (2,),
+    TyInfix: (1, 3),
+    TyBang: (3,),
+    TyForall: (3,),
+    TyCon: (),
+    TySplice: (),
+    TyQuasiQuote: (),
+}
+
+
+def _check_type(p: ParseState, t: PType, inner: bool) -> Type[L]:
+    """
+    checkT
+    """
+    if t `isinstance` TyForall:
+        if inner or t.vars != nothing:
+            checkEnabled(p, ExplicitForAll)
+        context = checkContext(p, t.context)
+        return TyForall(t.ann, t.vars, context, _check_type(p, t.typ, True))
+    if t `isinstance` TyCon:
+        checkTypeOperators(p, t.name)
+    if t `isinstance` TyInfix:
+        checkTypeOperators(p, t.op.name)
+    if t `isinstance` TySplice:
+        checkEnabled(p, TemplateHaskell)
+    if t `isinstance` TyQuasiQuote:
+        checkEnabled(p, QuasiQuotes)
+    parts = _TYPE_PARTS.get(type(t))
+    if parts is None:
+        return failing(p, f"Parse error in type: {prettyPrint(t)}")
+    return t if not parts else makedata(type(t), *(
+        x if i not in parts
+        else [_check_type(p, y, True) for y in x] if x `isinstance` list
+        else _check_type(p, x, True)
+        for i, x in enumerate(t)
+    ))
+
+
+def checkTyVar(p: ParseState, name: Name[L]) -> PType:
+    """
+    checkTyVar :: Name L -> P (PType L)
+    -- a variable, or else a wildcard with a name
+    """
+    l, text = name
+    if name `isinstance` Ident and text[:1] == "_" and NamedWildCards in p.extensions:
+        span = l.srcInfoSpan
+        later = span._replace(srcSpanStartColumn=span.srcSpanStartColumn + 1)
+        return TyWildCard(l, Just(Ident(infoSpan(later, l.srcInfoPoints), text[1:])))
+    return TyVar(l, name)
+
+
+def mkTyForall(
+    l: L,
+    vars_: Maybe[TyVarBind[L][]],
+    context: Maybe[Context[L]],
+    t: PType,
+) -> PType =
+    """
+    mkTyForall :: L -> Maybe [TyVarBind L] -> Maybe (PContext L) -> PType L -> PType L
+    -- forall a. Eq a => a is one forall, rather than one in another
+    """
+    (
+        TyForall(l, vars_, t.context, t.typ)
+        if context == nothing and t `isinstance` TyForall and t.vars == nothing
+        else TyForall(l, vars_, context, t)
+    )
+
+
+case def splitTilde:
+    """
+    splitTilde :: PType L -> PType L
+    -- f a ~b is read as f applied to a and a lazy b, until it's known that it
+    --  says that two types are equal
+    """
+    type(t: PType) -> PType
+    case(TyApp(l, t1, TyBang(_, LazyTy(at), NoUnpackPragma(_), t2))) =
+        TyEquals(l <** [at.srcInfoSpan], splitTilde(t1), t2)
+    case(TyApp(l, t1, t2)) = (
+        TyEquals(
+            left.ann <++> ann(t2) <** left.ann.srcInfoPoints,
+            left.left,
+            TyApp(ann(left.right) <++> ann(t2), left.right, t2),
+        )
+        if left `isinstance` TyEquals
+        else TyApp(l, left, t2)
+    ) where:
+        left = splitTilde(t1)
+    case(t) = t
+
+
+_ROLES: T.Mapping[str, L -> Role[L]] = {
+    "phantom": Phantom, "representational": Representational, "nominal": Nominal
+}
+
+
+def mkRoleAnnotDecl(
+    p: ParseState,
+    type_: SrcSpan,
+    role: SrcSpan,
+    name: QName[L],
+    roles: ((Maybe[str]; L))[],
+) -> Decl[L] =
+    """
+    mkRoleAnnotDecl :: S -> S -> QName L -> [(Maybe String, L)] -> P (Decl L)
+    """
+    RoleAnnotDecl(
+        reduce(combSpanInfo, [l for _, l in roles], (type_ <^^> role) <++> name.ann)
+        <** [type_, role],
+        name,
+        [_role(p, *r) for r in roles],
+    )
+
+
+case def _role:
+    type(p: ParseState, name: Maybe[str], l: L) -> Role[L]
+    case(_, Nothing(), l) = RoleWildcard(l)
+    case(p, Just(name), l) = (
+        _ROLES[name](l) if name in _ROLES else failing(p, "Illegal role name " + name)
+    )
+
+
+def mkAssocType(
+    p: ParseState,
+    type_: SrcSpan,
+    t: PType,
+    what: (Maybe[ResultSig[L]]; Maybe[(SrcSpan; Type[L])]; Maybe[InjectivityInfo[L]]),
+) -> AnyClassDecl[L] =
+    """
+    mkAssocType :: S -> PType L -> (Maybe (ResultSig L), Maybe (S, S.Type L), Maybe (InjectivityInfo L)) -> P (ClassDecl L)
+    -- a type family in a class, or a default for one
+    """
+    match what:
+        case (Nothing(), Nothing(), Nothing()) =
+            ClsTyFam(start <++> ann(t), checkSimpleType(p, t), nothing, nothing)
+        case (_, Just((equals, right)), Nothing()) = ClsTyDef(
+            start <++> ann(t) <** [type_],
+            TypeEqn(ann(t) <++> right.ann <** [equals], checkType(p, t), right),
+        )
+        case (Just(sig), _, _) = ClsTyFam(
+            start <++> sig.ann <** [type_], checkSimpleType(p, t), Just(sig), nothing
+        )
+        case (_, Just((equals, right)), Just(info)) = ClsTyFam(
+            start <++> info.ann <** [type_],
+            checkSimpleType(p, t),
+            Just(_result_var(p, equals, right)),
+            Just(info),
+        )
+        case _ = error("mkAssocType")
+    where:
+        start = noInfoSpan(type_)
+
+
+def _result_var(p: ParseState, equals: SrcSpan, t: Type[L]) -> ResultSig[L] =
+    """
+    checkKTyVar
+    """
+    match t:
+        case TyVar(l, name) = sig(l, UnkindedVar(l, name))
+        case TyKind(l, TyVar(_, name), kind) = sig(l, KindedVar(l, name, kind))
+        case _ = failing(p, "Result of type family must be a type variable")
+    where:
+        sig = (l, var) => TyVarSig(noInfoSpan(equals) <++> l <** [equals], var)
+
+
+def mkEThingWith(
+    p: ParseState,
+    l: L,
+    name: QName[L],
+    names: Either[SrcSpan, CName[L]][],
+) -> ExportSpec[L]:
+    """
+    mkEThingWith :: L -> QName L -> [Either S (CName L)] -> P (ExportSpec L)
+    -- T(A, B), where .. can be among them
+    """
+    wildcard: T.Any = next(
+        (
+            EWildcard(noInfoSpan(x.x), i)
+            for i, x in enumerate(names)
+            if x `isinstance` Left
+        ),
+        NoWildcard(noSrcSpan),
+    )
+    cons = [x.x for x in names if x `isinstance` Right]
+    if cons and wildcard `isinstance` EWildcard:
+        checkEnabled(p, PatternSynonyms)
+    return EThingWith(l, wildcard, name, cons)
+
+
+# Pages:
+
+
+def checkPageModule(
+    p: ParseState,
+    xml: PExp,
+    pragmas: (ModulePragma[L][]; SrcSpan[]; L),
+) -> AnyModule[L] =
+    """
+    checkPageModule :: PExp L -> ([ModulePragma L], [S], L) -> P (Module L)
+    -- a file that's all XML
+    """
+    (
+        XmlPage(
+            start <++> l <** [*l.srcInfoPoints, *points],
+            ModuleName(l, module_of(p.moduleFile)),
+            found,
+            page.name,
+            page.attrs,
+            page.attr,
+            page.children if page `isinstance` XTag else [],
+        )
+        if page `isinstance` (XTag, XETag)
+        else failing(p, "Unexpected expression; tag is expected")
+    ) where:
+        found, points, start = pragmas
+        page: T.Any = checkExpr(p, xml)
+        l = page.ann
+
+
+def module_of(path: str) -> str =
+    """
+    getModuleName :: P String
+    -- what the page in a file is called as a module
+    """
+    path.replace("\\", ".").rpartition(".")[0]
+
+
+def checkHybridModule(
+    p: ParseState,
+    xml: PExp,
+    module: AnyModule[L],
+    opened: SrcSpan,
+    close: SrcSpan,
+) -> AnyModule[L]:
+    """
+    checkHybridModule :: PExp L -> Module L -> S -> S -> P (Module L)
+    -- an ordinary module, between <% and %>, and a page
+    """
+    page: T.Any = checkExpr(p, xml)
+    if not module `isinstance` Module:
+        return failing(p, "Hybrid module expected")
+    if not page `isinstance` (XTag, XETag):
+        return failing(p, "Unexpected expression; tag is expected")
+    l, info = page.ann, module.ann
+    return XmlHybrid(
+        info <++> l <** [opened, *info.srcInfoPoints, close, *l.srcInfoPoints],
+        *module[1:],
+        page.name,
+        page.attrs,
+        page.attr,
+        page.children if page `isinstance` XTag else [],
+    )
+
+
+__all__ = [
+    "annOf",
+    "bangType",
+    "checkAssertion",
+    "checkClassBody",
+    "checkClassHeader",
+    "checkContext",
+    "checkDataHeader",
+    "checkDataOrNew",
+    "checkDataOrNewG",
+    "checkDefSigDef",
+    "checkDeriving",
+    "checkEnabled",
+    "checkEnabledOneOf",
+    "checkEqNames",
+    "checkExplicitPatSyn",
+    "checkExpr",
+    "checkHybridModule",
+    "checkInstBody",
+    "checkInstHeader",
+    "checkPageModule",
+    "checkPattern",
+    "checkPatternGuards",
+    "checkPContext",
+    "checkPrec",
+    "checkQualOrUnQual",
+    "checkRevClsDecls",
+    "checkRevDecls",
+    "checkRevInstDecls",
+    "checkRPattern",
+    "checkRuleExpr",
+    "checkSigVar",
+    "checkSimple",
+    "checkSimpleType",
+    "checkSingleDecl",
+    "checkToplevel",
+    "checkType",
+    "checkTypeOperators",
+    "checkTyVar",
+    "checkUnQual",
+    "checkValDef",
+    "getGConName",
+    "L",
+    "mkAssocType",
+    "mkDVar",
+    "mkEThingWith",
+    "mkRecConstrOrUpdate",
+    "mkRoleAnnotDecl",
+    "mkSumOrTuple",
+    "mkTyForall",
+    "module_of",
+    "p_tuple_con",
+    "p_unboxed_singleton_con",
+    "p_unit_con",
+    "pexprToQName",
+    "readTool",
+    "splitTilde",
+    "splitTyConApp",
+    "updateQNameLoc",
+]

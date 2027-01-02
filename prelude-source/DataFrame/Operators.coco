@@ -1,0 +1,261 @@
+"""
+DataFrame.Operators: columns in expressions, and the operators on them.
+
+An expression's operators come in two kinds, as in Haskell: those with a dot on
+both sides (.==., .<., .&&.) compare Maybes as they are, where nothing is less
+than any Just; and those with a dot before them (.==, .<, .+) give nothing if
+either side is missing. Python's +, <, and so on are the second kind.
+
+import prelude.DataFrame.Functions as F
+F.double("price") * F.int("quantity") .>. F.lit(100.0)
+
+Custom operators all have the same precedence, after +, so put parentheses around
+comparisons that are joined by .&&. or .||.
+"""
+import builtins as _builtins
+import typing as T
+from prelude.base.types import Maybe
+from prelude.DataFrame.Internal.Expression import (
+    AND,
+    Binary,
+    Col,
+    EQ,
+    EXPONENTIATE,
+    Expr,
+    GEQ,
+    GT,
+    If,
+    LEQ,
+    LT,
+    Lit,
+    NEQ,
+    NULL_ADD,
+    NULL_AND,
+    NULL_DIV,
+    NULL_EQ,
+    NULL_GEQ,
+    NULL_GT,
+    NULL_LEQ,
+    NULL_LT,
+    NULL_MUL,
+    NULL_NEQ,
+    NULL_OR,
+    NULL_SUB,
+    NamedExpr,
+    OR,
+    columnOf,
+    toExpr,
+)
+from prelude.DataFrame.Internal.Types import Type
+
+
+def col(name: str, tp: Type = T.Any) -> Expr =
+    """
+    col :: Columnable a => Text -> Expr a
+    -- a column, which has to be of a type if one is given
+    """
+    Col(name, tp)
+
+
+def \int(name: str) -> Expr =
+    """
+    int, double, text, bool :: Text -> Expr a
+    """
+    Col(name, _builtins.int)
+
+
+#: integer :: Text -> Expr Integer
+integer = \int
+
+
+def double(name: str) -> Expr = Col(name, _builtins.float)
+
+
+def text(name: str) -> Expr = Col(name, str)
+
+
+def \bool(name: str) -> Expr = Col(name, _builtins.bool)
+
+
+def maybeInt(name: str) -> Expr =
+    """
+    maybeInt, maybeDouble, maybeText, maybeBool :: Text -> Expr (Maybe a)
+    """
+    Col(name, Maybe[_builtins.int])
+
+
+def maybeDouble(name: str) -> Expr = Col(name, Maybe[_builtins.float])
+
+
+def maybeText(name: str) -> Expr = Col(name, Maybe[str])
+
+
+def maybeBool(name: str) -> Expr = Col(name, Maybe[_builtins.bool])
+
+
+def lit(x: T.Any) -> Expr =
+    """
+    lit :: Columnable a => a -> Expr a
+    -- a value; what's next to an operator, or a function's argument, needn't say so
+    """
+    Lit(x)
+
+
+def as_(expr: Expr, name: str) -> NamedExpr =
+    """
+    as :: Columnable a => Expr a -> Text -> NamedExpr
+    """
+    (name, expr)
+
+
+def \name(expr: Expr) -> str =
+    """
+    name :: Expr a -> Text
+    -- the name of the column that an expression is
+    """
+    columnOf(expr)
+
+
+def ifThenElse(condition: Expr, yes: T.Any, no: T.Any) -> Expr =
+    """
+    ifThenElse, caseWhen :: Columnable a => Expr Bool -> Expr a -> Expr a -> Expr a
+    -- caseWhen(c1, x, caseWhen(c2, y, orElse(z))) reads like a list of cases
+    """
+    If(toExpr(condition), toExpr(yes), toExpr(no))
+
+
+caseWhen = ifThenElse
+
+
+def orElse(expr: T.Any) -> Expr =
+    """
+    orElse :: Expr a -> Expr a
+    """
+    toExpr(expr)
+
+
+operator .==.
+operator ./=.
+operator .<.
+operator .<=.
+operator .>.
+operator .>=.
+operator .&&.
+operator .||.
+operator .==
+operator ./=
+operator .<
+operator .<=
+operator .>
+operator .>=
+operator .&&
+operator .||
+operator .+
+operator .-
+operator .*
+operator ./
+operator .^
+
+
+def (x: T.Any) .==. (y: T.Any) -> Expr = Binary(EQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) ./=. (y: T.Any) -> Expr = Binary(NEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .<. (y: T.Any) -> Expr = Binary(LT, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .<=. (y: T.Any) -> Expr = Binary(LEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .>. (y: T.Any) -> Expr = Binary(GT, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .>=. (y: T.Any) -> Expr = Binary(GEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .&&. (y: T.Any) -> Expr = Binary(AND, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .||. (y: T.Any) -> Expr = Binary(OR, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .== (y: T.Any) -> Expr = Binary(NULL_EQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) ./= (y: T.Any) -> Expr = Binary(NULL_NEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .< (y: T.Any) -> Expr = Binary(NULL_LT, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .<= (y: T.Any) -> Expr = Binary(NULL_LEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .> (y: T.Any) -> Expr = Binary(NULL_GT, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .>= (y: T.Any) -> Expr = Binary(NULL_GEQ, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .&& (y: T.Any) -> Expr = Binary(NULL_AND, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .|| (y: T.Any) -> Expr = Binary(NULL_OR, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .+ (y: T.Any) -> Expr = Binary(NULL_ADD, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .- (y: T.Any) -> Expr = Binary(NULL_SUB, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .* (y: T.Any) -> Expr = Binary(NULL_MUL, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) ./ (y: T.Any) -> Expr = Binary(NULL_DIV, toExpr(x), toExpr(y))
+
+
+def (x: T.Any) .^ (y: T.Any) -> Expr = Binary(EXPONENTIATE, toExpr(x), toExpr(y))
+
+
+__all__ = [
+    "as_",
+    "bool",
+    "caseWhen",
+    "col",
+    "double",
+    "ifThenElse",
+    "int",
+    "integer",
+    "lit",
+    "maybeBool",
+    "maybeDouble",
+    "maybeInt",
+    "maybeText",
+    "name",
+    "orElse",
+    "text",
+    (.==.).__name__,
+    (./=.).__name__,
+    (.<.).__name__,
+    (.<=.).__name__,
+    (.>.).__name__,
+    (.>=.).__name__,
+    (.&&.).__name__,
+    (.||.).__name__,
+    (.==).__name__,
+    (./=).__name__,
+    (.<).__name__,
+    (.<=).__name__,
+    (.>).__name__,
+    (.>=).__name__,
+    (.&&).__name__,
+    (.||).__name__,
+    (.+).__name__,
+    (.-).__name__,
+    (.*).__name__,
+    (./).__name__,
+    (.^).__name__,
+]

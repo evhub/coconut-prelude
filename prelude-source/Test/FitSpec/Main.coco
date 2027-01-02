@@ -99,9 +99,9 @@ def defaultMain(f: T.Any, properties: Properties, tp: T.Any = None) -> IO[Unit] 
 
 
 __all__ = [
-    *_Report.__all__,
     "defaultMain",
     "getArgs",
     "getArgsWith",
     "mainWith",
 ]
+__all__.extend(_Report.__all__)  # NOQA (re-exported; pyright reads this form)

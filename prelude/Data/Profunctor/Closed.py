@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe15887d
+# __coconut_hash__ = 0x2462ad9
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Closed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -210,11 +210,11 @@ class Closure(_coconut.NamedTuple("Closure", [("runClosure", 'T.Any')]), Rmapped
 
 
     def __biextend__(self, func: _coconut.typing.Callable[[Closure], T.Any]) -> Closure:  #48 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #49 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #49 (line in Coconut source)
             if TYPE_CHECKING:  #49 (line in Coconut source)
                 k = _coconut.typing.cast(_coconut.typing.Any, None)  #49 (line in Coconut source)
             else:  #49 (line in Coconut source)
-                try: k = _coconut_lambda_locals_0['k'] if 'k' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #49 (line in Coconut source)
+                try: k = _coconut_lambda_refs_0()[0]()  #49 (line in Coconut source)
                 except _coconut.NameError: pass  #49 (line in Coconut source)
             @_coconut_tco  #49 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #49 (line in Coconut source)
@@ -248,7 +248,7 @@ class Closure(_coconut.NamedTuple("Closure", [("runClosure", 'T.Any')]), Rmapped
             func(  #50 (line in Coconut source)
                 Closure(  #51 (line in Coconut source)
                     dimap(  #52 (line in Coconut source)
-                        lambda k: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: k, )))),  #53 (line in Coconut source)
+                        lambda k: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: k, )))),  #53 (line in Coconut source)
                         lambda k: lambda x: lambda y: k((x, y)),  #54 (line in Coconut source)
                         self.runClosure))))  #55 (line in Coconut source)
 
@@ -318,11 +318,11 @@ class Environment(_coconut.NamedTuple("Environment", [("after", '_coconut.typing
 
 
     def __closed__(self) -> Environment:  #92 (line in Coconut source)
-        def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #93 (line in Coconut source)
+        def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #93 (line in Coconut source)
             if TYPE_CHECKING:  #93 (line in Coconut source)
                 k = _coconut.typing.cast(_coconut.typing.Any, None)  #93 (line in Coconut source)
             else:  #93 (line in Coconut source)
-                try: k = _coconut_lambda_locals_1['k'] if 'k' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #93 (line in Coconut source)
+                try: k = _coconut_lambda_refs_1()[0]()  #93 (line in Coconut source)
                 except _coconut.NameError: pass  #93 (line in Coconut source)
             @_coconut_tco  #93 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #93 (line in Coconut source)
@@ -355,7 +355,7 @@ class Environment(_coconut.NamedTuple("Environment", [("after", '_coconut.typing
         return Environment(  #93 (line in Coconut source)
             lambda k: lambda x: self.after(lambda z: k((z, x))),  #94 (line in Coconut source)
             self.inner,  #95 (line in Coconut source)
-            lambda k: (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: k, )))))  #96 (line in Coconut source)
+            lambda k: (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: k, )))))  #96 (line in Coconut source)
 
 
     @_coconut_tco  #99 (line in Coconut source)
@@ -372,11 +372,11 @@ class Environment(_coconut.NamedTuple("Environment", [("after", '_coconut.typing
     def __bibind__(self, func: _coconut.typing.Callable[[T.Any], Environment]) -> Environment:  #106 (line in Coconut source)
         _coconut_where_inside_0 = func(self.inner)  #114 (line in Coconut source)
 
-        def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #107 (line in Coconut source)
+        def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #107 (line in Coconut source)
             if TYPE_CHECKING:  #107 (line in Coconut source)
                 a = _coconut.typing.cast(_coconut.typing.Any, None)  #112 (line in Coconut source)
             else:  #107 (line in Coconut source)
-                try: a = _coconut_lambda_locals_2['a'] if 'a' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #107 (line in Coconut source)
+                try: a = _coconut_lambda_refs_2()[0]()  #107 (line in Coconut source)
                 except _coconut.NameError: pass  #107 (line in Coconut source)
             @_coconut_tco  #107 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #107 (line in Coconut source)
@@ -410,7 +410,7 @@ class Environment(_coconut.NamedTuple("Environment", [("after", '_coconut.typing
             lambda k: self.after(  #108 (line in Coconut source)
                 lambda x: _coconut_where_inside_0.after(lambda y: k((x, y)))),  #109 (line in Coconut source)
             _coconut_where_inside_0.inner,  #111 (line in Coconut source)
-            lambda a: (_coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: a, )))))  #112 (line in Coconut source)
+            lambda a: (_coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: a, )))))  #112 (line in Coconut source)
 
 
     @staticmethod  #116 (line in Coconut source)

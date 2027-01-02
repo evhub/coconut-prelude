@@ -1,0 +1,187 @@
+"""
+Granite.Position: what to do with marks that would be at the same place: stack
+them, put them side by side, or shake them a little.
+"""
+
+from itertools import accumulate
+import math
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, maybe
+from prelude.Data.Maybe import catMaybes
+from prelude.Granite.Data.Frame import (
+    ColCat,
+    ColNum,
+    Column,
+    DataFrame,
+    addColumn,
+    columnAsNum,
+    fromColumns,
+    lookupColumn,
+    textOr,
+)
+from prelude.Granite.Spec import (
+    ColumnRef,
+    Mapping,
+    PosDodge,
+    PosFill,
+    PosIdentity,
+    Position,
+    PosJitter,
+    PosStack,
+)
+from prelude.Granite.Stat import refName
+
+
+case def applyPosition:
+    """
+    applyPosition :: Position -> Mapping -> DataFrame -> DataFrame
+    """
+    type(pos: Position, m: Mapping, df: DataFrame) -> DataFrame
+    case(PosIdentity(), _, df) = df
+    case(PosStack(), m, df) = _stacked(False, m, df)
+    case(PosFill(), m, df) = _stacked(True, m, df)
+    case(PosDodge(gap), m, df) = _dodged(gap, m, df)
+    case(PosJitter(dx, dy), m, df) =
+        _jittered(dy, 0.789, m.aesY, df, _jittered(dx, 0.123, m.aesX, df, df))
+
+
+data _Part(x: float, y: float, group: str, base: float)
+
+
+def _stacked(fill: bool, m: Mapping, df: DataFrame) -> DataFrame =
+    """Each on top of the one before (and all as high as 1, to fill it)."""
+    maybe(
+        df,
+        xs => maybe(
+            df,
+            ys => _stacks(fill, m, xs, ys, group_keys(m, df, len(xs))),
+            places(m.aesY, df),
+        ),
+        places(m.aesX, df),
+    )
+
+
+def _stacks(
+    fill: bool,
+    m: Mapping,
+    xs: float[],
+    ys: float[],
+    groups: str[],
+) -> DataFrame =
+    fromColumns(
+        [
+            (refName(m.aesX, "x"), ColNum([p.x for p in parts])),
+            (refName(m.aesY, "y"), ColNum([p.y for p in parts])),
+            ("__ybase", ColNum([p.base for p in parts])),
+            *[
+                (ref.name, ColCat([p.group for p in parts]))
+                for ref in catMaybes([group_ref(m)])
+            ],
+        ]
+    ) where:
+        order = _ranks(groups)
+        parts: _Part[] = [
+            part
+            for x, here in collectby(.[0], zip(xs, ys, groups)).items()
+            for part in _stack(fill, x, sorted(here, key=row => order[row[2]]))
+        ]
+
+
+def _stack(fill: bool, x: float, rows: (float; float; str)[]) -> T.List[_Part] =
+    [
+        _Part(x, top * scale, group, base * scale)
+        for (_, _, group), base, top in zip(rows, heights, heights[1:])
+    ] where:
+        heights = list(accumulate([0.0, *(y for _, y, _ in rows)]))
+        scale = 1 / heights[-1] if fill and heights[-1] != 0 else 1
+
+
+def _dodged(gap: float, m: Mapping, df: DataFrame) -> DataFrame =
+    """A group's marks to the left or right of where they'd be."""
+    maybe(
+        df,
+        xs => _shifted(gap, m, df, xs, group_keys(m, df, len(xs))),
+        places(m.aesX, df),
+    )
+
+
+def _shifted(
+    gap: float,
+    m: Mapping,
+    df: DataFrame,
+    xs: float[],
+    groups: str[],
+) -> DataFrame =
+    addColumn(
+        refName(m.aesX, "x"),
+        ColNum([x + gap * (order[g] - middle) for x, g in zip(xs, groups)]),
+        df,
+    ) where:
+        order = _ranks(groups)
+        middle = (max(1, len(order)) - 1) / 2
+
+
+case def _jittered:
+    """The numbers of a column of the first frame, each moved a little, in the second."""
+    type(
+        most: float,
+        seed: float,
+        ref: Maybe[ColumnRef],
+        df: DataFrame,
+        into: DataFrame,
+    ) -> DataFrame
+    case(_, _, Nothing(), _, into) = into
+    case(most, seed, Just(ref), df, into) =
+        addColumn(
+            ref.name,
+            ColNum(
+                [x + most * 2 * _wobble(seed, i) for i, x in enumerate(found.x.nums)]
+            ),
+            into,
+        ) if found `isinstance` Just and found.x `isinstance` ColNum else into where:
+            found = lookupColumn(ref.name, df)
+
+
+def _wobble(seed: float, i: int) -> float =
+    """Between -1/2 and 1/2, and far from the one before (always the same)."""
+    r - math.floor(r) - 0.5 where:
+        r = (i + 1) * ((math.sqrt(5) - 1) / 2) + seed
+
+
+# Where things are, and which belong together
+
+
+def places(ref: Maybe[ColumnRef], df: DataFrame) -> Maybe[float[]] =
+    """A column's numbers, or a number for each category."""
+    ref.__bind__(r => lookupColumn(r.name, df)).__bind__(_places)
+
+
+case def _places:
+    type(col: Column) -> Maybe[float[]]
+    case(ColCat(xs)) =
+        Just([float(order[x]) for x in xs]) where:
+            order = _ranks(xs)
+    case(col) = columnAsNum(col)
+
+
+def _ranks(xs: str[]) -> T.Dict[str, int] =
+    """A number for each, by when it comes up first."""
+    {x: i for i, x in enumerate(dict.fromkeys(xs))}
+
+
+def group_ref(m: Mapping) -> Maybe[ColumnRef] =
+    """The column that says which marks belong together."""
+    next((ref for ref in (m.aesGroup, m.aesColor) if ref `isinstance` Just), m.aesFill)
+
+
+def group_keys(m: Mapping, df: DataFrame, size: int) -> str[] =
+    textOr("all", group_ref(m), df, size)
+
+
+__all__ = [
+    "applyPosition",
+    "group_keys",
+    "group_ref",
+    "places",
+]

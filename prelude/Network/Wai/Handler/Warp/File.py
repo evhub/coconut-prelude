@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18913903
+# __coconut_hash__ = 0xcab684fb
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Handler/Warp/File.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -306,14 +306,16 @@ def _answer_range(header: Maybe[bytes], size: int) -> _FileAnswer:  #90 (line in
         first = _coconut.unmatched  #93 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #93 (line in Coconut source)
         _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #93 (line in Coconut source)
-        if (_coconut_match_temp_9 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_9[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9[0], "ndim", 1) != 0))):  #93 (line in Coconut source)
-            _coconut_match_temp_10 = _coconut.list(_coconut_match_temp_9[0])  #93 (line in Coconut source)
-            if _coconut.len(_coconut_match_temp_10) >= 1:  #93 (line in Coconut source)
-                _coconut_match_set_name_first = _coconut_match_temp_10[0]  #93 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #93 (line in Coconut source)
+        if _coconut_match_temp_9 is not None:  #93 (line in Coconut source)
+            _coconut_match_temp_10 = _coconut_match_temp_9[0]  #93 (line in Coconut source)
+            if (not TYPE_CHECKING and _coconut_type(_coconut_match_temp_10) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_10, "ndim", 1) != 0)):  #93 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut.list(_coconut_match_temp_10) if TYPE_CHECKING or _coconut_type(_coconut_match_temp_10) is not _coconut.list else _coconut_match_temp_10  #93 (line in Coconut source)
+                if _coconut.len(_coconut_match_temp_11) >= 1:  #93 (line in Coconut source)
+                    _coconut_match_set_name_first = _coconut_match_temp_11[0]  #93 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #93 (line in Coconut source)
     if _coconut_case_match_check_0:  #93 (line in Coconut source)
         first = _coconut_match_set_name_first  #93 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.str_like_types))):  #93 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types))):  #93 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just([first, *_])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #93 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #93 (line in Coconut source)
         start, end = _range_of(first, size)  #94 (line in Coconut source)

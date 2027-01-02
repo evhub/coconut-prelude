@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd5ae042
+# __coconut_hash__ = 0xc6a47617
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Crypto/JOSE/JWK/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1587,34 +1587,34 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(thumbprint)  #358 (line in Coco
 
 
 __all__ = [  #371 (line in Coconut source)
-    *_JWK.__all__,  #372 (line in Coconut source)
-    "JWKAlg",  #373 (line in Coconut source)
-    "JWSAlg",  #374 (line in Coconut source)
-    "JWEAlg",  #375 (line in Coconut source)
-    "KeyUse",  #376 (line in Coconut source)
-    "Sig",  #377 (line in Coconut source)
-    "Enc",  #378 (line in Coconut source)
-    "KeyOp",  #379 (line in Coconut source)
-    "Sign",  #380 (line in Coconut source)
-    "Verify",  #381 (line in Coconut source)
-    "Encrypt",  #382 (line in Coconut source)
-    "Decrypt",  #383 (line in Coconut source)
-    "WrapKey",  #384 (line in Coconut source)
-    "UnwrapKey",  #385 (line in Coconut source)
-    "DeriveKey",  #386 (line in Coconut source)
-    "DeriveBits",  #387 (line in Coconut source)
-    "JWK",  #388 (line in Coconut source)
-    "setJWKX5c",  #389 (line in Coconut source)
-    "fromKeyMaterial",  #390 (line in Coconut source)
-    "genJWK",  #391 (line in Coconut source)
-    "fromRSA",  #392 (line in Coconut source)
-    "fromRSAPublic",  #393 (line in Coconut source)
-    "fromOctets",  #394 (line in Coconut source)
-    "fromX509PubKey",  #395 (line in Coconut source)
-    "fromX509PrivKey",  #396 (line in Coconut source)
-    "fromX509Certificate",  #397 (line in Coconut source)
-    "JWKSet",  #398 (line in Coconut source)
-    "checkJWK",  #399 (line in Coconut source)
-    "bestJWSAlg",  #400 (line in Coconut source)
-    "negotiateJWSAlg",  #401 (line in Coconut source)
-    "thumbprint"]  #402 (line in Coconut source)
+    "JWKAlg",  #372 (line in Coconut source)
+    "JWSAlg",  #373 (line in Coconut source)
+    "JWEAlg",  #374 (line in Coconut source)
+    "KeyUse",  #375 (line in Coconut source)
+    "Sig",  #376 (line in Coconut source)
+    "Enc",  #377 (line in Coconut source)
+    "KeyOp",  #378 (line in Coconut source)
+    "Sign",  #379 (line in Coconut source)
+    "Verify",  #380 (line in Coconut source)
+    "Encrypt",  #381 (line in Coconut source)
+    "Decrypt",  #382 (line in Coconut source)
+    "WrapKey",  #383 (line in Coconut source)
+    "UnwrapKey",  #384 (line in Coconut source)
+    "DeriveKey",  #385 (line in Coconut source)
+    "DeriveBits",  #386 (line in Coconut source)
+    "JWK",  #387 (line in Coconut source)
+    "setJWKX5c",  #388 (line in Coconut source)
+    "fromKeyMaterial",  #389 (line in Coconut source)
+    "genJWK",  #390 (line in Coconut source)
+    "fromRSA",  #391 (line in Coconut source)
+    "fromRSAPublic",  #392 (line in Coconut source)
+    "fromOctets",  #393 (line in Coconut source)
+    "fromX509PubKey",  #394 (line in Coconut source)
+    "fromX509PrivKey",  #395 (line in Coconut source)
+    "fromX509Certificate",  #396 (line in Coconut source)
+    "JWKSet",  #397 (line in Coconut source)
+    "checkJWK",  #398 (line in Coconut source)
+    "bestJWSAlg",  #399 (line in Coconut source)
+    "negotiateJWSAlg",  #400 (line in Coconut source)
+    "thumbprint"]  #401 (line in Coconut source)
+__all__.extend(_JWK.__all__)  # NOQA (re-exported; pyright reads this form)  #403 (line in Coconut source)

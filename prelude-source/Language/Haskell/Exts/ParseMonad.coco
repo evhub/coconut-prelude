@@ -1,0 +1,304 @@
+"""
+Language.Haskell.Exts.ParseMonad: what parsing gives, how to parse, and the
+monad that the parser and its lexer are in, whose actions are functions of an
+immutable state.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, mappend
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Maybe, error
+from prelude.Language.Haskell.Exts.Comments import Comment
+from prelude.Language.Haskell.Exts.Extension import (
+    Extension, Haskell2010, KnownExtension, Language, impliesExts, toExtensionList,
+)
+from prelude.Language.Haskell.Exts.ExtScheme import ExtScheme, isEnabled
+from prelude.Language.Haskell.Exts.Fixity import Fixity, preludeFixities
+from prelude.Language.Haskell.Exts.SrcLoc import SrcLoc, noLoc
+
+
+# Results:
+
+
+@deriving(Ord)
+union ParseResult[A] from Monadic[A]:
+    """
+    data ParseResult a = ParseOk a | ParseFailed SrcLoc String
+    """
+    data ParseOk(x: A)
+    data ParseFailed(loc: SrcLoc, message: str)
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> ParseResult[B] = ParseOk(x)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> ParseResult[B]
+            case(ParseOk(x), func) = ParseOk(func(x))
+            case(ParseFailed(loc, message), _) = ParseFailed(loc, message)
+
+        case def __bind__[B]:
+            type(self, func: A -> ParseResult[B]) -> ParseResult[B]
+            case(ParseOk(x), func) = func(x)
+            case(ParseFailed(loc, message), _) = ParseFailed(loc, message)
+
+        @staticmethod
+        def __fail__(message: str) -> ParseResult[T.Any] = ParseFailed(noLoc, message)
+
+        case def __mappend__[B]:
+            type(self, other: ParseResult[B]) -> ParseResult[A | B]
+            case(ParseOk(x), ParseOk(y)) = ParseOk(T.cast(T.Any, x) `mappend` y)
+            case(ParseOk(_), err) = err
+            case(ParseFailed(loc, message), _) = ParseFailed(loc, message)
+
+
+case def fromParseResult[A]:
+    """
+    fromParseResult :: ParseResult a -> a
+    -- or an error that says where and why it failed
+    """
+    type(r: ParseResult[A]) -> A
+    case(ParseOk(x)) = x
+    case(ParseFailed(SrcLoc(name, line, column), message)) = error(
+        f"fromParseResult: Parse failed at [{name}] ({line}:{column}): {message}"
+    )
+
+
+# Ways to parse:
+
+
+data ParseMode(
+    parseFilename: str = "<unknown>.hs",
+    baseLanguage: Language = Haskell2010(),
+    extensions: Extension[] = (),
+    ignoreLanguagePragmas: bool = False,
+    ignoreLinePragmas: bool = True,
+    fixities: Maybe[Fixity[]] = Just(preludeFixities),
+    ignoreFunctionArity: bool = False,
+):
+    """
+    data ParseMode = ParseMode
+        { parseFilename :: String           -- for the locations
+        , baseLanguage :: Language
+        , extensions :: [Extension]         -- on top of the language's
+        , ignoreLanguagePragmas :: Bool     -- only parseFile goes by them
+        , ignoreLinePragmas :: Bool
+        , fixities :: Maybe [Fixity]        -- Nothing leaves all operators
+                                            --  associating to the left
+        , ignoreFunctionArity :: Bool       -- allow a function's equations to
+                                            --  have different numbers of
+                                            --  arguments
+        }
+    """
+
+    __record_syntax__ = True
+
+
+# The state:
+
+
+class Failed(Exception):
+    """What a step of the parser or the lexer raises."""
+
+    def __init__(self, loc: SrcLoc, message: str):
+        super().__init__(loc, message)
+        self.loc = loc  # NOQA (this is how exceptions keep their fields)
+        self.message = message  # NOQA (this is how exceptions keep their fields)
+
+
+union ExtContext:
+    """
+    data ExtContext
+    -- what part of XML or a regular pattern the lexer is in
+    """
+    data CodeCtxt()
+    data HarpCtxt()
+    data TagCtxt()
+    data ChildCtxt()
+    data CloseTagCtxt()
+    data CodeTagCtxt()
+
+
+data ParseState(
+    text: str,
+    at: int,
+    column: int,
+    line: int,
+    loc: SrcLoc,
+    layouts: T.Tuple[int, ...],
+    saved: T.Tuple[frozenset[KnownExtension], ...],
+    tags: T.Tuple[ExtContext, ...],
+    afterDo: bool,
+    closing: bool,
+    comments: T.Any,
+    filename: str,
+    moduleFile: str,
+    extensions: frozenset[KnownExtension],
+    ignoreLinePragmas: bool,
+    ignoreFunctionArity: bool,
+):
+    """
+    type ParseState
+    -- where the lexer is, where the last token started, the columns of the
+    --  blocks around it (0 for those in braces), and whether the next token
+    --  closes a block that turned out to be empty. Column 0 stands for a
+    --  token's place being a new line again, after a block was closed there
+    """
+
+    def enabled(self, scheme: KnownExtension | ExtScheme | None) -> bool =
+        scheme `isEnabled` self.extensions
+
+    def indent(self) -> int = self.layouts[0] if self.layouts else 0
+
+    def popped(self) -> ParseState =
+        """
+        popContext
+        """
+        self._replace(layouts=self.layouts[1:]) if self.layouts else failing(
+            self, "Unexpected }"
+        )
+
+    def begun(self) -> ParseState:
+        """
+        pushCurrentContext
+        -- starts a block at the last token, whose column says whether it's
+        --  within the block around it
+        """
+        column = self.loc.srcColumn
+        outside = column < self.indent() if self.afterDo else column <= self.indent()
+        return self._replace(
+            layouts=(column, *self.layouts),
+            afterDo=False,
+            closing=self.closing or outside,
+        )
+
+    def adding(self, extension: KnownExtension) -> ParseState =
+        self._replace(extensions=self.extensions | {*impliesExts([extension])})
+
+
+def failing(s: ParseState, message: str, loc: SrcLoc? = None) -> T.Any:
+    """Fails where the last token is, or somewhere else."""
+    raise Failed(loc ?? s.loc, message)
+
+
+def initialState(mode: ParseMode, text: str) -> ParseState =
+    ParseState(
+        text,
+        0,
+        0,
+        1,
+        SrcLoc(mode.parseFilename, 1, 1),
+        (),
+        (),
+        (),
+        False,
+        False,
+        None,
+        mode.parseFilename,
+        mode.parseFilename,
+        frozenset(toExtensionList(mode.baseLanguage, mode.extensions)),
+        mode.ignoreLinePragmas,
+        mode.ignoreFunctionArity,
+    )
+
+
+# The monad:
+
+
+data P[A](runP: ParseState -> (A; ParseState)) from Monadic[A]:
+    """
+    newtype P a
+    -- an action of the parser, which raises Failed if it fails
+    """
+
+    def __fmap__[B](self, func: A -> B) -> P[B] = self.__bind__(
+        x => P(s => (func(x), s))
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> P[B] = P((,)$(x))
+
+    def __bind__[B](self, func: A -> P[B]) -> P[B] = P(_bound$(self, func))
+
+    @staticmethod
+    def __fail__(message: str) -> P[T.Any] = P(s => failing(s, message))
+
+
+def _bound[A, B](action: P[A], func: A -> P[B], s: ParseState) -> (B; ParseState):
+    x, s2 = action.runP(s)
+    return func(x).runP(s2)
+
+
+def asking[A](func: ParseState -> A) -> P[A] =
+    """An action that looks at the state."""
+    P(s => (func(s), s))
+
+
+def runParserWithModeComments[A](
+    mode: ParseMode,
+    action: P[A],
+    text: str,
+) -> ParseResult[(A; Comment[])] =
+    """
+    runParserWithModeComments :: ParseMode -> P a -> String -> ParseResult (a, [Comment])
+    """
+    _ran(action, initialState(mode, text))
+
+
+def _ran[A](action: P[A], s: ParseState) -> ParseResult[(A; Comment[])]:
+    try:
+        x, end = action.runP(s)
+    except Failed as err:
+        return ParseFailed(err.loc, err.message)
+    return ParseOk((x, _unlinked(end.comments)))
+
+
+def _unlinked(comments: T.Any) -> T.List[Comment] = (
+    [*takewhile((c => c is not None), iterate(c => c and c[1], comments))]
+    |> map$(.[0])
+    |> list
+)[::-1]
+
+
+def runParserWithMode[A](mode: ParseMode, action: P[A], text: str) -> ParseResult[A] =
+    """
+    runParserWithMode :: ParseMode -> P a -> String -> ParseResult a
+    """
+    runParserWithModeComments(mode, action, text).__fmap__(.[0])
+
+
+def runParser[A](action: P[A], text: str) -> ParseResult[A] =
+    """
+    runParser :: P a -> String -> ParseResult a
+    """
+    runParserWithMode(ParseMode(), action, text)
+
+
+#: getSrcLoc :: P SrcLoc
+getSrcLoc: P[SrcLoc] = asking(.loc)
+
+
+__all__ = [
+    "asking",
+    "ChildCtxt",
+    "CloseTagCtxt",
+    "CodeCtxt",
+    "CodeTagCtxt",
+    "failing",
+    "ExtContext",
+    "Failed",
+    "fromParseResult",
+    "getSrcLoc",
+    "HarpCtxt",
+    "initialState",
+    "P",
+    "ParseFailed",
+    "ParseMode",
+    "ParseOk",
+    "ParseResult",
+    "ParseState",
+    "runParser",
+    "runParserWithMode",
+    "runParserWithModeComments",
+    "TagCtxt",
+]

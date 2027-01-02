@@ -1,0 +1,373 @@
+r"""
+Servant.Multipart (the servant-multipart packages): APIs that take forms with
+files, as pages send them, and as clients do (Servant.Multipart.Client).
+
+    data Post_(title: str, picture: FileData[bytes], tags: str[])
+
+    api = "posts" / MultipartForm(Mem, Post_) / Post([JSON], int)
+
+    def server(post: Post_) -> Handler[int] = pure(len(post.picture.fdPayload))
+
+A type's fields are found in a form by their names. For forms that come in some
+other shape, give a type a __fromMultipart__ method, or take the form itself, as a
+MultipartData. MultipartOptions in a server's context say how much to accept.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, instance, method
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Control.Exception import try_
+from prelude.Data.Bifunctor import \first
+from prelude.Data.List import lookup
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.Wai import Request
+from prelude.Network.Wai.Parse import (
+    File,
+    FileInfo,
+    HeaderLineTooLong,
+    MaxFileNumberExceeded,
+    ParamNameTooLong,
+    ParseRequestBodyOptions,
+    RequestParseException,
+    TooManyHeaderLines,
+    defaultParseRequestBodyOptions,
+    parseContentType,
+    parseRequestBodyEx,
+    setMaxRequestFileSize,
+)
+from prelude.Servant.API.Modifiers import isLenient
+import prelude.Servant.Docs as _Docs
+from prelude.Servant.Docs import DocNote, DocOptions
+from prelude.Servant.Internal import ServerError
+from prelude.Servant.Multipart.API import *  # NOQA (re-exported)
+from prelude.Servant.Multipart.API import (
+    FileData,
+    Input,
+    MultipartData,
+    MultipartFormOf,
+    fromMultipart,
+    toMultipart,
+)
+from prelude.Servant.Multipart.Client import genBoundary, multipartToBody
+from prelude.Servant.Server.Internal import (
+    Asked,
+    BodyStage,
+    Check,
+    ContentTypeStage,
+    Context,
+    ErrorFormatters,
+    Fail,
+    FailFatal,
+    Matched,
+    RouteResult,
+    _formatters,
+)
+from prelude.util import type_parts
+
+
+# What can be wrong:
+
+
+data LimitExceeded(statusOverride: Maybe[(int; str)], limitMessage: str):
+    """
+    data LimitExceeded = LimitExceeded {statusOverride :: Maybe (Int, String), limitMessage :: String}
+    -- there's too much of something
+    """
+
+
+data InvalidUtf8(kind: str, part: str, iname: bytes):
+    """
+    data InvalidUtf8 = InvalidUtf8 {kind :: String, part :: String, iname :: ByteString}
+    """
+
+
+union CheckError:
+    """
+    data CheckError = ParseError String | DecodeError InvalidUtf8 | LimitError LimitExceeded
+    """
+    data ParseError(message: str)
+    data DecodeError(problem: InvalidUtf8)
+    data LimitError(limit: LimitExceeded)
+
+
+_TOO_LARGE: Maybe[(int; str)] = Just((413, "Request Entity Too Large"))
+_FIELDS_TOO_LARGE: Maybe[(int; str)] = Just((431, "Request Header Fields Too Large"))
+
+
+case def _limit_of:
+    type(problem: RequestParseException) -> LimitExceeded
+    case(e `isinstance` ParamNameTooLong) =
+        LimitExceeded(nothing, f"an input name exceeds {e.args[1]} bytes")
+    case(e `isinstance` MaxFileNumberExceeded) =
+        LimitExceeded(nothing, f"the form has more than {e.args[0]} files")
+    case(_ `isinstance` TooManyHeaderLines) =
+        LimitExceeded(_FIELDS_TOO_LARGE, "a part has too many header lines")
+    case(_ `isinstance` HeaderLineTooLong) =
+        LimitExceeded(
+            _FIELDS_TOO_LARGE, "a part header line exceeds the length limit"
+        )
+    case(_) = LimitExceeded(_TOO_LARGE, "the form exceeds a size limit")
+
+
+# How much to accept, and where to put it:
+
+
+data MultipartOptions(
+    backend: T.Any,
+    generalOptions: ParseRequestBodyOptions,
+    backendOptions: T.Any,
+):
+    """
+    data MultipartOptions tag = MultipartOptions
+        {generalOptions :: ParseRequestBodyOptions, backendOptions :: MultipartBackendOptions tag}
+    -- for a server's context, where there can be one for each backend (Mem or
+    --  Tmp); make it from defaultMultipartOptions(Mem), with _replace
+    """
+
+
+def defaultMultipartOptions(backend: T.Any) -> MultipartOptions =
+    """
+    defaultMultipartOptions :: MultipartBackend tag => Proxy tag -> MultipartOptions tag
+    -- up to ten files, of at most 25 MiB
+    """
+    MultipartOptions(
+        backend,
+        setMaxRequestFileSize(25 * 1024 * 1024, defaultParseRequestBodyOptions),
+        method(backend, "__defaultBackendOptions__")(),
+    )
+
+
+# Reading a form:
+
+
+def _decoded(kind: str, part: str, name: bytes, raw: bytes) -> Either[CheckError, str] =
+    \first(
+        (_) => DecodeError(InvalidUtf8(kind, part, name)),
+        safe_call(raw.decode, "utf-8") |> (got => (
+            Left(got.error) if got.result is None else Right(got.result)
+        )),
+    )
+
+
+@do
+async def _input(name: bytes, value: bytes) -> Either[CheckError, Input]:
+    iname = await _decoded("input", "name", name, name)
+    return Right(Input(iname, await _decoded("input", "value", name, value)))
+
+
+@do
+async def _file(
+    name: bytes,
+    found: FileInfo[T.Any],
+) -> Either[CheckError, FileData[T.Any]]:
+    decoded = _decoded$("file input", ?, name)
+    return Right(FileData(
+        await decoded("name", name),
+        await decoded("file name", found.fileName),
+        await decoded("content type", found.fileContentType),
+        found.fileContent,
+    ))
+
+
+@do
+async def _from_raw(
+    inputs: (bytes; bytes)[],
+    files: File[T.Any][],
+) -> Either[CheckError, MultipartData[T.Any]]:
+    got = await asTypeOf(traverse(pair => _input(*pair), inputs), Right([]))
+    return Right(MultipartData(
+        got, await asTypeOf(traverse(pair => _file(*pair), files), Right([]))
+    ))
+
+
+def _is_form(ctype: bytes) -> bool:
+    """Whether a request's content type is that of a form (and says what's between its parts)."""
+    kind, attrs = parseContentType(ctype)
+    return kind == b"application/x-www-form-urlencoded" or (
+        kind == b"multipart/form-data"
+        and lookup(b"boundary", attrs) `isinstance` Just
+    )
+
+
+def _options(part: MultipartFormOf[T.Any, T.Any], context: Context) -> MultipartOptions =
+    next(
+        (
+            x for x in context
+            if x `isinstance` MultipartOptions and x.backend is part.backend
+        ),
+        None,
+    ) ?? defaultMultipartOptions(part.backend)
+
+
+def _error(
+    part: T.Any,
+    context: Context,
+    req: Request,
+    message: str,
+    status: Maybe[(int; str)] = nothing,
+) -> ServerError:
+    """What the context's ErrorFormatters make of something wrong, but for its status."""
+    formatter = _formatters(context).bodyParserErrorFormatter
+    found = (
+        ServerError(
+            400,
+            "Bad Request",
+            f"Could not decode multipart mime body: {message}".encode(),
+        )
+        if formatter is ErrorFormatters().bodyParserErrorFormatter
+        else formatter(part, req, message)
+    )
+    return maybe(
+        found,
+        pair => found._replace(errHTTPCode=pair[0], errReasonPhrase=pair[1]),
+        status,
+    )
+
+
+def _check_type(part: T.Any, context: Context, req: Request) -> RouteResult[T.Any] =
+    Matched(()) if _is_form(ctype) else Fail(_error(
+        part,
+        context,
+        req,
+        "the content type of the request body is not application/x-www-form-urlencoded or multipart/form-data",
+        Just((415, "Unsupported Media Type")),
+    )) where:
+        ctype = fromMaybe(
+            b"application/octet-stream", lookup(hContentType, req.requestHeaders)
+        )
+
+
+def _check_form(part: T.Any, context: Context, asked: Asked) -> IO[RouteResult[T.Any]]:
+    """What's in the form, as the type that it's for."""
+    options = _options(part, context)
+    back_end = method(part.backend, "__backend__")(
+        options.backendOptions, asked.resources
+    )
+    read = parseRequestBodyEx(options.generalOptions, back_end, asked.request)
+
+    def found(got: Either[RequestParseException, T.Any]) -> RouteResult[T.Any]:
+        form = either(_limit_of ..> LimitError ..> Left, pair => _from_raw(*pair), got)
+        result = form.__bind__(
+            data => \first(ParseError, fromMultipart(part.formType, data))
+        )
+        return Matched(result) if isLenient(part.mods) else either(
+            problem => FailFatal(
+                _problem(problem, _error$(part, context, asked.request))
+            ),
+            Matched,
+            result,
+        )
+
+    return try_(read, RequestParseException).__fmap__(found)
+
+
+case def _problem:
+    type(problem: CheckError, fail: (...) -> ServerError) -> ServerError
+    case(ParseError(message), fail) = fail(message)
+    case(LimitError(LimitExceeded(status, message)), fail) = fail(message, status)
+    case(DecodeError(InvalidUtf8(kind, part, name)), fail) =
+        fail(f"{part} of {kind} {show(name)} is not valid UTF-8")
+
+
+@instance(MultipartFormOf)
+class _HasServerMultipart:
+    def __checks__(self: T.Any, context: Context) -> T.List[Check] = [
+        Check(
+            ContentTypeStage,
+            asked => IO.__pure__(_check_type(self, context, asked.request)),
+            isArgument=False,
+        ),
+        Check(BodyStage, _check_form$(self, context)),
+    ]
+
+    def __docsFor__(
+        self: T.Any,
+        endpoint: _Docs.Endpoint,
+        action: _Docs.Action,
+        options: DocOptions,
+    ) -> (_Docs.Endpoint; _Docs.Action) = (
+        endpoint,
+        action._replace(notes=[*action.notes, _notes(self.formType, options)]),
+    )
+
+
+# Describing one:
+
+
+def toMultipartSamples(tp: T.Any) -> (str; MultipartData[T.Any])[] =
+    """
+    toMultipartSamples :: ToMultipartSample tag a => Proxy a -> [(Text, MultipartData tag)]
+    -- examples for Servant.Docs, each with what it's an example of: define a
+    --  static __toMultipartSamples__() method, or the samples that other
+    --  formats use are turned into forms
+    """
+    (
+        method(origin, "__toMultipartSamples__")()
+        if origin `defines` "__toMultipartSamples__"
+        else [(about, toMultipart(x)) for about, x in _Docs.toSamples(tp)]
+    ) where:
+        origin, _ = type_parts(tp)
+
+
+def _notes(tp: T.Any, options: DocOptions) -> DocNote = DocNote(
+    "Multipart Request Samples",
+    [
+        "This endpoint takes `multipart/form-data` requests. The following is a list of sample requests:",
+        "".join(
+            _described(*sample) + "\n"
+            for sample in toMultipartSamples(tp)[: options.maxSamples]
+        ),
+    ],
+)
+
+
+def _described(about: str, form: MultipartData[T.Any]) -> str = (
+    f"- {about}\n"
+    + "    - textual inputs (any `<input>` type but file):\n"
+    + "".join(f"        - *{x.iName}*: `{x.iValue}`\n" for x in form.inputs)
+    + '    - file inputs (any HTML input that looks like `<input type="file" name="somefile" />`):\n'
+    + "".join(
+        f"        - *{x.fdInputName}*, content-type: `{x.fdFileCType}`\n"
+        for x in form.files
+    )
+)
+
+
+__all__ = [
+    "CheckError",
+    "DecodeError",
+    "defaultMultipartOptions",
+    "defaultTmpBackendOptions",
+    "FileData",
+    "fromMultipart",
+    "genBoundary",
+    "Input",
+    "InvalidUtf8",
+    "LimitError",
+    "LimitExceeded",
+    "lookupAllFiles",
+    "lookupAllInputs",
+    "lookupAllInputsAs",
+    "lookupFile",
+    "lookupInput",
+    "lookupInputAs",
+    "Mem",
+    "MultipartData",
+    "MultipartForm",
+    "MultipartForm_",
+    "MultipartFormOf",
+    "MultipartOptions",
+    "multipartToBody",
+    "ParseError",
+    "Tmp",
+    "TmpBackendOptions",
+    "toMultipart",
+    "toMultipartSamples",
+]

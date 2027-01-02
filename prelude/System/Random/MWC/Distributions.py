@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xded943a7
+# __coconut_hash__ = 0xd8873592
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/System/Random/MWC/Distributions.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1018,11 +1018,11 @@ def uniformShuffleM(vec: MVector[T.Any], gen: T.Any) -> T.Any:  #394 (line in Co
     uniformShuffleM :: (StatefulGen g m, PrimMonad m, MVector v a) => v (PrimState m) a -> g -> m ()
     -- in place
     """  #398 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #399 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #399 (line in Coconut source)
         if TYPE_CHECKING:  #399 (line in Coconut source)
             ys = _coconut.typing.cast(_coconut.typing.Any, None)  #402 (line in Coconut source)
         else:  #399 (line in Coconut source)
-            try: ys = _coconut_lambda_locals_0['ys'] if 'ys' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #399 (line in Coconut source)
+            try: ys = _coconut_lambda_refs_0()[0]()  #399 (line in Coconut source)
             except _coconut.NameError: pass  #399 (line in Coconut source)
         if TYPE_CHECKING:  #399 (line in Coconut source)
             _coconut_lambda_11 = (lambda _coconut_lambda_arg_0: ([(write(vec, i, y)) for [i, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #402 (line in Coconut source)
@@ -1058,7 +1058,7 @@ def uniformShuffleM(vec: MVector[T.Any], gen: T.Any) -> T.Any:  #394 (line in Co
         (bind)(  #401 (line in Coconut source)
         freeze(vec),  #400 (line in Coconut source)
         (lambda xs: uniformShuffle(xs, gen))),  #401 (line in Coconut source)
-        (lambda ys: mapM_((((lambda _coconut_lambda_arg_0: ([(write(vec, i, y)) for [i, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: ys, ))))), enumerate(ys))))  #402 (line in Coconut source)
+        (lambda ys: mapM_((((lambda _coconut_lambda_arg_0: ([(write(vec, i, y)) for [i, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: ys, ))))), enumerate(ys))))  #402 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniformShuffleM)  #394 (line in Coconut source)

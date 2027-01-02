@@ -1,0 +1,588 @@
+"""
+Translates Haskell to Coconut: data types, and functions with their patterns,
+guards, and wheres. It's for the parts of a program that are only functions of
+data; for anything else, like classes, instances, and do blocks, it says where
+the first one is.
+
+    python -m prelude.examples.translate Shapes.hs > shapes.coco
+
+What makes that interesting is that in Haskell, every function takes one
+argument at a time. So for each function, this finds out how many of them its
+equations have, and turns calls with fewer into partial application:
+
+    map (add 1) xs        map(add$(1), xs)
+
+Coconut's map and others like it are lazy, so where a list is a function's
+result, or goes to one of the program's own functions, it's made into a real
+one, which patterns can take apart. (One that never ends has to be changed by
+hand.)
+"""
+
+import builtins
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStr, readFile, unIO
+from prelude.base.types import Just, Nothing, Unit
+from prelude.Language.Haskell.Exts import *  # NOQA (all of the syntax)
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+
+
+class Untranslatable(Exception):
+    """Something that this doesn't know, and where it is."""
+
+
+def unknown(node: T.Any) -> T.Any:
+    span = node.ann.srcInfoSpan
+    raise Untranslatable(
+        f"{span.srcSpanFilename}:{span.srcSpanStartLine}:{span.srcSpanStartColumn}: "
+        + f"can't translate {prettyPrint(node)}"
+    )
+
+
+# Where things are, which every part of the syntax knows.
+type L = SrcSpanInfo
+
+# How many arguments functions take. Others take all that they're given.
+type Arities = T.Mapping[str, int]
+
+
+PRELUDE: Arities = {
+    name: n
+    for n, names in {
+        1: "abs concat even fromIntegral fst head id init last length lines maximum minimum "
+        + "negate not null odd product reverse show snd sqrt sum tail unwords unlines words",
+        2: "all any break compare concatMap const div drop dropWhile elem filter iterate map "
+        + "max min mod replicate span splitAt take takeWhile zip",
+        3: "either foldl foldr maybe scanl scanr zipWith",
+    }.items()
+    for name in names.split()
+}
+
+
+#: Those whose results are lazy.
+LAZY: T.FrozenSet[str] = frozenset(
+    "concat concatMap dropWhile filter map scanl takeWhile zip zipWith".split()
+)
+
+
+#: Names that are something else in Coconut, or are Python's.
+NAMES: T.Mapping[str, str] = {
+    "otherwise": "True",
+    "id": "ident",
+    "not": "(not)",
+    "and": "and_",
+    "or": "or_",
+    "fromIntegral": "ident",
+    "is": "is_",
+    "def": "def_",
+    "from": "from_",
+    "for": "for_",
+    "while": "while_",
+    "lambda": "lambda_",
+}
+
+
+OPERATORS: T.Mapping[str, str] = {
+    "/=": "!=",
+    "&&": "and",
+    "||": "or",
+    "++": "+",
+    "^": "**",
+    "**": "**",
+    "div": "//",
+    "mod": "%",
+    ".": "..",
+    **{op: op for op in ["+", "-", "*", "/", "==", "<", "<=", ">", ">="]},
+}
+
+
+#: How tightly they bind, for those that do so as in Haskell.
+PRECEDENCES: T.Mapping[str, int] = {
+    "**": 8, "*": 7, "/": 7, "//": 7, "%": 7, "+": 6, "-": 6,
+    **dict.fromkeys(["==", "!=", "<", "<=", ">", ">="], 4),
+}
+
+
+TYPES: T.Mapping[str, str] = {
+    "Int": "int",
+    "Integer": "int",
+    "Double": "float",
+    "Float": "float",
+    "String": "str",
+    "Char": "str",
+    "Bool": "bool",
+}
+
+
+# Types:
+
+
+def typed(t: Type[L]) -> str:
+    match spread(t):
+        case [TyCon(_, name)]:
+            return TYPES.get(prettyPrint(name), prettyPrint(name))
+        case [TyCon(_, name), *args]:
+            return f"{prettyPrint(name)}[{', '.join(map(typed, args))}]"
+        case [_]:
+            return simple_type(t)
+        case _:
+            return unknown(t)
+
+
+case def simple_type:
+    type(t: Type[L]) -> str
+    case(TyVar(_, name)) = name.text.capitalize()
+    case(TyParen(_, t)) = typed(t)
+    case(TyList(_, t)) = (
+        f"({typed(t)})[]" if t `isinstance` TyFun else f"{typed(t)}[]"
+    )
+    case(TyTuple(_, Boxed(), ts)) = f"({'; '.join(map(typed, ts))})"
+    case(TyFun(_, arg, result)) = (
+        f"({typed(arg)}) -> {typed(result)}"
+        if arg `isinstance` TyParen and arg.typ `isinstance` TyFun
+        else f"{typed(arg)} -> {typed(result)}"
+    )
+    case(t) = unknown(t)
+
+
+def spread(t: T.Any) -> T.List[T.Any] =
+    """A type or an expression that's applied to others, and those."""
+    [*spread(t[1]), t[2]] if t `isinstance` (TyApp, App) else [t]
+
+
+def signature(t: Type[L], n: int) -> (T.List[Type[L]]; Type[L]) =
+    """The types of a function's first arguments, and of its result."""
+    ([], t) if n == 0 or not t `isinstance` TyFun else ([t.arg, *args], result) where:
+        args, result = signature(t.result, n - 1) if t `isinstance` TyFun else ([], t)
+
+
+def without_context(t: Type[L]?) -> Type[L]? =
+    t.typ if t `isinstance` TyForall else t
+
+
+def type_variables(t: T.Any) -> T.List[str] =
+    [t.name.text.capitalize()] if t `isinstance` TyVar else [
+        *dict.fromkeys(
+            name for part in t[1:] if part `isinstance` (tuple, list)
+            for inner in (part if part `isinstance` list else [part])
+            for name in type_variables(inner)
+        )
+    ] if t `isinstance` tuple else []
+
+
+# Patterns:
+
+
+case def pattern:
+    type(p: Pat[L]) -> str
+    case(PVar(_, name)) = named(name)
+    case(PWildCard(_)) = "_"
+    case(PParen(_, p)) = pattern(p)
+    case(PLit(_, Signless(_), literal)) = literally(literal)
+    case(PLit(_, Negative(_), literal)) = "-" + literally(literal)
+    case(PApp(_, name, [])) = constant(prettyPrint(name))
+    case(PApp(_, name, ps)) = f"{prettyPrint(name)}({', '.join(map(pattern, ps))})"
+    case(PTuple(_, Boxed(), ps)) = f"({', '.join(map(pattern, ps))})"
+    case(PList(_, ps)) = f"[{', '.join(map(pattern, ps))}]"
+    case(PAsPat(_, name, p)) = f"{pattern(p)} as {named(name)}"
+    case(PInfixApp(_, first, Special(_, Cons(_)), rest)) =
+        f"[{', '.join([*map(pattern, firsts), '*' + pattern(last)])}]" where:
+            firsts, last = conses(first, rest)
+    case(p) = unknown(p)
+
+
+case def conses:
+    """All that's before the last of some colons."""
+    type(first: Pat[L], rest: Pat[L]) -> (T.List[Pat[L]]; Pat[L])
+    case(first, PInfixApp(_, second, Special(_, Cons(_)), rest)) = (
+        [first, *more],
+        last,
+    ) where:
+        more, last = conses(second, rest)
+    case(first, rest) = ([first], rest)
+
+
+# Expressions:
+
+
+def constant(con: str) -> str = con if con in ("True", "False") else f"{con}()"
+
+
+def named(name: Name[L]) -> str =
+    NAMES.get(name.text, name.text.replace("'", "_"))
+
+
+case def literally:
+    type(literal: Literal[L]) -> str
+    case(Char(_, c, _)) = repr(c)
+    case(String(_, s, _)) = repr(s)
+    case(Int(_, n, _)) = str(n)
+    case(Frac(_, x, _)) = str(float(x))
+    case(literal) = unknown(literal)
+
+
+#: What can be an operand without parentheses.
+ATOMS: T.Any = (Var, Con, Lit, App, Paren, List, Tuple, EnumFromTo, ListComp)
+
+
+def argument(arities: Arities, e: Exp[L]) -> str =
+    """What's between brackets or commas, which needs no parentheses of its own."""
+    expression(arities, e.exp if e `isinstance` Paren else e)
+
+
+def is_lazy(arities: Arities, e: Exp[L]) -> bool =
+    e `isinstance` EnumFromTo or (name in LAZY and len(args) == arities[name]) where:
+        f, *args = spread(e.exp if e `isinstance` Paren else e)
+        name = prettyPrint(f)
+
+
+def strict(arities: Arities, e: Exp[L]) -> str =
+    """A value that has to be a real list, if it's one."""
+    f"list({argument(arities, e)})" if is_lazy(arities, e) else argument(arities, e)
+
+
+def operand(arities: Arities, e: Exp[L]) -> str =
+    expression(arities, e) if e `isinstance` ATOMS else f"({expression(arities, e)})"
+
+
+case def expression:
+    type(arities: Arities, e: Exp[L]) -> str
+    case(_, Var(_, UnQual(_, Ident(_, _) as name))) = named(name)
+    case(_, Con(_, Special(_, UnitCon(_)))) = "()"
+    case(_, Con(_, Special(_, ListCon(_)))) = "[]"
+    case(arities, Con(_, name)) = (
+        constant(con) if arities.get(con, 0) == 0 else con
+    ) where:
+        con = prettyPrint(name)
+    case(_, Lit(_, literal)) = literally(literal)
+    case(arities, App(_, _, _) as e) = applied(arities, *spread(e))
+    case(arities, Paren(_, e)) = operand(arities, e)
+    case(arities, NegApp(_, e)) = "-" + operand(arities, e)
+    case(arities, InfixApp(_, left, op, right)) =
+        infix(arities, operator_of(op), left, right)
+    case(arities, If(_, cond, yes, no)) =
+        f"{operand(arities, yes)} if {argument(arities, cond)} else {operand(arities, no)}"
+    case(arities, Lambda(_, pats, body)) = (
+        f"({params}) => {expression(arities, body)}"
+        if all(p `isinstance` (PVar, PWildCard) for p in pats)
+        else f"(def ({params}) => {expression(arities, body)})"
+    ) where:
+        params = ", ".join(map(pattern, pats))
+    case(arities, Tuple(_, Boxed(), es)) = f"({listed(arities, es)})"
+    case(arities, List(_, es)) = f"[{listed(arities, es)}]"
+    case(arities, EnumFromTo(_, a, z)) =
+        f"range({argument(arities, a)}, {beside(arities, '+', z, 0)} + 1)"
+    case(arities, ListComp(_, e, stmts)) =
+        f"[{operand(arities, e)} {' '.join(map(clause$(arities), stmts))}]"
+    case(arities, LeftSection(_, e, op)) =
+        f"({operand(arities, e)} {infix_name(operator_of(op), op)} .)"
+    case(arities, RightSection(_, op, e)) =
+        f"(. {infix_name(operator_of(op), op)} {operand(arities, e)})"
+    case(_, e) = unknown(e)
+
+
+def listed(arities: Arities, es: Exp[L][]) -> str =
+    ", ".join(argument(arities, e) for e in es)
+
+
+case def clause:
+    """A part of a list comprehension."""
+    type(arities: Arities, stmt: AnyQualStmt[L]) -> str
+    case(arities, QualStmt(_, Generator(_, PVar(_, name), e))) =
+        f"for {named(name)} in {operand(arities, e)}"
+    case(arities, QualStmt(_, Qualifier(_, e))) = f"if {argument(arities, e)}"
+    case(_, stmt) = unknown(stmt)
+
+
+def applied(arities: Arities, f: Exp[L], *args: Exp[L]) -> str:
+    """A call, if there are as many arguments as the function takes."""
+    given = [
+        (argument if prettyPrint(f) in PRELUDE else strict)(arities, arg) for arg in args
+    ]
+    n = arities.get(prettyPrint(f), len(args))
+    called = operand(arities, f) if not f `isinstance` Con else prettyPrint(f)
+    if len(args) < n:
+        return f"{called}$({', '.join(given)})"
+    rest = f"({', '.join(given[n:])})" if len(args) > n else ""
+    return f"{called}({', '.join(given[:n])}){rest}"
+
+
+def operator_of(op: QOp[L]) -> str = (
+    ":" if op.name `isinstance` Special
+    else op.name.name.text if op.name `isinstance` UnQual
+    else unknown(op)
+)
+
+
+def infix_name(name: str, op: QOp[L]) -> str = OPERATORS.get(name) ?? (
+    f"`{name}`" if name.isidentifier() else unknown(op)
+)
+
+
+case def infix:
+    type(arities: Arities, op: str, left: Exp[L], right: Exp[L]) -> str
+    case(arities, "$", f, x) = applied(arities, *spread(f), x)
+    case(arities, ":", x, xs) =
+        f"[{argument(arities, x)}, *{operand(arities, xs)}]"
+    case(arities, op, left, right) = (
+        f"{beside(arities, name, left, 0)} {name} {beside(arities, name, right, 1)}"
+    ) where:
+        name = OPERATORS.get(op) ?? (
+            f"`{op}`" if op.isidentifier() else unknown(left)
+        )
+
+
+def beside(arities: Arities, name: str, e: Exp[L], right: int) -> str:
+    """An operand, without the parentheses that Python doesn't need either."""
+    inner = e.exp if e `isinstance` Paren else e
+    if not inner `isinstance` InfixApp:
+        # + on lists needs real ones.
+        return (strict if name == "+" and is_lazy(arities, e) else operand)(arities, e)
+    op = operator_of(inner.op)
+    other = OPERATORS.get(op, op)
+    looser = PRECEDENCES.get(other, 0) < PRECEDENCES.get(name, 9) + (
+        # It makes no difference for these, and ** goes the other way.
+        0 if other == name in ("+", "*") else 1 - right if name == "**" else right
+    )
+    return operand(arities, e) if looser else expression(arities, inner)
+
+
+# Declarations:
+
+
+def arities_of(decls: Decl[L][]) -> Arities =
+    """How many arguments each function and constructor of a program takes."""
+    {
+        **{
+            con.name.text: len(con[2]) for d in decls if d `isinstance` DataDecl
+            for con in [q.con for q in d.cons]
+        },
+        **{
+            m.name.text: len(m.pats) for d in decls if d `isinstance` FunBind
+            for m in d.matches[:1]
+        },
+        **{
+            d.pat.name.text: 0
+            for d in decls
+            if d `isinstance` PatBind and d.pat `isinstance` PVar
+        },
+    }
+
+
+def data(d: T.Any) -> str:
+    """A union, or a data if there's only one constructor."""
+    names = spread_head(d.head)
+    params = f"[{', '.join(names[1:])}]" if names[1:] else ""
+    above = f"@deriving({', '.join(derived(d))})\n" if derived(d) else ""
+    cons = [constructor(q.con) for q in d.cons]
+    if len(cons) == 1 and cons[0][0] == names[0]:
+        return f"{above}data {names[0]}{params}({cons[0][1]})"
+    return f"{above}union {names[0]}{params}:\n" + "\n".join(
+        f"    data {name}({fields})" for name, fields in cons
+    )
+
+
+def derived(d: Decl[L]) -> T.List[str] =
+    """The classes that don't come by themselves, as Eq and Show do."""
+    [
+        name for deriving in d.derivings for rule in deriving.rules
+        for name in [prettyPrint(rule)] if name in ("Ord", "Enum", "Bounded")
+    ] if d `isinstance` DataDecl else []
+
+
+case def spread_head:
+    type(head: DeclHead[L]) -> T.List[str]
+    case(DHead(_, name)) = [name.text]
+    case(DHApp(_, head, UnkindedVar(_, name))) = [
+        *spread_head(head),
+        name.text.capitalize(),
+    ]
+    case(head) = unknown(head)
+
+
+#: What fields without names are called.
+FIELDS: T.List[str] = ["x", "y", "z", *[f"x{i}" for i in range(3, 100)]]
+
+
+case def constructor:
+    """A constructor's name, and its fields."""
+    type(con: AnyConDecl[L]) -> (str; str)
+    case(ConDecl(_, name, types)) =
+        (name.text, ", ".join(f"{x}: {typed(t)}" for x, t in zip(FIELDS, types)))
+    case(RecDecl(_, name, fields)) = (name.text, ", ".join(
+        f"{named(field)}: {typed(group.typ)}"
+        for group in fields
+        for field in group.names
+    ))
+    case(con) = unknown(con)
+
+
+def indented(text: str) -> str = "\n".join("    " + line for line in text.split("\n"))
+
+
+def defined(name: Name[L]) -> str =
+    """A name where it's defined, which has to say so if that hides Python's."""
+    f"\\{named(name)}" if hasattr(builtins, named(name)) else named(name)
+
+
+def function_of(
+    arities: Arities,
+    types: T.Mapping[str, Type[L]],
+    matches: T.Any[],
+) -> str:
+    """An equation or a few, as a def, or as a case def."""
+    name = matches[0].name
+    n = len(matches[0].pats)
+    known = without_context(types.get(name.text))
+    args, result = signature(known, n) if known is not None else ([], None)
+    variables = type_variables(known)
+    params = f"[{', '.join(variables)}]" if variables else ""
+    simple = len(matches) == 1 and matches[0].rhs `isinstance` UnGuardedRhs and all(
+        p `isinstance` PVar for p in matches[0].pats
+    )
+    if simple:
+        shown = [
+            pattern(p) + (f": {typed(t)}" if t is not None else "")
+            for p, t in zip(matches[0].pats, [*args, *(None for _ in matches[0].pats)])
+        ]
+        returns = f" -> {typed(result)}" if result is not None else ""
+        return (
+            f"def {defined(name)}{params}({', '.join(shown)}){returns}"
+            + body(arities, types, matches[0].rhs, matches[0].binds)
+        )
+    declared = (
+        "    type(" + ", ".join(
+            f"{x}: {typed(t)}" for x, t in zip(parameters(matches), args)
+        ) + f") -> {typed(result)}\n"
+    ) if result is not None else ""
+    return f"case def {defined(name)}{params}:\n" + declared + indented("\n".join(
+        case for m in matches for case in cases(arities, types, m)
+    ))
+
+
+def parameters(matches: T.Any[]) -> T.List[str]:
+    """Names for a case def's parameters: its equations', where they have them."""
+    found = [
+        next(
+            (named(p.name) for p in ps if p `isinstance` (PVar, PAsPat)),
+            f"{'xyz'[i] if i < 3 else f'x{i}'}",
+        )
+        for i, ps in enumerate(zip(*map(.pats, matches)))
+    ]
+    return (
+        found
+        if len({*found}) == len(found)
+        else [f"x{i}" for i, _ in enumerate(found, 1)]
+    )
+
+
+case def cases:
+    """An equation's cases: one, or one for each of its guards."""
+    type(arities: Arities, types: T.Mapping[str, Type[L]], m: AnyMatch[L]) -> T.List[str]
+    case(arities, types, Match(_, _, pats, GuardedRhss(_, guards), binds)) = [
+        f"case({shown}{condition(arities, g.stmts)})" + body(
+            arities, types, UnGuardedRhs(g.ann, g.exp), binds
+        ) for g in guards
+    ] where:
+        shown = ", ".join(map(pattern, pats))
+    case(arities, types, Match(_, _, pats, rhs, binds)) =
+        [f"case({', '.join(map(pattern, pats))})" + body(arities, types, rhs, binds)]
+    case(_, _, m) = unknown(m)
+
+
+def condition(arities: Arities, stmts: Stmt[L][]) -> str:
+    """What goes after a case's patterns for its guard."""
+    conditions = [
+        (argument if len(stmts) == 1 else operand)(arities, s.exp)
+        if s `isinstance` Qualifier
+        else unknown(s)
+        for s in stmts
+    ]
+    return "" if conditions == ["True"] else f" if {' and '.join(conditions)}"
+
+
+def body(
+    arities: Arities,
+    types: T.Mapping[str, Type[L]],
+    rhs: Rhs[L],
+    binds: T.Any,
+) -> str:
+    """The right side of an equation, after which a where has what's its own."""
+    decls = binds.x.decls if binds `isinstance` Just else []
+    inner = {**arities, **arities_of(decls)}
+    value = (
+        choice(inner, rhs.exp) if rhs `isinstance` UnGuardedRhs else unknown(rhs)
+    )
+    if not decls:
+        return f" = {value}"
+    return f" = {value} where:\n" + indented("\n".join(declarations(inner, decls)))
+
+
+case def choice:
+    """A value, which is the only place for a match expression."""
+    type(arities: Arities, e: Exp[L]) -> str
+    case(arities, Case(_, e, alts)) =
+        f"match {expression(arities, e)}:\n" + indented("\n".join(
+            f"case {pattern(alt.pat)} = {strict(arities, alt.rhs.exp)}"
+            if alt.rhs `isinstance` UnGuardedRhs and alt.binds `isinstance` Nothing
+            else unknown(alt)
+            for alt in alts
+        ))
+    case(arities, e) = strict(arities, e)
+
+
+def declarations(arities: Arities, decls: Decl[L][]) -> T.List[str]:
+    """Each declaration, where types go to what they're about."""
+    types = {
+        name.text: d.typ for d in decls if d `isinstance` TypeSig for name in d.names
+    }
+    return [
+        declaration(arities, types, d) for d in decls if not d `isinstance` TypeSig
+    ]
+
+
+case def declaration:
+    type(arities: Arities, types: T.Mapping[str, Type[L]], d: Decl[L]) -> str
+    case(_, _, DataDecl(_, _, _, _, _, _) as d) = data(d)
+    case(_, _, TypeDecl(_, head, t)) = f"type {' '.join(spread_head(head))} = {typed(t)}"
+    case(arities, types, FunBind(_, matches)) = function_of(arities, types, matches)
+    case(arities, types, PatBind(_, PVar(_, name), rhs, binds)) = (
+        defined(name)
+        + (f": {typed(types[name.text])}" if name.text in types else "")
+        + body(arities, types, rhs, binds)
+    )
+    case(arities, types, PatBind(_, p, rhs, binds)) = (
+        pattern(p) + body(arities, types, rhs, binds)
+    )
+    case(_, _, d) = unknown(d)
+
+
+def translated(mode: ParseMode, text: str) -> str:
+    """A whole module, whose imports have to be looked at by hand."""
+    module: T.Any = fromParseResult(parseFileContentsWithMode(mode, text))
+    arities = {**PRELUDE, **arities_of(module.decls)}
+    classes = sorted({name for d in module.decls for name in derived(d)})
+    return "\n\n\n".join([
+        "from prelude import *  # NOQA (whatever it uses)"
+        + (
+            f"\nfrom prelude.base.deriving import {', '.join(classes)}, deriving" if classes
+            else ""
+        ),
+        *declarations(arities, module.decls),
+    ]) + "\n"
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case [path]:
+            text = await readFile(path)
+            return putStr(translated(ParseMode(parseFilename=path), text))
+        case _:
+            return die("usage: translate FILE.hs")
+
+
+if __name__ == "__main__":
+    unIO(main())

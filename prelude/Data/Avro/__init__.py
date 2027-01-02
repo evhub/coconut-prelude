@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x881b556b
+# __coconut_hash__ = 0x624554c1
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Avro/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -430,36 +430,36 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeContainerValuesBytes)  #1
 
 
 __all__ = [  #193 (line in Coconut source)
-    *_Schema.__all__,  #194 (line in Coconut source)
-    "FromAvro",  #195 (line in Coconut source)
-    "fromAvro",  #196 (line in Coconut source)
-    "ToAvro",  #197 (line in Coconut source)
-    "toAvro",  #198 (line in Coconut source)
-    "InOption",  #199 (line in Coconut source)
-    "HasAvroSchema",  #200 (line in Coconut source)
-    "schemaFor",  #201 (line in Coconut source)
-    "schemaOf",  #202 (line in Coconut source)
-    "avroNamed",  #203 (line in Coconut source)
-    "FieldInfo",  #204 (line in Coconut source)
-    "Codec",  #205 (line in Coconut source)
-    "nullCodec",  #206 (line in Coconut source)
-    "deflateCodec",  #207 (line in Coconut source)
-    "bzip2Codec",  #208 (line in Coconut source)
-    "xzCodec",  #209 (line in Coconut source)
-    "ReadSchema",  #210 (line in Coconut source)
-    "deconflict",  #211 (line in Coconut source)
-    "readSchemaFromSchema",  #212 (line in Coconut source)
-    "encodeValue",  #213 (line in Coconut source)
-    "encodeValueWithSchema",  #214 (line in Coconut source)
-    "decodeValue",  #215 (line in Coconut source)
-    "decodeValueWithSchema",  #216 (line in Coconut source)
-    "newSyncBytes",  #217 (line in Coconut source)
-    "Results",  #218 (line in Coconut source)
-    "encodeContainer",  #219 (line in Coconut source)
-    "encodeContainerWithSchema",  #220 (line in Coconut source)
-    "encodeContainerWithSync",  #221 (line in Coconut source)
-    "decodeContainer",  #222 (line in Coconut source)
-    "decodeContainerWithEmbeddedSchema",  #223 (line in Coconut source)
-    "decodeContainerWithReaderSchema",  #224 (line in Coconut source)
-    "decodeContainerValuesBytes",  #225 (line in Coconut source)
-    "decodeRawBlocks"]  #226 (line in Coconut source)
+    "FromAvro",  #194 (line in Coconut source)
+    "fromAvro",  #195 (line in Coconut source)
+    "ToAvro",  #196 (line in Coconut source)
+    "toAvro",  #197 (line in Coconut source)
+    "InOption",  #198 (line in Coconut source)
+    "HasAvroSchema",  #199 (line in Coconut source)
+    "schemaFor",  #200 (line in Coconut source)
+    "schemaOf",  #201 (line in Coconut source)
+    "avroNamed",  #202 (line in Coconut source)
+    "FieldInfo",  #203 (line in Coconut source)
+    "Codec",  #204 (line in Coconut source)
+    "nullCodec",  #205 (line in Coconut source)
+    "deflateCodec",  #206 (line in Coconut source)
+    "bzip2Codec",  #207 (line in Coconut source)
+    "xzCodec",  #208 (line in Coconut source)
+    "ReadSchema",  #209 (line in Coconut source)
+    "deconflict",  #210 (line in Coconut source)
+    "readSchemaFromSchema",  #211 (line in Coconut source)
+    "encodeValue",  #212 (line in Coconut source)
+    "encodeValueWithSchema",  #213 (line in Coconut source)
+    "decodeValue",  #214 (line in Coconut source)
+    "decodeValueWithSchema",  #215 (line in Coconut source)
+    "newSyncBytes",  #216 (line in Coconut source)
+    "Results",  #217 (line in Coconut source)
+    "encodeContainer",  #218 (line in Coconut source)
+    "encodeContainerWithSchema",  #219 (line in Coconut source)
+    "encodeContainerWithSync",  #220 (line in Coconut source)
+    "decodeContainer",  #221 (line in Coconut source)
+    "decodeContainerWithEmbeddedSchema",  #222 (line in Coconut source)
+    "decodeContainerWithReaderSchema",  #223 (line in Coconut source)
+    "decodeContainerValuesBytes",  #224 (line in Coconut source)
+    "decodeRawBlocks"]  #225 (line in Coconut source)
+__all__.extend(_Schema.__all__)  # NOQA (re-exported; pyright reads this form)  #227 (line in Coconut source)

@@ -1,0 +1,77 @@
+"""
+Language.Haskell.Exts.ParseSyntax: what the parser makes before it's known what
+something is. Patterns and types are read as expressions and types with a few
+more forms than Syntax has, which ParseUtils then checks and turns into the
+real ones.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Functor, deriving
+from prelude.base.types import Maybe
+from prelude.Language.Haskell.Exts.Syntax import Asst, Exp, Name, Pat, QOp, Stmt
+
+
+#: An expression, or one of the other forms.
+type PExp = T.Any
+
+#: A type, or a TyPred.
+type PType = T.Any
+
+
+@deriving(Functor)
+union OnlyParsed[L]:
+    """
+    data PExp l
+    -- the forms that only the parser makes
+    """
+    # An expression before an operator, which is a section in parentheses, and
+    #  an operator before one.
+    data PostOp(ann: L, exp: Exp[L], op: QOp[L])
+    data PreOp(ann: L, op: QOp[L], exp: Exp[L])
+    # x@p, ~p, e -> p, and !p
+    data AsPat(ann: L, name: Name[L], exp: Exp[L])
+    data IrrPat(ann: L, exp: Exp[L])
+    data ViewPat(ann: L, exp: Exp[L], pat: Pat[L])
+    data BangPat(ann: L, exp: Exp[L])
+    # Regular patterns: (/ a, b /), (/ a | guards /), (a | b), and x@:p
+    data SeqRP(ann: L, exps: Exp[L][])
+    data GuardRP(ann: L, exp: Exp[L], stmts: Stmt[L][])
+    data EitherRP(ann: L, left: Exp[L], right: Exp[L])
+    data CAsRP(ann: L, name: Name[L], exp: Exp[L])
+    # <[ a, b ]>
+    data XRPats(ann: L, exps: Exp[L][])
+    # An implicit parameter among types.
+    data TyPred(ann: L, asst: Asst[L])
+
+
+union SumOrTuple:
+    """
+    data SumOrTuple l
+    -- what's between parentheses: one of a few, by how many bars there are
+    --  before and after it, or all of them, where some may be left out
+    """
+    data SSum(before: int, after: int, exp: PExp)
+    data STuple(exps: Maybe[PExp][])
+
+
+__all__ = [
+    "AsPat",
+    "BangPat",
+    "CAsRP",
+    "EitherRP",
+    "GuardRP",
+    "IrrPat",
+    "OnlyParsed",
+    "PExp",
+    "PostOp",
+    "PreOp",
+    "PType",
+    "SeqRP",
+    "SSum",
+    "STuple",
+    "SumOrTuple",
+    "TyPred",
+    "ViewPat",
+    "XRPats",
+]

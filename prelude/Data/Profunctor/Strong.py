@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe12e45f
+# __coconut_hash__ = 0x14666c2f
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Strong.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -687,31 +687,31 @@ class Pastro(_coconut.NamedTuple("Pastro", [("after", '_coconut.typing.Callable[
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((d, (f, g)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #123 (line in Coconut source)
                 return _coconut_tail_call_of(self.after)((_coconut_where_inside_0.after((d, g)), f))  #124 (line in Coconut source)
 
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #123 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #123 (line in Coconut source)
             if TYPE_CHECKING:  #123 (line in Coconut source)
                 a = _coconut.typing.cast(_coconut.typing.Any, None)  #123 (line in Coconut source)
             else:  #123 (line in Coconut source)
-                try: a = _coconut_lambda_locals_0['a'] if 'a' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #123 (line in Coconut source)
+                try: a = _coconut_lambda_refs_0()[0]()  #123 (line in Coconut source)
                 except _coconut.NameError: pass  #123 (line in Coconut source)
             @_coconut_tco  #123 (line in Coconut source)
             def _coconut_lambda_7(b, f):  #126 (line in Coconut source)
-                def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #123 (line in Coconut source)
+                def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #123 (line in Coconut source)
                     if TYPE_CHECKING:  #123 (line in Coconut source)
                         a = _coconut.typing.cast(_coconut.typing.Any, None)  #123 (line in Coconut source)
                     else:  #126 (line in Coconut source)
-                        try: a = _coconut_lambda_locals_1['a'] if 'a' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #126 (line in Coconut source)
+                        try: a = _coconut_lambda_refs_1()[0]()  #126 (line in Coconut source)
                         except _coconut.NameError: pass  #126 (line in Coconut source)
                     def _coconut_lambda_8(c, g):  #126 (line in Coconut source)
                         return (c, (f, g))  #126 (line in Coconut source)
 
                     return _coconut_lambda_8  #126 (line in Coconut source)
-                return _coconut_tail_call_of((_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: a, )))))(*_coconut_where_inside_0.before(b))  #126 (line in Coconut source)
+                return _coconut_tail_call_of((_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: a, )))))(*_coconut_where_inside_0.before(b))  #126 (line in Coconut source)
 
             return _coconut_lambda_7  #126 (line in Coconut source)
         return Pastro(  #123 (line in Coconut source)
             (((lambda _coconut_lambda_arg_0: ([(self.after((_coconut_where_inside_0.after((d, g)), f))) for [d, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [f, g] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_6)),  #124 (line in Coconut source)
             _coconut_where_inside_0.inner,  #125 (line in Coconut source)
-            lambda a: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: a, ))))(  #126 (line in Coconut source)
+            lambda a: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: a, ))))(  #126 (line in Coconut source)
                 *self.before(a)))  #127 (line in Coconut source)
 
 

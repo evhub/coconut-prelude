@@ -40,7 +40,7 @@ frame = leaf("frame", False)
 
 
 __all__ = [
-    *_Base.__all__,
     "frameset",
     "frame",
 ]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

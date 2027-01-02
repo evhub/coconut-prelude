@@ -6,4 +6,5 @@ modules of their own.
 import prelude.Math.Combinat.Partitions.Integer as _Integer
 from prelude.Math.Combinat.Partitions.Integer import *  # NOQA (re-exported)
 
-__all__ = [*_Integer.__all__]
+__all__ = []
+__all__.extend(_Integer.__all__)  # NOQA (re-exported; pyright reads this form)

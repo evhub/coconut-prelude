@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x405c49e8
+# __coconut_hash__ = 0x9ea0cc98
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/System/FSNotify/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -219,11 +219,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (l
 async def _worker() -> IO[(_coconut.typing.Tuple[_Queue, Async[T.Any]])]:  #88 (line in Coconut source)
     """A thread that runs actions one after the other."""  #89 (line in Coconut source)
     queue: _Queue = await newChan  #90 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #91 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #91 (line in Coconut source)
         if TYPE_CHECKING:  #91 (line in Coconut source)
             unmask = _coconut.typing.cast(_coconut.typing.Any, None)  #91 (line in Coconut source)
         else:  #91 (line in Coconut source)
-            try: unmask = _coconut_lambda_locals_0['unmask'] if 'unmask' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #91 (line in Coconut source)
+            try: unmask = _coconut_lambda_refs_0()[0]()  #91 (line in Coconut source)
             except _coconut.NameError: pass  #91 (line in Coconut source)
         if TYPE_CHECKING:  #91 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(action(event)) for [action, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #92 (line in Coconut source)
@@ -256,7 +256,7 @@ async def _worker() -> IO[(_coconut.typing.Tuple[_Queue, Async[T.Any]])]:  #88 (
 
         return _coconut_lambda_0  #91 (line in Coconut source)
     thread = await asyncWithUnmask(lambda unmask: unmask(forever(  #91 (line in Coconut source)
-        readChan(queue).__bind__(((lambda _coconut_lambda_arg_0: ([(action(event)) for [action, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #92 (line in Coconut source)
+        readChan(queue).__bind__(((lambda _coconut_lambda_arg_0: ([(action(event)) for [action, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #92 (line in Coconut source)
         (lambda: (lambda: unmask, ))))))))  #91 (line in Coconut source)
     return IO.__pure__((queue, thread))  #94 (line in Coconut source)
 

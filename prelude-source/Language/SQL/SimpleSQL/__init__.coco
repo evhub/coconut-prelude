@@ -26,9 +26,8 @@ from prelude.Language.SQL.SimpleSQL.Parse import *  # NOQA (re-exported)
 from prelude.Language.SQL.SimpleSQL.Pretty import *  # NOQA (re-exported)
 from prelude.Language.SQL.SimpleSQL.Syntax import *  # NOQA (re-exported)
 
-__all__ = [
-    *_Dialect.__all__,
-    *_Parse.__all__,
-    *_Pretty.__all__,
-    *_Syntax.__all__,
-]
+__all__ = []
+__all__.extend(_Dialect.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parse.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Pretty.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Syntax.__all__)  # NOQA (re-exported; pyright reads this form)

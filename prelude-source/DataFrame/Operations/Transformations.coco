@@ -1,0 +1,189 @@
+"""
+DataFrame.Operations.Transformations: columns made from others.
+"""
+import typing as T
+from prelude.base.types import Either, Just, Nothing
+from prelude.DataFrame.Errors import DataFrameException, TypeMismatchException
+from prelude.DataFrame.Internal.Column import Column, columnTypeString, fromList
+from prelude.DataFrame.Internal.DataFrame import (
+    DataFrame,
+    insertColumn,
+    unsafeGetColumn,
+)
+from prelude.DataFrame.Internal.Expression import Col, Expr, NamedExpr, columnOf
+from prelude.DataFrame.Internal.Interpreter import interpret
+from prelude.DataFrame.Internal.Types import baseType, isNullable, nullable, typeName
+from prelude.DataFrame.Operations.Core import attempted
+from prelude.DataFrame.Operations.Statistics import applyStatisticTo
+
+
+def apply(f: T.Any -> T.Any, name: str, df: DataFrame) -> DataFrame =
+    """
+    apply :: (Columnable b, Columnable c) => (b -> c) -> Text -> DataFrame -> DataFrame
+    -- a function of each of a column's values. What's missing stays so; for a
+    --  function of Maybes, use derive and F.lift
+    """
+    insertColumn(name, _applied(f, unsafeGetColumn(name, df, "apply")), df)
+
+
+def _applied(f: T.Any -> T.Any, column: Column) -> Column =
+    fromList(
+        [x.__fmap__(f) for x in column.values] if isNullable(column.tp)
+        else map(f, column.values)
+    )
+
+
+def safeApply(
+    f: T.Any -> T.Any,
+    name: str,
+    df: DataFrame,
+) -> Either[DataFrameException, DataFrame] =
+    """
+    safeApply
+        :: (Columnable b, Columnable c)
+        => (b -> c) -> Text -> DataFrame -> Either DataFrameException DataFrame
+    """
+    attempted(() => apply(f, name, df))
+
+
+def applyMany(f: T.Any -> T.Any, names: str[], df: DataFrame) -> DataFrame =
+    """
+    applyMany
+        :: (Columnable b, Columnable c)
+        => (b -> c) -> [Text] -> DataFrame -> DataFrame
+    """
+    reduce((d, name) => apply(f, name, d), names, df)
+
+
+def applyInt(f: int -> T.Any, name: str, df: DataFrame) -> DataFrame =
+    """
+    applyInt, applyDouble :: Columnable b => (a -> b) -> Text -> DataFrame -> DataFrame
+    """
+    apply(f, name, df)
+
+
+def applyDouble(f: float -> T.Any, name: str, df: DataFrame) -> DataFrame =
+    apply(f, name, df)
+
+
+def applyWhere(
+    condition: T.Any -> bool,
+    filterColumn: str,
+    f: T.Any -> T.Any,
+    name: str,
+    df: DataFrame,
+) -> DataFrame =
+    """
+    applyWhere
+        :: (Columnable a, Columnable b)
+        => (a -> Bool) -> Text -> (b -> b) -> Text -> DataFrame -> DataFrame
+    -- a function of a column's values in the rows where another column's meet a
+    --  condition
+    """
+    insertColumn(
+        name,
+        fromList([
+            f(x) if condition(y) else x
+            for x, y in zip(
+                unsafeGetColumn(name, df, "applyWhere").values,
+                unsafeGetColumn(filterColumn, df, "applyWhere").values,
+            )
+        ]),
+        df,
+    )
+
+
+def applyAtIndex(
+    i: int,
+    f: T.Any -> T.Any,
+    name: str,
+    df: DataFrame,
+) -> DataFrame =
+    """
+    applyAtIndex
+        :: Columnable a => Int -> (a -> a) -> Text -> DataFrame -> DataFrame
+    """
+    insertColumn(
+        name,
+        fromList([
+            f(x) if j == i else x
+            for j, x in enumerate(unsafeGetColumn(name, df, "applyAtIndex").values)
+        ]),
+        df,
+    )
+
+
+def derive(name: str, expr: Expr, df: DataFrame) -> DataFrame =
+    """
+    derive :: Columnable a => Text -> Expr a -> DataFrame -> DataFrame
+    -- with a column of an expression's values
+    """
+    insertColumn(name, interpret(df, expr), df)
+
+
+def deriveWithExpr(name: str, expr: Expr, df: DataFrame) -> (Expr; DataFrame):
+    """
+    deriveWithExpr
+        :: Columnable a => Text -> Expr a -> DataFrame -> (Expr a, DataFrame)
+    -- also an expression for the new column
+    """
+    column = interpret(df, expr)
+    return (Col(name, column.tp), insertColumn(name, column, df))
+
+
+def deriveMany(exprs: NamedExpr[], df: DataFrame) -> DataFrame =
+    """
+    deriveMany :: [NamedExpr] -> DataFrame -> DataFrame
+    -- each of which can use the ones before it
+    """
+    reduce((d, named) => derive(named[0], named[1], d), exprs, df)
+
+
+def impute(expr: Expr, value: T.Any, df: DataFrame) -> DataFrame:
+    """
+    impute :: Columnable b => Expr (Maybe b) -> b -> DataFrame -> DataFrame
+    -- with a value wherever a column has none
+    """
+    name = columnOf(expr)
+    column = unsafeGetColumn(name, df, "impute")
+    if not isNullable(column.tp):
+        raise TypeMismatchException(
+            typeName(nullable(column.tp)),
+            columnTypeString(column),
+            Just(name),
+            Just("impute"),
+        )
+    return insertColumn(
+        name,
+        fromList(
+            [value if x `isinstance` Nothing else x.x for x in column.values],
+            baseType(column.tp),
+        ),
+        df,
+    )
+
+
+def imputeWith(f: Expr -> Expr, expr: Expr, df: DataFrame) -> DataFrame =
+    """
+    imputeWith
+        :: Columnable b
+        => (Expr b -> Expr b) -> Expr (Maybe b) -> DataFrame -> DataFrame
+    -- with a statistic of a column wherever it has no value: imputeWith(F.mean, …)
+    """
+    impute(expr, applyStatisticTo(f, columnOf(expr), df), df)
+
+
+__all__ = [
+    "apply",
+    "applyAtIndex",
+    "applyDouble",
+    "applyInt",
+    "applyMany",
+    "applyWhere",
+    "derive",
+    "deriveMany",
+    "deriveWithExpr",
+    "impute",
+    "imputeWith",
+    "safeApply",
+]

@@ -36,14 +36,14 @@ from prelude.Network.DNS.Utils import *  # NOQA (re-exported)
 
 
 __all__ = [
-    *_Lookup.__all__,
-    *_LookupRaw.__all__,
-    *_Resolver.__all__,
-    *_Types.__all__,
-    *_Utils.__all__,
     "decode",
     "decodeAt",
     "decodeMany",
     "decodeManyAt",
     "encode",
 ]
+__all__.extend(_Lookup.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LookupRaw.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Resolver.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Utils.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -191,6 +191,11 @@ def _path(states: LR0[], start: int, symbols: str[]) -> T.List[int] =
     [*scan((s, x) => states[s].gotos[x], symbols, start)]
 
 
+def _end_of(g: Grammar, start: int) -> str =
+    """What comes after all of a start: nothing, or anything that doesn't fit."""
+    ERROR if g.starts[start] in g.partial else EOF
+
+
 def lookaheads(g: Grammar, states: LR0[]) -> T.Mapping[(int; int), frozenset[str]] =
     """
     calcLookaheads :: Int -> [(Int, Lr0Item, NameSet)] -> Array Int [(Int, Lr0Item, NameSet)] -> Array Int [(Lr0Item, NameSet)]
@@ -208,10 +213,11 @@ def lookaheads(g: Grammar, states: LR0[]) -> T.Mapping[(int; int), frozenset[str
         moves = [
             (s, x) for s, state in enumerate(states) for x in state.gotos if x in by_name
         ]
-        end = ERROR if g.partial else EOF
         direct = {
             (s, x): frozenset(t for t in states[to].gotos if t not in by_name) | (
-                frozenset([end]) if s < len(g.starts) and x == g.starts[s] else fs{}
+                frozenset([_end_of(g, s)])
+                if s < len(g.starts) and x == g.starts[s]
+                else fs{}
             )
             for s, x in moves for to in [states[s].gotos[x]]
         }
@@ -298,13 +304,12 @@ def _row(
     genActionTable :: Grammar e -> ([Name] -> NameSet) -> [Lr1State] -> ActionTable
     """
     {t: cells[t] for t in terminals if t in cells} where:
-        end = ERROR if g.partial else EOF
         shifts = [
             (t, Cell(Shift(to), g.priorities.get(t[1:-1], No()), []))
             for t, to in state.gotos.items() if t[0] == "'" or t in (ERROR, CATCH)
         ]
         accepts = [
-            (end, Cell(Accept(), No(), []))
+            (_end_of(g, r), Cell(Accept(), No(), []))
             for r, dot in state.items if r < len(g.starts) and dot == 1
         ]
         reduces = [

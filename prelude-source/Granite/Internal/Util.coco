@@ -1,0 +1,204 @@
+"""
+Granite.Internal.Util: numbers and labels.
+"""
+
+import math
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Granite.Format import fixed
+
+#: eps :: Double
+eps = 1e-12
+
+
+def clamp(low: T.Any, high: T.Any, x: T.Any) -> T.Any =
+    """
+    clamp :: Ord a => a -> a -> a -> a
+    """
+    max(low, min(high, x))
+
+
+def minimum_(xs: float[]) -> float =
+    """
+    minimum' :: [Double] -> Double
+    """
+    min(xs, default=0)
+
+
+def maximum_(xs: float[]) -> float =
+    """
+    maximum' :: [Double] -> Double
+    """
+    max(xs, default=1)
+
+
+def mod_(a: float, m: float) -> float =
+    """
+    mod' :: Double -> Double -> Double
+    """
+    a - math.floor(a / m) * m
+
+
+def angleWithin(angle: float, start: float, end: float) -> bool =
+    """
+    angleWithin :: Double -> Double -> Double -> Bool
+    """
+    start <= angle <= end if end >= start else angle >= start or angle <= end
+
+
+def quartiles(xs: float[]) -> (float; float; float; float; float) =
+    """
+    quartiles :: [Double] -> (Double, Double, Double, Double, Double)
+    -- the least, the three quartiles, and the greatest (or just the mean, five
+    --  times, of fewer than five)
+    """
+    (
+        (
+            in_order[0],
+            in_order[n // 4],
+            in_order[n // 2],
+            in_order[3 * n // 4],
+            in_order[-1],
+        )
+        if n >= 5
+        else (mean, mean, mean, mean, mean)
+    ) where:
+        in_order = sorted(xs)
+        n = len(xs)
+        mean = sum(xs) / n if n else 0
+
+
+def normalize(xs: (str; float)[]) -> T.List[(str; float)] =
+    """
+    normalize :: [(Text, Double)] -> [(Text, Double)]
+    -- as parts of the whole
+    """
+    [(name, max(0, v / whole)) for name, v in xs] where:
+        whole = sum(abs(v) for _, v in xs) + 1e-12
+
+
+def wcswidth(text: str) -> int =
+    """
+    wcswidth :: Text -> Int
+    -- how many characters a terminal shows, without the codes for colors
+    """
+    sum(
+        len(part) if i == 0 else len(part.partition("m")[2])
+        for i, part in enumerate(text.split("\x1b["))
+    )
+
+
+def ellipsisize(most: int, label: str) -> str =
+    """
+    ellipsisize :: Int -> Text -> Text
+    """
+    (
+        ""
+        if most <= 0
+        else label[: most - 1] + "…"
+        if wcswidth(label) > most
+        else label
+    )
+
+
+# how wide a character is, on average, by the size of the font
+_ASPECT = 0.6
+
+
+def estLabelWidthPx(fontSize: float, text: str) -> float =
+    """
+    estLabelWidthPx :: Double -> Text -> Double
+    """
+    wcswidth(text) * fontSize * _ASPECT
+
+
+def estMaxGlyphs(fontSize: float, limit: float) -> int =
+    """
+    estMaxGlyphs :: Double -> Double -> Int
+    """
+    math.floor(limit / (fontSize * _ASPECT))
+
+
+def truncatePx(fontSize: float, limit: float, full: str) -> (str; Maybe[str]) =
+    """
+    truncatePx :: Double -> Double -> Text -> (Text, Maybe Text)
+    -- and the whole text, if it isn't all there
+    """
+    (
+        (full, nothing)
+        if estLabelWidthPx(fontSize, full) <= limit
+        else (ellipsisize(max(1, estMaxGlyphs(fontSize, limit)), full), Just(full))
+    )
+
+
+def justifyRight(n: int, s: str) -> str =
+    """
+    justifyRight :: Int -> Text -> Text
+    """
+    " " * (n - wcswidth(s)) + s
+
+
+def showD(d: float) -> str =
+    """
+    showD :: Double -> Text
+    -- a whole number, or one with two decimals
+    """
+    str(round(d)) if d == round(d) else fixed(2, d)
+
+
+def escXml(text: str) -> str =
+    """
+    escXml :: Text -> Text
+    """
+    (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+def ticks1D(
+    screenLen: int,
+    want: int,
+    bounds: (float; float),
+    invertY: bool,
+) -> T.List[(int; float)] =
+    """
+    ticks1D :: Int -> Int -> (Double, Double) -> Bool -> [(Int, Double)]
+    -- where ticks are on a screen, and their values, with at most one at a place
+    """
+    sorted(
+        {
+            tick[0]: tick for tick in reversed([_tick(k / (n - 1)) for k in range(n)])
+        }.values()
+    ) where:
+        n = max(2, want)
+        low, high = bounds
+
+        def _tick(t: float) -> (int; float) = (
+            round(t * max(0, screenLen - 1)),
+            high - t * (high - low) if invertY else low + t * (high - low),
+        )
+
+
+__all__ = [
+    "angleWithin",
+    "clamp",
+    "ellipsisize",
+    "eps",
+    "escXml",
+    "estLabelWidthPx",
+    "estMaxGlyphs",
+    "justifyRight",
+    "maximum_",
+    "minimum_",
+    "mod_",
+    "normalize",
+    "quartiles",
+    "showD",
+    "ticks1D",
+    "truncatePx",
+    "wcswidth",
+]

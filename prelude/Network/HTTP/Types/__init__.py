@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2dc9ad7
+# __coconut_hash__ = 0xc6c94287
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -120,10 +120,10 @@ from prelude.Network.HTTP.Types.Version import *  # type: ignore  # NOQA (re-exp
 _coconut_star_import_5.finish()  # type: ignore  # NOQA (re-exported)  #21 (line in Coconut source)
 
 
-__all__ = [  #24 (line in Coconut source)
-    *_Method.__all__,  #25 (line in Coconut source)
-    *_Version.__all__,  #26 (line in Coconut source)
-    *_Status.__all__,  #27 (line in Coconut source)
-    *_Header.__all__,  #28 (line in Coconut source)
-    *_URI.__all__,  #29 (line in Coconut source)
-    *_QueryLike.__all__]  #30 (line in Coconut source)
+__all__ = []  #24 (line in Coconut source)
+__all__.extend(_Method.__all__)  # NOQA (re-exported; pyright reads this form)  #25 (line in Coconut source)
+__all__.extend(_Version.__all__)  # NOQA (re-exported; pyright reads this form)  #26 (line in Coconut source)
+__all__.extend(_Status.__all__)  # NOQA (re-exported; pyright reads this form)  #27 (line in Coconut source)
+__all__.extend(_Header.__all__)  # NOQA (re-exported; pyright reads this form)  #28 (line in Coconut source)
+__all__.extend(_URI.__all__)  # NOQA (re-exported; pyright reads this form)  #29 (line in Coconut source)
+__all__.extend(_QueryLike.__all__)  # NOQA (re-exported; pyright reads this form)  #30 (line in Coconut source)

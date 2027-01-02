@@ -24,8 +24,8 @@ from prelude.Codec.Xlsx.Parser import *  # NOQA (re-exported)
 from prelude.Codec.Xlsx.Writer import fromXlsx
 
 __all__ = [
-    *_Types.__all__,
-    *_Parser.__all__,
-    *_Lens.__all__,
     "fromXlsx",
 ]
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parser.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Lens.__all__)  # NOQA (re-exported; pyright reads this form)

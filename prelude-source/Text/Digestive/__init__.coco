@@ -22,4 +22,8 @@ from prelude.Text.Digestive.Ref import *  # NOQA (re-exported)
 from prelude.Text.Digestive.Types import *  # NOQA (re-exported)
 from prelude.Text.Digestive.View import *  # NOQA (re-exported)
 
-__all__ = [*_Form.__all__, *_Ref.__all__, *_Types.__all__, *_View.__all__]
+__all__ = []
+__all__.extend(_Form.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Ref.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_View.__all__)  # NOQA (re-exported; pyright reads this form)

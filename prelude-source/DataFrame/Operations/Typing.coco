@@ -1,0 +1,192 @@
+"""
+DataFrame.Operations.Typing: finding out what type a column of text has.
+"""
+import typing as T
+from prelude.base.types import Either as _Either
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Time.Calendar import Day
+from prelude.DataFrame.Internal.Column import Column, ensureNullable, fromList
+from prelude.DataFrame.Internal.DataFrame import DataFrame
+from prelude.DataFrame.Internal.Parsing import (
+    isNullish,
+    parseTimeOpt,
+    readBool,
+    readDouble,
+    readInt,
+)
+from prelude.DataFrame.Internal.Types import baseType, nullable
+
+
+union SafeReadMode:
+    """
+    data SafeReadMode = NoSafeRead | MaybeRead | EitherRead
+    -- whether what's missing makes a column one of Maybes; or whether any column is
+    --  one of Maybes; or of Eithers, with the text that couldn't be read on the left
+    """
+    data NoSafeRead()
+    data MaybeRead()
+    data EitherRead()
+
+
+data ParseOptions(
+    missingValues: str[] = (),
+    sampleSize: int = 100,
+    parseSafe: SafeReadMode = MaybeRead(),
+    parseSafeOverrides: (str; SafeReadMode)[] = (),
+    parseDateFormat: str = "%Y-%m-%d",
+):
+    """
+    data ParseOptions
+    """
+
+
+defaultParseOptions: ParseOptions = ParseOptions()
+
+
+def effectiveSafeRead(
+    default: SafeReadMode,
+    overrides: (str; SafeReadMode)[],
+    name: str,
+) -> SafeReadMode =
+    """
+    effectiveSafeRead
+        :: SafeReadMode -> [(Text, SafeReadMode)] -> Text -> SafeReadMode
+    """
+    dict(overrides).get(name, default)
+
+
+def parseDefaults(options: ParseOptions, df: DataFrame) -> DataFrame =
+    """
+    parseDefaults :: ParseOptions -> DataFrame -> DataFrame
+    -- with columns of text as what that looks like
+    """
+    df._replace(columns=frozendict([
+        (
+            name,
+            parseDefault(
+                options._replace(
+                    parseSafe=effectiveSafeRead(
+                        options.parseSafe, options.parseSafeOverrides, name
+                    )
+                ),
+                column,
+            ),
+        )
+        for name, column in df.columns.items()
+    ]))
+
+
+def parseDefault(options: ParseOptions, column: Column) -> Column =
+    """
+    parseDefault :: ParseOptions -> Column -> Column
+    """
+    (
+        parseTexts(
+            options,
+            [
+                fromMaybe("", x) if x `isinstance` (Just, Nothing) else x
+                for x in column.values
+            ],
+        )
+        if baseType(column.tp) is str else column
+    )
+
+
+def parseTexts(options: ParseOptions, texts: str[]) -> Column =
+    """
+    parseFromExamples :: ParseOptions -> Vector Text -> Column
+    -- the type is the first of Bool, Int, Double, and Day that all of a sample can be
+    --  read as; if that isn't true of the rest, it's a column of text
+    """
+    parseCells(
+        options,
+        (x => not x) if options.parseSafe `isinstance` NoSafeRead
+        else (x => isNullish(x) or x in options.missingValues),
+        texts,
+    )
+
+
+def parseCells(
+    options: ParseOptions,
+    is_missing: str -> bool,
+    texts: str[],
+) -> Column:
+    """What parseTexts does, where a function says which texts stand for nothing."""
+    readers: (T.Any; str -> Maybe[T.Any])[] = [
+        (bool, readBool),
+        (int, readInt),
+        (float, readDouble),
+        (Day, parseTimeOpt$(options.parseDateFormat)),
+    ]
+    sample = [x for x in texts[: options.sampleSize] if not is_missing(x)]
+    fitting = [
+        reader for reader in readers
+        if sample and all(reader[1](x) `isinstance` Just for x in sample)
+    ]
+    if options.parseSafe `isinstance` EitherRead:
+        return _eithers(fitting, texts)
+    candidates = readers if not sample else fitting[:1]
+    # (whole numbers can be followed by others)
+    tried = [*candidates, *([readers[2]] if candidates[:1] == [readers[1]] else [])]
+    found = next(
+        (
+            column
+            for column in (_read_as(r, is_missing, texts) for r in tried)
+            if column is not None
+        ),
+        None,
+    ) if any(not is_missing(x) for x in texts) else None
+    result = found if found is not None else _as_text(is_missing, texts)
+    return ensureNullable(result) if options.parseSafe `isinstance` MaybeRead else result
+
+
+def _read_as(
+    reader: (T.Any; str -> Maybe[T.Any]),
+    is_missing: str -> bool,
+    texts: str[],
+) -> Column?:
+    """The column of this type, if everything can be read."""
+    tp, read = reader
+    cells: T.List[T.Any] = [None if is_missing(x) else read(x) for x in texts]
+    if any(x `isinstance` Nothing for x in cells):
+        return None
+    return (
+        fromList([nothing if x is None else x for x in cells], nullable(tp))
+        if None in cells else fromList([x.x for x in cells if x is not None], tp)
+    )
+
+
+def _as_text(is_missing: str -> bool, texts: str[]) -> Column = (
+    fromList([nothing if is_missing(x) else Just(x) for x in texts], Maybe[str])
+    if not texts or any(map(is_missing, texts)) else fromList(texts, str)
+)
+
+
+def _eithers(
+    fitting: (T.Any; str -> Maybe[T.Any])[],
+    texts: str[],
+) -> Column:
+    tp, read = fitting[0] if fitting else (str, x => Just(x) if x else nothing)
+    return fromList(
+        [
+            Right(found.x) if (found := read(x)) `isinstance` Just else Left(x)
+            for x in texts
+        ],
+        T.cast(T.Any, _Either)[str, tp],
+    )
+
+
+__all__ = [
+    "defaultParseOptions",
+    "effectiveSafeRead",
+    "EitherRead",
+    "MaybeRead",
+    "NoSafeRead",
+    "parseCells",
+    "parseDefault",
+    "parseDefaults",
+    "ParseOptions",
+    "parseTexts",
+    "SafeReadMode",
+]

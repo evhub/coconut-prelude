@@ -1,0 +1,159 @@
+"""
+DataFrame.Display.Format: how numbers are written in data frames.
+
+formatDouble(Fixed(2), 3.14159)  # "3.14"
+formatDouble(MixedFraction(8), 1.75)  # "1 3/4"
+formatInteger(IntThousands(","), 1234567)  # "1,234,567"
+"""
+import math as _math
+from fractions import Fraction as _Ratio
+from prelude.base.show import show
+from prelude.base.types import Just
+from prelude.Numeric import showEFloat, showFFloat
+
+
+union FloatFormat:
+    """
+    data FloatFormat
+        = DefaultFloat | Fixed Int | Scientific Int | Significant Int | Percent Int
+        | Fraction Int | MixedFraction Int | WithThousands Char FloatFormat
+        | CustomFloat (Double -> Text)
+    -- Fraction's and MixedFraction's numbers are the biggest denominator
+    """
+    data DefaultFloat()
+    data Fixed(digits: int)
+    data Scientific(digits: int)
+    data Significant(digits: int)
+    data Percent(digits: int)
+    data Fraction(maxDenominator: int)
+    data MixedFraction(maxDenominator: int)
+    data WithThousands(separator: str, inner: FloatFormat)
+    data CustomFloat(function: float -> str)
+
+
+union IntFormat:
+    """
+    data IntFormat = DefaultInt | IntThousands Char | CustomInt (Integer -> Text)
+    """
+    data DefaultInt()
+    data IntThousands(separator: str)
+    data CustomInt(function: int -> str)
+
+
+def formatDouble(fmt: FloatFormat, x: float) -> str =
+    """
+    formatDouble :: FloatFormat -> Double -> Text
+    """
+    (
+        fmt.function(x) if fmt `isinstance` CustomFloat
+        else "NaN" if _math.isnan(x)
+        else ("-Infinity" if x < 0 else "Infinity") if _math.isinf(x)
+        else _format_finite(fmt, x if x else 0.0)
+    )
+
+
+case def _format_finite:
+    type(fmt: FloatFormat, x: float) -> str
+    case(DefaultFloat(), x) = show(float(x))
+    case(Fixed(n), x) = showFFloat(Just(max(0, n)), x)("")
+    case(Scientific(n), x) = showEFloat(Just(max(0, n)), x)("")
+    case(Significant(n), x) = _significant(max(1, n), x)
+    case(Percent(n), x) = showFFloat(Just(max(0, n)), x * 100)("%")
+    case(Fraction(n), x) = _fraction(*bestRational(n, x))
+    case(MixedFraction(n), x) = _mixed_fraction(*bestRational(n, x))
+    case(WithThousands(separator, inner), x) =
+        _thousands_in_number(separator, formatDouble(inner, x))
+    case(CustomFloat(function), x) = function(x)
+
+
+case def formatInteger:
+    """
+    formatInteger :: IntFormat -> Integer -> Text
+    """
+    type(fmt: IntFormat, n: int) -> str
+    case(DefaultInt(), n) = str(n)
+    case(IntThousands(separator), n) = addThousandsSep(separator, str(n))
+    case(CustomInt(function), n) = function(n)
+
+
+def addThousandsSep(separator: str, digits: str) -> str =
+    """
+    addThousandsSep :: Char -> Text -> Text
+    """
+    (
+        "-" + _group_digits(separator, digits[1:]) if digits.startswith("-")
+        else _group_digits(separator, digits)
+    )
+
+
+def _group_digits(separator: str, digits: str) -> str:
+    first = len(digits) % 3
+    groups = [digits[i : i + 3] for i in range(first, len(digits), 3)]
+    return separator.join(([digits[:first]] if first else []) + groups)
+
+
+def _thousands_in_number(separator: str, text: str) -> str:
+    """Separators in the whole part of a number that's written out."""
+    unsigned = text.removeprefix("-")
+    whole = "".join(takewhile(.isdigit(), unsigned))
+    return text if not whole else (
+        "-" * text.startswith("-")
+        + _group_digits(separator, whole)
+        + unsigned[len(whole) :]
+    )
+
+
+def _significant(n: int, x: float) -> str:
+    if not x:
+        return "0"
+    exponent = _math.floor(_math.log10(abs(x)))
+    if -4 <= exponent < n:
+        return _without_zeros(showFFloat(Just(max(0, n - 1 - exponent)), x)(""))
+    mantissa, _, power = showEFloat(Just(max(0, n - 1)), x)("").partition("e")
+    return _without_zeros(mantissa) + "e" + power
+
+
+def _without_zeros(text: str) -> str =
+    text.rstrip("0").removesuffix(".") if "." in text else text
+
+
+def bestRational(maxDenominator: int, x: float) -> (int; int):
+    """
+    bestRational :: Int -> Double -> (Integer, Integer)
+    -- the closest fraction whose denominator is at most this
+    """
+    best = _Ratio(x).limit_denominator(max(1, maxDenominator))
+    return best.numerator, best.denominator
+
+
+def _fraction(n: int, d: int) -> str = str(n) if d == 1 else f"{n}/{d}"
+
+
+def _mixed_fraction(n: int, d: int) -> str:
+    whole, rest = divmod(abs(n), d)
+    parts = ([str(whole)] if whole or not rest else []) + (
+        [f"{rest}/{d}"] if rest else []
+    )
+    return "-" * (n < 0) + " ".join(parts)
+
+
+__all__ = [
+    "addThousandsSep",
+    "bestRational",
+    "CustomFloat",
+    "CustomInt",
+    "DefaultFloat",
+    "DefaultInt",
+    "Fixed",
+    "FloatFormat",
+    "formatDouble",
+    "formatInteger",
+    "Fraction",
+    "IntFormat",
+    "IntThousands",
+    "MixedFraction",
+    "Percent",
+    "Scientific",
+    "Significant",
+    "WithThousands",
+]

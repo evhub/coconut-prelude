@@ -77,12 +77,13 @@ data Grammar(
     productions: Production[],
     starts: str[],
     tokens: str[],
-    partial: bool,
+    partial: str[],
     priorities: T.Mapping[str, Priority],
 ):
     """
     data Grammar e = Grammar {productions, lookupProdNo, token_specs, terminals, non_terminals, starts, priorities, ...}
-    -- its first productions are for the starts, with names of their own
+    -- its first productions are for the starts, with names of their own, and
+    --  partial has the starts that end where nothing more fits
     """
 
     def nonterminals(self) -> T.List[str] =
@@ -265,7 +266,7 @@ def toGrammar(
     rules: T.Mapping[str, T.Any],
     starts: str[],
     precedence: Precedence[],
-    partial: bool,
+    partial: bool | str[],
 ) -> Grammar =
     """
     mangler :: FilePath -> AbsSyn String -> Either [String] (Grammar, Directives)
@@ -286,7 +287,7 @@ def toGrammar(
         ],
         firsts,
         known + [s for s in quoted if s not in known],
-        partial,
+        ([*firsts] if partial else []) if partial `isinstance` bool else partial,
         levels,
     ) where:
         read = [_read_rule(name, alternatives) for name, alternatives in rules.items()]

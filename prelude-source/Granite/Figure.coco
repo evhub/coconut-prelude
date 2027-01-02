@@ -1,0 +1,149 @@
+"""
+Granite.Figure: charts beside and above each other.
+"""
+
+from itertools import accumulate
+import math
+import typing as T
+
+from prelude.Granite.Render.Pipeline import chartToScene
+from prelude.Granite.Render.Scene import MTranslate, Scene, pxPerChar, pxPerLine
+import prelude.Granite.Render.Svg as _Svg
+import prelude.Granite.Render.Terminal as _Terminal
+from prelude.Granite.Spec import Chart, SizeResponsive
+
+
+union Figure:
+    """
+    data Figure = Single Chart | Beside [Figure] | Above [Figure]
+    """
+
+    data Single(chart: Chart)
+    data Beside(figures: Figure[])
+    data Above(figures: Figure[])
+
+
+def single(chart: Chart) -> Figure =
+    """
+    single :: Chart -> Figure
+    """
+    Single(chart)
+
+
+def hconcat(figures: Figure[]) -> Figure =
+    """
+    hconcat :: [Figure] -> Figure
+    """
+    (
+        figures[0]
+        if len(figures) == 1
+        else Beside(
+            [g for f in figures for g in (f.figures if f `isinstance` Beside else [f])]
+        )
+    )
+
+
+def vconcat(figures: Figure[]) -> Figure =
+    """
+    vconcat :: [Figure] -> Figure
+    """
+    (
+        figures[0]
+        if len(figures) == 1
+        else Above(
+            [g for f in figures for g in (f.figures if f `isinstance` Above else [f])]
+        )
+    )
+
+
+def beside(a: Figure, b: Figure) -> Figure =
+    """
+    beside :: Figure -> Figure -> Figure
+    """
+    hconcat([a, b])
+
+
+def above(a: Figure, b: Figure) -> Figure =
+    """
+    above :: Figure -> Figure -> Figure
+    """
+    vconcat([a, b])
+
+
+case def figureToScene:
+    """
+    figureToScene :: Figure -> Scene
+    """
+    type(figure: Figure) -> Scene
+    case(Single(chart)) = chartToScene(chart)
+    case(Beside(figures)) =
+        Scene(
+            width,
+            max((s.sceneHeight for s in scenes), default=0),
+            [MTranslate(x, 0, s.sceneMarks) for x, s in zip(starts, scenes)],
+        ) where:
+            scenes = list(map(figureToScene, figures))
+            starts, width = _along(
+                pxPerChar, 2 * pxPerChar, [s.sceneWidth for s in scenes]
+            )
+    case(Above(figures)) =
+        Scene(
+            max((s.sceneWidth for s in scenes), default=0),
+            height,
+            [MTranslate(0, y, s.sceneMarks) for y, s in zip(starts, scenes)],
+        ) where:
+            scenes = list(map(figureToScene, figures))
+            starts, height = _along(
+                pxPerLine, pxPerLine, [s.sceneHeight for s in scenes]
+            )
+
+
+def _along(step: float, gap: float, lengths: float[]) -> (float[]; float) =
+    """Where each starts, in whole characters, and how long they are together."""
+    (starts, max(0, starts[-1] - gap)) where:
+        starts = list(
+            accumulate(
+                [0, *(step * math.ceil(length / step) + gap for length in lengths)]
+            )
+        )
+
+
+def renderFigureSvg(figure: Figure) -> str =
+    """
+    renderFigureSvg :: Figure -> Text
+    """
+    figureToScene(figure) |> (
+        _Svg.renderSceneResponsive
+        if all(c.chartSize `isinstance` SizeResponsive for c in _charts(figure))
+        else _Svg.renderScene
+    )
+
+
+def renderFigureTerminal(figure: Figure) -> str =
+    """
+    renderFigureTerminal :: Figure -> Text
+    """
+    _Terminal.renderScene(figureToScene(figure))
+
+
+case def _charts:
+    type(figure: Figure) -> T.List[Chart]
+    case(Single(chart)) = [chart]
+    case(Beside(figures)) = [c for f in figures for c in _charts(f)]
+    case(Above(figures)) = [c for f in figures for c in _charts(f)]
+
+
+__all__ = [
+    "above",
+    "Above",
+    "Beside",
+    "beside",
+    "Figure",
+    "figureToScene",
+    "hconcat",
+    "renderFigureSvg",
+    "renderFigureTerminal",
+    "single",
+    "Single",
+    "vconcat",
+]

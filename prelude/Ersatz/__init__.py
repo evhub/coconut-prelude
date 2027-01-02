@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b9e0588
+# __coconut_hash__ = 0xcd816599
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Ersatz/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -48,7 +48,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -158,13 +158,13 @@ from prelude.Ersatz.Variable import *  # NOQA (re-exported)  #53 (line in Coconu
 _coconut_star_import_8.finish()  # NOQA (re-exported)  #53 (line in Coconut source)
 
 
-__all__ = [  #56 (line in Coconut source)
-    *_Bit.__all__,  #57 (line in Coconut source)
-    *_Bits.__all__,  #58 (line in Coconut source)
-    *_Codec.__all__,  #59 (line in Coconut source)
-    *_Equatable.__all__,  #60 (line in Coconut source)
-    *_Orderable.__all__,  #61 (line in Coconut source)
-    *_Problem.__all__,  #62 (line in Coconut source)
-    *_Solution.__all__,  #63 (line in Coconut source)
-    *_Solver.__all__,  #64 (line in Coconut source)
-    *_Variable.__all__]  #65 (line in Coconut source)
+__all__ = []  #56 (line in Coconut source)
+__all__.extend(_Bit.__all__)  # NOQA (re-exported; pyright reads this form)  #57 (line in Coconut source)
+__all__.extend(_Bits.__all__)  # NOQA (re-exported; pyright reads this form)  #58 (line in Coconut source)
+__all__.extend(_Codec.__all__)  # NOQA (re-exported; pyright reads this form)  #59 (line in Coconut source)
+__all__.extend(_Equatable.__all__)  # NOQA (re-exported; pyright reads this form)  #60 (line in Coconut source)
+__all__.extend(_Orderable.__all__)  # NOQA (re-exported; pyright reads this form)  #61 (line in Coconut source)
+__all__.extend(_Problem.__all__)  # NOQA (re-exported; pyright reads this form)  #62 (line in Coconut source)
+__all__.extend(_Solution.__all__)  # NOQA (re-exported; pyright reads this form)  #63 (line in Coconut source)
+__all__.extend(_Solver.__all__)  # NOQA (re-exported; pyright reads this form)  #64 (line in Coconut source)
+__all__.extend(_Variable.__all__)  # NOQA (re-exported; pyright reads this form)  #65 (line in Coconut source)

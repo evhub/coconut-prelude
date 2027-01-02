@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7676450d
+# __coconut_hash__ = 0xefde1856
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Database/Persist/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -821,11 +821,11 @@ def _insert_all(  #432 (line in Coconut source)
     ending: _coconut.typing.Callable[[SqlBackend], str]=const("")  #436 (line in Coconut source)
     ) -> SqlPersistT[Unit]:  #437 (line in Coconut source)
     """Several rows of the same table, in as few statements as there can be, each with ending after it."""  #438 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #439 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #439 (line in Coconut source)
         if TYPE_CHECKING:  #439 (line in Coconut source)
             conn = _coconut.typing.cast(_coconut.typing.Any, None)  #439 (line in Coconut source)
         else:  #439 (line in Coconut source)
-            try: conn = _coconut_lambda_locals_0['conn'] if 'conn' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #439 (line in Coconut source)
+            try: conn = _coconut_lambda_refs_0()[0]()  #439 (line in Coconut source)
             except _coconut.NameError: pass  #439 (line in Coconut source)
         @_coconut_tco  #439 (line in Coconut source)
         def _coconut_lambda_1(chunk: T.Any):  #441 (line in Coconut source)
@@ -842,7 +842,7 @@ def _insert_all(  #432 (line in Coconut source)
         return _coconut_lambda_1  #439 (line in Coconut source)
     return _coconut_tail_call_of(withBackend)(lambda conn: (  #439 (line in Coconut source)
         mapM_(  #440 (line in Coconut source)
-            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))),  #441 (line in Coconut source)
+            (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: conn, )))),  #441 (line in Coconut source)
             _chunks(_rows_at_once(conn, len(fields)), rows))))  #446 (line in Coconut source)
 
 
@@ -1592,11 +1592,11 @@ def putMany(records: _coconut.typing.Sequence[_coconut_typevar_R_45]) -> SqlPers
     putMany :: [record] -> ReaderT backend m ()
     -- inserts each record, or replaces the row that has one of its unique keys
     """  #852 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #853 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #853 (line in Coconut source)
         if TYPE_CHECKING:  #853 (line in Coconut source)
             conn = _coconut.typing.cast(_coconut.typing.Any, None)  #853 (line in Coconut source)
         else:  #853 (line in Coconut source)
-            try: conn = _coconut_lambda_locals_1['conn'] if 'conn' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #853 (line in Coconut source)
+            try: conn = _coconut_lambda_refs_1()[0]()  #853 (line in Coconut source)
             except _coconut.NameError: pass  #853 (line in Coconut source)
         if TYPE_CHECKING:  #853 (line in Coconut source)
             _coconut_lambda_5 = (  #855 (line in Coconut source)
@@ -1640,7 +1640,7 @@ def putMany(records: _coconut.typing.Sequence[_coconut_typevar_R_45]) -> SqlPers
             _put_all(entity, group)  #855 (line in Coconut source)
             if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1  #856 (line in Coconut source)
             else mapM_(_put_one, group))) for  #857 (line in Coconut source)
-        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))))  #854 (line in Coconut source)
+        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: conn, )))))  #854 (line in Coconut source)
         , _same_type(records))))  #858 (line in Coconut source)
 
 

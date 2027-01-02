@@ -12,4 +12,6 @@ from prelude.Crypto.JOSE.JWK.Store import *  # NOQA (re-exported)
 from prelude.Crypto.JOSE.JWS import *  # NOQA (re-exported)
 
 
-__all__ = [*_JWS.__all__, *_Store.__all__]
+__all__ = []
+__all__.extend(_JWS.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Store.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,126 @@
+"""
+Granite.Internal.Types: what the quick charts take: how big they are, and what's
+around them.
+"""
+
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Granite.Color import Color, paletteColors
+from prelude.Granite.Format import shortly
+from prelude.Granite.Internal.Util import maximum_, minimum_
+
+
+union LegendPos:
+    """
+    data LegendPos = LegendRight | LegendBottom | LegendNone
+    """
+
+    data LegendRight()
+    data LegendBottom()
+    data LegendNone()
+
+
+data AxisEnv(domain: (float; float), tickIndex: int, tickCount: int):
+    """
+    data AxisEnv = AxisEnv { domain :: (Double, Double), tickIndex, tickCount :: Int }
+    -- an axis, and which of its ticks is being labeled
+    """
+
+    __record_syntax__ = True
+
+
+#: type LabelFormatter = AxisEnv -> Int -> Double -> Text
+#: -- a label of about so many characters
+type LabelFormatter = (AxisEnv, int, float) -> str
+
+
+def fmt(_env: AxisEnv, _width: int, v: float) -> str =
+    """
+    fmt :: LabelFormatter
+    """
+    shortly(v)
+
+
+data Plot(
+    widthChars: int = 60,
+    heightChars: int = 20,
+    leftMargin: int = 6,
+    bottomMargin: int = 2,
+    titleMargin: int = 1,
+    xBounds: (Maybe[float]; Maybe[float]) = (nothing, nothing),
+    yBounds: (Maybe[float]; Maybe[float]) = (nothing, nothing),
+    plotTitle: str = "",
+    legendPos: LegendPos = LegendRight(),
+    colorPalette: Color[] = paletteColors,
+    xFormatter: LabelFormatter = fmt,
+    yFormatter: LabelFormatter = fmt,
+    xNumTicks: int = 3,
+    yNumTicks: int = 3,
+):
+    """
+    data Plot = Plot
+      { widthChars, heightChars, leftMargin, bottomMargin, titleMargin :: Int
+      , xBounds, yBounds :: (Maybe Double, Maybe Double), plotTitle :: Text, legendPos :: LegendPos
+      , colorPalette :: [Color], xFormatter, yFormatter :: LabelFormatter, xNumTicks, yNumTicks :: Int }
+    """
+
+
+#: defPlot :: Plot
+defPlot = Plot()
+
+
+def series[A](name: str, points: A) -> (str; A) =
+    """
+    series :: Text -> [(Double, Double)] -> (Text, [(Double, Double)])
+    """
+    (name, points)
+
+
+data Bins(nBins: int, lo: float, hi: float):
+    """
+    data Bins = Bins { nBins :: Int, lo, hi :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+def bins(n: int, a: float, b: float) -> Bins =
+    """
+    bins :: Int -> Double -> Double -> Bins
+    -- so many between two numbers
+    """
+    Bins(max(1, n), min(a, b), max(a, b))
+
+
+def boundsXY(plot: Plot, points: (float; float)[]) -> (float; float; float; float) =
+    """
+    boundsXY :: Plot -> [(Double, Double)] -> (Double, Double, Double, Double)
+    -- from the plot, or else with a little room around the points
+    """
+    (
+        *_bounds(plot.xBounds, [x for x, _ in points]),
+        *_bounds(plot.yBounds, [y for _, y in points]),
+    )
+
+
+def _bounds(chosen: (Maybe[float]; Maybe[float]), vs: float[]) -> (float; float) =
+    (fromMaybe(low - room, chosen[0]), fromMaybe(high + room, chosen[1])) where:
+        low, high = minimum_(vs), maximum_(vs)
+        room = (high - low) * 0.05 + 1e-9
+
+
+__all__ = [
+    "AxisEnv",
+    "Bins",
+    "bins",
+    "boundsXY",
+    "defPlot",
+    "fmt",
+    "LabelFormatter",
+    "LegendBottom",
+    "LegendNone",
+    "LegendPos",
+    "LegendRight",
+    "Plot",
+    "series",
+]

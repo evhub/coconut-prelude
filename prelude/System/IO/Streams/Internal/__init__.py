@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52c689a2
+# __coconut_hash__ = 0x14bd7fd4
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/System/IO/Streams/Internal/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -741,13 +741,13 @@ def fromGenerator(generator: Generator[_coconut_typevar_R_2, T.Any]) -> IO[Input
     fromGenerator :: Generator r a -> IO (InputStream r)
     -- runs only as far as what's read from it needs
     """  #295 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #296 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #296 (line in Coconut source)
         if TYPE_CHECKING:  #296 (line in Coconut source)
             gen = ref = _coconut.typing.cast(_coconut.typing.Any, None)  #297 (line in Coconut source)
         else:  #296 (line in Coconut source)
-            try: gen = _coconut_lambda_locals_0['gen'] if 'gen' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #296 (line in Coconut source)
+            try: gen = _coconut_lambda_refs_0()[0]()  #296 (line in Coconut source)
             except _coconut.NameError: pass  #296 (line in Coconut source)
-            try: ref = _coconut_lambda_locals_0['ref'] if 'ref' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #296 (line in Coconut source)
+            try: ref = _coconut_lambda_refs_0()[1]()  #296 (line in Coconut source)
             except _coconut.NameError: pass  #296 (line in Coconut source)
         if TYPE_CHECKING:  #296 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((bind)(writeIORef(ref, rest), (lambda _: pure(Just(x))))) for [x, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #298 (line in Coconut source)
@@ -781,7 +781,7 @@ def fromGenerator(generator: Generator[_coconut_typevar_R_2, T.Any]) -> IO[Input
         return _coconut_lambda_1  #296 (line in Coconut source)
     return _coconut_tail_call_of(newIORef(_asGenerator(generator)).__bind__)(lambda ref: makeInputStream(  #296 (line in Coconut source)
         readIORef(ref).__bind__(lambda gen: gen.runGenerator.__bind__(_coconut_lambda_partial(either,  #297 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([((bind)(writeIORef(ref, rest), (lambda _: pure(Just(x))))) for [x, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #298 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([((bind)(writeIORef(ref, rest), (lambda _: pure(Just(x))))) for [x, rest] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or  #298 (line in Coconut source)
         (lambda: (lambda: gen, lambda: ref, ))))),  #297 (line in Coconut source)
             lambda _: pure(nothing))))))  #299 (line in Coconut source)
 

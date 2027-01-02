@@ -1,0 +1,924 @@
+"""
+Granite.Render.Pipeline: from a chart to a scene: statistics, positions, scales, and
+then the marks of each layer, in each panel.
+"""
+
+import math
+import typing as T
+
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Granite.Color import (
+    Black,
+    Blue,
+    BrightBlack,
+    BrightBlue,
+    BrightCyan,
+    BrightGreen,
+    BrightRed,
+    BrightYellow,
+    Color,
+    Default,
+)
+from prelude.Granite.Data.Frame import (
+    ColCat,
+    DataFrame,
+    columnAsNum,
+    columnAsText,
+    filterByRows,
+    lookupColumn,
+    textOr,
+)
+from prelude.Granite.Internal.Util import truncatePx
+from prelude.Granite.Position import applyPosition, places
+from prelude.Granite.Render.Chrome import (
+    AxisLayout,
+    Margins,
+    PlotBox,
+    XLabelMode,
+    axesMarks,
+    axisLayout,
+    computePlotBox,
+    domainLabels,
+    exactColor,
+    legendMarks,
+    polarPlace,
+    titleMarks,
+    xModeNoRotate,
+)
+from prelude.Granite.Render.Scene import (
+    AnchorMiddle,
+    Mark,
+    MArc,
+    MCircle,
+    MPolygon,
+    MPolyline,
+    MRect,
+    MText,
+    Point,
+    Rect,
+    Scene,
+    Style,
+    TextStyle,
+)
+import prelude.Granite.Render.Svg as _Svg
+import prelude.Granite.Render.Terminal as _Terminal
+from prelude.Granite.Scale import TrainedScale, train
+from prelude.Granite.Spec import (
+    Chart,
+    ColorSpec,
+    ColumnRef,
+    Coord,
+    CoordCartesian,
+    CoordFlip,
+    CoordPolar,
+    Facet,
+    FacetGrid,
+    FacetNull,
+    FacetScales,
+    FacetWrap,
+    Geom,
+    GeomArc,
+    GeomBar,
+    GeomBoxplot,
+    GeomCol,
+    GeomDensity,
+    GeomErrorbar,
+    GeomHistogram,
+    GeomLine,
+    GeomPoint,
+    GeomRibbon,
+    GeomText,
+    GeomTile,
+    Layer,
+    Mapping,
+    NamedColor,
+    Scale,
+    ScalesFixed,
+    ScalesFree,
+    ScalesFreeX,
+    ScalesFreeY,
+    SColorContinuous,
+    SColorDiscrete,
+    SColorManual,
+    SizeResponsive,
+    Theme,
+)
+from prelude.Granite.Stat import applyStat
+
+#: where data is in the picture
+type Projector = (float, float) -> Point
+
+#: the colors of a layer's categories
+type Colors = T.Mapping[str, ColorSpec]?
+
+
+def renderChart(chart: Chart) -> (str; str) =
+    """
+    renderChart :: Chart -> (Text, Text)
+    -- for a terminal, and as SVG
+    """
+    (renderChartTerminal(chart), renderChartSvg(chart))
+
+
+def renderChartTerminal(chart: Chart) -> str =
+    """
+    renderChartTerminal :: Chart -> Text
+    """
+    _Terminal.renderScene(chartToScene(chart))
+
+
+def renderChartSvg(chart: Chart) -> str =
+    """
+    renderChartSvg :: Chart -> Text
+    """
+    chartToScene(chart) |> (
+        _Svg.renderSceneResponsive
+        if chart.chartSize `isinstance` SizeResponsive
+        else _Svg.renderScene
+    )
+
+
+def chartToScene(chart: Chart) -> Scene =
+    """
+    chartToScene :: Chart -> Scene
+    """
+    Scene(
+        box.boxSceneW,
+        box.boxSceneH,
+        (
+            *(
+                mark
+                for panel in _panels(theme, box, chart)
+                for mark in _panel_marks(chart, layout.alMode, colors, panel)
+            ),
+            *titleMarks(theme, box, chart.chartTitle),
+            *legendMarks(theme, box, legend),
+        ),
+    ) where:
+        theme = chart.chartTheme
+        colors = [_layer_colors(chart, layer) for layer in chart.chartLayers]
+        legend = _legend(chart, colors)
+        layout = _layout(chart, bool(legend))
+        box = computePlotBox(
+            chart.chartSize,
+            theme,
+            Margins(
+                bool(maybe("", ident, chart.chartTitle)),
+                bool(legend),
+                False,
+                layout.alExtraBottom,
+                layout.alLeftWanted,
+            ),
+        )
+
+
+def _layout(chart: Chart, legend: bool) -> AxisLayout = (
+    AxisLayout(xModeNoRotate, 0, 0)
+    if chart.chartCoord `isinstance` CoordPolar
+    else axisLayout(
+        chart.chartTheme,
+        chart.chartSize,
+        legend,
+        not isinstance(chart.chartFacet, FacetNull),
+        *(labels[::-1] if chart.chartCoord `isinstance` CoordFlip else labels),
+    )
+) where:
+    labels = [domainLabels(scale) for scale in _scales(chart, chart, ScalesFixed())]
+
+
+# Panels
+
+
+data _Panel(
+    box: PlotBox,
+    label: str,
+    frame: DataFrame,
+    layers: Layer[],
+    xs: TrainedScale,
+    ys: TrainedScale,
+)
+
+
+def _panel_marks(
+    chart: Chart,
+    mode: XLabelMode,
+    colors: Colors[],
+    p: _Panel,
+) -> T.List[Mark] =
+    [
+        *axesMarks(chart.chartTheme, p.box, chart.chartCoord, mode, p.xs, p.ys),
+        *(
+            mark
+            for i, (layer, found) in enumerate(zip(p.layers, colors))
+            for mark in _layer_marks(chart, p, project, found, i, layer)
+        ),
+        *(_strip(chart.chartTheme, p.box, p.label) if p.label else []),
+    ] where:
+        project = _projector(chart.chartCoord, p.box, p.xs, p.ys)
+
+
+def _strip(theme: Theme, box: PlotBox, label: str) -> T.List[Mark] =
+    """What a panel is of."""
+    [
+        MText(
+            Point(box.boxX + box.boxW / 2, box.boxY - 4),
+            text,
+            TextStyle(
+                theme.themeTextColor.color
+                if theme.themeTextColor `isinstance` NamedColor
+                else Default,
+                theme.themeFontSize,
+                AnchorMiddle(),
+                textTitle=title,
+            ),
+        )
+        for text, title in [truncatePx(theme.themeFontSize, box.boxW, label)]
+    ]
+
+
+def _panels(theme: Theme, box: PlotBox, chart: Chart) -> T.List[_Panel] = (
+    [_panel(chart, chart, ScalesFixed(), "", box)]
+    if not found
+    else [
+        _panel(chart, part, mode, label, cell)
+        for (label, part), cell in zip(found, _cells(theme, box, rows, columns))
+    ]
+) where:
+    rows, columns, mode, found = _facets(chart.chartFacet, chart)
+
+
+case def _facets:
+    """The rows and columns of panels, and each one's part of the chart."""
+    type(facet: Facet, chart: Chart) -> (int; int; FacetScales; T.List[(str; Chart)])
+    case(FacetNull(), _) = (1, 1, ScalesFixed(), [])
+    case(FacetWrap(ref, columns, rows, mode), chart) = (
+        *_wrapped(len(keys), columns, rows),
+        mode,
+        [(key, _only([(ref, key)], chart)) for key in keys],
+    ) where:
+        keys = _keys(ref, chart)
+    case(FacetGrid(down, across, mode), chart) = (
+        len(rows),
+        len(columns),
+        mode,
+        [
+            (
+                " | ".join("\x00".join(key) for key in (row, column) if any(key)),
+                _only([*zip(down, row), *zip(across, column)], chart),
+            )
+            for row in rows
+            for column in columns
+        ],
+    ) where:
+        rows = _compound(down, chart.chartData)
+        columns = _compound(across, chart.chartData)
+
+
+def _keys(ref: ColumnRef, chart: Chart) -> T.List[str] =
+    """What's in a column, of the chart's data or else of its layers'."""
+    list(dict.fromkeys(key for texts in (found[:1] or others) for key in texts)) where:
+        found, others = (
+            [
+                columnAsText(column.x)
+                for frame in frames
+                for column in [lookupColumn(ref.name, frame)]
+                if column `isinstance` Just
+            ]
+            for frames in (
+                [chart.chartData],
+                [
+                    layer.layerData.x
+                    for layer in chart.chartLayers
+                    if layer.layerData `isinstance` Just
+                ],
+            )
+        )
+
+
+def _compound(refs: ColumnRef[], frame: DataFrame) -> T.List[str[]] =
+    """What's in some columns together."""
+    list(dict.fromkeys(zip(*(textOr("", Just(ref), frame, 0) for ref in refs)))) or [()]
+
+
+def _wrapped(n: int, columns: Maybe[int], rows: Maybe[int]) -> (int; int) = (
+    max(1, rows.x) if rows `isinstance` Just else -(-n // across),
+    across,
+) where:
+    across = max(
+        1,
+        columns.x
+        if columns `isinstance` Just
+        else -(-n // max(1, rows.x))
+        if rows `isinstance` Just
+        else math.ceil(math.sqrt(n)),
+    )
+
+
+def _only(keys: (ColumnRef; str)[], chart: Chart) -> Chart =
+    """A chart of the rows where columns have some values."""
+    chart._replace(
+        chartData=narrowed(chart.chartData),
+        chartLayers=[
+            layer._replace(layerData=maybe(nothing, narrowed ..> Just, layer.layerData))
+            for layer in chart.chartLayers
+        ],
+    ) where:
+        def narrowed(frame: DataFrame) -> DataFrame =
+            reduce((df, key) => _rows_with(key[0], key[1], df), keys, frame)
+
+
+def _rows_with(ref: ColumnRef, key: str, df: DataFrame) -> DataFrame =
+    maybe(
+        df,
+        column => filterByRows(
+            [i for i, text in enumerate(columnAsText(column)) if text == key], df
+        ),
+        lookupColumn(ref.name, df),
+    )
+
+
+def _panel(
+    whole: Chart,
+    part: Chart,
+    mode: FacetScales,
+    label: str,
+    box: PlotBox,
+) -> _Panel =
+    _Panel(
+        box,
+        label,
+        part.chartData,
+        part.chartLayers,
+        *_scales(whole, part, mode),
+    )
+
+
+def _cells(theme: Theme, box: PlotBox, rows: int, columns: int) -> T.List[PlotBox] =
+    [
+        box._replace(
+            boxX=box.boxX + column * width + gap_x / 2,
+            boxY=box.boxY + row * height + strip,
+            boxW=width - gap_x,
+            boxH=height - strip - gap_y,
+        )
+        for row in range(rows)
+        for column in range(columns)
+    ] where:
+        strip = max(32, theme.themeFontSize * 2 + 10)
+        gap_x, gap_y = 10, 14
+        width = box.boxW / columns
+        height = box.boxH / rows
+
+
+# Scales
+
+
+def _scales(
+    whole: Chart,
+    part: Chart,
+    mode: FacetScales,
+) -> (TrainedScale; TrainedScale) =
+    """The axes of a panel, for its own data or for the whole chart's."""
+    (
+        _axis(
+            whole.chartScales.scaleX,
+            part if mode `isinstance` (ScalesFreeX, ScalesFree) else whole,
+            part,
+            True,
+        ),
+        _axis(
+            whole.chartScales.scaleY,
+            part if mode `isinstance` (ScalesFreeY, ScalesFree) else whole,
+            part,
+            False,
+        ),
+    )
+
+
+def _axis(scale: Scale, of: Chart, part: Chart, across: bool) -> TrainedScale = (
+    trained
+    if labels is None
+    else trained._replace(
+        tsBreaks=list(map(float, range(len(labels)))), tsLabels=labels
+    )
+) where:
+    trained = train(scale, _range(of, across))
+    labels = next(
+        (
+            list(dict.fromkeys(cats))
+            for layer in part.chartLayers
+            for cats in [
+                _categories(
+                    _main_ref(across)(layer.layerMapping), _frame(part, layer)
+                )
+            ]
+            if cats is not None
+        ),
+        None,
+    )
+
+
+def _main_ref(across: bool) -> (Mapping -> Maybe[ColumnRef]) = (
+    .aesX if across else .aesY
+)
+
+
+def _frame(chart: Chart, layer: Layer) -> DataFrame =
+    """A layer's own data, or else the chart's."""
+    fromMaybe(chart.chartData, layer.layerData)
+
+
+def _drawn(chart: Chart, layer: Layer) -> DataFrame =
+    """A layer's data as it's drawn, by its statistic and position."""
+    applyPosition(
+        layer.layerPosition,
+        layer.layerMapping,
+        applyStat(layer.layerStat, layer.layerMapping, _frame(chart, layer)),
+    )
+
+
+# the columns that statistics and positions make
+_MADE = [
+    Just(ColumnRef(f"__{name}"))
+    for name in ("ymin", "q1", "median", "q3", "ymax", "ybase")
+]
+
+
+def _refs(m: Mapping, across: bool) -> Maybe[ColumnRef][] =
+    """All of the columns that an axis is for."""
+    [m.aesX] if across else [m.aesY, m.aesYmin, m.aesYmax, *_MADE]
+
+
+def _range(chart: Chart, across: bool) -> (float; float) =
+    """What an axis has to show, with room for bars (which start at 0)."""
+    (
+        (min(low - room, *bases), max(high + room, *bases))
+        if bases
+        else (low - room, high + room)
+    ) where:
+        drawn = [(layer, _drawn(chart, layer)) for layer in chart.chartLayers]
+        found = [
+            v
+            for layer, frame in drawn
+            for ref in _refs(layer.layerMapping, across)
+            for v in _numbers(ref, frame)
+        ]
+        low, high = (min(found), max(found)) if found else (0, 1)
+        room = max(
+            (
+                barWidth(widths) / 2
+                for layer, frame in drawn
+                if _is_wide(layer.layerGeom, across)
+                for widths in [_numbers(_main_ref(across)(layer.layerMapping), frame)]
+            ),
+            default=0,
+        )
+        bases = [] if across else [
+            min([0, *_numbers(Just(ColumnRef("__ybase")), frame)])
+            for layer, frame in drawn
+            if _is_bar(layer.layerGeom)
+        ]
+
+
+def _numbers(ref: Maybe[ColumnRef], frame: DataFrame) -> float[] =
+    maybe((), ident, places(ref, frame))
+
+
+def _is_bar(geom: Geom) -> bool = geom `isinstance` (GeomBar, GeomCol, GeomHistogram)
+
+
+def _is_wide(geom: Geom, across: bool) -> bool =
+    """Whether marks are wider than the place that they're at."""
+    (
+        geom `isinstance` GeomTile
+        or across
+        and (_is_bar(geom) or geom `isinstance` (GeomBoxplot, GeomErrorbar))
+    )
+
+
+case def _projector:
+    type(coord: Coord, box: PlotBox, xs: TrainedScale, ys: TrainedScale) -> Projector
+    case(CoordCartesian(), box, xs, ys) =
+        (x, y) => Point(
+            box.boxX + xs.tsProject(x) * box.boxW,
+            box.boxY + box.boxH - ys.tsProject(y) * box.boxH,
+        )
+    case(CoordFlip(), box, xs, ys) =
+        (x, y) => Point(
+            box.boxX + ys.tsProject(y) * box.boxW,
+            box.boxY + xs.tsProject(x) * box.boxH,
+        )
+    case(CoordPolar(aes, start, way), box, xs, ys) =
+        polarPlace(aes, start, way, box, xs, ys)
+
+
+# Colors
+
+
+def _categories(ref: Maybe[ColumnRef], frame: DataFrame) -> str[]? =
+    """A column of text."""
+    (
+        found.x.cats if found `isinstance` Just and found.x `isinstance` ColCat else None
+    ) where:
+        found = ref.__bind__(r => lookupColumn(r.name, frame))
+
+
+def _fills(m: Mapping, frame: DataFrame) -> str[]? =
+    """The categories that bars are colored by."""
+    _categories(m.aesFill, frame) ?? _categories(m.aesColor, frame)
+
+
+def _in_turn(palette: ColorSpec[], i: int) -> ColorSpec =
+    palette[i % len(palette)] if palette else NamedColor(BrightBlue)
+
+
+def _layer_colors(chart: Chart, layer: Layer) -> Colors =
+    """A color for each category of a layer, if it has any."""
+    (
+        None
+        if cats is None
+        else {
+            cat: chosen.get(cat, _in_turn(chart.chartTheme.themePalette, i))
+            for i, cat in enumerate(dict.fromkeys(cats))
+        }
+    ) where:
+        bars = _is_bar(layer.layerGeom)
+        frame = _frame(chart, layer)
+        cats = (
+            _categories(layer.layerMapping.aesColor, frame)
+            if layer.layerGeom `isinstance` GeomPoint
+            else _fills(layer.layerMapping, frame)
+            if bars
+            else None
+        )
+        chosen = _chosen_fills(chart, chart.chartScales.scaleFill) if bars else fd{}
+
+
+case def _chosen_fills:
+    """The colors that the chart's scale gives to categories."""
+    type(chart: Chart, scale: Maybe[Scale]) -> T.Mapping[str, ColorSpec]
+    case(_, Just(SColorManual(table))) =
+        # (where the first one counts, if there are two for a category)
+        frozendict(tuple(reversed(table)))
+    case(chart, Just(SColorDiscrete(specs))) =
+        frozendict(zip(cats, cycle(specs))) where:
+            cats = dict.fromkeys(
+                cat
+                for layer in chart.chartLayers
+                for cat in _fills(layer.layerMapping, _frame(chart, layer)) ?? ()
+            )
+    case(_, _) = fd{}
+
+
+def _legend(chart: Chart, colors: Colors[]) -> T.List[(str; ColorSpec)] =
+    [
+        entry
+        for i, (layer, found) in enumerate(zip(chart.chartLayers, colors))
+        if not isinstance(layer.layerGeom, (GeomText, GeomTile))
+        for entry in (
+            [
+                (
+                    maybe(f"series {i}", .name, layer.layerMapping.aesGroup),
+                    _in_turn(chart.chartTheme.themePalette, i),
+                )
+            ]
+            if found is None
+            else found.items()
+        )
+    ]
+
+
+def specToColor(spec: ColorSpec) -> Color =
+    """
+    specToColor :: ColorSpec -> Color
+    """
+    exactColor(spec, Black)
+
+
+_HEAT = (Blue, BrightBlue, BrightCyan, BrightGreen, BrightYellow, BrightRed)
+
+
+def gradientColor(t: float) -> Color =
+    """
+    gradientColor :: Double -> Color
+    -- one of six, from cold to warm, for a part of the whole
+    """
+    _HEAT[math.floor(max(0, min(0.9999, t)) * len(_HEAT))]
+
+
+case def _heat_color:
+    type(specs: ColorSpec[]?, t: float) -> Color
+    case(None, t) = gradientColor(t)
+    case([], t) = gradientColor(t)
+    case([spec], _) = specToColor(spec)
+    case(specs, t) =
+        Color(
+            *(
+                round(a + (at - i) * (b - a))
+                for a, b in zip(specToColor(specs[i]), specToColor(specs[i + 1]))
+            )
+        ) where:
+            at = max(0, min(1, t)) * (len(specs) - 1)
+            i = min(len(specs) - 2, math.floor(at))
+
+
+# Layers
+
+
+data _Look(
+    frame: DataFrame,
+    m: Mapping,
+    project: Projector,
+    box: PlotBox,
+    color: Color,
+    width: float,
+    radius: float,
+    points: Color[],
+    bars: Color[],
+    alphas: float[],
+    heat: ColorSpec[]?,
+    fontSize: float,
+    palette: ColorSpec[],
+):
+    """What a layer's geometry needs to know: its data, where it goes, and how it looks."""
+
+    def column(self, name: str) -> Maybe[float[]] =
+        lookupColumn(name, self.frame).__bind__(columnAsNum)
+
+    def at(self, ref: Maybe[ColumnRef]) -> Maybe[float[]] = places(ref, self.frame)
+
+
+def _layer_marks(
+    chart: Chart,
+    p: _Panel,
+    project: Projector,
+    colors: Colors,
+    i: int,
+    layer: Layer,
+) -> Mark[] =
+    _marks(
+        layer.layerGeom,
+        _Look(
+            frame=frame,
+            m=m,
+            project=project,
+            box=p.box,
+            color=color,
+            width=fromMaybe(2, looks.defLineWidth),
+            radius=fromMaybe(3, looks.defSize),
+            points=_by_category(colors, _categories(m.aesColor, frame), color),
+            bars=_by_category(colors, _fills(m, frame), color),
+            alphas=_alphas(places(m.aesAlpha, frame), fromMaybe(1, looks.defAlpha)),
+            heat=heat.x.colors
+            if heat `isinstance` Just and heat.x `isinstance` SColorContinuous
+            else None,
+            fontSize=chart.chartTheme.themeFontSize,
+            palette=chart.chartTheme.themePalette,
+        ),
+    ) where:
+        m = layer.layerMapping
+        looks = layer.layerAesDef
+        frame = _drawn(chart._replace(chartData=p.frame), layer)
+        color = specToColor(
+            fromMaybe(_in_turn(chart.chartTheme.themePalette, i), looks.defColor)
+        )
+        heat = chart.chartScales.scaleFill
+
+
+def _by_category(colors: Colors, cats: str[]?, color: Color) -> Color[] =
+    """The color of each row's category (or just one, for all of them)."""
+    (
+        (color,)
+        if cats is None
+        else [
+            color if spec is None else specToColor(spec)
+            for cat in cats
+            for spec in [colors?.get(cat)]
+        ]
+    )
+
+
+case def _alphas:
+    type(found: Maybe[float[]], alpha: float) -> float[]
+    case(Just(xs), _ if len(xs) > 0 and max(xs) > min(xs)) =
+        [0.15 + 0.85 * (x - low) / (high - low) for x in xs] where:
+            low, high = min(xs), max(xs)
+    case(_, alpha) = (alpha,)
+
+
+case def _marks:
+    """A geometry's marks, if it has all of the columns that it needs."""
+    type(geom: Geom, look: _Look) -> Mark[]
+    case(GeomPoint(), look) = _with(_points, look, look.m.aesX, look.m.aesY)
+    case(GeomLine(), look) = _with(_line, look, look.m.aesX, look.m.aesY)
+    case(GeomDensity(), look) =
+        _with(_line, look._replace(width=2), look.m.aesX, look.m.aesY)
+    case(GeomRibbon(), look) =
+        _with(_ribbon, look, look.m.aesX, look.m.aesYmin, look.m.aesYmax)
+    case(GeomErrorbar(), look) =
+        _with(_error_bars, look, look.m.aesX, look.m.aesYmin, look.m.aesYmax)
+    case(GeomTile(), look) = _with(_tiles, look, look.m.aesX, look.m.aesY)
+    case(GeomBoxplot(), look) = _with(_boxes, look, look.m.aesX, *_MADE[:5])
+    case(GeomText(), look) = _with(_texts, look, look.m.aesX, look.m.aesY)
+    case(GeomArc(), look) = _with(_slices, look, look.m.aesY)
+    case(_, look) = _with(_bars, look, look.m.aesX, look.m.aesY)
+
+
+def _with(func: (...) -> Mark[], look: _Look, *refs: Maybe[ColumnRef]) -> Mark[] =
+    """What a function makes of some columns, or nothing if any isn't there."""
+    (
+        func(look, *(column.x for column in columns if column `isinstance` Just))
+        if all(column `isinstance` Just for column in columns)
+        else []
+    ) where:
+        columns = [look.at(ref) for ref in refs]
+
+
+def _points(look: _Look, xs: float[], ys: float[]) -> Mark[] =
+    [
+        MCircle(
+            look.project(x, y), look.radius, Style(styleFill=Just(c), styleFillOpacity=a)
+        )
+        for x, y, c, a in zip(xs, ys, _each(look.points), _each(look.alphas))
+    ]
+
+
+def _each[A](xs: A[]) -> A$[] =
+    """One for each row, or the only one for all of them."""
+    cycle(xs) if len(xs) == 1 else xs
+
+
+def _line(look: _Look, xs: float[], ys: float[]) -> Mark[] =
+    [
+        MPolyline(
+            [look.project(x, y) for x, y in sorted(zip(xs, ys), key=.[0])],
+            Style(styleStroke=Just(look.color), styleStrokeWidth=look.width),
+        )
+    ]
+
+
+def _bars(look: _Look, xs: float[], ys: float[]) -> Mark[] =
+    [
+        _rect(look, x - half, y0, x + half, y, color)
+        for x, y, y0, color in zip(xs, ys, bases, cycle(look.bars))
+    ] where:
+        half = barWidth(xs) / 2
+        found = fromMaybe((), look.column("__ybase"))
+        bases = found if len(found) == len(xs) else [0] * len(xs)
+
+
+def barWidth(xs: float[]) -> float =
+    """
+    barWidth :: [Double] -> Double
+    -- most of the least distance between two
+    """
+    min(gaps) * 0.8 if gaps else 0.8 where:
+        in_order = sorted(set(xs))
+        gaps = [b - a for a, b in zip(in_order, in_order[1:]) if b - a > 1e-9]
+
+
+def _rect(
+    look: _Look,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    color: Color,
+) -> Mark =
+    MRect(
+        Rect(min(a.x, b.x), min(a.y, b.y), abs(a.x - b.x), abs(a.y - b.y)),
+        Style(styleFill=Just(color)),
+    ) where:
+        a = look.project(x0, y0)
+        b = look.project(x1, y1)
+
+
+def _ribbon(look: _Look, xs: float[], lows: float[], highs: float[]) -> Mark[] =
+    [
+        MPolygon(
+            [
+                *(look.project(x, high) for x, _, high in rows),
+                *(look.project(x, low) for x, low, _ in reversed(rows)),
+            ],
+            Style(Just(look.color), Just(look.color), 1, 0.4),
+        )
+    ] where:
+        rows = sorted(zip(xs, lows, highs), key=.[0])
+
+
+def _stroke(look: _Look, width: float, *points: (float; float)) -> Mark =
+    MPolyline(
+        [look.project(x, y) for x, y in points],
+        Style(styleStroke=Just(look.color), styleStrokeWidth=width),
+    )
+
+
+def _error_bars(look: _Look, xs: float[], lows: float[], highs: float[]) -> Mark[] =
+    [
+        mark
+        for x, low, high in zip(xs, lows, highs)
+        for mark in (
+            _stroke(look, 1.5, (x, low), (x, high)),
+            _stroke(look, 1.5, (x - half, low), (x + half, low)),
+            _stroke(look, 1.5, (x - half, high), (x + half, high)),
+        )
+    ] where:
+        half = barWidth(xs) * 0.4 / 2
+
+
+def _tiles(look: _Look, xs: float[], ys: float[]) -> Mark[] =
+    [
+        _rect(
+            look,
+            x - half_x,
+            y - half_y,
+            x + half_x,
+            y + half_y,
+            _heat_color(
+                look.heat, 0.5 if high == low else (values[i] - low) / (high - low)
+            )
+            if i < len(values)
+            else look.color,
+        )
+        for i, (x, y) in enumerate(zip(xs, ys))
+    ] where:
+        half_x = barWidth(xs) / 0.8 / 2
+        half_y = barWidth(ys) / 0.8 / 2
+        values = fromMaybe((), look.at(look.m.aesFill))
+        low, high = min(values, default=0), max(values, default=1)
+
+
+def _boxes(
+    look: _Look,
+    xs: float[],
+    lows: float[],
+    firsts: float[],
+    middles: float[],
+    thirds: float[],
+    highs: float[],
+) -> Mark[] =
+    [
+        mark
+        for x, low, q1, middle, q3, high in zip(xs, lows, firsts, middles, thirds, highs)
+        for mark in (
+            MPolygon(
+                [
+                    look.project(x - half, q1),
+                    look.project(x + half, q1),
+                    look.project(x + half, q3),
+                    look.project(x - half, q3),
+                ],
+                Style(Just(look.color), Just(look.color), 1, 0.2),
+            ),
+            _stroke(look, 2, (x - half, middle), (x + half, middle)),
+            _stroke(look, 1, (x, q1), (x, low)),
+            _stroke(look, 1, (x, q3), (x, high)),
+        )
+    ] where:
+        half = barWidth(xs) / 2
+
+
+def _texts(look: _Look, xs: float[], ys: float[]) -> Mark[] =
+    [
+        MText(
+            look.project(x, y),
+            label,
+            TextStyle(look.color, look.fontSize, AnchorMiddle()),
+        )
+        for x, y, label in zip(xs, ys, textOr("", look.m.aesLabel, look.frame, 0))
+    ]
+
+
+def _slices(look: _Look, values: float[]) -> Mark[] =
+    [
+        MArc(
+            Point(look.box.boxX + look.box.boxW / 2, look.box.boxY + look.box.boxH / 2),
+            min(look.box.boxW, look.box.boxH) / 2 * 0.9,
+            start,
+            end,
+            Style(Just(specToColor(_in_turn(look.palette, i))), Just(BrightBlack)),
+        )
+        for i, (start, end) in enumerate(zip(angles, angles[1:]))
+    ] where:
+        total = sum(values)
+        angles = list(
+            scan(
+                (+),
+                [v / total * (2 * math.pi) if total else 0 for v in values],
+                -math.pi / 2,
+            )
+        )
+
+
+__all__ = [
+    "barWidth",
+    "chartToScene",
+    "Colors",
+    "gradientColor",
+    "Projector",
+    "renderChart",
+    "renderChartSvg",
+    "renderChartTerminal",
+    "specToColor",
+]

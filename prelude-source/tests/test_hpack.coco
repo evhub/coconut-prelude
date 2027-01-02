@@ -4,7 +4,7 @@ import typing as T
 
 import pytest
 
-from prelude import *
+from prelude import *  # NOQA (all of the Prelude)
 from prelude.base.io import unIO
 from prelude.Network.HPACK import *  # NOQA (all of it is tested)
 from prelude.Network.HPACK.Internal import (

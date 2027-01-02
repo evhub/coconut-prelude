@@ -1,0 +1,163 @@
+"""
+DataFrame.Errors: what goes wrong with data frames.
+
+import prelude.DataFrame as D
+df = D.fromColumns([("price", [1.5, 2.5])])
+D.select(["prise"], df)
+# ColumnsNotFoundException: Column not found: prise for operation select
+#     Did you mean price?
+"""
+from prelude.Data.Maybe import Just, Maybe, Nothing, nothing
+from prelude.Data.Text.Metrics import levenshtein
+
+
+class DataFrameException(Exception):
+    """
+    data DataFrameException
+    """
+
+
+class TypeMismatchException(DataFrameException):
+    """
+    TypeMismatchException :: TypeErrorContext a b -> DataFrameException
+    -- a column was used as one type (userType), but holds another (expectedType)
+    """
+
+    def __init__(
+        self,
+        userType: str,
+        expectedType: str,
+        errorColumnName: Maybe[str] = nothing,
+        callingFunctionName: Maybe[str] = nothing,
+    ) -> None:
+        super().__init__(
+            "\n\n[Error]: Type Mismatch"
+            + "\n\tWhile running your code I tried to get a column of type: "
+            + f'"{userType}" but the column in the dataframe was actually of type: '
+            + f'"{expectedType}"'
+            + _call_point(errorColumnName, callingFunctionName)
+        )
+        self.userType = userType
+        self.expectedType = expectedType
+        self.errorColumnName = errorColumnName
+        self.callingFunctionName = callingFunctionName
+
+
+class ColumnsNotFoundException(DataFrameException):
+    """
+    ColumnsNotFoundException :: [Text] -> Text -> [Text] -> DataFrameException
+    -- the names that weren't found, by which operation, and the columns there are
+    """
+
+    def __init__(self, missing: str[], callPoint: str, available: str[]) -> None:
+        super().__init__(
+            "\n\n[ERROR] "
+            + ("Column" if len(missing) == 1 else "Columns")
+            + " not found: "
+            + ", ".join(missing)
+            + f" for operation {callPoint}"
+            + _suggestions(missing, available)
+            + "\n\n"
+        )
+        self.missing = missing
+        self.callPoint = callPoint
+        self.available = available
+
+
+class EmptyDataSetException(DataFrameException):
+    """
+    EmptyDataSetException :: Text -> DataFrameException
+    """
+
+    def __init__(self, callPoint: str) -> None:
+        super().__init__(
+            f"\n\n[ERROR] {callPoint} cannot be called on empty data sets"
+        )
+
+
+class NonColumnReferenceException(DataFrameException):
+    """
+    NonColumnReferenceException :: Text -> DataFrameException
+    """
+
+    def __init__(self, expr: str) -> None:
+        super().__init__(f"Expression must be a column reference in: {expr}")
+
+
+class UnaggregatedException(DataFrameException):
+    """
+    UnaggregatedException :: Text -> DataFrameException
+    -- the expression has several values for each group
+    """
+
+    def __init__(self, expr: str) -> None:
+        super().__init__(f"Expression is not fully aggregated: {expr}")
+
+
+class WrongQuantileNumberException(DataFrameException):
+    """
+    WrongQuantileNumberException :: Int -> DataFrameException
+    """
+
+    def __init__(self, q: int) -> None:
+        super().__init__(
+            "\n\n[ERROR] Quantile number q should satisfy q >= 2, "
+            + f"but here q is {q}"
+        )
+
+
+class WrongQuantileIndexException(DataFrameException):
+    """
+    WrongQuantileIndexException :: Vector Int -> Int -> DataFrameException
+    """
+
+    def __init__(self, indexes: int[], q: int) -> None:
+        super().__init__(
+            "\n\n[ERROR] For quantile number q, each quantile index i should "
+            + f"satisfy 0 <= i <= q, but here q is {q} and indexes are "
+            + "["
+            + ",".join(map(str, indexes))
+            + "]"
+        )
+
+
+case def _call_point:
+    type(column: Maybe[str], function: Maybe[str]) -> str
+    case(Just(column), Just(function)) =
+        f"\n\tThis happened when calling function {function} on {column}"
+    case(Nothing(), Just(function)) =
+        f"\n\tThis happened when calling function {function}"
+    case(Just(column), Nothing()) = f"\n\tOn {column}\n\n"
+    case(Nothing(), Nothing()) = ""
+
+
+case def _suggestions:
+    type(missing: str[], available: str[]) -> str
+    case(_, [] `isinstance` (list, tuple)) = ""
+    case([name], available) =
+        f"\n\tDid you mean {guessColumnName(name, available)}?"
+    case(names, available) =
+        "\n\tDid you mean [" + ", ".join(
+            f'"{guessColumnName(name, available)}"' for name in names
+        ) + "]?"
+
+
+def guessColumnName(name: str, available: str[]) -> str =
+    """
+    guessColumnName :: Text -> [Text] -> Text
+    -- the column whose name is closest to what was written
+    """
+    min(((levenshtein(name, other), other) for other in available), default=(0, ""))[1]
+
+
+__all__ = [
+    "ColumnsNotFoundException",
+    "DataFrameException",
+    "EmptyDataSetException",
+    "guessColumnName",
+    "NonColumnReferenceException",
+    "TypeMismatchException",
+    "UnaggregatedException",
+    "WrongQuantileIndexException",
+    "WrongQuantileNumberException",
+]

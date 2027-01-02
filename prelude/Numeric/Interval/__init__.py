@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa3e6e849
+# __coconut_hash__ = 0xbf6f7b61
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Numeric/Interval/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -426,17 +426,17 @@ def deflate(n: T.Any, x: Interval[T.Any]) -> Interval[T.Any]:  #135 (line in Coc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deflate)  #135 (line in Coconut source)
 
 
-__all__ = [  #143 (line in Coconut source)
-    *_Internal.__all__, "_coconut_op_U2b_U2f_U2d",  #144 (line in Coconut source)
-    "Interval",  #146 (line in Coconut source)
-    "I",  #147 (line in Coconut source)
-    "Empty",  #148 (line in Coconut source)
-    "empty",  #149 (line in Coconut source)
-    "through",  #150 (line in Coconut source)
-    "interval",  #151 (line in Coconut source)
-    "plusMinus",  #152 (line in Coconut source)
-    "whole",  #153 (line in Coconut source)
-    "singleton",  #154 (line in Coconut source)
-    "symmetric",  #155 (line in Coconut source)
-    "intersection",  #156 (line in Coconut source)
-    "deflate"]  #157 (line in Coconut source)
+__all__ = ["_coconut_op_U2b_U2f_U2d",  #143 (line in Coconut source)
+    "Interval",  #145 (line in Coconut source)
+    "I",  #146 (line in Coconut source)
+    "Empty",  #147 (line in Coconut source)
+    "empty",  #148 (line in Coconut source)
+    "through",  #149 (line in Coconut source)
+    "interval",  #150 (line in Coconut source)
+    "plusMinus",  #151 (line in Coconut source)
+    "whole",  #152 (line in Coconut source)
+    "singleton",  #153 (line in Coconut source)
+    "symmetric",  #154 (line in Coconut source)
+    "intersection",  #155 (line in Coconut source)
+    "deflate"]  #156 (line in Coconut source)
+__all__.extend(_Internal.__all__)  # NOQA (re-exported; pyright reads this form)  #158 (line in Coconut source)

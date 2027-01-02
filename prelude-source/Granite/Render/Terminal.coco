@@ -1,0 +1,412 @@
+"""
+Granite.Render.Terminal: scenes as text, with colors. Lines and circles are dots in
+characters of braille, two across and four down in each, and everything else is
+characters over them.
+"""
+
+from itertools import groupby
+import math
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Granite.Color import Color, ansiOff, ansiOn, paint
+from prelude.Granite.Internal.Util import clamp
+from prelude.Granite.Render.Scene import (
+    AnchorEnd,
+    AnchorMiddle,
+    AnchorStart,
+    Mark,
+    MArc,
+    MAxisLine,
+    MCircle,
+    MGroup,
+    MPath,
+    MPolygon,
+    MPolyline,
+    MRect,
+    MText,
+    MTranslate,
+    Point,
+    Rect,
+    Scene,
+    Style,
+    TextAnchor,
+    pxPerChar,
+    pxPerLine,
+)
+
+#: a character and its color
+type Cell = (str; Maybe[Color])
+
+#: where a dot is, and its color
+type Dot = (int; int; Maybe[Color])
+
+_BLANK: Cell = (" ", nothing)
+
+# Canvases of dots
+
+
+data Canvas(cW: int, cH: int, dots: Dot[] = ()):
+    """
+    data Canvas = Canvas { cW, cH :: Int, … }
+    -- so many characters wide and high, with the dots that were put on it, in order
+    """
+
+
+def newCanvas(w: int, h: int) -> Canvas =
+    """
+    newCanvas :: Int -> Int -> Canvas
+    """
+    Canvas(w, h)
+
+
+def withDots(canvas: Canvas, dots: Dot$[]) -> Canvas =
+    """A canvas with more dots on it, but not those beyond its edges."""
+    canvas._replace(
+        dots=(
+            *canvas.dots,
+            *((x, y, c) for x, y, c in dots if 0 <= x < w and 0 <= y < h),
+        )
+    ) where:
+        w = canvas.cW * 2
+        h = canvas.cH * 4
+
+
+def setDotC(canvas: Canvas, x: int, y: int, color: Maybe[Color]) -> Canvas =
+    """
+    setDotC :: Canvas -> Int -> Int -> Maybe Color -> Canvas
+    """
+    withDots(canvas, [(x, y, color)])
+
+
+def fillDotsC(
+    start: (int; int),
+    end: (int; int),
+    inside: (int, int) -> bool,
+    color: Maybe[Color],
+    canvas: Canvas,
+) -> Canvas =
+    """
+    fillDotsC :: (Int, Int) -> (Int, Int) -> (Int -> Int -> Bool) -> Maybe Color -> Canvas -> Canvas
+    -- those between two corners that a function chooses
+    """
+    withDots(
+        canvas,
+        [
+            (x, y, color)
+            for y in range(max(0, start[1]), min(canvas.cH * 4 - 1, end[1]) + 1)
+            for x in range(max(0, start[0]), min(canvas.cW * 2 - 1, end[0]) + 1)
+            if inside(x, y)
+        ],
+    )
+
+
+def lineDotsC(
+    start: (int; int),
+    end: (int; int),
+    color: Maybe[Color],
+    canvas: Canvas,
+) -> Canvas =
+    """
+    lineDotsC :: (Int, Int) -> (Int, Int) -> Maybe Color -> Canvas -> Canvas
+    """
+    withDots(canvas, [(x, y, color) for x, y in line(start, end)])
+
+
+def line(start: (int; int), end: (int; int)) -> (int; int)$[] =
+    """The places on a line, by Bresenham's algorithm."""
+    unfold(_step, (x0, y0, dx + dy)) where:
+        x0, y0 = start
+        x1, y1 = end
+        dx = abs(x1 - x0)
+        dy = -abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+
+        case def _step:
+            type(state: (int; int; int)?) -> ((int; int); (int; int; int)?)?
+            case(None) = None
+            case((==x1, ==y1, _)) = ((x1, y1), None)
+            case((x, y, err)) = (
+                (x, y),
+                (
+                    x + sx * right,
+                    y + sy * down,
+                    err + dy * right + dx * down,
+                ),
+            ) where:
+                right = 2 * err >= dy
+                down = 2 * err <= dx
+
+
+def toBit(ry: int, rx: int) -> int =
+    """
+    toBit :: Int -> Int -> Int
+    -- which of braille's dots is in a row and a column
+    """
+    _BITS[rx][ry]
+
+
+_BITS = ((1, 2, 4, 64), (8, 16, 32, 128))
+
+
+def dotCells(dots: Dot$[]) -> T.Mapping[(int; int), Cell] =
+    """The characters that dots make together, each in the color of its last one."""
+    frozendict(
+        {
+            place: (chr(0x2800 + bits), color)
+            for place, (bits, color) in collectby(
+                dot => (dot[0] // 2, dot[1] // 4),
+                dots,
+                dot => (toBit(dot[1] % 4, dot[0] % 2), dot[2]),
+                reduce_func=(old, new) => (
+                    old[0] | new[0],
+                    new[1] if new[1] `isinstance` Just else old[1],
+                ),
+            ).items()
+        }
+    )
+
+
+def renderCanvas(canvas: Canvas) -> str =
+    """
+    renderCanvas :: Canvas -> Text
+    """
+    "".join(row + "\n" for row in canvasRows(canvas))
+
+
+def canvasRows(canvas: Canvas) -> T.List[str] =
+    """Each line of a canvas."""
+    [
+        renderCells([cells.get((x, y), _BLANK) for x in range(canvas.cW)])
+        for y in range(canvas.cH)
+    ] where:
+        cells = dotCells(canvas.dots)
+
+
+def renderCells(cells: Cell$[]) -> str =
+    """Characters, each with its own color."""
+    "".join(paint(color.x, ch) if color `isinstance` Just else ch for ch, color in cells)
+
+
+# Scenes
+
+
+data _Char(char: str, color: Maybe[Color], axis: bool = False)
+
+
+data _Drawn(chars: ((int; int); _Char)[] = (), dots: Dot[] = ()):
+    """What a mark is in a terminal: characters, and dots behind them."""
+
+
+def renderScene(scene: Scene) -> str =
+    """
+    renderScene :: Scene -> Text
+    """
+    "".join(
+        _runs([_cell(chars.get((x, y)), dots.get((x, y))) for x in range(w)]) + "\n"
+        for y in range(h)
+    ) where:
+        w = max(1, math.ceil(scene.sceneWidth / pxPerChar))
+        h = max(1, math.ceil(scene.sceneHeight / pxPerLine))
+        drawn = [_draw(w, h, 0, 0, mark) for mark in scene.sceneMarks]
+        chars = collectby(
+            .[0], [c for d in drawn for c in d.chars], .[1], reduce_func=_over
+        )
+        dots = dotCells(
+            (x, y, c)
+            for d in drawn
+            for x, y, c in d.dots
+            if 0 <= x < w * 2 and 0 <= y < h * 4
+        )
+
+
+case def _cell:
+    """A character, or else the dots at its place."""
+    type(char: _Char?, dots: Cell?) -> Cell
+    case(None, None) = _BLANK
+    case(None, dots) = T.cast(T.Any, dots)
+    case(_Char(==" ", Nothing(), _), dots if dots is not None) = dots
+    case(_Char(ch, color, _), _) = (ch, color)
+
+
+case def _over:
+    """What's there after something is written on something else, where axes join."""
+    type(old: _Char, new: _Char) -> _Char
+    case(_Char(==_ROW, _, _), _Char(==_COLUMN, color, ==True)) = _Char(
+        _CROSS, color, True
+    )
+    case(_Char(==_COLUMN, _, _), _Char(==_ROW, color, ==True)) = _Char(
+        _CROSS, color, True
+    )
+    case(_Char(==_CROSS, _, _), _Char(_, color, ==True)) = _Char(_CROSS, color, True)
+    case(_, new) = new
+
+
+_ROW = "─"
+_COLUMN = "│"
+_CROSS = "┼"
+
+
+def _runs(cells: Cell[]) -> str =
+    """A line, with codes only where its color changes (which blanks don't need)."""
+    "".join(
+        text if not isinstance(color, Just) or text.isspace() else ansiOn(
+            color.x
+        ) + text + ansiOff
+        for color, run in groupby(
+            zip(
+                cells,
+                scan(
+                    (old, new) => old if new == nothing else new, [c for _, c in cells]
+                ),
+            ),
+            key=.[1],
+        )
+        for text in ["".join(cell[0] for cell, _ in run)]
+    )
+
+
+case def _draw:
+    """A mark, in a terminal of a size, moved by so many pixels."""
+    type(w: int, h: int, dx: float, dy: float, mark: Mark) -> _Drawn
+    case(w, h, dx, dy, MRect(Rect(x, y, rw, rh), sty)) =
+        _Drawn(
+            chars=[
+                ((cx, cy), _Char("█", sty.styleFill))
+                for cy in _between(h, pxPerLine, y + dy, y + dy + rh - 1)
+                for cx in _between(w, pxPerChar, x + dx, x + dx + rw - 1)
+            ]
+        )
+    case(w, h, dx, dy, MText(Point(x, y), text, sty)) =
+        _Drawn(
+            chars=[
+                ((cx, row), _Char(ch, Just(sty.textFill)))
+                for cx, ch in enumerate(text, start)
+                if 0 <= cx < w
+            ]
+        ) where:
+            row = _at(h, pxPerLine, y + dy)
+            start = math.floor((x + dx) / pxPerChar) - _before(sty.textAnchor, len(text))
+    case(_, _, dx, dy, MCircle(at, r, sty)) =
+        _Drawn(
+            dots=[
+                (cx + i, cy + j, sty.styleFill)
+                for j in range(-ry, ry + 1)
+                for i in range(-rx, rx + 1)
+                if (i / rx) ** 2 + (j / ry) ** 2 <= 1
+            ]
+        ) where:
+            cx, cy = _dot(dx, dy, at)
+            rx = max(1, round(r * 2 / pxPerChar))
+            ry = max(1, round(r * 4 / pxPerLine))
+    case(_, _, dx, dy, MPolyline(points, sty)) =
+        _Drawn(
+            dots=[
+                (x, y, _ink(sty))
+                for start, end in zip(places, places[1:])
+                for x, y in line(start, end)
+            ]
+        ) where:
+            places = [_dot(dx, dy, p) for p in points]
+    case(w, h, dx, dy, MPolygon(points, sty)) =
+        _draw(w, h, dx, dy, MPolyline((*points, *points[:1]), sty))
+    case(w, h, dx, dy, MAxisLine(Point(x1, y1), Point(x2, y2), sty)) =
+        _Drawn(
+            chars=[
+                (place, _Char(ch, sty.styleStroke, True))
+                for place, ch in _axis(w, h, x1 + dx, y1 + dy, x2 + dx, y2 + dy)
+            ]
+        )
+    case(w, h, dx, dy, MArc(Point(x, y), r, start, end, sty)) =
+        _draw(
+            w,
+            h,
+            dx,
+            dy,
+            MPolyline(
+                [
+                    Point(x + r * math.cos(a), y + r * math.sin(a))
+                    for i in range(33)
+                    for a in [start + (end - start) * i / 32]
+                ],
+                sty,
+            ),
+        )
+    case(_, _, _, _, MPath(_, _)) = _Drawn()
+    case(w, h, dx, dy, MGroup(marks)) = _draw(w, h, dx, dy, MTranslate(0, 0, marks))
+    case(w, h, dx, dy, MTranslate(more_x, more_y, marks)) =
+        _Drawn(
+            [c for d in drawn for c in d.chars],
+            [dot for d in drawn for dot in d.dots],
+        ) where:
+            drawn = [_draw(w, h, dx + more_x, dy + more_y, mark) for mark in marks]
+
+
+def _ink(sty: Style) -> Maybe[Color] =
+    """A line's color."""
+    sty.styleStroke if sty.styleStroke `isinstance` Just else sty.styleFill
+
+
+def _dot(dx: float, dy: float, p: Point) -> (int; int) =
+    (round((p.x + dx) * 2 / pxPerChar), round((p.y + dy) * 4 / pxPerLine))
+
+
+def _at(size: int, px: float, v: float) -> int =
+    """The character that a pixel is in, or the last one on that side."""
+    clamp(0, size - 1, math.floor(v / px))
+
+
+def _between(size: int, px: float, start: float, end: float) -> range =
+    range(_at(size, px, start), _at(size, px, end) + 1)
+
+
+case def _before:
+    """How much of a text is before its place."""
+    type(anchor: TextAnchor, width: int) -> int
+    case(AnchorStart(), _) = 0
+    case(AnchorMiddle(), width) = width // 2
+    case(AnchorEnd(), width) = width
+
+
+def _axis(
+    w: int,
+    h: int,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+) -> ((int; int); str)[] =
+    """A line that goes straight across or down (and no others)."""
+    (
+        [
+            ((x, _at(h, pxPerLine, y1)), _ROW)
+            for x in _between(w, pxPerChar, min(x1, x2), max(x1, x2))
+        ]
+        if abs(y2 - y1) < 1e-6
+        else [
+            ((_at(w, pxPerChar, x1), y), _COLUMN)
+            for y in _between(h, pxPerLine, min(y1, y2), max(y1, y2))
+        ]
+        if abs(x2 - x1) < 1e-6
+        else []
+    )
+
+
+__all__ = [
+    "Canvas",
+    "canvasRows",
+    "Cell",
+    "Dot",
+    "dotCells",
+    "fillDotsC",
+    "line",
+    "lineDotsC",
+    "newCanvas",
+    "renderCanvas",
+    "renderCells",
+    "renderScene",
+    "setDotC",
+    "toBit",
+    "withDots",
+]

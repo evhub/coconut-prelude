@@ -1,0 +1,87 @@
+"""
+DataFrame.Operations.Permutation: rows in another order.
+"""
+import typing as T
+from prelude.DataFrame.Internal.DataFrame import DataFrame
+from prelude.DataFrame.Internal.Expression import Expr
+from prelude.DataFrame.Internal.Interpreter import interpret, rowsAtIndices
+from prelude.System.Random import randomR
+
+
+union SortOrder:
+    """
+    data SortOrder = Asc (Expr a) | Desc (Expr a)
+    """
+    data Asc(expr: Expr)
+    data Desc(expr: Expr)
+
+
+asc = Asc
+desc = Desc
+
+
+def _order(orders: SortOrder[], df: DataFrame) -> T.List[int] =
+    """The rows' indices, sorted by the last of the orders first."""
+    reduce(
+        (indices, order) => _sorted_by(
+            interpret(df, order.expr).values, order `isinstance` Desc, indices
+        ),
+        reversed(orders),
+        list(range(df.size)),
+    )
+
+
+def _sorted_by(values: T.Any[], down: bool, indices: int[]) -> T.List[int] =
+    """These indices by their values, whose order is kept where they're equal."""
+    sorted(indices, key=values[], reverse=down)
+
+
+def sortBy(orders: SortOrder[], df: DataFrame) -> DataFrame =
+    """
+    sortBy :: [SortOrder] -> DataFrame -> DataFrame
+    -- by the first order, then by the second where those are equal, and so on
+    """
+    rowsAtIndices(_order(orders, df), df)
+
+
+def topBy(offset: int, n: int, orders: SortOrder[], df: DataFrame) -> DataFrame =
+    """
+    topBy :: Int -> Int -> [SortOrder] -> DataFrame -> DataFrame
+    -- the next n rows after offset of sortBy's
+    """
+    rowsAtIndices(_order(orders, df)[max(0, offset) : max(0, offset) + max(0, n)], df)
+
+
+def shuffle(gen: T.Any, df: DataFrame) -> DataFrame =
+    """
+    shuffle :: RandomGen g => g -> DataFrame -> DataFrame
+    """
+    rowsAtIndices(shuffledIndices(gen, df.size), df)
+
+
+def shuffledIndices(gen: T.Any, n: int) -> T.List[int] =
+    """
+    shuffledIndices :: RandomGen g => g -> Int -> Vector Int
+    """
+    _shuffled(gen, n - 1, list(range(n)))
+
+
+def _shuffled(gen: T.Any, last: int, indices: T.List[int]) -> T.List[int]:
+    if last <= 0:
+        return indices
+    j, next_gen = randomR((0, last), gen)
+    indices[last], indices[j] = indices[j], indices[last]  # NOQA (a list of its own)
+    return _shuffled(next_gen, last - 1, indices)
+
+
+__all__ = [
+    "Asc",
+    "asc",
+    "desc",
+    "Desc",
+    "shuffle",
+    "shuffledIndices",
+    "sortBy",
+    "SortOrder",
+    "topBy",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddde9f69
+# __coconut_hash__ = 0xfbcd0f53
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_vty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -301,11 +301,11 @@ def test_terminfo():  #205 (line in Coconut source)
 def test_colors():  #220 (line in Coconut source)
     assert [rgbColorToColor240(*rgb) for rgb in [(255, 0, 0), (0, 0, 0), (255, 255, 255), (8, 8, 8)]] == [  #221 (line in Coconut source)
         180, 0, 215, 216]  #222 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #224 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #224 (line in Coconut source)
         if TYPE_CHECKING:  #224 (line in Coconut source)
             n = _coconut.typing.cast(_coconut.typing.Any, None)  #224 (line in Coconut source)
         else:  #224 (line in Coconut source)
-            try: n = _coconut_lambda_locals_0['n'] if 'n' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #224 (line in Coconut source)
+            try: n = _coconut_lambda_refs_0()[0]()  #224 (line in Coconut source)
             except _coconut.NameError: pass  #224 (line in Coconut source)
         if TYPE_CHECKING:  #224 (line in Coconut source)
             _coconut_lambda_0 = (lambda rgb: (rgbColorToColor240(*rgb)))  #224 (line in Coconut source)
@@ -315,7 +315,7 @@ def test_colors():  #220 (line in Coconut source)
                 return _coconut_tail_call_of(rgbColorToColor240)(*rgb)  #224 (line in Coconut source)
 
         return _coconut_lambda_0  #224 (line in Coconut source)
-    assert [color240CodeToRGB(n).__fmap__((((lambda rgb: (rgbColorToColor240(*rgb))) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: n, )))))) for n in range(240)] == list(  #224 (line in Coconut source)
+    assert [color240CodeToRGB(n).__fmap__((((lambda rgb: (rgbColorToColor240(*rgb))) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: n, )))))) for n in range(240)] == list(  #224 (line in Coconut source)
         map(Just, range(240)))  #225 (line in Coconut source)
 
 

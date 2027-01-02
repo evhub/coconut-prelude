@@ -8,4 +8,6 @@ import prelude.Math.Combinat.Trees.Nary as _Nary
 from prelude.Math.Combinat.Trees.Binary import *  # NOQA (re-exported)
 from prelude.Math.Combinat.Trees.Nary import *  # NOQA (re-exported)
 
-__all__ = [*_Binary.__all__, *_Nary.__all__]
+__all__ = []
+__all__.extend(_Binary.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Nary.__all__)  # NOQA (re-exported; pyright reads this form)

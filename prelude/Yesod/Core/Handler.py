@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37521147
+# __coconut_hash__ = 0x5f91f2f6
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Yesod/Core/Handler.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -2073,11 +2073,11 @@ def forkHandler(  #1223 (line in Coconut source)
     forkHandler :: (SomeException -> HandlerFor site ()) -> HandlerFor site () -> HandlerFor site ()
     -- runs a handler in another thread
     """  #1230 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #1231 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #1231 (line in Coconut source)
         if TYPE_CHECKING:  #1231 (line in Coconut source)
             run = _coconut.typing.cast(_coconut.typing.Any, None)  #1231 (line in Coconut source)
         else:  #1231 (line in Coconut source)
-            try: run = _coconut_lambda_locals_0['run'] if 'run' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #1231 (line in Coconut source)
+            try: run = _coconut_lambda_refs_0()[0]()  #1231 (line in Coconut source)
             except _coconut.NameError: pass  #1231 (line in Coconut source)
         @_coconut_tco  #1231 (line in Coconut source)
         def _coconut_lambda_1(e: Exception):  #1234 (line in Coconut source)
@@ -2092,7 +2092,7 @@ def forkHandler(  #1223 (line in Coconut source)
     return _coconut_tail_call_of((bind))(T.cast(T.Any, handlerToIO), (lambda run: (  #1231 (line in Coconut source)
         liftResourceT(  #1232 (line in Coconut source)
             resourceForkIO(  #1233 (line in Coconut source)
-                liftIO(catch(run(handler), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: run, ))))))  #1234 (line in Coconut source)
+                liftIO(catch(run(handler), _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: run, ))))))  #1234 (line in Coconut source)
         ).__fmap__(const(())))))  #1236 (line in Coconut source)
 
 

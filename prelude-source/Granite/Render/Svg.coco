@@ -1,0 +1,313 @@
+"""
+Granite.Render.Svg: scenes as SVG, and the elements that they're made of.
+"""
+
+import math
+
+from prelude.base.types import Maybe, maybe, nothing
+from prelude.Granite.Color import colorHex
+from prelude.Granite.Internal.Util import escXml, showD
+from prelude.Granite.Render.Scene import (
+    AnchorEnd,
+    AnchorMiddle,
+    AnchorStart,
+    Mark,
+    MArc,
+    MAxisLine,
+    MCircle,
+    MGroup,
+    MPath,
+    MPolygon,
+    MPolyline,
+    MRect,
+    MText,
+    MTranslate,
+    Point,
+    Rect,
+    Scene,
+    Style,
+    TextAnchor,
+)
+
+
+def attr(name: str, value: str | float) -> str =
+    """
+    attr :: Text -> Text -> Text
+    -- with a space before it (and numbers as SVG has them)
+    """
+    f' {name}="{value if value `isinstance` str else showD(value)}"'
+
+
+def _tag(name: str, *attributes: (str; str | float), extra: str = "") -> str =
+    f"<{name}{''.join(attr(k, v) for k, v in attributes)}{extra}/>\n"
+
+
+def svgDoc(w: float, h: float, content: str) -> str =
+    """
+    svgDoc :: Double -> Double -> Text -> Text
+    """
+    svgDocWith(False, w, h, content)
+
+
+def svgDocWith(responsive: bool, w: float, h: float, content: str) -> str =
+    """
+    svgDocWith :: Bool -> Double -> Double -> Text -> Text
+    -- as wide as there's room for, if it's responsive
+    """
+    (
+        '<svg xmlns="http://www.w3.org/2000/svg"'
+        + attr("viewBox", f"0 0 {showD(w)} {showD(h)}")
+        + (
+            attr("preserveAspectRatio", "xMidYMid meet")
+            + attr("width", "100%")
+            + attr("style", "height:auto")
+            if responsive
+            else attr("width", w) + attr("height", h)
+        )
+        + attr("font-family", "system-ui, -apple-system, sans-serif")
+        + '>\n<rect width="100%" height="100%" fill="white"/>\n'
+        + content
+        + "</svg>\n"
+    )
+
+
+def svgRect(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    fill: str,
+    extra: str = "",
+) -> str =
+    """
+    svgRect :: Double -> Double -> Double -> Double -> Text -> Text -> Text
+    -- with more attributes at the end
+    """
+    _tag(
+        "rect",
+        ("x", x),
+        ("y", y),
+        ("width", w),
+        ("height", h),
+        ("fill", fill),
+        extra=extra,
+    )
+
+
+def svgCircle(cx: float, cy: float, r: float, fill: str, extra: str = "") -> str =
+    """
+    svgCircle :: Double -> Double -> Double -> Text -> Text
+    """
+    _tag("circle", ("cx", cx), ("cy", cy), ("r", r), ("fill", fill), extra=extra)
+
+
+def svgLine(
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    stroke: str,
+    width: float,
+    extra: str = "",
+) -> str =
+    """
+    svgLine :: Double -> Double -> Double -> Double -> Text -> Double -> Text
+    """
+    _tag(
+        "line",
+        ("x1", x1),
+        ("y1", y1),
+        ("x2", x2),
+        ("y2", y2),
+        ("stroke", stroke),
+        ("stroke-width", width),
+        extra=extra,
+    )
+
+
+def _points(points: (float; float)$[]) -> str =
+    " ".join(f"{showD(x)},{showD(y)}" for x, y in points)
+
+
+def svgPolyline(points: (float; float)$[], stroke: str, width: float) -> str =
+    """
+    svgPolyline :: [(Double, Double)] -> Text -> Double -> Text
+    """
+    _tag(
+        "polyline",
+        ("points", _points(points)),
+        ("fill", "none"),
+        ("stroke", stroke),
+        ("stroke-width", width),
+        ("stroke-linejoin", "round"),
+        ("stroke-linecap", "round"),
+    )
+
+
+def svgText(
+    x: float,
+    y: float,
+    anchor: str,
+    fill: str,
+    size: float,
+    content: str,
+    rotate: float = 0,
+    title: Maybe[str] = nothing,
+) -> str =
+    """
+    svgText :: Double -> Double -> Text -> Text -> Double -> Text -> Text
+    """
+    (
+        "<text"
+        + attr("x", x)
+        + attr("y", y)
+        + attr("text-anchor", anchor)
+        + attr("fill", fill)
+        + attr("font-size", size)
+        + (
+            attr("transform", f"rotate({showD(rotate)} {showD(x)} {showD(y)})")
+            if rotate
+            else ""
+        )
+        + ">"
+        + maybe("", t => f"<title>{escXml(t)}</title>", title)
+        + escXml(content)
+        + "</text>\n"
+    )
+
+
+def svgPath(d: str, fill: str, extra: str = "") -> str =
+    """
+    svgPath :: Text -> Text -> Text -> Text
+    """
+    _tag("path", ("d", d), ("fill", fill), extra=extra)
+
+
+def slicePath(
+    center: (float; float),
+    r: float,
+    start: (float; float),
+    end: (float; float),
+    large: bool,
+) -> str =
+    """The path of a slice of a pie."""
+    " ".join(
+        [
+            *("M", *map(showD, center)),
+            *("L", *map(showD, start)),
+            *(
+                "A",
+                showD(r),
+                showD(r),
+                "0",
+                "1" if large else "0",
+                "0",
+                *map(showD, end),
+            ),
+            "Z",
+        ]
+    )
+
+
+def renderScene(scene: Scene) -> str =
+    """
+    renderScene :: Scene -> Text
+    """
+    svgDoc(scene.sceneWidth, scene.sceneHeight, _marks(scene.sceneMarks))
+
+
+def renderSceneResponsive(scene: Scene) -> str =
+    """
+    renderSceneResponsive :: Scene -> Text
+    """
+    svgDocWith(True, scene.sceneWidth, scene.sceneHeight, _marks(scene.sceneMarks))
+
+
+def _marks(marks: Mark[]) -> str = "".join(map(_mark, marks))
+
+
+case def _mark:
+    type(mark: Mark) -> str
+    case(MRect(Rect(x, y, w, h), sty)) =
+        svgRect(x, y, w, h, _fill(sty), _stroke(sty) + _opacity(sty))
+    case(MCircle(Point(x, y), r, sty)) =
+        svgCircle(x, y, r, _fill(sty), _stroke(sty) + _opacity(sty))
+    case(MText(Point(x, y), text, sty)) =
+        svgText(
+            x,
+            y,
+            _anchor(sty.textAnchor),
+            colorHex(sty.textFill),
+            sty.textSize,
+            text,
+            sty.textRotate,
+            sty.textTitle,
+        )
+    case(MPolyline(points, sty)) =
+        svgPolyline([(p.x, p.y) for p in points], _line(sty), sty.styleStrokeWidth)
+    case(MPolygon(points, sty)) =
+        _tag(
+            "polygon",
+            ("points", _points([(p.x, p.y) for p in points])),
+            ("fill", _fill(sty)),
+            extra=_stroke(sty) + _opacity(sty),
+        )
+    case(MAxisLine(Point(x1, y1), Point(x2, y2), sty)) =
+        svgLine(x1, y1, x2, y2, _line(sty), sty.styleStrokeWidth)
+    case(MPath(d, sty)) = svgPath(d, _fill(sty), _stroke(sty))
+    case(MArc(Point(x, y), r, start, end, sty)) =
+        svgPath(
+            slicePath(
+                (x, y),
+                r,
+                (x + r * math.cos(start), y + r * math.sin(start)),
+                (x + r * math.cos(end), y + r * math.sin(end)),
+                end - start > math.pi,
+            ),
+            _fill(sty),
+            _stroke(sty),
+        )
+    case(MGroup(marks)) = f"<g>{_marks(marks)}</g>\n"
+    case(MTranslate(dx, dy, marks)) =
+        f'<g transform="translate({showD(dx)},{showD(dy)})">\n{_marks(marks)}</g>\n'
+
+
+case def _anchor:
+    type(anchor: TextAnchor) -> str
+    case(AnchorStart()) = "start"
+    case(AnchorMiddle()) = "middle"
+    case(AnchorEnd()) = "end"
+
+
+def _fill(sty: Style) -> str = maybe("none", colorHex, sty.styleFill)
+
+
+def _line(sty: Style) -> str = maybe("#000000", colorHex, sty.styleStroke)
+
+
+def _stroke(sty: Style) -> str =
+    maybe(
+        "",
+        c => attr("stroke", colorHex(c)) + attr("stroke-width", sty.styleStrokeWidth),
+        sty.styleStroke,
+    )
+
+
+def _opacity(sty: Style) -> str =
+    attr("fill-opacity", sty.styleFillOpacity) if sty.styleFillOpacity < 1 else ""
+
+
+__all__ = [
+    "attr",
+    "renderScene",
+    "renderSceneResponsive",
+    "slicePath",
+    "svgCircle",
+    "svgDoc",
+    "svgDocWith",
+    "svgLine",
+    "svgPath",
+    "svgPolyline",
+    "svgRect",
+    "svgText",
+]

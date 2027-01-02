@@ -1,0 +1,192 @@
+"""
+DataFrame.Operations.Statistics: numbers that describe columns.
+
+Unlike the functions of DataFrame.Functions, which make expressions, these give
+the numbers themselves.
+"""
+import builtins as _builtins
+import typing as T
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.DataFrame.Internal import Statistics as _Statistics
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    fromList,
+    isNumeric,
+    numElements,
+    presentValues,
+)
+from prelude.DataFrame.Internal.DataFrame import (
+    DataFrame,
+    fromColumns,
+    insertColumn,
+)
+from prelude.DataFrame.Internal.Expression import Col, Expr
+from prelude.DataFrame.Internal.Interpreter import interpret
+from prelude.DataFrame.Operations.Core import valueCounts
+from prelude.DataFrame.Operations.Subset import filterJust
+
+
+def _statistic(f: float[] -> T.Any, expr: Expr, df: DataFrame) -> T.Any =
+    f(presentValues(interpret(df, expr)))
+
+
+def mean(expr: Expr, df: DataFrame) -> float =
+    """
+    mean, median, standardDeviation, skewness, variance, interQuartileRange
+        :: (Columnable a, Real a) => Expr a -> DataFrame -> Double
+    -- of the values that aren't missing
+    """
+    _statistic(_Statistics.mean, expr, df)
+
+
+def median(expr: Expr, df: DataFrame) -> float =
+    _statistic(_Statistics.median, expr, df)
+
+
+def standardDeviation(expr: Expr, df: DataFrame) -> float =
+    _statistic(_Statistics.standardDeviation, expr, df)
+
+
+def skewness(expr: Expr, df: DataFrame) -> float =
+    _statistic(_Statistics.skewness, expr, df)
+
+
+def variance(expr: Expr, df: DataFrame) -> float =
+    _statistic(_Statistics.variance, expr, df)
+
+
+def interQuartileRange(expr: Expr, df: DataFrame) -> float =
+    _statistic(_Statistics.interQuartileRange, expr, df)
+
+
+def meanMaybe(expr: Expr, df: DataFrame) -> Maybe[float] =
+    """
+    meanMaybe, medianMaybe
+        :: (Columnable a, Real a) => Expr (Maybe a) -> DataFrame -> Maybe Double
+    -- nothing if all of the values are missing
+    """
+    _statistic(xs => Just(_Statistics.mean(xs)) if xs else nothing, expr, df)
+
+
+def medianMaybe(expr: Expr, df: DataFrame) -> Maybe[float] =
+    _statistic(xs => Just(_Statistics.median(xs)) if xs else nothing, expr, df)
+
+
+def percentile(n: int, expr: Expr, df: DataFrame) -> float =
+    """
+    percentile :: (Columnable a, Real a) => Int -> Expr a -> DataFrame -> Double
+    """
+    _statistic(_Statistics.percentile$(n), expr, df)
+
+
+def genericPercentile(n: int, expr: Expr, df: DataFrame) -> T.Any =
+    """
+    genericPercentile :: (Columnable a, Ord a) => Int -> Expr a -> DataFrame -> a
+    -- one of the values themselves
+    """
+    _Statistics.percentileOrd(n, interpret(df, expr).values)
+
+
+def \sum(expr: Expr, df: DataFrame) -> T.Any =
+    """
+    sum :: (Columnable a, Num a) => Expr a -> DataFrame -> a
+    """
+    _statistic(_builtins.sum, expr, df)
+
+
+def correlation(a: str, b: str, df: DataFrame) -> Maybe[float]:
+    """
+    correlation :: Text -> Text -> DataFrame -> Maybe Double
+    -- of two columns, in the rows that have both
+    """
+    found = reduce((d, name) => filterJust(name, d), [a, b], df)
+    return _Statistics.correlation(
+        *[presentValues(interpret(found, Col(name))) for name in (a, b)]
+    )
+
+
+def applyStatisticTo(f: Expr -> Expr, name: str, df: DataFrame) -> T.Any =
+    """An aggregate of the values that a column has."""
+    interpret(filterJust(name, df), f(Col(name))).values[0]
+
+
+def frequencies(expr: Expr, df: DataFrame) -> DataFrame:
+    """
+    frequencies :: (Columnable a, Ord a) => Expr a -> DataFrame -> DataFrame
+    -- a column for each value, with how often it's there
+    """
+    counts = valueCounts(expr, df)
+    total = _builtins.sum(n for _, n in counts)
+    return fromColumns([
+        ("Statistic", fromList(["Count", "Percentage (%)"])),
+        *[
+            (
+                x if x `isinstance` str else show(x),
+                fromList([n, _percentage(n / total)], T.Any),
+            )
+            for x, n in counts
+        ],
+    ])
+
+
+def _percentage(x: float) -> str = "<0.01%" if x < 0.00005 else f"{x * 100:.2f}%"
+
+
+def summarize(df: DataFrame) -> DataFrame =
+    """
+    summarize :: DataFrame -> DataFrame
+    -- the usual statistics of every column with numbers
+    """
+    reduce(
+        (found, named) => insertColumn(named[0], _summary(named[1]), found),
+        [
+            (name, c) for name, c in df.columns.items()
+            if isNumeric(c) and numElements(c)
+        ],
+        fromColumns([(
+            "Statistic",
+            fromList([
+                "Count", "Mean", "Minimum", "25%", "Median", "75%", "Max", "StdDev",
+                "IQR", "Skewness",
+            ]),
+        )]),
+    )
+
+
+def _summary(column: Column) -> Column:
+    xs = presentValues(column)
+    least, low, middle, high, greatest = _Statistics.quantiles([0, 1, 2, 3, 4], 4, xs)
+    return fromList([
+        round(float(x), 2) for x in (
+            len(xs),
+            _Statistics.mean(xs),
+            least,
+            low,
+            middle,
+            high,
+            greatest,
+            _Statistics.standardDeviation(xs),
+            high - low,
+            _Statistics.skewness(xs),
+        )
+    ])
+
+
+__all__ = [
+    "applyStatisticTo",
+    "correlation",
+    "frequencies",
+    "genericPercentile",
+    "interQuartileRange",
+    "mean",
+    "meanMaybe",
+    "median",
+    "medianMaybe",
+    "percentile",
+    "skewness",
+    "standardDeviation",
+    "sum",
+    "summarize",
+    "variance",
+]

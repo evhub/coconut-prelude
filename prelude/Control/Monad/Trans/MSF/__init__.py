@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x317c8628
+# __coconut_hash__ = 0x344beb41
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/MSF/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -124,10 +124,10 @@ _coconut_star_import_5.finish()  # NOQA (re-exported)  #24 (line in Coconut sour
 import prelude.Control.Monad.Trans.MSF.Writer as _Writer  #25 (line in Coconut source)
 
 
-__all__ = [  #28 (line in Coconut source)
-    *_Except.__all__,  #29 (line in Coconut source)
-    *_Maybe.__all__,  #30 (line in Coconut source)
-    *_Random.__all__,  #31 (line in Coconut source)
-    *_Reader.__all__,  #32 (line in Coconut source)
-    *_State.__all__,  #33 (line in Coconut source)
-    *_Writer.__all__]  #34 (line in Coconut source)
+__all__ = []  #28 (line in Coconut source)
+__all__.extend(_Except.__all__)  # NOQA (re-exported; pyright reads this form)  #29 (line in Coconut source)
+__all__.extend(_Maybe.__all__)  # NOQA (re-exported; pyright reads this form)  #30 (line in Coconut source)
+__all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)  #31 (line in Coconut source)
+__all__.extend(_Reader.__all__)  # NOQA (re-exported; pyright reads this form)  #32 (line in Coconut source)
+__all__.extend(_State.__all__)  # NOQA (re-exported; pyright reads this form)  #33 (line in Coconut source)
+__all__.extend(_Writer.__all__)  # NOQA (re-exported; pyright reads this form)  #34 (line in Coconut source)

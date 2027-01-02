@@ -1,0 +1,1044 @@
+import pytest
+import typing as T
+import prelude.DataFrame as D
+import prelude.DataFrame.Functions as F
+from prelude.base.types import Just, Maybe, nothing
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance
+from prelude.base.io import unIO
+from prelude.Data.Aeson import encode
+from prelude.Data.Either import fromRight, isLeft
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.These import That, These, This
+from prelude.DataFrame.Operators import (
+    operator .==.,
+    operator ./=.,
+    operator .<=.,
+    operator .>.,
+    operator .>=.,
+    operator .&&.,
+    operator .==,
+    operator .+,
+    operator .-,
+    operator .*,
+    operator ./,
+    as_,
+)
+from prelude.System.Random import mkStdGen
+from prelude.Test.QuickCheck import Gen, arbitrary, assertProperty, choose, vectorOf
+from prelude.tests.dataframe_examples import CASES, Raises
+from prelude.tests.helpers import raised
+
+
+LADDER = """if a .>. 1.0
+    "x"
+else if b .>. 2.0
+    "y"
+else
+    "z\""""
+
+
+# CSV:
+
+
+@pytest.mark.parametrize("name,options,content,expected", CASES)
+def test_csv(name, options, content, expected):
+    if expected `isinstance` Raises:
+        assert expected.text in str(raised(() => D.decodeSeparated(options, content)))
+    else:
+        df = D.decodeSeparated(options, content)
+        assert [(key, D.getColumn(key, df)) for key, _ in expected.columns] == [
+            (key, Just(column)) for key, column in expected.columns
+        ]
+        assert D.dimensions(df) == expected.size
+
+
+# Showing expressions:
+
+
+a, b, c = (F.double(x) for x in ("a", "b", "c"))
+
+
+@pytest.mark.parametrize("width,expr,expected", [
+    (
+        80, F.ifThenElse(F.double("x") .>=. 0.0, F.lit("pos"), F.lit("neg")),
+        """if x .>=. 0.0\n    "pos"\nelse\n    "neg\"""",
+    ),
+    (
+        80, F.ifThenElse(a .>. 1.0, F.lit("x"), F.ifThenElse(b .>. 2.0, "y", "z")),
+        LADDER,
+    ),
+    (
+        80, F.caseWhen(a .>. 1.0, F.lit("x"), F.caseWhen(b .>. 2.0, "y", F.orElse("z"))),
+        LADDER,
+    ),
+    (80, (a + b) * c, "(a + b) * c"),
+    (80, a + b * c, "a + b * c"),
+    (80, a - b - c, "a - b - c"),
+    (
+        80,
+        F.double("alpha") + F.double("beta") + F.double("gamma"),
+        "alpha + beta + gamma",
+    ),
+    (
+        12, F.double("alpha") + F.double("beta") + F.double("gamma"),
+        "alpha\n  + beta\n  + gamma",
+    ),
+    (80, ((a + b) .>=. c) .&&. (a .>. b), "a + b .>=. c .&&. a .>. b"),
+    (
+        16, ((a + b + c) .>=. 0.0) .&&. (a .>. b),
+        "(a + b + c\n  .>=. 0.0)\n  .&&. a .>. b",
+    ),
+])
+def test_pretty_print(width, expr, expected):
+    assert D.prettyPrintWidth(width, expr) == expected
+
+
+# Joins:
+
+
+def _sorted(name: str, df: D.DataFrame) -> D.DataFrame = D.sortBy(
+    [D.Asc(F.col(name))], df
+)
+
+
+df1 = D.fromColumns({
+    "key": ["K0", "K1", "K2", "K3", "K4", "K5"],
+    "A": ["A0", "A1", "A2", "A3", "A4", "A5"],
+})
+df2 = D.fromColumns({"key": ["K0", "K1", "K2"], "B": ["B0", "B1", "B2"]})
+
+
+def test_joins():
+    assert _sorted("key", D.innerJoin(["key"], df1, df2)) == D.fromColumns({
+        "key": ["K0", "K1", "K2"], "A": ["A0", "A1", "A2"], "B": ["B0", "B1", "B2"]
+    })
+    assert _sorted("key", D.leftJoin(["key"], df1, df2)) == D.fromColumns({
+        "key": ["K0", "K1", "K2", "K3", "K4", "K5"],
+        "A": ["A0", "A1", "A2", "A3", "A4", "A5"],
+        "B": [Just("B0"), Just("B1"), Just("B2")],
+    })
+    assert _sorted("key", D.rightJoin(["key"], df1, df2)) == D.fromColumns({
+        "key": ["K0", "K1", "K2"],
+        "A": [Just("A0"), Just("A1"), Just("A2")],
+        "B": ["B0", "B1", "B2"],
+    })
+    optional = D.fromColumns({"key": ["K0", "K1"], "C": [Just(10), Just(11)]})
+    assert _sorted("key", D.leftJoin(["key"], df1, optional)) == D.fromColumns({
+        "key": ["K0", "K1", "K2", "K3", "K4", "K5"],
+        "A": ["A0", "A1", "A2", "A3", "A4", "A5"],
+        "C": [Just(10), Just(11), nothing, nothing, nothing, nothing],
+    })
+
+
+def test_full_outer_joins():
+    staff = D.fromRows(["Name", "Role"], [
+        ["Kelly", "Director of HR"], ["Sally", "Course liasion"], ["James", "Grader"]
+    ])
+    students = D.fromRows(["Name", "School"], [
+        ["James", "Business"], ["Mike", "Law"], ["Sally", "Engineering"]
+    ])
+    assert _sorted("Name", D.fullOuterJoin(["Name"], students, staff)) == D.fromColumns({
+        "Name": ["James", "Kelly", "Mike", "Sally"],
+        "Role": [
+            Just("Grader"),
+            Just("Director of HR"),
+            nothing,
+            Just("Course liasion"),
+        ],
+        "School": [Just("Business"), nothing, Just("Law"), Just("Engineering")],
+    })
+    orders = D.fromColumns({"customer": [1, 2, 4], "amount": [250.0, 80.0, 125.0]})
+    customers = D.fromColumns({"customer": [1, 2, 3], "name": ["Ada", "Lin", "Grace"]})
+    assert (
+        _sorted("customer", D.fullOuterJoin(["customer"], orders, customers))
+        == D.fromColumns({
+            "customer": [1, 2, 3, 4],
+            "amount": [Just(250.0), Just(80.0), nothing, Just(125.0)],
+            "name": [Just("Ada"), Just("Lin"), Just("Grace"), nothing],
+        })
+    )
+
+
+dfL = D.fromColumns({
+    "key": ["K0", "K1", "K2"], "X": ["LX0", "LX1", "LX2"], "Lonly": ["L0", "L1", "L2"]
+})
+dfR = D.fromColumns({
+    "key": ["K0", "K1", "K3"], "X": ["RX0", "RX1", "RX3"], "Ronly": [10, 11, 13]
+})
+
+
+def _values(name: str, df: D.DataFrame) -> T.Any[] =
+    D.unsafeGetColumn(name, df, "test").values
+
+
+def test_joins_where_columns_have_the_same_name():
+    inner = _sorted("key", D.innerJoin(["key"], dfL, dfR))
+    assert _values("X", inner) == (These("LX0", "RX0"), These("LX1", "RX1"))
+    assert (_values("Lonly", inner), _values("Ronly", inner)) == (("L0", "L1"), (10, 11))
+    left = _sorted("key", D.leftJoin(["key"], dfL, dfR))
+    assert _values("X", left) == (These("LX0", "RX0"), These("LX1", "RX1"), This("LX2"))
+    assert _values("Ronly", left) == (Just(10), Just(11), nothing)
+    right = _sorted("key", D.rightJoin(["key"], dfL, dfR))
+    assert _values("X", right) == (These("RX0", "LX0"), These("RX1", "LX1"), This("RX3"))
+    assert _values("Lonly", right) == (Just("L0"), Just("L1"), nothing)
+    outer = _sorted("key", D.fullOuterJoin(["key"], dfL, dfR))
+    assert _values("key", outer) == ("K0", "K1", "K2", "K3")
+    assert _values("Lonly", outer) == (Just("L0"), Just("L1"), Just("L2"), nothing)
+    assert _values("Ronly", outer) == (Just(10), Just(11), nothing, Just(13))
+    assert _values("X", outer) == (
+        These("LX0", "RX0"), These("LX1", "RX1"), This("LX2"), That("RX3")
+    )
+
+
+@pytest.mark.parametrize("join", [
+    D.innerJoin, D.leftJoin, D.rightJoin, D.fullOuterJoin
+])
+def test_joins_by_missing_columns(join):
+    message = str(raised(() => join(["Cats"], df1, df2)))
+    assert "Column not found" in message and "Cats" in message
+    both = str(raised(() => join(["Animals", "Cats"], df1, df2)))
+    assert "Columns not found" in both and "Animals" in both and "Cats" in both
+    near = D.fromColumns({"hello": ["H"], "world": ["W"]})
+    assert 'Did you mean ["hello", "world"]?' in str(
+        raised(() => join(["helo", "wrld"], near, near))
+    )
+
+
+def test_sizes_of_joins():
+    no1, no2 = (D.take(0, df) for df in (df1, df2))
+    assert D.nRows(D.innerJoin(["key"], no1, no2)) == 0
+    assert D.nRows(D.innerJoin(["key"], no1, df2)) == 0
+    assert D.nRows(D.innerJoin(["key"], df1, no2)) == 0
+    assert D.nRows(D.leftJoin(["key"], df1, no2)) == 6
+    many1 = D.fromColumns({"key": ["K0", "K1", "K1"], "A": ["A0", "A1", "A2"]})
+    many2 = D.fromColumns({"key": ["K0", "K1", "K1"], "B": ["B0", "B1", "B2"]})
+    assert D.nRows(D.innerJoin(["key"], many1, many2)) == 5
+    assert D.nRows(D.leftJoin(["key"], many1, many2)) == 5
+    big1 = D.fromColumns({"key": range(10000), "la": range(0, 20000, 2)})
+    big2 = D.fromColumns({"key": range(5000, 15000), "rb": range(15000, 45000, 3)})
+    assert D.nRows(D.innerJoin(["key"], big1, big2)) == 5000
+    assert D.nRows(D.leftJoin(["key"], big1, big2)) == 10000
+    assert D.nRows(D.fullOuterJoin(["key"], big1, big2)) == 15000
+
+
+# Groups:
+
+
+numbers = D.fromColumns({
+    "test1": [1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1],
+    "test2": range(12, 0, -1),
+    "test3": range(1, 13),
+    "test4": "abcdefghijkl",
+})
+
+
+@pytest.mark.parametrize("expr,expected", [
+    (F.count(F.int("test2")), [6, 3, 3]),
+    (F.countAll, [6, 3, 3]),
+    (F.mean(F.int("test2")), [6.5, 8.0, 5.0]),
+    (F.mean(F.lift(float, F.int("test2"))), [6.5, 8.0, 5.0]),
+    (F.mean(F.int("test2") + F.int("test2")), [13.0, 16.0, 10.0]),
+    (F.maximum(F.lift(float, F.int("test2"))), [12.0, 9.0, 6.0]),
+    (F.maximum(F.int("test2") + F.int("test2")), [24, 18, 12]),
+])
+def test_aggregate(expr, expected):
+    assert (
+        numbers
+        |> D.groupBy$(["test1"])
+        |> D.aggregate$([expr `as_` "result"])
+        |> D.sortBy$([D.Asc(F.int("test1"))])
+    ) == D.fromColumns({"test1": [1, 2, 3], "result": expected})
+
+
+def test_aggregate_of_no_rows():
+    assert (
+        numbers
+        |> D.drop$(12)
+        |> D.groupBy$(["test1"])
+        |> D.aggregate$([F.sum(F.int("test2")) `as_` "sum(test2)"])
+    ) == D.fromColumns({"test1": D.fromList([], int), "sum(test2)": D.fromList([], int)})
+
+
+def test_groups():
+    assert "test0" in str(raised(() => D.groupBy(["test0"], numbers)))
+    df = D.fromColumns({
+        "k1": [i % 5 for i in range(200)],
+        "k2": [(i * 7) % 3 for i in range(200)],
+        "v": range(200),
+    })
+    groups = D.groupBy(["k1", "k2"], df).rowsOfGroups
+    assert sorted(i for rows in groups for i in rows) == list(range(200))
+    keys = [{(i % 5, (i * 7) % 3) for i in rows} for rows in groups]
+    assert all(len(key) == 1 for key in keys)
+    assert len({*flatten(keys)}) == len(groups) == 15
+    with_missing = D.fromColumns({
+        "key": [Just(1), Just(1), Just(2), nothing, nothing], "val": [10, 20, 30, 40, 50]
+    })
+    assert (
+        with_missing
+        |> D.groupBy$(["key"])
+        |> D.aggregate$([F.count(F.int("val")) `as_` "val"])
+        |> D.nRows
+    ) == 3
+
+
+def test_distinct():
+    assert D.nRows(D.distinct(D.fromColumns({
+        "x": [1, 1, 2, 2, 3], "y": [10, 10, 20, 20, 30]
+    }))) == 3
+    assert D.nRows(D.distinct(D.fromColumns({"x": [1, 2, 3], "y": [10, 20, 30]}))) == 3
+    assert D.nRows(D.distinct(D.fromColumns({"x": [42, 42, 42, 42]}))) == 1
+
+
+# Sorting:
+
+
+compound = D.fromColumns({"a": [3, 1, 4, 1, 5], "b": [10, 40, 20, 30, 50]})
+
+
+@pytest.mark.parametrize("orders,expected", [
+    ([D.Asc(F.int("a") + F.int("b"))], ([3, 4, 1, 1, 5], [10, 20, 30, 40, 50])),
+    ([D.Desc(F.int("b") - F.int("a"))], ([5, 1, 1, 4, 3], [50, 40, 30, 20, 10])),
+    (
+        [D.Asc(F.int("a") * 2), D.Desc(F.int("b"))],
+        ([1, 1, 3, 4, 5], [40, 30, 10, 20, 50]),
+    ),
+])
+def test_sort_by_expressions(orders, expected):
+    assert D.sortBy(orders, compound) == D.fromColumns(dict(zip("ab", expected)))
+
+
+@pytest.mark.parametrize("orders,expected", [
+    ([D.Asc(F.maybeInt("a"))], [1, 2, 3, 0]),
+    ([D.Desc(F.maybeInt("a"))], [0, 3, 2, 1]),
+    ([D.Asc(F.maybeText("t"))], [2, 1, 3, 0]),
+])
+def test_sort_with_missing(orders, expected):
+    df = D.fromColumns({
+        "a": [Just(3), nothing, Just(1), Just(2)],
+        "t": [Just("c"), Just("a"), nothing, Just("b")],
+        "i": range(4),
+    })
+    assert list(D.columnAsList(F.int("i"), D.sortBy(orders, df))) == expected
+    assert list(D.columnAsList(F.int("i"), D.topBy(0, 2, orders, df))) == expected[:2]
+
+
+def test_sort():
+    twice = D.fromColumns({
+        "test1": [0] * 10 + [1] * 10, "test2": [*range(1, 11), *range(1, 11)]
+    })
+    assert D.sortBy([D.Asc(F.int("test1")), D.Asc(F.int("test2"))], twice) == twice
+    assert D.sortBy([D.Asc(F.int("test1")), D.Desc(F.int("test2"))], twice) == D.fromColumns({
+        "test1": [0] * 10 + [1] * 10, "test2": [*range(10, 0, -1), *range(10, 0, -1)]
+    })
+    assert "test0" in str(raised(() => D.sortBy([D.Asc(F.int("test0"))], twice)))
+    assert "nope" in str(
+        raised(() => D.sortBy([D.Asc(F.int("nope") + F.int("a"))], compound))
+    )
+    assert raised(() => D.sortBy([D.Asc(F.double("a"))], compound)) is not None
+
+
+many_rows = D.fromColumns({
+    "n": [(i * 7919) % 97 for i in range(1000)],
+    "d": [(i * 31) % 13 / 4 for i in range(1000)],
+    "t": [str((i * 131) % 53) for i in range(1000)],
+    "id": range(1000),
+})
+
+
+@pytest.mark.parametrize("orders", [
+    [D.Asc(F.int("n"))],
+    [D.Desc(F.int("n"))],
+    [D.Asc(F.text("t"))],
+    [D.Desc(F.double("d")), D.Asc(F.text("t"))],
+    [D.Asc(F.int("n") * 3 - F.int("id"))],
+])
+def test_top_by(orders):
+    windows = [
+        (0, 1), (0, 10), (5, 10), (990, 10), (995, 20), (0, 1000), (0, 2000), (0, 0)
+    ]
+    wanted = D.sortBy(orders, many_rows)
+    assert [D.topBy(at, n, orders, many_rows) for at, n in windows] == [
+        D.range((at, at + n), wanted) for at, n in windows
+    ]
+
+
+# Parts of data frames:
+
+
+def test_filter():
+    assert "test0" in str(raised(() => D.filter(F.int("test0") .==. 0, numbers)))
+    assert "test0" in str(
+        raised(() => D.filterBy((.>0), F.int("test0"), numbers))
+    )
+    assert "Type" in str(raised(() => D.filter(F.text("test1") .==. "x", numbers)))
+    assert D.dimensions(D.filterBy((.<0), F.int("test1"), numbers)) == (0, 4)
+    assert D.dimensions(D.filterBy(const(True), F.int("test1"), numbers)) == (12, 4)
+    assert D.filterJust(
+        "test", D.fromColumns({"test": [Just(1), nothing] * 5})
+    ) == D.fromColumns({"test": [1] * 5})
+
+
+@instance(D.DataFrame)
+class ArbitraryDataFrame:
+    """Data frames of a few kinds of columns, for properties."""
+    @classmethod
+    def __arbitrary__(cls) -> T.Any = _frames()
+
+    def __shrink__(self) -> T.Any[] = ()
+
+
+@do
+async def _frames() -> Gen[D.DataFrame]:
+    n = await choose((0, 12))
+    ints = await vectorOf(n, arbitrary(int))
+    dbls = await vectorOf(n, arbitrary(float))
+    txts = await vectorOf(n, arbitrary(str))
+    bools = await vectorOf(n, arbitrary(bool))
+    maybes = await vectorOf(n, arbitrary(Maybe[int]))
+    return pure(D.fromColumns({
+        "i": D.fromList(ints, int),
+        "d": D.fromList(dbls, float),
+        "t": D.fromList(txts, str),
+        "b": D.fromList(bools, bool),
+        "m": D.fromList(maybes, Maybe[int]),
+    }))
+
+
+def _subset_laws(df: D.DataFrame, lo: int, hi: int) -> bool:
+    n, m = D.dimensions(df)
+    start = min(max(lo, 0), n)
+    sampled = D.sample(mkStdGen(42), 0.0, df)
+    return all([
+        D.drop(0, df) == df,
+        D.nRows(D.take(0, df)) == 0,
+        D.take(n, df) == df,
+        D.nRows(D.drop(n, df)) == 0,
+        D.nRows(D.takeLast(0, df)) == 0,
+        D.dropLast(0, df) == df,
+        D.takeLast(n, df) == df,
+        D.nRows(D.dropLast(n, df)) == 0,
+        D.nRows(D.range((5, 5), df)) == 0,
+        D.range((0, n), df) == df,
+        D.nRows(D.range((lo, hi), df)) == min(max(hi, start), n) - start,
+        D.select(D.columnNames(df), df) == df,
+        D.dimensions(D.select([], df)) == (0, 0),
+        D.exclude([], df) == df,
+        D.nColumns(D.exclude(D.columnNames(df), df)) == 0,
+        D.cube((n + 100, m + 100), df) == df,
+        D.nRows(sampled) == 0,
+    ])
+
+
+def test_laws_of_subsets():
+    assertProperty(_subset_laws)
+
+
+def _turns_back(df: D.DataFrame) -> bool =
+    D.nRows(df) == 0 or D.transpose(D.transpose(df)) == df
+
+
+def test_transpose_twice():
+    assertProperty(
+        (def (df: D.DataFrame) -> bool => _turns_back(D.exclude(["m"], df)))
+    )
+
+
+def test_stratified():
+    strata = D.fromColumns({"label": ["A"] * 100 + ["B"] * 50, "val": range(150)})
+    assert D.nRows(D.stratifiedSample(mkStdGen(42), 1.0, F.text("label"), strata)) == 150
+    train, validation = D.stratifiedSplit(mkStdGen(42), 0.8, F.text("label"), strata)
+    assert D.nRows(train) + D.nRows(validation) == 150
+    shares = [
+        D.nRows(D.filter(F.text("label") .==. "A", df)) / D.nRows(df)
+        for df in (train, validation)
+    ]
+    assert all(abs(share - 2 / 3) < 0.05 for share in shares)
+    tiny = D.fromColumns({"label": ["A"] * 5 + ["B"], "val": range(6)})
+    parts = D.stratifiedSplit(mkStdGen(7), 0.8, F.text("label"), tiny)
+    assert sum(map(D.nRows, parts)) == 6
+
+
+def test_set_operations():
+    def frame(ns, letters) = D.fromColumns({
+        "A": D.fromList(ns, int), "B": D.fromList(list(letters), str)
+    })
+
+    one, two = frame([1, 2, 3, 3], "abcc"), frame([3, 4], "cd")
+    none = frame([], "")
+    assert _sorted("A", D.union(one, two)) == frame([1, 2, 3, 4], "abcd")
+    assert _sorted("A", D.intersect(one, two)) == frame([3], "c")
+    assert _sorted("A", D.difference(one, two)) == frame([1, 2], "ab")
+    assert _sorted("A", D.difference(two, one)) == frame([4], "d")
+    assert _sorted("A", D.symmetricDifference(one, two)) == frame([1, 2, 4], "abd")
+    assert D.intersect(one, none) == none
+    assert _sorted("A", D.difference(one, none)) == frame([1, 2, 3], "abc")
+
+
+# Reshaping:
+
+
+def test_explode():
+    df = D.fromColumns({"id": [1, 2, 3], "tags": [["a", "b"], [], ["c"]]})
+    found = D.explode(F.col("tags"), df)
+    assert _values("id", found) == (1, 1, 2, 3)
+    assert _values("tags", found) == (Just("a"), Just("b"), nothing, Just("c"))
+    maybes = D.fromColumns(
+        {"id": [1, 2, 3], "nums": [Just([10, 20]), nothing, Just([])]}
+    )
+    found2 = D.explode(F.col("nums"), maybes)
+    assert _values("id", found2) == (1, 1, 2, 3)
+    assert _values("nums", found2) == (Just(10), Just(20), nothing, nothing)
+    assert D.nRows(D.explode(F.col("tags"), D.take(0, df))) == 0
+    assert D.unnest(F.col("tags"), df) == found
+
+
+def test_flatten():
+    df = D.fromColumns({"nested": [[[1, 2], [3]], [[]], [[4]]]})
+    flat = D.derive("flat", F.flatten(F.col("nested")), df)
+    assert [list(x) for x in _values("flat", flat)] == [[1, 2, 3], [], [4]]
+    assert [list(x) for x in _values("nested", D.flatten(F.col("nested"), df))] == [
+        [1, 2, 3], [], [4]
+    ]
+
+
+def test_unnest():
+    maps = D.fromColumns(
+        {"id": [10, 20], "meta": [fd{"a": 1, "b": 2}, fd{"b": 3, "c": 4}]}
+    )
+    found = D.unnest(F.col("meta"), maps)
+    assert D.columnNames(found) == ["id", "a", "b", "c"]
+    assert [_values(x, found) for x in "abc"] == [
+        (Just(1), nothing), (Just(2), Just(3)), (nothing, Just(4))
+    ]
+    clash = D.unnest(
+        F.col("meta"), D.fromColumns({"id": [1], "meta": [fd{"id": 99, "x": 1}]})
+    )
+    assert D.columnNames(clash) == ["id", "meta.id", "x"]
+    assert (_values("id", clash), _values("meta.id", clash)) == ((1,), (Just(99),))
+    frames = D.fromColumns({
+        "group": [10, 20, 30],
+        "nested": [
+            D.fromColumns({"k": ["x", "y"], "v": [1, 2]}),
+            D.empty,
+            D.fromColumns({"k": ["z"], "v": [3]}),
+        ],
+    })
+    rows = D.unnest(F.col("nested"), frames)
+    assert D.columnNames(rows) == ["group", "k", "v"]
+    assert _values("group", rows) == (10, 10, 20, 30)
+    assert _values("k", rows) == (Just("x"), Just("y"), nothing, Just("z"))
+    assert _values("v", rows) == (Just(1), Just(2), nothing, Just(3))
+
+
+def test_transpose():
+    df = D.fromColumns({"a": [1, 2, 3], "b": [4, 5, 6]})
+    turned = D.transpose(df)
+    assert D.columnNames(turned) == ["column", "0", "1", "2"]
+    assert (_values("column", turned), _values("0", turned)) == (("a", "b"), (1, 4))
+    assert D.transpose(turned) == df
+    mixed = D.fromColumns({
+        "id": [1, 2], "name": ["alice", "bob"], "score": [Just(9.5), nothing]
+    })
+    assert D.transpose(D.transpose(mixed)) == mixed
+    labelled = D.fromColumns({"column": ["r0", "r1"], "x": [1, 2], "y": [3, 4]})
+    assert D.columnNames(D.transpose(labelled)) == ["column", "r0", "r1"]
+    assert D.transpose(D.transpose(labelled)) == labelled
+    assert D.transpose(D.empty) == D.empty
+
+
+# Windows (from sumsar.net's post on pandas):
+
+
+purchases = D.fromColumns({
+    "country": ["US"] * 3 + ["UK"] * 3 + ["France"] * 3,
+    "amount": [100.0, 200.0, 5000.0, 50.0, 60.0, 800.0, 30.0, 40.0, 35.0],
+    "discount": [5.0, 10.0, 0.0, 2.0, 3.0, 0.0, 1.0, 2.0, 1.0],
+})
+amount, discount = F.double("amount"), F.double("discount")
+
+
+@pytest.mark.parametrize("limit", [
+    F.median(amount) * 10, F.over(["country"], F.median(amount)) * 10
+])
+def test_purchases(limit):
+    assert (
+        purchases
+        |> D.filter$(amount .<=. limit)
+        |> D.groupBy$(["country"])
+        |> D.aggregate$([F.sum(amount - discount) `as_` "total"])
+        |> D.sortBy$([D.Asc(F.text("country"))])
+    ) == D.fromColumns({"country": ["France", "UK", "US"], "total": [101.0, 105.0, 285.0]})
+
+
+def test_over():
+    means = D.derive("mean", F.over(["country"], F.mean(amount)), purchases)
+    assert _values("mean", D.take(1, means)) == (5300 / 3,)
+    counts = D.derive("n", F.over(["country"], F.count(amount)), purchases)
+    assert _values("n", counts) == (3,) * 9
+    values = D.fromColumns({"g": ["A", "A", "B", "B"], "v": [10.0, 20.0, 100.0, 200.0]})
+    assert _values(
+        "d", D.derive("d", F.double("v") - F.over(["g"], F.mean(F.double("v"))), values)
+    ) == (-5.0, 5.0, -50.0, 50.0)
+
+
+# Functions in expressions:
+
+
+lists = D.fromColumns({
+    "xs": [[1, -2, 3], [], [-4, 5], [6]],
+    "a": [10, 20, 30, 40],
+    "b": [2, 0, 5, 0],
+    "k": ["u", "v", "u", "v"],
+})
+inc = F.lift$((. + 1))
+
+
+@pytest.mark.parametrize("expr,expected", [
+    (F.listFilter(x => x .>. 0, F.col("xs")), [[1, 3], [], [5], [6]]),
+    (F.listMap(x => x * x, F.col("xs")), [[1, 4, 9], [], [16, 25], [36]]),
+    (F.listMap(x => x + F.int("a"), F.col("xs")), [[11, 8, 13], [], [26, 35], [46]]),
+    (
+        F.ifThenElse(
+            F.int("b") ./=. 0, F.lift2((//), F.int("a"), F.int("b")), 0
+        ),
+        [5, 0, 6, 0],
+    ),
+    (
+        F.listMap(
+            x => F.ifThenElse(
+                F.int("b") ./=. 0, x + F.div(F.int("a"), F.int("b")), 0
+            ),
+            F.col("xs"),
+        ),
+        [[6, 3, 8], [], [2, 11], [0]],
+    ),
+    (inc(F.over(["k"], F.sum(F.int("a")))), [41, 61, 41, 61]),
+])
+def test_functions_in_expressions(expr, expected):
+    found = _values("out", D.derive("out", expr, lists))
+    assert [list(x) if x `isinstance` (list, tuple) else x for x in found] == expected
+
+
+# Records, and charts:
+
+
+data Player(name: str, score: Maybe[int])
+
+
+def test_records():
+    players = [Player("ada", Just(3)), Player("bob", nothing)]
+    df = D.fromRecords(players)
+    assert df == D.fromColumns({"name": ["ada", "bob"], "score": [Just(3), nothing]})
+    assert D.toRecords(Player, df) == players
+    assert D.toRecords(Player, D.fromRecords([], Player)) == []
+    assert "score" in str(raised(() => D.toRecords(Player, D.exclude(["score"], df))))
+
+
+def test_rows():
+    df = D.fromColumns({"a": [1, 2], "b": ["x", "y"]})
+    assert D.toRowList(df) == [{"a": 1, "b": "x"}, {"a": 2, "b": "y"}]
+    row = D.toRowVector(["a"], df)[1]
+    assert row == {"a": 2}
+    assert D.rowValue(F.int("a"), row) == 2
+    assert D.rowValue(F.mult(F.int("a"), F.add(F.int("a"), F.lit(1))), row) == 6
+
+
+@pytest.mark.parametrize("chart,title", [
+    (D.barChart(D.mkBar("country"), purchases), "count by country"),
+    (
+        D.barChart(D.mkBar("country")._replace(y=Just("amount")), purchases),
+        "sum(amount) by country",
+    ),
+    (D.histogramChart(D.mkHistogram("amount"), purchases), "histogram of amount"),
+    (D.scatterChart(D.mkScatter("amount", "discount"), purchases), "amount vs discount"),
+    (
+        D.lineChart(D.mkLine("amount", ["discount", "amount"]), purchases),
+        "discount, amount over amount",
+    ),
+    (D.pieChart(D.mkPie("country"), purchases), "count of country"),
+    (
+        D.boxChart(D.mkBox(["amount", "discount"]), purchases),
+        "box plot of amount, discount",
+    ),
+    (D.correlationMatrixChart(purchases), "correlation matrix"),
+])
+def test_charts(chart, title):
+    assert title in chart
+
+
+def test_other():
+    assert D.groupWithOther(2, [("a", 1.0), ("b", 5.0), ("c", 3.0), ("d", 1.0)]) == [
+        ("b", 5.0), ("c", 3.0), ("Other (2 items)", 2.0)
+    ]
+    assert D.groupWithOtherForPie(1, [("a", 1.0), ("b", 3.0)]) == [
+        ("b", 3.0), ("Other (1 items, 25%)", 1.0)
+    ]
+
+
+# What's missing:
+
+
+with_maybes = D.fromColumns({
+    "x": [1, 2, 3],
+    "y": [Just(10), nothing, Just(30)],
+    "d": [1.5, 2.5, 3.5],
+    "md": [Just(10.5), nothing, Just(30.5)],
+})
+to_divide = D.fromColumns({
+    "x": [2, 4, 6],
+    "y": [Just(4), nothing, Just(6)],
+    "d": [1.0, 2.0, 3.0],
+    "md": [Just(1.0), nothing, Just(3.0)],
+})
+x, y, d, md = F.int("x"), F.maybeInt("y"), F.double("d"), F.maybeDouble("md")
+
+
+def _justs(p: T.Any, q: T.Any) -> T.Any[] = [Just(p), nothing, Just(q)]
+
+
+@pytest.mark.parametrize("expr,expected", [
+    (x .+ y, _justs(11, 33)),
+    (y .+ x, _justs(11, 33)),
+    (x .+ x, [2, 4, 6]),
+    (y .+ y, _justs(20, 60)),
+    (x .- y, _justs(-9, -27)),
+    (x .== y, _justs(False, False)),
+    (x .== 1, [True, False, False]),
+    (F.nullLift((-), y), _justs(-10, -30)),
+    (F.nullLift((-), x), [-1, -2, -3]),
+    (F.nullLift2((+), x, y), _justs(11, 33)),
+    (F.nullLift2((+), y, x), _justs(11, 33)),
+    (F.nullLift2((+), x, x), [2, 4, 6]),
+    (x .+ d, [2.5, 4.5, 6.5]),
+    (d .+ x, [2.5, 4.5, 6.5]),
+    (y .+ d, _justs(11.5, 33.5)),
+    (x .+ md, _justs(11.5, 33.5)),
+    (y .+ md, _justs(20.5, 60.5)),
+    (x .- d, [-0.5, -0.5, -0.5]),
+    (x .* d, [1.5, 5.0, 10.5]),
+    (y .- d, _justs(8.5, 26.5)),
+    (x .- md, _justs(-9.5, -27.5)),
+    (y .- md, _justs(-0.5, -0.5)),
+    (y .* d, _justs(15.0, 105.0)),
+    (y .* md, _justs(105.0, 915.0)),
+])
+def test_arithmetic_with_missing(expr, expected):
+    assert D.getColumn("result", D.derive("result", expr, with_maybes)) == Just(
+        D.fromList(expected)
+    )
+
+
+@pytest.mark.parametrize("expr,expected", [
+    (x ./ d, [2.0, 2.0, 2.0]),
+    (d ./ x, [0.5, 0.5, 0.5]),
+    (y ./ d, _justs(4.0, 2.0)),
+    (x ./ md, _justs(2.0, 2.0)),
+    (y ./ md, _justs(4.0, 2.0)),
+])
+def test_division_with_missing(expr, expected):
+    assert D.getColumn("result", D.derive("result", expr, to_divide)) == Just(
+        D.fromList(expected)
+    )
+
+
+def test_apply():
+    assert _values("y", D.apply((-), "y", with_maybes)) == (
+        Just(-10),
+        nothing,
+        Just(-30),
+    )
+    assert _values("x", D.apply((-), "x", with_maybes)) == (-1, -2, -3)
+
+
+one_group_missing = D.fromColumns({
+    "k": "abababab",
+    "v": [
+        Just(1.0),
+        nothing,
+        Just(2.0),
+        nothing,
+        Just(3.0),
+        nothing,
+        Just(4.0),
+        nothing,
+    ],
+})
+both_missing_some = D.fromColumns({
+    "k": "abababab",
+    "v": [
+        Just(1.0),
+        Just(10.0),
+        Just(2.0),
+        nothing,
+        nothing,
+        Just(30.0),
+        Just(4.0),
+        nothing,
+    ],
+})
+v = F.maybeDouble("v")
+
+
+@pytest.mark.parametrize("expr,df,expected", [
+    (F.sumMaybe(v), one_group_missing, [10.0, 0.0]),
+    (F.sumMaybe(v), both_missing_some, [7.0, 40.0]),
+    (F.meanMaybe(v), both_missing_some, [Just(7 / 3), Just(20.0)]),
+    (F.meanMaybe(v), one_group_missing, [Just(2.5), nothing]),
+    (F.meanMaybe(v .+ v), both_missing_some, [Just(14 / 3), Just(40.0)]),
+    (F.medianMaybe(v), both_missing_some, [Just(2.0), Just(20.0)]),
+    (F.medianMaybe(v), one_group_missing, [Just(2.5), nothing]),
+    (
+        F.stddevMaybe(v),
+        D.fromColumns({"k": "aaab", "v": [Just(1.0), nothing, Just(3.0), nothing]}),
+        [Just(2**0.5), nothing],
+    ),
+])
+def test_aggregates_with_missing(expr, df, expected):
+    assert (
+        df
+        |> D.groupBy$(["k"])
+        |> D.aggregate$([expr `as_` "s"])
+        |> D.sortBy$([D.Asc(F.text("k"))])
+    ) == D.fromColumns({"k": "ab", "s": expected})
+
+
+def test_statistics_with_missing():
+    assert D.meanMaybe(v, both_missing_some) == Just(9.4)
+    assert D.medianMaybe(v, both_missing_some) == Just(4.0)
+    none = D.fromColumns({"v": D.fromList([nothing, nothing], Maybe[float])})
+    assert (D.meanMaybe(v, none), D.medianMaybe(v, none)) == (nothing, nothing)
+    numbers2 = D.fromColumns({"n": [Just(1), nothing, Just(4)]})
+    assert D.meanMaybe(F.maybeInt("n"), numbers2) == Just(2.5)
+    assert raised(() => D.meanMaybe(F.maybeDouble("nope"), none)) is not None
+
+
+# Functions:
+
+
+@pytest.mark.parametrize("expr,expected", [
+    (F.sum(F.int("A")), [55] * 10),
+    (F.pow(F.int("A") + F.lit(1), 2), [4, 9, 16, 25, 36, 49, 64, 81, 100, 121]),
+])
+def test_functions(expr, expected):
+    df = D.fromColumns({"A": range(1, 11)})
+    assert list(_values("out", D.derive("out", expr, df))) == expected
+
+
+def test_days_between():
+    dates = D.fromColumns({
+        "start": [fromGregorian(2024, 3, 1)], "end": [fromGregorian(2024, 3, 10)]
+    })
+    start, end = F.col("start"), F.col("end")
+    assert _values("d", D.derive("d", F.daysBetween(start, end), dates)) == (-9,)
+    assert _values("d", D.derive("d", F.daysBetween(end, start), dates)) == (9,)
+
+
+# JSON:
+
+
+@pytest.mark.parametrize("content,size", [
+    ('[{"name":"Alice","age":30},{"name":"Bob","age":25}]', (2, 2)),
+    ('[{"flag":true},{"flag":false}]', (2, 1)),
+    ('[{"x":1},{"x":"hello"}]', (2, 1)),
+    ("[{},{}]", (2, 0)),
+])
+def test_json_sizes(content, size):
+    assert D.dimensions(fromRight(D.empty, D.readJSONEither(content))) == size
+
+
+@pytest.mark.parametrize("content", [
+    "[]", '{"name":"Alice"}', "[1, 2, 3]", "not valid json at all"
+])
+def test_invalid_json(content):
+    assert isLeft(D.readJSONEither(content))
+
+
+def _from_json(content: str) -> D.DataFrame = fromRight(
+    D.empty, D.readJSONEither(content)
+)
+
+
+def test_json():
+    some = _from_json('[{"a":1,"b":2},{"a":3}]')
+    assert D.hasMissing(D.unsafeGetColumn("b", some, "test"))
+    sparse = _from_json('[{}, {"x":null}, {"x":2,"y":null}, {"x":3.5}]')
+    assert _values("x", sparse) == (nothing, nothing, Just(2.0), Just(3.5))
+    assert _values("y", sparse) == (nothing,) * 4
+    nested = _from_json(
+        '[{"a":{"b":[null,{"c":true}]},"a.b":0},{"a":{}},{},{"a":false}]'
+    )
+    assert D.nColumns(nested) == 2
+    assert [
+        encode(cell.x).decode() if cell `isinstance` Just else None
+        for cell in _values("a", nested)
+    ] == ['{"b":[null,{"c":true}]}', "{}", None, "false"]
+    large = _from_json('[{"id":1},{"id":9007199254740993}]')
+    assert encode(_values("id", large)[-1]).decode() == "9007199254740993"
+
+
+def test_json_lines(tmp_path):
+    path = tmp_path / "rows.jsonl"
+    path.write_bytes(b'{"a":1}\r\n\n{"a":2,"b":true}')
+    assert D.dimensions(unIO(D.readJSON(str(path)))) == (2, 2)
+    path.write_bytes(b' [\n{"a":1}\n]')
+    assert D.nRows(unIO(D.readJSON(str(path)))) == 1
+    path.write_bytes(b'{"a":1}\n\n{')
+    assert "line 3" in str(raised(() => unIO(D.readJSON(str(path)))))
+    path.write_text(
+        '{"id":1,"metadata":{"library":"Pandas","problem_id":0,"active":true,'
+        + '"extra":null},"tags":["a","b"]}\n'
+        + '{"id":2,"metadata":{"library":"NumPy","nested":{"k":[1,false]}},"tags":[]}\n'
+    )
+    df = unIO(D.readJSON(str(path)))
+    assert D.toCsv(df) == (
+        "id,metadata,tags\n"
+        + '1.0,"{""library"":""Pandas"",""problem_id"":0,""active"":true,""extra"":null}",'
+        + '"[""a"",""b""]"\n'
+        + '2.0,"{""library"":""NumPy"",""nested"":{""k"":[1,false]}}",[]\n'
+    )
+    assert '["a","b"]' in str(df)
+
+
+# Writing CSV:
+
+
+@pytest.mark.parametrize("columns,expected", [
+    (
+        {"name": ["Alice", "Bob", "Charlie"], "age": [30, 25, 35]},
+        "name,age\nAlice,30\nBob,25\nCharlie,35\n",
+    ),
+    (
+        {"name": [nothing, Just("Alice")], "age": [Just(30), nothing]},
+        "name,age\nnull,30\nAlice,null\n",
+    ),
+    ({}, ""),
+    ({"value": [1.5, 2.0, 2.5]}, "value\n1.5\n2.0\n2.5\n"),
+    (
+        {"prompt": ["Problem:\nLine 2", "Single line"], "code": ["f x\n  = x", "id"]},
+        'prompt,code\n"Problem:\nLine 2","f x\n  = x"\nSingle line,id\n',
+    ),
+    (
+        {
+            "a,b": ["hello, world", 'say "hi"', "line1\r\nline2"],
+            'col"2': ["plain", 'a,"b"\nc', "ok"],
+        },
+        '"a,b","col""2"\n"hello, world",plain\n"say ""hi""","a,""b""\nc"\n'
+        + '"line1\r\nline2",ok\n',
+    ),
+])
+def test_to_csv(columns, expected):
+    assert D.toCsv(D.fromColumns(columns)) == expected
+
+
+def test_write_csv(tmp_path):
+    df = D.fromColumns({"x": ["a\tb", "a,b"], "y": ["line1\nline2", "plain"]})
+    assert D.toSeparated("\t", df) == 'x\ty\n"a\tb"\t"line1\nline2"\na,b\tplain\n'
+    path = str(tmp_path / "round.csv")
+    for_round = D.fromColumns({
+        "context": [Just("import qualified DataFrame as D\n"), nothing],
+        "prompt": [
+            Just('I have a "dataframe", with commas, and\nlines.'),
+            Just("Simple"),
+        ],
+        "n": [1, 2],
+    })
+    unIO(D.writeCsv(path, for_round))
+    assert unIO(D.readCsv(path)) == for_round
+
+
+# Types from texts:
+
+
+@pytest.mark.parametrize("texts,expected", [
+    (["True", "FALSE"], [True, False]),
+    (["1", "-42"], [1, -42]),
+    (["1", "2.5"], [1.0, 2.5]),
+    (["1e3", "0.5"], [1000.0, 0.5]),
+    (
+        ["2024-01-02", "1999-12-31"],
+        [fromGregorian(2024, 1, 2), fromGregorian(1999, 12, 31)],
+    ),
+    (["abc", "1"], ["abc", "1"]),
+    ([" 42 "], [42]),
+    ([*map(str, range(150)), "0.5"], [*map(float, range(150)), 0.5]),
+    ([*map(str, range(150)), "x"], [*map(str, range(150)), "x"]),
+    (["1", "", "2.5"], [Just(1.0), nothing, Just(2.5)]),
+])
+def test_types_from_texts(texts, expected):
+    options = D.defaultParseOptions._replace(sampleSize=10, parseSafe=D.NoSafeRead())
+    assert D.parseDefault(options, D.fromList(texts)) == D.fromList(expected)
+    content = "".join(f"{x},1\n" for x in ["x,y", *texts][1:])
+    df = D.decodeSeparated(D.defaultReadOptions, "x,y\n" + content)
+    assert D.getColumn("x", df) == Just(D.fromList(expected))
+
+
+def test_missing_indicators():
+    df = D.decodeSeparated(
+        D.defaultReadOptions, "x,y\nNA,1\nnan,2\nNothing,3\n ,4\nNULL,5\n"
+    )
+    assert (_values("x", df), _values("y", df)) == ((nothing,) * 5, (1, 2, 3, 4, 5))
+    other = D.defaultReadOptions._replace(missingIndicators=fs{"foo"})
+    found = D.decodeSeparated(other, "x\nfoo\nNA\n7\n")
+    assert _values("x", found) == (nothing, Just("NA"), Just("7"))
+
+
+# Columns put in, and changed:
+
+
+def test_insert():
+    short = D.insert("new", ["a", "b", "c"], D.empty)
+    assert _values("new", short) == ("a", "b", "c")
+    assert D.insert("newer", ["a", "b", "c", "d", "e"], short) == D.fromColumns({
+        "new": [Just("a"), Just("b"), Just("c"), nothing, nothing],
+        "newer": ["a", "b", "c", "d", "e"],
+    })
+    five = D.insert("new", [1, 2, 3, 4, 5], D.empty)
+    assert _values("newer", D.insert("newer", [1, 2], five)) == (
+        Just(1), Just(2), nothing, nothing, nothing
+    )
+    assert _values("newer", D.insertWithDefault(0, "newer", [1, 2], five)) == (
+        1,
+        2,
+        0,
+        0,
+        0,
+    )
+    assert D.dimensions(D.insert("new", [6, 7, 8, 9, 10], five)) == (5, 1)
+
+
+def test_apply_to_some():
+    df = D.fromColumns({"a": range(1, 7), "b": "uvwxyz"})
+    assert _values("b", D.apply(const(1), "b", df)) == (1,) * 6
+    assert _values("a", D.applyMany(const("x"), ["a", "b"], df)) == ("x",) * 6
+    assert "test9" in str(raised(() => D.apply(ident, "test9", df)))
+    even = D.applyWhere((def n => n % 2 == 0), "a", (. + 1), "a", df)
+    assert _values("a", even) == (1, 3, 3, 5, 5, 7)
+    assert "c" in str(raised(() => D.applyWhere(const(True), "c", ident, "a", df)))
+
+
+def test_impute():
+    df = D.fromColumns({"opt": [Just(1), nothing, Just(3)], "plain": [10, 20, 30]})
+    assert _values("opt", D.impute(F.maybeInt("opt"), 0, df)) == (1, 0, 3)
+    assert "missing" in str(raised(() => D.impute(F.maybeInt("missing"), 0, df)))
+    assert "impute" in str(raised(() => D.impute(F.maybeInt("plain"), 0, df)))
+    assert "column reference" in str(raised(() => D.impute(F.lit(Just(1)), 0, df)))
+
+
+# Statistics (with the values of dataframe's tests):
+
+
+def _stat(f: T.Any, xs: float[]) -> T.Any =
+    f(F.double("x"), D.fromColumns({"x": D.fromList(xs, float)}))
+
+
+def test_statistics():
+    odd = [179.94, 231.94, 839.06, 534.23, 248.94]
+    assert _stat(D.median, odd) == 248.94
+    assert _stat(D.median, [*odd, 276.37]) == pytest.approx(262.655)
+    assert raised(() => _stat(D.median, [])) is not None
+    assert _stat(D.skewness, [25.0, 27.0, 29.0, 31.0]) == pytest.approx(0.0)
+    line = D.fromColumns({"a": [1.0, 2.0, 3.0], "b": [2.0, 4.0, 6.0]})
+    assert D.correlation("a", "b", line) == Just(pytest.approx(1.0))

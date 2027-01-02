@@ -18,12 +18,11 @@ from prelude.Data.Histogram.Bin.BinInt import *  # NOQA (re-exported)
 from prelude.Data.Histogram.Bin.Classes import *  # NOQA (re-exported)
 from prelude.Data.Histogram.Bin.LogBinD import *  # NOQA (re-exported)
 
-__all__ = [
-    *_Classes.__all__,
-    *_BinI.__all__,
-    *_BinInt.__all__,
-    *_BinEnum.__all__,
-    *_BinF.__all__,
-    *_LogBinD.__all__,
-    *_Bin2D.__all__,
-]
+__all__ = []
+__all__.extend(_Classes.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BinI.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BinInt.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BinEnum.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BinF.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LogBinD.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Bin2D.__all__)  # NOQA (re-exported; pyright reads this form)

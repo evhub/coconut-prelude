@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe0b07efa
+# __coconut_hash__ = 0xa6a1fa9c
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Euterpea/Music.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -2788,11 +2788,11 @@ def _fold(  #562 (line in Coconut source)
     modified: _coconut.typing.Callable[[Control, _coconut_typevar_B_5], _coconut_typevar_B_5],  #566 (line in Coconut source)
     endless: _coconut.typing.Callable[[_coconut_typevar_B_5], _coconut_typevar_B_5],  #567 (line in Coconut source)
     music: Music[_coconut_typevar_A_2]) -> _coconut_typevar_B_5:  #568 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #570 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #570 (line in Coconut source)
         if TYPE_CHECKING:  #570 (line in Coconut source)
             func = _coconut.typing.cast(_coconut.typing.Any, None)  #570 (line in Coconut source)
         else:  #570 (line in Coconut source)
-            try: func = _coconut_lambda_locals_0['func'] if 'func' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #570 (line in Coconut source)
+            try: func = _coconut_lambda_refs_0()[0]()  #570 (line in Coconut source)
             except _coconut.NameError: pass  #570 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #570 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #570 (line in Coconut source)
@@ -2827,7 +2827,7 @@ def _fold(  #562 (line in Coconut source)
             return (func(x, y), below)  #570 (line in Coconut source)
 
         return _coconut_lambda_1  #570 (line in Coconut source)
-    two = lambda func: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: func, ))))  #570 (line in Coconut source)
+    two = lambda func: (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: func, ))))  #570 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #571 (line in Coconut source)
     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #571 (line in Coconut source)
         if TYPE_CHECKING:  #571 (line in Coconut source)

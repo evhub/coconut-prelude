@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26dae180
+# __coconut_hash__ = 0xc575b6b9
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Accum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -524,11 +524,11 @@ def accumToStateT(m: T.Any) -> T.Any:  #198 (line in Coconut source)
     accumToStateT :: (Functor m, Monoid s) => AccumT s m a -> StateT s m a
     """  #201 (line in Coconut source)
     from prelude.Control.Monad.Trans.State import StateT  #202 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #203 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #203 (line in Coconut source)
         if TYPE_CHECKING:  #203 (line in Coconut source)
             s = _coconut.typing.cast(_coconut.typing.Any, None)  #203 (line in Coconut source)
         else:  #203 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #203 (line in Coconut source)
+            try: s = _coconut_lambda_refs_0()[0]()  #203 (line in Coconut source)
             except _coconut.NameError: pass  #203 (line in Coconut source)
         if TYPE_CHECKING:  #203 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, mappend(s, w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #203 (line in Coconut source)
@@ -559,7 +559,7 @@ def accumToStateT(m: T.Any) -> T.Any:  #198 (line in Coconut source)
                 return (a, mappend(s, w))  #203 (line in Coconut source)
 
         return _coconut_lambda_2  #203 (line in Coconut source)
-    return _coconut_tail_call_of(StateT)(lambda s: fmap((((lambda _coconut_lambda_arg_0: ([((a, mappend(s, w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, ))))), runAccumT(m, s)))  #203 (line in Coconut source)
+    return _coconut_tail_call_of(StateT)(lambda s: fmap((((lambda _coconut_lambda_arg_0: ([((a, mappend(s, w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, ))))), runAccumT(m, s)))  #203 (line in Coconut source)
 
 
 #: Accum w is AccumT w Identity

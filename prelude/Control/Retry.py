@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb15eca4f
+# __coconut_hash__ = 0xab52bdec
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -390,11 +390,11 @@ def fibonacciBackoff(base: int) -> RetryPolicyM:  #157 (line in Coconut source)
     fibonacciBackoff :: Monad m => Int -> RetryPolicyM m
     -- each delay is the sum of the last two
     """  #161 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #162 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #162 (line in Coconut source)
         if TYPE_CHECKING:  #162 (line in Coconut source)
             status = _coconut.typing.cast(_coconut.typing.Any, None)  #162 (line in Coconut source)
         else:  #162 (line in Coconut source)
-            try: status = _coconut_lambda_locals_0['status'] if 'status' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #162 (line in Coconut source)
+            try: status = _coconut_lambda_refs_0()[0]()  #162 (line in Coconut source)
             except _coconut.NameError: pass  #162 (line in Coconut source)
         if TYPE_CHECKING:  #162 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((b, min(a + b, _LONGEST))) for [a, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #165 (line in Coconut source)
@@ -427,7 +427,7 @@ def fibonacciBackoff(base: int) -> RetryPolicyM:  #157 (line in Coconut source)
         return _coconut_lambda_1  #162 (line in Coconut source)
     return _coconut_tail_call_of(retryPolicy)(  #162 (line in Coconut source)
         lambda status: Just((  #163 (line in Coconut source)
-            _coconut_iter_getitem(((iterate)(((lambda _coconut_lambda_arg_0: ([((b, min(a + b, _LONGEST))) for [a, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: status, )))), (0, base))),  #165 (line in Coconut source)
+            _coconut_iter_getitem(((iterate)(((lambda _coconut_lambda_arg_0: ([((b, min(a + b, _LONGEST))) for [a, b] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: status, )))), (0, base))),  #165 (line in Coconut source)
             (status.rsIterNumber + 1)))[  #166 (line in Coconut source)
             0]))  #167 (line in Coconut source)
 
@@ -982,11 +982,11 @@ recoveringDynamic = _coconut_partial(resumeRecoveringDynamic, defaultRetryStatus
 #: skipAsyncExceptions :: MonadIO m => [RetryStatus -> Handler m Bool]
 #: -- handlers to put before others, that never retry after an exception that
 #: --  another thread threw
-def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #427 (line in Coconut source)
+def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #427 (line in Coconut source)
     if TYPE_CHECKING:  #427 (line in Coconut source)
         _ = _coconut.typing.cast(_coconut.typing.Any, None)  #427 (line in Coconut source)
     else:  #427 (line in Coconut source)
-        try: _ = _coconut_lambda_locals_1['_'] if '_' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #427 (line in Coconut source)
+        try: _ = _coconut_lambda_refs_1()[0]()  #427 (line in Coconut source)
         except _coconut.NameError: pass  #427 (line in Coconut source)
     @_coconut_tco  #427 (line in Coconut source)
     def _coconut_lambda_3(_: AsyncException):  #428 (line in Coconut source)
@@ -998,11 +998,11 @@ def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):
 
     return _coconut_lambda_3  #427 (line in Coconut source)
 
-def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #427 (line in Coconut source)
+def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #427 (line in Coconut source)
     if TYPE_CHECKING:  #427 (line in Coconut source)
         _ = _coconut.typing.cast(_coconut.typing.Any, None)  #427 (line in Coconut source)
     else:  #427 (line in Coconut source)
-        try: _ = _coconut_lambda_locals_2['_'] if '_' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #427 (line in Coconut source)
+        try: _ = _coconut_lambda_refs_2()[0]()  #427 (line in Coconut source)
         except _coconut.NameError: pass  #427 (line in Coconut source)
     @_coconut_tco  #427 (line in Coconut source)
     def _coconut_lambda_4(_: SomeAsyncException):  #429 (line in Coconut source)
@@ -1015,8 +1015,8 @@ def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):
     return _coconut_lambda_4  #427 (line in Coconut source)
 
 skipAsyncExceptions: T.List[_coconut.typing.Callable[[RetryStatus], Handler[T.Any]]] = [  #427 (line in Coconut source)
-    lambda _: Handler(_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, )))),  #428 (line in Coconut source)
-    lambda _: Handler(_coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))]  #429 (line in Coconut source)
+    lambda _: Handler(_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: _, )))),  #428 (line in Coconut source)
+    lambda _: Handler(_coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: _, ))))]  #429 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #427 (line in Coconut source)
 
 
@@ -1029,11 +1029,11 @@ def resumeRecoverAll(  #433 (line in Coconut source)
     """
     resumeRecoverAll :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> (RetryStatus -> m a) -> m a
     """  #440 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #441 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #441 (line in Coconut source)
         if TYPE_CHECKING:  #441 (line in Coconut source)
             _ = _coconut.typing.cast(_coconut.typing.Any, None)  #444 (line in Coconut source)
         else:  #441 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_3['_'] if '_' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #441 (line in Coconut source)
+            try: _ = _coconut_lambda_refs_3()[0]()  #441 (line in Coconut source)
             except _coconut.NameError: pass  #441 (line in Coconut source)
         @_coconut_tco  #441 (line in Coconut source)
         def _coconut_lambda_5(_: Exception):  #444 (line in Coconut source)
@@ -1048,7 +1048,7 @@ def resumeRecoverAll(  #433 (line in Coconut source)
     return _coconut_tail_call_of(resumeRecovering)(  #441 (line in Coconut source)
         status,  #442 (line in Coconut source)
         policy,  #443 (line in Coconut source)
-        [*skipAsyncExceptions, lambda _: Handler(_coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))],  #444 (line in Coconut source)
+        [*skipAsyncExceptions, lambda _: Handler(_coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: _, ))))],  #444 (line in Coconut source)
         action)  #445 (line in Coconut source)
 
 

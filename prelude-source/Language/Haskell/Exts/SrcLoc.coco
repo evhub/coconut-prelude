@@ -1,0 +1,314 @@
+"""
+Language.Haskell.Exts.SrcLoc: places in a source, which the nodes of a syntax
+tree are annotated with.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Foldable, Functor, Ord, Traversable, deriving
+from prelude.base.show import ShowS, show, showParen, showString
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.typevars import TypeForm
+
+
+operator <^^>
+operator <++>
+operator <+?>
+operator <?+>
+operator <**
+
+
+# Places:
+
+
+@deriving(Ord)
+data SrcLoc(srcFilename: str, srcLine: int, srcColumn: int):
+    """
+    data SrcLoc = SrcLoc
+        { srcFilename :: String, srcLine :: Int, srcColumn :: Int }
+    -- a single position in the source
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS = _shown(d, "SrcLoc", self)
+
+
+#: noLoc :: SrcLoc
+noLoc = SrcLoc("", -1, -1)
+
+
+@deriving(Ord)
+data SrcSpan(
+    srcSpanFilename: str,
+    srcSpanStartLine: int,
+    srcSpanStartColumn: int,
+    srcSpanEndLine: int,
+    srcSpanEndColumn: int,
+):
+    """
+    data SrcSpan = SrcSpan
+        { srcSpanFilename :: String
+        , srcSpanStartLine, srcSpanStartColumn :: Int
+        , srcSpanEndLine, srcSpanEndColumn :: Int
+        }
+    -- a portion of the source, spanning one or more lines and zero or more
+    --  columns
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS = _shown(d, "SrcSpan", self)
+
+
+def _shown(d: int, name: str, place: T.Any) -> ShowS = (
+    showParen(d >= 11, showString(f"{name} {show(place[0])} {' '.join(numbers)}"))
+) where:
+    numbers = [f"({n})" if n < 0 else str(n) for n in place[1:]]
+
+
+def srcSpanStart(x: SrcSpan) -> (int; int) =
+    """
+    srcSpanStart :: SrcSpan -> (Int, Int)
+    -- the line and column where it starts
+    """
+    (x.srcSpanStartLine, x.srcSpanStartColumn)
+
+
+def srcSpanEnd(x: SrcSpan) -> (int; int) =
+    """
+    srcSpanEnd :: SrcSpan -> (Int, Int)
+    """
+    (x.srcSpanEndLine, x.srcSpanEndColumn)
+
+
+def mkSrcSpan(start: SrcLoc, end: SrcLoc) -> SrcSpan =
+    """
+    mkSrcSpan :: SrcLoc -> SrcLoc -> SrcSpan
+    -- what's between two places
+    """
+    SrcSpan(*start, end.srcLine, end.srcColumn)
+
+
+def mergeSrcSpan(a: SrcSpan, b: SrcSpan) -> SrcSpan =
+    """
+    mergeSrcSpan :: SrcSpan -> SrcSpan -> SrcSpan
+    -- from the start of the first to the end of the second, in the same file
+    """
+    SrcSpan(a[0], *min(a[1:3], b[1:3]), *max(a[3:], b[3:]))
+
+
+def isNullSpan(x: SrcSpan) -> bool =
+    """
+    isNullSpan :: SrcSpan -> Bool
+    -- does it start and end at the same place?
+    """
+    spanSize(x) == (0, 0)
+
+
+def spanSize(x: SrcSpan) -> (int; int) =
+    """
+    spanSize :: SrcSpan -> (Int, Int)
+    """
+    (
+        x.srcSpanEndLine - x.srcSpanStartLine,
+        max(0, x.srcSpanEndColumn - x.srcSpanStartColumn),
+    )
+
+
+@deriving(Ord, Functor, Foldable, Traversable)
+data Loc[A](loc: SrcSpan, unLoc: A):
+    """
+    data Loc a = Loc { loc :: SrcSpan, unLoc :: a }
+    -- something located in the source
+    """
+
+    __record_syntax__ = True
+
+
+@deriving(Ord)
+data SrcSpanInfo(srcInfoSpan: SrcSpan, srcInfoPoints: SrcSpan[]):
+    """
+    data SrcSpanInfo = SrcSpanInfo
+        { srcInfoSpan :: SrcSpan, srcInfoPoints :: [SrcSpan] }
+    -- a portion of the source, and where some things within it are, such as
+    --  the keywords and brackets of a declaration
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS = showParen(d >= 11, showString(
+        "SrcSpanInfo {srcInfoSpan = "
+        + show(self.srcInfoSpan)
+        + ", srcInfoPoints = "
+        + show([*self.srcInfoPoints])
+        + "}"
+    ))
+
+
+def noInfoSpan(x: SrcSpan) -> SrcSpanInfo =
+    """
+    noInfoSpan :: SrcSpan -> SrcSpanInfo
+    """
+    SrcSpanInfo(x, [])
+
+
+#: noSrcSpan :: SrcSpanInfo
+noSrcSpan = noInfoSpan(mkSrcSpan(noLoc, noLoc))
+
+
+def infoSpan(x: SrcSpan, points: SrcSpan[]) -> SrcSpanInfo =
+    """
+    infoSpan :: SrcSpan -> [SrcSpan] -> SrcSpanInfo
+    """
+    SrcSpanInfo(x, points)
+
+
+def combSpanInfo(a: SrcSpanInfo, b: SrcSpanInfo) -> SrcSpanInfo =
+    """
+    combSpanInfo :: SrcSpanInfo -> SrcSpanInfo -> SrcSpanInfo
+    -- what spans both, without what's known about places within them
+    """
+    SrcSpanInfo(mergeSrcSpan(a.srcInfoSpan, b.srcInfoSpan), [])
+
+
+def combSpanMaybe(a: SrcSpanInfo, b: Maybe[SrcSpanInfo]) -> SrcSpanInfo =
+    """
+    combSpanMaybe :: SrcSpanInfo -> Maybe SrcSpanInfo -> SrcSpanInfo
+    -- like <+?>, but it keeps the places within both
+    """
+    match b:
+        case Nothing() = a
+        case Just(c) = SrcSpanInfo(
+            mergeSrcSpan(a.srcInfoSpan, c.srcInfoSpan),
+            [*a.srcInfoPoints, *c.srcInfoPoints],
+        )
+
+
+def (a: SrcSpanInfo) <++> (b: SrcSpanInfo) -> SrcSpanInfo =
+    """
+    (<++>) :: SrcSpanInfo -> SrcSpanInfo -> SrcSpanInfo
+    -- combSpanInfo
+    """
+    combSpanInfo(a, b)
+
+
+def (a: SrcSpanInfo) <+?> (b: Maybe[SrcSpanInfo]) -> SrcSpanInfo =
+    """
+    (<+?>) :: SrcSpanInfo -> Maybe SrcSpanInfo -> SrcSpanInfo
+    -- with the second one, if there is one
+    """
+    match b:
+        case Nothing() = a
+        case Just(c) = combSpanInfo(a, c)
+
+
+def (a: Maybe[SrcSpanInfo]) <?+> (b: SrcSpanInfo) -> SrcSpanInfo =
+    """
+    (<?+>) :: Maybe SrcSpanInfo -> SrcSpanInfo -> SrcSpanInfo
+    """
+    match a:
+        case Nothing() = b
+        case Just(c) = combSpanInfo(c, b)
+
+
+def (a: SrcSpanInfo) <** (points: SrcSpan[]) -> SrcSpanInfo =
+    """
+    (<**) :: SrcSpanInfo -> [SrcSpan] -> SrcSpanInfo
+    -- with more places within it
+    """
+    SrcSpanInfo(a.srcInfoSpan, [*a.srcInfoPoints, *points])
+
+
+def (a: SrcSpan) <^^> (b: SrcSpan) -> SrcSpanInfo =
+    """
+    (<^^>) :: SrcSpan -> SrcSpan -> SrcSpanInfo
+    -- what spans both
+    """
+    SrcSpanInfo(mergeSrcSpan(a, b), [])
+
+
+# Any kind of place:
+
+
+def toSrcInfo[S](tp: TypeForm[S], start: SrcLoc, points: SrcSpan[], end: SrcLoc) -> S =
+    """
+    class SrcInfo si where
+        toSrcInfo :: SrcLoc -> [SrcSpan] -> SrcLoc -> si
+    -- the type to make comes first: SrcLoc, SrcSpan, or SrcSpanInfo
+    """
+    fromSrcInfo(tp, SrcSpanInfo(mkSrcSpan(start, end), points))
+
+
+def fromSrcInfo[S](tp: TypeForm[S], x: SrcSpanInfo) -> S =
+    """
+    class SrcInfo si where
+        fromSrcInfo :: SrcSpanInfo -> si
+    -- the type to make comes first
+    """
+    T.cast(T.Any, (
+        getPointLoc(x) if tp is SrcLoc
+        else x.srcInfoSpan if tp is SrcSpan
+        else x
+    ))
+
+
+case def getPointLoc:
+    """
+    class SrcInfo si where
+        getPointLoc :: si -> SrcLoc
+    -- where it starts
+    """
+    type(x: SrcLoc | SrcSpan | SrcSpanInfo) -> SrcLoc
+    case(SrcSpanInfo(x, _)) = getPointLoc(x)
+    case(SrcSpan(name, line, column, _, _)) = SrcLoc(name, line, column)
+    case(x `isinstance` SrcLoc) = x
+
+
+def fileName(x: SrcLoc | SrcSpan | SrcSpanInfo) -> str =
+    """
+    class SrcInfo si where
+        fileName :: si -> String
+    """
+    getPointLoc(x).srcFilename
+
+
+def startLine(x: SrcLoc | SrcSpan | SrcSpanInfo) -> int =
+    """
+    class SrcInfo si where
+        startLine :: si -> Int
+    """
+    getPointLoc(x).srcLine
+
+
+def startColumn(x: SrcLoc | SrcSpan | SrcSpanInfo) -> int =
+    """
+    class SrcInfo si where
+        startColumn :: si -> Int
+    """
+    getPointLoc(x).srcColumn
+
+
+__all__ = [
+    "combSpanInfo",
+    "combSpanMaybe",
+    "fileName",
+    "fromSrcInfo",
+    "getPointLoc",
+    "infoSpan",
+    "isNullSpan",
+    "Loc",
+    "mergeSrcSpan",
+    "mkSrcSpan",
+    "noInfoSpan",
+    "noLoc",
+    "noSrcSpan",
+    "spanSize",
+    "SrcLoc",
+    "SrcSpan",
+    "srcSpanEnd",
+    "SrcSpanInfo",
+    "srcSpanStart",
+    "startColumn",
+    "startLine",
+    "toSrcInfo",
+    (<^^>).__name__,
+    (<++>).__name__,
+    (<+?>).__name__,
+    (<?+>).__name__,
+    (<**).__name__,
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4d58c2c
+# __coconut_hash__ = 0xabacdece
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_shake_run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -396,11 +396,11 @@ def test_parallel() -> None:  #273 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(act)  #277 (line in Coconut source)
 
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #282 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #282 (line in Coconut source)
         if TYPE_CHECKING:  #282 (line in Coconut source)
             out = _coconut.typing.cast(_coconut.typing.Any, None)  #282 (line in Coconut source)
         else:  #282 (line in Coconut source)
-            try: out = _coconut_lambda_locals_0['out'] if 'out' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #282 (line in Coconut source)
+            try: out = _coconut_lambda_refs_0()[0]()  #282 (line in Coconut source)
             except _coconut.NameError: pass  #282 (line in Coconut source)
         @_coconut_tco  #282 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #282 (line in Coconut source)
@@ -435,7 +435,7 @@ def test_parallel() -> None:  #273 (line in Coconut source)
             (lambda xs: writeFile_(out, str(sum(_coconut.map(sum, xs))))))))  #285 (line in Coconut source)
         , (_coconut_op_U25_U3e)(  #286 (line in Coconut source)
         "pair",  #287 (line in Coconut source)
-            (lambda out: (bind)((par)(readFile_("A"), readFile_("B")), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or  #288 (line in Coconut source)
+            (lambda out: (bind)((par)(readFile_("A"), readFile_("B")), (_coconut_lambda_builder_0(TYPE_CHECKING or  #288 (line in Coconut source)
                 (lambda: (lambda: out, ))))))),  #289 (line in Coconut source)
         phony("fails", parallel([do_io(lambda: 1 // 0), *([log("x"),] * 5)])))  #292 (line in Coconut source)
     write("A", "a")  #294 (line in Coconut source)

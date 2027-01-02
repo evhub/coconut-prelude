@@ -1,0 +1,156 @@
+"""
+Granite.Svg: the charts of `Granite`, as SVG.
+"""
+
+from prelude.Granite.Color import *  # NOQA (re-exported)
+import prelude.Granite.Internal.Charts as _Charts
+from prelude.Granite.Internal.Svg import (  # NOQA (re-exported)
+    bars,
+    boxPlot,
+    gauss,
+    heatmap,
+    histogram,
+    lineGraph,
+    pie,
+    scatter,
+    stackedBars,
+)
+from prelude.Granite.Internal.Types import (  # NOQA (re-exported)
+    AxisEnv,
+    Bins,
+    LabelFormatter,
+    LegendBottom,
+    LegendNone,
+    LegendPos,
+    LegendRight,
+    Plot,
+    bins,
+    defPlot,
+    series,
+)
+from prelude.Granite.Render.Pipeline import renderChartSvg
+
+
+def area(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    area :: [(Text, [(Double, Double)])] -> Plot -> Text
+    -- with the area below each line filled
+    """
+    renderChartSvg(_Charts.areaChart(sers, plot))
+
+
+def ribbon(sers: (str; (float; float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    ribbon :: [(Text, [(Double, Double, Double)])] -> Plot -> Text
+    -- between two numbers at each place
+    """
+    renderChartSvg(_Charts.ribbonChart(sers, plot))
+
+
+def density(sers: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    density :: [(Text, [Double])] -> Plot -> Text
+    """
+    renderChartSvg(_Charts.densityChart(sers, plot))
+
+
+def errorBars(
+    sers: (str; (float; float; float; float)[])[],
+    plot: Plot = defPlot,
+) -> str =
+    """
+    errorBars :: [(Text, [(Double, Double, Double, Double)])] -> Plot -> Text
+    -- x, y, and the ends of the bar
+    """
+    renderChartSvg(_Charts.errorBarsChart(sers, plot))
+
+
+def funnel(stages: (str; float)[], plot: Plot = defPlot) -> str =
+    """
+    funnel :: [(Text, Double)] -> Plot -> Text
+    -- stages, from the top
+    """
+    renderChartSvg(_Charts.funnelChart(stages, plot))
+
+
+def polarLine(sers: (str; (float; float)[])[], plot: Plot = defPlot) -> str =
+    """
+    polarLine :: [(Text, [(Double, Double)])] -> Plot -> Text
+    -- by angle and radius
+    """
+    renderChartSvg(_Charts.polarLineChart(sers, plot))
+
+
+def waterfall(rows: (str; float; float)[], plot: Plot = defPlot) -> str =
+    """
+    waterfall :: [(Text, Double, Double)] -> Plot -> Text
+    -- bars from one number to another
+    """
+    renderChartSvg(_Charts.waterfallChart(rows, plot))
+
+
+def distPlot(sers: (str; float[])[], plot: Plot = defPlot) -> str =
+    """
+    distPlot :: [(Text, [Double])] -> Plot -> Text
+    -- histograms with their densities
+    """
+    renderChartSvg(_Charts.distPlotChart(sers, plot))
+
+
+__all__ = [
+    "ansiCode",
+    "ansiOff",
+    "ansiOn",
+    "area",
+    "AxisEnv",
+    "bars",
+    "Bins",
+    "bins",
+    "Black",
+    "Blue",
+    "boxPlot",
+    "BrightBlack",
+    "BrightBlue",
+    "BrightCyan",
+    "BrightGreen",
+    "BrightMagenta",
+    "BrightRed",
+    "BrightWhite",
+    "BrightYellow",
+    "Color",
+    "colorHex",
+    "Cyan",
+    "Default",
+    "defPlot",
+    "density",
+    "distPlot",
+    "errorBars",
+    "funnel",
+    "gauss",
+    "Green",
+    "heatmap",
+    "histogram",
+    "LabelFormatter",
+    "LegendBottom",
+    "LegendNone",
+    "LegendPos",
+    "LegendRight",
+    "lineGraph",
+    "Magenta",
+    "nearestColor",
+    "paint",
+    "paletteColors",
+    "parseHex",
+    "pie",
+    "pieColors",
+    "Plot",
+    "polarLine",
+    "Red",
+    "ribbon",
+    "scatter",
+    "series",
+    "stackedBars",
+    "waterfall",
+    "White",
+    "Yellow",
+]

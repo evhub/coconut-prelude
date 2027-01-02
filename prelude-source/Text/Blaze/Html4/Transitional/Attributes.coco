@@ -23,7 +23,6 @@ vspace = attribute_("vspace")
 
 
 __all__ = [
-    *_Base.__all__,
     "background",
     "bgcolor",
     "clear",
@@ -36,3 +35,4 @@ __all__ = [
     "target",
     "vspace",
 ]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev142', '39', True)
+_coconut_header_info = ('3.4.0-post_dev144', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -658,7 +658,7 @@ class _coconut:
     fmappables = list, tuple, dict, set, frozenset, bytes, bytearray, UserDict, UserList
     mappings_from_dicts = collections.Counter, collections.ChainMap, types.MappingProxyType
     abc.Sequence.register(collections.deque)
-    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration, __import__ = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration, __import__
+    Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, compile, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration, __import__ = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, compile, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration, __import__
     str_like_types = str, bytes, bytearray
     missing_item = object()
     at_runtime = True
@@ -4274,12 +4274,12 @@ class recursive_generator(_coconut_base_callable):
         self.reit_store = {}
         _coconut_update_wrapper(self, func)
     def __call__(_coconut_self, *args, **kwargs):
-        key = (0, args, _coconut.frozenset(kwargs.items()) if kwargs else _coconut_no_kwargs)
         try:
+            key = (0, args, _coconut.frozenset(kwargs.items()) if kwargs else _coconut_no_kwargs)
             _coconut.hash(key)
         except _coconut.TypeError:
             try:
-                key = (1, _coconut.pickle.dumps(key, -1))
+                key = (1, _coconut.pickle.dumps((args, _coconut.sorted(kwargs.items())), -1))
             except _coconut.Exception:
                 raise _coconut.TypeError("recursive_generator() requires function arguments to be hashable or pickleable") from None
         reit = _coconut_self.reit_store.get(key)
@@ -4668,7 +4668,37 @@ class _coconut_annotation_scope:
             if name.startswith("."):
                 import re
                 source = re.sub(r"\.\s*" + name[1:] + r"\b", "." + thunk.__code__.co_names[-1], source)
-        return _coconut.eval("[" + source + "][0]" if source.startswith("*") else source, globals, self)
+        if source.startswith("*"):
+            source = "[" + source + "][0]"
+        code = _coconut.compile(source.strip(), "<string>", "eval")
+        # (the functions in what's given to eval can't see the names in its locals, so the ones of the functions around the
+        #  annotation that they use have to be parameters of a function around them, and the ones that only the annotation itself can
+        #  see, like those of the class that it's in, have to be in the body of a class)
+        inner_names = _coconut.set()
+        inner_codes = [const for const in code.co_consts if _coconut.hasattr(const, "co_names")]
+        for inner_code in inner_codes:
+            inner_names.update(inner_code.co_names)
+            inner_codes += [const for const in inner_code.co_consts if _coconut.hasattr(const, "co_names")]
+        inner_scope = _coconut_annotation_scope(None, self.closure, self.type_params)
+        params = {}
+        for name in inner_names:
+            if name in self.closure or name in self.type_params:
+                try:
+                    params[name] = inner_scope[name]
+                except _coconut.KeyError:
+                    pass
+        if not params:
+            return _coconut.eval(code, globals, self)
+        names = {}
+        for name in code.co_names:
+            try:
+                names[name] = self[name]
+            except _coconut.KeyError:
+                pass
+        namespace = {}
+        # (a class named this doesn't mangle private names)
+        _coconut_exec("def evaluate(" + ", ".join(params) + ", _coconut_locals=None, _coconut_names=None):\n    class _________:\n        _coconut_locals().update(_coconut_names)\n        _coconut_value = (" + source + ")\n    return _________", globals, namespace)
+        return namespace["evaluate"](_coconut_locals=_coconut.locals, _coconut_names=names, **params).__dict__["_coconut_value"]
 class _coconut_lazy_annotations(_coconut_py_dict):
     # (this has to be the builtin dict, since Coconut's dict on older Pythons treats all dicts as instances of it)
     """The __annotations__ of a function, class, or module, which (as in Python 3.14) are only evaluated when they're accessed.

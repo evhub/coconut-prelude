@@ -6,4 +6,5 @@ from prelude.Control.Monad.ST import *  # NOQA (re-exported)
 import prelude.Control.Monad.ST as _ST
 
 
-__all__ = [*_ST.__all__]
+__all__ = []
+__all__.extend(_ST.__all__)  # NOQA (re-exported; pyright reads this form)

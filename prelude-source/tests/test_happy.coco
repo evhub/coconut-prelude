@@ -247,6 +247,32 @@ def test_partial():
     assert parse(["x"]) == 0
 
 
+def test_some_starts_are_partial():
+    parse = happy(
+        _TOKENS,
+        {"A": [("int", ident)], "B": [("int", ident)]},
+        start=["A", "B"],
+        partial=["B"],
+        onError=(rest, _) => rest,
+    )
+    tokens = [TInt(1), TInt(2)]
+    assert parse.starting("A")(tokens) == [TInt(2)]
+    assert parse.starting("B")(tokens) == 1
+
+
+def test_kinds():
+    parse = happy(
+        ["int", "name"],
+        {"E": [("name '=' int", (,))]},
+        kinds=t => ("int", int(t)) if t.isdigit() else ("name", t) if t.isalpha() else (
+            t,
+            t,
+        ),
+    )
+    assert parse(["x", "=", "12"]) == ("x", 12)
+    assert parse.starting("E")(["y", "=", "3"]) == ("y", 3)
+
+
 def test_error_token():
     """As with Haskell's layout rule, where a } can be left out if nothing else fits."""
     parse = happy(_TOKENS, {
@@ -329,6 +355,34 @@ async def _pop() -> State:
     rest = await get
     await put(rest[1:])
     return pure(rest[0] if rest else None)
+
+
+def test_ends_of_a_lexer():
+    """The last token can be a value, a type, or what tells."""
+    rules = {"E": [("int", ident), ("E '+' int", (+))]}
+
+    def ends(eof) = runState(
+        happy(_TOKENS, rules, lexer=(_pop(), eof)).action(),
+        [TInt(1), "+", TInt(2), TVar("end")],
+    )[0]
+
+    assert (
+        [ends(eof) for eof in [TVar("end"), TVar, t => () if t == TVar("end") else None]]
+        == [3] * 3
+    )
+
+
+def test_monadic_rules_after_an_error():
+    """As Haskell's layout rule closes a block, in the lexer's state."""
+    closing = get `bind` (rest => put([";", *rest]))
+    parse = happy(_TOKENS, {
+        "Top": [("Block ';' int", (,))],
+        "Block": [("'(' int Close", (x, _) => x)],
+        "Close": [("')'", () => None), ("error", monadic(() => closing))],
+    }, lexer=(_pop(), None), onError=(rest, _) => pure(rest))
+    assert runState(parse.action(), ["(", TInt(1), ")", ";", TInt(2)]) == ((1, 2), [])
+    # The token that didn't fit still comes first.
+    assert runState(parse.action(), ["(", TInt(1), ";", TInt(2)])[0] == [";"]
 
 
 def test_looking_at_the_next_token():

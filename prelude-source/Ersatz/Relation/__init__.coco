@@ -13,4 +13,8 @@ from prelude.Ersatz.Relation.Op import *  # NOQA (re-exported)
 from prelude.Ersatz.Relation.Prop import *  # NOQA (re-exported)
 
 
-__all__ = [*_Data.__all__, *_Op.__all__, *_Prop.__all__, *_ARS.__all__]
+__all__ = []
+__all__.extend(_Data.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Op.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Prop.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ARS.__all__)  # NOQA (re-exported; pyright reads this form)

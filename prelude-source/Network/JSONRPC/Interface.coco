@@ -1,0 +1,622 @@
+"""
+Network.JSONRPC.Interface: sessions of JSON-RPC, over anything that carries
+bytes both ways. Both ends can send requests and answer them.
+"""
+
+import json as _json
+import re as _re
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing,
+)
+from prelude.Control.Concurrent.Async import wait, withAsync
+from prelude.Control.Concurrent.STM.TBMChan import (
+    TBMChan,
+    closeTBMChan,
+    newTBMChan,
+    readTBMChan,
+    writeTBMChan,
+)
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar,
+    newEmptyTMVar,
+    putTMVar,
+    takeTMVar,
+)
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad.STM import (
+    STM, TVar, atomically, modifyTVar, newTVar, readTVar, writeTVar,
+)
+from prelude.Control.Monad.Trans.Reader import ReaderT, ask, asks, runReaderT
+from prelude.Data.Aeson import (
+    Array, Object, String, Value, encode, eitherDecode, parseJSON,
+)
+from prelude.Data.Conduit import ConduitT, await_, fuse, runConduit
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Data.Maybe import catMaybes, fromJust, isJust
+from prelude.Network.JSONRPC.Data import (
+    AnyBatchRequest,
+    AnyBatchResponse,
+    AnyErrorObj,
+    AnyRequest,
+    AnyResponse,
+    BatchRequest,
+    BatchResponse,
+    Id,
+    IdInt,
+    Message,
+    MsgBatch,
+    MsgRequest,
+    MsgResponse,
+    OrphanError,
+    Request,
+    Response,
+    ResponseError,
+    SingleRequest,
+    SingleResponse,
+    Ver,
+    buildRequest,
+    buildResponse,
+    errorInvalid,
+    errorMethod,
+    errorParse,
+    fromResponse,
+    requestIsNotif,
+)
+from prelude.Network.Run.TCP import runTCPClient, runTCPServer
+from prelude.Network.Socket import Socket
+from prelude.Network.Socket.ByteString import recv, sendAll
+from prelude.typevars import TypeForm
+
+# Sessions:
+
+
+#: type SentRequests = HashMap Id (TMVar (Maybe Response))
+type SentRequests = T.Mapping[Id, TMVar[Maybe[AnyResponse]]]
+
+
+data Session(
+    inCh: TBMChan[Either[AnyResponse, Value]],
+    outCh: TBMChan[Message],
+    reqCh: Maybe[TBMChan[AnyBatchRequest]],
+    lastId: TVar[Id],
+    sentReqs: TVar[SentRequests],
+    rpcVer: Ver,
+    dead: TVar[bool],
+):
+    """
+    data Session = Session {inCh :: TBMChan (Either Response Value), outCh :: TBMChan Message, reqCh :: Maybe (TBMChan BatchRequest), lastId :: TVar Id, sentReqs :: TVar SentRequests, rpcVer :: Ver, dead :: TVar Bool}
+    """
+
+
+#: type JSONRPCT = ReaderT Session
+#: -- what's done in a session (over IO)
+type JSONRPC[A] = ReaderT[Session, IO, A]
+
+
+@do
+async def initSession(ver: Ver, ignore: bool) -> STM[Session]:
+    """
+    initSession :: Ver -> Bool -> STM Session
+    -- to ignore requests means to answer that there aren't any methods
+    """
+    return pure(Session(
+        await newTBMChan(128),
+        await newTBMChan(128),
+        nothing if ignore else Just(await newTBMChan(128)),
+        await newTVar(IdInt(0)),
+        await newTVar(frozendict()),
+        ver,
+        await newTVar(False),
+    ))
+
+
+def _in_session[A](run: Session -> STM[A]) -> JSONRPC[A] =
+    ReaderT(run ..> atomically)
+
+
+# Messages in bytes:
+
+
+def encodeConduit() -> ConduitT[T.Any, bytes, Unit] =
+    """
+    encodeConduit :: (ToJSON j, MonadLogger m) => ConduitT j ByteString m ()
+    """
+    _C.map(encode)
+
+
+def decodeConduit(ver: Ver) -> ConduitT[bytes, Either[AnyResponse, Value], Unit] =
+    """
+    decodeConduit :: MonadLogger m => Ver -> ConduitT ByteString (Either Response Value) m ()
+    -- JSON values from bytes in any pieces, with or without anything between
+    --  them, and what to answer where there's something else
+    """
+    _decoding(ver, _Unread(b"", 0, False, 0))
+
+
+data _Unread(buffer: bytes, depth: int, quoted: bool, tried: int):
+    """
+    What has arrived of a value: how many brackets are open at the end of it,
+    whether that's inside of a string, and how much of it there was when it was
+    last parsed.
+    """
+
+
+@do
+async def _decoding(ver: Ver, unread: _Unread) -> ConduitT[bytes, T.Any, Unit]:
+    match await await_:
+        case Just(piece):
+            more, found = _values(ver, _with_piece(unread, piece), False)
+            await _C.yieldMany(found)
+            return _decoding(ver, more)
+        case Nothing():
+            return _C.yieldMany(_values(ver, unread, True)[1])
+
+
+_MARKS = _re.compile(rb'\\.|["{}\[\]]', _re.DOTALL)
+
+
+def _with_piece(unread: _Unread, piece: bytes) -> _Unread =
+    # (a backslash at the end of the last piece belongs to the next one)
+    unread._replace(
+        buffer=unread.buffer + piece,
+        depth=depth,
+        quoted=quoted,
+    ) where:
+        escaped = (len(unread.buffer) - len(unread.buffer.rstrip(b"\\"))) % 2 == 1
+        depth, quoted = reduce(
+            _after_mark,
+            _MARKS.findall(piece, 1 if escaped else 0),
+            (unread.depth, unread.quoted),
+        )
+
+
+case def _after_mark:
+    type(state: (int; bool), mark: bytes) -> (int; bool)
+    case((depth, quoted), ==b'"') = (depth, not quoted)
+    case((depth, False), mark) = (
+        depth + {b"{": 1, b"[": 1, b"}": -1, b"]": -1}.get(mark, 0),
+        False,
+    )
+    case(state, _) = state
+
+
+#: How much there can be of a value that's parsed whenever there's more of it.
+_SMALL = 1 << 16
+
+
+def _values(
+    ver: Ver,
+    unread: _Unread,
+    ended: bool,
+) -> (_Unread; T.List[Either[AnyResponse, Value]]):
+    """What values there are in what's unread, and what's left after them."""
+    size = len(unread.buffer)
+    # (one that isn't all there is only tried again now and then, if it's long)
+    if not (
+        ended
+        or unread.depth <= 0 and not unread.quoted
+        or size < _SMALL
+        or size >= 2 * unread.tried
+    ):
+        return (unread, [])
+    text = unread.buffer.decode("utf-8", "surrogateescape")
+    start, found = _all_values(ver, text, 0, [], ended)
+    rest = text[start:].encode("utf-8", "surrogateescape")
+    return (
+        (unread._replace(tried=size), found)
+        if len(rest) == size
+        else (_with_piece(_Unread(b"", 0, False, 0), rest), found)
+    )
+
+
+def _all_values(
+    ver: Ver,
+    text: str,
+    start: int,
+    found: T.List[T.Any],
+    ended: bool,
+) -> (int; T.List[T.Any]):
+    begin = start + len(text[start:]) - len(text[start:].lstrip(" \t\r\n"))
+    if begin == len(text):
+        return (begin, found)
+    got = safe_call(_json.JSONDecoder().raw_decode, text, begin)
+    if got.error is None:
+        _, end = T.cast(T.Any, got.result)
+        if end == len(text) and not ended and text[begin] in "-0123456789":
+            # (there could be more of a number)
+            return (begin, found)
+        raw = text[begin:end].encode("utf-8", "surrogateescape")
+        value = either(
+            const(Left(OrphanError(ver, errorParse(raw)))),
+            Right,
+            eitherDecode(Value, raw),
+        )
+        return _all_values(ver, text, end, [*found, value], ended)
+    if not ended and _is_unfinished(T.cast(T.Any, got.error), text):
+        return (begin, found)
+    # (there's no telling where the next value would start)
+    problem = errorParse(text[begin:].encode("utf-8", "surrogateescape"))
+    return (len(text), [*found, Left(OrphanError(ver, problem))])
+
+
+_PART_OF_ONE = _re.compile(
+    r"-?\d*(\.\d*)?([eE][+-]?\d*)?|t(ru?)?|f(a(ls?)?)?|n(ul?)?"
+)
+
+
+def _is_unfinished(err: T.Any, text: str) -> bool =
+    """Whether something's only wrong because the rest of it isn't there yet."""
+    (
+        err `isinstance` _json.JSONDecodeError
+        and (
+            err.pos >= len(text)
+            or err.msg.startswith("Unterminated string")
+            or _PART_OF_ONE.fullmatch(text, err.pos) is not None
+            or "escape" in err.msg and len(text) - err.pos < 7 and '"' not in text[
+                err.pos :
+            ]
+        )
+    )
+
+
+# What comes in:
+
+
+def processIncoming() -> JSONRPC[Unit] =
+    """
+    processIncoming :: (Functor m, MonadLoggerIO m) => JSONRPCT m ()
+    -- until there's no more
+    """
+    _in_session(_process_next).__bind__(
+        more => processIncoming() if more else pure(())
+    )
+
+
+@do
+async def _process_next(qs: Session) -> STM[bool]:
+    """Sees to the next value that has come in, if there are any more."""
+    match await readTBMChan(qs.inCh):
+        case Nothing():
+            await _hang_up(qs)
+            return pure(False)
+        case Just(Left(problem)):
+            await writeTBMChan(qs.outCh, MsgResponse(problem))
+        case Just(Right(Array(elems))) if elems:
+            await _batch(qs, [x for v in elems for x in await _process(qs, v)])
+        case Just(Right(v)) if v `isinstance` Object:
+            await mapM_(_single$(qs), await _process(qs, v))
+        case Just(Right(v)):
+            await writeTBMChan(
+                qs.outCh, MsgResponse(OrphanError(qs.rpcVer, errorInvalid(v)))
+            )
+    return pure(True)
+
+
+@do
+async def _hang_up(qs: Session) -> STM[Unit]:
+    """
+    Nothing else will come in, so whoever's waiting for a response doesn't get
+    one. (Haskell closes what goes out too, but requests that did come in can
+    still be answered: the other end may only have finished sending.)
+    """
+    sent = await readTVar(qs.sentReqs)
+    await maybe(pure(()), closeTBMChan, qs.reqCh)
+    await writeTVar(qs.dead, True)
+    return mapM_(putTMVar$(?, nothing), list(sent.values()))
+
+
+case def _single:
+    type(qs: Session, x: Either[Message, AnyRequest]) -> STM[Unit]
+    case(qs, Right(req)) = _to_requests(qs, SingleRequest(req))
+    case(qs, Left(message)) = writeTBMChan(qs.outCh, message)
+
+
+def _to_requests(qs: Session, batch: AnyBatchRequest) -> STM[Unit] =
+    maybe(pure(()), writeTBMChan$(?, batch), qs.reqCh)
+
+
+def _batch(qs: Session, xs: Either[Message, AnyRequest][]) -> STM[Unit]:
+    requests = [x.x for x in xs if x `isinstance` Right]
+    answers = [x.x for x in xs if x `isinstance` Left]
+    # (Haskell only sends what was wrong if there isn't a request among them)
+    return (
+        _to_requests(qs, BatchRequest(requests)) if requests else pure(())
+    ) `seqM` (
+        writeTBMChan(qs.outCh, MsgBatch(answers)) if answers else pure(())
+    )
+
+
+def _process(qs: Session, v: Value) -> STM[T.List[Either[Message, AnyRequest]]] =
+    """A request, if it is one and there's anyone to answer it, or what to say."""
+    either(
+        (_) => either(
+            (_) => pure([
+                Left(MsgResponse(OrphanError(qs.rpcVer, errorInvalid(v))))
+            ]),
+            res => _responded(qs, res).__fmap__(const([])),
+            parseJSON(AnyResponse, v),
+        ),
+        req => pure([Right(req)] if qs.reqCh `isinstance` Just else _no_method(req)),
+        parseJSON(AnyRequest, v),
+    )
+
+
+case def _no_method:
+    type(req: AnyRequest) -> T.List[Either[Message, AnyRequest]]
+    case(Request(ver, name, _, id_)) =
+        [Left(MsgResponse(ResponseError(ver, errorMethod(name), id_)))]
+    case(_) = []
+
+
+case def _responded:
+    """Gives a response to whoever's waiting for it, if anyone is."""
+    type(qs: Session, res: AnyResponse) -> STM[Unit]
+    case(_, OrphanError(_, _)) = pure(())
+    case(qs, res) = readTVar(qs.sentReqs).__bind__(
+        sent => pure(()) if id_ not in sent else (
+            writeTVar(
+                qs.sentReqs, frozendict({k: x for k, x in sent.items() if k != id_})
+            ) `seqM` putTMVar(sent[id_], Just(res))
+        )
+    ) where:
+        id_ = T.cast(T.Any, res).getResId
+
+
+# What goes out:
+
+
+def sendMessage(message: Message) -> JSONRPC[Unit] =
+    """
+    sendMessage :: MonadLoggerIO m => Message -> JSONRPCT m ()
+    """
+    _in_session(qs => writeTBMChan(qs.outCh, message))
+
+
+def sendResponse(res: AnyResponse) -> JSONRPC[Unit] =
+    """
+    sendResponse :: MonadLoggerIO m => Response -> JSONRPCT m ()
+    """
+    sendMessage(MsgResponse(res))
+
+
+case def sendBatchResponse:
+    """
+    sendBatchResponse :: MonadLoggerIO m => BatchResponse -> JSONRPCT m ()
+    """
+    type(res: AnyBatchResponse) -> JSONRPC[Unit]
+    case(SingleResponse(res)) = sendResponse(res)
+    case(BatchResponse(several)) = sendMessage(MsgBatch(list(map(MsgResponse, several))))
+
+
+def sendRequest[R](
+    x: T.Any,
+    tp: TypeForm[R] = Value,
+) -> JSONRPC[Maybe[Either[AnyErrorObj, R]]] =
+    """
+    sendRequest :: (MonadLoggerIO m, ToJSON q, ToRequest q, FromResponse r) => q -> JSONRPCT m (Maybe (Either ErrorObj r))
+    -- sends a request, and waits for its response. It results in Nothing if it
+    --  doesn't get one, or one that isn't a tp (or for a notification, at once).
+    """
+    sendBatchRequest([x], tp).__fmap__(.[0])
+
+
+def sendBatchRequest[R](
+    xs: T.Any[],
+    tp: TypeForm[R] = Value,
+) -> JSONRPC[Maybe[Either[AnyErrorObj, R]][]] =
+    """
+    sendBatchRequest :: (MonadLoggerIO m, ToJSON q, ToRequest q, FromResponse r) => [q] -> JSONRPCT m [Maybe (Either ErrorObj r)]
+    -- several at once, which don't all need the same type of result: tp can be
+    --  one that goes by the method
+    """
+    _in_session(_send$(list(xs))).__bind__(
+        sent => _in_session((_) => _responses(tp, sent))
+    )
+
+
+type _Sent = (AnyRequest; TMVar[Maybe[AnyResponse]]?)
+
+
+@do
+async def _send(xs: T.List[T.Any], qs: Session) -> STM[T.List[_Sent]]:
+    is_dead = await readTVar(qs.dead)
+    sent: T.List[_Sent] = [await _to_send(qs, is_dead, x) for x in xs]
+    messages = [MsgRequest(req) for req, _ in sent]
+    if messages and not is_dead:
+        await writeTBMChan(
+            qs.outCh, messages[0] if len(messages) == 1 else MsgBatch(messages)
+        )
+    return pure(sent)
+
+
+@do
+async def _to_send(qs: Session, is_dead: bool, x: T.Any) -> STM[_Sent]:
+    """A request, and where its response will be, unless it doesn't get one."""
+    last = T.cast(T.Any, await readTVar(qs.lastId)).getIdInt
+    if requestIsNotif(x) or is_dead:
+        return pure((buildRequest(qs.rpcVer, x, IdInt(last + 1)), None))
+    id_ = IdInt(last + 1)
+    response = await newEmptyTMVar
+    await writeTVar(qs.lastId, id_)
+    await modifyTVar(qs.sentReqs, sent => frozendict({**sent, id_: response}))
+    return pure((buildRequest(qs.rpcVer, x, id_), response))
+
+
+@do
+async def _responses(tp: T.Any, sent: T.List[_Sent]) -> STM[T.Any]:
+    return pure([
+        nothing if response is None
+        else (await takeTMVar(response)).__bind__(_result$(tp, req.getReqMethod))
+        for req, response in sent
+    ])
+
+
+case def _result:
+    type(tp: T.Any, name: str, res: AnyResponse) -> Maybe[Either[AnyErrorObj, T.Any]]
+    case(tp, name, res `isinstance` Response) = (
+        fromResponse(tp, name, res).__fmap__(Right)
+    )
+    case(_, _, res) = Just(Left(T.cast(T.Any, res).getError))
+
+
+#: receiveBatchRequest :: MonadLoggerIO m => JSONRPCT m (Maybe BatchRequest)
+#: -- the next request, or several that came at once; Nothing once there are no
+#: --  more, or if they're ignored
+receiveBatchRequest: JSONRPC[Maybe[AnyBatchRequest]] = _in_session(
+    qs => maybe(pure(nothing), readTBMChan, qs.reqCh)
+)
+
+
+@do
+async def _one_request() -> JSONRPC[Maybe[AnyRequest]]:
+    match await receiveBatchRequest:
+        case Just(SingleRequest(req)):
+            return pure(Just(req))
+        case Just(_):
+            session: Session = await ask
+            ver = session.rpcVer
+            await sendResponse(
+                OrphanError(ver, errorInvalid(String("not accepting batches")))
+            )
+            return pure(nothing)
+        case Nothing():
+            return pure(nothing)
+
+
+#: receiveRequest :: MonadLoggerIO m => JSONRPCT m (Maybe Request)
+#: -- the next request; a batch of them gets an error, and results in Nothing
+receiveRequest: JSONRPC[Maybe[AnyRequest]] = asks(ident).__bind__(
+    (_) => _one_request()
+)
+
+
+@do
+async def serveRequests(tp: T.Any, respond: T.Any -> JSONRPC[T.Any]) -> JSONRPC[Unit]:
+    """
+    serveRequests :: (FromRequest q, ToJSON r) => Respond q (JSONRPCT m) r -> JSONRPCT m ()
+    -- answers requests, one after another, until there are no more (which every
+    --  one of Haskell's examples has to write): see buildResponse
+    """
+    match await receiveBatchRequest:
+        case Nothing():
+            return pure(())
+        case Just(SingleRequest(req)):
+            await mapM_(sendResponse, catMaybes([await buildResponse(tp, respond, req)]))
+        case Just(BatchRequest(reqs)):
+            answers: T.List[AnyResponse] = list(
+                catMaybes([await buildResponse(tp, respond, req) for req in reqs])
+            )
+            if answers:
+                await sendBatchResponse(BatchResponse(answers))
+    return serveRequests(tp, respond)
+
+
+# Running it:
+
+
+def runJSONRPCT[A](
+    ver: Ver,
+    ignore: bool,
+    sink: ConduitT[bytes, T.Any, T.Any],
+    source: ConduitT[T.Any, bytes, T.Any],
+    action: JSONRPC[A],
+) -> IO[A] =
+    """
+    runJSONRPCT :: (MonadLoggerIO m, MonadUnliftIO m) => Ver -> Bool -> ConduitT ByteString Void m () -> ConduitT () ByteString m () -> JSONRPCT m a -> m a
+    -- a session over what sends bytes, and gives those that are received;
+    --  ignore says whether to ignore requests from the other end
+    """
+    atomically(initSession(ver, ignore)).__bind__(
+        qs => withAsync(
+            _receive(qs, source),
+            _ => withAsync(_send_out(qs, sink), sender => withAsync(
+                runReaderT(processIncoming(), qs),
+                _ => runReaderT(action, qs).__bind__(
+                    result => atomically(closeTBMChan(qs.outCh))
+                    `seqM` wait(sender)
+                    `seqM` pure(result)
+                ),
+            )),
+        )
+    )
+
+
+def _receive(qs: Session, source: ConduitT[T.Any, bytes, T.Any]) -> IO[Unit] =
+    runConduit(fuse(
+        fuse(source, decodeConduit(qs.rpcVer)),
+        _C.mapM_(x => atomically(writeTBMChan(qs.inCh, x))),
+    )) `finally_` atomically(closeTBMChan(qs.inCh))
+
+
+def _send_out(qs: Session, sink: ConduitT[bytes, T.Any, T.Any]) -> IO[Unit] =
+    runConduit(fuse(
+        fuse(
+            _C.repeatWhileM(atomically(readTBMChan(qs.outCh)), isJust), _C.map(fromJust)
+        ),
+        fuse(encodeConduit(), sink),
+    )).__fmap__(const(())) `finally_` atomically(closeTBMChan(qs.outCh))
+
+
+def _over(ver: Ver, ignore: bool, action: JSONRPC[T.Any], sock: Socket) -> IO[T.Any] =
+    runJSONRPCT(
+        ver,
+        ignore,
+        _C.mapM_(message => sendAll(sock, message + b"\n")),
+        _C.repeatWhileM(recv(sock, 4096), bool),
+        action,
+    )
+
+
+def jsonrpcTCPClient[A](
+    ver: Ver,
+    ignore: bool,
+    host: str,
+    port: int | str,
+    action: JSONRPC[A],
+) -> IO[A] =
+    """
+    jsonrpcTCPClient :: (MonadLoggerIO m, MonadUnliftIO m) => Ver -> Bool -> ClientSettings -> JSONRPCT m a -> m a
+    """
+    runTCPClient(host, str(port), _over$(ver, ignore, action))
+
+
+def jsonrpcTCPServer(
+    ver: Ver,
+    ignore: bool,
+    host: Maybe[str],
+    port: int | str,
+    action: JSONRPC[T.Any],
+) -> IO[Unit] =
+    """
+    jsonrpcTCPServer :: (MonadLoggerIO m, MonadUnliftIO m) => Ver -> Bool -> ServerSettings -> JSONRPCT m () -> m a
+    -- does action with each client, in a thread of its own
+    """
+    runTCPServer(host, str(port), _over$(ver, ignore, action))
+
+
+__all__ = [
+    "decodeConduit",
+    "encodeConduit",
+    "initSession",
+    "JSONRPC",
+    "jsonrpcTCPClient",
+    "jsonrpcTCPServer",
+    "processIncoming",
+    "receiveBatchRequest",
+    "receiveRequest",
+    "runJSONRPCT",
+    "sendBatchRequest",
+    "sendBatchResponse",
+    "sendMessage",
+    "sendRequest",
+    "sendResponse",
+    "SentRequests",
+    "serveRequests",
+    "Session",
+]

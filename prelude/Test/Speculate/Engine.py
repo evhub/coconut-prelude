@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe098a978
+# __coconut_hash__ = 0x9ca2faa3
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/Speculate/Engine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -258,13 +258,13 @@ def _equations_between(tests: Testing, thy: Thy, x: Expr, y: Expr) -> _coconut.t
     -- the ways to fill two expressions' holes that make them equal, without
     --  those that are instances of others
     """  #155 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #156 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #156 (line in Coconut source)
         if TYPE_CHECKING:  #156 (line in Coconut source)
             kept = pair = _coconut.typing.cast(_coconut.typing.Any, None)  #156 (line in Coconut source)
         else:  #156 (line in Coconut source)
-            try: kept = _coconut_lambda_locals_0['kept'] if 'kept' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #156 (line in Coconut source)
+            try: kept = _coconut_lambda_refs_0()[0]()  #156 (line in Coconut source)
             except _coconut.NameError: pass  #156 (line in Coconut source)
-            try: pair = _coconut_lambda_locals_0['pair'] if 'pair' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #156 (line in Coconut source)
+            try: pair = _coconut_lambda_refs_0()[1]()  #156 (line in Coconut source)
             except _coconut.NameError: pass  #156 (line in Coconut source)
         @_coconut_tco  #156 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #156 (line in Coconut source)
@@ -303,7 +303,7 @@ def _equations_between(tests: Testing, thy: Thy, x: Expr, y: Expr) -> _coconut.t
     return _coconut_tail_call_of((list))((map)(unfoldPair, reduce(  #156 (line in Coconut source)
         lambda kept, pair: kept if any(  #157 (line in Coconut source)
             ((isInstanceOf)(pair, other) for other in kept))  #158 (line in Coconut source)
-        or not (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: kept, lambda: pair, ))  #159 (line in Coconut source)
+        or not (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: kept, lambda: pair, ))  #159 (line in Coconut source)
         ))(unfoldPair(pair))  #161 (line in Coconut source)
         else [*kept, pair], (  #162 (line in Coconut source)
             pair for pair in fastCanonicalVariations(foldPair((x, y)))  #164 (line in Coconut source)
@@ -588,13 +588,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(psortBy)  #364 (line in Coconut
 
 
 __all__ = [  #380 (line in Coconut source)
-    *_Testing.__all__,  #381 (line in Coconut source)
-    "classesFromSchemas",  #382 (line in Coconut source)
-    "conditionalTheoryFromThyAndReps",  #383 (line in Coconut source)
-    "distinctFromSchemas",  #384 (line in Coconut source)
-    "Found",  #385 (line in Coconut source)
-    "psortBy",  #386 (line in Coconut source)
-    "representativesFromAtoms",  #387 (line in Coconut source)
-    "semiTheoryFromThyAndReps",  #388 (line in Coconut source)
-    "theoryAndRepresentativesFromAtoms",  #389 (line in Coconut source)
-    "theoryFromAtoms"]  #390 (line in Coconut source)
+    "classesFromSchemas",  #381 (line in Coconut source)
+    "conditionalTheoryFromThyAndReps",  #382 (line in Coconut source)
+    "distinctFromSchemas",  #383 (line in Coconut source)
+    "Found",  #384 (line in Coconut source)
+    "psortBy",  #385 (line in Coconut source)
+    "representativesFromAtoms",  #386 (line in Coconut source)
+    "semiTheoryFromThyAndReps",  #387 (line in Coconut source)
+    "theoryAndRepresentativesFromAtoms",  #388 (line in Coconut source)
+    "theoryFromAtoms"]  #389 (line in Coconut source)
+__all__.extend(_Testing.__all__)  # NOQA (re-exported; pyright reads this form)  #391 (line in Coconut source)

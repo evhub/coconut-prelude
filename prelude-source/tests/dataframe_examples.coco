@@ -1,0 +1,568 @@
+"""Haskell's golden cases of the CSV reader (from dataframe's tests/IO/CsvGolden.hs)."""
+import typing as T
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.DataFrame.Internal.Column import Column, fromList
+from prelude.DataFrame.IO.CSV import (
+    InferFromSample,
+    NoHeader,
+    NoInference,
+    ReadOptions,
+    SpecifyTypes,
+    defaultReadOptions,
+    semicolonSeparator,
+    tabSeparator,
+    withColumnNames,
+    withHeaderNames,
+    withSeparator,
+)
+from prelude.DataFrame.Operations.Typing import EitherRead, MaybeRead
+
+
+data Cols(size: (int; int), columns: (str; Column)[])
+
+data Raises(text: str)
+
+
+def sample(n: int) -> ReadOptions = defaultReadOptions._replace(
+    typeSpec=InferFromSample(n)
+)
+
+
+ints = fromList$(?, int)
+dbls = fromList$(?, float)
+texts = fromList$(?, str)
+mints = fromList$(?, Maybe[int])
+mtexts = fromList$(?, Maybe[str])
+days = fromList$(?, Day)
+boolsC = fromList$(?, bool)
+eti = fromList$(?, T.cast(T.Any, Either)[str, int])
+ett = fromList$(?, T.cast(T.Any, Either)[str, str])
+
+CASES: (str; ReadOptions; str | bytes; Cols | Raises)[] = [
+    (
+        "basic",
+        defaultReadOptions,
+        "a,b,c\n1,2.5,x\n2,3.5,y\n",
+        Cols(
+            (2, 3),
+            [("a", ints([1, 2])), ("b", dbls([2.5, 3.5])), ("c", texts(["x", "y"]))],
+        ),
+    ),
+    (
+        "quoted_doubled",
+        defaultReadOptions,
+        "a,b\n\"x,1\",\"he said \"\"hi\"\"\"\n\"multi\nline\",plain\n",
+        Cols(
+            (2, 2),
+            [
+                ("a", texts(["x,1", "multi\nline"])),
+                ("b", texts(["he said \"hi\"", "plain"])),
+            ],
+        ),
+    ),
+    (
+        "crlf",
+        defaultReadOptions,
+        "a,b\r\n1,x\r\n2,y\r\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", texts(["x", "y"]))]),
+    ),
+    (
+        "blank_lines",
+        defaultReadOptions,
+        "a,b\n\n1,x\n\n\n2,y\n\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", texts(["x", "y"]))]),
+    ),
+    (
+        "lone_cr_line",
+        defaultReadOptions,
+        "a,b\r\n\r1,x\r\n",
+        Cols((1, 2), [("a", ints([1])), ("b", texts(["x"]))]),
+    ),
+    (
+        "no_eof_newline",
+        defaultReadOptions,
+        "a,b\n1,x",
+        Cols((1, 2), [("a", ints([1])), ("b", texts(["x"]))]),
+    ),
+    (
+        "missing_numeric",
+        defaultReadOptions,
+        "a,b\n1,2\nNA,3\n,4\nnan,5\n",
+        Cols(
+            (4, 2),
+            [
+                ("a", mints([Just(1), nothing, nothing, nothing])),
+                ("b", ints([2, 3, 4, 5])),
+            ],
+        ),
+    ),
+    (
+        "missing_text",
+        defaultReadOptions,
+        "t,u\nfoo,1\nNA,2\n ,3\nbar,4\n",
+        Cols(
+            (4, 2),
+            [
+                ("t", mtexts([Just("foo"), nothing, nothing, Just("bar")])),
+                ("u", ints([1, 2, 3, 4])),
+            ],
+        ),
+    ),
+    (
+        "ws_padding",
+        defaultReadOptions._replace(trimUnquoted=True),
+        "a,b\n 1 , x \n2,y\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", texts(["x", "y"]))]),
+    ),
+    (
+        "tabs_strip",
+        defaultReadOptions._replace(trimUnquoted=True),
+        "a,b\n\t1\t,\tx\t\n2,y\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", texts(["x", "y"]))]),
+    ),
+    (
+        "ragged_short_D6",
+        defaultReadOptions,
+        "a,b,c\n1,2,3\n4,5\n6,7,8\n",
+        Cols(
+            (3, 3),
+            [
+                ("a", ints([1, 4, 6])),
+                ("b", ints([2, 5, 7])),
+                ("c", mints([Just(3), nothing, Just(8)])),
+            ],
+        ),
+    ),
+    (
+        "ragged_long",
+        defaultReadOptions,
+        "a,b\n1,2\n3,4,5\n6,7\n",
+        Cols((3, 2), [("a", ints([1, 3, 6])), ("b", ints([2, 4, 7]))]),
+    ),
+    (
+        "all_rows_ragged_short_D6",
+        defaultReadOptions,
+        "a,b,c\n1,2\n3,4\n",
+        Cols(
+            (2, 3),
+            [
+                ("a", ints([1, 3])),
+                ("b", ints([2, 4])),
+                ("c", mtexts([nothing, nothing])),
+            ],
+        ),
+    ),
+    (
+        "maybe_read_ragged_D6",
+        defaultReadOptions._replace(safeRead=MaybeRead()),
+        "a,b\n1,2\n3\n",
+        Cols(
+            (2, 2), [("a", mints([Just(1), Just(3)])), ("b", mints([Just(2), nothing]))]
+        ),
+    ),
+    (
+        "either_read_ragged_D6",
+        defaultReadOptions._replace(safeRead=EitherRead()),
+        "a,b\n1,2\n3\n",
+        Cols(
+            (2, 2), [("a", eti([Right(1), Right(3)])), ("b", eti([Right(2), Left("")]))]
+        ),
+    ),
+    ("stray_quote_mid", defaultReadOptions, "a,b\nx\"y,2\n", Raises("")),
+    ("quote_at_field_end", defaultReadOptions, "a,b\n1,x\"\n", Raises("")),
+    (
+        "quoted_empty",
+        defaultReadOptions,
+        "a,b\n\"\",2\n",
+        Cols((1, 2), [("a", mtexts([nothing])), ("b", ints([2]))]),
+    ),
+    (
+        "quoted_empty_row_preserved",
+        defaultReadOptions,
+        "a\nx\n\"\"\ny\n",
+        Cols((3, 1), [("a", mtexts([Just("x"), nothing, Just("y")]))]),
+    ),
+    (
+        "noheader",
+        defaultReadOptions._replace(headerSpec=NoHeader()),
+        "1,2\n3,4\n",
+        Cols((2, 2), [("0", ints([1, 3])), ("1", ints([2, 4]))]),
+    ),
+    (
+        "providenames_fewer",
+        withHeaderNames(["x"], defaultReadOptions),
+        "1,2\n3,4\n",
+        Cols((2, 2), [("x", ints([1, 3])), ("1", ints([2, 4]))]),
+    ),
+    (
+        "providenames_more_D6",
+        withHeaderNames(["x", "y", "z"], defaultReadOptions),
+        "1,2\n3,4\n",
+        Cols(
+            (2, 3),
+            [
+                ("x", ints([1, 3])),
+                ("y", ints([2, 4])),
+                ("z", mtexts([nothing, nothing])),
+            ],
+        ),
+    ),
+    (
+        "either_read",
+        sample(2)._replace(safeRead=EitherRead()),
+        "a,b\n1,x\n2,y\nz,\n",
+        Cols(
+            (3, 2),
+            [
+                ("a", eti([Right(1), Right(2), Left("z")])),
+                ("b", ett([Right("x"), Right("y"), Left("")])),
+            ],
+        ),
+    ),
+    (
+        "maybe_read",
+        defaultReadOptions._replace(safeRead=MaybeRead()),
+        "a,b\n1,x\nNA,y\n",
+        Cols(
+            (2, 2),
+            [("a", mints([Just(1), nothing])), ("b", mtexts([Just("x"), Just("y")]))],
+        ),
+    ),
+    (
+        "schema_int_bad",
+        defaultReadOptions._replace(typeSpec=SpecifyTypes(fd{"a": int}, NoInference())),
+        "a,b\n1,p\nx,q\n3,r\n",
+        Raises("does not parse as Int"),
+    ),
+    (
+        "schema_int_missing",
+        defaultReadOptions._replace(typeSpec=SpecifyTypes(fd{"a": int}, NoInference())),
+        "a\n1\nNA\n\n3\n",
+        Cols((3, 1), [("a", mints([Just(1), nothing, Just(3)]))]),
+    ),
+    (
+        "schema_text_missing",
+        defaultReadOptions._replace(typeSpec=SpecifyTypes(fd{"a": str}, NoInference())),
+        "a\nx\nNA\n\nz\n",
+        Cols((3, 1), [("a", mtexts([Just("x"), nothing, Just("z")]))]),
+    ),
+    (
+        "dates",
+        defaultReadOptions,
+        "d\n2024-01-02\n2024-02-03\n",
+        Cols(
+            (2, 1), [("d", days([fromGregorian(2024, 1, 2), fromGregorian(2024, 2, 3)]))]
+        ),
+    ),
+    (
+        "dates_custom",
+        defaultReadOptions._replace(dateFormat="%d/%m/%Y"),
+        "d\n02/01/2024\n03/02/2024\n",
+        Cols(
+            (2, 1), [("d", days([fromGregorian(2024, 1, 2), fromGregorian(2024, 2, 3)]))]
+        ),
+    ),
+    (
+        "custom_sep",
+        withSeparator(semicolonSeparator, defaultReadOptions),
+        "a;b\n1;x\n2;y\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", texts(["x", "y"]))]),
+    ),
+    (
+        "custom_missing",
+        defaultReadOptions._replace(missingIndicators=fs{"foo"}),
+        "a,b\n1,foo\n2,bar\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", mtexts([nothing, Just("bar")]))]),
+    ),
+    (
+        "bools",
+        defaultReadOptions,
+        "f\nTrue\nFalse\n",
+        Cols((2, 1), [("f", boolsC([True, False]))]),
+    ),
+    (
+        "bool_ws",
+        defaultReadOptions._replace(trimUnquoted=True),
+        "f\n True\nFalse\n",
+        Cols((2, 1), [("f", boolsC([True, False]))]),
+    ),
+    (
+        "single_space_field",
+        defaultReadOptions,
+        "a,b\nx, \ny,z\n",
+        Cols((2, 2), [("a", texts(["x", "y"])), ("b", mtexts([nothing, Just("z")]))]),
+    ),
+    (
+        "row_cap",
+        defaultReadOptions._replace(numRowsToRead=Just(2)),
+        "a\n1\n2\n3\n4\n",
+        Cols((2, 1), [("a", ints([1, 2]))]),
+    ),
+    (
+        "row_cap_zero",
+        defaultReadOptions._replace(numRowsToRead=Just(0)),
+        "a,b\n1,2\n",
+        Cols((0, 2), [("a", mtexts([])), ("b", mtexts([]))]),
+    ),
+    (
+        "selected_subset",
+        withColumnNames(["c", "a"], defaultReadOptions),
+        "a,b,c\n1,x,2.5\n3,y,4.5\n",
+        Cols((2, 2), [("c", dbls([2.5, 4.5])), ("a", ints([1, 3]))]),
+    ),
+    (
+        "selected_single_trailing",
+        withColumnNames(["c"], defaultReadOptions),
+        "a,b,c\n1,x,2\n3,y,4\n",
+        Cols((2, 1), [("c", ints([2, 4]))]),
+    ),
+    (
+        "selected_all_reordered",
+        withColumnNames(["b", "a"], defaultReadOptions),
+        "a,b\n1,x\n2,y\n",
+        Cols((2, 2), [("b", texts(["x", "y"])), ("a", ints([1, 2]))]),
+    ),
+    (
+        "selected_ignores_unselected_values",
+        withColumnNames(["a"], defaultReadOptions),
+        "a,b\n1,notanumber\n2,\n",
+        Cols((2, 1), [("a", ints([1, 2]))]),
+    ),
+    (
+        "selected_noheader_positional",
+        withColumnNames(["2", "0"], defaultReadOptions._replace(headerSpec=NoHeader())),
+        "1,x,9\n2,y,8\n",
+        Cols((2, 2), [("2", ints([9, 8])), ("0", ints([1, 2]))]),
+    ),
+    (
+        "selected_with_specified_type",
+        withColumnNames(
+            ["b"],
+            defaultReadOptions._replace(
+                typeSpec=SpecifyTypes(fd{"b": str}, InferFromSample(100))
+            ),
+        ),
+        "a,b\n1,2\n3,4\n",
+        Cols((2, 1), [("b", texts(["2", "4"]))]),
+    ),
+    (
+        "selected_missing",
+        withColumnNames(["a", "nope"], defaultReadOptions),
+        "a,b\n1,2\n",
+        Raises("Column not found"),
+    ),
+    (
+        "trailing_sep",
+        defaultReadOptions,
+        "a,b\n1,\n2,3\n",
+        Cols((2, 2), [("a", ints([1, 2])), ("b", mints([nothing, Just(3)]))]),
+    ),
+    (
+        "header_only",
+        defaultReadOptions,
+        "a,b\n",
+        Cols((0, 2), [("a", mtexts([])), ("b", mtexts([]))]),
+    ),
+    ("empty", defaultReadOptions, "", Cols((0, 0), [])),
+    ("only_blank_lines", defaultReadOptions, "\n\n\n", Cols((0, 1), [("", mtexts([]))])),
+    (
+        "all_null_col",
+        defaultReadOptions,
+        "a,b\n,1\n,2\n",
+        Cols((2, 2), [("a", mtexts([nothing, nothing])), ("b", ints([1, 2]))]),
+    ),
+    (
+        "int_overflow",
+        defaultReadOptions,
+        "a\n9223372036854775808\n1\n",
+        Cols((2, 1), [("a", ints([9223372036854775808, 1]))]),
+    ),  # (a Double in Haskell, whose Ints are smaller)
+    (
+        "mixed_int_double",
+        defaultReadOptions,
+        "a\n1\n2.5\n",
+        Cols((2, 1), [("a", dbls([1.0, 2.5]))]),
+    ),
+    (
+        "int_then_text",
+        sample(2),
+        "a\n1\n2\nx\n",
+        Cols((3, 1), [("a", texts(["1", "2", "x"]))]),
+    ),
+    (
+        "int_then_double",
+        sample(2),
+        "a\n1\n2\n3.5\n",
+        Cols((3, 1), [("a", dbls([1.0, 2.0, 3.5]))]),
+    ),
+    (
+        "sample_all_null_then_data",
+        sample(2),
+        "a\n\n\n5\n7\n",
+        Cols((2, 1), [("a", ints([5, 7]))]),
+    ),
+    (
+        "quoted_number",
+        defaultReadOptions,
+        "a\n\"1\"\n\"2\"\n",
+        Cols((2, 1), [("a", ints([1, 2]))]),
+    ),
+    (
+        "quoted_padded_number",
+        defaultReadOptions,
+        "a\n\" 1 \"\n\"2\"\n",
+        Cols((2, 1), [("a", ints([1, 2]))]),
+    ),
+    (
+        "quoted_header",
+        defaultReadOptions,
+        "\"a b\",c\n1,2\n",
+        Cols((1, 2), [("a b", ints([1])), ("c", ints([2]))]),
+    ),
+    (
+        "header_quoted_doubled",
+        defaultReadOptions,
+        "\"a\"\"b\",c\n1,2\n",
+        Cols((1, 2), [("a\"b", ints([1])), ("c", ints([2]))]),
+    ),
+    (
+        "quoted_crlf_field",
+        defaultReadOptions,
+        "a,b\r\n\"x\r\ny\",2\r\n",
+        Cols((1, 2), [("a", texts(["x\r\ny"])), ("b", ints([2]))]),
+    ),
+    (
+        "quoted_field_with_cr_alone",
+        defaultReadOptions,
+        "a,b\n\"x\ry\",2\n",
+        Cols((1, 2), [("a", texts(["x\ry"])), ("b", ints([2]))]),
+    ),
+    (
+        "tab_sep_quoted",
+        withSeparator(tabSeparator, defaultReadOptions),
+        "a\tb\n\"x\t1\"\ty\n",
+        Cols((1, 2), [("a", texts(["x\t1"])), ("b", texts(["y"]))]),
+    ),
+    (
+        "either_per_column_override",
+        defaultReadOptions._replace(safeReadOverrides=[("b", EitherRead())]),
+        "a,b\nNA,1\n2,2\n",
+        Cols(
+            (2, 2), [("a", mints([nothing, Just(2)])), ("b", eti([Right(1), Right(2)]))]
+        ),
+    ),
+    (
+        "unclosed_quote_D6",
+        defaultReadOptions,
+        "a,b\n\"x,2\n",
+        Raises("CsvUnclosedQuote"),
+    ),
+    (
+        "unclosed_trailing_doubled_D6",
+        defaultReadOptions,
+        "a,b\n\"x\"\"\n",
+        Raises("CsvUnclosedQuote"),
+    ),
+    (
+        "closed_after_doubled_D6",
+        defaultReadOptions,
+        "a,b\n\"x\"\"\"\n",
+        Cols((1, 2), [("a", texts(["x\""])), ("b", mtexts([nothing]))]),
+    ),
+    (
+        "multi_doubled",
+        defaultReadOptions,
+        "a\n\"x\"\"y\"\"z\"\nw\n",
+        Cols((2, 1), [("a", texts(["x\"y\"z", "w"]))]),
+    ),
+    (
+        "only_doubled",
+        defaultReadOptions,
+        "a\n\"\"\"\"\nw\n",
+        Cols((2, 1), [("a", texts(["\"", "w"]))]),
+    ),
+    (
+        "doubled_at_open",
+        defaultReadOptions,
+        "a,b\n\"\"\"x\",2\n",
+        Cols((1, 2), [("a", texts(["\"x"])), ("b", ints([2]))]),
+    ),
+    (
+        "interior_doubled_inferred",
+        defaultReadOptions,
+        "a\n\"x\"\"y\"\nz\n",
+        Cols((2, 1), [("a", texts(["x\"y", "z"]))]),
+    ),
+    (
+        "trailing_cr_eof",
+        defaultReadOptions,
+        "a,b\n1,x\r",
+        Cols((1, 2), [("a", ints([1])), ("b", texts(["x"]))]),
+    ),
+    (
+        "single_col_blank",
+        defaultReadOptions,
+        "a\n1\n\n2\n",
+        Cols((2, 1), [("a", ints([1, 2]))]),
+    ),
+    (
+        "single_col_quoted_empty",
+        defaultReadOptions,
+        "a\n1\n\"\"\n2\n",
+        Cols((3, 1), [("a", mints([Just(1), nothing, Just(2)]))]),
+    ),
+    (
+        "row_only_sep",
+        defaultReadOptions,
+        "a,b\n,\n1,2\n",
+        Cols(
+            (2, 2), [("a", mints([nothing, Just(1)])), ("b", mints([nothing, Just(2)]))]
+        ),
+    ),
+    (
+        "sep_at_eof",
+        defaultReadOptions,
+        "a,b\n1,2\n3,",
+        Cols((2, 2), [("a", ints([1, 3])), ("b", mints([Just(2), nothing]))]),
+    ),
+    (
+        "noheader_ragged_grow",
+        defaultReadOptions._replace(headerSpec=NoHeader()),
+        "1,2\n3,4,5\n",
+        Cols((2, 2), [("0", ints([1, 3])), ("1", ints([2, 4]))]),
+    ),
+    (
+        "quoted_last_no_nl",
+        defaultReadOptions,
+        "a,b\n1,2\n\"x\",3",
+        Cols((2, 2), [("a", texts(["1", "x"])), ("b", ints([2, 3]))]),
+    ),
+    (
+        "empty_quoted_middle_col",
+        defaultReadOptions,
+        "a,b,c\n1,\"\",3\n4,5,6\n",
+        Cols(
+            (2, 3),
+            [("a", ints([1, 4])), ("b", mints([nothing, Just(5)])), ("c", ints([3, 6]))],
+        ),
+    ),
+    (
+        "exp_double",
+        defaultReadOptions,
+        "a\n1e3\n1E-3\n1e999\n",
+        Cols((3, 1), [("a", dbls([1000.0, 1.0e-3, float("inf")]))]),
+    ),
+    (
+        "five_field_double",
+        defaultReadOptions,
+        "a\n+.5\n5.\n",
+        Cols((2, 1), [("a", texts(["+.5", "5."]))]),
+    ),
+    (
+        "raw_invalid_utf8",
+        defaultReadOptions,
+        b"a\n\xff\nb\n",
+        Cols((2, 1), [("a", texts(["\ufffd", "b"]))]),
+    ),
+]

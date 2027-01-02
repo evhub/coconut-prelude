@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34e188ea
+# __coconut_hash__ = 0xa51e4bb2
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_rtree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -242,11 +242,11 @@ def test_the_packages_examples() -> None:  #71 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_packages_examples)  #71 (line in Coconut source)
 
 
-def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #94 (line in Coconut source)
+def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #94 (line in Coconut source)
     if TYPE_CHECKING:  #94 (line in Coconut source)
         ks = _coconut.typing.cast(_coconut.typing.Any, None)  #94 (line in Coconut source)
     else:  #94 (line in Coconut source)
-        try: ks = _coconut_lambda_locals_0['ks'] if 'ks' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #94 (line in Coconut source)
+        try: ks = _coconut_lambda_refs_0()[0]()  #94 (line in Coconut source)
         except _coconut.NameError: pass  #94 (line in Coconut source)
     if TYPE_CHECKING:  #94 (line in Coconut source)
         _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((k, i)) for [i, k] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #99 (line in Coconut source)
@@ -282,7 +282,7 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
     "make", [  #95 (line in Coconut source)
         grown,  #97 (line in Coconut source)
         lambda ks: R.fromList(  #98 (line in Coconut source)
-            reversed((list)((_coconut.map)(((lambda _coconut_lambda_arg_0: ([((k, i)) for [i, k] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: ks, )))), [*enumerate(ks),]))))])  #99 (line in Coconut source)
+            reversed((list)((_coconut.map)(((lambda _coconut_lambda_arg_0: ([((k, i)) for [i, k] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: ks, )))), [*enumerate(ks),]))))])  #99 (line in Coconut source)
 @_coconut_lazy_annotated  #103 (line in Coconut source)
 def test_finding(make, n: int, top: int, size: int) -> None:  #103 (line in Coconut source)
     keys = boxes(n * top, n, top, size)  #104 (line in Coconut source)

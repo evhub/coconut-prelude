@@ -1,0 +1,38 @@
+"""
+Language.Haskell.Exts.ExtScheme: which extensions something needs.
+"""
+
+from prelude.Language.Haskell.Exts.Extension import KnownExtension
+
+
+union ExtScheme:
+    """
+    data ExtScheme = Any [KnownExtension] | All [KnownExtension]
+    """
+    data Any(extensions: KnownExtension[])
+    data All(extensions: KnownExtension[])
+
+
+case def isEnabled:
+    """
+    class Enabled a where
+        isEnabled :: a -> [KnownExtension] -> Bool
+    -- is one of them, or all, among those that are on? None stands for
+    --  something that needs no extension
+    """
+    type(
+        scheme: KnownExtension | ExtScheme | None,
+        enabled: KnownExtension[] | frozenset[KnownExtension],
+    ) -> bool
+    case(None, _) = True
+    case(Any(xs), enabled) = any(x in enabled for x in xs)
+    case(All(xs), enabled) = all(x in enabled for x in xs)
+    case(x `isinstance` KnownExtension, enabled) = x in enabled
+
+
+__all__ = [
+    "All",
+    "Any",
+    "ExtScheme",
+    "isEnabled",
+]

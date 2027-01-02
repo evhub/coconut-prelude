@@ -1,0 +1,306 @@
+"""
+DataFrame.Operations.Core: making data frames, and looking at their columns.
+"""
+import typing as T
+from prelude.base.types import Either, Just, Left, Right, nothing
+from prelude.DataFrame.Errors import (
+    ColumnsNotFoundException,
+    DataFrameException,
+    EmptyDataSetException,
+)
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    asColumnOf,
+    columnLength,
+    columnTypeString,
+    fromList,
+    hashable,
+    numElements,
+    toColumn,
+)
+from prelude.DataFrame.Internal.DataFrame import (
+    DataFrame,
+    fromColumns,
+    insertColumn,
+    unsafeGetColumn,
+)
+from prelude.DataFrame.Internal.Expression import Expr
+from prelude.DataFrame.Internal.Interpreter import interpret
+from prelude.DataFrame.Internal.Parsing import isNullish
+
+
+def dimensions(df: DataFrame) -> (int; int) =
+    """
+    dimensions :: DataFrame -> (Int, Int)
+    -- how many rows and columns there are
+    """
+    (df.size, len(df.columns))
+
+
+def nRows(df: DataFrame) -> int =
+    """
+    nRows, nColumns :: DataFrame -> Int
+    """
+    df.size
+
+
+def nColumns(df: DataFrame) -> int = len(df.columns)
+
+
+def insert(name: str, xs: T.Any$[], df: DataFrame) -> DataFrame =
+    """
+    insert :: (Columnable a, Foldable t) => Text -> t a -> DataFrame -> DataFrame
+    -- with another column, or another in place of the one with this name. Shorter
+    --  columns than the longest get missing values at their ends
+    """
+    insertColumn(name, toColumn(xs), df)
+
+
+insertVector = insert
+
+
+def insertWithDefault(
+    default: T.Any,
+    name: str,
+    xs: T.Any$[],
+    df: DataFrame,
+) -> DataFrame =
+    """
+    insertWithDefault
+        :: (Columnable a, Foldable t) => a -> Text -> t a -> DataFrame -> DataFrame
+    -- with the default for the rows that the values don't reach
+    """
+    insert(name, values + [default] * (df.size - len(values)), df) where:
+        values = list(xs)
+
+
+insertVectorWithDefault = insertWithDefault
+
+
+def cloneColumn(original: str, new: str, df: DataFrame) -> DataFrame =
+    """
+    cloneColumn :: Text -> Text -> DataFrame -> DataFrame
+    """
+    insertColumn(new, unsafeGetColumn(original, df, "cloneColumn"), df)
+
+
+def rename(original: str, new: str, df: DataFrame) -> DataFrame =
+    """
+    rename :: Text -> Text -> DataFrame -> DataFrame
+    """
+    renameMany([(original, new)], df)
+
+
+def renameMany(names: (str; str)[], df: DataFrame) -> DataFrame =
+    """
+    renameMany :: [(Text, Text)] -> DataFrame -> DataFrame
+    """
+    reduce(_renamed, names, df)
+
+
+def _renamed(df: DataFrame, names: (str; str)) -> DataFrame:
+    original, new = names
+    column = unsafeGetColumn(original, df, "rename")
+    return df._replace(columns=frozendict([
+        (new if name == original else name, column if name == original else c)
+        for name, c in df.columns.items() if name == original or name != new
+    ]))
+
+
+def renameSafe(
+    original: str,
+    new: str,
+    df: DataFrame,
+) -> Either[DataFrameException, DataFrame] =
+    """
+    renameSafe
+        :: Text -> Text -> DataFrame -> Either DataFrameException DataFrame
+    """
+    attempted(() => rename(original, new, df))
+
+
+def attempted[A](thunk: () -> A) -> Either[DataFrameException, A]:
+    """What a function gives, or the DataFrameException that it raises."""
+    try:
+        return Right(thunk())
+    except DataFrameException as err:
+        return Left(err)
+
+
+def nulls(column: Column) -> int =
+    """
+    nulls :: Column -> Int
+    -- how many elements are missing, also those whose text says so
+    """
+    (
+        columnLength(column) - numElements(column)
+        or sum(1 for x in column.values if x `isinstance` str and isNullish(x))
+    )
+
+
+def describeColumns(df: DataFrame) -> DataFrame:
+    """
+    describeColumns :: DataFrame -> DataFrame
+    -- each column's type, and how much of it is missing
+    """
+    infos = sorted(
+        reversed([
+            (name, columnLength(c) - nulls(c), nulls(c), columnTypeString(c))
+            for name, c in df.columns.items()
+        ]),
+        key=.[1],
+    )
+    return fromColumns([
+        ("Column Name", fromList([name for name, _, _, _ in infos], str)),
+        ("# Non-null Values", fromList([n for _, n, _, _ in infos], int)),
+        ("# Null Values", fromList([n for _, _, n, _ in infos], int)),
+        ("Type", fromList([tp for _, _, _, tp in infos], str)),
+    ])
+
+
+def fromNamedColumns(
+    columns: T.Mapping[str, T.Any] | (str; T.Any)$[],
+) -> DataFrame =
+    """
+    fromNamedColumns :: [(Text, Column)] -> DataFrame
+    """
+    fromColumns(columns)
+
+
+def fromUnnamedColumns(columns: T.Any$[]) -> DataFrame =
+    """
+    fromUnnamedColumns :: [Column] -> DataFrame
+    -- which are named 0, 1, and so on
+    """
+    fromColumns([(str(i), c) for i, c in enumerate(columns)])
+
+
+def fromRows(names: str[], rows: T.Any[][]) -> DataFrame =
+    """
+    fromRows :: [Text] -> [[Any]] -> DataFrame
+    """
+    fromColumns([(name, [row[i] for row in rows]) for i, name in enumerate(names)])
+
+
+def valueCounts(expr: Expr, df: DataFrame) -> T.List[(T.Any; int)]:
+    """
+    valueCounts :: (Ord a, Columnable a) => Expr a -> DataFrame -> [(a, Int)]
+    -- how often each value is there, in the values' order
+    """
+    values = interpret(df, expr).values
+    counts = collectby(hashable, values, _x => 1, reduce_func=(+))
+    firsts = {hashable(x): x for x in reversed(values)}
+    return sorted([(firsts[key], n) for key, n in counts.items()], key=.[0])
+
+
+def valueProportions(expr: Expr, df: DataFrame) -> T.List[(T.Any; float)] =
+    """
+    valueProportions
+        :: (Ord a, Columnable a) => Expr a -> DataFrame -> [(a, Double)]
+    """
+    [(x, n / df.size) for x, n in valueCounts(expr, df)]
+
+
+def fold[A](f: (A, DataFrame) -> DataFrame, xs: A$[], df: DataFrame) -> DataFrame =
+    """
+    fold :: (a -> DataFrame -> DataFrame) -> [a] -> DataFrame -> DataFrame
+    """
+    reduce((d, x) => f(x, d), xs, df)
+
+
+def columnAsVector(expr: Expr, df: DataFrame) -> T.Tuple[T.Any, ...] =
+    """
+    columnAsVector
+        :: Columnable a => Expr a -> DataFrame -> Either DataFrameException (Vector a)
+    -- an expression's values. What goes wrong is raised
+    """
+    interpret(df, expr).values
+
+
+columnAsUnboxedVector = columnAsVector
+
+
+def columnAsList(expr: Expr, df: DataFrame) -> T.List[T.Any] =
+    """
+    columnAsList :: Columnable a => Expr a -> DataFrame -> [a]
+    """
+    list(columnAsVector(expr, df))
+
+
+def columnAsIntVector(expr: Expr, df: DataFrame) -> T.Tuple[int, ...] =
+    """
+    columnAsIntVector, columnAsDoubleVector
+        :: (Columnable a, Num a)
+        => Expr a -> DataFrame -> Either DataFrameException (Vector b)
+    """
+    tuple(map(round, _numbers(interpret(df, expr), "columnAsIntVector")))
+
+
+def columnAsDoubleVector(expr: Expr, df: DataFrame) -> T.Tuple[float, ...] =
+    tuple(map(float, _numbers(interpret(df, expr), "columnAsDoubleVector")))
+
+
+def _numbers(column: Column, function: str, name: str? = None) -> T.Tuple[T.Any, ...] = (
+    column
+    if column.tp in (int, float)
+    else asColumnOf(float, column, _given(name), Just(function))
+).values
+
+
+def _given(x: T.Any) -> T.Any = nothing if x is None else Just(x)
+
+
+def toDoubleMatrix(df: DataFrame) -> T.List[T.List[float]] =
+    """
+    toDoubleMatrix, toIntMatrix
+        :: DataFrame -> Either DataFrameException (Vector (Vector a))
+    -- the rows, if every column has numbers
+    """
+    _matrix(float, df)
+
+
+def toIntMatrix(df: DataFrame) -> T.List[T.List[int]] = _matrix(round, df)
+
+
+def _matrix(f: T.Any -> T.Any, df: DataFrame) -> T.List[T.List[T.Any]]:
+    if not df.columns:
+        raise EmptyDataSetException("toMatrix")
+    columns = [_numbers(c, "toMatrix", name) for name, c in df.columns.items()]
+    return [list(map(f, row)) for row in zip(*columns)]
+
+
+def missingColumns(names: str[], function: str, df: DataFrame) -> None:
+    """A ColumnsNotFoundException, if the data frame hasn't got some of these."""
+    missing = [name for name in names if name not in df.columns]
+    if missing:
+        raise ColumnsNotFoundException(missing, function, list(df.columns))
+
+
+__all__ = [
+    "cloneColumn",
+    "columnAsDoubleVector",
+    "columnAsIntVector",
+    "columnAsList",
+    "columnAsUnboxedVector",
+    "columnAsVector",
+    "describeColumns",
+    "dimensions",
+    "fold",
+    "fromNamedColumns",
+    "fromRows",
+    "fromUnnamedColumns",
+    "insert",
+    "insertVector",
+    "insertVectorWithDefault",
+    "insertWithDefault",
+    "nColumns",
+    "nRows",
+    "nulls",
+    "rename",
+    "renameMany",
+    "renameSafe",
+    "toDoubleMatrix",
+    "toIntMatrix",
+    "valueCounts",
+    "valueProportions",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87837e22
+# __coconut_hash__ = 0xad175760
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Numeric/AD/Newton.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -566,11 +566,11 @@ if TYPE_CHECKING:  #239 (line in Coconut source)
             return map((lambda ys: (func(ys), ys)), gradientDescent(func, xs))  #241 (line in Coconut source)
         # first look for a place that's allowed, by making how far the worst constraint is from it a variable
         worst = 1 + max((constraint(xs) for constraint in constraints))  #244 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #245 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #245 (line in Coconut source)
             if TYPE_CHECKING:  #245 (line in Coconut source)
                 constraint = _coconut.typing.cast(_coconut.typing.Any, None)  #245 (line in Coconut source)
             else:  #245 (line in Coconut source)
-                try: constraint = _coconut_lambda_locals_0['constraint'] if 'constraint' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #245 (line in Coconut source)
+                try: constraint = _coconut_lambda_refs_0()[0]()  #245 (line in Coconut source)
                 except _coconut.NameError: pass  #245 (line in Coconut source)
             if not TYPE_CHECKING:  #245 (line in Coconut source)
                 def _coconut_match_default_0():  #245 (line in Coconut source)
@@ -609,7 +609,7 @@ if TYPE_CHECKING:  #239 (line in Coconut source)
 
             return _coconut_lambda_1  #245 (line in Coconut source)
         relaxed: T.List[CC] = [  #245 (line in Coconut source)
-            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: constraint, ))))  #246 (line in Coconut source)
+            (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: constraint, ))))  #246 (line in Coconut source)
             for constraint in constraints]  #247 (line in Coconut source)
         if TYPE_CHECKING:  #249 (line in Coconut source)
             _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(slack <= 0) for [slack, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #250 (line in Coconut source)
@@ -687,11 +687,11 @@ else:  #239 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #242 (line in Coconut source)
 
                 worst = 1 + max((constraint(xs) for constraint in constraints))  #244 (line in Coconut source)
-                def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #245 (line in Coconut source)
+                def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #245 (line in Coconut source)
                     if TYPE_CHECKING:  #245 (line in Coconut source)
                         constraint = _coconut.typing.cast(_coconut.typing.Any, None)  #245 (line in Coconut source)
                     else:  #245 (line in Coconut source)
-                        try: constraint = _coconut_lambda_locals_0['constraint'] if 'constraint' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #245 (line in Coconut source)
+                        try: constraint = _coconut_lambda_refs_0()[0]()  #245 (line in Coconut source)
                         except _coconut.NameError: pass  #245 (line in Coconut source)
                     if not TYPE_CHECKING:  #245 (line in Coconut source)
                         def _coconut_match_default_0():  #245 (line in Coconut source)
@@ -730,7 +730,7 @@ else:  #239 (line in Coconut source)
 
                     return _coconut_lambda_1  #245 (line in Coconut source)
                 relaxed: T.List[CC] = [  #245 (line in Coconut source)
-                    (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: constraint, ))))  #246 (line in Coconut source)
+                    (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: constraint, ))))  #246 (line in Coconut source)
                     for constraint in constraints]  #247 (line in Coconut source)
                 if TYPE_CHECKING:  #249 (line in Coconut source)
                     _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(slack <= 0) for [slack, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #250 (line in Coconut source)

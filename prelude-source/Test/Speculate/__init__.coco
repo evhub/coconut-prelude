@@ -82,7 +82,6 @@ async def speculate(\args: Args) -> IO[Unit]:
 
 
 __all__ = [
-    *_LeanCheck.__all__,
     "args",
     "Args",
     "background",
@@ -108,3 +107,4 @@ __all__ = [
     "showConstant",
     "speculate",
 ]
+__all__.extend(_LeanCheck.__all__)  # NOQA (re-exported; pyright reads this form)

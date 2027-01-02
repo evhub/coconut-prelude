@@ -1,0 +1,668 @@
+"""
+DataFrame.Internal.Expression: expressions of a data frame's columns.
+
+An Expr is what a column is worked out from: other columns, values, and the
+functions of DataFrame.Functions and DataFrame.Operators. Python's operators make
+bigger ones (+, -, *, /, //, %, **, <, <=, >, >=, and &, |, ~ for conditions),
+apart from ==, which says whether two expressions are the same.
+"""
+import math as _math
+import typing as T
+from prelude.base.num import (
+    FloatingNumber,
+    \abs,
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    log,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+)
+from prelude.base.operators import operator <>
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.DataFrame.Errors import NonColumnReferenceException
+from prelude.DataFrame.Internal.Types import Type, typeName
+from prelude.Prettyprinter import (
+    Doc,
+    LayoutOptions,
+    AvailablePerLine,
+    flatAlt,
+    group,
+    hardline,
+    layoutPretty,
+    line,
+    nest,
+    parens,
+    pretty,
+)
+from prelude.Prettyprinter.Render.String import renderString
+
+
+data UnaryOp(
+    name: str,
+    function: T.Any -> T.Any,
+    result: Type -> Type = (_tp => None),
+    lifted: bool = True,
+    symbol: Maybe[str] = nothing,
+):
+    """
+    data UnUDF a b = MkUnaryOp { unaryFn, unaryId, unarySymbol }
+    -- a function of an element. result is its type, from the element's (or None,
+    --  to go by the values), and a lifted one leaves out what's missing
+    """
+
+
+data BinaryOp(
+    name: str,
+    function: (T.Any, T.Any) -> T.Any,
+    result: (Type, Type) -> Type,
+    symbol: Maybe[str] = nothing,
+    commutative: bool = False,
+    precedence: int = 0,
+    lifted: bool = True,
+):
+    """
+    data BinUDF a b c
+        = MkBinaryOp
+            { binaryFn, binaryId, binarySymbol, binaryCommutative, binaryPrecedence }
+    """
+
+
+data Aggregation(
+    name: str,
+    function: T.Any[] -> T.Any,
+    result: Type -> Type = (_tp => None),
+):
+    """
+    data AggStrategy a b
+    -- a function of all of the elements of a group
+    """
+
+
+data Cast(name: str, tp: Type, function: Maybe[T.Any] -> T.Any, result: Type):
+    """
+    data CastId
+    -- a conversion, whose function gets what could be read as the type, if anything
+    """
+
+
+union Expr from FloatingNumber:
+    """
+    data Expr a
+    -- Haskell's type parameter is the type of its values, which isn't known here
+    --  until it's evaluated, except that Col has what was asked for
+    """
+    data Col(column: str, tp: Type = T.Any)
+    data CastWith(column: str, cast: Cast)
+    data CastExprWith(cast: Cast, expr: Expr)
+    data Lit(value: T.Any)
+    data Unary(op: UnaryOp, expr: Expr)
+    data Binary(op: BinaryOp, left: Expr, right: Expr)
+    data If(condition: Expr, yes: Expr, no: Expr)
+    data Agg(strategy: Aggregation, expr: Expr)
+    data Over(keys: T.Tuple[str, ...], expr: Expr)
+    data Var(place: int)
+    data Lam(body: Expr)
+    data App(function: Expr, argument: Expr)
+    data Prim(name: str, primitive: T.Any)
+
+    with:
+        def __show__(self) -> str = _show_expr(self)
+
+        def __str__(self) -> str = _show_expr(self)
+
+        def __repr__(self) -> str = _show_expr(self)
+
+        def __add__(self, other: T.Any) -> Expr = Binary(ADD, self, toExpr(other))
+
+        def __radd__(self, other: T.Any) -> Expr = Binary(ADD, toExpr(other), self)
+
+        def __sub__(self, other: T.Any) -> Expr = Binary(SUB, self, toExpr(other))
+
+        def __rsub__(self, other: T.Any) -> Expr = Binary(SUB, toExpr(other), self)
+
+        def __mul__(self, other: T.Any) -> Expr = Binary(MULT, self, toExpr(other))
+
+        def __rmul__(self, other: T.Any) -> Expr = Binary(MULT, toExpr(other), self)
+
+        def __truediv__(self, other: T.Any) -> Expr =
+            Binary(DIVIDE, self, toExpr(other))
+
+        def __rtruediv__(self, other: T.Any) -> Expr =
+            Binary(DIVIDE, toExpr(other), self)
+
+        def __floordiv__(self, other: T.Any) -> Expr = Binary(DIV, self, toExpr(other))
+
+        def __rfloordiv__(self, other: T.Any) -> Expr = Binary(DIV, toExpr(other), self)
+
+        def __mod__(self, other: T.Any) -> Expr = Binary(MOD, self, toExpr(other))
+
+        def __rmod__(self, other: T.Any) -> Expr = Binary(MOD, toExpr(other), self)
+
+        def __pow__(self, other: T.Any) -> Expr =
+            Binary(EXPONENTIATE, self, toExpr(other))
+
+        def __rpow__(self, other: T.Any) -> Expr =
+            Binary(EXPONENTIATE, toExpr(other), self)
+
+        def __lt__(self, other: T.Any) -> Expr = Binary(NULL_LT, self, toExpr(other))
+
+        def __le__(self, other: T.Any) -> Expr = Binary(NULL_LEQ, self, toExpr(other))
+
+        def __gt__(self, other: T.Any) -> Expr = Binary(NULL_GT, self, toExpr(other))
+
+        def __ge__(self, other: T.Any) -> Expr = Binary(NULL_GEQ, self, toExpr(other))
+
+        def __and__(self, other: T.Any) -> Expr = Binary(NULL_AND, self, toExpr(other))
+
+        def __rand__(self, other: T.Any) -> Expr = Binary(NULL_AND, toExpr(other), self)
+
+        def __or__(self, other: T.Any) -> Expr = Binary(NULL_OR, self, toExpr(other))
+
+        def __ror__(self, other: T.Any) -> Expr = Binary(NULL_OR, toExpr(other), self)
+
+        def __invert__(self) -> Expr = Unary(NOT, self)
+
+        def __neg__(self) -> Expr = Unary(NEGATE, self)
+
+        def __abs__(self) -> Expr = Unary(ABS, self)
+
+        def __exp__(self) -> Expr = Unary(EXP, self)
+
+        def __sqrt__(self) -> Expr = Unary(SQRT, self)
+
+        def __log__(self) -> Expr = Unary(LOG, self)
+
+        def __sin__(self) -> Expr = Unary(SIN, self)
+
+        def __cos__(self) -> Expr = Unary(COS, self)
+
+        def __tan__(self) -> Expr = Unary(TAN, self)
+
+        def __asin__(self) -> Expr = Unary(ASIN, self)
+
+        def __acos__(self) -> Expr = Unary(ACOS, self)
+
+        def __atan__(self) -> Expr = Unary(ATAN, self)
+
+        def __sinh__(self) -> Expr = Unary(SINH, self)
+
+        def __cosh__(self) -> Expr = Unary(COSH, self)
+
+        def __asinh__(self) -> Expr = Unary(ASINH, self)
+
+        def __acosh__(self) -> Expr = Unary(ACOSH, self)
+
+        def __atanh__(self) -> Expr = Unary(ATANH, self)
+
+        def __signum__(self) -> Expr = Unary(SIGNUM, self)
+
+
+case def toExpr:
+    """A value as an expression, for functions that take either."""
+    type(x: T.Any) -> Expr
+    case(x `isinstance` Expr) = x
+    case(x) = Lit(x)
+
+
+type NamedExpr = (str; Expr)
+
+
+# The operators:
+
+
+def _arithmetic(a: Type, b: Type) -> Type =
+    """The type of a sum, or None for whatever its values are."""
+    a if a == b and a is not bool else float if {a, b} == {int, float} else None
+
+
+def _quotient(a: Type, b: Type) -> Type =
+    float if {a, b} <= {int, float} else _arithmetic(a, b)
+
+
+def _condition(_a: Type, _b: Type) -> Type = bool
+
+
+def _same(tp: Type) -> Type = tp
+
+
+def _divide(x: T.Any, y: T.Any) -> T.Any =
+    """Haskell's division, where a Double over 0 is infinite."""
+    (
+        x / y if y or not x `isinstance` (int, float)
+        else _math.nan if not x or x != x
+        else _math.copysign(_math.inf, x) * _math.copysign(1.0, y)
+    )
+
+
+ADD: BinaryOp = BinaryOp("add", (+), _arithmetic, Just("+"), True, 6)
+SUB: BinaryOp = BinaryOp("sub", (-), _arithmetic, Just("-"), False, 6)
+MULT: BinaryOp = BinaryOp("mult", (*), _arithmetic, Just("*"), True, 7)
+DIVIDE: BinaryOp = BinaryOp("divide", _divide, _quotient, Just("/"), False, 7)
+DIV: BinaryOp = BinaryOp("div", (//), _arithmetic, Just("`div`"), False, 7)
+MOD: BinaryOp = BinaryOp("mod", (%), _arithmetic, Just("`mod`"), False, 7)
+EXPONENTIATE: BinaryOp = BinaryOp(
+    "exponentiate", (**), _arithmetic, Just("**"), False, 8
+)
+
+NULL_ADD: BinaryOp = BinaryOp("nulladd", (+), _arithmetic, Just(".+"), True, 6)
+NULL_SUB: BinaryOp = BinaryOp("nullsub", (-), _arithmetic, Just(".-"), False, 6)
+NULL_MUL: BinaryOp = BinaryOp("nullmul", (*), _arithmetic, Just(".*"), True, 7)
+NULL_DIV: BinaryOp = BinaryOp("nulldiv", _divide, _quotient, Just("./"), False, 7)
+NULL_EQ: BinaryOp = BinaryOp("eq", (==), _condition, Just(".=="), True, 4)
+NULL_NEQ: BinaryOp = BinaryOp("neq", (!=), _condition, Just("./="), True, 4)
+NULL_LT: BinaryOp = BinaryOp("lt", (<), _condition, Just(".<"), False, 4)
+NULL_LEQ: BinaryOp = BinaryOp("leq", (<=), _condition, Just(".<="), False, 4)
+NULL_GT: BinaryOp = BinaryOp("gt", (>), _condition, Just(".>"), False, 4)
+NULL_GEQ: BinaryOp = BinaryOp("geq", (>=), _condition, Just(".>="), False, 4)
+
+
+def _both(x: bool, y: bool) -> bool = x and y
+
+
+def _either(x: bool, y: bool) -> bool = x or y
+
+
+NULL_AND: BinaryOp = BinaryOp("nulland", _both, _condition, Just(".&&"), True, 3)
+NULL_OR: BinaryOp = BinaryOp("nullor", _either, _condition, Just(".||"), True, 2)
+
+EQ: BinaryOp = BinaryOp("eq", (==), _condition, Just(".==."), True, 4, False)
+NEQ: BinaryOp = BinaryOp("neq", (!=), _condition, Just("./=."), True, 4, False)
+LT: BinaryOp = BinaryOp("lt", (<), _condition, Just(".<."), False, 4, False)
+LEQ: BinaryOp = BinaryOp("leq", (<=), _condition, Just(".<=."), False, 4, False)
+GT: BinaryOp = BinaryOp("gt", (>), _condition, Just(".>."), False, 4, False)
+GEQ: BinaryOp = BinaryOp("geq", (>=), _condition, Just(".>=."), False, 4, False)
+AND: BinaryOp = BinaryOp("and", _both, _condition, Just(".&&."), True, 3, False)
+OR: BinaryOp = BinaryOp("or", _either, _condition, Just(".||."), True, 2, False)
+
+NOT: UnaryOp = UnaryOp("not", (not), _tp => bool)
+NEGATE: UnaryOp = UnaryOp("negate", (-), _same)
+ABS: UnaryOp = UnaryOp("abs", \abs, _same)
+SIGNUM: UnaryOp = UnaryOp("signum", signum, _same)
+
+
+def _floating(name: str, function: T.Any -> T.Any) -> UnaryOp =
+    UnaryOp(name, function, tp => float if tp is int else tp)
+
+
+EXP: UnaryOp = _floating("exp", exp)
+SQRT: UnaryOp = _floating("sqrt", sqrt)
+LOG: UnaryOp = _floating("log", log)
+SIN: UnaryOp = _floating("sin", sin)
+COS: UnaryOp = _floating("cos", cos)
+TAN: UnaryOp = _floating("tan", tan)
+ASIN: UnaryOp = _floating("asin", asin)
+ACOS: UnaryOp = _floating("acos", acos)
+ATAN: UnaryOp = _floating("atan", atan)
+SINH: UnaryOp = _floating("sinh", sinh)
+COSH: UnaryOp = _floating("cosh", cosh)
+ASINH: UnaryOp = _floating("asinh", asinh)
+ACOSH: UnaryOp = _floating("acosh", acosh)
+ATANH: UnaryOp = _floating("atanh", atanh)
+
+
+# Going through expressions:
+
+
+case def overChildren:
+    """
+    overChildren :: (forall x. Int -> Expr x -> Expr x) -> Int -> Expr a -> Expr a
+    -- a function of how many lambdas a subexpression is in, and of it, on each
+    """
+    type(f: (int, Expr) -> Expr, depth: int, expr: Expr) -> Expr
+    case(f, d, CastExprWith(cast, e)) = CastExprWith(cast, f(d, e))
+    case(f, d, Unary(op, e)) = Unary(op, f(d, e))
+    case(f, d, Binary(op, l, r)) = Binary(op, f(d, l), f(d, r))
+    case(f, d, If(c, l, r)) = If(f(d, c), f(d, l), f(d, r))
+    case(f, d, Agg(strategy, e)) = Agg(strategy, f(d, e))
+    case(f, d, Over(keys, e)) = Over(keys, f(d, e))
+    case(f, d, Lam(body)) = Lam(f(d + 1, body))
+    case(f, d, App(g, x)) = App(f(d, g), f(d, x))
+    case(_, _, e) = e
+
+
+case def children:
+    """The expressions that one is made of."""
+    type(expr: Expr) -> Expr[]
+    case(CastExprWith(_, e)) = [e]
+    case(Unary(_, e)) = [e]
+    case(Binary(_, l, r)) = [l, r]
+    case(If(c, l, r)) = [c, l, r]
+    case(Agg(_, e)) = [e]
+    case(Over(_, e)) = [e]
+    case(Lam(body)) = [body]
+    case(App(f, x)) = [f, x]
+    case(_) = []
+
+
+case def getColumns:
+    """
+    getColumns :: Expr a -> [Text]
+    -- the names of the columns that an expression uses
+    """
+    type(expr: Expr) -> T.List[str]
+    case(Col(name, _)) = [name]
+    case(CastWith(name, _)) = [name]
+    case(Over(keys, e)) = list(dict.fromkeys([*keys, *getColumns(e)]))
+    case(e) = list(dict.fromkeys(flatten(map(getColumns, children(e)))))
+
+
+def substituteColumns(columns: T.Mapping[str, Expr], expr: Expr) -> Expr =
+    """
+    substituteColumns :: Map Text SomeExpr -> Expr a -> Expr a
+    -- the expression with others in place of its columns
+    """
+    (
+        columns[expr.column]
+        if expr `isinstance` Col and expr.column in columns
+        else overChildren((_depth, e) => substituteColumns(columns, e), 0, expr)
+    )
+
+
+def eSize(expr: Expr) -> int =
+    """
+    eSize :: Expr a -> Int
+    -- how many parts it has
+    """
+    1 + sum(map(eSize, children(expr)))
+
+
+def lam(f: Expr -> Expr) -> Expr:
+    """
+    lam :: (Expr a -> Expr b) -> Expr (a -> b)
+    -- a function as an expression, for the elements of lists
+    """
+    # (a variable with a number that nothing in the body has stands for the argument)
+    marker = -1 - _height(f(Var(-1)))
+    return Lam(_abstracted(marker, 0, f(Var(marker))))
+
+
+def _height(expr: Expr) -> int =
+    """How many lambdas are inside each other."""
+    (1 if expr `isinstance` Lam else 0) + max(map(_height, children(expr)), default=0)
+
+
+case def _abstracted:
+    type(marker: int, depth: int, expr: Expr) -> Expr
+    case(marker, depth, Var(k)) = Var(
+        depth if k == marker else k + 1 if k >= depth else k
+    )
+    case(marker, depth, e) = overChildren(_abstracted$(marker), depth, e)
+
+
+# Comparing:
+
+
+def normalize(expr: Expr) -> Expr:
+    """
+    normalize :: Expr a -> Expr a
+    -- with the operands of commutative operators in order
+    """
+    inner = overChildren((_depth, e) => normalize(e), 0, expr)
+    return (
+        Binary(inner.op, inner.right, inner.left)
+        if inner `isinstance` Binary
+        and inner.op.commutative
+        and show(inner.left) > show(inner.right)
+        else inner
+    )
+
+
+def eqExpr(a: Expr, b: Expr) -> bool =
+    """
+    eqExpr :: Expr a -> Expr a -> Bool
+    -- whether they're the same, whatever the order of operands that can be swapped
+    """
+    _same_expr(normalize(a), normalize(b))
+
+
+case def _same_expr:
+    type(a: Expr, b: Expr) -> bool
+    case(Unary(op_a, x), Unary(op_b, y)) = _same_op(op_a, op_b) and _same_expr(x, y)
+    case(Binary(op_a, l, r), Binary(op_b, m, s)) =
+        _same_op(op_a, op_b) and _same_expr(l, m) and _same_expr(r, s)
+    case(Agg(op_a, x), Agg(op_b, y)) = _same_op(op_a, op_b) and _same_expr(x, y)
+    case(Over(names, x), Over(others, y)) = names == others and _same_expr(x, y)
+    case(CastExprWith(to, x), CastExprWith(other, y)) =
+        to.name == other.name and _same_expr(x, y)
+    case(a, b) = (
+        a == b if not children(a)
+        else type(a) is type(b)
+        and len(children(a)) == len(children(b))
+        and all(_same_expr(x, y) for x, y in zip(children(a), children(b)))
+    )
+
+
+#: the names of operations that are known by their functions
+ANONYMOUS: T.AbstractSet[str] = fs{"unaryUdf", "binaryUdf", "foldUdf", "whenPresent"}
+
+
+def _same_op(a: T.Any, b: T.Any) -> bool =
+    a.name == b.name and (a.name not in ANONYMOUS or a.function == b.function)
+
+
+# Showing:
+
+
+case def _show_expr:
+    type(expr: Expr) -> str
+    case(Col(name, tp)) = f"(col @{_type_argument(tp)} {show(name)})"
+    case(CastWith(name, cast)) = f"(castWith {show(cast.name)} {show(name)})"
+    case(CastExprWith(cast, e)) =
+        f"(castExprWith {show(_expr_cast(cast))} {_show_expr(e)})"
+    case(Lit(value)) = f"(lit ({show(value)}))"
+    case(Unary(op, e)) = f"({op.name} {_show_expr(e)})"
+    case(Binary(op, l, r)) = f"({op.name} {_show_expr(l)} {_show_expr(r)})"
+    case(If(c, l, r)) =
+        f"(ifThenElse {_show_expr(c)} {_show_expr(l)} {_show_expr(r)})"
+    case(Agg(strategy, e)) = f"({strategy.name} {_show_expr(e)})"
+    case(Over(keys, e)) = f"(over {show(list(keys))} {_show_expr(e)})"
+    case(Var(k)) = f"(var {k})"
+    case(Lam(body)) = f"(lam {_show_expr(body)})"
+    case(App(f, x)) = f"(app {_show_expr(f)} {_show_expr(x)})"
+    case(Prim(name, _)) = f"(prim {name})"
+
+
+def _type_argument(tp: Type) -> str:
+    name = typeName(tp)
+    return f"({name})" if " " in name else name
+
+
+def _expr_cast(cast: Cast) -> str:
+    """The name of a cast of an expression, for which Haskell has others than for a column's."""
+    kind, *rest = cast.name.split(":", 1)
+    return ":".join([
+        "unsafeCastExpr" if kind == "unsafeCast" else kind.replace("cast", "castExpr"),
+        *rest,
+    ])
+
+
+def prettyPrint(expr: Expr) -> str =
+    """
+    prettyPrint :: Expr a -> String
+    -- an expression as it could be written: col("a") + col("b") is a + b
+    """
+    prettyPrintWidth(80, expr)
+
+
+def prettyPrintWidth(width: int, expr: Expr) -> str =
+    """
+    prettyPrintWidth :: Int -> Expr a -> String
+    """
+    renderString(
+        layoutPretty(LayoutOptions(AvailablePerLine(width, 1.0)), _doc(0, 0, expr))
+    )
+
+
+def _call(name: str, *args: Doc) -> Doc = (
+    pretty(name) <> parens(reduce((a, b) => a <> pretty(", ") <> b, args))
+)
+
+
+case def _doc:
+    """An expression inside lambdas and an operator with these depth and precedence."""
+    type(depth: int, prec: int, expr: Expr) -> Doc
+    case(_, _, Col(name, _)) = pretty(name)
+    case(_, _, CastWith(name, _)) = pretty(name)
+    case(d, _, CastExprWith(cast, e)) = _call(_expr_cast(cast), _doc(d, 0, e))
+    case(_, _, Lit(value)) = pretty(show(value))
+    case(d, 0, If(_, _, _) as e) = _doc_if(d, "if ", e)
+    case(d, _, If(_, _, _) as e) = parens(nest(2, _doc_if(d, "if ", e)))
+    case(d, _, Unary(op, e)) = _call(fromMaybe(op.name, op.symbol), _doc(d, 0, e))
+    case(d, prec, Binary(op, l, r)) = _doc_binary(d, prec, op, l, r)
+    case(d, _, Agg(strategy, e)) = _call(strategy.name, _doc(d, 0, e))
+    case(d, _, Over(keys, e)) =
+        _doc(d, 0, e) <> pretty(f".over({show(list(keys))})")
+    case(d, _, Var(k)) = pretty(f"x{d - 1 - k}" if 0 <= k < d else f"#{k}")
+    case(d, prec, Lam(body)) = _in_parens(prec > 0, _doc_lambda(d, d, body))
+    case(d, prec, App(f, x)) = _in_parens(
+        prec >= 10, _doc(d, 9, f) <> pretty(" ") <> _doc(d, 10, x)
+    )
+    case(_, _, Prim(name, _)) = pretty(name)
+
+
+def _in_parens(needed: bool, doc: Doc) -> Doc = parens(doc) if needed else doc
+
+
+case def _doc_lambda:
+    type(start: int, depth: int, body: Expr) -> Doc
+    case(start, depth, Lam(body)) = _doc_lambda(start, depth + 1, body)
+    case(start, depth, body) = (
+        pretty("\\" + " ".join(f"x{i}" for i in range(start, depth + 1)) + " -> ")
+        <> _doc(depth + 1, 0, body)
+    )
+
+
+case def _doc_binary:
+    type(depth: int, prec: int, op: BinaryOp, left: Expr, right: Expr) -> Doc
+    case(d, _, op, l, r if op.symbol == nothing) =
+        _call(op.name, _doc(d, 0, l), _doc(d, 0, r))
+    case(d, prec, op, l, r) =
+        operands = _chain(d, op, l) + _chain(d, op, r)
+        symbol = pretty(fromMaybe("", op.symbol) + " ")
+        rest = reduce((a, b) => a <> line <> symbol <> b, operands[1:], pretty(""))
+        body = group(operands[0] <> nest(2, rest))
+        (
+            parens(body) if prec > op.precedence
+            else group(flatAlt(parens(body), body)) if 1 <= prec < op.precedence
+            else body
+        )
+
+
+case def _chain:
+    """The operands of the same operator, if it's commutative."""
+    type(depth: int, op: BinaryOp, expr: Expr) -> T.List[Doc]
+    case(d, op, Binary(==op, l, r) if op.commutative) =
+        _chain(d, op, l) + _chain(d, op, r)
+    case(d, op, e) = [_doc(d, op.precedence, e)]
+
+
+case def _doc_if:
+    type(depth: int, keyword: str, expr: Expr) -> Doc
+    case(d, keyword, If(c, yes, no)) = (
+        pretty(keyword)
+        <> nest(len(keyword), group(_doc(d, 0, c)))
+        <> nest(4, hardline <> _doc(d, 0, yes))
+        <> hardline
+        <> _doc_if(d, "else if ", no)
+    )
+    case(d, _, e) = pretty("else") <> nest(4, hardline <> _doc(d, 0, e))
+
+
+def columnOf(expr: Expr) -> str:
+    """The name of the column that an expression is, or a NonColumnReferenceException."""
+    if not expr `isinstance` Col:
+        raise NonColumnReferenceException(show(expr))
+    return expr.column
+
+
+__all__ = [
+    "ABS",
+    "ACOS",
+    "ACOSH",
+    "ADD",
+    "Agg",
+    "Aggregation",
+    "AND",
+    "ANONYMOUS",
+    "App",
+    "ASIN",
+    "ASINH",
+    "ATAN",
+    "ATANH",
+    "Binary",
+    "BinaryOp",
+    "Cast",
+    "CastExprWith",
+    "CastWith",
+    "children",
+    "Col",
+    "columnOf",
+    "COS",
+    "COSH",
+    "DIV",
+    "DIVIDE",
+    "EQ",
+    "eqExpr",
+    "eSize",
+    "EXP",
+    "EXPONENTIATE",
+    "Expr",
+    "GEQ",
+    "getColumns",
+    "GT",
+    "If",
+    "lam",
+    "Lam",
+    "LEQ",
+    "Lit",
+    "LOG",
+    "LT",
+    "MOD",
+    "MULT",
+    "NamedExpr",
+    "NEGATE",
+    "NEQ",
+    "normalize",
+    "NOT",
+    "NULL_ADD",
+    "NULL_AND",
+    "NULL_DIV",
+    "NULL_EQ",
+    "NULL_GEQ",
+    "NULL_GT",
+    "NULL_LEQ",
+    "NULL_LT",
+    "NULL_MUL",
+    "NULL_NEQ",
+    "NULL_OR",
+    "NULL_SUB",
+    "OR",
+    "Over",
+    "overChildren",
+    "prettyPrint",
+    "prettyPrintWidth",
+    "Prim",
+    "SIGNUM",
+    "SIN",
+    "SINH",
+    "SQRT",
+    "SUB",
+    "substituteColumns",
+    "TAN",
+    "toExpr",
+    "Unary",
+    "UnaryOp",
+    "Var",
+]

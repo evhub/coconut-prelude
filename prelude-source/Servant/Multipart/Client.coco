@@ -1,0 +1,119 @@
+"""
+Servant.Multipart.Client (the servant-multipart-client package): sending forms
+with files. A client function for an API with a MultipartForm has the form itself
+as an argument (Haskell's also has a boundary, from genBoundary):
+
+    from prelude.Servant.Multipart.Client import genBoundary
+
+    post = client("posts" / MultipartForm(Tmp, Post_) / Post([JSON], int))
+    runClientM(post(Post_("Hello", FileData("", "a.png", "image/png", "img/a.png"))), env)
+"""
+
+import secrets as _secrets
+import string as _string
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.instances import instance, method
+from prelude.base.io import IO, unIO
+from prelude.Data.Conduit import yield_
+from prelude.Network.HTTP.Media import addParameter, mkMediaType
+from prelude.Servant.Client.Internal import Request, setRequestBody
+from prelude.Servant.Multipart.API import (
+    FileData,
+    Input,
+    Mem,
+    MultipartData,
+    MultipartFormOf,
+    toMultipart,
+)
+
+
+#: genBoundary :: IO ByteString
+#: -- something that won't be in any of the files
+genBoundary: IO[bytes] = IO(() => "".join(
+    _secrets.choice(_string.ascii_letters + _string.digits) for _ in range(55)
+).encode())
+
+
+def _quoted(text: str) -> bytes =
+    """Text in quotes, without letting it end them, or the line."""
+    (
+        text.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", "%0D")
+        .replace("\n", "%0A")
+        .encode()
+    )
+
+
+def _header_value(text: str) -> bytes =
+    text.replace("\r", "").replace("\n", "").encode()
+
+
+def _head(boundary: bytes, name: str, more: bytes, ctype: bytes) -> bytes = (
+    b"--" + boundary
+    + b'\r\nContent-Disposition: form-data; name="' + _quoted(name) + b'"' + more
+    + b"\r\nContent-Type: " + ctype + b"\r\n\r\n"
+)
+
+
+def _input_head(boundary: bytes, x: Input) -> bytes =
+    _head(boundary, x.iName, b"", b"text/plain; charset=utf-8")
+
+
+def _file_head(boundary: bytes, x: FileData[T.Any]) -> bytes =
+    _head(
+        boundary,
+        x.fdInputName,
+        b'; filename="' + _quoted(x.fdFileName) + b'"',
+        _header_value(x.fdFileCType),
+    )
+
+
+def multipartToBody(
+    backend: T.Any,
+    boundary: bytes,
+    form: MultipartData[T.Any],
+) -> T.Any =
+    """
+    multipartToBody :: MultipartClient tag => ByteString -> MultipartData tag -> RequestBody
+    -- bytes, or if the files aren't in memory, a conduit that reads each when
+    --  it's its turn
+    """
+    (
+        b"".join([inputs, *[head + x.fdPayload + b"\r\n" for head, x in files], end])
+        if backend is Mem
+        else reduce(seqM, [
+            yield_(inputs),
+            *[
+                piece
+                for head, x in files
+                for piece in (yield_(head), load(x.fdPayload), yield_(b"\r\n"))
+            ],
+            yield_(end),
+        ])
+    ) where:
+        inputs = b"".join(
+            _input_head(boundary, x) + x.iValue.encode() + b"\r\n" for x in form.inputs
+        )
+        files = [(_file_head(boundary, x), x) for x in form.files]
+        end = b"--" + boundary + b"--\r\n"
+        load = method(backend, "__loadFile__")
+
+
+@instance(MultipartFormOf)
+class _HasClientMultipart:
+    def __addToRequest__(self: T.Any, req: Request, form: T.Any) -> Request =
+        setRequestBody(
+            multipartToBody(self.backend, boundary, toMultipart(form)),
+            addParameter(mkMediaType("multipart", "form-data"), "boundary", boundary),
+            req,
+        ) where:
+            boundary = unIO(genBoundary)
+
+
+__all__ = [
+    "genBoundary",
+    "multipartToBody",
+]

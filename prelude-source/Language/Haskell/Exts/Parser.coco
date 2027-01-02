@@ -1,0 +1,443 @@
+"""
+Language.Haskell.Exts.Parser: parsing a module, or a part of one.
+
+    parseExp("map (+ 1) xs")                     # ParseOk(App(...))
+    parse(Exp, "map (+ 1) xs")                   # the same
+    parseModuleWithMode(ParseMode(extensions=[EnableExtension(LambdaCase)]), text)
+
+The first parse takes a few seconds, in which the parser is made.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Functor, Ord, deriving
+from prelude.base.types import Just, Maybe, error
+from prelude.Language.Haskell.Exts.Comments import Comment
+from prelude.Language.Haskell.Exts.Fixity import Fixity, Ambiguous, fixed
+from prelude.Language.Haskell.Exts.InternalParser import (
+    mparseDecl, mparseExp, mparseImportDecl, mparseModule, mparsePat, mparseStmt,
+    mparseType, ngparseModuleHeadAndImports, ngparseModulePragmas,
+    ngparsePragmasAndModuleHead, ngparsePragmasAndModuleName,
+)
+from prelude.Language.Haskell.Exts.ParseMonad import (
+    P, ParseFailed, ParseMode, ParseOk, ParseResult, ParseState, failing,
+    fromParseResult, runParserWithMode, runParserWithModeComments,
+)
+from prelude.Language.Haskell.Exts.SrcLoc import (
+    SrcSpanInfo, combSpanMaybe, infoSpan, noLoc, operator <**,
+)
+from prelude.Language.Haskell.Exts.Syntax import (
+    AnyModule, Decl, Exp, ImportDecl, ModuleHead, ModuleName, ModulePragma, Pat, Stmt,
+    Type,
+)
+from prelude.typevars import TypeForm
+from prelude.util import type_parts, unalias
+
+
+type L = SrcSpanInfo
+
+
+#: defaultParseMode :: ParseMode
+#: -- Haskell 2010, without a file name
+defaultParseMode = ParseMode()
+
+
+# What can be parsed, apart from the types of syntax:
+
+
+@deriving(Ord, Functor)
+data NonGreedy[A](unNonGreedy: A):
+    """
+    newtype NonGreedy a = NonGreedy { unNonGreedy :: a }
+    -- something at the start of a file, whatever comes after it
+    """
+
+    __record_syntax__ = True
+
+
+@deriving(Ord, Functor)
+data ListOf[A](ann: L, items: A[]):
+    """
+    data ListOf a = ListOf SrcSpanInfo [a]
+    """
+
+
+def unListOf[A](xs: ListOf[A]) -> A[] =
+    """
+    unListOf :: ListOf a -> [a]
+    """
+    xs.items
+
+
+@deriving(Ord, Functor)
+data PragmasAndModuleName[L](
+    ann: L,
+    pragmas: ModulePragma[L][],
+    name: Maybe[ModuleName[L]],
+):
+    """
+    data PragmasAndModuleName l = PragmasAndModuleName l [ModulePragma l] (Maybe (ModuleName l))
+    """
+
+
+@deriving(Ord, Functor)
+data PragmasAndModuleHead[L](
+    ann: L,
+    pragmas: ModulePragma[L][],
+    head: Maybe[ModuleHead[L]],
+):
+    """
+    data PragmasAndModuleHead l = PragmasAndModuleHead l [ModulePragma l] (Maybe (ModuleHead l))
+    """
+
+
+@deriving(Ord, Functor)
+data ModuleHeadAndImports[L](
+    ann: L,
+    pragmas: ModulePragma[L][],
+    head: Maybe[ModuleHead[L]],
+    imports: ImportDecl[L][],
+):
+    """
+    data ModuleHeadAndImports l = ModuleHeadAndImports l [ModulePragma l] (Maybe (ModuleHead l)) [ImportDecl l]
+    """
+
+
+def _pragmas(found: T.Any) -> ListOf[ModulePragma[L]] =
+    """
+    toListOf
+    """
+    ListOf(infoSpan(l.srcInfoSpan, points), pragmas) where:
+        pragmas, points, l = found
+
+
+def _over_all(found: T.Any, *more: Maybe[L]) -> L =
+    """An annotation for the pragmas and what comes after them."""
+    reduce(combSpanMaybe, more, found[2] <** found[1])
+
+
+def _with_name(found: T.Any) -> PragmasAndModuleName[L] = (
+    PragmasAndModuleName(_over_all(pragmas, name |> fmap$(.ann)), pragmas[0], name)
+) where:
+    pragmas, name = found
+
+
+def _with_head(found: T.Any) -> PragmasAndModuleHead[L] = (
+    PragmasAndModuleHead(_over_all(pragmas, head |> fmap$(.ann)), pragmas[0], head)
+) where:
+    pragmas, head = found
+
+
+def _with_imports(found: T.Any) -> ModuleHeadAndImports[L] = (
+    ModuleHeadAndImports(
+        _over_all(
+            pragmas, head |> fmap$(.ann), imports |> fmap$(x => x[2] <** x[1])
+        ),
+        pragmas[0],
+        head,
+        imports.x[0] if imports `isinstance` Just else [],
+    )
+) where:
+    pragmas, head, imports = found
+
+
+#: The parser of each type, and whether it has operators to put right.
+_PARSERS: ((T.Any; P[T.Any]; bool))[] = [
+    (AnyModule, mparseModule, True),
+    (Exp, mparseExp, True),
+    (Stmt, mparseStmt, True),
+    (Pat, mparsePat, True),
+    (Decl, mparseDecl, True),
+    (Type, mparseType, False),
+    (ImportDecl, mparseImportDecl, False),
+]
+_STARTS: ((T.Any; P[T.Any]))[] = [
+    (ListOf, ngparseModulePragmas.__fmap__(_pragmas)),
+    (PragmasAndModuleName, ngparsePragmasAndModuleName.__fmap__(_with_name)),
+    (PragmasAndModuleHead, ngparsePragmasAndModuleHead.__fmap__(_with_head)),
+    (ModuleHeadAndImports, ngparseModuleHeadAndImports.__fmap__(_with_imports)),
+]
+
+
+def _parser_of(tp: T.Any, fixities: Maybe[Fixity[]]) -> P[T.Any]:
+    """
+    class Parseable ast where
+        parser :: Maybe [Fixity] -> P ast
+    """
+    whole, args = type_parts(unalias(tp))
+    if whole is NonGreedy:
+        inner = type_parts(unalias(args[0]))[0]
+        return next(p for t, p in _STARTS if t is inner).__fmap__(NonGreedy)
+    found = next(((p, f) for t, p, f in _PARSERS if t == tp or t is whole), None)
+    if found is None:
+        return error(f"parse: {tp} isn't a type that can be parsed")
+    parser, operators = found
+    return (
+        parser.__bind__(x => P(_resolved$(fixities.x, x)))
+        if operators and fixities `isinstance` Just
+        else parser
+    )
+
+
+def _resolved(fixities: Fixity[], node: T.Any, s: ParseState) -> (T.Any; ParseState):
+    """
+    normalParser
+    """
+    try:
+        return (fixed(fixities, node), s)
+    except Ambiguous:
+        return failing(s, "Ambiguous infix expression", noLoc)
+
+
+def parse[A](tp: TypeForm[A], text: str) -> ParseResult[A] =
+    """
+    class Parseable ast where
+        parse :: String -> ParseResult ast
+    -- the type comes first: Exp, Pat, Type, Decl, Stmt, ImportDecl, or AnyModule,
+    --  or for the start of a file, type NonGreedy[ListOf[ModulePragma]] or that
+    --  of a PragmasAndModuleName, PragmasAndModuleHead, or ModuleHeadAndImports
+    """
+    parseWithMode(tp, defaultParseMode, text)
+
+
+def parseWithMode[A](tp: TypeForm[A], mode: ParseMode, text: str) -> ParseResult[A] =
+    """
+    class Parseable ast where
+        parseWithMode :: ParseMode -> String -> ParseResult ast
+    """
+    runParserWithMode(mode, _parser_of(tp, mode.fixities), text)
+
+
+def parseWithComments[A](
+    tp: TypeForm[A],
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(A; Comment[])] =
+    """
+    class Parseable ast where
+        parseWithComments :: ParseMode -> String -> ParseResult (ast, [Comment])
+    """
+    runParserWithModeComments(mode, _parser_of(tp, mode.fixities), text)
+
+
+def getTopPragmas(text: str) -> ParseResult[ModulePragma[L][]] =
+    """
+    getTopPragmas :: String -> ParseResult [ModulePragma SrcSpanInfo]
+    """
+    runParserWithMode(
+        defaultParseMode,
+        ngparseModulePragmas.__fmap__(found => T.cast(type ModulePragma[L][], found[0])),
+        text,
+    )
+
+
+# For each type:
+
+
+def parseModule(text: str) -> ParseResult[AnyModule[L]] =
+    """
+    parseModule :: String -> ParseResult (Module SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, AnyModule), text)
+
+
+def parseModuleWithMode(mode: ParseMode, text: str) -> ParseResult[AnyModule[L]] =
+    """
+    parseModuleWithMode :: ParseMode -> String -> ParseResult (Module SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, AnyModule), mode, text)
+
+
+def parseModuleWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(AnyModule[L]; Comment[])] =
+    """
+    parseModuleWithComments :: ParseMode -> String -> ParseResult (Module SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, AnyModule), mode, text)
+
+
+def parseExp(text: str) -> ParseResult[Exp[L]] =
+    """
+    parseExp :: String -> ParseResult (Exp SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, Exp), text)
+
+
+def parseExpWithMode(mode: ParseMode, text: str) -> ParseResult[Exp[L]] =
+    """
+    parseExpWithMode :: ParseMode -> String -> ParseResult (Exp SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, Exp), mode, text)
+
+
+def parseExpWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(Exp[L]; Comment[])] =
+    """
+    parseExpWithComments :: ParseMode -> String -> ParseResult (Exp SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, Exp), mode, text)
+
+
+def parseStmt(text: str) -> ParseResult[Stmt[L]] =
+    """
+    parseStmt :: String -> ParseResult (Stmt SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, Stmt), text)
+
+
+def parseStmtWithMode(mode: ParseMode, text: str) -> ParseResult[Stmt[L]] =
+    """
+    parseStmtWithMode :: ParseMode -> String -> ParseResult (Stmt SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, Stmt), mode, text)
+
+
+def parseStmtWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(Stmt[L]; Comment[])] =
+    """
+    parseStmtWithComments :: ParseMode -> String -> ParseResult (Stmt SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, Stmt), mode, text)
+
+
+def parsePat(text: str) -> ParseResult[Pat[L]] =
+    """
+    parsePat :: String -> ParseResult (Pat SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, Pat), text)
+
+
+def parsePatWithMode(mode: ParseMode, text: str) -> ParseResult[Pat[L]] =
+    """
+    parsePatWithMode :: ParseMode -> String -> ParseResult (Pat SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, Pat), mode, text)
+
+
+def parsePatWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(Pat[L]; Comment[])] =
+    """
+    parsePatWithComments :: ParseMode -> String -> ParseResult (Pat SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, Pat), mode, text)
+
+
+def parseDecl(text: str) -> ParseResult[Decl[L]] =
+    """
+    parseDecl :: String -> ParseResult (Decl SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, Decl), text)
+
+
+def parseDeclWithMode(mode: ParseMode, text: str) -> ParseResult[Decl[L]] =
+    """
+    parseDeclWithMode :: ParseMode -> String -> ParseResult (Decl SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, Decl), mode, text)
+
+
+def parseDeclWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(Decl[L]; Comment[])] =
+    """
+    parseDeclWithComments :: ParseMode -> String -> ParseResult (Decl SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, Decl), mode, text)
+
+
+def parseType(text: str) -> ParseResult[Type[L]] =
+    """
+    parseType :: String -> ParseResult (Type SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, Type), text)
+
+
+def parseTypeWithMode(mode: ParseMode, text: str) -> ParseResult[Type[L]] =
+    """
+    parseTypeWithMode :: ParseMode -> String -> ParseResult (Type SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, Type), mode, text)
+
+
+def parseTypeWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(Type[L]; Comment[])] =
+    """
+    parseTypeWithComments :: ParseMode -> String -> ParseResult (Type SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, Type), mode, text)
+
+
+def parseImportDecl(text: str) -> ParseResult[ImportDecl[L]] =
+    """
+    parseImportDecl :: String -> ParseResult (ImportDecl SrcSpanInfo)
+    """
+    parse(T.cast(T.Any, ImportDecl), text)
+
+
+def parseImportDeclWithMode(mode: ParseMode, text: str) -> ParseResult[ImportDecl[L]] =
+    """
+    parseImportDeclWithMode :: ParseMode -> String -> ParseResult (ImportDecl SrcSpanInfo)
+    """
+    parseWithMode(T.cast(T.Any, ImportDecl), mode, text)
+
+
+def parseImportDeclWithComments(
+    mode: ParseMode,
+    text: str,
+) -> ParseResult[(ImportDecl[L]; Comment[])] =
+    """
+    parseImportDeclWithComments :: ParseMode -> String -> ParseResult (ImportDecl SrcSpanInfo, [Comment])
+    """
+    parseWithComments(T.cast(T.Any, ImportDecl), mode, text)
+
+
+__all__ = [
+    "defaultParseMode",
+    "fromParseResult",
+    "getTopPragmas",
+    "ListOf",
+    "ModuleHeadAndImports",
+    "NonGreedy",
+    "parse",
+    "parseDecl",
+    "parseDeclWithComments",
+    "parseDeclWithMode",
+    "parseExp",
+    "parseExpWithComments",
+    "parseExpWithMode",
+    "ParseFailed",
+    "parseImportDecl",
+    "parseImportDeclWithComments",
+    "parseImportDeclWithMode",
+    "ParseMode",
+    "parseModule",
+    "parseModuleWithComments",
+    "parseModuleWithMode",
+    "ParseOk",
+    "parsePat",
+    "parsePatWithComments",
+    "parsePatWithMode",
+    "ParseResult",
+    "parseStmt",
+    "parseStmtWithComments",
+    "parseStmtWithMode",
+    "parseType",
+    "parseTypeWithComments",
+    "parseTypeWithMode",
+    "parseWithComments",
+    "parseWithMode",
+    "PragmasAndModuleHead",
+    "PragmasAndModuleName",
+    "unListOf",
+]

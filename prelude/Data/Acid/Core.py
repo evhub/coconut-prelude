@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4807fe0c
+# __coconut_hash__ = 0xa37786e3
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Acid/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -190,11 +190,11 @@ def modifyCoreState(core: Core[_coconut_typevar_S_3], func: _coconut.typing.Call
     modifyCoreState :: Core st -> (st -> IO (st, a)) -> IO a
     -- the state stays as it was if this fails
     """  #39 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #40 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #40 (line in Coconut source)
         if TYPE_CHECKING:  #40 (line in Coconut source)
             found = _coconut.typing.cast(_coconut.typing.Any, None)  #42 (line in Coconut source)
         else:  #40 (line in Coconut source)
-            try: found = _coconut_lambda_locals_0['found'] if 'found' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
+            try: found = _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
             except _coconut.NameError: pass  #40 (line in Coconut source)
         if TYPE_CHECKING:  #40 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((Just(s), x)) for [s, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #42 (line in Coconut source)
@@ -227,7 +227,7 @@ def modifyCoreState(core: Core[_coconut_typevar_S_3], func: _coconut.typing.Call
         return _coconut_lambda_0  #40 (line in Coconut source)
     return _coconut_tail_call_of(modifyMVar)(  #40 (line in Coconut source)
         core.coreState,  #41 (line in Coconut source)
-        lambda found: func(_open(found)).__fmap__(((lambda _coconut_lambda_arg_0: ([((Just(s), x)) for [s, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: found, ))))))  #42 (line in Coconut source)
+        lambda found: func(_open(found)).__fmap__(((lambda _coconut_lambda_arg_0: ([((Just(s), x)) for [s, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: found, ))))))  #42 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyCoreState)  #35 (line in Coconut source)

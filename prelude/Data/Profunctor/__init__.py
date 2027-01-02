@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8af0936
+# __coconut_hash__ = 0xf9a79768
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Profunctor/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1954,11 +1954,11 @@ class Costar(_coconut.NamedTuple("Costar", [("runCostar", '_coconut.typing.Calla
 
 
     def __unfirst__(self) -> Costar:  #392 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #393 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #393 (line in Coconut source)
             if TYPE_CHECKING:  #393 (line in Coconut source)
                 xs = _coconut.typing.cast(_coconut.typing.Any, None)  #393 (line in Coconut source)
             else:  #393 (line in Coconut source)
-                try: xs = _coconut_lambda_locals_0['xs'] if 'xs' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #393 (line in Coconut source)
+                try: xs = _coconut_lambda_refs_0()[0]()  #393 (line in Coconut source)
                 except _coconut.NameError: pass  #393 (line in Coconut source)
             if TYPE_CHECKING:  #393 (line in Coconut source)
                 _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(self.runCostar(fmap(lambda y: (y, rec), ys))) for [ys, rec] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #395 (line in Coconut source)
@@ -1993,7 +1993,7 @@ class Costar(_coconut.NamedTuple("Costar", [("runCostar", '_coconut.typing.Calla
             return _coconut_lambda_6  #393 (line in Coconut source)
         return Costar(  #393 (line in Coconut source)
             lambda xs: loop(  #394 (line in Coconut source)
-                ((lambda _coconut_lambda_arg_0: ([(self.runCostar(fmap(lambda y: (y, rec), ys))) for [ys, rec] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: xs, ))))  #395 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([(self.runCostar(fmap(lambda y: (y, rec), ys))) for [ys, rec] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: xs, ))))  #395 (line in Coconut source)
             )(xs))  #396 (line in Coconut source)
 
 

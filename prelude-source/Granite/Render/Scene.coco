@@ -1,0 +1,130 @@
+"""
+Granite.Render.Scene: a picture as a list of marks, in pixels, which can be drawn
+as SVG or in a terminal.
+"""
+
+from prelude.base.types import Maybe, nothing
+from prelude.Granite.Color import Color, Default
+
+
+data Point(x: float, y: float):
+    """
+    data Point = Point Double Double
+    """
+
+
+data Rect(rectX: float, rectY: float, rectW: float, rectH: float):
+    """
+    data Rect = Rect { rectX, rectY, rectW, rectH :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+data Style(
+    styleFill: Maybe[Color] = nothing,
+    styleStroke: Maybe[Color] = nothing,
+    styleStrokeWidth: float = 1,
+    styleFillOpacity: float = 1,
+):
+    """
+    data Style = Style { styleFill, styleStroke :: Maybe Color, styleStrokeWidth, styleFillOpacity :: Double }
+    """
+
+    __record_syntax__ = True
+
+
+#: defaultStyle :: Style
+defaultStyle = Style()
+
+
+union TextAnchor:
+    """
+    data TextAnchor = AnchorStart | AnchorMiddle | AnchorEnd
+    """
+
+    data AnchorStart()
+    data AnchorMiddle()
+    data AnchorEnd()
+
+
+data TextStyle(
+    textFill: Color = Default,
+    textSize: float = 11,
+    textAnchor: TextAnchor = AnchorStart(),
+    textRotate: float = 0,
+    textTitle: Maybe[str] = nothing,
+):
+    """
+    data TextStyle = TextStyle
+      { textFill :: Color, textSize :: Double, textAnchor :: TextAnchor, textRotate :: Double, textTitle :: Maybe Text }
+    -- with the degrees that it's turned by, and a title to show when it's pointed at
+    """
+
+    __record_syntax__ = True
+
+
+#: defaultTextStyle :: TextStyle
+defaultTextStyle = TextStyle()
+
+
+union Mark:
+    """
+    data Mark = MCircle Point Double Style | MRect Rect Style | MPolyline [Point] Style | MPolygon [Point] Style
+      | MPath Text Style | MText Point Text TextStyle | MArc Point Double Double Double Style
+      | MAxisLine Point Point Style | MGroup [Mark] | MTranslate Double Double [Mark]
+    -- an arc is a slice of a pie, with a radius and two angles
+    """
+
+    data MCircle(at: Point, radius: float, style: Style)
+    data MRect(rect: Rect, style: Style)
+    data MPolyline(points: Point[], style: Style)
+    data MPolygon(points: Point[], style: Style)
+    data MPath(path: str, style: Style)
+    data MText(at: Point, text: str, style: TextStyle)
+    data MArc(at: Point, radius: float, start: float, end: float, style: Style)
+    data MAxisLine(start: Point, end: Point, style: Style)
+    data MGroup(marks: Mark[])
+    data MTranslate(dx: float, dy: float, marks: Mark[])
+
+
+data Scene(sceneWidth: float, sceneHeight: float, sceneMarks: Mark[]):
+    """
+    data Scene = Scene { sceneWidth, sceneHeight :: Double, sceneMarks :: [Mark] }
+    """
+
+    __record_syntax__ = True
+
+
+#: pxPerChar, pxPerLine :: Double
+#: -- how big a terminal's characters are
+pxPerChar = 10
+pxPerLine = 16
+
+
+__all__ = [
+    "AnchorEnd",
+    "AnchorMiddle",
+    "AnchorStart",
+    "defaultStyle",
+    "defaultTextStyle",
+    "MArc",
+    "Mark",
+    "MAxisLine",
+    "MCircle",
+    "MGroup",
+    "MPath",
+    "MPolygon",
+    "MPolyline",
+    "MRect",
+    "MText",
+    "MTranslate",
+    "Point",
+    "pxPerChar",
+    "pxPerLine",
+    "Rect",
+    "Scene",
+    "Style",
+    "TextAnchor",
+    "TextStyle",
+]

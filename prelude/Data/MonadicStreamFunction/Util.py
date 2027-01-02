@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0ae823e
+# __coconut_hash__ = 0xac8aac45
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/MonadicStreamFunction/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -151,11 +151,11 @@ def mapMaybeS(msf: AnyMSF[_coconut_typevar_M_2, _coconut_typevar_A_2, _coconut_t
     mapMaybeS :: Monad m => MSF m a b -> MSF m (Maybe a) (Maybe b)
     -- only steps when there's an input
     """  #29 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #30 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #30 (line in Coconut source)
         if TYPE_CHECKING:  #30 (line in Coconut source)
             found = _coconut.typing.cast(_coconut.typing.Any, None)  #30 (line in Coconut source)
         else:  #30 (line in Coconut source)
-            try: found = _coconut_lambda_locals_0['found'] if 'found' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #30 (line in Coconut source)
+            try: found = _coconut_lambda_refs_0()[0]()  #30 (line in Coconut source)
             except _coconut.NameError: pass  #30 (line in Coconut source)
         if TYPE_CHECKING:  #30 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((Just(y), mapMaybeS(after))) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #32 (line in Coconut source)
@@ -188,7 +188,7 @@ def mapMaybeS(msf: AnyMSF[_coconut_typevar_M_2, _coconut_typevar_A_2, _coconut_t
         return _coconut_lambda_0  #30 (line in Coconut source)
     return _coconut_tail_call_of(MSF)(lambda found: (  #30 (line in Coconut source)
         fmap(  #31 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([((Just(y), mapMaybeS(after))) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: found, ))))), asMSF(msf).unMSF(found.x))  #32 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([((Just(y), mapMaybeS(after))) for [y, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: found, ))))), asMSF(msf).unMSF(found.x))  #32 (line in Coconut source)
         if (isinstance)(found, Just) else pure((nothing, mapMaybeS(msf)))))  #34 (line in Coconut source)
 
 

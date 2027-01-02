@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb491a512
+# __coconut_hash__ = 0x55dbc37a
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/AreaSpots.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -214,11 +214,11 @@ class AreaSpots(_coconut_data_fields_AreaSpots[_coconut_typevar_Z_0, _coconut_ty
         spot = _coconut_partial(_spot,  #47 (line in Coconut source)
             self.linethick, self.linecolour, withOpacity(self.fillcolour, self.opacity))  #48 (line in Coconut source)
         radii = _radii(self.max_radius, [z for _, _, z in self.values])  #50 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #51 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #51 (line in Coconut source)
             if TYPE_CHECKING:  #51 (line in Coconut source)
                 place = _coconut.typing.cast(_coconut.typing.Any, None)  #51 (line in Coconut source)
             else:  #51 (line in Coconut source)
-                try: place = _coconut_lambda_locals_0['place'] if 'place' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #51 (line in Coconut source)
+                try: place = _coconut_lambda_refs_0()[0]()  #51 (line in Coconut source)
                 except _coconut.NameError: pass  #51 (line in Coconut source)
             if TYPE_CHECKING:  #51 (line in Coconut source)
                 _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(spot(radius, mapXY(place, x, y))) for [radius, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, y, _coconut_wildcard] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #53 (line in Coconut source)
@@ -260,7 +260,7 @@ class AreaSpots(_coconut_data_fields_AreaSpots[_coconut_typevar_Z_0, _coconut_ty
             return _coconut_lambda_0  #51 (line in Coconut source)
         return _coconut_tail_call_of(Plot)(  #51 (line in Coconut source)
             lambda place: mapM_(  #52 (line in Coconut source)
-                (((lambda _coconut_lambda_arg_0: ([(spot(radius, mapXY(place, x, y))) for [radius, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, y, _coconut_wildcard] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: place, ))))),  #53 (line in Coconut source)
+                (((lambda _coconut_lambda_arg_0: ([(spot(radius, mapXY(place, x, y))) for [radius, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, y, _coconut_wildcard] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: place, ))))),  #53 (line in Coconut source)
                 list(zip(radii, self.values))),  #54 (line in Coconut source)
             [(self.title, _coconut_partial(_in_legend, spot)),],  #56 (line in Coconut source)
             ([x for x, _, _ in self.values], [y for _, y, _ in self.values]))  #57 (line in Coconut source)
@@ -417,11 +417,11 @@ class AreaSpots4D(_coconut_data_fields_AreaSpots4D[_coconut_typevar_Z_1, _coconu
         colours = _chosen(self.palette, [toValue(t) for _, _, _, t in self.values])  #123 (line in Coconut source)
         spot = lambda colour, radius, p: _spot(  #124 (line in Coconut source)
             self.linethick, colour, withOpacity(colour, self.opacity), radius, p)  #125 (line in Coconut source)
-        def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #127 (line in Coconut source)
+        def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #127 (line in Coconut source)
             if TYPE_CHECKING:  #127 (line in Coconut source)
                 place = _coconut.typing.cast(_coconut.typing.Any, None)  #127 (line in Coconut source)
             else:  #127 (line in Coconut source)
-                try: place = _coconut_lambda_locals_1['place'] if 'place' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #127 (line in Coconut source)
+                try: place = _coconut_lambda_refs_1()[0]()  #127 (line in Coconut source)
                 except _coconut.NameError: pass  #127 (line in Coconut source)
             if TYPE_CHECKING:  #127 (line in Coconut source)
                 _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(spot(  #130 (line in Coconut source)
@@ -480,7 +480,7 @@ class AreaSpots4D(_coconut_data_fields_AreaSpots4D[_coconut_typevar_Z_1, _coconu
             lambda place: mapM_((  #128 (line in Coconut source)
                     ((lambda _coconut_lambda_arg_0: ([(spot(  #130 (line in Coconut source)
                         colour, radius, mapXY(place, x, y))) for  #131 (line in Coconut source)
-                    [colour, radius, _coconut_lambda_arg_0_2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, y, _x, _y] in ((_coconut_lambda_arg_0_2,) if _coconut.isinstance(_coconut_lambda_arg_0_2, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: place, ))))),  #130 (line in Coconut source)
+                    [colour, radius, _coconut_lambda_arg_0_2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [x, y, _x, _y] in ((_coconut_lambda_arg_0_2,) if _coconut.isinstance(_coconut_lambda_arg_0_2, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: place, ))))),  #130 (line in Coconut source)
                 list(zip(colours, radii, self.values))),  #134 (line in Coconut source)
             [(self.title, _coconut_partial(_in_legend, _coconut_partial(spot, self.palette[0]))),],  #136 (line in Coconut source)
             ([x for x, _, _, _ in self.values], [y for _, y, _, _ in self.values]))  #137 (line in Coconut source)

@@ -64,7 +64,6 @@ from prelude.Test.StateMachine.Types import (
 )
 
 __all__ = [
-    *_Logic.__all__,
     "StateMachine",
     "Commands",
     "ParallelCommands",
@@ -115,3 +114,4 @@ __all__ = [
     "coverCommandNamesParallel",
     "commandNamesParallel",
 ]
+__all__.extend(_Logic.__all__)  # NOQA (re-exported; pyright reads this form)

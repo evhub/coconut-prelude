@@ -1,0 +1,420 @@
+"""Tests of Servant.Multipart and Servant.API.WebSocket."""
+
+import os
+import time
+import typing as T
+
+import pytest
+
+from prelude import IO, Left, Right, Unit, pure, unIO
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.Control.Monad import forever
+from prelude.Data.Conduit import ConduitT, awaitForever, yield_
+from prelude.Data.Conduit.Combinators import yieldMany
+from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.Wai import Application, defaultRequest
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Parse import (
+    defaultParseRequestBodyOptions,
+    setMaxRequestFileSize,
+)
+from prelude.Network.Wai.Test import SRequest, runSession, setPath, srequest
+from prelude.Network.WebSockets import (
+    Connection,
+    ConnectionException,
+    PendingConnection,
+    receiveData,
+    rejectRequest,
+    runClient,
+    sendTextData,
+)
+from prelude.Servant import (
+    JSON, Get, Handler, PlainText, Post, ReqBody, defaultErrorFormatters, serve,
+    serveWithContext,
+)
+from prelude.Servant.API.Modifiers import Lenient
+from prelude.Servant.API.WebSocket import (
+    WebSocket, WebSocketConduit, WebSocketPending, WebSocketSource,
+)
+from prelude.Servant.Client import BaseUrl, Http, client, mkClientEnv, runClientM
+from prelude.Servant.Docs import docs, markdown, singleSample
+from prelude.Servant.Internal import ServerError
+from prelude.Servant.Links import safeLink
+from prelude.Servant.Multipart import *  # NOQA (all of it is tested)
+from prelude.tests.helpers import raised
+
+
+data BlogPost(title: str, body: FileData[bytes]):
+    """(Its fields are found by their names.)"""
+
+
+api = (
+    "strict" / MultipartForm(Mem, BlogPost) / Post([PlainText], str)
+    | "lenient" / MultipartForm_([Lenient], Mem, BlogPost) / Post([PlainText], str)
+    | "raw" / MultipartForm(Mem, MultipartData) / Post([PlainText], str)
+)
+
+
+def _strict(post: BlogPost) -> Handler[str] =
+    pure(post.title + "\n" + post.body.fdPayload.decode())
+
+
+def _lenient(got: T.Any) -> Handler[str] =
+    pure(_said(got))
+
+
+case def _said:
+    type(got: T.Any) -> str
+    case(Right(post)) = post.title
+    case(Left(ParseError(message))) = f"parse error: {message}"
+    case(Left(LimitError(limit))) = f"limit exceeded: {limit.limitMessage}"
+    case(Left(DecodeError(InvalidUtf8(kind, part, iname)))) =
+        f"decoding error: {part} of {kind} {iname!r}"
+
+
+def _raw(form: MultipartData[T.Any]) -> Handler[str] = pure(" ".join(
+    [*map(.iName, form.inputs), *map(.fdInputName, form.files)]
+))
+
+
+server = (_strict, _lenient, _raw)
+limited = defaultMultipartOptions(Mem)._replace(
+    generalOptions=setMaxRequestFileSize(100, defaultParseRequestBodyOptions)
+)
+formatters = defaultErrorFormatters._replace(bodyParserErrorFormatter=(
+    (_part, _req, message) => ServerError(422, "Oh", b"custom: " + message.encode())
+))
+app = serve(api, server)
+limited_app = serveWithContext(api, [limited], server)
+custom_app = serveWithContext(api, [limited, formatters], server)
+
+
+def _ask(
+    application: Application,
+    path: str,
+    body: bytes,
+    ctype: bytes = b"multipart/form-data; boundary=XX",
+) -> (int; str):
+    req = setPath(
+        defaultRequest._replace(
+            requestMethod=b"POST", requestHeaders=[(hContentType, ctype)]
+        ),
+        path,
+    )
+    res = unIO(runSession(srequest(SRequest(req, body)), application))
+    return (res.simpleStatus.statusCode, res.simpleBody.decode())
+
+
+def _field(name: bytes, value: bytes = b"value") -> bytes[] = [
+    b"--XX", b'Content-Disposition: form-data; name="' + name + b'"', b"", value
+]
+
+
+def _file(name: bytes, contents: bytes) -> bytes[] = [
+    b"--XX",
+    b'Content-Disposition: form-data; name="' + name + b'"; filename="file.txt"',
+    b"",
+    contents,
+]
+
+
+def _form(*parts: bytes[]) -> bytes = b"\r\n".join(
+    [line for part in parts for line in part] + [b"--XX--"]
+)
+
+
+CORRECT = _form(_field(b"title", b"Foo post"), _file(b"body", b"Foo body\n"))
+PARTIAL = _form(_field(b"title", b"Foo post"))
+ELEVEN = _form(*([_file(b"file", b"contents")] * 11))
+PROBLEM = "Could not decode multipart mime body: "
+NOT_A_FORM = "the content type of the request body is not application/x-www-form-urlencoded or multipart/form-data"
+
+
+@pytest.mark.parametrize("application,path,body,status,said", [
+    (app, "/strict", CORRECT, 200, "Foo post\nFoo body\n"),
+    (app, "/strict", b"", 400, PROBLEM + "Field title not found"),
+    (app, "/strict", PARTIAL, 400, PROBLEM + "File body not found"),
+    (app, "/lenient", CORRECT, 200, "Foo post"),
+    (app, "/lenient", PARTIAL, 200, "parse error: File body not found"),
+    (app, "/raw", CORRECT, 200, "title body"),
+    # limits:
+    (
+        app, "/raw", _form(_field(b"a" * 33)), 400,
+        PROBLEM + "an input name exceeds 32 bytes",
+    ),
+    (app, "/raw", ELEVEN, 400, PROBLEM + "the form has more than 10 files"),
+    (app, "/lenient", ELEVEN, 200, "limit exceeded: the form has more than 10 files"),
+    (
+        app, "/raw", _form(_field(b"a" * 9000)), 431,
+        PROBLEM + "a part header line exceeds the length limit",
+    ),
+    (
+        app,
+        "/raw",
+        _form([b"--XX", *([b"X-Extra: 1"] * 40), *_field(b"title")[1:]]),
+        431,
+        PROBLEM + "a part has too many header lines",
+    ),
+    (limited_app, "/raw", _form(_file(b"file", b"x" * 20)), 200, "file"),
+    (
+        limited_app, "/raw", _form(_file(b"file", b"x" * 200)), 413,
+        PROBLEM + "the form exceeds a size limit",
+    ),
+    (custom_app, "/raw", ELEVEN, 422, "custom: the form has more than 10 files"),
+    (
+        custom_app, "/raw", _form(_file(b"file", b"x" * 200)), 413,
+        "custom: the form exceeds a size limit",
+    ),
+    # what isn't text:
+    (
+        app, "/strict", _form(_field(b"title", b"\xff")), 400,
+        PROBLEM + 'value of input "title" is not valid UTF-8',
+    ),
+    (
+        app, "/lenient", _form(_file(b"b\xff", b"")), 200,
+        "decoding error: name of file input b'b\\xff'",
+    ),
+])
+def test_forms(application, path, body, status, said) -> None:
+    assert _ask(application, path, body) == (status, said)
+
+
+@pytest.mark.parametrize("application,ctype,said", [
+    (app, b"application/json", PROBLEM + NOT_A_FORM),
+    (app, b"multipart/form-data", PROBLEM + NOT_A_FORM),
+    (custom_app, b"application/json", "custom: " + NOT_A_FORM),
+])
+def test_content_types(application, ctype, said) -> None:
+    assert _ask(application, "/raw", CORRECT, ctype) == (415, said)
+
+
+def test_url_encoded() -> None:
+    assert _ask(
+        app, "/raw", b"a=1&b=2", b"application/x-www-form-urlencoded"
+    ) == (200, "a b")
+
+
+def test_alternatives() -> None:
+    both = serve(
+        "upload" / MultipartForm(Mem, MultipartData) / Post([PlainText], str)
+        | "upload" / ReqBody([PlainText], str) / Post([PlainText], str),
+        (_raw, text => pure(f"plain text: {text}")),
+    )
+    assert _ask(both, "/upload", b"hello", b"text/plain;charset=utf-8") == (
+        200, "plain text: hello"
+    )
+    assert _ask(both, "/upload", CORRECT) == (200, "title body")
+
+
+# Types:
+
+
+data Album(
+    name: str,
+    year: int,
+    cover: FileData[T.Any]?,
+    pictures: FileData[T.Any][],
+    tags: str[],
+    note: str? = None,
+):
+    """A form with a bit of everything."""
+
+    @classmethod
+    def __toSamples__(cls) -> T.Any = singleSample(Album(
+        "Lake",
+        2026,
+        None,
+        [FileData("pictures", "1.png", "image/png", b"1")],
+        ["a", "b"],
+    ))
+
+
+def _png(name: str, contents: T.Any) -> FileData[T.Any] =
+    FileData(name, name + ".png", "image/png", contents)
+
+
+def test_types() -> None:
+    album = Album(
+        "Sea", 2025, _png("cover", b"c"),
+        [_png("pictures", b"1"), _png("pictures", b"2")], ["x", "y"], "hm",
+    )
+    form = toMultipart(album)
+    assert [(x.iName, x.iValue) for x in form.inputs] == [
+        ("name", "Sea"), ("year", "2025"), ("tags", "x"), ("tags", "y"), ("note", "hm")
+    ]
+    assert fromMultipart(Album, form) == Right(album)
+    bare = album._replace(cover=None, pictures=[], tags=[], note=None)
+    assert fromMultipart(Album, toMultipart(bare)) == Right(bare)
+    wrong = MultipartData([Input("name", "a"), Input("year", "b")], [])
+    assert fromMultipart(Album, wrong) `isinstance` Left
+    assert fromMultipart(Album, MultipartData([], [])) == Left("Field name not found")
+    assert raised(() => fromMultipart(int, form)) `isinstance` TypeError
+    assert raised(() => toMultipart(3)) `isinstance` TypeError
+
+
+def test_lookups() -> None:
+    form = MultipartData(
+        [Input("n", "1"), Input("n", "2"), Input("s", "x")], [_png("f", b"")]
+    )
+    assert lookupInput("n", form) == Right("1")
+    assert lookupAllInputs("n", form) == ["1", "2"]
+    assert lookupInputAs(int, "n", form) == Right(1)
+    assert lookupInputAs(int, "m", form) == Left("Field m not found")
+    assert list(lookupAllInputsAs(int, "n", form).x) == [1, 2]
+    assert lookupAllInputsAs(int, "s", form) `isinstance` Left
+    assert lookupFile("f", form).__fmap__(.fdFileName) == Right("f.png")
+    assert lookupAllFiles("g", form) == []
+    both = form.__mappend__(form)
+    assert (len(both.inputs), len(both.files)) == (6, 2)
+
+
+# Clients:
+
+
+def _asking(application: Application, ask: T.Any -> T.Any) -> T.Any =
+    unIO(withApplication(pure(application), port => (
+        newManager(defaultManagerSettings)
+        .__fmap__(mkClientEnv$(?, BaseUrl(Http(), "localhost", port, "")))
+        .__bind__(ask)
+    )))
+
+
+_NAME = 'odd "name"\r\n\\.png'
+
+
+def test_client_in_memory() -> None:
+    one = "a" / MultipartForm(Mem, Album) / Post([JSON], type T.Any[])
+    shown = album => pure([
+        album.name,
+        album.year,
+        [[x.fdFileName, x.fdFileCType, len(x.fdPayload)] for x in album.pictures],
+    ])
+    album = Album(
+        "Ü", 1, None, [FileData("", "b.bin", "x/y", b"\r\n--" * 50_000)], []
+    )
+    assert _asking(serve(one, shown), env => runClientM(client(one)(album), env)) == Right(
+        ["Ü", 1, [["b.bin", "x/y", 200_000]]]
+    )
+
+
+data Upload(file: FileData[str])
+
+
+def test_temporary_files(tmp_path) -> None:
+    two = "f" / MultipartForm(Tmp, Upload) / Post([JSON], type str[])
+    path = tmp_path / "big"
+    path.write_bytes(b"0123456789" * 100_000)
+    there = tmp_path / "uploads"
+    there.mkdir()
+    options = defaultMultipartOptions(Tmp)._replace(
+        backendOptions=TmpBackendOptions(pure(str(there)), "upload")
+    )
+
+    def handler(got: Upload) -> Handler[T.Any]:
+        with open(got.file.fdPayload, "rb") as f:
+            same = f.read() == path.read_bytes()
+        return pure([got.file.fdPayload, got.file.fdFileName, str(same)])
+
+    found = _asking(
+        serveWithContext(two, [options], handler),
+        env => runClientM(client(two)(
+            Upload(FileData("", "big", "a/b", str(path)))
+        ), env),
+    ).x
+    assert found[1:] == ["big", "True"]
+    assert os.path.dirname(found[0]) == str(there) and found[0].endswith("upload")
+    # (the file goes once the request is over, which can be after the client has its answer)
+    assert any(time.sleep(0.01) or not any(there.iterdir()) for _ in range(1000))
+
+
+def test_bodies() -> None:
+    form = MultipartData([Input('a"b', "1")], [FileData("f", _NAME, "t/\r\nx", b"hi")])
+    assert multipartToBody(Mem, b"XX", form) == (
+        b'--XX\r\nContent-Disposition: form-data; name="a\\"b"\r\n'
+        + b"Content-Type: text/plain; charset=utf-8\r\n\r\n1\r\n"
+        + b'--XX\r\nContent-Disposition: form-data; name="f"; '
+        + b'filename="odd \\"name\\"%0D%0A\\\\.png"\r\nContent-Type: t/x\r\n\r\nhi\r\n'
+        + b"--XX--\r\n"
+    )
+    assert len(unIO(genBoundary)) == 55 and unIO(genBoundary) != unIO(genBoundary)
+
+
+def test_docs() -> None:
+    route = "a" / MultipartForm(Mem, Album) / Post([JSON], bool)
+    text = markdown(docs(route))
+    assert "Multipart Request Samples" in text
+    assert "        - *year*: `2026`\n" in text
+    assert "        - *pictures*, content-type: `image/png`\n" in text
+    assert safeLink(route, route).linkSegments == ("a",)
+
+
+# WebSockets:
+
+
+sockets = (
+    "echo" / WebSocket()
+    | "pending" / WebSocketPending()
+    | "double" / WebSocketConduit(int, int)
+    | "count" / WebSocketSource(int)
+    | "echo" / Get([PlainText], str)
+)
+
+
+def _echo(conn: Connection) -> Handler[Unit] =
+    liftIO(receiveData(str, conn).__bind__(x => sendTextData(conn, x[::-1])))
+
+
+def _no(pending: PendingConnection) -> Handler[Unit] =
+    liftIO(rejectRequest(pending, b"no"))
+
+
+doubling: ConduitT[int, int, T.Any] = awaitForever(x => yield_(2 * x))
+socket_app = serve(
+    sockets, (_echo, _no, doubling, yieldMany([1, 2, 3]), () => pure("page"))
+)
+
+
+@do
+async def _doubles(conn: Connection) -> IO[T.Any]:
+    await sendTextData(conn, "1")
+    first = await receiveData(str, conn)
+    await sendTextData(conn, "nonsense")
+    await sendTextData(conn, "21")
+    return pure([first, await receiveData(str, conn)])
+
+
+@do
+async def _numbers(conn: Connection) -> IO[T.Any]:
+    return pure([await receiveData(str, conn) for _ in range(3)])
+
+
+def test_websockets() -> None:
+    def talk(path: str, talking: Connection -> IO[T.Any]) -> T.Any =
+        unIO(withApplication(
+            pure(socket_app), port => runClient("localhost", port, path, talking)
+        ))
+
+    assert talk("/echo", conn => (
+        sendTextData(conn, "abc").__bind__(_ => receiveData(str, conn))
+    )) == "cba"
+    assert talk("/double", _doubles) == ["2", "42"]
+    assert talk("/count", _numbers) == ["1", "2", "3"]
+    # (and then it closes)
+    assert (
+        raised(() => talk("/count", conn => forever(receiveData(str, conn))))
+        `isinstance` ConnectionException
+    )
+    assert raised(() => talk("/pending", receiveData$(str))) is not None
+
+
+def test_no_websocket() -> None:
+    def ask(path: str) -> (int; bytes):
+        res = unIO(runSession(
+            srequest(SRequest(setPath(defaultRequest, path), b"")), socket_app
+        ))
+        return (res.simpleStatus.statusCode, res.simpleBody)
+
+    assert ask("/echo") == (200, b"page")
+    assert ask("/count") == (426, b"")

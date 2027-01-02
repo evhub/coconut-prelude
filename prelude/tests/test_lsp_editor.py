@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdfc632c
+# __coconut_hash__ = 0xe3c711d
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_lsp_editor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,6 +110,7 @@ from prelude.Language.LSP.Protocol.Capabilities import fullLatestClientCaps  #14
 _coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Language.LSP.Protocol.Types")  # NOQA (every kind of parameters)  #15 (line in Coconut source)
 from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)  #15 (line in Coconut source)
 _coconut_star_import_0.finish()  # NOQA (every kind of parameters)  #15 (line in Coconut source)
+from prelude.Language.LSP.Test import MessageSendError  #16 (line in Coconut source)
 from prelude.Language.LSP.Test import Session  #16 (line in Coconut source)
 from prelude.Language.LSP.Test import UnexpectedServerTermination  #16 (line in Coconut source)
 from prelude.Language.LSP.Test import changeDoc  #16 (line in Coconut source)
@@ -121,81 +122,82 @@ from prelude.Language.LSP.Test import getDocumentSymbols  #16 (line in Coconut s
 from prelude.Language.LSP.Test import getHover  #16 (line in Coconut source)
 from prelude.Language.LSP.Test import runSessionWithConfig  #16 (line in Coconut source)
 from prelude.Language.LSP.Test import waitForDiagnostics  #16 (line in Coconut source)
-from prelude.tests.helpers import raised  #29 (line in Coconut source)
+from prelude.tests.helpers import raised  #30 (line in Coconut source)
 
 PROGRAM = """-- 𐐀 doubles
 let y = 2 in y
 double = \\x -> x * 2
 {- 𐐀 -} double nothing
 double 21
-"""  #36 (line in Coconut source)
+"""  #37 (line in Coconut source)
 
 
-def test_problems():  #39 (line in Coconut source)
-    assert [tuple(p) for p in problems("x = 1\ny = x + )\nz")] == [  #40 (line in Coconut source)
-        (1, 8, 9, "unexpected ')'\nexpecting '(', integer, or variable"),  #41 (line in Coconut source)
-        (2, 0, 1, "no variable z")]  #42 (line in Coconut source)
-
-
-
-def test_values():  #46 (line in Coconut source)
-    assert [value_on(PROGRAM, i) for i in range(5)] == [  #47 (line in Coconut source)
-        None,  #48 (line in Coconut source)
-        "it = 2",  #49 (line in Coconut source)
-        "double = a function",  #50 (line in Coconut source)
-        "no variable nothing",  #51 (line in Coconut source)
-        "it = 42"]  #52 (line in Coconut source)
+def test_problems():  #40 (line in Coconut source)
+    assert [tuple(p) for p in problems("x = 1\ny = x + )\nz")] == [  #41 (line in Coconut source)
+        (1, 8, 9, "unexpected ')'\nexpecting '(', integer, or variable"),  #42 (line in Coconut source)
+        (2, 0, 1, "no variable z")]  #43 (line in Coconut source)
 
 
 
-@do  #56 (line in Coconut source)
-@_coconut_lazy_annotated  #57 (line in Coconut source)
-async def _session() -> Session[T.Any]:  #57 (line in Coconut source)
-    doc = await createDoc("double.fun", "language", PROGRAM)  #58 (line in Coconut source)
-    found = await waitForDiagnostics  #59 (line in Coconut source)
-    hover = await getHover(doc, Position(4, 1))  #60 (line in Coconut source)
-    names = await getCompletions(doc, Position(4, 0))  #61 (line in Coconut source)
-    place: T.Any = await getDefinitions(doc, Position(4, 3))  #62 (line in Coconut source)
-    symbols = await getDocumentSymbols(doc)  #63 (line in Coconut source)
-    await changeDoc(  #64 (line in Coconut source)
-        doc, [TextDocumentContentChangePartial(mkRange(3, 16, 3, 23), "3"),])  #65 (line in Coconut source)
-    fixed = await waitForDiagnostics  #67 (line in Coconut source)
-    forever_ = "(\\x -> x x) (\\x -> x x)"  #68 (line in Coconut source)
-    await changeDoc(  #69 (line in Coconut source)
-        doc, [TextDocumentContentChangePartial(mkRange(4, 0, 4, 9), forever_),])  #70 (line in Coconut source)
-    endless = await getHover(doc, Position(4, 1))  #72 (line in Coconut source)
-    return pure((found, hover, names, place.range_, symbols, fixed, endless))  #73 (line in Coconut source)
+def test_values():  #47 (line in Coconut source)
+    assert [value_on(PROGRAM, i) for i in range(5)] == [  #48 (line in Coconut source)
+        None,  #49 (line in Coconut source)
+        "it = 2",  #50 (line in Coconut source)
+        "double = a function",  #51 (line in Coconut source)
+        "no variable nothing",  #52 (line in Coconut source)
+        "it = 42"]  #53 (line in Coconut source)
 
 
 
-def test_editor():  #76 (line in Coconut source)
-    with TemporaryDirectory() as root:  #77 (line in Coconut source)
-        found, hover, names, place, symbols, fixed, endless = unIO(  #78 (line in Coconut source)
-            runSessionWithConfig(  #79 (line in Coconut source)
-                defaultConfig._replace(messageTimeout=60),  #80 (line in Coconut source)
-                f"{sys.executable} -m prelude.examples.editor",  #81 (line in Coconut source)
-                fullLatestClientCaps,  #82 (line in Coconut source)
-                root,  #83 (line in Coconut source)
-                _session()))  #84 (line in Coconut source)
-    assert [(d.range_, d.message, d.severity) for d in found] == [  #87 (line in Coconut source)
-        (mkRange(3, 16, 3, 23), "no variable nothing", Just(DiagnosticSeverity.Error)),]  #88 (line in Coconut source)
-    assert hover == Hover(mkMarkdownCodeBlock("haskell", "it = 42"))  #90 (line in Coconut source)
-    assert [item.label for item in names][:3] == ["double", "it", "else"]  #91 (line in Coconut source)
-    assert place == mkRange(2, 0, 2, 20)  #92 (line in Coconut source)
-    assert (isinstance)(symbols, Right)  #93 (line in Coconut source)
-    assert [(s.name, s.kind) for s in symbols.x] == [("double", SymbolKind.Function),]  #94 (line in Coconut source)
-    assert fixed == []  #95 (line in Coconut source)
-    assert endless is None, TYPE_CHECKING or _coconut_assert_msg('endless is None', 'endless', endless)  #96 (line in Coconut source)
+@do  #57 (line in Coconut source)
+@_coconut_lazy_annotated  #58 (line in Coconut source)
+async def _session() -> Session[T.Any]:  #58 (line in Coconut source)
+    doc = await createDoc("double.fun", "language", PROGRAM)  #59 (line in Coconut source)
+    found = await waitForDiagnostics  #60 (line in Coconut source)
+    hover = await getHover(doc, Position(4, 1))  #61 (line in Coconut source)
+    names = await getCompletions(doc, Position(4, 0))  #62 (line in Coconut source)
+    place: T.Any = await getDefinitions(doc, Position(4, 3))  #63 (line in Coconut source)
+    symbols = await getDocumentSymbols(doc)  #64 (line in Coconut source)
+    await changeDoc(  #65 (line in Coconut source)
+        doc, [TextDocumentContentChangePartial(mkRange(3, 16, 3, 23), "3"),])  #66 (line in Coconut source)
+    fixed = await waitForDiagnostics  #68 (line in Coconut source)
+    forever_ = "(\\x -> x x) (\\x -> x x)"  #69 (line in Coconut source)
+    await changeDoc(  #70 (line in Coconut source)
+        doc, [TextDocumentContentChangePartial(mkRange(4, 0, 4, 9), forever_),])  #71 (line in Coconut source)
+    endless = await getHover(doc, Position(4, 1))  #73 (line in Coconut source)
+    return pure((found, hover, names, place.range_, symbols, fixed, endless))  #74 (line in Coconut source)
 
 
 
-def test_server_that_ends_by_itself():  #99 (line in Coconut source)
-    exc = raised(  #100 (line in Coconut source)
-        lambda: unIO(  #101 (line in Coconut source)
-            runSessionWithConfig(  #102 (line in Coconut source)
-                defaultConfig._replace(messageTimeout=60),  #103 (line in Coconut source)
-                f"{sys.executable} -m prelude.examples",  #104 (line in Coconut source)
-                fullLatestClientCaps,  #105 (line in Coconut source)
-                ".",  #106 (line in Coconut source)
-                _session())))  #107 (line in Coconut source)
-    assert (isinstance)(exc, UnexpectedServerTermination)  #111 (line in Coconut source)
+def test_editor():  #77 (line in Coconut source)
+    with TemporaryDirectory() as root:  #78 (line in Coconut source)
+        found, hover, names, place, symbols, fixed, endless = unIO(  #79 (line in Coconut source)
+            runSessionWithConfig(  #80 (line in Coconut source)
+                defaultConfig._replace(messageTimeout=60),  #81 (line in Coconut source)
+                f"{sys.executable} -m prelude.examples.editor",  #82 (line in Coconut source)
+                fullLatestClientCaps,  #83 (line in Coconut source)
+                root,  #84 (line in Coconut source)
+                _session()))  #85 (line in Coconut source)
+    assert [(d.range_, d.message, d.severity) for d in found] == [  #88 (line in Coconut source)
+        (mkRange(3, 16, 3, 23), "no variable nothing", Just(DiagnosticSeverity.Error)),]  #89 (line in Coconut source)
+    assert hover == Hover(mkMarkdownCodeBlock("haskell", "it = 42"))  #91 (line in Coconut source)
+    assert [item.label for item in names][:3] == ["double", "it", "else"]  #92 (line in Coconut source)
+    assert place == mkRange(2, 0, 2, 20)  #93 (line in Coconut source)
+    assert (isinstance)(symbols, Right)  #94 (line in Coconut source)
+    assert [(s.name, s.kind) for s in symbols.x] == [("double", SymbolKind.Function),]  #95 (line in Coconut source)
+    assert fixed == []  #96 (line in Coconut source)
+    assert endless is None, TYPE_CHECKING or _coconut_assert_msg('endless is None', 'endless', endless)  #97 (line in Coconut source)
+
+
+
+def test_server_that_ends_by_itself():  #100 (line in Coconut source)
+    exc = raised(  #101 (line in Coconut source)
+        lambda: unIO(  #102 (line in Coconut source)
+            runSessionWithConfig(  #103 (line in Coconut source)
+                defaultConfig._replace(messageTimeout=60),  #104 (line in Coconut source)
+                f"{sys.executable} -m prelude.examples",  #105 (line in Coconut source)
+                fullLatestClientCaps,  #106 (line in Coconut source)
+                ".",  #107 (line in Coconut source)
+                _session())))  #108 (line in Coconut source)
+    # if it has ended by then, sending it the first message is what fails
+    assert (isinstance)(exc, (UnexpectedServerTermination, MessageSendError))  #113 (line in Coconut source)

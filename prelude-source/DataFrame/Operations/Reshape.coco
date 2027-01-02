@@ -1,0 +1,198 @@
+"""
+DataFrame.Operations.Reshape: lists and maps taken apart into rows and columns.
+"""
+import typing as T
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Maybe import catMaybes, fromMaybe
+from prelude.DataFrame import Functions as _F
+from prelude.DataFrame.Internal.Column import (
+    Column,
+    ensureNullable,
+    fromList,
+)
+from prelude.DataFrame.Internal.DataFrame import (
+    DataFrame,
+    fromColumns,
+    insertColumn,
+    unsafeGetColumn,
+)
+from prelude.DataFrame.Internal.Expression import Expr, columnOf
+from prelude.DataFrame.Internal.Interpreter import rowsAtIndices
+from prelude.DataFrame.Internal.Types import baseType, elementType, nullable
+from prelude.DataFrame.Operations.Subset import exclude
+from prelude.DataFrame.Operations.Transformations import derive
+
+
+def explode(expr: Expr, df: DataFrame) -> DataFrame:
+    """
+    explode :: Columnable a => Expr [a] -> DataFrame -> DataFrame
+    -- a row for each element of a column's lists, or one without any if it's empty
+    """
+    name = columnOf(expr)
+    column = unsafeGetColumn(name, df, "explode")
+    lists = [
+        fromMaybe([], xs) if xs `isinstance` (Just, Nothing) else xs
+        for xs in column.values
+    ]
+    rows = rowsAtIndices(
+        [i for i, xs in enumerate(lists) for _x in range(max(1, len(xs)))], df
+    )
+    return insertColumn(
+        name,
+        fromList(
+            [y for xs in lists for y in ([Just(x) for x in xs] or [nothing])],
+            nullable(elementType(baseType(column.tp))),
+        ),
+        rows,
+    )
+
+
+def \flatten(expr: Expr, df: DataFrame) -> DataFrame =
+    """
+    flatten :: Columnable a => Expr [[a]] -> DataFrame -> DataFrame
+    -- a column of lists of lists becomes one of lists
+    """
+    derive(columnOf(expr), _F.flatten(expr), df)
+
+
+def unnest(expr: Expr, df: DataFrame) -> DataFrame:
+    """
+    unnest :: UnnestOp a => Expr a -> DataFrame -> DataFrame
+    -- a column for each key of a column's maps, or each column of its data frames,
+    --  whose names have the column's own before them if there are such columns
+    --  already. Lists are exploded
+    """
+    name = columnOf(expr)
+    column = unsafeGetColumn(name, df, "unnest")
+    cells = [x if x `isinstance` (Just, Nothing) else Just(x) for x in column.values]
+    found = [x.x for x in cells if x `isinstance` Just]
+    if all(x `isinstance` DataFrame for x in found):
+        return _unnest_frames(name, cells, df)
+    if all(x `isinstance` T.Mapping for x in found):
+        return _unnest_maps(name, cells, df)
+    return explode(expr, df)
+
+
+def _inserted(
+    name: str,
+    columns: (str; Column)[],
+    df: DataFrame,
+    base: DataFrame,
+) -> DataFrame:
+    """With a column's parts, which its name tells from those that are there."""
+    present = set(exclude([name], df).columns)
+    return reduce(
+        (found, named) => insertColumn(
+            f"{name}.{named[0]}" if named[0] in present else named[0], named[1], found
+        ),
+        columns,
+        base,
+    )
+
+
+def _unnest_maps(name: str, cells: T.Any[], df: DataFrame) -> DataFrame:
+    keys = sorted({key for x in cells if x `isinstance` Just for key in x.x})
+    return _inserted(
+        name,
+        [
+            (key, ensureNullable(columnFromMaybes([_entry(key, x) for x in cells])))
+            for key in keys
+        ],
+        df,
+        exclude([name], df),
+    )
+
+
+case def _entry:
+    type(key: T.Any, cell: Maybe[T.Any]) -> Maybe[T.Any]
+    case(key, Just(mapping) if key in mapping) =
+        value = mapping[key]
+        value if value `isinstance` (Just, Nothing) else Just(value)
+    case(_, _) = nothing
+
+
+def _unnest_frames(name: str, cells: T.Any[], df: DataFrame) -> DataFrame:
+    frames = [x.x if x `isinstance` Just else None for x in cells]
+    heights = [max(1, frame.size if frame is not None else 0) for frame in frames]
+    names = dict.fromkeys(
+        key for frame in frames if frame is not None for key in frame.columns
+    )
+    rows = rowsAtIndices(
+        [i for i, n in enumerate(heights) for _j in range(n)], exclude([name], df)
+    )
+    return _inserted(
+        name,
+        [
+            (key, columnFromMaybes([
+                cell
+                for frame, n in zip(frames, heights)
+                for cell in _cells(key, n, frame)
+            ]))
+            for key in names
+        ],
+        df,
+        rows,
+    )
+
+
+def _cells(name: str, n: int, df: DataFrame?) -> Maybe[T.Any][] = (
+    columnCells(df.columns[name])
+    if df is not None and df.size and name in df.columns
+    else [nothing] * n
+)
+
+
+def transpose(df: DataFrame) -> DataFrame:
+    """
+    transpose :: DataFrame -> DataFrame
+    -- rows as columns, with the columns' names in a column called "column", whose
+    --  values are the names of the columns if the data frame has one already
+    """
+    if not df.columns:
+        return df
+    names = list(df.columns)
+    first = df.columns.get("column")
+    labels = (
+        first.values
+        if first is not None and names[0] == "column" and first.tp is str
+        and len(set(first.values)) == df.size
+        else None
+    )
+    others = names if labels is None else names[1:]
+    cells = [columnCells(df.columns[name]) for name in others]
+    columns = [
+        (label, columnFromMaybes([column[i] for column in cells]))
+        for i, label in enumerate(map(str, labels ?? range(df.size)))
+    ]
+    return fromColumns(
+        columns if labels is not None and others == list(map(str, range(len(others))))
+        else [("column", fromList(others, str)), *columns]
+    )
+
+
+def columnCells(column: Column) -> T.List[Maybe[T.Any]] =
+    """
+    columnCells :: Column -> Vector Any
+    """
+    [x if x `isinstance` (Just, Nothing) else Just(x) for x in column.values]
+
+
+def columnFromMaybes(cells: Maybe[T.Any][]) -> Column =
+    """
+    columnFromAnys :: [Any] -> Column
+    -- a column of Maybes only if something is missing
+    """
+    (
+        fromList(cells) if any(x `isinstance` Nothing for x in cells)
+        else fromList(catMaybes(cells))
+    )
+
+
+__all__ = [
+    "columnCells",
+    "columnFromMaybes",
+    "explode",
+    "flatten",
+    "transpose",
+    "unnest",
+]

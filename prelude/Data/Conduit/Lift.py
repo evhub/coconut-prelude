@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2bba5785
+# __coconut_hash__ = 0x112942c6
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Data/Conduit/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -238,11 +238,11 @@ def stateC(func: _coconut.typing.Callable[[T.Any], _C]) -> _C:  #73 (line in Coc
     stateC :: Monad m => (s -> ConduitT i o m (r, s)) -> ConduitT i o (StateT s m) r
     -- the opposite of runStateC
     """  #77 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #78 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #78 (line in Coconut source)
         if TYPE_CHECKING:  #78 (line in Coconut source)
             s = _coconut.typing.cast(_coconut.typing.Any, None)  #78 (line in Coconut source)
         else:  #78 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #78 (line in Coconut source)
+            try: s = _coconut_lambda_refs_0()[0]()  #78 (line in Coconut source)
             except _coconut.NameError: pass  #78 (line in Coconut source)
         @_coconut_tco  #78 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #78 (line in Coconut source)
@@ -272,7 +272,7 @@ def stateC(func: _coconut.typing.Callable[[T.Any], _C]) -> _C:  #73 (line in Coc
 
         return _coconut_lambda_1  #78 (line in Coconut source)
     return _coconut_tail_call_of((bind))(_Action(get), (lambda s: (bind)(  #78 (line in Coconut source)
-        _lifted(func(s)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, )))))))  #79 (line in Coconut source)
+        _lifted(func(s)), (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: s, )))))))  #79 (line in Coconut source)
 
 
 # ReaderT:
@@ -562,13 +562,13 @@ def rwsC(func: _coconut.typing.Callable[[T.Any, T.Any], _C]) -> _C:  #177 (line 
     """
     rwsC :: (Monad m, Monoid w) => (r -> s -> ConduitT i o m (a, s, w)) -> ConduitT i o (RWST r w s m) a
     """  #180 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #181 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #181 (line in Coconut source)
         if TYPE_CHECKING:  #181 (line in Coconut source)
             env = s = _coconut.typing.cast(_coconut.typing.Any, None)  #181 (line in Coconut source)
         else:  #181 (line in Coconut source)
-            try: env = _coconut_lambda_locals_1['env'] if 'env' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #181 (line in Coconut source)
+            try: env = _coconut_lambda_refs_1()[0]()  #181 (line in Coconut source)
             except _coconut.NameError: pass  #181 (line in Coconut source)
-            try: s = _coconut_lambda_locals_1['s'] if 's' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #181 (line in Coconut source)
+            try: s = _coconut_lambda_refs_1()[1]()  #181 (line in Coconut source)
             except _coconut.NameError: pass  #181 (line in Coconut source)
         @_coconut_tco  #181 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #181 (line in Coconut source)
@@ -602,7 +602,7 @@ def rwsC(func: _coconut.typing.Callable[[T.Any, T.Any], _C]) -> _C:  #177 (line 
 
         return _coconut_lambda_7  #181 (line in Coconut source)
     return _coconut_tail_call_of((bind))(_Action(ask), (lambda env: (bind)(_Action(get), (lambda s: (bind)(  #181 (line in Coconut source)
-        _lifted(func(env, s)), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: s, )))))))))  #182 (line in Coconut source)
+        _lifted(func(env, s)), (_coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: env, lambda: s, )))))))))  #182 (line in Coconut source)
 
 
 # MaybeT and ExceptT:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5324ec3
+# __coconut_hash__ = 0xb1267e76
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Yesod/Form/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1724,15 +1724,15 @@ def _with_result(  #254 (line in Coconut source)
     func: _coconut.typing.Callable[[FormResult[T.Any]], FormResult[T.Any]],  #255 (line in Coconut source)
     form: AForm[T.Any, T.Any]  #256 (line in Coconut source)
     ) -> AForm[T.Any, T.Any]:  #257 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #254 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #254 (line in Coconut source)
         if TYPE_CHECKING:  #254 (line in Coconut source)
             env = ints = site = _coconut.typing.cast(_coconut.typing.Any, None)  #254 (line in Coconut source)
         else:  #254 (line in Coconut source)
-            try: env = _coconut_lambda_locals_0['env'] if 'env' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #254 (line in Coconut source)
+            try: env = _coconut_lambda_refs_0()[0]()  #254 (line in Coconut source)
             except _coconut.NameError: pass  #254 (line in Coconut source)
-            try: ints = _coconut_lambda_locals_0['ints'] if 'ints' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #254 (line in Coconut source)
+            try: ints = _coconut_lambda_refs_0()[1]()  #254 (line in Coconut source)
             except _coconut.NameError: pass  #254 (line in Coconut source)
-            try: site = _coconut_lambda_locals_0['site'] if 'site' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #254 (line in Coconut source)
+            try: site = _coconut_lambda_refs_0()[2]()  #254 (line in Coconut source)
             except _coconut.NameError: pass  #254 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #254 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #254 (line in Coconut source)
@@ -1765,7 +1765,7 @@ def _with_result(  #254 (line in Coconut source)
         return _coconut_lambda_0  #254 (line in Coconut source)
     return AForm(  #257 (line in Coconut source)
         lambda site, env, ints: fmap(  #258 (line in Coconut source)
-            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: ints, lambda: site, )))), form.unAForm(site, env, ints)))  #259 (line in Coconut source)
+            (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: env, lambda: ints, lambda: site, )))), form.unAForm(site, env, ints)))  #259 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_result)  #254 (line in Coconut source)

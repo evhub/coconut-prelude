@@ -1,0 +1,63 @@
+"""
+Granite.Chart: the two commonest charts, from a name and points for each series.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Granite.Data.Frame import ColNum, fromColumns
+from prelude.Granite.Spec import (
+    Chart,
+    ColumnRef,
+    Geom,
+    GeomLine,
+    GeomPoint,
+    Layer,
+    Mapping,
+    defLayer,
+)
+
+
+def scatterChart(
+    series: (str; (float; float)[])$[],
+    title: Maybe[str] = nothing,
+) -> Chart =
+    """
+    scatterChart :: [(Text, [(Double, Double)])] -> Maybe Text -> Chart
+    """
+    _chart(GeomPoint(), series, title)
+
+
+def lineChart(
+    series: (str; (float; float)[])$[],
+    title: Maybe[str] = nothing,
+) -> Chart =
+    """
+    lineChart :: [(Text, [(Double, Double)])] -> Maybe Text -> Chart
+    """
+    _chart(GeomLine(), series, title)
+
+
+def _chart(geom: Geom, series: (str; (float; float)[])$[], title: Maybe[str]) -> Chart =
+    Chart(
+        chartLayers=[
+            _layer(geom, name, [x for x, _ in points], [y for _, y in points])
+            for name, points in series
+        ],
+        chartTitle=title,
+    )
+
+
+def _layer(geom: Geom, name: str, xs: float[], ys: float[]) -> Layer =
+    defLayer(geom)._replace(
+        layerData=Just(fromColumns([("x", ColNum(xs)), ("y", ColNum(ys))])),
+        layerMapping=Mapping(
+            aesX=Just(ColumnRef("x")),
+            aesY=Just(ColumnRef("y")),
+            aesGroup=Just(ColumnRef(name)),
+        ),
+    )
+
+
+__all__ = [
+    "lineChart",
+    "scatterChart",
+]

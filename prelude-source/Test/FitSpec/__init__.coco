@@ -77,7 +77,6 @@ from prelude.Test.LeanCheck.Utils.Types import (
 
 
 __all__ = [
-    *_LeanCheck.__all__,
     "args",
     "Args",
     "Bindings",
@@ -115,3 +114,4 @@ __all__ = [
     "Word3",
     "Word4",
 ]
+__all__.extend(_LeanCheck.__all__)  # NOQA (re-exported; pyright reads this form)

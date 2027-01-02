@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb54f9d0d
+# __coconut_hash__ = 0x7809c595
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Pipes/Group.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -528,11 +528,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldsM)  #227 (line in Coconut 
 
 @_coconut_tco  #239 (line in Coconut source)
 def _folds(fold: _coconut.typing.Callable[[T.Any], T.Any], groups: FreeT) -> Producer[T.Any, T.Any]:  #239 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #240 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #240 (line in Coconut source)
         if TYPE_CHECKING:  #240 (line in Coconut source)
             group = _coconut.typing.cast(_coconut.typing.Any, None)  #241 (line in Coconut source)
         else:  #240 (line in Coconut source)
-            try: group = _coconut_lambda_locals_0['group'] if 'group' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #240 (line in Coconut source)
+            try: group = _coconut_lambda_refs_0()[0]()  #240 (line in Coconut source)
             except _coconut.NameError: pass  #240 (line in Coconut source)
         @_coconut_tco  #240 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #240 (line in Coconut source)
@@ -562,7 +562,7 @@ def _folds(fold: _coconut.typing.Callable[[T.Any], T.Any], groups: FreeT) -> Pro
 
         return _coconut_lambda_0  #240 (line in Coconut source)
     return _coconut_tail_call_of(_with_each)(  #240 (line in Coconut source)
-        lambda group: (bind)(_Action(fold(group)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: group, ))))),  #241 (line in Coconut source)
+        lambda group: (bind)(_Action(fold(group)), (_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: group, ))))),  #241 (line in Coconut source)
         _coconut_partial(_folds, fold),  #244 (line in Coconut source)
         groups)  #245 (line in Coconut source)
 
@@ -571,25 +571,25 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folds)  #239 (line in Coconut 
 
 
 __all__ = [  #249 (line in Coconut source)
-    *_Pipes.__all__,  #250 (line in Coconut source)
-    "Groups",  #251 (line in Coconut source)
-    "groups",  #252 (line in Coconut source)
-    "groupsBy",  #253 (line in Coconut source)
-    "groupsBy_",  #254 (line in Coconut source)
-    "grouping",  #255 (line in Coconut source)
-    "chunksOf",  #256 (line in Coconut source)
-    "takes",  #257 (line in Coconut source)
-    "takes_",  #258 (line in Coconut source)
-    "drops",  #259 (line in Coconut source)
-    "maps",  #260 (line in Coconut source)
-    "individually",  #261 (line in Coconut source)
-    "concats",  #262 (line in Coconut source)
-    "intercalates",  #263 (line in Coconut source)
-    "folds",  #264 (line in Coconut source)
-    "foldsM",  #265 (line in Coconut source)
-    "Free",  #266 (line in Coconut source)
-    "FreeF",  #267 (line in Coconut source)
-    "FreeT",  #268 (line in Coconut source)
-    "Pure",  #269 (line in Coconut source)
-    "runFreeT",  #270 (line in Coconut source)
-    "transFreeT"]  #271 (line in Coconut source)
+    "Groups",  #250 (line in Coconut source)
+    "groups",  #251 (line in Coconut source)
+    "groupsBy",  #252 (line in Coconut source)
+    "groupsBy_",  #253 (line in Coconut source)
+    "grouping",  #254 (line in Coconut source)
+    "chunksOf",  #255 (line in Coconut source)
+    "takes",  #256 (line in Coconut source)
+    "takes_",  #257 (line in Coconut source)
+    "drops",  #258 (line in Coconut source)
+    "maps",  #259 (line in Coconut source)
+    "individually",  #260 (line in Coconut source)
+    "concats",  #261 (line in Coconut source)
+    "intercalates",  #262 (line in Coconut source)
+    "folds",  #263 (line in Coconut source)
+    "foldsM",  #264 (line in Coconut source)
+    "Free",  #265 (line in Coconut source)
+    "FreeF",  #266 (line in Coconut source)
+    "FreeT",  #267 (line in Coconut source)
+    "Pure",  #268 (line in Coconut source)
+    "runFreeT",  #269 (line in Coconut source)
+    "transFreeT"]  #270 (line in Coconut source)
+__all__.extend(_Pipes.__all__)  # NOQA (re-exported; pyright reads this form)  #272 (line in Coconut source)

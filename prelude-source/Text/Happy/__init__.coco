@@ -58,6 +58,9 @@ An action can be one of a monad's, as monadic(func), and the parser then is
 one too. With lexer=(action, eof), such as (alexMonadScan, EOF()), the tokens
 come from that action, until the one that's eof, and calc.action() runs it.
 
+A grammar with many tokens is faster with kinds, a function from a token to its
+name and its value, for which the first argument is only a list of the names.
+
 Text.Happy.GLR makes parsers of grammars with more than one answer.
 """
 
@@ -159,6 +162,7 @@ data Parser[A](
     onError: T.Any,
     report: T.Any,
     lexer: T.Any,
+    kinds: (T.Any -> (str; T.Any))?,
 ):
     """
     A parser of lists of tokens, for calling: its rows say what each state
@@ -201,20 +205,21 @@ data Parser[A](
 
 
 def happy(
-    tokens: T.Mapping[str, T.Any],
+    tokens: T.Mapping[str, T.Any] | str[],
     rules: Rules,
     start: str | str[] = (),
     precedence: Precedence[] = (),
     expect: int = 0,
-    partial: bool = False,
+    partial: bool | str[] = False,
     onError: ((T.Any[], str[]) -> T.Any)? = None,
     report: ((T.Any[], str[], () -> T.Any) -> T.Any)? = None,
     lexer: (T.Any; T.Any)? = None,
+    kinds: (T.Any -> (str; T.Any))? = None,
 ) -> Parser[T.Any] =
     """
     -- a parser. start can be the names of a few rules, for starting to choose
     --  from, and a partial one ends where there isn't any more that fits,
-    --  rather than at the end
+    --  rather than at the end. Which of the starts are partial can be a list
     """
     Parser(
         tables,
@@ -222,11 +227,12 @@ def happy(
         [state.gotos for state in tables.states],
         [None if r is None else -1 - r for r in tables.defaults],
         [_Rule(p.name, len(p.symbols), p.given, p.action) for p in grammar.productions],
-        _specs(grammar.tokens, tokens),
+        _specs(grammar.tokens, tokens) if tokens `isinstance` T.Mapping else [],
         0,
         onError ?? happyError,
         report,
-        lexer,
+        lexer if lexer is None else (lexer[0], _test(lexer[1])),
+        kinds,
     ) where:
         grammar = toGrammar(
             tokens,
@@ -293,7 +299,7 @@ def _next(p: Parser[T.Any], stack: _Stack, tokens: T.Any[]?, at: int) -> _Result
     """
     happyNewToken
     """
-    _Wait(p.lexer[0], (t => _with_token(p, stack, None, at, t, t == p.lexer[1]))) if tokens is None else (
+    _Wait(p.lexer[0], (t => _with_token(p, stack, None, at, t, p.lexer[1](t) is not None))) if tokens is None else (
         _with_token(p, stack, tokens, at, tokens[at], False) if at < len(tokens)
         else _go(p, stack, tokens, at, None, EOF, None, stack)
     )
@@ -313,7 +319,7 @@ def _with_token(
 
 def _kind_of(p: Parser[T.Any], token: T.Any) -> (str; T.Any) =
     """What a token is called, and its value."""
-    next(
+    _quoted_kind(*p.kinds(token)) if p.kinds is not None else next(
         (
             (s.kind, found[0])
             for s in p.specs
@@ -322,6 +328,9 @@ def _kind_of(p: Parser[T.Any], token: T.Any) -> (str; T.Any) =
         ),
         ("", token),
     )
+
+
+def _quoted_kind(kind: str, value: T.Any) -> (str; T.Any) = (f"'{kind}'", value)
 
 
 def _go(
@@ -389,18 +398,34 @@ def _failed(
     -- looks for a rule that says error, or else says what's wrong, and looks
     --  for one that says catch
     """
-    match _fixed(p, stack):
-        case _Stuck() = _ended(p, (
-            p.onError(rest, expected) if p.report is None
-            else p.report(
-                rest,
-                expected,
-                () => _finished(p, _resumed(p, stack, tokens, at, token, kind, value)),
-            )
-        ))
-        case _Accepted(x) = _Done(x)
-        case _Shifted(to) = _go(p, to, tokens, at, token, kind, value, to)
-    where:
+    _fixing(
+        p, stack, _after_fixing$(?, p, stack, tokens, at, token, kind, value, before)
+    )
+
+
+case def _after_fixing:
+    type(
+        fixed: _Fixed,
+        p: Parser[T.Any],
+        stack: _Stack,
+        tokens: T.Any[]?,
+        at: int,
+        token: T.Any,
+        kind: str,
+        value: T.Any,
+        before: _Stack,
+    ) -> _Result
+    case(_Accepted(x), _, _, _, _, _, _, _, _) = _Done(x)
+    case(_Shifted(to), p, _, tokens, at, token, kind, value, _) =
+        _go(p, to, tokens, at, token, kind, value, to)
+    case(_Stuck(), p, stack, tokens, at, token, kind, value, before) = _ended(p, (
+        p.onError(rest, expected) if p.report is None
+        else p.report(
+            rest,
+            expected,
+            () => _finished(p, _resumed(p, stack, tokens, at, token, kind, value)),
+        )
+    )) where:
         rest = (
             tokens[at:] if tokens is not None
             else [] if kind == EOF
@@ -423,31 +448,27 @@ union _Fixed:
     data _Shifted(stack: _Stack)
 
 
-def _fixed(p: Parser[T.Any], stack: _Stack) -> _Fixed:
+def _fixing(p: Parser[T.Any], stack: _Stack, done: _Fixed -> _Result) -> _Result:
     """
     happyTryFixup
-    -- only rules with ordinary actions can end here
     """
     state = stack[0]
     act = p.rows[state].get(ERROR, p.defaults[state])
     if act is None:
-        return _Stuck()
+        return done(_Stuck())
     if act >= 0:
-        return _Shifted((act, None, stack))
+        return done(_Shifted((act, None, stack)))
     if act == -1:
-        return _Accepted(stack[1])
+        return done(_Accepted(stack[1]))
     rule = p.rules[-1 - act]
-    if rule.action `isinstance` _Monadic:
-        return _Stuck()
     below, values = _popped(stack, rule.size, ())
-    return _fixed(
-        p,
-        (
-            p.gotos[below[0]][rule.name],
-            rule.action(*(values[i] for i in rule.given)),
-            below,
-        ),
-    )
+    given = [values[i] for i in rule.given]
+    to = p.gotos[below[0]][rule.name]
+    if rule.action `isinstance` _Monadic:
+        return done(_Stuck()) if rule.action.looks else _Wait(
+            rule.action.func(*given), x => _fixing(p, (to, x, below), done)
+        )
+    return _fixing(p, (to, rule.action(*given), below), done)
 
 
 def _would_shift(p: Parser[T.Any], stack: _Stack, kind: str) -> bool =
@@ -524,7 +545,12 @@ def _discarding(
         return _ended(p, p.onError([], []))
     if tokens is None:
         return _Wait(p.lexer[0], t => _discarding(
-            p, frames, None, at, t, *((EOF, t) if t == p.lexer[1] else _kind_of(p, t))
+            p,
+            frames,
+            None,
+            at,
+            t,
+            *((EOF, t) if p.lexer[1](t) is not None else _kind_of(p, t)),
         ))
     if at + 1 >= len(tokens):
         return _discarding(p, frames, tokens, at + 1, None, EOF, None)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8dba0d3f
+# __coconut_hash__ = 0x505bdaf6
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../prelude-source/Test/Speculate/Args.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -600,24 +600,24 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getArgs)  #348 (line in Coconut
 
 
 __all__ = [  #356 (line in Coconut source)
-    *_Testing.__all__,  #357 (line in Coconut source)
-    "about",  #358 (line in Coconut source)
-    "allAbout",  #359 (line in Coconut source)
-    "Args",  #360 (line in Coconut source)
-    "args",  #361 (line in Coconut source)
-    "atoms",  #362 (line in Coconut source)
-    "background",  #363 (line in Coconut source)
-    "computeInstances",  #364 (line in Coconut source)
-    "computeMaxCondSize",  #365 (line in Coconut source)
-    "computeMaxSemiSize",  #366 (line in Coconut source)
-    "constant",  #367 (line in Coconut source)
-    "foreground",  #368 (line in Coconut source)
-    "foregroundConstants",  #369 (line in Coconut source)
-    "getArgs",  #370 (line in Coconut source)
-    "keepExpr",  #371 (line in Coconut source)
-    "prepareArgs",  #372 (line in Coconut source)
-    "reallyShowConditions",  #373 (line in Coconut source)
-    "shouldShowConditionalEquation",  #374 (line in Coconut source)
-    "shouldShowEquation",  #375 (line in Coconut source)
-    "showConstant",  #376 (line in Coconut source)
-    "types"]  #377 (line in Coconut source)
+    "about",  #357 (line in Coconut source)
+    "allAbout",  #358 (line in Coconut source)
+    "Args",  #359 (line in Coconut source)
+    "args",  #360 (line in Coconut source)
+    "atoms",  #361 (line in Coconut source)
+    "background",  #362 (line in Coconut source)
+    "computeInstances",  #363 (line in Coconut source)
+    "computeMaxCondSize",  #364 (line in Coconut source)
+    "computeMaxSemiSize",  #365 (line in Coconut source)
+    "constant",  #366 (line in Coconut source)
+    "foreground",  #367 (line in Coconut source)
+    "foregroundConstants",  #368 (line in Coconut source)
+    "getArgs",  #369 (line in Coconut source)
+    "keepExpr",  #370 (line in Coconut source)
+    "prepareArgs",  #371 (line in Coconut source)
+    "reallyShowConditions",  #372 (line in Coconut source)
+    "shouldShowConditionalEquation",  #373 (line in Coconut source)
+    "shouldShowEquation",  #374 (line in Coconut source)
+    "showConstant",  #375 (line in Coconut source)
+    "types"]  #376 (line in Coconut source)
+__all__.extend(_Testing.__all__)  # NOQA (re-exported; pyright reads this form)  #378 (line in Coconut source)

@@ -1,0 +1,72 @@
+"""
+DataFrame.Display.Terminal.PrettyPrint: tables as plain text, or as Markdown.
+"""
+
+
+union RenderFormat:
+    """
+    data RenderFormat = Plain | Markdown
+    """
+    data Plain()
+    data Markdown()
+
+
+def showTable(
+    fmt: RenderFormat,
+    header: str[],
+    types: str[],
+    columns: str[][],
+) -> str:
+    """
+    showTable :: RenderFormat -> [Text] -> [Text] -> [Vector Text] -> Text
+    -- a table from its columns' names, types, and cells
+    """
+    markdown = fmt `isinstance` Markdown
+    escape = _escape_markdown if markdown else _escape_plain
+    titles, kinds = ([escape(x) for x in xs] for xs in (header, types))
+    cells = [[escape(x) for x in column] for column in columns]
+    heads = [f"{h}<br>{t}" for h, t in zip(titles, kinds)] if markdown else titles
+    widths = [
+        max(map(len, [h, t, *column])) for h, t, column in zip(heads, kinds, cells)
+    ]
+    dashes = ["-" * w for w in widths]
+    separator = "-|-".join(dashes)
+    rows = [_row(str.ljust, widths, row) for row in zip(*cells)]
+    lines = (
+        [f"| {line} |" for line in [_row(_center, widths, heads), separator, *rows]]
+        if markdown
+        else [
+            "---".join(dashes),
+            _row(_center, widths, heads),
+            separator,
+            _row(_center, widths, kinds),
+            separator,
+            *rows,
+        ]
+    )
+    return "".join(line + "\n" for line in lines)
+
+
+def _row(fill: (str, int) -> str, widths: int[], cells: str$[]) -> str =
+    " | ".join(fill(cell, w) for cell, w in zip(cells, widths))
+
+
+def _center(text: str, width: int) -> str:
+    """Haskell's fillCenter, which has the odd space on the right (str.center may not)."""
+    space = width - len(text)
+    return " " * (space // 2) + text + " " * (space - space // 2)
+
+
+def _escape_markdown(cell: str) -> str = cell.replace("|", "\\|").replace("\n", "<br>")
+
+
+def _escape_plain(cell: str) -> str =
+    cell.replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\r")
+
+
+__all__ = [
+    "Markdown",
+    "Plain",
+    "RenderFormat",
+    "showTable",
+]

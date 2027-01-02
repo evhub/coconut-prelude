@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d45b34b
+# __coconut_hash__ = 0xee0cfe58
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Text/Blaze/Html4/Transitional/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -150,15 +150,15 @@ basefont = leaf("basefont", False)  #48 (line in Coconut source)
 
 
 __all__ = [  #51 (line in Coconut source)
-    *_Base.__all__,  #52 (line in Coconut source)
-    "applet",  #53 (line in Coconut source)
-    "center",  #54 (line in Coconut source)
-    "dir",  #55 (line in Coconut source)
-    "font",  #56 (line in Coconut source)
-    "iframe",  #57 (line in Coconut source)
-    "isindex",  #58 (line in Coconut source)
-    "menu",  #59 (line in Coconut source)
-    "noframes",  #60 (line in Coconut source)
-    "s",  #61 (line in Coconut source)
-    "u",  #62 (line in Coconut source)
-    "basefont"]  #63 (line in Coconut source)
+    "applet",  #52 (line in Coconut source)
+    "center",  #53 (line in Coconut source)
+    "dir",  #54 (line in Coconut source)
+    "font",  #55 (line in Coconut source)
+    "iframe",  #56 (line in Coconut source)
+    "isindex",  #57 (line in Coconut source)
+    "menu",  #58 (line in Coconut source)
+    "noframes",  #59 (line in Coconut source)
+    "s",  #60 (line in Coconut source)
+    "u",  #61 (line in Coconut source)
+    "basefont"]  #62 (line in Coconut source)
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)  #64 (line in Coconut source)

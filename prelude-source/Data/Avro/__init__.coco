@@ -191,7 +191,6 @@ def decodeContainerValuesBytes[A](
 
 
 __all__ = [
-    *_Schema.__all__,
     "FromAvro",
     "fromAvro",
     "ToAvro",
@@ -225,3 +224,4 @@ __all__ = [
     "decodeContainerValuesBytes",
     "decodeRawBlocks",
 ]
+__all__.extend(_Schema.__all__)  # NOQA (re-exported; pyright reads this form)

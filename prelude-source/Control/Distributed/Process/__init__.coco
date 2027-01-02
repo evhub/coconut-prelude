@@ -93,8 +93,6 @@ from prelude.Control.Monad.Catch import (
 from prelude.Control.Monad.IO.Class import liftIO
 
 __all__ = [
-    *_Primitives.__all__,
-    *_Spawn.__all__,
     "DidSpawn",
     "DidUnlink",
     "DidUnmonitor",
@@ -148,3 +146,5 @@ __all__ = [
     "onException",
     "try_",
 ]
+__all__.extend(_Primitives.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Spawn.__all__)  # NOQA (re-exported; pyright reads this form)

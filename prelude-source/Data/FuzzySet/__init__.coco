@@ -7,4 +7,5 @@ This has the actions of Data.FuzzySet.Monad; Data.FuzzySet.Simple has functions 
 import prelude.Data.FuzzySet.Monad as _Monad
 from prelude.Data.FuzzySet.Monad import *  # NOQA (re-exported)
 
-__all__ = [*_Monad.__all__]
+__all__ = []
+__all__.extend(_Monad.__all__)  # NOQA (re-exported; pyright reads this form)

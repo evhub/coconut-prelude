@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa6f287
+# __coconut_hash__ = 0x176cecd9
 
-# Compiled with Coconut version 3.4.0-post_dev142
+# Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev144', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -208,13 +208,13 @@ class RWST(_coconut_data_fields_RWST[_coconut_typevar_R_0, _coconut_typevar_W_0,
 
     @staticmethod  #62 (line in Coconut source)
     def __state__(func: T.Any) -> RWST:  #63 (line in Coconut source)
-        def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #63 (line in Coconut source)
+        def _coconut_lambda_builder_0(_coconut_lambda_refs_0):  #63 (line in Coconut source)
             if TYPE_CHECKING:  #63 (line in Coconut source)
                 r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #64 (line in Coconut source)
             else:  #63 (line in Coconut source)
-                try: r = _coconut_lambda_locals_0['r'] if 'r' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #63 (line in Coconut source)
+                try: r = _coconut_lambda_refs_0()[0]()  #63 (line in Coconut source)
                 except _coconut.NameError: pass  #63 (line in Coconut source)
-                try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #63 (line in Coconut source)
+                try: s = _coconut_lambda_refs_0()[1]()  #63 (line in Coconut source)
                 except _coconut.NameError: pass  #63 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #63 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
@@ -244,7 +244,7 @@ class RWST(_coconut_data_fields_RWST[_coconut_typevar_R_0, _coconut_typevar_W_0,
 
             return _coconut_lambda_0  #63 (line in Coconut source)
         return RWST(  #63 (line in Coconut source)
-            lambda r, s: pure(((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #64 (line in Coconut source)
+            lambda r, s: pure(((_coconut_lambda_builder_0(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #64 (line in Coconut source)
 
 
     @staticmethod  #67 (line in Coconut source)
@@ -590,13 +590,13 @@ def listen(m: T.Any) -> RWST:  #174 (line in Coconut source)
     """
     listen :: Monad m => RWST r w s m a -> RWST r w s m (a, w)
     """  #177 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #178 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_refs_1):  #178 (line in Coconut source)
         if TYPE_CHECKING:  #178 (line in Coconut source)
             r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #178 (line in Coconut source)
         else:  #178 (line in Coconut source)
-            try: r = _coconut_lambda_locals_1['r'] if 'r' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #178 (line in Coconut source)
+            try: r = _coconut_lambda_refs_1()[0]()  #178 (line in Coconut source)
             except _coconut.NameError: pass  #178 (line in Coconut source)
-            try: s = _coconut_lambda_locals_1['s'] if 's' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[1]()  #178 (line in Coconut source)
+            try: s = _coconut_lambda_refs_1()[1]()  #178 (line in Coconut source)
             except _coconut.NameError: pass  #178 (line in Coconut source)
         if TYPE_CHECKING:  #178 (line in Coconut source)
             _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #178 (line in Coconut source)
@@ -631,7 +631,7 @@ def listen(m: T.Any) -> RWST:  #174 (line in Coconut source)
                 return ((a, w), s2, w)  #178 (line in Coconut source)
 
         return _coconut_lambda_5  #178 (line in Coconut source)
-    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #178 (line in Coconut source)
+    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #178 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #174 (line in Coconut source)
@@ -655,13 +655,13 @@ def listens(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  
     """
     listens :: Monad m => (w -> b) -> RWST r w s m a -> RWST r w s m (a, b)
     """  #191 (line in Coconut source)
-    def _coconut_lambda_builder_2(_coconut_lambda_locals_2, _coconut_lambda_refs_2):  #192 (line in Coconut source)
+    def _coconut_lambda_builder_2(_coconut_lambda_refs_2):  #192 (line in Coconut source)
         if TYPE_CHECKING:  #192 (line in Coconut source)
             r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #192 (line in Coconut source)
         else:  #192 (line in Coconut source)
-            try: r = _coconut_lambda_locals_2['r'] if 'r' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[0]()  #192 (line in Coconut source)
+            try: r = _coconut_lambda_refs_2()[0]()  #192 (line in Coconut source)
             except _coconut.NameError: pass  #192 (line in Coconut source)
-            try: s = _coconut_lambda_locals_2['s'] if 's' in _coconut_lambda_locals_2 else _coconut_lambda_refs_2()[1]()  #192 (line in Coconut source)
+            try: s = _coconut_lambda_refs_2()[1]()  #192 (line in Coconut source)
             except _coconut.NameError: pass  #192 (line in Coconut source)
         if TYPE_CHECKING:  #192 (line in Coconut source)
             _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(((a, func(w)), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #192 (line in Coconut source)
@@ -696,7 +696,7 @@ def listens(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  
                 return ((a, func(w)), s2, w)  #192 (line in Coconut source)
 
         return _coconut_lambda_6  #192 (line in Coconut source)
-    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, func(w)), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #192 (line in Coconut source)
+    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, func(w)), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #192 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listens)  #188 (line in Coconut source)
@@ -706,13 +706,13 @@ def pass_(m: T.Any) -> RWST:  #195 (line in Coconut source)
     """
     pass :: Monad m => RWST r w s m (a, w -> w) -> RWST r w s m a
     """  #198 (line in Coconut source)
-    def _coconut_lambda_builder_3(_coconut_lambda_locals_3, _coconut_lambda_refs_3):  #199 (line in Coconut source)
+    def _coconut_lambda_builder_3(_coconut_lambda_refs_3):  #199 (line in Coconut source)
         if TYPE_CHECKING:  #199 (line in Coconut source)
             r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #200 (line in Coconut source)
         else:  #199 (line in Coconut source)
-            try: r = _coconut_lambda_locals_3['r'] if 'r' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[0]()  #199 (line in Coconut source)
+            try: r = _coconut_lambda_refs_3()[0]()  #199 (line in Coconut source)
             except _coconut.NameError: pass  #199 (line in Coconut source)
-            try: s = _coconut_lambda_locals_3['s'] if 's' in _coconut_lambda_locals_3 else _coconut_lambda_refs_3()[1]()  #199 (line in Coconut source)
+            try: s = _coconut_lambda_refs_3()[1]()  #199 (line in Coconut source)
             except _coconut.NameError: pass  #199 (line in Coconut source)
         if TYPE_CHECKING:  #199 (line in Coconut source)
             _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, func] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #200 (line in Coconut source)
@@ -755,7 +755,7 @@ def pass_(m: T.Any) -> RWST:  #195 (line in Coconut source)
 
         return _coconut_lambda_7  #199 (line in Coconut source)
     return RWST(  #199 (line in Coconut source)
-        lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, func] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #200 (line in Coconut source)
+        lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, func] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #200 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(pass_)  #195 (line in Coconut source)
@@ -765,13 +765,13 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #
     """
     censor :: Monad m => (w -> w) -> RWST r w s m a -> RWST r w s m a
     """  #207 (line in Coconut source)
-    def _coconut_lambda_builder_4(_coconut_lambda_locals_4, _coconut_lambda_refs_4):  #208 (line in Coconut source)
+    def _coconut_lambda_builder_4(_coconut_lambda_refs_4):  #208 (line in Coconut source)
         if TYPE_CHECKING:  #208 (line in Coconut source)
             r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #208 (line in Coconut source)
         else:  #208 (line in Coconut source)
-            try: r = _coconut_lambda_locals_4['r'] if 'r' in _coconut_lambda_locals_4 else _coconut_lambda_refs_4()[0]()  #208 (line in Coconut source)
+            try: r = _coconut_lambda_refs_4()[0]()  #208 (line in Coconut source)
             except _coconut.NameError: pass  #208 (line in Coconut source)
-            try: s = _coconut_lambda_locals_4['s'] if 's' in _coconut_lambda_locals_4 else _coconut_lambda_refs_4()[1]()  #208 (line in Coconut source)
+            try: s = _coconut_lambda_refs_4()[1]()  #208 (line in Coconut source)
             except _coconut.NameError: pass  #208 (line in Coconut source)
         if TYPE_CHECKING:  #208 (line in Coconut source)
             _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #208 (line in Coconut source)
@@ -806,7 +806,7 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #
                 return (a, s2, func(w))  #208 (line in Coconut source)
 
         return _coconut_lambda_8  #208 (line in Coconut source)
-    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_4(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #208 (line in Coconut source)
+    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_4(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #208 (line in Coconut source)
 
 
 # State operations:
@@ -863,13 +863,13 @@ def state(func: _coconut.typing.Callable[[_coconut_typevar_S_4], (_coconut.typin
     """
     state :: (Monoid w, Monad m) => (s -> (a, s)) -> RWST r w s m a
     """  #241 (line in Coconut source)
-    def _coconut_lambda_builder_5(_coconut_lambda_locals_5, _coconut_lambda_refs_5):  #242 (line in Coconut source)
+    def _coconut_lambda_builder_5(_coconut_lambda_refs_5):  #242 (line in Coconut source)
         if TYPE_CHECKING:  #242 (line in Coconut source)
             r = s = _coconut.typing.cast(_coconut.typing.Any, None)  #242 (line in Coconut source)
         else:  #242 (line in Coconut source)
-            try: r = _coconut_lambda_locals_5['r'] if 'r' in _coconut_lambda_locals_5 else _coconut_lambda_refs_5()[0]()  #242 (line in Coconut source)
+            try: r = _coconut_lambda_refs_5()[0]()  #242 (line in Coconut source)
             except _coconut.NameError: pass  #242 (line in Coconut source)
-            try: s = _coconut_lambda_locals_5['s'] if 's' in _coconut_lambda_locals_5 else _coconut_lambda_refs_5()[1]()  #242 (line in Coconut source)
+            try: s = _coconut_lambda_refs_5()[1]()  #242 (line in Coconut source)
             except _coconut.NameError: pass  #242 (line in Coconut source)
         @_coconut_tco  #242 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #242 (line in Coconut source)
@@ -898,7 +898,7 @@ def state(func: _coconut.typing.Callable[[_coconut_typevar_S_4], (_coconut.typin
             return _coconut_tail_call_of(pure)((a, s2, mempty))  #242 (line in Coconut source)
 
         return _coconut_lambda_9  #242 (line in Coconut source)
-    return RWST(lambda r, s: (((_coconut_lambda_builder_5(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #242 (line in Coconut source)
+    return RWST(lambda r, s: (((_coconut_lambda_builder_5(TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #242 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #238 (line in Coconut source)

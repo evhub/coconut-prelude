@@ -1,0 +1,496 @@
+"""
+DataFrame.IO.CSV: data frames from and to text with separators.
+
+Columns' types are found out from a sample of their values. Options say otherwise:
+
+readCsvWithOpts(defaultReadOptions |> withRowLimit$(100) |> withColumnNames$(["a"]), path)
+"""
+import re as _re
+import typing as T
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, error, nothing
+from prelude.DataFrame.Errors import ColumnsNotFoundException
+from prelude.DataFrame.Internal.Column import Column, ensureNullable, fromList
+from prelude.DataFrame.Internal.DataFrame import DataFrame, fromColumns, toSeparated
+from prelude.DataFrame.Internal.Parsing import MISSING, parseAs
+from prelude.DataFrame.Internal.Types import Type, baseType, typeName
+from prelude.DataFrame.Operations.Typing import (
+    EitherRead,
+    MaybeRead,
+    NoSafeRead,
+    ParseOptions,
+    SafeReadMode,
+    effectiveSafeRead,
+    parseCells,
+)
+
+
+class CsvParseError(ValueError):
+    """
+    data CsvParseError
+    -- text that isn't CSV
+    """
+
+
+class CsvUnclosedQuote(CsvParseError):
+    """A quoted field that never ends."""
+
+    def __init__(self) -> None:
+        super().__init__("CsvUnclosedQuote")
+
+
+class CsvRaggedRow(CsvParseError):
+    """A row with another number of fields than the header has."""
+
+    def __init__(self, row: int, expected: int, actual: int) -> None:
+        super().__init__(f"CsvRaggedRow {row} {expected} {actual}")
+
+
+class InvalidReadOptions(ValueError):
+    """
+    newtype InvalidReadOptions = InvalidReadOptions [Text]
+    """
+
+    def __init__(self, problems: str[]) -> None:
+        super().__init__(
+            "\n".join(["Invalid ReadOptions:", *["  - " + x for x in problems]])
+        )
+
+
+# Options:
+
+
+union HeaderSpec:
+    """
+    data HeaderSpec = NoHeader | UseFirstRow | ProvideNames (NonEmpty Text)
+    -- columns without a name are numbered
+    """
+    data NoHeader()
+    data UseFirstRow()
+    data ProvideNames(names: str[])
+
+
+union TypeSpec:
+    """
+    data TypeSpec
+        = InferFromSample Int | SpecifyTypes [(Text, SchemaType)] TypeSpec | NoInference
+    """
+    data InferFromSample(size: int)
+    data SpecifyTypes(types: T.Mapping[str, Type], others: TypeSpec)
+    data NoInference()
+
+
+union RaggedRowPolicy:
+    """
+    data RaggedRowPolicy = PadWithNull | Truncate | RaiseOnRagged
+    """
+    data PadWithNull()
+    data Truncate()
+    data RaiseOnRagged()
+
+
+union UnclosedQuotePolicy:
+    """
+    data UnclosedQuotePolicy = RaiseOnUnclosedQuote | BestEffort
+    -- BestEffort drops what comes after the quote
+    """
+    data RaiseOnUnclosedQuote()
+    data BestEffort()
+
+
+data ReadOptions(
+    headerSpec: HeaderSpec = UseFirstRow(),
+    typeSpec: TypeSpec = InferFromSample(100),
+    safeRead: SafeReadMode = NoSafeRead(),
+    safeReadOverrides: (str; SafeReadMode)[] = (),
+    dateFormat: str = "%Y-%m-%d",
+    columnSeparator: str = ",",
+    numRowsToRead: Maybe[int] = nothing,
+    readColumns: Maybe[str[]] = nothing,
+    missingIndicators: T.AbstractSet[str] = MISSING,
+    onRaggedRow: RaggedRowPolicy = PadWithNull(),
+    onUnclosedQuote: UnclosedQuotePolicy = RaiseOnUnclosedQuote(),
+    trimUnquoted: bool = False,
+):
+    """
+    data ReadOptions
+    """
+
+
+defaultReadOptions: ReadOptions = ReadOptions()
+
+commaSeparator: str = ","
+tabSeparator: str = "\t"
+pipeSeparator: str = "|"
+semicolonSeparator: str = ";"
+spaceSeparator: str = " "
+
+type Schema = T.Mapping[str, Type]
+
+
+def withSchema(schema: Schema, options: ReadOptions) -> ReadOptions =
+    """
+    withSchema :: Schema -> ReadOptions -> ReadOptions
+    -- where a schema is a mapping from columns' names to their types
+    """
+    options._replace(typeSpec=SpecifyTypes(schema, options.typeSpec))
+
+
+def schemaReadOptions(schema: Schema) -> ReadOptions =
+    """
+    schemaReadOptions :: Schema -> ReadOptions
+    -- which reads only the schema's columns
+    """
+    withSchema(schema, defaultReadOptions)._replace(readColumns=Just(tuple(schema)))
+
+
+def withColumnNames(names: str[], options: ReadOptions) -> ReadOptions:
+    """
+    withColumnNames
+        :: [Text] -> ReadOptions -> Either InvalidReadOptions ReadOptions
+    -- reads only these. What's wrong with them is raised
+    """
+    repeated = [name for name in dict.fromkeys(names) if list(names).count(name) > 1]
+    if not names:
+        raise InvalidReadOptions([
+            "readColumns is an empty selection; omit it to read every column"
+        ])
+    if repeated:
+        raise InvalidReadOptions([
+            f"readColumns names {', '.join(repeated)} more than once"
+        ])
+    return options._replace(readColumns=Just(tuple(names)))
+
+
+def withSeparator(separator: str, options: ReadOptions) -> ReadOptions:
+    """
+    withSeparator :: Separator -> ReadOptions -> ReadOptions
+    """
+    if len(separator) != 1 or separator in '"\n\r':
+        raise InvalidReadOptions([
+            f"columnSeparator is {show(separator)}, which cannot delimit fields"
+        ])
+    return options._replace(columnSeparator=separator)
+
+
+def withRowLimit(n: int, options: ReadOptions) -> ReadOptions =
+    """
+    withRowLimit :: Natural -> ReadOptions -> ReadOptions
+    """
+    options._replace(numRowsToRead=Just(n))
+
+
+def withHeaderNames(names: str[], options: ReadOptions) -> ReadOptions =
+    """
+    withHeaderNames :: [Text] -> ReadOptions -> ReadOptions
+    """
+    options._replace(headerSpec=ProvideNames(tuple(names)) if names else NoHeader())
+
+
+# Reading:
+
+
+def decodeSeparated(options: ReadOptions, content: bytes | str) -> DataFrame:
+    """
+    decodeSeparated :: ReadOptions -> ByteString -> IO DataFrame
+    -- raises a CsvParseError, if it has to
+    """
+    text = content.decode("utf-8", "replace") if content `isinstance` bytes else content
+    rows = list(_rows(options, text.removeprefix("\ufeff")))
+    if not rows:
+        return fromColumns([("", fromList([], Maybe[str]))] if text else [])
+    names, body = _header(options.headerSpec, rows)
+    limited = (
+        body[: options.numRowsToRead.x]
+        if options.numRowsToRead `isinstance` Just
+        else body
+    )
+    if options.onRaggedRow `isinstance` RaiseOnRagged:
+        consume(map(_checked$(len(names)), count(1), limited))
+    return fromColumns([
+        (
+            name,
+            _column(
+                options, name, [row[i] if i < len(row) else None for row in limited]
+            ),
+        )
+        for name, i in _selected(options.readColumns, names)
+    ])
+
+
+def _rows(options: ReadOptions, text: str) -> str[]$[]:
+    """Each row's fields, without rows that have nothing in them."""
+    separator = _re.escape(options.columnSeparator)
+    field = _re.compile(
+        rf'([^"{separator}\n]*(?:"[^"]*"[^"{separator}\n]*)*)({separator}|\n|\Z)'
+    )
+    fields = list(_fields(options, field, text))
+    ends = [i for i, (_, end) in enumerate(fields) if end != options.columnSeparator]
+    return (
+        [_value(options, raw) for raw, _ in row]
+        for row in (
+            fields[start + 1 : end + 1] for start, end in zip([-1, *ends], ends)
+        )
+        if len(row) > 1 or row[0][0].strip("\r")
+    )
+
+
+def _fields(options: ReadOptions, field: T.Pattern[str], text: str) -> (str; str)$[] =
+    """Every field as it's written, and what's after it."""
+    (
+        (
+            found[1].rstrip("\r") if found[2] != options.columnSeparator else found[1],
+            found[2],
+        )
+        for found in unfold(_next_field$(options, field, text), 0)
+    )
+
+
+def _next_field(
+    options: ReadOptions,
+    field: T.Pattern[str],
+    text: str,
+    start: int,
+) -> (T.Match[str]; int)?:
+    if start > len(text):
+        return None
+    found = field.match(text, start)
+    if found is not None:
+        # (the text's end is found once)
+        return (found, found.end() if found[2] else len(text) + 1)
+    if options.onUnclosedQuote `isinstance` RaiseOnUnclosedQuote:
+        raise CsvUnclosedQuote()
+    return None
+
+
+def _value(options: ReadOptions, raw: str) -> str =
+    """A field without its quotes."""
+    (
+        raw[1:-1].replace('""', '"') if len(raw) > 1 and raw[0] == raw[-1] == '"'
+        else raw.strip() if options.trimUnquoted
+        else raw
+    )
+
+
+case def _header:
+    """The columns' names, and the rows after them."""
+    type(spec: HeaderSpec, rows: str[][]) -> (str[]; str[][])
+    case(UseFirstRow(), rows) = ([x.strip() for x in rows[0]], rows[1:])
+    case(NoHeader(), rows) = (list(map(str, range(len(rows[0])))), rows)
+    case(ProvideNames(names), rows) =
+        ([*names, *map(str, range(len(names), len(rows[0])))], rows)
+
+
+def _checked(n: int, i: int, row: str[]) -> None:
+    if len(row) != n:
+        raise CsvRaggedRow(i, n, len(row))
+
+
+case def _selected:
+    type(selection: Maybe[str[]], names: str[]) -> (str; int)[]
+    case(Nothing(), names) = [(name, i) for i, name in enumerate(names)]
+    case(Just(chosen), names):
+        places = {name: i for i, name in enumerate(names)}
+        missing = [name for name in chosen if name not in places]
+        if missing:
+            raise ColumnsNotFoundException(missing, "readCsvWithOpts", list(names))
+        return [(name, places[name]) for name in chosen]
+
+
+def _column(options: ReadOptions, name: str, cells: str?[]) -> Column =
+    _typed(
+        options,
+        effectiveSafeRead(options.safeRead, options.safeReadOverrides, name),
+        options.typeSpec,
+        name,
+        cells,
+    )
+
+
+case def _typed:
+    """A column as its type spec has it."""
+    type(
+        options: ReadOptions,
+        mode: SafeReadMode,
+        spec: TypeSpec,
+        name: str,
+        cells: str?[],
+    ) -> Column
+    case(options, mode, SpecifyTypes(types, others), name, cells) = (
+        _specified(options, mode, types[name], name, cells) if name in types
+        else _typed(options, mode, others, name, cells)
+    )
+    case(options, mode, NoInference(), name, cells) =
+        _specified(options, mode, str, name, cells)
+    case(options, mode, InferFromSample(n), _, cells) = parseCells(
+        ParseOptions(sampleSize=n, parseSafe=mode, parseDateFormat=options.dateFormat),
+        options.missingIndicators.__contains__,
+        # (a field that isn't there is missing, whatever the indicators are)
+        [_absent(options) if x is None else x for x in cells],
+    )
+
+
+def _absent(options: ReadOptions) -> str = (
+    "" if options.safeRead `isinstance` EitherRead or "" in options.missingIndicators
+    else next(iter(options.missingIndicators), "")
+)
+
+
+def _specified(
+    options: ReadOptions,
+    mode: SafeReadMode,
+    tp: Type,
+    name: str,
+    cells: str?[],
+) -> Column:
+    """A column of a type that was asked for."""
+    wanted = baseType(tp)
+    found: T.List[T.Any] = [
+        nothing if x is None or x in options.missingIndicators
+        else _parsed(mode, wanted, name, i, x)
+        for i, x in enumerate(cells)
+    ]
+    column = (
+        fromList(found, Maybe[wanted]) if nothing in found
+        else fromList([x.x for x in found], wanted)
+    )
+    return (
+        ensureNullable(column) if mode `isinstance` MaybeRead or tp != wanted else column
+    )
+
+
+case def _parsed:
+    type(mode: SafeReadMode, tp: Type, name: str, row: int, text: str) -> Maybe[T.Any]
+    case(mode, tp, name, row, text):
+        found = parseAs(tp, text)
+        return (
+            found if found `isinstance` Just or not mode `isinstance` NoSafeRead
+            else error(
+                f"readCsv: column {show(name)}, row {row}: {show(text)} does not parse "
+                + f"as {typeName(tp)}"
+            )
+        )
+
+
+def readCsv(path: str) -> IO[DataFrame] =
+    """
+    readCsv, readTsv :: FilePath -> IO DataFrame
+    """
+    readSeparated(defaultReadOptions, path)
+
+
+def readTsv(path: str) -> IO[DataFrame] =
+    readSeparated(withSeparator(tabSeparator, defaultReadOptions), path)
+
+
+def readSeparated(options: ReadOptions, path: str) -> IO[DataFrame] =
+    """
+    readSeparated, readCsvWithOpts :: ReadOptions -> FilePath -> IO DataFrame
+    """
+    IO(() => decodeSeparated(options, _bytes_of(path)))
+
+
+readCsvWithOpts = readSeparated
+
+
+def _bytes_of(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def readCsvWithSchema(schema: Schema, path: str) -> IO[DataFrame] =
+    """
+    readCsvWithSchema :: Schema -> FilePath -> IO DataFrame
+    """
+    readSeparated(withSchema(schema, defaultReadOptions), path)
+
+
+def decodeCsv(content: bytes | str) -> DataFrame =
+    """
+    decodeCsv :: ByteString -> IO DataFrame
+    """
+    decodeSeparated(defaultReadOptions, content)
+
+
+def fromCsv(text: str) -> Either[str, DataFrame]:
+    """
+    fromCsv :: String -> IO (Either String DataFrame)
+    """
+    try:
+        return Right(decodeCsv(text))
+    except CsvParseError as err:
+        return Left(str(err))
+
+
+# Writing:
+
+
+def writeCsv(path: str, df: DataFrame) -> IO[None] =
+    """
+    writeCsv, writeTsv :: FilePath -> DataFrame -> IO ()
+    """
+    writeSeparated(",", path, df)
+
+
+def writeTsv(path: str, df: DataFrame) -> IO[None] = writeSeparated("\t", path, df)
+
+
+def writeSeparated(separator: str, path: str, df: DataFrame) -> IO[None] =
+    """
+    writeSeparated :: Char -> FilePath -> DataFrame -> IO ()
+    """
+    IO(() => _write(path, toSeparated(separator, df)))
+
+
+def _write(path: str, text: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as file:
+        file.write(text)
+
+
+__all__ = [
+    "BestEffort",
+    "commaSeparator",
+    "CsvParseError",
+    "CsvRaggedRow",
+    "CsvUnclosedQuote",
+    "decodeCsv",
+    "decodeSeparated",
+    "defaultReadOptions",
+    "fromCsv",
+    "HeaderSpec",
+    "InferFromSample",
+    "InvalidReadOptions",
+    "NoHeader",
+    "NoInference",
+    "PadWithNull",
+    "pipeSeparator",
+    "ProvideNames",
+    "RaggedRowPolicy",
+    "RaiseOnRagged",
+    "RaiseOnUnclosedQuote",
+    "readCsv",
+    "readCsvWithOpts",
+    "readCsvWithSchema",
+    "ReadOptions",
+    "readSeparated",
+    "readTsv",
+    "Schema",
+    "schemaReadOptions",
+    "semicolonSeparator",
+    "spaceSeparator",
+    "SpecifyTypes",
+    "tabSeparator",
+    "Truncate",
+    "TypeSpec",
+    "UnclosedQuotePolicy",
+    "UseFirstRow",
+    "withColumnNames",
+    "withHeaderNames",
+    "withRowLimit",
+    "withSchema",
+    "withSeparator",
+    "writeCsv",
+    "writeSeparated",
+    "writeTsv",
+]
