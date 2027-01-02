@@ -26,11 +26,11 @@ from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import async_, wait, withAsync
 from prelude.Control.Exception import try_
 from prelude.examples import (
+    auction,
     bank,
     blog,
     board,
     bouncing,
-    auction,
     canon,
     chat,
     checks,
@@ -39,6 +39,7 @@ from prelude.examples import (
     essays,
     expenses,
     fleet,
+    gallery,
     guestbook,
     heater,
     imports,
@@ -62,6 +63,8 @@ from prelude.examples import (
 )
 from prelude.Codec.Xlsx import simpleCellFormula, toXlsx
 from prelude.Language.Haskell.Exts import defaultParseMode
+from prelude.Data.Geometry.Point import Point2
+from prelude.Data.Geometry.Polygon import insidePolygon
 from prelude.Euterpea import renderSF
 from prelude.Graphics.Gloss.Export import pictureToImage
 from prelude.Graphics.Gloss.Interface.Pure.Game import (
@@ -813,6 +816,54 @@ def test_rotas_that_arent() -> None:
     answer = unIO(rota.report(few))
     assert answer.startswith("There's no such rota")
     assert "sat-late needs 2 people" in answer or "Ana's limit is 9" in answer
+
+
+_GALLERY = """0 0
+20 0
+20 5
+16 5
+16 9
+24 9
+24 18
+14 18
+14 13
+10 13
+10 20
+0 20
+0 14
+5 14
+5 10
+9 10
+9 4
+4 4
+4 8
+0 8
+"""
+
+
+def test_gallery(tmp_path, capsys) -> None:
+    corners, plan = tmp_path / "corners.txt", tmp_path / "plan.svg"
+    corners.write_text(_GALLERY)
+    unIO(withArgs([str(corners), str(plan)], gallery.main()))
+    assert capsys.readouterr().out.startswith(
+        "4 of 20 corners see everything:\n\n  (16, 5) sees 60%\n"
+    )
+    assert plan.read_text(encoding="utf-8").count("<circle") == 4
+    building: T.Any = gallery.parse(_GALLERY)
+    guards = gallery.placed(building)
+    # Each spot of a grid in the building is seen by somebody.
+    grid = [Point2(x + 0.3, y + 0.6) for x in range(24) for y in range(20)]
+    assert all(
+        any(p `insidePolygon` g.sees for g in guards)
+        for p in grid
+        if p `insidePolygon` building
+    )
+
+
+def test_galleries_that_arent() -> None:
+    assert [gallery.parse(x) for x in ("", "0 0\n1 1", "0 0\n2 2\n2 0\n0 2", "a b\n" * 3)] == [
+        None
+    ] * 4
 
 
 _ORDERS = """day,region,product,price,amount

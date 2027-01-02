@@ -1,0 +1,69 @@
+"""
+Algorithms.Geometry.PolygonTriangulation.Types: polygons, and how they're divided by diagonals.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Boundary import PointLocationResult
+from prelude.Data.Geometry.LineSegment import ClosedLineSegment
+from prelude.Data.Geometry.PlanarSubdivision import (
+    fromSegments,
+    PlanarSubdivision,
+    polygonFaceData,
+)
+from prelude.Data.Geometry.Polygon.Core import Polygon, polygonVertices
+
+
+@deriving(Ord, Read)
+union PolygonEdgeType:
+    """
+    data PolygonEdgeType = Original | Diagonal
+    """
+    data Original()
+    data Diagonal()
+
+
+type Triangulation[P] = PlanarSubdivision[P, PolygonEdgeType, PointLocationResult]
+
+
+def constructSubdivision(
+    edges: T.Any$[],
+    diagonals: T.Any$[],
+) -> PlanarSubdivision[T.Any, PolygonEdgeType, PointLocationResult]:
+    """
+    constructSubdivision :: (Fractional r, Ord r) => [LineSegment 2 p r] -> [LineSegment 2 p r] -> PlanarSubdivision s p PolygonEdgeType PolygonFaceData r
+    -- from a polygon's edges, which have its inside to their left, and its diagonals
+    """
+    sides = list(edges)
+    found: T.Any = fromSegments(
+        [*(Ext(s, Original()) for s in sides), *(Ext(s, Diagonal()) for s in diagonals)]
+    )
+    return found._replace(
+        vertexData=tuple(extras[0] for extras in found.vertexData),
+        faceData=polygonFaceData(len(sides), found),
+    )
+
+
+def chords(points: T.Any[], pairs: (int; int)$[]) -> T.List[T.Any] = [
+    ClosedLineSegment(points[i], points[j]) for i, j in pairs
+]
+
+
+def atPlaces(polygon: Polygon[T.Any]) -> T.Mapping[T.Any, T.Any] =
+    """
+    A polygon's points, by their places, without what's extra about them.
+    """
+    frozendict({coreOf(p): p for p in polygonVertices(polygon)})
+
+
+__all__ = [
+    "atPlaces",
+    "chords",
+    "constructSubdivision",
+    "Diagonal",
+    "Original",
+    "PolygonEdgeType",
+    "Triangulation",
+]

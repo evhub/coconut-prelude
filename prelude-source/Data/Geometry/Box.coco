@@ -1,0 +1,433 @@
+"""
+Data.Geometry.Box: axis-aligned boxes, in any dimension, and rectangles.
+
+    boundingBoxList([Point2(3, 1), Point2(1, 5), Point2(2, 2)])
+    # Box(Point2(1, 1), Point2(3, 5))
+    Point2(0, 0) `inBox` Box(Point2(-1, -1), Point2(1, 1))
+    # True
+    horizontalLine(1) `intersect` Box(Point2(0, 0), Point2(2, 2))
+    # ClosedLineSegment(Point2(0, 1), Point2(2, 1))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.foldable import toList
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf, overCore
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Directions import (
+    CardinalDirection,
+    East,
+    North,
+    South,
+    West,
+)
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    Straight,
+    clippedTo,
+)
+from prelude.Data.Geometry.Point import Point, Point2, point
+from prelude.Data.Geometry.Vector import quotient, vectorFromList
+from prelude.Data.Intersection import NoIntersection
+from prelude.Data.Range import ClosedRange, Range
+
+
+@deriving(Ord)
+data Box[P](minPoint: P, maxPoint: P):
+    """
+    data Box d p r = Box { _minP :: CWMin (Point d r) :+ p, _maxP :: CWMax (Point d r) :+ p }
+    -- a box, from its lowest and highest corners
+    """
+
+    def __mappend__(self, other: Box[T.Any]) -> Box[T.Any] = _around(
+        map(coreOf, [*_corners(self), *_corners(other)])
+    )
+
+    def __pmap__(self, func: T.Any -> T.Any) -> Box[T.Any] = Box(
+        overCore(func, self.minPoint), overCore(func, self.maxPoint)
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = _corners(self)
+
+    def __closestTo__(self, q: T.Any) -> T.Any = point(
+        *(
+            max(low, min(high, x))
+            for low, x, high in zip(*map(._coords(), (_low(self), q, _high(self))))
+        )
+    )
+
+    def sides(self) -> T.List[(T.Any; T.Any)]:
+        """A point and a vector to the inside for each side."""
+        size = len(_low(self)._coords())
+        return [
+            (corner, vectorFromList([sign if i == j else 0 for j in range(size)]))
+            for corner, sign in ((_low(self), 1), (_high(self), -1))
+            for i in range(size)
+        ]
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        (other if inBox(other, self) else NoIntersection())
+        if other `isinstance` Point
+        else _commonBox(self, other)
+        if other `isinstance` Box
+        else clippedTo(other, self.sides())
+        if other `isinstance` Straight
+        else None
+    )
+
+    def __intersectBoundary__(self, other: T.Any) -> T.Any = onSides(
+        other, self.sides(), (p => inBox(p, self) and not insideBox(p, self))
+    )
+
+
+Rectangle = Box
+
+
+def _low(b: Box[T.Any]) -> T.Any = coreOf(b.minPoint)
+
+
+def _high(b: Box[T.Any]) -> T.Any = coreOf(b.maxPoint)
+
+
+def _corners(b: Box[T.Any]) -> T.List[T.Any] = [b.minPoint, b.maxPoint]
+
+
+def _around(points: T.Any$[]) -> Box[T.Any] =
+    Box(point(*map(min, *coords)), point(*map(max, *coords))) where:
+        given = [p._coords() for p in points]
+        coords = given if len(given) > 1 else given * 2
+
+
+def _commonBox(a: Box[T.Any], b: Box[T.Any]) -> T.Any = (
+    Box(low, high)
+    if all(x <= y for x, y in zip(low._coords(), high._coords()))
+    else NoIntersection()
+) where:
+    low = point(*map(max, _low(a)._coords(), _low(b)._coords()))
+    high = point(*map(min, _high(a)._coords(), _high(b)._coords()))
+
+
+def onSides(x: T.Any, sides: (T.Any; T.Any)$[], onBoundary: T.Any -> bool) -> T.Any:
+    """
+    What something and the boundary of something convex have in common: nothing, a point, a
+    pair of them, or a line segment along one of its sides.
+    """
+    if x `isinstance` Point:
+        return x if onBoundary(x) else NoIntersection()
+    found = clippedTo(x, sides)
+    if not found `isinstance` LineSegment:
+        return found
+    ends = [
+        coreOf(p)
+        for p in (found.start, found.end)
+        if onBoundary(coreOf(p)) and found.__span__().has(int(p is found.end))
+    ]
+    return (
+        found
+        if onBoundary(found.__span__().at(quotient(1, 2)))
+        else NoIntersection()
+        if not ends
+        else ends[0]
+        if len(ends) == 1
+        else tuple(ends)
+    )
+
+
+def grow(x: T.Any, b: Box[T.Any]) -> Box[T.Any] =
+    """
+    grow :: (Num r, Arity d) => r -> Box d p r -> Box d p r
+    -- a box that goes that much further in every direction
+    """
+    Box(
+        overCore((p => point(*(a - x for a in p._coords()))), b.minPoint),
+        overCore((p => point(*(a + x for a in p._coords()))), b.maxPoint),
+    )
+
+
+def fromExtent(ranges: Range[T.Any]$[]) -> Box[T.Any] =
+    """
+    fromExtent :: Arity d => Vector d (Range r) -> Box d () r
+    """
+    Box(point(*(r.lower.x for r in given)), point(*(r.upper.x for r in given))) where:
+        given = list(toList(ranges))
+
+
+def fromCenter(center: T.Any, sizes: T.Any) -> Box[T.Any] =
+    """
+    fromCenter :: (Arity d, Fractional r) => Point d r -> Vector d r -> Box d () r
+    -- a box with its center at a point, and a size in each direction
+    """
+    Box(
+        point(*(x - w for x, w in zip(coords, halves))),
+        point(*(x + w for x, w in zip(coords, halves))),
+    ) where:
+        coords = coreOf(center)._coords()
+        halves = [quotient(w, 2) for w in toList(sizes)]
+
+
+def centerPoint(b: Box[T.Any]) -> T.Any =
+    """
+    centerPoint :: (Arity d, Fractional r) => Box d p r -> Point d r
+    """
+    point(*(quotient(x + y, 2) for x, y in zip(_low(b)._coords(), _high(b)._coords())))
+
+
+def minPoint(b: Box[T.Any]) -> T.Any =
+    """
+    minPoint :: Box d p r -> Point d r :+ p
+    """
+    b.minPoint
+
+
+def maxPoint(b: Box[T.Any]) -> T.Any =
+    """
+    maxPoint :: Box d p r -> Point d r :+ p
+    """
+    b.maxPoint
+
+
+def inBox(p: T.Any, b: Box[T.Any]) -> bool =
+    """
+    inBox :: (Arity d, Ord r) => Point d r -> Box d p r -> Bool
+    -- whether a point is in a box, or on its boundary
+    """
+    all(
+        low <= x <= high
+        for low, x, high in zip(*map(._coords(), (_low(b), coreOf(p), _high(b))))
+    )
+
+
+def insideBox(p: T.Any, b: Box[T.Any]) -> bool =
+    """
+    insideBox :: (Arity d, Ord r) => Point d r -> Box d p r -> Bool
+    -- whether a point is in a box, and not on its boundary
+    """
+    all(
+        low < x < high
+        for low, x, high in zip(*map(._coords(), (_low(b), coreOf(p), _high(b))))
+    )
+
+
+def inBox_(p: T.Any, b: Box[T.Any]) -> PointLocationResult =
+    """
+    inBox' :: (Arity d, Ord r) => Point d r -> Box d p r -> PointLocationResult
+    """
+    Inside() if insideBox(p, b) else OnBoundary() if inBox(p, b) else Outside()
+
+
+def extent(b: Box[T.Any]) -> T.Any =
+    """
+    extent :: Arity d => Box d p r -> Vector d (Range r)
+    -- the box's range in each direction
+    """
+    vectorFromList(map(ClosedRange, _low(b)._coords(), _high(b)._coords()))
+
+
+def size(b: Box[T.Any]) -> T.Any =
+    """
+    size :: (Arity d, Num r) => Box d p r -> Vector d r
+    """
+    _high(b) - _low(b)
+
+
+def widthIn(i: int, b: Box[T.Any]) -> T.Any =
+    """
+    widthIn :: Num r => Box d p r -> r
+    -- the size in the ith direction, counted from 1
+    """
+    _high(b)._coords()[i - 1] - _low(b)._coords()[i - 1]
+
+
+def widthIn_(i: int, b: Box[T.Any]) -> Maybe[T.Any] =
+    """
+    widthIn' :: (Arity d, Num r) => Int -> Box d p r -> Maybe r
+    """
+    Just(widthIn(i, b)) if 1 <= i <= len(_low(b)._coords()) else nothing
+
+
+def width(b: Box[T.Any]) -> T.Any =
+    """
+    width :: Num r => Rectangle p r -> r
+    """
+    widthIn(1, b)
+
+
+def height(b: Box[T.Any]) -> T.Any =
+    """
+    height :: Num r => Rectangle p r -> r
+    """
+    widthIn(2, b)
+
+
+def boundingBox(x: T.Any) -> Box[T.Any] =
+    """
+    boundingBox :: (IsBoxable g, Ord (NumType g)) => g -> Box (Dimension g) () (NumType g)
+    -- the smallest box that something is in, by its `__boundingPoints__` (any things whose
+    -- boxes make up its box)
+    """
+    (
+        Box(shape, shape) if shape `isinstance` Point
+        else Box(
+            coreOf(shape.minPoint), coreOf(shape.maxPoint)
+        ) if shape `isinstance` Box
+        else boundingBoxList(shape.__boundingPoints__())
+    ) where:
+        shape = coreOf(x)
+
+
+def boundingBoxList(xs: T.Any$[]) -> Box[T.Any] =
+    """
+    boundingBoxList :: (IsBoxable g, Foldable1 c, Ord (NumType g), Arity (Dimension g)) => c g -> Box (Dimension g) () (NumType g)
+    """
+    _around(p for x in xs for p in _corners(boundingBox(x)))
+
+
+@deriving(Ord)
+data Corners[A](northWest: A, northEast: A, southEast: A, southWest: A):
+    """
+    data Corners a = Corners { _northWest :: a, _northEast :: a, _southEast :: a, _southWest :: a }
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Corners[B] = Corners(
+        func(self.northWest),
+        func(self.northEast),
+        func(self.southEast),
+        func(self.southWest),
+    )
+
+
+@deriving(Ord)
+data Sides[A](north: A, east: A, south: A, west: A):
+    """
+    data Sides a = Sides { _north :: a, _east :: a, _south :: a, _west :: a }
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Sides[B] = Sides(
+        func(self.north), func(self.east), func(self.south), func(self.west)
+    )
+
+
+def corners(r: Box[T.Any]) -> Corners[T.Any] =
+    """
+    corners :: Num r => Rectangle p r -> Corners (Point 2 r :+ p)
+    -- those at the top have what's extra about the highest point, if anything is
+    """
+    Corners(
+        overCore((p => Point2(_low(r).x, p.y)), r.maxPoint),
+        r.maxPoint,
+        overCore((p => Point2(_high(r).x, p.y)), r.minPoint),
+        r.minPoint,
+    )
+
+
+case def cornersInDirection[A]:
+    type(d: CardinalDirection, c: Corners[A]) -> (A; A)
+    case(North(), c) =
+        """
+        cornersInDirection :: CardinalDirection -> Corners p -> Two p
+        -- the corners of one side, in clockwise order
+        """
+        (c.northWest, c.northEast)
+    case(East(), c) = (c.northEast, c.southEast)
+    case(South(), c) = (c.southEast, c.southWest)
+    case(West(), c) = (c.southWest, c.northWest)
+
+
+sideDirections: Sides[CardinalDirection] = Sides(North(), East(), South(), West())
+
+
+def topSide(r: Box[T.Any]) -> LineSegment =
+    """
+    topSide :: Num r => Rectangle p r -> LineSegment 2 p r
+    -- from left to right
+    """
+    ClosedLineSegment(corners(r).northWest, corners(r).northEast)
+
+
+def bottomSide(r: Box[T.Any]) -> LineSegment =
+    """
+    bottomSide :: Num r => Rectangle p r -> LineSegment 2 p r
+    -- from left to right
+    """
+    ClosedLineSegment(corners(r).southWest, corners(r).southEast)
+
+
+def leftSide(r: Box[T.Any]) -> LineSegment =
+    """
+    leftSide :: Num r => Rectangle p r -> LineSegment 2 p r
+    -- from bottom to top
+    """
+    ClosedLineSegment(corners(r).southWest, corners(r).northWest)
+
+
+def rightSide(r: Box[T.Any]) -> LineSegment =
+    """
+    rightSide :: Num r => Rectangle p r -> LineSegment 2 p r
+    -- from bottom to top
+    """
+    ClosedLineSegment(corners(r).southEast, corners(r).northEast)
+
+
+def sides(r: Box[T.Any]) -> Sides[LineSegment] =
+    """
+    sides :: Num r => Rectangle p r -> Sides (LineSegment 2 p r)
+    -- clockwise all around it
+    """
+    Sides(
+        *(
+            ClosedLineSegment(a, b)
+            for a, b in (cornersInDirection(d, c) for d in sideDirections)
+        )
+    ) where:
+        c = corners(r)
+
+
+def sides_(r: Box[T.Any]) -> Sides[LineSegment] =
+    """
+    sides' :: Num r => Rectangle p r -> Sides (LineSegment 2 p r)
+    -- from left to right, and from bottom to top
+    """
+    Sides(topSide(r), rightSide(r), bottomSide(r), leftSide(r))
+
+
+__all__ = [
+    "bottomSide",
+    "boundingBox",
+    "boundingBoxList",
+    "Box",
+    "centerPoint",
+    "corners",
+    "Corners",
+    "cornersInDirection",
+    "extent",
+    "fromCenter",
+    "fromExtent",
+    "grow",
+    "height",
+    "inBox",
+    "inBox_",
+    "insideBox",
+    "leftSide",
+    "maxPoint",
+    "minPoint",
+    "onSides",
+    "Rectangle",
+    "rightSide",
+    "sideDirections",
+    "Sides",
+    "sides",
+    "sides_",
+    "size",
+    "topSide",
+    "width",
+    "widthIn",
+    "widthIn_",
+]

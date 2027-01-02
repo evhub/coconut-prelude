@@ -1,0 +1,538 @@
+"""
+Data.Geometry.PlanarSubdivision: what line segments divide the plane into.
+
+    square = [Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(0, 4)]
+    found = fromSegments(
+        ClosedLineSegment(p, q) for p, q in zip(square, [*square[1:], square[0]])
+    )
+    numFaces(found), outerFaceId(found)
+    # (2, FaceId(0))
+    area(internalFacePolygon(FaceId(1), found).core)
+    # 16
+
+The functions of prelude.Data.PlanarGraph say what's next to what in it. Its face 0 is the
+one around everything. Any other one has edges around it, but can have holes, in which other
+parts of the subdivision are. Haskell's PlaneGraph, for connected ones, and its
+PlanarSubdivision are the same type here.
+"""
+
+import typing as T
+
+import prelude.Data.PlanarGraph as _PlanarGraph
+from prelude.base.types import error, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Algorithms.Geometry.LineSegmentIntersection import cutSegments
+from prelude.Data.Ext import Ext, coreOf, extraOf
+from prelude.Data.Geometry.Boundary import Inside, Outside, PointLocationResult
+from prelude.Data.Geometry.Box import boundingBoxList, corners, grow
+from prelude.Data.Geometry.LineSegment import ClosedLineSegment
+from prelude.Data.Geometry.Point import Point2, sortAround, sortAroundWith
+from prelude.Data.Geometry.Polygon.Core import (
+    MultiPolygon,
+    Polygon,
+    SimplePolygon,
+    toClockwiseOrder,
+    toCounterClockWiseOrder,
+)
+from prelude.Data.Geometry.Vector import Vector2
+from prelude.Data.Geometry.VerticalRayShooting import (
+    VerticalRayShootingStructure,
+    heightAt,
+    segmentAbove,
+    verticalRayShootingStructure,
+)
+from prelude.Data.PlanarGraph import *  # NOQA (re-exported)
+from prelude.Data.PlanarGraph import orbits
+
+
+data PlanarSubdivision[V, E, F](
+    embedding: Embedding,
+    locations: T.Tuple[T.Any, ...],
+    vertexData: T.Tuple[V, ...],
+    dartData: T.Mapping[Dart, E],
+    faceData: T.Tuple[F, ...],
+):
+    """
+    data PlanarSubdivision s v e f r
+    """
+
+    def __pmap__(
+        self,
+        func: T.Any -> T.Any,
+    ) -> PlanarSubdivision[V, E, F] = self._replace(
+        locations=tuple(map(func, self.locations))
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = self.locations
+
+
+# Making them.
+
+
+def fromSegments(
+    segments: T.Any$[],
+) -> PlanarSubdivision[T.Tuple[T.Any, ...], T.Any, (;)]:
+    """
+    fromConnectedSegments :: (Ord r, Num r) => [LineSegment 2 p r :+ e] -> PlanarSubdivision s (NonEmpty p) e () r
+    -- from line segments that only meet at their ends, which needn't be connected. A
+    -- vertex's data is everything extra about the ends that are there, and the vertices are
+    -- in order from left to right. The i-th segment is Dart(i)
+    """
+    given = list(segments)
+    ends = [(coreOf(s).start, coreOf(s).end) for s in given]
+    extras = collectby(coreOf, [p for pair in ends for p in pair], extraOf)
+    points = tuple(sorted(extras))
+    leaving = collectby(
+        .[0],
+        [
+            pair
+            for i, (p, q) in enumerate(ends)
+            for pair in (
+                (coreOf(p), Ext(coreOf(q), Dart(i))),
+                (coreOf(q), Ext(coreOf(p), Dart(i, -1))),
+            )
+        ],
+        .[1],
+    )
+    around = tuple(tuple(e.extra for e in sortAround(p, leaving[p])) for p in points)
+    embedded = embedding(around, _faces(ends, points, around))
+    return PlanarSubdivision(
+        embedded,
+        points,
+        tuple(tuple(extras[p]) for p in points),
+        frozendict(
+            {d: extraOf(s) for i, s in enumerate(given) for d in (Dart(i), Dart(i, -1))}
+        ),
+        ((),) * len(embedded.faceCycles),
+    )
+
+
+def fromCrossingSegments(
+    segments: T.Any$[],
+) -> PlanarSubdivision[T.Tuple[T.Any, ...], T.List[T.Any], (;)] =
+    """
+    What any line segments divide the plane into, which can also cross each other, or go
+    along each other. An edge's data is the segments that it's a part of.
+    """
+    fromSegments(cutSegments(segments))
+
+
+def fromConnectedSegments(
+    segments: T.Any$[],
+) -> PlanarSubdivision[T.Tuple[T.Any, ...], T.Any, (;)] =
+    """
+    fromConnectedSegments :: (Ord r, Num r) => [LineSegment 2 p r :+ e] -> PlanarSubdivision s (NonEmpty p) e () r
+    -- the same as fromSegments
+    """
+    fromSegments(segments)
+
+
+def _faces(
+    ends: T.List[(T.Any; T.Any)],
+    points: T.Tuple[T.Any, ...],
+    around: T.Tuple[Cycle, ...],
+) -> T.Tuple[T.Tuple[Cycle, ...], ...]:
+    """
+    The cycles around each face, by finding the face that each part of the subdivision is in.
+    """
+    tails = {d: points[v] for v, ds in enumerate(around) for d in ds}
+    cycles = orbits(around)
+    # Cycles go around a face clockwise, and around a part of the subdivision the other way.
+    inner = [ds for ds in cycles if _doubleArea(ds, tails) < 0]
+    outer = [ds for ds in cycles if _doubleArea(ds, tails) >= 0]
+    cycleOf = {d: i for i, ds in enumerate(inner) for d in ds}
+    partOf = {d: i for i, ds in enumerate(outer) for d in ds}
+    rays = verticalRayShootingStructure(
+        Ext(ClosedLineSegment(*s), i) for i, s in enumerate(ends)
+    ) if len(outer) > 1 else None
+    places = {p: v for v, p in enumerate(points)}
+    above = [
+        None
+        if rays is None
+        else dartAboveIn(
+            max((tails[d] for d in ds), key=(p => (p.y, p.x))),
+            rays,
+            p => [Ext(tails[twin(d)], d) for d in around[places[p]]],
+        )
+        for ds in outer
+    ]
+
+    # Each part's first vertex is below the one that it's in, if that's another one's hole.
+    def faceOf(d: Dart?) -> int = (
+        0 if d is None else cycleOf[d] + 1 if d in cycleOf else faceOf(above[partOf[d]])
+    )
+
+    holes = collectby(.[0], [(faceOf(d), ds) for d, ds in zip(above, outer)], .[1])
+    return tuple(
+        (*([] if i == 0 else [inner[i - 1]]), *holes.get(i, []))
+        for i in range(len(inner) + 1)
+    )
+
+
+def _doubleArea(ds: Cycle, tails: T.Mapping[Dart, T.Any]) -> T.Any = sum(
+    p.x * q.y - p.y * q.x for d in ds for p, q in [(tails[d], tails[twin(d)])]
+)
+
+
+def dartAboveIn(
+    p: T.Any,
+    rays: VerticalRayShootingStructure,
+    leaving: T.Any -> T.List[T.Any],
+) -> Dart?:
+    """
+    A dart whose right face is directly above a point, from a structure of the segments with
+    the numbers of their edges, and the darts that leave a vertex, as what's extra about the
+    places where they go to.
+    """
+    found: T.Any = segmentAbove(p, rays)
+    if found == nothing:
+        return None
+    s = found.x.core
+    ends = [coreOf(s.start), coreOf(s.end)]
+    at = Point2(p.x, heightAt(p.x, min(ends), max(ends)))
+    return (
+        twin(sortAroundWith(Vector2(0, -1), at, leaving(at))[-1].extra)
+        if at in ends
+        else Dart(found.x.extra, 1 if ends[0].x < ends[1].x else -1)
+    )
+
+
+case def _rings:
+    """A polygon's boundaries, all of which have its inside to their left."""
+    type(polygon: Polygon[T.Any]) -> T.List[Polygon[T.Any]]
+    case(SimplePolygon(_) as p) = [toCounterClockWiseOrder(p)]
+    case(MultiPolygon(p, holes)) = [
+        toCounterClockWiseOrder(p), *(toClockwiseOrder(h) for h in holes)
+    ]
+
+
+def fromPolygons(
+    outside: T.Any,
+    polygons: T.Any$[],
+) -> PlanarSubdivision[T.Any, (;), T.Any]:
+    """
+    fromPolygons :: (Ord r, Num r) => f -> NonEmpty (Polygon t p r :+ f) -> PlanarSubdivision s p () f r
+    -- from disjoint polygons, with each one's extra as the data of its face, and the given
+    -- data for the rest. A polygon can be in another one's hole
+    """
+    given = [
+        Ext(s, extraOf(p)) for p in polygons for ring in _rings(coreOf(p))
+        for s in ring.edges()
+    ]
+    found = fromSegments(given)
+    inside = {leftFace(Dart(i), found): s.extra for i, s in enumerate(given)}
+    return found._replace(
+        vertexData=tuple(extras[0] for extras in found.vertexData),
+        dartData=frozendict({d: () for d in found.dartData}),
+        faceData=tuple(inside.get(f, outside) for f in faceIds(found)),
+    )
+
+
+def fromPolygon(
+    polygon: Polygon[T.Any],
+    inside: T.Any,
+    outside: T.Any,
+) -> PlanarSubdivision[T.Any, (;), T.Any] =
+    """
+    fromPolygon :: (Ord r, Num r) => Polygon t p r -> f -> f -> PlanarSubdivision s p () f r
+    -- with the data for its inside, and for the outside
+    """
+    fromPolygons(outside, [Ext(polygon, inside)])
+
+
+def fromSimplePolygon(
+    polygon: Polygon[T.Any],
+    inside: T.Any,
+    outside: T.Any,
+) -> PlanarSubdivision[T.Any, (;), T.Any] =
+    """
+    fromSimplePolygon :: (Ord r, Num r) => SimplePolygon p r -> f -> f -> PlanarSubdivision s p () f r
+    """
+    fromPolygon(polygon, inside, outside)
+
+
+def polygonFaceData(
+    n: int,
+    found: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> T.Tuple[PointLocationResult, ...]:
+    """
+    Which of a subdivision's faces are inside of a polygon, where its first n edges are the
+    polygon's, which have the inside to their left, and the others are diagonals.
+    """
+    inside = {
+        leftFace(d, found) for d in dartIds(found) if isPositive(d) or d.arc >= n
+    }
+    return tuple(Inside() if f in inside else Outside() for f in faceIds(found))
+
+
+# What's in them.
+
+
+def numComponents(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> int =
+    """
+    numComponents :: PlanarSubdivision s v e f r -> Int
+    -- how many parts it has that aren't connected
+    """
+    sum(len(cycles) - (i > 0) for i, cycles in enumerate(g.embedding.faceCycles))
+
+
+def vertices(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.List[(VertexId; T.Any)] =
+    """
+    vertices :: PlanarSubdivision s v e f r -> Vector (VertexId' s, VertexData r v)
+    -- with their places, and their data as what's extra about those
+    """
+    [(v, Ext(p, x)) for v, p, x in zip(vertexIds(g), g.locations, g.vertexData)]
+
+
+def locationOf(v: VertexId) -> T.Any =
+    """
+    locationOf :: VertexId' s -> Lens' (PlanarSubdivision s v e f r) (Point 2 r)
+    """
+    lens(
+        g => g.locations[v.unVertexId],
+        (g, p) => g._replace(
+            locations=tuple(
+                p if i == v.unVertexId else q for i, q in enumerate(g.locations)
+            )
+        ),
+    )
+
+
+def _placed(v: VertexId, g: T.Any) -> T.Any = Ext(
+    g.locations[v.unVertexId], g.vertexData[v.unVertexId]
+)
+
+
+def edgeSegment(d: Dart, g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.Any =
+    """
+    edgeSegment :: Dart s -> PlanarSubdivision s v e f r -> LineSegment 2 v r :+ e
+    """
+    Ext(
+        ClosedLineSegment(_placed(tailOf(d, g), g), _placed(headOf(d, g), g)),
+        g.dartData[d],
+    )
+
+
+def edgeSegments(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.List[(Dart; T.Any)] =
+    """
+    edgeSegments :: PlanarSubdivision s v e f r -> Vector (Dart s, LineSegment 2 v r :+ e)
+    """
+    [(d, edgeSegment(d, g)) for d in edgeIds(g)]
+
+
+def outerFaceId(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> FaceId =
+    """
+    outerFaceId :: PlanarSubdivision s v e f r -> FaceId' s
+    """
+    FaceId(0)
+
+
+def internalFaceIds(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.List[FaceId] =
+    """
+    internalFaces' :: PlanarSubdivision s v e f r -> Vector (FaceId' s)
+    """
+    faceIds(g)[1:]
+
+
+def internalFaces(
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> T.List[(FaceId; T.Any)] =
+    """
+    internalFaces :: PlanarSubdivision s v e f r -> Vector (FaceId' s, FaceData (Dart s) f)
+    """
+    faces(g)[1:]
+
+
+def outerBoundaryDarts(
+    f: FaceId,
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> T.List[Dart] =
+    """
+    outerBoundaryDarts :: FaceId' s -> PlanarSubdivision s v e f r -> Vector (Dart s)
+    -- the darts around a face, without those around its holes
+    """
+    boundary(f, g)
+
+
+def holesOf(f: FaceId, g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.List[Dart] =
+    """
+    holesOf :: FaceId' s -> PlanarSubdivision s v e f r -> Seq (Dart s)
+    -- a dart of each of a face's holes, which has the face to its right (in Haskell, it's
+    -- to its left). The outer face's holes are all that isn't in another face
+    """
+    [ds[0] for ds in _holes(f, g)]
+
+
+def _holes(f: FaceId, g: T.Any) -> T.Tuple[Cycle, ...]:
+    """The cycles around the holes of a face."""
+    cycles = g.embedding.faceCycles[f.unFaceId]
+    return cycles if f == FaceId(0) else cycles[1:]
+
+
+def _polygonOf(ds: T.List[Dart], g: T.Any) -> Polygon[T.Any] = SimplePolygon(
+    [_placed(tailOf(d, g), g) for d in ds]
+)
+
+
+def faceBoundary(f: FaceId, g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.Any =
+    """
+    faceBoundary :: FaceId' s -> PlanarSubdivision s v e f r -> SimplePolygon v r :+ f
+    -- of a face that isn't the outer one, in counterclockwise order
+    """
+    (
+        error("faceBoundary: the outer face")
+        if f == FaceId(0)
+        else Ext(_polygonOf(boundary(f, g)[::-1], g), g.faceData[f.unFaceId])
+    )
+
+
+def internalFacePolygon(f: FaceId, g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.Any:
+    """
+    internalFacePolygon :: FaceId' s -> PlanarSubdivision s v e f r -> SomePolygon v r :+ f
+    -- a face as a polygon, whose holes are those that have an inside
+    """
+    outer = faceBoundary(f, g)
+    holes = _holePolygons(f, g)
+    return Ext(MultiPolygon(outer.core, holes), outer.extra) if holes else outer
+
+
+def _holePolygons(f: FaceId, g: T.Any) -> T.List[Polygon[T.Any]] = [
+    _polygonOf(list(ds)[::-1], g) for ds in _holes(f, g) if len(ds) > 2
+    if (
+        _doubleArea(
+            ds,
+            {d: g.locations[tailOf(d, g).unVertexId] for e in ds for d in (e, twin(e))},
+        )
+        > 0
+    )
+]
+
+
+def outerFacePolygon(g: PlanarSubdivision[T.Any, T.Any, T.Any]) -> T.Any =
+    """
+    outerFacePolygon :: (Num r, Ord r) => PlanarSubdivision s v e f r -> MultiPolygon (Maybe v) r :+ f
+    -- a rectangle around the whole subdivision, in which that's a hole
+    """
+    outerFacePolygonIn(SimplePolygon(list(around)[::-1]), g) where:
+        around = corners(grow(1, boundingBoxList(g.locations)))
+
+
+def outerFacePolygonIn(
+    outer: Polygon[T.Any],
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> T.Any =
+    """
+    outerFacePolygon' :: SimplePolygon v' r -> PlanarSubdivision s v e f r -> MultiPolygon (Either v' v) r :+ f
+    -- what's outside of the subdivision, but inside of a polygon that's large enough
+    """
+    Ext(MultiPolygon(outer, _holePolygons(FaceId(0), g)), g.faceData[0])
+
+
+def internalFacePolygons(
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> T.List[(FaceId; T.Any)] =
+    """
+    internalFacePolygons :: PlanarSubdivision s v e f r -> Vector (FaceId' s, SomePolygon v r :+ f)
+    """
+    [(f, internalFacePolygon(f, g)) for f in internalFaceIds(g)]
+
+
+def facePolygons(
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+) -> ((FaceId; T.Any); T.List[(FaceId; T.Any)]) =
+    """
+    facePolygons :: (Num r, Ord r) => PlanarSubdivision s v e f r -> ((FaceId' s, MultiPolygon (Maybe v) r :+ f), Vector (FaceId' s, SomePolygon v r :+ f))
+    -- the outer face's, and the others'
+    """
+    ((FaceId(0), outerFacePolygon(g)), internalFacePolygons(g))
+
+
+# What two things have in common.
+
+
+case def incidences:
+    type(
+        g: T.Any,
+        x: VertexId | FaceId | Dart,
+    ) -> T.List[VertexId | FaceId | Dart]
+    case(g, v `isinstance` VertexId):
+        """
+        incidences :: Incident s a b => PlanarSubdivision s v e f r -> a -> [b]
+        -- everything that's next to a vertex, a dart, or a face
+        """
+        ds = outgoingEdges(v, g)
+        return [*ds, *dict.fromkeys(rightFace(d, g) for d in ds)]
+    case(g, d `isinstance` Dart) = [*endPoints(d, g), leftFace(d, g), rightFace(d, g)]
+    case(g, FaceId(f)):
+        ds = [d for cycle_ in g.embedding.faceCycles[f] for d in cycle_]
+        return [*ds, *dict.fromkeys(tailOf(d, g) for d in ds)]
+
+
+def commonVertices(
+    g: T.Any,
+    x: VertexId | FaceId | Dart,
+    y: VertexId | FaceId | Dart,
+) -> T.List[VertexId] =
+    """
+    commonVertices :: (Incident s a (VertexId' s), Incident s b (VertexId' s)) => PlanarSubdivision s v e f r -> a -> b -> [VertexId' s]
+    """
+    [v for v in incidences(g, x) if v `isinstance` VertexId and v in incidences(g, y)]
+
+
+def commonDarts(
+    g: T.Any,
+    x: VertexId | FaceId | Dart,
+    y: VertexId | FaceId | Dart,
+) -> T.List[Dart] =
+    """
+    commonDarts :: (Incident s a (Dart s), Incident s b (Dart s)) => PlanarSubdivision s v e f r -> a -> b -> [Dart s]
+    """
+    [
+        d for d in incidences(g, x)
+        if d `isinstance` Dart and {d, twin(d)} & set(incidences(g, y))
+    ]
+
+
+def commonFaces(
+    g: T.Any,
+    x: VertexId | FaceId | Dart,
+    y: VertexId | FaceId | Dart,
+) -> T.List[FaceId] =
+    """
+    commonFaces :: (Incident s a (FaceId' s), Incident s b (FaceId' s)) => PlanarSubdivision s v e f r -> a -> b -> [FaceId' s]
+    """
+    [f for f in incidences(g, x) if f `isinstance` FaceId and f in incidences(g, y)]
+
+
+__all__ = [
+    "commonDarts",
+    "commonFaces",
+    "commonVertices",
+    "dartAboveIn",
+    "edgeSegment",
+    "edgeSegments",
+    "faceBoundary",
+    "facePolygons",
+    "fromConnectedSegments",
+    "fromCrossingSegments",
+    "fromPolygon",
+    "fromPolygons",
+    "fromSegments",
+    "fromSimplePolygon",
+    "holesOf",
+    "incidences",
+    "internalFaceIds",
+    "internalFacePolygon",
+    "internalFacePolygons",
+    "internalFaces",
+    "locationOf",
+    "numComponents",
+    "outerBoundaryDarts",
+    "outerFaceId",
+    "outerFacePolygon",
+    "outerFacePolygonIn",
+    "PlanarSubdivision",
+    "polygonFaceData",
+    "vertices",
+]
+__all__.extend(_PlanarGraph.__all__)  # NOQA (re-exported)

@@ -1,0 +1,280 @@
+"""
+Algorithms.Geometry.LineSegmentIntersection: every point where line segments meet.
+
+    found = intersections(
+        [
+            ClosedLineSegment(Point2(0, 0), Point2(4, 4)),
+            ClosedLineSegment(Point2(0, 4), Point2(4, 0)),
+            ClosedLineSegment(Point2(2, 2), Point2(2, 9)),
+        ]
+    )
+    list(found)
+    # [Point2(2, 2)]
+    len(found[Point2(2, 2)].interiorTo), len(found[Point2(2, 2)].startPointOf)
+    # (2, 1)
+
+It's Bentley and Ottmann's algorithm, where a line goes over all of the segments from left
+to right, and only ever compares those that are next to each other along it. Any of them can
+be vertical, overlap, or meet in the same point, as long as their coordinates are exact.
+"""
+
+import typing as T
+from bisect import bisect_left
+from functools import cmp_to_key
+
+
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    common,
+    firstWhere,
+    isOn,
+)
+from prelude.Data.Geometry.Point import Point, turn
+from prelude.Data.Range import Closed
+
+
+data Associated[S](
+    startPointOf: T.Tuple[S, ...],
+    endPointOf: T.Tuple[S, ...],
+    interiorTo: T.Tuple[S, ...],
+):
+    """
+    data Associated p r e = Associated { _startPointOf :: Set (AroundEnd (LineSegment 2 p r :+ e)), _endPointOf :: Set (AroundStart (LineSegment 2 p r :+ e)), _interiorTo :: Set (AroundIntersection (LineSegment 2 p r :+ e)) }
+    -- the line segments that start at a point, that end there, and that go through it
+    """
+
+    def __mappend__(self, other: Associated[T.Any]) -> Associated[T.Any] = Associated(
+        *(
+            (*xs, *(y for y in ys if y not in xs))
+            for xs, ys in zip(tuple(self), tuple(other))
+        )
+    )
+
+
+type Intersections = T.Mapping[Point[T.Any], Associated[T.Any]]
+
+
+def isInteriorIntersection(found: Associated[T.Any]) -> bool =
+    """
+    isInteriorIntersection :: Associated p r e -> Bool
+    """
+    len(found.interiorTo) > 0
+
+
+def mkAssociated(p: T.Any, segments: T.Any$[]) -> Associated[T.Any]:
+    """
+    mkAssociated :: (Ord r, Fractional r) => Point 2 r -> LineSegment 2 p r :+ e -> Associated p r e
+    """
+    given = [
+        (s, coreOf(coreOf(s).start) == p, coreOf(coreOf(s).end) == p) for s in segments
+    ]
+    return Associated(
+        tuple(s for s, starts, _ in given if starts),
+        tuple(s for s, starts, ends in given if ends and not starts),
+        tuple(s for s, starts, ends in given if not ends and not starts),
+    )
+
+
+# A segment, as the sweep needs it: its left end, its right end, and what was given.
+type _Seg = (T.Any; T.Any; T.Any)
+
+
+data _Sweep(status: T.Tuple[_Seg, ...], events: T.Tuple[T.Any, ...]):
+    """
+    Where a sweep is: the segments that its line goes through, from the lowest up, and the
+    points where something has yet to happen, in order.
+    """
+
+
+def _slopes(s: _Seg, t: _Seg) -> T.Any:
+    """Negative if s goes up less steeply than t, where vertical ones are the steepest."""
+    return (t[1].x - t[0].x) * (s[1].y - s[0].y) - (s[1].x - s[0].x) * (t[1].y - t[0].y)
+
+
+def _bySlope(segments: T.Any$[]) -> T.List[_Seg] = sorted(
+    segments, key=cmp_to_key((s, t) => _slopes(s, t))
+)
+
+
+def _isBelow(p: T.Any, s: _Seg) -> bool = turn(s[0], s[1], p) > 0
+
+
+def _contains(p: T.Any, s: _Seg) -> bool = turn(s[0], s[1], p) == 0
+
+
+def _next(p: T.Any, neighbors: (_Seg?; _Seg?)) -> T.List[T.Any]:
+    """Where two neighbors meet, if that's after p."""
+    s, t = neighbors
+    if s is None or t is None:
+        return []
+    found = common(
+        LineSegment(Closed(s[0]), Closed(s[1])), LineSegment(Closed(t[0]), Closed(t[1]))
+    )
+    return [found] if found `isinstance` Point and found > p else []
+
+
+def _overlapping(segments: T.List[_Seg]) -> T.List[_Seg]:
+    """Those that are on the same line as one that's next to them."""
+    same = [_slopes(s, t) == 0 for s, t in zip(segments, segments[1:])]
+    return [
+        s for s, before, after in zip(segments, [False, *same], [*same, False])
+        if before or after
+    ]
+
+
+case def _step:
+    type(
+        starts: T.Mapping[T.Any, T.List[_Seg]],
+        sweep: _Sweep,
+    ) -> ((T.Any; T.List[T.Any]); _Sweep)?
+    case(_, _Sweep(_, ())) = None
+    case(starts, _Sweep(status, events)):
+        p = T.cast(T.Any, events)[0]
+        i = firstWhere(s => not _isBelow(p, s), status)
+        here = [*takewhile(_contains$(p), status[i:])]
+        before, after = status[:i], status[i + len(here) :]
+        starting = starts.get(p, [])
+        goingOn = _bySlope(s for s in [*here, *starting] if s[1] != p)
+        pairs = (
+            [(_last(before), goingOn[0]), (goingOn[-1], _first(after))]
+            if goingOn
+            else [(_last(before), _first(after))]
+        )
+        overlapping = {id(s) for s in _overlapping(goingOn)}
+        found = [
+            s[2]
+            for s in [*starting, *here]
+            if id(s) in overlapping or isOn(p, coreOf(s[2]))
+        ]
+        return (
+            (p, found),
+            _Sweep(
+                (*before, *goingOn, *after),
+                _inserted([q for pair in pairs for q in _next(p, pair)], events[1:]),
+            ),
+        )
+
+
+def _first(xs: T.Tuple[_Seg, ...]) -> _Seg? = xs[0] if xs else None
+
+
+def _last(xs: T.Tuple[_Seg, ...]) -> _Seg? = xs[-1] if xs else None
+
+
+case def _inserted:
+    type(new: T.List[T.Any], events: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]
+    case([], events) = events
+    case([p] + rest, events):
+        i = bisect_left(events, p)
+        return _inserted(
+            rest,
+            events if i < len(events) and events[i] == p else (
+                *events[:i],
+                p,
+                *events[i:],
+            ),
+        )
+
+
+def _meetings(segments: T.Any$[]) -> (T.Any; T.List[T.Any])$[]:
+    """
+    Every point where at least two segments meet, or start to overlap, with them, from left
+    to right.
+    """
+    given: T.List[_Seg] = [
+        (min(a, b), max(a, b), s)
+        for s in segments
+        for a, b in [(coreOf(coreOf(s).start), coreOf(coreOf(s).end))]
+    ]
+    starts = collectby(.[0], given)
+    events = tuple(sorted({p for s in given for p in s[:2]}))
+    return unfold(_step$(starts), _Sweep((), events)) |> filter$(
+        found => len(found[1]) > 1
+    )
+
+
+def intersections(segments: T.Any$[]) -> Intersections =
+    """
+    intersections :: (Ord r, Fractional r) => [LineSegment 2 p r :+ e] -> Intersections p r e
+    -- every point where at least two of the line segments meet, with those that do. Those
+    -- that overlap meet wherever one of them starts or ends
+    """
+    frozendict({p: mkAssociated(p, found) for p, found in _meetings(segments)})
+
+
+def interiorIntersections(segments: T.Any$[]) -> Intersections =
+    """
+    interiorIntersections :: (Ord r, Fractional r) => [LineSegment 2 p r :+ e] -> Intersections p r e
+    -- only the points that are inside at least one of the line segments
+    """
+    frozendict(
+        {p: found for p, found in intersections(segments).items() if found.interiorTo}
+    )
+
+
+def hasIntersections(segments: T.Any$[]) -> bool =
+    """
+    hasIntersections :: (Ord r, Num r) => [LineSegment 2 p r :+ e] -> Bool
+    -- whether any two of them meet, which stops at the first ones found
+    """
+    any(True for _ in _meetings(segments))
+
+
+def hasSelfIntersections(polygon: T.Any) -> bool =
+    """
+    hasSelfIntersections :: (Ord r, Fractional r) => Polygon t p r -> Bool
+    """
+    hasIntersections(polygon.edges())
+
+
+def cutSegments(segments: T.Any$[]) -> T.List[Ext[T.Any, T.Any]]:
+    """
+    The pieces that line segments are cut into where they meet, each of them once, from left
+    to right, with all of the segments that it's a part of. So the pieces only meet at their
+    ends, as prelude.Data.Geometry.PlanarSubdivision.fromSegments needs them.
+
+        cutSegments([ClosedLineSegment(Point2(0, 0), Point2(2, 0)),
+            ClosedLineSegment(Point2(1, 0), Point2(3, 0))]) |> map$(.core) |> list
+        # [ClosedLineSegment(Point2(0, 0), Point2(1, 0)),
+        #  ClosedLineSegment(Point2(1, 0), Point2(2, 0)),
+        #  ClosedLineSegment(Point2(2, 0), Point2(3, 0))]
+    """
+    given = list(segments)
+    places: T.Any = [(coreOf(coreOf(s).start), coreOf(coreOf(s).end)) for s in given]
+    ends = [(min(p, q), max(p, q)) for p, q in places]
+    numbered = [Ext(ClosedLineSegment(*pair), i) for i, pair in enumerate(ends)]
+    cuts = collectby(
+        .[0],
+        [
+            (s.extra, p)
+            for p, found in interiorIntersections(numbered).items()
+            for s in found.interiorTo
+        ],
+        .[1],
+    )
+    pieces = collectby(
+        .[0],
+        [
+            (piece, given[i])
+            for i, (a, b) in enumerate(ends)
+            for at in [[a, *sorted(T.cast(T.Any, cuts.get(i, []))), b]]
+            for piece in zip(at, at[1:])
+        ],
+        .[1],
+    )
+    return [Ext(ClosedLineSegment(*piece), pieces[piece]) for piece in sorted(pieces)]
+
+
+__all__ = [
+    "Associated",
+    "cutSegments",
+    "hasIntersections",
+    "hasSelfIntersections",
+    "interiorIntersections",
+    "Intersections",
+    "intersections",
+    "isInteriorIntersection",
+    "mkAssociated",
+]

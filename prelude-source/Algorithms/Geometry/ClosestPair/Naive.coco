@@ -1,0 +1,37 @@
+"""
+Algorithms.Geometry.ClosestPair.Naive: the closest two of some points in any dimension, by
+looking at every pair.
+"""
+
+import typing as T
+from itertools import combinations
+
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+
+
+type DistanceFunction = (T.Any, T.Any) -> T.Any
+
+
+def closestPair[P](points: P$[]) -> (P; P) =
+    """
+    closestPair :: (Ord r, Arity d, Num r) => LSeq 2 (Point d r :+ p) -> Two (Point d r :+ p)
+    """
+    closestPairWith(squaredEuclideanDist, points)[0]
+
+
+def closestPairWith[P](distance: DistanceFunction, points: P$[]) -> ((P; P); T.Any) =
+    """
+    closestPairWith :: Ord r => DistanceFunction (Point d r :+ p) -> LSeq 2 (Point d r :+ p) -> SP (Two (Point d r :+ p)) r
+    -- also with their distance
+    """
+    min(
+        (((p, q), distance(p, q)) for p, q in combinations(points, 2)),
+        key=.[1],
+    )
+
+
+__all__ = [
+    "DistanceFunction",
+    "closestPair",
+    "closestPairWith",
+]

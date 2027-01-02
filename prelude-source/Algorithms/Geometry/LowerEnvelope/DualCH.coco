@@ -1,0 +1,57 @@
+"""
+Algorithms.Geometry.LowerEnvelope.DualCH: which of some lines are the lowest anywhere, by way
+of the convex hull of their duals.
+
+    lines = [fromLinearFunction(1, 0), fromLinearFunction(-1, 4), fromLinearFunction(0, 9)]
+    lowerEnvelope(lines)
+    # [Line(Point2(0, 0), V2(1, 1)), Line(Point2(0, 4), V2(1, -1))]
+    vertices(lowerEnvelope(lines))[0].core
+    # Point2(2, 2)
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import upperHull_
+from prelude.Data.Ext import Ext, coreOf, extraOf
+from prelude.Data.Geometry.Duality import dualPoint_
+from prelude.Data.Intersection import intersect
+
+
+type Envelope[L] = T.List[L]
+
+
+def lowerEnvelope[L](lines: L$[]) -> Envelope[L] =
+    """
+    lowerEnvelope :: (Ord r, Fractional r) => NonEmpty (Line 2 r :+ a) -> Envelope a r
+    -- from left to right. None of the lines can be vertical
+    """
+    lowerEnvelopeWith(upperHull_, lines)
+
+
+def lowerEnvelopeWith[L](
+    hull: T.Any$[] -> T.List[T.Any],
+    lines: L$[],
+) -> Envelope[L] =
+    """
+    lowerEnvelopeWith :: (Fractional r, Ord r) => UpperHullAlgorithm (Line 2 r :+ a) r -> NonEmpty (Line 2 r :+ a) -> Envelope a r
+    """
+    [p.extra for p in reversed(hull([Ext(dualPoint_(coreOf(l)), l) for l in lines]))]
+
+
+def vertices(envelope: Envelope[T.Any]) -> T.List[Ext[T.Any, T.Any]] =
+    """
+    vertices :: (Ord r, Fractional r) => Envelope a r -> [Point 2 r :+ (a, a)]
+    -- the points where it changes from one line to another, with what's extra about both
+    """
+    [
+        Ext(coreOf(l) `intersect` coreOf(r), (extraOf(l), extraOf(r)))
+        for l, r in zip(envelope, envelope[1:])
+    ]
+
+
+__all__ = [
+    "Envelope",
+    "lowerEnvelope",
+    "lowerEnvelopeWith",
+    "vertices",
+]

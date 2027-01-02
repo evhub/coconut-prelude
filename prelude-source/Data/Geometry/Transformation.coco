@@ -1,0 +1,215 @@
+"""
+Data.Geometry.Transformation: moving, scaling, and turning things made from points.
+
+    translateBy(Vector2(1, 2), Point2(2, 3))
+    # Point2(3, 5)
+    scaleBy(Vector2(2, -1), ClosedLineSegment(Point2(1, 1), Point2(2, 3)))
+    # ClosedLineSegment(Point2(2, -1), Point2(4, -3))
+
+One of a number of dimensions that nothing says is for two, if it isn't told otherwise:
+uniformScaling(2, 3) is for three.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.num import cos, sin
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Matrix import Matrix, identityMatrix, inverse_, mult, multM
+from prelude.Data.Geometry.Point import pmap, point
+from prelude.Data.Geometry.Vector import quotient, vectorFromList
+from prelude.Linear.Internal import Vector
+
+
+operator |.|
+
+
+data Transformation(transformationMatrix: Matrix):
+    """
+    newtype Transformation d r = Transformation { _transformationMatrix :: Matrix (d + 1) (d + 1) r }
+    -- their monoid is |.|, which does the one on the right first
+    """
+
+    def __mappend__(self, other: Transformation) -> Transformation = self |.| other
+
+    def __mempty__(self) -> Transformation = identity(
+        len(self.transformationMatrix.rows) - 1
+    )
+
+    def __call__(self, x: T.Any) -> T.Any = transformBy(self, x)
+
+
+def (f: Transformation) |.| (g: Transformation) -> Transformation =
+    """
+    (|.|) :: (Num r, Arity (d + 1)) => Transformation d r -> Transformation d r -> Transformation d r
+    -- g, and then f
+    """
+    Transformation(multM(f.transformationMatrix, g.transformationMatrix))
+
+
+def identity(dimensions: int = 2) -> Transformation =
+    """
+    identity :: (Num r, Arity (d + 1)) => Transformation d r
+    """
+    Transformation(identityMatrix(dimensions + 1))
+
+
+def inverseOf(f: Transformation) -> Transformation =
+    """
+    inverseOf :: (Fractional r, Invertible (d + 1) r) => Transformation d r -> Transformation d r
+    """
+    Transformation(inverse_(f.transformationMatrix))
+
+
+case def _onPoint:
+    type(f: Transformation, p: T.Any) -> T.Any
+    case(f, p):
+        *xs, w = toList(mult(f.transformationMatrix, [*p._coords(), 1]))
+        return point(*(xs if w == 1 else [quotient(x, w) for x in xs]))
+
+
+case def transformBy:
+    type(f: Transformation, x: T.Any) -> T.Any
+    case(f, v `isinstance` Vector):
+        """
+        transformBy :: IsTransformable g => Transformation (Dimension g) (NumType g) -> g -> g
+        -- applies a transformation to anything that's made from points, which moves a vector
+        -- as it does the difference between two points
+        """
+        return vectorFromList(
+            list(toList(T.cast(T.Any, mult(f.transformationMatrix, [*toList(T.cast(T.Any, v)), 0]))))[
+                :-1
+            ]
+        )
+    case(f, x) = pmap(_onPoint$(f), x)
+
+
+def transformAllBy(f: Transformation, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    transformAllBy :: (Functor c, IsTransformable g) => Transformation (Dimension g) (NumType g) -> c g -> c g
+    """
+    [transformBy(f, x) for x in xs]
+
+
+def translation(v: T.Any) -> Transformation =
+    """
+    translation :: (Num r, Arity d, Arity (d + 1)) => Vector d r -> Transformation d r
+    """
+    Transformation(
+        Matrix(
+            [
+                *([*(int(i == j) for j in range(size)), x] for i, x in enumerate(xs)),
+                [*([0] * size), 1],
+            ]
+        )
+    ) where:
+        xs = list(toList(v))
+        size = len(xs)
+
+
+def scaling(v: T.Any) -> Transformation =
+    """
+    scaling :: (Num r, Arity d, Arity (d + 1)) => Vector d r -> Transformation d r
+    -- with a factor for each direction
+    """
+    Transformation(
+        Matrix([x if i == j else 0 for j in range(len(xs))] for i, x in enumerate(xs))
+    ) where:
+        xs = [*toList(v), 1]
+
+
+def uniformScaling(x: T.Any, dimensions: int = 2) -> Transformation =
+    """
+    uniformScaling :: (Num r, Arity d, Arity (d + 1)) => r -> Transformation d r
+    """
+    scaling([x] * dimensions)
+
+
+def translateBy(v: T.Any, x: T.Any) -> T.Any =
+    """
+    translateBy :: (IsTransformable g, Num (NumType g)) => Vector (Dimension g) (NumType g) -> g -> g
+    """
+    transformBy(translation(v), x)
+
+
+def scaleBy(v: T.Any, x: T.Any) -> T.Any =
+    """
+    scaleBy :: (IsTransformable g, Num (NumType g)) => Vector (Dimension g) (NumType g) -> g -> g
+    """
+    transformBy(scaling(v), x)
+
+
+def scaleUniformlyBy(factor: T.Any, x: T.Any) -> T.Any =
+    """
+    scaleUniformlyBy :: (IsTransformable g, Num (NumType g)) => NumType g -> g -> g
+    """
+    pmap((p => point(*(factor * a for a in coreOf(p)._coords()))), x)
+
+
+def rotateTo(axes: T.Any$[]) -> Transformation =
+    """
+    rotateTo :: Num r => Vector 3 (Vector 3 r) -> Transformation 3 r
+    -- turns these unit vectors, which are perpendicular to each other, into the axes
+    """
+    Transformation(
+        Matrix([*([*toList(T.cast(T.Any, v)), 0] for v in axes), [0, 0, 0, 1]])
+    )
+
+
+def skewX(factor: T.Any) -> Transformation =
+    """
+    skewX :: Num r => r -> Transformation 2 r
+    """
+    Transformation(Matrix([[1, factor, 0], [0, 1, 0], [0, 0, 1]]))
+
+
+def rotation(angle: T.Any) -> Transformation =
+    """
+    rotation :: Floating r => r -> Transformation 2 r
+    -- counterclockwise around the origin, by an angle in radians
+    """
+    Transformation(Matrix([[c, -s, 0], [s, c, 0], [0, 0, 1]])) where:
+        c = cos(angle)
+        s = sin(angle)
+
+
+def reflection(angle: T.Any) -> Transformation =
+    """
+    reflection :: Floating r => r -> Transformation 2 r
+    -- in the line through the origin that's at an angle to the x axis
+    """
+    rotation(angle) |.| reflectionV |.| rotation(-angle)
+
+
+reflectionV = Transformation(Matrix([[1, 0, 0], [0, -1, 0], [0, 0, 1]]))
+"""
+reflectionV :: Num r => Transformation 2 r
+-- turns things upside down
+"""
+
+reflectionH = Transformation(Matrix([[-1, 0, 0], [0, 1, 0], [0, 0, 1]]))
+"""
+reflectionH :: Num r => Transformation 2 r
+"""
+
+
+__all__ = [
+    "identity",
+    "inverseOf",
+    "reflection",
+    "reflectionH",
+    "reflectionV",
+    "rotateTo",
+    "rotation",
+    "scaleBy",
+    "scaleUniformlyBy",
+    "scaling",
+    "skewX",
+    "transformAllBy",
+    "Transformation",
+    "transformBy",
+    "translateBy",
+    "translation",
+    "uniformScaling",
+    (|.|).__name__,
+]

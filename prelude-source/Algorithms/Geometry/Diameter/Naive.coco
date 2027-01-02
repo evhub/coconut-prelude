@@ -1,0 +1,46 @@
+"""
+Algorithms.Geometry.Diameter.Naive: the farthest two of some points in any dimension, by
+looking at every pair.
+"""
+
+import typing as T
+from itertools import combinations
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Geometry.Ball import exactSqrt
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+
+
+def diameter(points: T.Any$[]) -> T.Any =
+    """
+    diameter :: (Ord r, Floating r, Arity d) => [Point d r :+ p] -> r
+    -- the greatest distance between two points, or 0 if there are fewer
+    """
+    exactSqrt(
+        max((squaredEuclideanDist(p, q) for p, q in combinations(points, 2)), default=0)
+    )
+
+
+def diametralPair[P](points: P$[]) -> Maybe[(P; P)] =
+    """
+    diametralPair :: (Ord r, Num r, Arity d) => [Point d r :+ p] -> Maybe (Point d r :+ p, Point d r :+ p)
+    """
+    diametralPairWith(squaredEuclideanDist, points)
+
+
+def diametralPairWith[P](
+    distance: (T.Any, T.Any) -> T.Any,
+    points: P$[],
+) -> Maybe[(P; P)] =
+    """
+    diametralPairWith :: Ord r => (Point d r -> Point d r -> r) -> [Point d r :+ p] -> Maybe (Point d r :+ p, Point d r :+ p)
+    """
+    (Just(max(pairs, key=(pq => distance(*pq)))) if pairs else nothing) where:
+        pairs = [*combinations(points, 2)]
+
+
+__all__ = [
+    "diameter",
+    "diametralPair",
+    "diametralPairWith",
+]

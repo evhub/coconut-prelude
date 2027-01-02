@@ -1,0 +1,185 @@
+"""
+Data.Geometry.PointLocation: which face of a planar subdivision a point is in.
+
+    cornersOf = (x) => [Point2(x, 0), Point2(x + 4, 0), Point2(x + 4, 4), Point2(x, 4)]
+    squares = [Ext(fromPoints(cornersOf(x)), x) for x in (0, 9)]
+    found = pointLocationDS(fromPolygons("none", squares))
+    [faceContaining(Point2(x, 2), found) for x in (1, 7, 11)]
+    # [0, 'none', 9]
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Ext import Ext, coreOf
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Internal import isOn
+from prelude.Data.Geometry.LineSegment import LineSegment
+from prelude.Data.Geometry.PlanarSubdivision import (
+    Dart,
+    FaceId,
+    PlanarSubdivision,
+    dartAboveIn,
+    edgeSegment,
+    edgeSegments,
+    fromPolygon,
+    headOf,
+    leftFace,
+    outerFaceId,
+    outgoingEdges,
+    rightFace,
+    VertexId,
+)
+from prelude.Data.Geometry.Polygon.Core import Polygon
+from prelude.Data.Geometry.VerticalRayShooting import (
+    VerticalRayShootingStructure,
+    segmentAboveOrOn,
+    verticalRayShootingStructure,
+)
+
+
+data PointLocationDS[V, E, F](
+    subdivision: PlanarSubdivision[V, E, F],
+    structure: VerticalRayShootingStructure,
+    places: T.Mapping[T.Any, int],
+):
+    """
+    data PointLocationDS s v e f r
+    """
+
+
+def pointLocationDS[V, E, F](
+    g: PlanarSubdivision[V, E, F],
+) -> PointLocationDS[V, E, F] =
+    """
+    pointLocationDS :: (Ord r, Fractional r) => PlanarSubdivision s v e f r -> PointLocationDS s v e f r
+    """
+    PointLocationDS(
+        g,
+        verticalRayShootingStructure(Ext(s.core, d.arc) for d, s in edgeSegments(g)),
+        frozendict({p: i for i, p in enumerate(g.locations)}),
+    )
+
+
+def dartAbove(p: T.Any, ds: PointLocationDS[T.Any, T.Any, T.Any]) -> Maybe[Dart] =
+    """
+    dartAbove :: (Ord r, Fractional r) => Point 2 r -> PointLocationDS s v e f r -> Maybe (Dart s)
+    -- a dart strictly above a point, which has the face that's directly above the point to
+    -- its right
+    """
+    (Just(d) if d is not None else nothing) where:
+        g = ds.subdivision
+        leaving = (at) => [
+            Ext(g.locations[headOf(d, g).unVertexId], d)
+            for d in outgoingEdges(VertexId(ds.places[at]), g)
+        ]
+        d = dartAboveIn(coreOf(p), ds.structure, leaving)
+
+
+def dartAboveOrOn(p: T.Any, ds: PointLocationDS[T.Any, T.Any, T.Any]) -> Maybe[Dart]:
+    """
+    dartAboveOrOn :: (Ord r, Fractional r) => Point 2 r -> PointLocationDS s v e f r -> Maybe (Dart s)
+    -- a dart that the point is on, from left to right, or else one that's above it
+    """
+    found: T.Any = segmentAboveOrOn(p, ds.structure)
+    return (
+        Just(Dart(found.x.extra, 1 if coreOf(s.start) < coreOf(s.end) else -1))
+        if found != nothing and coreOf(p) `isOn` (s := found.x.core)
+        else dartAbove(p, ds)
+    )
+
+
+def faceIdContaining(p: T.Any, ds: PointLocationDS[T.Any, T.Any, T.Any]) -> FaceId =
+    """
+    faceIdContaining :: (Ord r, Fractional r) => Point 2 r -> PointLocationDS s v e f r -> FaceId' s
+    -- the face that a point is in, or, if it's on an edge, the one that's above it
+    """
+    maybe(
+        outerFaceId(ds.subdivision), d => rightFace(d, ds.subdivision), dartAbove(p, ds)
+    )
+
+
+def faceIdsContaining(
+    p: T.Any,
+    ds: PointLocationDS[T.Any, T.Any, T.Any],
+) -> T.List[FaceId]:
+    """
+    faceIdContaining' :: (Ord r, Fractional r) => Point 2 r -> PointLocationDS s v e f r -> OneOrTwo (FaceId' s)
+    -- the face that a point is in, or all of those that it's between
+    """
+    g = ds.subdivision
+    found: T.Any = dartAboveOrOn(p, ds)
+    return list(
+        dict.fromkeys(
+            [outerFaceId(g)]
+            if found == nothing
+            else [
+                rightFace(d, g) for d in outgoingEdges(VertexId(ds.places[coreOf(p)]), g)
+            ]
+            if coreOf(p) in ds.places
+            else [leftFace(found.x, g), rightFace(found.x, g)]
+            if coreOf(p) `isOn` edgeSegment(found.x, g).core
+            else [rightFace(found.x, g)]
+        )
+    )
+
+
+def faceContaining[F](p: T.Any, ds: PointLocationDS[T.Any, T.Any, F]) -> F =
+    """
+    faceContaining :: (Ord r, Fractional r) => Point 2 r -> PointLocationDS s v e f r -> f
+    -- the data of the face that a point is in
+    """
+    ds.subdivision.faceData[faceIdContaining(p, ds).unFaceId]
+
+
+data InPolygonDS(located: PointLocationDS[T.Any, (;), PointLocationResult]):
+    """
+    newtype InPolygonDS v r
+    -- a polygon's edges, as what tells fast whether points are inside of it
+    """
+
+
+def inPolygonDS(polygon: Polygon[T.Any]) -> InPolygonDS =
+    """
+    inPolygonDS :: (Fractional r, Ord r) => SimplePolygon v r -> InPolygonDS v r
+    """
+    InPolygonDS(pointLocationDS(fromPolygon(polygon, Inside(), Outside())))
+
+
+def edgeOnOrAbove(p: T.Any, ds: InPolygonDS) -> Maybe[LineSegment] =
+    """
+    edgeOnOrAbove :: (Ord r, Fractional r) => Point 2 r -> InPolygonDS v r -> Maybe (LineSegment 2 (SP Int v) r)
+    """
+    segmentAboveOrOn(p, ds.located.structure).__fmap__(.core)
+
+
+def pointInPolygon(p: T.Any, ds: InPolygonDS) -> PointLocationResult:
+    """
+    pointInPolygon :: (Ord r, Fractional r) => Point 2 r -> InPolygonDS v r -> InOut
+    """
+    edge: T.Any = edgeOnOrAbove(p, ds)
+    return (
+        OnBoundary()
+        if edge != nothing and coreOf(p) `isOn` edge.x
+        else faceContaining(p, ds.located)
+    )
+
+
+__all__ = [
+    "dartAbove",
+    "dartAboveOrOn",
+    "edgeOnOrAbove",
+    "faceContaining",
+    "faceIdContaining",
+    "faceIdsContaining",
+    "InPolygonDS",
+    "inPolygonDS",
+    "pointInPolygon",
+    "PointLocationDS",
+    "pointLocationDS",
+]

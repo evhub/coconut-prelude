@@ -1,0 +1,7 @@
+"""
+Algorithms.Geometry.Diameter: the two points that are the farthest from each other.
+"""
+
+from prelude.Algorithms.Geometry.Diameter.ConvexHull import diameter, diametralPair
+
+__all__ = ["diameter", "diametralPair"]

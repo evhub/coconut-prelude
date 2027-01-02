@@ -1,0 +1,85 @@
+"""
+Data.Ext: something together with something extra, as in hgeometry-combinatorial,
+where it's written `core :+ extra`.
+
+    Ext(Point2(1, 2), "a").core == Point2(1, 2)
+    Ext(1, "a") |> fmap$(len)
+    # Ext(1, 1)
+
+The functions of prelude.Data.Geometry and prelude.Algorithms.Geometry take points with
+or without anything extra, and give back whatever they were given.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import ShowS, showParen, showsPrec, showString
+from prelude.Control.Lens.Lens import lens
+
+
+@deriving(Ord)
+data Ext[C, E](core: C, extra: E):
+    """
+    data core :+ extra = core :+ extra
+    """
+
+    def __fmap__[F](self, func: E -> F) -> Ext[C, F] = Ext(self.core, func(self.extra))
+
+    def __bimap__[D, F](self, f: C -> D, g: E -> F) -> Ext[D, F] = Ext(
+        f(self.core), g(self.extra)
+    )
+
+    def __mappend__(self, other: Ext[T.Any, T.Any]) -> Ext[C, E] = Ext(
+        mappend(self.core, other.core), mappend(self.extra, other.extra)
+    )
+
+    def __showsPrec__(self, d: int) -> ShowS = showParen(
+        d > 1,
+        showsPrec(2, self.core) <.. showString(" :+ ") <.. showsPrec(2, self.extra),
+    )
+
+
+def ext[C](x: C) -> Ext[C, (;)] =
+    """
+    ext :: a -> a :+ ()
+    """
+    Ext(x, ())
+
+
+def coreOf(x: T.Any) -> T.Any =
+    """
+    What something is without its extra, if it has one.
+    """
+    x.core if type(x) is Ext else x
+
+
+def extraOf(x: T.Any) -> T.Any =
+    """
+    What's extra about something, or () if there's nothing.
+    """
+    x.extra if type(x) is Ext else ()
+
+
+def overCore(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    over core :: (core -> core') -> core :+ extra -> core' :+ extra
+    -- which also applies the function to something that has nothing extra
+    """
+    Ext(func(x.core), x.extra) if type(x) is Ext else func(x)
+
+
+core = lens(.core, (x, c) => Ext(c, x.extra))
+
+extra = lens(.extra, (x, e) => Ext(x.core, e))
+
+
+__all__ = [
+    "Ext",
+    "ext",
+    "coreOf",
+    "extraOf",
+    "overCore",
+    "core",
+    "extra",
+]

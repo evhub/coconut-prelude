@@ -1,0 +1,8 @@
+"""
+Algorithms.Geometry.ConvexHull: the smallest convex polygon around points. Each way to find it
+is in a module of its own; this one is Graham's.
+"""
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import convexHull
+
+__all__ = ["convexHull"]

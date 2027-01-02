@@ -1,0 +1,44 @@
+"""
+Algorithms.Geometry.SmallestEnclosingBall.Naive: the smallest disk around points, by trying
+every one through two or three of them.
+"""
+
+import typing as T
+from itertools import combinations
+
+from prelude.Algorithms.Geometry.SmallestEnclosingBall.Types import DiskResult
+from prelude.Data.Geometry.Ball import disk, fromDiameter, inClosedBall
+from prelude.Data.Maybe import catMaybes
+
+
+def smallestEnclosingDisk[P](points: P$[]) -> DiskResult[P] =
+    """
+    smallestEnclosingDisk :: (Ord r, Fractional r) => [Point 2 r :+ p] -> DiskResult p r
+    """
+    min(
+        (d for d in [*pairs, *triplets] if enclosesAll(d, given)),
+        key=.enclosingDisk.squaredRadius,
+    ) where:
+        given = tuple(points)
+        pairs = [
+            DiskResult(fromDiameter(p, q), (p, q)) for p, q in combinations(given, 2)
+        ]
+        triplets = catMaybes(
+            [
+                disk(*ps).__fmap__(DiskResult$(?, ps))
+                for ps in combinations(given, 3)
+            ]
+        )
+
+
+def enclosesAll(d: DiskResult[T.Any], points: T.Any$[]) -> bool =
+    """
+    enclosesAll :: (Num r, Ord r) => DiskResult p r -> [Point 2 r :+ q] -> Bool
+    """
+    all(inClosedBall(p, d.enclosingDisk) for p in points)
+
+
+__all__ = [
+    "smallestEnclosingDisk",
+    "enclosesAll",
+]

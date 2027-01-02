@@ -1,0 +1,227 @@
+"""
+Data.Range: ranges of anything that has an order, each of whose ends is in the range
+(Closed) or not (Open), as in hgeometry-combinatorial.
+
+    1 `inRange` OpenRange(5, 10)
+    # False
+    prettyShow(Range(Open(0), Closed(10)))
+    # "(0,10]"
+    OpenRange(1, 10) `intersect` ClosedRange(5, 12)
+    # Range(Closed(5), Open(10))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Read
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Intersection import NoIntersection, intersect
+
+
+@deriving(Read)
+union EndPoint[A]:
+    """
+    data EndPoint a = Open a | Closed a
+    -- an end is less than another one if it lets in less above it
+    """
+    data Open(x: A)
+    data Closed(x: A)
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> EndPoint[B]
+            case(Open(x), func) = Open(func(x))
+            case(Closed(x), func) = Closed(func(x))
+
+        def __toList__(self) -> A$[] = [self.x]
+
+        def _key(self) -> T.Any = (self.x, self `isinstance` Closed)
+
+        def __lt__(self, other: T.Any) -> bool = self._key() < other._key()
+
+        def __le__(self, other: T.Any) -> bool = self._key() <= other._key()
+
+        def __gt__(self, other: T.Any) -> bool = self._key() > other._key()
+
+        def __ge__(self, other: T.Any) -> bool = self._key() >= other._key()
+
+
+def isOpen(end: EndPoint[T.Any]) -> bool =
+    """
+    isOpen :: EndPoint a -> Bool
+    """
+    end `isinstance` Open
+
+
+def isClosed(end: EndPoint[T.Any]) -> bool =
+    """
+    isClosed :: EndPoint a -> Bool
+    """
+    end `isinstance` Closed
+
+
+unEndPoint = lens(.x, (end, x) => end.__fmap__(_ => x))
+
+
+@deriving(Read)
+data Range[A](lower: EndPoint[A], upper: EndPoint[A]):
+    """
+    data Range a = Range (EndPoint a) (EndPoint a)
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Range[B] = Range(
+        self.lower.__fmap__(func), self.upper.__fmap__(func)
+    )
+
+    def __toList__(self) -> A$[] = [self.lower.x, self.upper.x]
+
+    def __contains__(self, x: T.Any) -> bool = x `inRange` self
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        _common(self, other) if other `isinstance` Range else None
+    )
+
+
+def OpenRange[A](low: A, high: A) -> Range[A] =
+    """
+    pattern OpenRange :: a -> a -> Range a
+    """
+    Range(Open(low), Open(high))
+
+
+def ClosedRange[A](low: A, high: A) -> Range[A] =
+    """
+    pattern ClosedRange :: a -> a -> Range a
+    """
+    Range(Closed(low), Closed(high))
+
+
+lower = lens(.lower, (r, end) => Range(end, r.upper))
+
+upper = lens(.upper, (r, end) => Range(r.lower, end))
+
+
+def prettyShow(r: Range[T.Any]) -> str =
+    """
+    prettyShow :: Show a => Range a -> String
+    -- as in mathematics: "[0,10)"
+    """
+    f"{'(' if isOpen(r.lower) else '['}{r.lower.x},{r.upper.x}{')' if isOpen(r.upper) else ']'}"
+
+
+def inRange(x: T.Any, r: Range[T.Any]) -> bool =
+    """
+    inRange :: Ord a => a -> Range a -> Bool
+    """
+    (r.lower.x < x if isOpen(r.lower) else r.lower.x <= x) and (
+        x < r.upper.x if isOpen(r.upper) else x <= r.upper.x
+    )
+
+
+def width(r: Range[T.Any]) -> T.Any =
+    """
+    width :: Num r => Range r -> r
+    """
+    r.upper.x - r.lower.x
+
+
+def midPoint(r: Range[T.Any]) -> T.Any =
+    """
+    midPoint :: Fractional r => Range r -> r
+    """
+    r.lower.x + width(r) / 2
+
+
+def clampTo(r: Range[T.Any], x: T.Any) -> T.Any =
+    """
+    clampTo :: Ord r => Range r -> r -> r
+    -- the value of the range that's closest to x, as if it were closed
+    """
+    min(max(x, r.lower.x), r.upper.x)
+
+
+def isValidRange(r: Range[T.Any]) -> bool =
+    """
+    isValidRange :: Ord a => Range a -> Bool
+    -- whether there's anything in it
+    """
+    r.lower.x < r.upper.x or (
+        r.lower.x == r.upper.x and isClosed(r.lower) and isClosed(r.upper)
+    )
+
+
+def _valid(r: Range[T.Any]) -> Maybe[Range[T.Any]] = (
+    Just(r) if isValidRange(r) else nothing
+)
+
+
+def clipLower(end: EndPoint[T.Any], r: Range[T.Any]) -> Maybe[Range[T.Any]] =
+    """
+    clipLower :: Ord a => EndPoint a -> Range a -> Maybe (Range a)
+    -- the part of a range that's above an end
+    """
+    _valid(Range(max(end, r.lower, key=(e => (e.x, isOpen(e)))), r.upper))
+
+
+def clipUpper(end: EndPoint[T.Any], r: Range[T.Any]) -> Maybe[Range[T.Any]] =
+    """
+    clipUpper :: Ord a => EndPoint a -> Range a -> Maybe (Range a)
+    """
+    _valid(Range(r.lower, min(end, r.upper)))
+
+
+def _common(r: Range[T.Any], s: Range[T.Any]) -> T.Any = (
+    found.x if found `isinstance` Just else NoIntersection()
+) where:
+    found: T.Any = _valid(
+        Range(
+            max(r.lower, s.lower, key=(e => (e.x, isOpen(e)))), min(r.upper, s.upper)
+        )
+    )
+
+
+def covers(r: Range[T.Any], s: Range[T.Any]) -> bool =
+    """
+    covers :: Ord a => Range a -> Range a -> Bool
+    -- whether all of the second range is in the first one
+    """
+    (r `intersect` s) == s
+
+
+def shiftLeft(x: T.Any, r: Range[T.Any]) -> Range[T.Any] =
+    """
+    shiftLeft :: Num r => r -> Range r -> Range r
+    """
+    shiftRight(-x, r)
+
+
+def shiftRight(x: T.Any, r: Range[T.Any]) -> Range[T.Any] =
+    """
+    shiftRight :: Num r => r -> Range r -> Range r
+    """
+    r.__fmap__((.+x))
+
+
+__all__ = [
+    "clampTo",
+    "clipLower",
+    "clipUpper",
+    "Closed",
+    "ClosedRange",
+    "covers",
+    "EndPoint",
+    "inRange",
+    "isClosed",
+    "isOpen",
+    "isValidRange",
+    "lower",
+    "midPoint",
+    "Open",
+    "OpenRange",
+    "prettyShow",
+    "Range",
+    "shiftLeft",
+    "shiftRight",
+    "unEndPoint",
+    "upper",
+    "width",
+]

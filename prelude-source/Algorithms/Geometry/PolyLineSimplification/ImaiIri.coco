@@ -1,0 +1,69 @@
+"""
+Algorithms.Geometry.PolyLineSimplification.ImaiIri: lines with as few of their points as
+possible, by looking at every shortcut between two of them.
+"""
+
+import typing as T
+
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    sqDistanceToSeg,
+)
+from prelude.Data.Geometry.PolyLine import PolyLine
+
+
+def simplify[P](eps: T.Any, line: PolyLine[P]) -> PolyLine[P] =
+    """
+    simplify :: (Ord r, Fractional r, Arity d) => r -> PolyLine d p r -> PolyLine d p r
+    -- where no point that's left out is farther away from its shortcut than that
+    """
+    simplifyWith(
+        (shortcut, part) => all(
+            sqDistanceToSeg(p, shortcut) <= eps * eps for p in part.points
+        ),
+        line,
+    )
+
+
+def simplifyWith[P](
+    isValid: (LineSegment, PolyLine[P]) -> bool,
+    line: PolyLine[P],
+) -> PolyLine[P] =
+    """
+    simplifyWith :: (LineSegment d p r -> PolyLine d p r -> Bool) -> PolyLine d p r -> PolyLine d p r
+    -- where a shortcut is taken only if it's valid instead of a part of the line
+    """
+    PolyLine(ps[i] for i in _shortest(hasShortcut, [[0]], range(1, len(ps)))) where:
+        ps = line.points
+        hasShortcut = (i, j) => j == i + 1 or isValid(
+            ClosedLineSegment(ps[i], ps[j]), PolyLine(ps[i : j + 1])
+        )
+
+
+def _shortest(
+    hasEdge: (int, int) -> bool,
+    paths: T.List[T.List[int]],
+    left: int[],
+) -> T.List[int]:
+    """A shortest path to the last point, from those to all that are so many steps away."""
+    if not left:
+        return paths[0]
+    found = {
+        j: path
+        for j in left
+        for path in paths[::-1]
+        if path[-1] < j and hasEdge(path[-1], j)
+    }
+    following = [[*path, j] for j, path in found.items()]
+    return (
+        following[-1]
+        if left[-1] in found
+        else _shortest(hasEdge, following, [j for j in left if j not in found])
+    )
+
+
+__all__ = [
+    "simplify",
+    "simplifyWith",
+]

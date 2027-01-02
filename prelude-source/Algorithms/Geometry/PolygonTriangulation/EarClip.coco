@@ -1,0 +1,94 @@
+"""
+Algorithms.Geometry.PolygonTriangulation.EarClip: triangulating a polygon without holes by
+cutting off one corner after another.
+
+    chevron = fromPoints([Point2(0, 4), Point2(4, 0), Point2(8, 4), Point2(4, 2)])
+    list(earClip(chevron))
+    # [(3, 0, 1), (1, 2, 3)]
+
+It takes quadratic time at least, but it's lazy, so the first triangles are found soon.
+"""
+
+import typing as T
+from random import Random
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Core import Polygon, toPoints
+
+# The vertices that are left, and those of them that may have a corner that can be cut off,
+# in the order in which to try them.
+type _Left = (T.Tuple[int, ...]; T.Tuple[int, ...])
+
+
+def _isEar(
+    points: T.List[T.Any],
+    ring: T.Tuple[int, ...],
+    corner: (int; int; int),
+) -> bool:
+    """Whether nothing is in the way between the neighbors of a vertex."""
+    a, b, c = (points[i] for i in corner)
+    return turn(a, b, c) > 0 and not any(
+        turn(a, b, points[i]) >= 0
+        and turn(b, c, points[i]) >= 0
+        and turn(c, a, points[i]) >= 0
+        for i in ring
+        if i not in corner
+    )
+
+
+def _corner(ring: T.Tuple[int, ...], i: int) -> (int; int; int):
+    k = ring.index(i)
+    return (ring[k - 1], i, ring[(k + 1) % len(ring)])
+
+
+def _clipped(
+    points: T.List[T.Any],
+    left: _Left,
+) -> ((int; int; int); _Left)?:
+    """Cuts off the next corner that can be."""
+    ring, candidates = left
+    if len(ring) < 3:
+        return None
+    if len(ring) == 3:
+        return (_corner(ring, candidates[0] if candidates else ring[1]), ((), ()))
+    tried = ((k, _corner(ring, i)) for k, i in enumerate(candidates))
+    k, ear = next(found for found in tried if _isEar(points, ring, found[1]))
+    a, b, c = ear
+    # Its neighbors' corners have changed, so those could be ears now. Of the ones before it,
+    # which weren't, no others could.
+    return (
+        ear,
+        (
+            tuple(i for i in ring if i != b),
+            (*(i for i in candidates[k + 1 :] if i not in (a, c)), a, c),
+        ),
+    )
+
+
+def earClip(polygon: Polygon[T.Any]) -> (int; int; int)$[] =
+    """
+    earClip :: (Num r, Ord r) => SimplePolygon p r -> [(Int, Int, Int)]
+    -- the numbers of each triangle's vertices, in counterclockwise order, of a polygon that's
+    -- in counterclockwise order, too
+    """
+    unfold(_clipped$(points), (numbers, numbers)) where:
+        points = [coreOf(p) for p in toPoints(polygon)]
+        numbers = tuple(range(len(points)))
+
+
+def earClipRandom(polygon: Polygon[T.Any]) -> (int; int; int)$[] =
+    """
+    earClipRandom :: (Num r, Ord r) => SimplePolygon p r -> [(Int, Int, Int)]
+    -- tries the corners in some order, which is often faster, as triangles are less thin
+    """
+    unfold(_clipped$(points), (numbers, order)) where:
+        points = [coreOf(p) for p in toPoints(polygon)]
+        numbers = tuple(range(len(points)))
+        order = tuple(Random(len(points)).sample(numbers, len(points)))
+
+
+__all__ = [
+    "earClip",
+    "earClipRandom",
+]

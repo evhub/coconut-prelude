@@ -1,0 +1,105 @@
+"""
+Data.UnBounded: values with an infinity above them, below them, or both, as in
+hgeometry-combinatorial.
+
+    Val(3) < MaxInfinity()
+    ValB(3) > Bottom()
+    unBoundedToMaybe(Val(3))
+    # Just(3)
+"""
+
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Ord)
+union Top[A]:
+    """
+    data Top a = ValT a | Top
+    -- a's values, and one that's greater than all of them
+    """
+    data ValT(x: A)
+    data Infinite()
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Top[B]
+            case(ValT(x), func) = ValT(func(x))
+            case(Infinite(), _) = Infinite()
+
+
+@deriving(Ord)
+union Bottom_[A]:
+    """
+    data Bottom a = Bottom | ValB a
+    """
+    data Bottom()
+    data ValB(x: A)
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Bottom_[B]
+            case(Bottom(), _) = Bottom()
+            case(ValB(x), func) = ValB(func(x))
+
+
+@deriving(Ord)
+union UnBounded[A]:
+    """
+    data UnBounded a = MinInfinity | Val a | MaxInfinity
+    """
+    data MinInfinity()
+    data Val(x: A)
+    data MaxInfinity()
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> UnBounded[B]
+            case(MinInfinity(), _) = MinInfinity()
+            case(Val(x), func) = Val(func(x))
+            case(MaxInfinity(), _) = MaxInfinity()
+
+
+case def topToMaybe[A]:
+    type(x: Top[A]) -> Maybe[A]
+    case(ValT(x)) =
+        """
+        topToMaybe :: Top a -> Maybe a
+        """
+        Just(x)
+    case(Infinite()) = nothing
+
+
+case def bottomToMaybe[A]:
+    type(x: Bottom_[A]) -> Maybe[A]
+    case(ValB(x)) =
+        """
+        bottomToMaybe :: Bottom a -> Maybe a
+        """
+        Just(x)
+    case(Bottom()) = nothing
+
+
+case def unBoundedToMaybe[A]:
+    type(x: UnBounded[A]) -> Maybe[A]
+    case(Val(x)) =
+        """
+        unBoundedToMaybe :: UnBounded a -> Maybe a
+        """
+        Just(x)
+    case(_) = nothing
+
+
+__all__ = [
+    "Top",
+    "ValT",
+    "Infinite",
+    "Bottom_",
+    "Bottom",
+    "ValB",
+    "UnBounded",
+    "MinInfinity",
+    "Val",
+    "MaxInfinity",
+    "topToMaybe",
+    "bottomToMaybe",
+    "unBoundedToMaybe",
+]

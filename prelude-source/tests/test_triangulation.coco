@@ -1,0 +1,284 @@
+"""Tests for triangulations of polygons, and for what's made from them."""
+
+import typing as T
+from fractions import Fraction
+from itertools import combinations
+from math import sqrt
+from random import Random
+
+import pytest
+
+from prelude.Algorithms.Geometry.PolygonTriangulation import (
+    computeDiagonals,
+    triangles,
+    triangulate,
+)
+from prelude.Algorithms.Geometry.PolygonTriangulation.EarClip import (
+    earClip,
+    earClipRandom,
+)
+from prelude.Algorithms.Geometry.PolygonTriangulation.MakeMonotone import (
+    classifyVertices,
+    End,
+    makeMonotone,
+    Merge,
+    Start,
+)
+from prelude.Algorithms.Geometry.RayShooting import firstHit
+from prelude.Algorithms.Geometry.SSSP import pathTo, sssp
+from prelude.Algorithms.Geometry.SSSP.Naive import sssp as naiveSSSP
+from prelude.Algorithms.Geometry.VisibilityPolygon import (
+    visibilityPolygon,
+    visibilityPolygonFromVertex,
+)
+from prelude.Algorithms.Geometry.WSPD import (
+    fairSplitTree,
+    groupOf,
+    wellSeparatedPairs,
+)
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Arrangement import (
+    constructArrangement,
+    findStart,
+    follow,
+    traverseLine,
+)
+from prelude.Data.Geometry.Boundary import Inside
+from prelude.Data.Geometry.HalfLine import HalfLine
+from prelude.Data.Geometry.Line import Line
+from prelude.Data.Geometry.PlanarSubdivision import (
+    internalFacePolygons,
+    numFaces,
+    numVertices,
+)
+from prelude.Data.Geometry.Point import Point2, squaredEuclideanDist, turn
+from prelude.Data.Geometry.Polygon.Core import (
+    area,
+    fromPoints,
+    inPolygon,
+    insidePolygon,
+    isSimple,
+    MultiPolygon,
+    Polygon,
+    polygonVertices,
+    size,
+    toPoints,
+)
+from prelude.Data.Geometry.Polygon.Monotone import isMonotone
+from prelude.Data.Geometry.Transformation import translateBy
+from prelude.Data.Geometry.Triangle import area as triangleArea
+from prelude.Data.Geometry.Vector import quotient, Vector2
+from prelude.Data.Maybe import fromJust
+from prelude.base.types import Just, nothing
+from prelude.tests.geometry_helpers import p2, randomPolygon
+
+
+def simplePolygon(r: Random, n: int) -> Polygon[T.Any]:
+    found = randomPolygon(r, n)
+    return found if isSimple(found) else simplePolygon(r, n)
+
+
+def withHoles(r: Random) -> Polygon[T.Any]:
+    """A big polygon with small ones in some cells of a grid."""
+    holes = [
+        translateBy(Vector2(10 * x + 1, 10 * y + 1), simplePolygon(r, 6))
+        for x in range(3)
+        for y in range(3)
+        if r.random() < 0.6
+    ]
+    return MultiPolygon(
+        fromPoints([Point2(-5, -3), Point2(40, 0), Point2(31, 31), Point2(0, 30)]), holes
+    )
+
+
+def checked(polygon: Polygon[T.Any], holes: int) -> None:
+    n = size(polygon)
+    diagonals = computeDiagonals(polygon)
+    assert len(diagonals) == n + 3 * holes - 3
+    found = triangles(polygon)
+    assert len(found) == n + 2 * holes - 2
+    assert sum(map(triangleArea, found)) == area(polygon)
+    assert all(turn(*(coreOf(p) for p in t)) > 0 for t in found)
+    assert set(p for t in found for p in t) == set(polygonVertices(polygon))
+    parts = [
+        x.core
+        for _, x in internalFacePolygons(makeMonotone(polygon))
+        if x.extra == Inside()
+    ]
+    assert sum(map(area, parts)) == area(polygon)
+    assert all(isMonotone(Vector2(0, 1), part) for part in parts)
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_triangulations(seed):
+    checked(simplePolygon(Random(seed), 30), 0)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_triangulations_with_holes(seed):
+    polygon = withHoles(Random(seed))
+    checked(
+        polygon,
+        len(T.cast(T.Any, polygon).holes) if polygon `isinstance` MultiPolygon else 0,
+    )
+
+
+def test_types_of_vertices():
+    chevron = fromPoints([Point2(0, 4), Point2(4, 0), Point2(8, 4), Point2(4, 2)])
+    assert [p.extra.extra for p in polygonVertices(classifyVertices(chevron))] == [
+        Start(), End(), Start(), Merge()
+    ]
+    found = triangulate(chevron)
+    assert numFaces(found) == 3 and numVertices(found) == 4
+
+
+@pytest.mark.parametrize("seed", range(150))
+def test_ear_clipping(seed):
+    polygon = simplePolygon(Random(seed), 20)
+    ring = toPoints(polygon)
+    for_ = [list(earClip(polygon)), list(earClipRandom(polygon))]
+    assert [len(found) for found in for_] == [len(ring) - 2] * 2
+    assert all(
+        turn(ring[i], ring[j], ring[k]) > 0 for found in for_ for i, j, k in found
+    )
+    assert [
+        sum(quotient(turn(ring[i], ring[j], ring[k]), 2) for i, j, k in found)
+        for found in for_
+    ] == [area(polygon)] * 2
+
+
+def lengths(polygon: Polygon[T.Any], parents: T.List[int]) -> T.List[float]:
+    ring = toPoints(polygon)
+    return [
+        sum(
+            sqrt(squaredEuclideanDist(ring[a], ring[b]))
+            for path in [pathTo(i, parents)]
+            for a, b in zip(path, path[1:])
+        )
+        for i in range(len(ring))
+    ]
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_shortest_paths(seed):
+    polygon = simplePolygon(Random(seed), 20)
+    assert lengths(polygon, sssp(polygon)) == pytest.approx(
+        lengths(polygon, naiveSSSP(polygon))
+    )
+
+
+def sees(polygon: Polygon[T.Any], p: T.Any, q: T.Any) -> bool:
+    """Whether q is strictly visible: nothing of the boundary is between p and q."""
+    ring = toPoints(polygon)
+    return inPolygon(q, polygon) == Inside() and all(
+        turn(a, b, p) * turn(a, b, q) > 0 or turn(p, q, a) * turn(p, q, b) > 0
+        for a, b in zip(ring, [*ring[1:], ring[0]])
+        if p not in (a, b) and turn(a, b, p) != 0
+    )
+
+
+@pytest.mark.parametrize("seed", range(250))
+def test_visibility(seed):
+    r = Random(seed)
+    polygon = simplePolygon(r, 14)
+    ring = toPoints(polygon)
+    place = () => Point2(
+        Fraction(r.randint(0, 800), 101), Fraction(r.randint(0, 800), 103)
+    )
+    inner = [p for p in (place() for _ in range(30)) if insidePolygon(p, polygon)][:2]
+    middle = ring[0] + (ring[1] - ring[0]) * Fraction(1, 3)
+    for_ = [
+        *((p, visibilityPolygon(p, polygon)) for p in [*inner, middle]),
+        (ring[0], visibilityPolygonFromVertex(polygon, 0)),
+    ]
+    tried = [place() for _ in range(60)]
+    assert all(
+        sees(polygon, p, q) == insidePolygon(q, visible)
+        for p, visible in for_
+        for q in tried
+    )
+
+
+def test_visibility_with_holes():
+    square = fromPoints([Point2(0, 0), Point2(10, 0), Point2(10, 10), Point2(0, 10)])
+    hole = fromPoints([Point2(4, 4), Point2(6, 4), Point2(6, 6), Point2(4, 6)])
+    found = visibilityPolygon(Point2(0, 5), MultiPolygon(square, [hole]))
+    # the shadow is from a side of 2 at 4 to one of 5 at 10
+    assert area(found) == 100 - Fraction(7, 2) * 6
+
+
+def test_rays():
+    square = fromPoints([Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(0, 4)])
+    hit = firstHit(HalfLine(Point2(1, 1), Vector2(1, 0)), square)
+    assert fromJust(hit).start == Point2(4, 0)
+    assert firstHit(HalfLine(Point2(9, 1), Vector2(1, 0)), square) == nothing
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_well_separated_pairs(seed):
+    r = Random(seed)
+    points = list({p2(r, 40) for _ in range(r.randint(1, 30))})
+    pairs = [
+        (groupOf(a), groupOf(b)) for a, b in wellSeparatedPairs(2, fairSplitTree(points))
+    ]
+    both = [frozenset((p, q)) for a, b in pairs for p in a for q in b]
+    assert len(both) == len(set(both)) == len(points) * (len(points) - 1) // 2
+    # Any two of a pair's points are at most three times as far apart as any others.
+    assert all(
+        max(far) <= 9 * min(far)
+        for a, b in pairs
+        for far in [[squaredEuclideanDist(p, q) for p in a for q in b]]
+    )
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_arrangements(seed):
+    r = Random(seed)
+    lines = reduce(
+        (found, l) => found if l in found else [*found, l],
+        [
+            Line(p2(r, 5), Vector2(r.randint(0, 3), r.randint(1, 3)))
+            for _ in range(r.randint(1, 8))
+        ],
+        T.cast(T.Any, []),
+    )
+    found = constructArrangement([Ext(l, i) for i, l in enumerate(lines)])
+    at = [
+        q
+        for l, m in combinations(lines, 2)
+        for q in [meeting(l, m)]
+        if q is not None
+    ]
+    through = {
+        q: sum(turn(l.anchorPoint, l.anchorPoint + l.direction, q) == 0 for l in lines)
+        for q in at
+    }
+    # Each line adds a face, and another one for every time that it meets earlier ones.
+    assert numFaces(found.subdivision) - 1 == 1 + len(lines) + sum(
+        n - 1 for n in through.values()
+    )
+    assert len(found.unboundedIntersections) == 2 * len(lines)
+    assert all(
+        len(along) == 1 + len(
+            [
+                q
+                for q in through
+                if turn(l.anchorPoint, l.anchorPoint + l.direction, q) == 0
+            ]
+        )
+        and findStart(l, found) == Just(along[0])
+        and [follow(found, d) for d in along] == [*(Just(d) for d in along[1:]), nothing]
+        for l in lines
+        for along in [traverseLine(l, found)]
+    )
+
+
+def meeting(l: T.Any, m: T.Any) -> T.Any:
+    d = l.direction.x * m.direction.y - l.direction.y * m.direction.x
+    v = m.anchorPoint - l.anchorPoint
+    return (
+        None
+        if d == 0
+        else l.anchorPoint
+        + l.direction * quotient(v.x * m.direction.y - v.y * m.direction.x, d)
+    )

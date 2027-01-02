@@ -1,0 +1,94 @@
+"""
+Algorithms.Geometry.DelaunayTriangulation.Naive: Delaunay triangulations by looking at every
+triangle. Where more than three points are on a circle with nothing in it, it gives every
+triangle of those, so that some of them overlap.
+"""
+
+import typing as T
+from functools import cmp_to_key
+from itertools import combinations
+
+from prelude.Algorithms.Geometry.DelaunayTriangulation.Types import Triangulation
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import turn
+
+
+def inCircle(a: T.Any, b: T.Any, c: T.Any, d: T.Any) -> T.Any:
+    """
+    Positive, if d is inside the circle through a, b, and c, which are in counterclockwise
+    order, and 0, if it's on that circle.
+    """
+    ax, ay, bx, by, cx, cy = (
+        along for p in (a, b, c) for along in (p.x - d.x, p.y - d.y)
+    )
+    return (
+        (ax * ax + ay * ay) * (bx * cy - cx * by)
+        - (bx * bx + by * by) * (ax * cy - cx * ay)
+        + (cx * cx + cy * cy) * (ax * by - bx * ay)
+    )
+
+
+def triangulation(points: T.Tuple[T.Any, ...], near: T.Any$[][]) -> Triangulation[T.Any]:
+    """
+    A triangulation, from points in order, and each one's neighbors in any.
+    """
+    cores = [coreOf(p) for p in points]
+    return Triangulation(
+        frozendict({p: i for i, p in enumerate(cores)}),
+        points,
+        tuple(_sorted(cores, i, js) for i, js in enumerate(near)),
+    )
+
+
+def _sorted(ps: T.List[T.Any], i: int, js: T.Any$[]) -> T.Tuple[int, ...]:
+    below = j => ps[j] < ps[i]
+    return tuple(
+        sorted(
+            js,
+            key=cmp_to_key(
+                (j, k) => below(k) - below(j)
+                if below(j) != below(k)
+                else -turn(ps[i], ps[j], ps[k])
+            ),
+        )
+    )
+
+
+def distinct[P](points: P$[]) -> T.Tuple[P, ...] =
+    """
+    Points from left to right, with only the first of those in the same place.
+    """
+    tuple(given[p] for p in sorted(given)) where:
+        given = {coreOf(p): p for p in reversed(tuple(points))}
+
+
+def delaunayTriangulation[P](points: P$[]) -> Triangulation[P]:
+    """
+    delaunayTriangulation :: (Ord r, Fractional r) => NonEmpty (Point 2 r :+ p) -> Triangulation p r
+    """
+    given = distinct(points)
+    ps = [coreOf(p) for p in given]
+    edges = {
+        edge
+        for i, j, k in combinations(range(len(ps)), 3)
+        if _isDelaunay(ps, i, j, k)
+        for edge in ((i, j), (j, k), (i, k))
+    }
+    return triangulation(
+        given, [[*{a + b - i for a, b in edges if i in (a, b)}] for i in range(len(ps))]
+    )
+
+
+def _isDelaunay(ps: T.List[T.Any], i: int, j: int, k: int) -> bool:
+    side = turn(ps[i], ps[j], ps[k])
+    return side != 0 and not any(
+        side * inCircle(ps[i], ps[j], ps[k], p) > 0 for p in ps
+    )
+
+
+__all__ = [
+    "delaunayTriangulation",
+    "inCircle",
+    "triangulation",
+    "distinct",
+]

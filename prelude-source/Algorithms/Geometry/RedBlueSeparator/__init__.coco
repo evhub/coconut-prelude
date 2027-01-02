@@ -1,0 +1,7 @@
+"""
+Algorithms.Geometry.RedBlueSeparator: lines between two sets of points.
+"""
+
+from prelude.Algorithms.Geometry.RedBlueSeparator.RIC import separatingLine
+
+__all__ = ["separatingLine"]

@@ -1,0 +1,40 @@
+"""
+Data.Geometry.Boundary: the boundary of something, without what's inside it.
+
+    verticalLine(1) `intersect` Boundary(Box(Point2(0, 0), Point2(2, 2)))
+    # (Point2(1, 0), Point2(1, 2))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+
+
+@deriving(Read)
+data Boundary[G](shape: G):
+    """
+    newtype Boundary g = Boundary g
+    """
+
+    def __fmap__[H](self, func: G -> H) -> Boundary[H] = Boundary(func(self.shape))
+
+    def __intersect__(self, other: T.Any) -> T.Any = self.shape.__intersectBoundary__(other)  # type: ignore[attr-defined]
+
+
+@deriving(Ord, Read)
+union PointLocationResult:
+    """
+    data PointLocationResult = Inside | OnBoundary | Outside
+    """
+    data Inside()
+    data OnBoundary()
+    data Outside()
+
+
+__all__ = [
+    "Boundary",
+    "PointLocationResult",
+    "Inside",
+    "OnBoundary",
+    "Outside",
+]

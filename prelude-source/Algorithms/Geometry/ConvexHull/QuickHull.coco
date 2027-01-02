@@ -1,0 +1,39 @@
+"""
+Algorithms.Geometry.ConvexHull.QuickHull: convex hulls by finding the points that are the
+farthest from lines through two others.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import hullOf, sortedPoints
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Convex import ConvexPolygon
+
+
+def _leftOf(l: T.Any, r: T.Any, points: T.List[T.Any]) -> T.List[T.Any] =
+    """The points of the hull between two of them, among those that are left of their line."""
+    (
+        [*_leftOf(l, top, left), top, *_leftOf(top, r, left)] if left else []
+    ) where:
+        left = [p for p in points if turn(l, r, p) > 0]
+        # Of those equally far away, any but the first and last could be between two others.
+        top = max(left, key=(p => (turn(l, r, p), coreOf(p)))) if left else l
+
+
+def convexHull[P](points: P$[]) -> ConvexPolygon[P] =
+    """
+    convexHull :: (Ord r, Fractional r, Show r, Show p) => NonEmpty (Point 2 r :+ p) -> ConvexPolygon p r
+    """
+    (
+        hullOf([l, *_leftOf(l, r, given), r], [r, *_leftOf(r, l, given), l])
+        if len(given) > 1
+        else hullOf(given, given)
+    ) where:
+        given = sortedPoints(points)
+        l, r = given[0], given[-1]
+
+
+__all__ = [
+    "convexHull",
+]

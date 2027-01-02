@@ -1,0 +1,100 @@
+"""
+Data.Geometry.Polygon.Monotone: polygons that every line perpendicular to some direction
+only goes into once.
+
+    monotoneFrom(Vector2(1, 0), [Point2(0, 0), Point2(1, 3), Point2(3, 0), Point2(2, -1)])
+    # SimplePolygon((Point2(0, 0), Point2(2, -1), Point2(3, 0), Point2(1, 3)))
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Random import Rand, getRandom
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import dotted
+from prelude.Data.Geometry.Point import Point2, turn
+from prelude.Data.Geometry.Polygon.Core import Polygon, fromPoints
+from prelude.Data.Geometry.Vector import V2
+
+
+def isMonotone(direction: T.Any, polygon: Polygon[T.Any]) -> bool:
+    """
+    isMonotone :: (Fractional r, Ord r) => Vector 2 r -> SimplePolygon p r -> Bool
+    -- whether the points only go up and then only down again in a direction
+    """
+    heights = [
+        height
+        for before, height in _withPrevious(
+            [dotted(direction, coreOf(p).vector) for p in polygon._rings()[0]]
+        )
+        if before != height
+    ]
+    ups = [height > before for before, height in _withPrevious(heights)]
+    return sum(a != b for a, b in _withPrevious(ups)) <= 2
+
+
+def _withPrevious[X](xs: T.List[X]) -> T.List[(X; X)] = [
+    (xs[i - 1], x) for i, x in enumerate(xs)
+]
+
+
+def monotoneFrom(direction: T.Any, points: T.Any$[]) -> Polygon[T.Any]:
+    """
+    monotoneFrom :: (Ord r, Num r) => Vector 2 r -> [Point 2 r] -> SimplePolygon () r
+    -- a polygon through points, those on each side of the line from the lowest to the
+    -- highest in order
+    """
+    along = p => dotted(direction, coreOf(p).vector)
+    given = sorted(points, key=along)
+    low, high = given[0], given[-1]
+    left = [p for p in given[1:-1] if turn(low, high, p) > 0]
+    right = [p for p in given[1:-1] if turn(low, high, p) <= 0]
+    return fromPoints([low, *right, high, *reversed(left)])
+
+
+@do
+async def randomMonotone(
+    vertices: int,
+    tp: T.Any = float,
+) -> Rand[T.Any, Polygon[T.Any]]:
+    """
+    randomMonotone :: (RandomGen g, Random r, Ord r, Num r) => Int -> Rand g (SimplePolygon () r)
+    -- with coordinates of a type
+    """
+    direction = await randomNonZeroVector(tp)
+    return randomMonotoneDirected(vertices, direction, tp)
+
+
+@do
+async def randomMonotoneDirected(
+    vertices: int,
+    direction: T.Any,
+    tp: T.Any = float,
+) -> Rand[T.Any, Polygon[T.Any]]:
+    """
+    randomMonotoneDirected :: (RandomGen g, Random r, Ord r, Num r) => Int -> Vector 2 r -> Rand g (SimplePolygon () r)
+    """
+    xs = await replicateM(vertices, getRandom(tp))
+    ys = await replicateM(vertices, getRandom(tp))
+    return pure(monotoneFrom(direction, map(Point2, xs, ys)))
+
+
+@do
+async def randomNonZeroVector(tp: T.Any = float) -> Rand[T.Any, T.Any]:
+    """
+    randomNonZeroVector :: (RandomGen g, Random r, Eq r, Num r) => Rand g (Vector 2 r)
+    """
+    x = await getRandom(tp)
+    y = await getRandom(tp)
+    return pure(V2(x, y)) if x != 0 or y != 0 else randomNonZeroVector(tp)
+
+
+__all__ = [
+    "isMonotone",
+    "monotoneFrom",
+    "randomMonotone",
+    "randomMonotoneDirected",
+    "randomNonZeroVector",
+]

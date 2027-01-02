@@ -1,0 +1,499 @@
+"""
+Data.Geometry.Polygon.Convex: convex polygons, where some things can be found faster than in
+others: whether a point is inside takes a number of steps that's logarithmic in its size.
+
+    square = ConvexPolygon(
+        fromPoints([Point2(0, 0), Point2(2, 0), Point2(2, 2), Point2(0, 2)])
+    )
+    extremes(Vector2(1, 2), square)
+    # (Point2(0, 0), Point2(2, 2))
+    Point2(1, 1) `inConvex` square
+    # Inside()
+    diametralPair(square)
+    # (Point2(0, 0), Point2(2, 2))
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.Control.Monad.Random import Rand, getRandomR
+from prelude.Data.Ext import Ext, coreOf
+from prelude.Data.Geometry.Ball import exactSqrt
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    Straight,
+    clippedTo,
+)
+from prelude.Data.Geometry.Point import (
+    Point,
+    Point2,
+    origin,
+    sortAround,
+    squaredEuclideanDist,
+    turn,
+)
+from prelude.Data.Geometry.Box import onSides
+from prelude.Data.Geometry.Polygon.Core import (
+    Polygon,
+    SimplePolygon,
+    centroid,
+    isSimple,
+)
+from prelude.Data.Geometry.Vector import V2, quotient
+from prelude.Data.Intersection import NoIntersection
+
+
+data ConvexPolygon[P](simplePolygon: Polygon[P]):
+    """
+    newtype ConvexPolygon p r = ConvexPolygon { _simplePolygon :: SimplePolygon p r }
+    -- a polygon that's convex, and where no three points are on a line, which isn't checked
+    """
+
+    def _rings(self) -> T.Tuple[P, ...][] = self.simplePolygon._rings()
+
+    def _sides(self) -> T.List[(T.Any; T.Any)] = self.simplePolygon._sides()
+
+    def edges(self) -> T.List[LineSegment] = self.simplePolygon.edges()
+
+    def sides(self) -> T.List[(T.Any; T.Any)] = [
+        (a, V2(a.y - b.y, b.x - a.x)) for a, b in self._sides()
+    ]
+
+    def __pmap__(self, func: T.Any -> T.Any) -> ConvexPolygon[T.Any] = ConvexPolygon(
+        self.simplePolygon.__pmap__(func)
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = self._rings()[0]
+
+    def __closestTo__(self, q: T.Any) -> T.Any = self.simplePolygon.__closestTo__(q)
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        (other if inConvex(other, self) != Outside() else NoIntersection())
+        if other `isinstance` Point
+        else clippedTo(other, self.sides())
+        if other `isinstance` Straight
+        else None
+    )
+
+    def __intersectBoundary__(self, other: T.Any) -> T.Any = onSides(
+        other, self.sides(), (p => inConvex(p, self) == OnBoundary())
+    )
+
+
+def _pointsOf[P](p: ConvexPolygon[P]) -> T.Tuple[P, ...] = p.simplePolygon._rings()[0]
+
+
+def convexPolygon[P](polygon: Polygon[P]) -> ConvexPolygon[P] =
+    """
+    convexPolygon :: (Ord r, Num r, Show r, Show p) => Polygon t p r -> ConvexPolygon p r
+    -- the convex hull of a polygon
+    """
+    convexHull(polygon._rings()[0]) where:
+        from prelude.Algorithms.Geometry.ConvexHull import convexHull
+
+
+def isConvex(polygon: Polygon[T.Any]) -> bool =
+    """
+    isConvex :: (Ord r, Num r) => SimplePolygon p r -> Bool
+    -- whether a polygon is convex, without any angles of 180 degrees
+    """
+    all(
+        turn(ring[i - 1], ring[i], ring[(i + 1) % len(ring)]) > 0
+        for i in range(len(ring))
+    ) where:
+        ring = polygon._rings()[0]
+
+
+def verifyConvex(polygon: ConvexPolygon[T.Any]) -> bool =
+    """
+    verifyConvex :: (Ord r, Num r) => ConvexPolygon p r -> Bool
+    """
+    isConvex(polygon.simplePolygon) and isSimple(polygon.simplePolygon)
+
+
+# The farthest points, and tangents
+
+
+def extremes[P](u: T.Any, polygon: ConvexPolygon[P]) -> (P; P) =
+    """
+    extremes :: (Num r, Ord r) => Vector 2 r -> ConvexPolygon p r -> (Point 2 r :+ p, Point 2 r :+ p)
+    -- the points that are the least and the most far in a direction
+    """
+    (maxInDirection(-u, polygon), maxInDirection(u, polygon))
+
+
+def maxInDirection[P](u: T.Any, polygon: ConvexPolygon[P]) -> P =
+    """
+    maxInDirection :: (Num r, Ord r) => Vector 2 r -> ConvexPolygon p r -> Point 2 r :+ p
+    """
+    max(_pointsOf(polygon), key=(p => u.x * coreOf(p).x + u.y * coreOf(p).y))
+
+
+def leftTangent[P](polygon: ConvexPolygon[P], q: T.Any) -> P =
+    """
+    leftTangent :: (Ord r, Num r) => ConvexPolygon p r -> Point 2 r -> Point 2 r :+ p
+    -- the point where a line from a point that's outside touches the polygon, so that all of
+    -- it is to the right of that line
+    """
+    _tangent(-1, polygon, q)
+
+
+def rightTangent[P](polygon: ConvexPolygon[P], q: T.Any) -> P =
+    """
+    rightTangent :: (Ord r, Num r) => ConvexPolygon p r -> Point 2 r -> Point 2 r :+ p
+    """
+    _tangent(1, polygon, q)
+
+
+def _tangent[P](side: int, polygon: ConvexPolygon[P], q: T.Any) -> P = reduce(
+    (p, r) => r if side * turn(q, p, r) < 0 else p, _pointsOf(polygon)
+)
+
+
+def _startingAt[P](ring: P[], best: T.Any$[] -> T.Any, key: T.Any -> T.Any) -> T.List[P]:
+    i = best((key(coreOf(p)), i) for i, p in enumerate(ring))[1]
+    return [*ring[i:], *ring[:i]]
+
+
+def _touching(
+    side: int,
+    left: T.List[T.Any],
+    right: T.List[T.Any],
+    i: int = 0,
+    j: int = 0,
+) -> ((T.Any; T.List[T.Any]); (T.Any; T.List[T.Any])):
+    """
+    The line segment that touches two convex chains, which both go away from each other, with
+    everything on one side of it, and what comes after each of its ends.
+    """
+    l, r = left[i], right[j]
+    return (
+        _touching(side, left, right, i, j + 1)
+        if j + 1 < len(right) and side * turn(l, r, right[j + 1]) <= 0
+        else _touching(side, left, right, i + 1, j)
+        if i + 1 < len(left) and side * turn(l, r, left[i + 1]) <= 0
+        else ((l, left[i + 1 :]), (r, right[j + 1 :]))
+    )
+
+
+def lowerTangent_(
+    left: T.Any$[],
+    right: T.Any$[],
+) -> ((T.Any; T.List[T.Any]); (T.Any; T.List[T.Any])) =
+    """
+    lowerTangent' :: (Ord r, Num r, Foldable1 f) => f (Point 2 r :+ p) -> f (Point 2 r :+ p) -> Two ((Point 2 r :+ p) :+ [Point 2 r :+ p])
+    -- lowerTangent of two hulls, from the left one's points starting at the rightmost one and
+    -- going on clockwise, and the right one's from the leftmost one counterclockwise, with
+    -- the points after those that it touches
+    """
+    _touching(1, list(left), list(right))
+
+
+def upperTangent_(
+    left: T.Any$[],
+    right: T.Any$[],
+) -> ((T.Any; T.List[T.Any]); (T.Any; T.List[T.Any])) =
+    """
+    upperTangent' :: (Ord r, Num r, Foldable1 f) => f (Point 2 r :+ p) -> f (Point 2 r :+ p) -> Two ((Point 2 r :+ p) :+ [Point 2 r :+ p])
+    """
+    _touching(-1, list(left), list(right))
+
+
+def _fromRight(p: ConvexPolygon[T.Any]) -> T.List[T.Any] = _startingAt(
+    _pointsOf(p), max, ident
+)
+
+
+def _fromLeft(p: ConvexPolygon[T.Any]) -> T.List[T.Any] = _startingAt(
+    _pointsOf(p), min, ident
+)
+
+
+def _backwards(xs: T.List[T.Any]) -> T.List[T.Any] = [xs[0], *reversed(xs[1:])]
+
+
+def lowerTangent(
+    left: ConvexPolygon[T.Any],
+    right: ConvexPolygon[T.Any],
+) -> LineSegment =
+    """
+    lowerTangent :: (Num r, Ord r) => ConvexPolygon p r -> ConvexPolygon p r -> LineSegment 2 p r
+    -- from one polygon to another that's all to the right of it, with both above it
+    """
+    ClosedLineSegment(a, b) where:
+        (a, _), (b, _) = lowerTangent_(_backwards(_fromRight(left)), _fromLeft(right))
+
+
+def upperTangent(
+    left: ConvexPolygon[T.Any],
+    right: ConvexPolygon[T.Any],
+) -> LineSegment =
+    """
+    upperTangent :: (Num r, Ord r) => ConvexPolygon p r -> ConvexPolygon p r -> LineSegment 2 p r
+    """
+    ClosedLineSegment(a, b) where:
+        (a, _), (b, _) = upperTangent_(_fromRight(left), _backwards(_fromLeft(right)))
+
+
+def merge(
+    left: ConvexPolygon[T.Any],
+    right: ConvexPolygon[T.Any],
+) -> (ConvexPolygon[T.Any]; LineSegment; LineSegment):
+    """
+    merge :: (Num r, Ord r) => ConvexPolygon p r -> ConvexPolygon p r -> (ConvexPolygon p r, LineSegment 2 p r, LineSegment 2 p r)
+    -- the convex hull of two polygons, the second of which is all to the right of the first,
+    -- with the lower and the upper tangent
+    """
+    lower, upper = lowerTangent(left, right), upperTangent(left, right)
+    return (
+        ConvexPolygon(
+            SimplePolygon(
+                [
+                    *_between(_pointsOf(right), lower.end, upper.end),
+                    *_between(_pointsOf(left), upper.start, lower.start),
+                ]
+            )
+        ),
+        lower,
+        upper,
+    )
+
+
+def _between(ring: T.Any[], first: T.Any, last: T.Any) -> T.Any[]:
+    i, j = ring.index(first), ring.index(last)
+    return ring[i : j + 1] if i <= j else (*ring[i:], *ring[: j + 1])
+
+
+def _edgesFrom(ring: T.List[T.Any]) -> T.List[(T.Any; T.Any)] = [
+    (p, coreOf(q) - coreOf(p)) for p, q in zip(ring, [*ring[1:], ring[0]])
+]
+
+
+def minkowskiSum(
+    p: ConvexPolygon[T.Any],
+    q: ConvexPolygon[T.Any],
+) -> ConvexPolygon[T.Any] =
+    """
+    minkowskiSum :: (Ord r, Num r) => ConvexPolygon p r -> ConvexPolygon q r -> ConvexPolygon (p, q) r
+    -- everywhere that a point of one polygon goes, if it's moved by a point of the other.
+    -- What's extra about its points are pairs, if the polygons' had anything
+    """
+    ConvexPolygon(SimplePolygon(_summed(*map(_fromBelow, (p, q))))) where:
+        _fromBelow = r => _edgesFrom(_startingAt(_pointsOf(r), min, (c => (c.y, c.x))))
+
+
+def _summed(ps: T.List[(T.Any; T.Any)], qs: T.List[(T.Any; T.Any)]) -> T.List[T.Any] = [
+    _plus(ps[i % len(ps)][0], qs[j % len(qs)][0]) for i, j in steps[:-1]
+] where:
+    steps = [*unfold(_nextPair$(ps, qs), (0, 0)), (len(ps), len(qs))]
+
+
+def _nextPair(
+    ps: T.List[(T.Any; T.Any)],
+    qs: T.List[(T.Any; T.Any)],
+    at: (int; int),
+) -> ((int; int); (int; int))?:
+    """The edge that turns less comes first, or both at once if they're parallel."""
+    i, j = at
+    if i == len(ps) and j == len(qs):
+        return None
+    angle = (
+        -1
+        if i == len(ps)
+        else 1
+        if j == len(qs)
+        else _isBefore(ps[i][1], qs[j][1])
+    )
+    return (at, (i + int(angle >= 0), j + int(angle <= 0)))
+
+
+def _isBefore(u: T.Any, v: T.Any) -> T.Any:
+    """Positive if the angle from the x axis to u is less than that to v."""
+    halves = [int(w.y < 0 or (w.y == 0 and w.x < 0)) for w in (u, v)]
+    return halves[1] - halves[0] if halves[0] != halves[1] else u.x * v.y - u.y * v.x
+
+
+def _plus(p: T.Any, q: T.Any) -> T.Any = (
+    Ext(moved, (p.extra, q.extra))
+    if p `isinstance` Ext and q `isinstance` Ext
+    else moved
+) where:
+    moved = coreOf(p) + coreOf(q).vector
+
+
+def inConvex(q: T.Any, polygon: ConvexPolygon[T.Any]) -> PointLocationResult =
+    """
+    inConvex :: (Fractional r, Ord r) => Point 2 r -> ConvexPolygon p r -> PointLocationResult
+    """
+    _inFan(coreOf(q), ring, 1, len(ring) - 1) where:
+        ring = _pointsOf(polygon)
+
+
+def _inFan(q: T.Any, ring: T.Any[], low: int, high: int) -> PointLocationResult:
+    """Looks for the triangle from the first point that a point could be in."""
+    if high - low > 1:
+        mid = (low + high) // 2
+        return (
+            _inFan(q, ring, mid, high)
+            if turn(ring[0], ring[mid], q) > 0
+            else _inFan(q, ring, low, mid)
+        )
+    turns = [
+        turn(ring[0], ring[low], q),
+        turn(ring[low], ring[high], q),
+        turn(ring[high], ring[0], q),
+    ]
+    return (
+        Outside()
+        if min(turns) < 0
+        else OnBoundary()
+        if turns[1] == 0
+        or (turns[0] == 0 and low == 1)
+        or (turns[2] == 0 and high == len(ring) - 1)
+        else Inside()
+    )
+
+
+# The points that are the farthest apart
+
+
+def diametralIndexPair(polygon: ConvexPolygon[T.Any]) -> (int; int):
+    """
+    diametralIndexPair :: (Ord r, Num r) => ConvexPolygon p r -> (Int, Int)
+    """
+    ring = [coreOf(p) for p in _pointsOf(polygon)]
+    size = len(ring)
+    turned = (i, k) => _cross(
+        ring[(i + 1) % size] - ring[i], ring[(k + 1) % size] - ring[k % size]
+    )
+    opposite = [
+        *scan((k, i) => _stepped(turned$(i), max(k, i + 1)), range(size), 1)
+    ]
+    return max(
+        (
+            (i, k % size)
+            for i, (first, last) in enumerate(zip(opposite, opposite[1:]))
+            for k in range(first, last + 1)
+        ),
+        key=(ij => squaredEuclideanDist(ring[ij[0]], ring[ij[1]])),
+    )
+
+
+def _stepped(turned: int -> T.Any, k: int) -> int:
+    """
+    The farthest point from an edge, going on from k: two parallel lines, one of which goes
+    through the edge, can have the polygon between them if the other goes through it.
+    """
+    return _stepped(turned, k + 1) if turned(k) > 0 else k
+
+
+def _cross(u: T.Any, v: T.Any) -> T.Any = u.x * v.y - u.y * v.x
+
+
+def diametralPair[P](polygon: ConvexPolygon[P]) -> (P; P) =
+    """
+    diametralPair :: (Ord r, Num r) => ConvexPolygon p r -> (Point 2 r :+ p, Point 2 r :+ p)
+    -- the two points that are the farthest apart
+    """
+    (_pointsOf(polygon)[i], _pointsOf(polygon)[j]) where:
+        i, j = diametralIndexPair(polygon)
+
+
+def diameter(polygon: ConvexPolygon[T.Any]) -> T.Any =
+    """
+    diameter :: (Ord r, Floating r) => ConvexPolygon p r -> r
+    """
+    exactSqrt(squaredEuclideanDist(*diametralPair(polygon)))
+
+
+# Random ones
+
+
+@do
+async def _between0(n: int, most: int) -> Rand[T.Any, T.List[int]]:
+    """Numbers that add up to 0, as the differences of two ways to divide a length."""
+    first = await _divided(n, most, frozenset())
+    second = await _divided(n, most, frozenset())
+    return pure([a - b for a, b in zip(first, second)])
+
+
+@do
+async def _divided(n: int, most: int, seen: frozenset[int]) -> Rand[T.Any, T.List[int]]:
+    if len(seen) == n - 1:
+        cuts = [0, *sorted(seen), most]
+        return pure([b - a for a, b in zip(cuts, cuts[1:])])
+    cut = await getRandomR((1, most - 1))
+    return _divided(n, most, seen | {cut})
+
+
+@do
+async def randomConvex(n: int, most: int) -> Rand[T.Any, ConvexPolygon[T.Any]]:
+    """
+    randomConvex :: RandomGen g => Int -> Int -> Rand g (ConvexPolygon () Rational)
+    -- a polygon with n edges at most (fewer, if some of them are parallel), around the
+    -- origin, whose coordinates are multiples of 1 / most
+    """
+    if not 3 <= n <= most:
+        raise ValueError("randomConvex takes at least 3, and at most what's next")
+    xs = await _between0(n, most)
+    ys = await _between0(n, most)
+    edges = _together(
+        sortAround(origin(2), [Point2(x, y) for x, y in zip(xs, ys) if (x, y) != (0, 0)])
+    )
+    if len(edges) < 3:
+        return randomConvex(n, most)
+    corners = [*scan((+), [e.vector for e in edges[:-1]], Point2(0, 0))]
+    middle = centroid(SimplePolygon(corners))
+    return pure(
+        ConvexPolygon(
+            SimplePolygon(
+                Point2(quotient(p.x - middle.x, most), quotient(p.y - middle.y, most))
+                for p in corners
+            )
+        )
+    )
+
+
+def _together(edges: T.List[T.Any]) -> T.List[T.Any] =
+    """Joins edges in the same direction, which are next to each other."""
+    reduce(_joining, edges, T.cast(T.List[T.Any], []))
+
+
+def _joining(done: T.List[T.Any], e: T.Any) -> T.List[T.Any] = (
+    [*done[:-1], done[-1] + e.vector]
+    if done
+    and _cross(done[-1].vector, e.vector) == 0
+    and done[-1].x * e.x + done[-1].y * e.y > 0
+    else [*done, e]
+)
+
+
+__all__ = [
+    "convexPolygon",
+    "ConvexPolygon",
+    "diameter",
+    "diametralIndexPair",
+    "diametralPair",
+    "extremes",
+    "inConvex",
+    "isConvex",
+    "leftTangent",
+    "lowerTangent",
+    "lowerTangent_",
+    "maxInDirection",
+    "merge",
+    "minkowskiSum",
+    "randomConvex",
+    "rightTangent",
+    "upperTangent",
+    "upperTangent_",
+    "verifyConvex",
+]

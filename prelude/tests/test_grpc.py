@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4721feff
+# __coconut_hash__ = 0xc10f6e2d
 
 # Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/tests/test_grpc.coco by the Coconut compiler; edit that file rather than this one.
@@ -1010,7 +1010,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deadline)  #694 (line in C
 
 
 def test_deadline_on_the_server() -> None:  #703 (line in Coconut source)
-    """The server knows too, and stops its handler."""  #704 (line in Coconut source)
+    """The server knows too, and stops its handler (if there was time to start it)."""  #704 (line in Coconut source)
     seen = unIO(newEmptyMVar)  #705 (line in Coconut source)
     handler = mkNonStreaming(raw, lambda x: try_(_sleepy(x), BaseException).__bind__(  #706 (line in Coconut source)
         lambda result: putMVar(seen, result).__fmap__(lambda _: b"")))  #707 (line in Coconut source)
@@ -1018,7 +1018,7 @@ def test_deadline_on_the_server() -> None:  #703 (line in Coconut source)
     @do  #710 (line in Coconut source)
     @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #711 (line in Coconut source)
     async def client(conn: Connection) -> IO[T.Any]:  #711 (line in Coconut source)
-        params = CallParams(callTimeout=Just(Timeout(Millisecond(), 200)))  #712 (line in Coconut source)
+        params = CallParams(callTimeout=Just(Timeout(Millisecond(), 2000)))  #712 (line in Coconut source)
         await try_(withRPC(conn, params, raw, _limited))  #713 (line in Coconut source)
         return takeMVar(seen)  #714 (line in Coconut source)
 

@@ -1,0 +1,183 @@
+"""
+Data.Geometry.VerticalRayShooting: which line segment is directly above a point.
+
+    found = verticalRayShootingStructure(
+        [
+            ClosedLineSegment(Point2(0, 0), Point2(4, 4)),
+            ClosedLineSegment(Point2(0, 8), Point2(6, 8)),
+        ]
+    )
+    segmentAbove(Point2(3, 1), found)
+    # Just(ClosedLineSegment(Point2(0, 0), Point2(4, 4)))
+    segmentAbove(Point2(5, 1), found)
+    # Just(ClosedLineSegment(Point2(0, 8), Point2(6, 8)))
+    segmentAbove(Point2(5, 9), found)
+    # Nothing()
+
+The segments can meet, but only at their ends. Haskell's keeps the order of the segments
+in each slab between two of their ends in a persistent search tree. This is a segment tree
+of the slabs instead, in which each segment is in a few lists that are in order from the
+bottom up, so that it takes time in O(log² n).
+"""
+
+import typing as T
+from bisect import bisect_left
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import firstWhere
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Vector import quotient
+
+# A segment's left end, its right end (for a vertical one, the lower and the upper one),
+# and what was given.
+type _Seg = (T.Any; T.Any; T.Any)
+
+
+data _Slabs(
+    low: int,
+    high: int,
+    column: T.Tuple[_Seg, ...],
+    left: T.Any,  # _Slabs?
+    right: T.Any,
+):
+    """
+    The slabs from the low one to the high one, with the segments that go through all of
+    them, but not through all of what this is half of, from the bottom up. Even slabs are
+    those of a single x, and odd ones are what's between two of them.
+    """
+
+
+data VerticalRayShootingStructure(xs: T.Tuple[T.Any, ...], slabs: _Slabs?):
+    """
+    data VerticalRayShootingStructure p e r
+    """
+
+
+def heightAt(x: T.Any, a: T.Any, b: T.Any) -> T.Any =
+    """
+    How high the line from a to b is at x, or the lower one of them if it's vertical.
+    """
+    a.y if a.x == b.x else a.y + quotient((b.y - a.y) * (x - a.x), b.x - a.x)
+
+
+def verticalRayShootingStructure(segments: T.Any$[]) -> VerticalRayShootingStructure:
+    """
+    verticalRayShootingStructure :: (Ord r, Fractional r) => NonEmpty (LineSegment 2 p r :+ e) -> VerticalRayShootingStructure p e r
+    """
+    given: T.List[_Seg] = [
+        (min(a, b), max(a, b), s)
+        for s in segments
+        for a, b in [(coreOf(coreOf(s).start), coreOf(coreOf(s).end))]
+    ]
+    xs = tuple(sorted({p.x for s in given for p in s[:2]}))
+    places = {x: 2 * i for i, x in enumerate(xs)}
+    return VerticalRayShootingStructure(
+        xs,
+        _built(
+            xs, 0, 2 * len(xs) - 2, [(places[s[0].x], places[s[1].x], s) for s in given]
+        )
+        if xs
+        else None,
+    )
+
+
+def _built(
+    xs: T.Tuple[T.Any, ...],
+    low: int,
+    high: int,
+    segments: T.List[(int; int; _Seg)],
+) -> _Slabs:
+    middle = (low + high) // 2
+    # A place inside these slabs where all of the segments are apart, if there is one.
+    gap = (low | 1) // 2
+    x = (
+        xs[low // 2]
+        if low == high and low % 2 == 0
+        else quotient(xs[gap] + xs[gap + 1], 2)
+    )
+    parts = [s for s in segments if not (s[0] <= low and high <= s[1])]
+    half = (a, b) => (
+        _built(xs, a, b, inside) if (
+            inside := [s for s in parts if s[0] <= b and a <= s[1]]
+        ) else None
+    )
+    return _Slabs(
+        low,
+        high,
+        tuple(
+            sorted(
+                [s for a, b, s in segments if a <= low and high <= b],
+                key=(s => (heightAt(x, s[0], s[1]), s[1].y if s[0].x == s[1].x else 0)),
+            )
+        ),
+        half(low, middle),
+        half(middle + 1, high),
+    )
+
+
+def _isAbove(p: T.Any, s: _Seg) -> bool = (
+    s[0].y > p.y if s[0].x == s[1].x else turn(s[0], s[1], p) < 0
+)
+
+
+def _isAboveOrOn(p: T.Any, s: _Seg) -> bool = (
+    s[1].y >= p.y if s[0].x == s[1].x else turn(s[0], s[1], p) <= 0
+)
+
+
+case def _path:
+    """The nodes that are about a slab."""
+    type(slab: int, slabs: _Slabs?) -> T.List[_Slabs]
+    case(_, None) = []
+    case(slab, slabs) = [
+        slabs,
+        *_path(
+            slab, slabs.left if slab <= (slabs.low + slabs.high) // 2 else slabs.right
+        ),
+    ] if slabs.low < slabs.high else [slabs]
+
+
+def _lowest(
+    pred: (T.Any, _Seg) -> bool,
+    q: T.Any,
+    structure: VerticalRayShootingStructure,
+) -> Maybe[T.Any]:
+    p = coreOf(q)
+    xs = structure.xs
+    if not xs or not xs[0] <= p.x <= xs[-1]:
+        return nothing
+    i = bisect_left(xs, p.x)
+    found = [
+        node.column[k]
+        for node in _path(2 * i if xs[i] == p.x else 2 * i - 1, structure.slabs)
+        for k in [firstWhere(s => pred(p, s), node.column)]
+        if k < len(node.column)
+    ]
+    return (
+        Just(min(found, key=(s => heightAt(p.x, s[0], s[1])))[2]) if found else nothing
+    )
+
+
+def segmentAbove(p: T.Any, structure: VerticalRayShootingStructure) -> Maybe[T.Any] =
+    """
+    segmentAbove :: (Ord r, Num r) => Point 2 r -> VerticalRayShootingStructure p e r -> Maybe (LineSegment 2 p r :+ e)
+    -- the first line segment that's strictly above a point
+    """
+    _lowest(_isAbove, p, structure)
+
+
+def segmentAboveOrOn(p: T.Any, structure: VerticalRayShootingStructure) -> Maybe[T.Any] =
+    """
+    segmentAboveOrOn :: (Ord r, Num r) => Point 2 r -> VerticalRayShootingStructure p e r -> Maybe (LineSegment 2 p r :+ e)
+    """
+    _lowest(_isAboveOrOn, p, structure)
+
+
+__all__ = [
+    "heightAt",
+    "segmentAbove",
+    "segmentAboveOrOn",
+    "VerticalRayShootingStructure",
+    "verticalRayShootingStructure",
+]

@@ -1,0 +1,206 @@
+"""
+Algorithms.Geometry.PolygonTriangulation.MakeMonotone: dividing a polygon, which can have
+holes, into parts that any horizontal line goes through only once.
+
+    chevron = fromPoints([Point2(0, 4), Point2(4, 0), Point2(8, 4), Point2(4, 2)])
+    computeDiagonals(chevron)
+    # [ClosedLineSegment(Point2(4, 0), Point2(4, 2))]
+    polygonVertices(classifyVertices(chevron)) |> map$(.extra.extra) |> list
+    # [Start(), End(), Start(), Merge()]
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.PolygonTriangulation.Types import (
+    chords,
+    constructSubdivision,
+    PolygonEdgeType,
+)
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.inttree import insert, lookup, Tree
+from prelude.Data.Ext import coreOf, Ext, extraOf
+from prelude.Data.Geometry.Boundary import PointLocationResult
+from prelude.Data.Geometry.Internal import firstWhere
+from prelude.Data.Geometry.PlanarSubdivision import PlanarSubdivision
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Core import (
+    holeList,
+    MultiPolygon,
+    outerBoundary,
+    Polygon,
+    SimplePolygon,
+    toClockwiseOrder,
+    toCounterClockWiseOrder,
+    toPoints,
+)
+
+
+@deriving(Ord, Read)
+union VertexType:
+    """
+    data VertexType = Start | Merge | Split | End | Regular
+    -- what happens when a line that goes down gets to a vertex
+    """
+    data Start()
+    data Merge()
+    data Split()
+    data End()
+    data Regular()
+
+
+def insideToLeft[P](polygon: Polygon[P]) -> Polygon[P]:
+    """
+    A polygon whose boundary is in counterclockwise order, and whose holes' are clockwise.
+    """
+    outer = toCounterClockWiseOrder(outerBoundary(polygon))
+    holes = [toClockwiseOrder(hole) for hole in holeList(polygon)]
+    return MultiPolygon(outer, holes) if holes else outer
+
+
+def _rank(p: T.Any) -> (T.Any; T.Any):
+    """What's less for a point that the line gets to earlier."""
+    q = coreOf(p)
+    return (-q.y, q.x)
+
+
+def _typeOf(before: T.Any, p: T.Any, after: T.Any) -> VertexType:
+    first, second = _rank(before) < _rank(p), _rank(after) < _rank(p)
+    isReflex = turn(before, p, after) < 0
+    return (
+        Regular()
+        if first != second
+        else (Merge() if isReflex else End())
+        if first
+        else (Split() if isReflex else Start())
+    )
+
+
+def _typed(ring: T.List[T.Any]) -> T.List[VertexType] = [
+    _typeOf(*ps) for ps in zip([*ring[-1:], *ring], ring, [*ring[1:], *ring[:1]])
+]
+
+
+def classifyVertices(polygon: Polygon[T.Any]) -> Polygon[T.Any]:
+    """
+    classifyVertices :: (Num r, Ord r) => Polygon t p r -> Polygon t (p :+ VertexType) r
+    -- with each vertex's type after what's extra about it. The boundary has to be in
+    -- counterclockwise order, and holes the other way around
+    """
+    ofRing = (ring) => SimplePolygon(
+        [
+            Ext(coreOf(p), Ext(extraOf(p), kind))
+            for points in [toPoints(ring)]
+            for p, kind in zip(points, _typed(points))
+        ]
+    )
+    holes = [ofRing(hole) for hole in holeList(polygon)]
+    outer = ofRing(outerBoundary(polygon))
+    return MultiPolygon(outer, holes) if holes else outer
+
+
+data _Sweep(status: T.Tuple[int, ...], helpers: Tree, found: T.List[(int; int)]):
+    """
+    The edges that the line goes through, and that have the inside to their right, from left
+    to right, as the number of the vertex that they start at; the last vertex from which
+    one could see each of those; and the diagonals that were found at the last vertex.
+    """
+
+
+def _step(
+    points: T.List[T.Any],
+    kinds: T.List[VertexType],
+    before: T.List[int],
+    after: T.List[int],
+    sweep: _Sweep,
+    i: int,
+) -> _Sweep:
+    """What's true after the i-th vertex."""
+    p = points[i]
+    previous = before[i]
+    status, helpers, _ = sweep
+    where = (edges) => firstWhere(j => turn(points[j], points[after[j]], p) < 0, edges)
+    # The diagonals to the edge's helper, if that's where two parts came together.
+    toMerge = (j) => (
+        [(i, h)] if kinds[h := lookup(j, helpers, j)] == Merge() else []
+    )
+    without = tuple(j for j in status if j != previous)
+    left = (edges) => edges[where(edges) - 1]
+    started = (edges) => (*edges[: (k := where(edges))], i, *edges[k:])
+    match kinds[i]:
+        case Start():
+            return _Sweep(started(status), insert(i, i, helpers), [])
+        case Split():
+            return _Sweep(
+                started(status),
+                insert(i, i, insert(left(status), i, helpers)),
+                [(i, lookup(left(status), helpers, i))],
+            )
+        case End():
+            return _Sweep(without, helpers, toMerge(previous))
+        case Merge():
+            return _Sweep(
+                without,
+                insert(left(without), i, helpers),
+                [*toMerge(previous), *toMerge(left(without))],
+            )
+        case Regular() if _rank(points[previous]) < _rank(p):
+            return _Sweep(
+                tuple(i if j == previous else j for j in status),
+                insert(i, i, helpers),
+                toMerge(previous),
+            )
+        case Regular():
+            return _Sweep(
+                status, insert(left(status), i, helpers), toMerge(left(status))
+            )
+
+
+def computeDiagonals(polygon: Polygon[T.Any]) -> T.List[T.Any]:
+    """
+    computeDiagonals :: (Fractional r, Ord r) => Polygon t p r -> [LineSegment 2 p r]
+    -- the diagonals that divide a polygon into parts that are monotone in y
+    """
+    oriented = insideToLeft(polygon)
+    rings = [toPoints(r) for r in [outerBoundary(oriented), *holeList(oriented)]]
+    starts = list(scan((+), map(len, rings), 0))
+    points = [p for ring in rings for p in ring]
+    after = [
+        s + (k + 1) % len(ring)
+        for s, ring in zip(starts, rings)
+        for k, _ in enumerate(ring)
+    ]
+    before = [
+        s + (k - 1) % len(ring)
+        for s, ring in zip(starts, rings)
+        for k, _ in enumerate(ring)
+    ]
+    kinds = [kind for ring in rings for kind in _typed(ring)]
+    steps = scan(
+        _step$(points, kinds, before, after),
+        sorted(range(len(points)), key=(i => _rank(points[i]))),
+        _Sweep((), None, []),
+    )
+    return chords(points, [pair for sweep in steps for pair in sweep.found])
+
+
+def makeMonotone(
+    polygon: Polygon[T.Any],
+) -> PlanarSubdivision[T.Any, PolygonEdgeType, PointLocationResult] =
+    """
+    makeMonotone :: (Fractional r, Ord r) => Polygon t p r -> PlanarSubdivision s p PolygonEdgeType PolygonFaceData r
+    """
+    constructSubdivision(insideToLeft(polygon).edges(), computeDiagonals(polygon))
+
+
+__all__ = [
+    "classifyVertices",
+    "computeDiagonals",
+    "End",
+    "insideToLeft",
+    "makeMonotone",
+    "Merge",
+    "Regular",
+    "Split",
+    "Start",
+    "VertexType",
+]

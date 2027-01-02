@@ -1,0 +1,92 @@
+"""
+Algorithms.Geometry.PolygonTriangulation.TriangulateMonotone: triangulating a polygon that
+any horizontal line goes through only once, in linear time after sorting.
+
+    square = fromPoints([Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(0, 4)])
+    computeDiagonals(square)
+    # [ClosedLineSegment(Point2(0, 0), Point2(4, 4))]
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.PolygonTriangulation.Types import (
+    chords,
+    constructSubdivision,
+    PolygonEdgeType,
+)
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Boundary import PointLocationResult
+from prelude.Data.Geometry.PlanarSubdivision import PlanarSubdivision
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Core import (
+    Polygon,
+    toCounterClockWiseOrder,
+    toPoints,
+)
+
+
+type MonotonePolygon[P] = Polygon[P]
+
+
+data _Stack(vertices: T.Tuple[int, ...], found: T.List[(int; int)]):
+    """
+    The vertices that still have to get diagonals, where the last one is the lowest, and the
+    diagonals that were found at the last vertex.
+    """
+
+
+def _step(points: T.List[T.Any], isLeft: T.List[bool], stack: _Stack, i: int) -> _Stack:
+    """Goes on with a vertex, which is below all others up to now."""
+    waiting = stack.vertices
+    if isLeft[i] != isLeft[waiting[-1]]:
+        return _Stack((waiting[-1], i), [(i, j) for j in waiting[1:]])
+    side = 1 if isLeft[i] else -1
+    sees = [
+        turn(points[a], points[b], points[i]) * side > 0
+        for a, b in zip(waiting, waiting[1:])
+    ]
+    n = len([*takewhile(ident, sees[::-1])])
+    rest = waiting[: len(waiting) - n]
+    return _Stack(
+        (*rest, i), [(i, j) for j in waiting[len(waiting) - n - 1 : len(waiting) - 1]]
+    )
+
+
+def computeDiagonals(polygon: MonotonePolygon[T.Any]) -> T.List[T.Any]:
+    """
+    computeDiagonals :: (Ord r, Num r) => MonotonePolygon p r -> [LineSegment 2 p r]
+    """
+    ring = toPoints(toCounterClockWiseOrder(polygon))
+    rank = (p) => (-coreOf(p).y, coreOf(p).x)
+    top = min(range(len(ring)), key=(i => rank(ring[i])))
+    points = [*ring[top:], *ring[:top]]
+    bottom = max(range(len(points)), key=(i => rank(points[i])))
+    # A counterclockwise boundary goes down on the left.
+    isLeft = [i <= bottom for i, _ in enumerate(points)]
+    first, second, *others = sorted(range(len(points)), key=(i => rank(points[i])))
+    steps = list(scan(_step$(points, isLeft), others[:-1], _Stack((first, second), [])))
+    return chords(
+        points,
+        [
+            *(pair for stack in steps for pair in stack.found),
+            *((bottom, j) for j in steps[-1].vertices[1:-1]),
+        ],
+    )
+
+
+def triangulate(
+    polygon: MonotonePolygon[T.Any],
+) -> PlanarSubdivision[T.Any, PolygonEdgeType, PointLocationResult] =
+    """
+    triangulate :: (Ord r, Fractional r) => MonotonePolygon p r -> PlanarSubdivision s p PolygonEdgeType PolygonFaceData r
+    """
+    constructSubdivision(
+        toCounterClockWiseOrder(polygon).edges(), computeDiagonals(polygon)
+    )
+
+
+__all__ = [
+    "computeDiagonals",
+    "MonotonePolygon",
+    "triangulate",
+]

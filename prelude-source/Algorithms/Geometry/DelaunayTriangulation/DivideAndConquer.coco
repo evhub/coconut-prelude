@@ -1,0 +1,138 @@
+"""
+Algorithms.Geometry.DelaunayTriangulation.DivideAndConquer: triangulations of points where no
+point is in the circle through the corners of any triangle, which makes them as regular as
+can be.
+
+    t = delaunayTriangulation([Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(1, 2)])
+    edgesAsPoints(t)
+    # [(Point2(0, 0), Point2(4, 0)), (Point2(0, 0), Point2(1, 2)), (Point2(1, 2), Point2(4, 0)), (Point2(1, 2), Point2(4, 4)), (Point2(4, 0), Point2(4, 4))]
+
+It's Lee and Schachter's algorithm: the triangulations of both halves are sewn together from
+the bottom up. If all of the points are on a line, their neighbors are those next to them.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.DelaunayTriangulation.Naive import (
+    distinct,
+    inCircle,
+    triangulation,
+)
+from prelude.Algorithms.Geometry.DelaunayTriangulation.Types import (
+    Triangulation,
+    edgesAsPoints,
+)
+from prelude.base.inttree import Tree, adjust, insert, lookup
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import squaredEuclideanDist, turn
+
+
+type _Points = T.List[T.Any]
+
+
+def _near(i: int, tree: Tree) -> frozenset[int] = lookup(i, tree)
+
+
+def _joined(i: int, j: int, tree: Tree) -> Tree = adjust(
+    i, (. | {j}), adjust(j, (. | {i}), tree)
+)
+
+
+def _parted(i: int, j: int, tree: Tree) -> Tree = adjust(
+    i, (. - {j}), adjust(j, (. - {i}), tree)
+)
+
+
+def _first(ps: _Points, side: int, i: int, js: int$[]) -> int?:
+    """
+    The neighbor that's first when going around a point, clockwise if the side is 1, among
+    those that are all on one side of a line through it, and the nearest of those in the same
+    direction.
+    """
+    first = (j, k) => (
+        k
+        if side * (turned := turn(ps[i], ps[j], ps[k])) > 0
+        or (
+            turned == 0
+            and squaredEuclideanDist(ps[i], ps[k]) < squaredEuclideanDist(ps[i], ps[j])
+        )
+        else j
+    )
+    return reduce(first, found) if (found := [*js]) else None
+
+
+def _lowest(ps: _Points, tree: Tree, l: int, r: int) -> (int; int):
+    """The line segment between two halves that has everything above it."""
+    left = _first(ps, 1, l, (j for j in _near(l, tree) if turn(ps[l], ps[r], ps[j]) < 0))
+    if left is not None:
+        return _lowest(ps, tree, left, r)
+    right = _first(
+        ps, -1, r, (j for j in _near(r, tree) if turn(ps[l], ps[r], ps[j]) < 0)
+    )
+    return (l, r) if right is None else _lowest(ps, tree, l, right)
+
+
+def _candidate(
+    ps: _Points,
+    tree: Tree,
+    l: int,
+    r: int,
+    side: int,
+) -> (Tree; int?):
+    """
+    The point above an edge that could make a triangle with it, from the neighbors of its
+    right end, or if the side is -1, its left one, after removing the edges to those that
+    can't.
+    """
+    at = r if side == 1 else l
+    above = [j for j in _near(at, tree) if turn(ps[l], ps[r], ps[j]) > 0]
+    first = _first(ps, side, at, above)
+    second = _first(ps, side, at, (j for j in above if j != first))
+    return (
+        _candidate(ps, _parted(at, first, tree), l, r, side)
+        if first is not None
+        and second is not None
+        and inCircle(ps[l], ps[r], ps[first], ps[second]) > 0
+        else (tree, first)
+    )
+
+
+def _sewn(ps: _Points, tree: Tree, l: int, r: T.Any) -> Tree:
+    """Joins the triangulations of both halves, from an edge between them upwards."""
+    right_, right = _candidate(ps, tree, l, r, 1)
+    left_, left = _candidate(ps, right_, l, r, -1)
+    joined = _joined(l, r, left_)
+    return (
+        joined
+        if left is None and right is None
+        else _sewn(ps, joined, l, right)
+        if left is None
+        or (right is not None and inCircle(ps[l], ps[r], ps[left], ps[right]) > 0)
+        else _sewn(ps, joined, left, r)
+    )
+
+
+def _triangulated(ps: _Points, tree: Tree, low: int, high: int) -> Tree:
+    """The edges among the points from one up to another."""
+    if high - low <= 1:
+        return tree
+    middle = (low + high) // 2
+    halves = _triangulated(ps, _triangulated(ps, tree, low, middle), middle, high)
+    return _sewn(ps, halves, *_lowest(ps, halves, middle - 1, middle))
+
+
+def delaunayTriangulation[P](points: P$[]) -> Triangulation[P]:
+    """
+    delaunayTriangulation :: (Ord r, Fractional r) => NonEmpty (Point 2 r :+ p) -> Triangulation p r
+    """
+    given = distinct(points)
+    ps = [coreOf(p) for p in given]
+    alone: Tree = reduce((tree, i) => insert(i, fs{}, tree), range(len(ps)), None)
+    tree = _triangulated(ps, alone, 0, len(ps))
+    return triangulation(given, [_near(i, tree) for i in range(len(ps))])
+
+
+__all__ = [
+    "delaunayTriangulation",
+    "edgesAsPoints",
+]

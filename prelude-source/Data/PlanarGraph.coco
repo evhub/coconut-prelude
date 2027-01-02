@@ -1,0 +1,556 @@
+"""
+Data.PlanarGraph: graphs in a plane, as the order of the edges around each vertex, as in
+hgeometry-combinatorial.
+
+    g = fromAdjacencyLists([[1, 2], [2, 0], [0, 1]])
+    numVertices(g), numEdges(g), numFaces(g)
+    # (3, 3, 2)
+    neighboursOf(VertexId(0), g)
+    # [VertexId(1), VertexId(2)]
+    boundaryVertices(leftFace(Dart(0), g), g)
+    # [VertexId(0), VertexId(2), VertexId(1)]
+
+Every edge is two darts, Dart(0) and its twin, Dart(0, -1), one for each direction. The
+edges around a vertex are in counterclockwise order, and so the darts around a face, which
+is to the right of each of them, go around it clockwise.
+
+These functions take the planar subdivisions of prelude.Data.Geometry.PlanarSubdivision
+too, whose vertices have places. Haskell's vertices', darts', edges', and faces', which
+only list what there is, are vertexIds, dartIds, edgeIds, and faceIds.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.Control.Lens.Lens import lens
+
+
+@deriving(Ord)
+data VertexId(unVertexId: int):
+    """
+    newtype VertexId s w = VertexId Int
+    """
+
+
+@deriving(Ord)
+data FaceId(unFaceId: int):
+    """
+    newtype FaceId s w = FaceId (VertexId s (DualOf w))
+    """
+
+
+@deriving(Ord)
+data Dart(arc: int, direction: int = 1):
+    """
+    data Dart s = Dart (Arc s) Direction
+    -- an edge in one of its directions, 1 for Haskell's Positive, and -1 for Negative
+    """
+
+    def __repr__(self) -> str = (
+        f"Dart({self.arc})" if self.direction == 1 else f"Dart({self.arc}, -1)"
+    )
+
+
+def twin(d: Dart) -> Dart =
+    """
+    twin :: Dart s -> Dart s
+    -- the other direction of an edge
+    """
+    Dart(d.arc, -d.direction)
+
+
+def isPositive(d: Dart) -> bool =
+    """
+    isPositive :: Dart s -> Bool
+    """
+    d.direction == 1
+
+
+type Cycle = T.Tuple[Dart, ...]
+
+
+data Embedding(
+    around: T.Tuple[Cycle, ...],
+    faceCycles: T.Tuple[T.Tuple[Cycle, ...], ...],
+    places: T.Mapping[Dart, (int; int)],
+    sides: T.Mapping[Dart, (int; int; int)],
+):
+    """
+    How the edges of a graph go around its vertices and its faces: the darts that leave each
+    vertex, and the cycles of darts that have each face to their right, where the first
+    one is around it, and the others are around its holes; and where each dart is in those.
+    """
+
+
+def embedding(
+    around: T.Tuple[Cycle, ...],
+    faceCycles: T.Tuple[T.Tuple[Cycle, ...], ...],
+) -> Embedding =
+    """
+    An embedding from the darts around each vertex, and those around each face.
+    """
+    Embedding(
+        around,
+        faceCycles,
+        frozendict({d: (v, i) for v, ds in enumerate(around) for i, d in enumerate(ds)}),
+        frozendict(
+            {
+                d: (f, c, i)
+                for f, cycles in enumerate(faceCycles)
+                for c, ds in enumerate(cycles)
+                for i, d in enumerate(ds)
+            }
+        ),
+    )
+
+
+def orbits(around: T.Tuple[Cycle, ...]) -> T.List[Cycle]:
+    """
+    The cycles of darts that have the same face to their right, from the darts around each
+    vertex.
+    """
+    after = {
+        twin(d): e for ds in around for d, e in zip(ds, (*ds[1:], *ds[:1]))
+    }
+    seen: T.Set[Dart] = set()
+    return [
+        ds
+        for start in around
+        for d in start
+        if d not in seen
+        for ds in [(d, *takewhile((.!=d), iterate(after[], after[d])))]
+        if seen.update(ds) is None  # NOQA (only this function sees it)
+    ]
+
+
+data PlanarGraph[V, E, F](
+    embedding: Embedding,
+    vertexData: T.Tuple[V, ...],
+    dartData: T.Mapping[Dart, E],
+    faceData: T.Tuple[F, ...],
+):
+    """
+    data PlanarGraph s w v e f
+    -- a connected graph in the plane, with data for its vertices, darts, and faces
+    """
+
+
+def planarGraph[E](darts: (Dart; E)[][]) -> PlanarGraph[(;), E, (;)]:
+    """
+    planarGraph :: [[(Dart s, e)]] -> PlanarGraph s Primal () e ()
+    -- from the darts that leave each vertex, in counterclockwise order
+    """
+    around = tuple(tuple(d for d, _ in ds) for ds in darts)
+    cycles = orbits(around)
+    return PlanarGraph(
+        embedding(around, tuple((ds,) for ds in cycles)),
+        ((),) * len(around),
+        frozendict({d: e for ds in darts for d, e in ds}),
+        ((),) * len(cycles),
+    )
+
+
+def fromAdjacencyLists(neighbors: int[][]) -> PlanarGraph[(;), (;), (;)]:
+    """
+    fromAdjacencyLists :: [(VertexId s w, C.NonEmpty (VertexId s w))] -> PlanarGraph s w () () ()
+    -- from the numbers of each vertex's neighbors, in counterclockwise order
+    """
+    arcs = {
+        pair: i
+        for i, pair in enumerate(
+            dict.fromkeys(
+                (min(u, v), max(u, v)) for u, vs in enumerate(neighbors) for v in vs
+            )
+        )
+    }
+    return planarGraph(
+        [
+            [(Dart(arcs[min(u, v), max(u, v)], 1 if u < v else -1), ()) for v in vs]
+            for u, vs in enumerate(neighbors)
+        ]
+    )
+
+
+def toAdjacencyLists(g: T.Any) -> T.List[(VertexId; T.List[VertexId])] =
+    """
+    toAdjacencyLists :: PlanarGraph s w v e f -> [(VertexId s w, Vector (VertexId s w))]
+    """
+    [(v, neighboursOf(v, g)) for v in vertexIds(g)]
+
+
+def dual[V, E, F](g: PlanarGraph[V, E, F]) -> PlanarGraph[F, E, V]:
+    """
+    dual :: PlanarGraph s w v e f -> PlanarGraph s (DualOf w) f e v
+    -- the graph whose vertices are the faces of this one, and the other way around. Each
+    -- dart goes from the face to its right to the one to its left
+    """
+    around = tuple(cycles[0] for cycles in g.embedding.faceCycles)
+    # A dart's right face in the dual is the vertex that it goes to.
+    vertexOf = (ds) => g.embedding.places[twin(ds[0])][0]
+    cycles = sorted(orbits(around), key=vertexOf)
+    return PlanarGraph(
+        embedding(around, tuple((ds,) for ds in cycles)),
+        g.faceData,
+        g.dartData,
+        g.vertexData,
+    )
+
+
+# What there is.
+
+
+def numVertices(g: T.Any) -> int =
+    """
+    numVertices :: PlanarGraph s w v e f -> Int
+    """
+    len(g.embedding.around)
+
+
+def numDarts(g: T.Any) -> int =
+    """
+    numDarts :: PlanarGraph s w v e f -> Int
+    """
+    len(g.embedding.places)
+
+
+def numEdges(g: T.Any) -> int =
+    """
+    numEdges :: PlanarGraph s w v e f -> Int
+    """
+    numDarts(g) // 2
+
+
+def numFaces(g: T.Any) -> int =
+    """
+    numFaces :: PlanarGraph s w v e f -> Int
+    """
+    len(g.embedding.faceCycles)
+
+
+def vertexIds(g: T.Any) -> T.List[VertexId] =
+    """
+    vertices' :: PlanarGraph s w v e f -> Vector (VertexId s w)
+    """
+    [VertexId(i) for i in range(numVertices(g))]
+
+
+def faceIds(g: T.Any) -> T.List[FaceId] =
+    """
+    faces' :: PlanarGraph s w v e f -> Vector (FaceId s w)
+    """
+    [FaceId(i) for i in range(numFaces(g))]
+
+
+def dartIds(g: T.Any) -> T.List[Dart] =
+    """
+    darts' :: PlanarGraph s w v e f -> Vector (Dart s)
+    """
+    [d for e in edgeIds(g) for d in (e, twin(e))]
+
+
+def edgeIds(g: T.Any) -> T.List[Dart] =
+    """
+    edges' :: PlanarGraph s w v e f -> Vector (Dart s)
+    -- only the positive darts
+    """
+    [Dart(i) for i in range(numEdges(g))]
+
+
+def vertices(g: T.Any) -> T.List[(VertexId; T.Any)] =
+    """
+    vertices :: PlanarGraph s w v e f -> Vector (VertexId s w, v)
+    """
+    list(zip(vertexIds(g), g.vertexData))
+
+
+def darts(g: T.Any) -> T.List[(Dart; T.Any)] =
+    """
+    darts :: PlanarGraph s w v e f -> Vector (Dart s, e)
+    """
+    [(d, g.dartData[d]) for d in dartIds(g)]
+
+
+def edges(g: T.Any) -> T.List[(Dart; T.Any)] =
+    """
+    edges :: PlanarGraph s w v e f -> Vector (Dart s, e)
+    """
+    [(d, g.dartData[d]) for d in edgeIds(g)]
+
+
+def faces(g: T.Any) -> T.List[(FaceId; T.Any)] =
+    """
+    faces :: PlanarGraph s w v e f -> Vector (FaceId s w, f)
+    """
+    list(zip(faceIds(g), g.faceData))
+
+
+# What's next to what.
+
+
+def tailOf(d: Dart, g: T.Any) -> VertexId =
+    """
+    tailOf :: Dart s -> PlanarGraph s w v e f -> VertexId s w
+    -- the vertex that a dart leaves
+    """
+    VertexId(g.embedding.places[d][0])
+
+
+def headOf(d: Dart, g: T.Any) -> VertexId =
+    """
+    headOf :: Dart s -> PlanarGraph s w v e f -> VertexId s w
+    -- the vertex that a dart goes to
+    """
+    tailOf(twin(d), g)
+
+
+def endPoints(d: Dart, g: T.Any) -> (VertexId; VertexId) =
+    """
+    endPoints :: Dart s -> PlanarGraph s w v e f -> (VertexId s w, VertexId s w)
+    """
+    (tailOf(d, g), headOf(d, g))
+
+
+def outgoingEdges(v: VertexId, g: T.Any) -> T.List[Dart] =
+    """
+    outgoingEdges :: VertexId s w -> PlanarGraph s w v e f -> Vector (Dart s)
+    -- the darts that leave a vertex, in counterclockwise order
+    """
+    list(g.embedding.around[v.unVertexId])
+
+
+def incidentEdges(v: VertexId, g: T.Any) -> T.List[Dart] =
+    """
+    incidentEdges :: VertexId s w -> PlanarGraph s w v e f -> Vector (Dart s)
+    """
+    outgoingEdges(v, g)
+
+
+def incomingEdges(v: VertexId, g: T.Any) -> T.List[Dart] =
+    """
+    incomingEdges :: VertexId s w -> PlanarGraph s w v e f -> Vector (Dart s)
+    """
+    [twin(d) for d in outgoingEdges(v, g)]
+
+
+def neighboursOf(v: VertexId, g: T.Any) -> T.List[VertexId] =
+    """
+    neighboursOf :: VertexId s w -> PlanarGraph s w v e f -> Vector (VertexId s w)
+    """
+    [headOf(d, g) for d in outgoingEdges(v, g)]
+
+
+def _turned(d: Dart, by: int, g: T.Any) -> Dart:
+    """The dart that's so many places further around the vertex that this one leaves."""
+    v, i = g.embedding.places[d]
+    ds = g.embedding.around[v]
+    return ds[(i + by) % len(ds)]
+
+
+def nextIncidentEdgeFrom(d: Dart, g: T.Any) -> Dart =
+    """
+    nextIncidentEdgeFrom :: Dart s -> PlanarGraph s w v e f -> Dart s
+    -- the one after this dart in counterclockwise order around the vertex that it leaves
+    """
+    _turned(d, 1, g)
+
+
+def prevIncidentEdgeFrom(d: Dart, g: T.Any) -> Dart =
+    """
+    prevIncidentEdgeFrom :: Dart s -> PlanarGraph s w v e f -> Dart s
+    """
+    _turned(d, -1, g)
+
+
+def nextIncidentEdge(d: Dart, g: T.Any) -> Dart =
+    """
+    nextIncidentEdge :: Dart s -> PlanarGraph s w v e f -> Dart s
+    -- the one after this dart in counterclockwise order around the vertex that it goes to
+    """
+    _turned(twin(d), 1, g)
+
+
+def prevIncidentEdge(d: Dart, g: T.Any) -> Dart =
+    """
+    prevIncidentEdge :: Dart s -> PlanarGraph s w v e f -> Dart s
+    """
+    _turned(twin(d), -1, g)
+
+
+# Faces.
+
+
+def rightFace(d: Dart, g: T.Any) -> FaceId =
+    """
+    rightFace :: Dart s -> PlanarGraph s w v e f -> FaceId s w
+    """
+    FaceId(g.embedding.sides[d][0])
+
+
+def leftFace(d: Dart, g: T.Any) -> FaceId =
+    """
+    leftFace :: Dart s -> PlanarGraph s w v e f -> FaceId s w
+    """
+    rightFace(twin(d), g)
+
+
+def boundary(f: FaceId, g: T.Any) -> T.List[Dart] =
+    """
+    boundary :: FaceId s w -> PlanarGraph s w v e f -> Vector (Dart s)
+    -- the darts that have a face to their right, in order
+    """
+    list(g.embedding.faceCycles[f.unFaceId][0])
+
+
+def boundaryDart(f: FaceId, g: T.Any) -> Dart =
+    """
+    boundaryDart :: FaceId s w -> PlanarGraph s w v e f -> Dart s
+    """
+    boundary(f, g)[0]
+
+
+def boundaryFrom(d: Dart, g: T.Any) -> T.List[Dart]:
+    """
+    boundary' :: Dart s -> PlanarGraph s w v e f -> Vector (Dart s)
+    -- the darts that have the same face to their right as this one, from it on
+    """
+    f, c, i = g.embedding.sides[d]
+    ds = g.embedding.faceCycles[f][c]
+    return [*ds[i:], *ds[:i]]
+
+
+def boundaryVertices(f: FaceId, g: T.Any) -> T.List[VertexId] =
+    """
+    boundaryVertices :: FaceId s w -> PlanarGraph s w v e f -> Vector (VertexId s w)
+    """
+    [tailOf(d, g) for d in boundary(f, g)]
+
+
+def nextEdge(d: Dart, g: T.Any) -> Dart =
+    """
+    nextEdge :: Dart s -> PlanarGraph s w v e f -> Dart s
+    -- the next dart along the face to the right of this one
+    """
+    nextIncidentEdge(d, g)
+
+
+def prevEdge(d: Dart, g: T.Any) -> Dart =
+    """
+    prevEdge :: Dart s -> PlanarGraph s w v e f -> Dart s
+    """
+    twin(prevIncidentEdgeFrom(d, g))
+
+
+# Data.
+
+
+case def _dataAt:
+    type(i: VertexId | FaceId | Dart, g: T.Any) -> T.Any
+    case(VertexId(i), g) = g.vertexData[i]
+    case(FaceId(i), g) = g.faceData[i]
+    case(d `isinstance` Dart, g) = g.dartData[d]
+
+
+case def _withDataAt:
+    type(i: VertexId | FaceId | Dart, g: T.Any, x: T.Any) -> T.Any
+    case(VertexId(i), g, x) = g._replace(vertexData=_updated(i, g.vertexData, x))
+    case(FaceId(i), g, x) = g._replace(faceData=_updated(i, g.faceData, x))
+    case(d `isinstance` Dart, g, x) = g._replace(
+        dartData=frozendict({**g.dartData, d: x})
+    )
+
+
+def _updated(i: int, xs: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] = (
+    *xs[:i],
+    x,
+    *xs[i + 1 :],
+)
+
+
+def dataOf(i: VertexId | FaceId | Dart) -> T.Any =
+    """
+    dataOf :: HasDataOf g i => i -> Lens' g (DataOf g i)
+    -- the data of a vertex, a dart, or a face, as a lens
+    """
+    lens(g => _dataAt(i, g), (g, x) => _withDataAt(i, g, x))
+
+
+def endPointData(d: Dart, g: T.Any) -> (T.Any; T.Any) =
+    """
+    endPointData :: Dart s -> PlanarGraph s w v e f -> (v, v)
+    """
+    (_dataAt(tailOf(d, g), g), _dataAt(headOf(d, g), g))
+
+
+def mapVertices(func: (VertexId, T.Any) -> T.Any, g: T.Any) -> T.Any =
+    """
+    mapVertices :: (VertexId s w -> v -> v') -> PlanarGraph s w v e f -> PlanarGraph s w v' e f
+    """
+    g._replace(vertexData=tuple(map(func, vertexIds(g), g.vertexData)))
+
+
+def mapDarts(func: (Dart, T.Any) -> T.Any, g: T.Any) -> T.Any =
+    """
+    mapDarts :: (Dart s -> e -> e') -> PlanarGraph s w v e f -> PlanarGraph s w v e' f
+    """
+    g._replace(dartData=frozendict({d: func(d, e) for d, e in g.dartData.items()}))
+
+
+def mapFaces(func: (FaceId, T.Any) -> T.Any, g: T.Any) -> T.Any =
+    """
+    mapFaces :: (FaceId s w -> f -> f') -> PlanarGraph s w v e f -> PlanarGraph s w v e f'
+    """
+    g._replace(faceData=tuple(map(func, faceIds(g), g.faceData)))
+
+
+__all__ = [
+    "boundary",
+    "boundaryDart",
+    "boundaryFrom",
+    "boundaryVertices",
+    "Cycle",
+    "Dart",
+    "dartIds",
+    "darts",
+    "dataOf",
+    "dual",
+    "edgeIds",
+    "edges",
+    "embedding",
+    "Embedding",
+    "endPointData",
+    "endPoints",
+    "FaceId",
+    "faceIds",
+    "faces",
+    "fromAdjacencyLists",
+    "headOf",
+    "incidentEdges",
+    "incomingEdges",
+    "isPositive",
+    "leftFace",
+    "mapDarts",
+    "mapFaces",
+    "mapVertices",
+    "neighboursOf",
+    "nextEdge",
+    "nextIncidentEdge",
+    "nextIncidentEdgeFrom",
+    "numDarts",
+    "numEdges",
+    "numFaces",
+    "numVertices",
+    "orbits",
+    "outgoingEdges",
+    "planarGraph",
+    "PlanarGraph",
+    "prevEdge",
+    "prevIncidentEdge",
+    "prevIncidentEdgeFrom",
+    "rightFace",
+    "tailOf",
+    "toAdjacencyLists",
+    "twin",
+    "VertexId",
+    "vertexIds",
+    "vertices",
+]

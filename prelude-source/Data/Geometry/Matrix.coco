@@ -1,0 +1,125 @@
+"""
+Data.Geometry.Matrix: matrices of any size, with exact numbers.
+
+    inverse_(Matrix([[1, 2], [3, 4]]))
+    # Matrix(((-2, 1), (Fraction(3, 2), Fraction(-1, 2))))
+    det(Matrix([[1, 2], [3, 4]]))
+    # -2
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.Data.Geometry.Vector import quotient, simplified, vectorFromList
+
+
+data Matrix(rows: T.Tuple[T.Tuple[T.Any, ...], ...]):
+    """
+    newtype Matrix n m r = Matrix (Vector n (Vector m r))
+    -- a matrix, from its rows
+    """
+
+    def __new__(cls, rows: T.Any$[]) -> Matrix =
+        makedata(cls, tuple(tuple(toList(row)) for row in rows))  # type: ignore
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Matrix = Matrix(
+        [func(x) for x in row] for row in self.rows
+    )
+
+    def __repr__(self) -> str = f"Matrix({self.rows!r})"
+
+
+def multM(a: Matrix, b: Matrix) -> Matrix =
+    """
+    multM :: (Arity r, Arity c, Arity c', Num a) => Matrix r c a -> Matrix c c' a -> Matrix r c' a
+    """
+    Matrix([_product(row, column) for column in columns] for row in a.rows) where:
+        columns = list(zip(*b.rows))
+
+
+def _product(xs: T.Any$[], ys: T.Any$[]) -> T.Any = simplified(
+    sum(x * y for x, y in zip(xs, ys))
+)
+
+
+def mult(m: Matrix, v: T.Any) -> T.Any =
+    """
+    mult :: (Arity m, Arity n, Num r) => Matrix n m r -> Vector m r -> Vector n r
+    """
+    vectorFromList([_product(row, xs) for row in m.rows]) where:
+        xs = list(toList(v))
+
+
+def identityMatrix(size: int) -> Matrix =
+    """
+    identityMatrix :: (Arity d, Num r) => Matrix d d r
+    """
+    Matrix([int(i == j) for j in range(size)] for i in range(size))
+
+
+type _Rows = T.List[T.Any[]]
+
+
+def _eliminated(rows: _Rows, i: int) -> (_Rows; T.Any)?:
+    """
+    Rows after making a column 0 in all of them but the one with its largest number, which
+    is made 1 there and goes to its place, and that number, with the swap's sign.
+    """
+    found = max(range(i, len(rows)), key=(j => abs(rows[j][i])))
+    pivot = rows[found][i]
+    if pivot == 0:
+        return None
+    first = [quotient(x, pivot) for x in rows[found]]
+    swapped = [rows[i] if j == found else row for j, row in enumerate(rows)]
+    return (
+        [
+            first if j == i else [simplified(x - row[i] * y) for x, y in zip(row, first)]
+            for j, row in enumerate(swapped)
+        ],
+        pivot if found == i else -pivot,
+    )
+
+
+case def _reduced:
+    type(rows: _Rows, i: int, size: int, product: T.Any) -> (_Rows; T.Any)
+    case(rows, i, size, product if i == size) = (rows, product)
+    case(rows, i, size, product):
+        step = _eliminated(rows, i)
+        return (
+            (rows, 0)
+            if step is None
+            else _reduced(step[0], i + 1, size, simplified(product * step[1]))
+        )
+
+
+def inverse_(m: Matrix) -> Matrix:
+    """
+    inverse' :: Invertible n r => Matrix n n r -> Matrix n n r
+    """
+    size = len(m.rows)
+    rows, determinant = _reduced(
+        [[*row, *ones] for row, ones in zip(m.rows, identityMatrix(size).rows)],
+        0,
+        size,
+        1,
+    )
+    if determinant == 0:
+        raise ZeroDivisionError("the matrix has no inverse")
+    return Matrix(row[size:] for row in rows)
+
+
+def det(m: Matrix) -> T.Any =
+    """
+    det :: (HasDeterminant d, Num r) => Matrix d d r -> r
+    """
+    _reduced([list(row) for row in m.rows], 0, len(m.rows), 1)[1]
+
+
+__all__ = [
+    "Matrix",
+    "multM",
+    "mult",
+    "identityMatrix",
+    "inverse_",
+    "det",
+]

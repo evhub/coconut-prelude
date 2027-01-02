@@ -1,0 +1,64 @@
+"""
+Algorithms.Geometry.RayShooting: the first edge that a ray gets to, by trying all of them,
+as in Haskell's Algorithms.Geometry.RayShooting.Naive.
+
+    square = fromPoints([Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(0, 4)])
+    firstHit(HalfLine(Point2(1, 1), Vector2(1, 0)), square)
+    # Just(LineSegment(Closed(Point2(4, 0)), Open(Point2(4, 4))))
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.HalfLine import HalfLine
+from prelude.Data.Geometry.Internal import dotted
+from prelude.Data.Geometry.LineSegment import LineSegment
+from prelude.Data.Geometry.Point import Point
+from prelude.Data.Geometry.Polygon.Core import Polygon
+from prelude.Data.Intersection import intersect, NoIntersection
+
+
+def intersectionDistance(ray: HalfLine, segment: LineSegment) -> Maybe[T.Any]:
+    """
+    intersectionDistance :: (Ord r, Fractional r) => Point 2 r -> HalfLine 2 r -> LineSegment 2 p r -> Maybe r
+    -- the square of how far a ray goes until it gets to a line segment
+    """
+    found = ray `intersect` segment
+    points = (
+        []
+        if found == NoIntersection()
+        else [found]
+        if found `isinstance` Point
+        else [coreOf(found.start), coreOf(found.end)]
+    )
+    far = [dotted(v, v) for p in points for v in [p - ray.startPoint]]
+    return Just(min(far)) if far else nothing
+
+
+def firstHitSegments(ray: HalfLine, segments: T.Any$[]) -> Maybe[T.Any]:
+    """
+    firstHitSegments :: (Ord r, Fractional r) => HalfLine 2 r -> [LineSegment 2 p r :+ e] -> Maybe (LineSegment 2 p r :+ e)
+    """
+    hit: T.List[(T.Any; T.Any)] = [
+        (far.x, s)
+        for s in segments
+        for far in [T.cast(T.Any, intersectionDistance(ray, coreOf(s)))]
+        if far != nothing
+    ]
+    return Just(min(hit, key=.[0])[1]) if hit else nothing
+
+
+def firstHit(ray: HalfLine, polygon: Polygon[T.Any]) -> Maybe[LineSegment] =
+    """
+    firstHit' :: (Fractional r, Ord r) => HalfLine 2 r -> Polygon t p r -> Maybe (LineSegment 2 p r)
+    -- the first edge that a ray gets to, where a ray that starts on an edge is already there
+    """
+    firstHitSegments(ray, polygon.edges())
+
+
+__all__ = [
+    "firstHit",
+    "firstHitSegments",
+    "intersectionDistance",
+]

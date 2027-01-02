@@ -1,0 +1,137 @@
+"""
+Data.Geometry.Vector: vectors of any number of dimensions, which are the prelude's from
+Linear, by other names.
+
+    vector(1, 1) `isScalarMultipleOf` vector(10, 10)
+    # True
+    scalarMultiple(Vector2(2, 1), Vector2(4, 2))
+    # Just(Fraction(1, 2))
+
+Coordinates can be any kind of numbers, and it's best if they are exact: ints, or
+Fractions. Wherever Haskell divides numbers, `quotient` divides ints into Fractions, not
+floats, so that ints are always fine.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.foldable import toList
+from prelude.base.num import signum
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Linear.Metric import dot, norm, quadrance, signorm
+from prelude.Linear.V import V
+from prelude.Linear.V1 import V1
+from prelude.Linear.V2 import V2
+from prelude.Linear.V3 import V3, cross
+from prelude.Linear.V4 import V4
+from prelude.Linear.Internal import component
+
+
+Vector1 = V1
+
+Vector2 = V2
+
+Vector3 = V3
+
+Vector4 = V4
+
+_KINDS: T.Any = (V1, V2, V3, V4)
+
+
+def vector(*coords: T.Any) -> T.Any =
+    """
+    The vector with these coordinates, whose type depends on how many there are.
+    """
+    vectorFromList(coords)
+
+
+def vectorFromList(coords: T.Any$[]) -> T.Any = (
+    _KINDS[len(found) - 1](*found) if 1 <= len(found) <= 4 else V(found)
+) where:
+    found = list(coords)
+
+
+case def quotient:
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` (int, Fraction), y `isinstance` (int, Fraction)):
+        """
+        (/) :: Fractional r => r -> r -> r
+        -- for ints and Fractions, a Fraction, or an int if it's a whole number
+        """
+        return simplified(Fraction(x) / y)
+    case(x, y) = x / y
+
+
+def simplified(x: T.Any) -> T.Any =
+    """
+    A number, as an int if it's a Fraction that's a whole number.
+    """
+    x.numerator if x `isinstance` Fraction and x.denominator == 1 else x
+
+
+def isScalarMultipleOf(u: T.Any, v: T.Any) -> bool =
+    """
+    isScalarMultipleOf :: (Eq r, Fractional r, Arity d) => Vector d r -> Vector d r -> Bool
+    """
+    (product == 0 or product == along * along) where:
+        product = quadrance(u) * quadrance(v)
+        along = dot(u, v)
+
+
+def allZero(v: T.Any) -> bool = all(x == 0 for x in toList(v))
+
+
+def scalarMultiple(u: T.Any, v: T.Any) -> Maybe[T.Any] =
+    """
+    scalarMultiple :: (Eq r, Fractional r, Arity d) => Vector d r -> Vector d r -> Maybe r
+    -- the x such that u is x times v, if there is one
+    """
+    Just(0) if allZero(u) or allZero(v) else _multiple(list(toList(u)), list(toList(v)))
+
+
+def _multiple(us: T.Any[], vs: T.Any[]) -> Maybe[T.Any] = (
+    Just(quotient(us[i], vs[i]))
+    if all(x * vs[i] == us[i] * y for x, y in zip(us, vs))
+    else nothing
+) where:
+    i = [j for j, y in enumerate(vs) if y != 0][0]
+
+
+def sameDirection(u: T.Any, v: T.Any) -> bool =
+    """
+    sameDirection :: (Eq r, Num r, Arity d) => Vector d r -> Vector d r -> Bool
+    -- for vectors that are multiples of each other, whether it's by a positive number
+    """
+    all(signum(x) == signum(y) for x, y in zip(toList(u), toList(v)))
+
+
+xComponent = component("x")
+
+yComponent = component("y")
+
+zComponent = component("z")
+
+
+__all__ = [
+    "cross",
+    "dot",
+    "norm",
+    "quadrance",
+    "signorm",
+    "V",
+    "allZero",
+    "isScalarMultipleOf",
+    "quotient",
+    "sameDirection",
+    "scalarMultiple",
+    "simplified",
+    "vector",
+    "Vector1",
+    "Vector2",
+    "Vector3",
+    "Vector4",
+    "vectorFromList",
+    "xComponent",
+    "yComponent",
+    "zComponent",
+]

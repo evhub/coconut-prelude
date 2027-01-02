@@ -1,0 +1,68 @@
+"""
+Data.Geometry.Directions: the points of the compass.
+"""
+
+from prelude.base.deriving import deriving, Bounded, Enum, Ord, Read
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union CardinalDirection:
+    """
+    data CardinalDirection = North | East | South | West
+    """
+    data North()
+    data East()
+    data South()
+    data West()
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union InterCardinalDirection:
+    """
+    data InterCardinalDirection = NorthWest | NorthEast | SouthEast | SouthWest
+    """
+    data NorthWest()
+    data NorthEast()
+    data SouthEast()
+    data SouthWest()
+
+
+case def oppositeDirection:
+    type(d: CardinalDirection) -> CardinalDirection
+    case(North()) =
+        """
+        oppositeDirection :: CardinalDirection -> CardinalDirection
+        """
+        South()
+    case(East()) = West()
+    case(South()) = North()
+    case(West()) = East()
+
+
+case def interCardinalsOf:
+    type(d: CardinalDirection) -> (InterCardinalDirection; InterCardinalDirection)
+    case(North()) =
+        """
+        interCardinalsOf :: CardinalDirection -> Two InterCardinalDirection
+        -- the two directions next to one, in clockwise order
+        """
+        (NorthWest(), NorthEast())
+    case(East()) = (NorthEast(), SouthEast())
+    case(South()) = (SouthEast(), SouthWest())
+    case(West()) = (SouthWest(), NorthWest())
+
+
+__all__ = [
+    "CardinalDirection",
+    "North",
+    "East",
+    "South",
+    "West",
+    "InterCardinalDirection",
+    "NorthWest",
+    "NorthEast",
+    "SouthEast",
+    "SouthWest",
+    "oppositeDirection",
+    "interCardinalsOf",
+]

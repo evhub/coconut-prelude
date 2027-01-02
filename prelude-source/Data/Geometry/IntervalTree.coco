@@ -1,0 +1,174 @@
+"""
+Data.Geometry.IntervalTree: intervals, for finding those that a number is in.
+
+    meetings = [Ext(ClosedRange(9, 11), "plan"), Ext(ClosedRange(10, 12), "review")]
+    search(10, fromIntervals(meetings)) |> map$(.extra) |> sorted
+    # ['plan', 'review']
+    search(12, fromIntervals(meetings)) |> map$(.extra) |> list
+    # ['review']
+
+The intervals are ranges, which can have something extra, and which can also be open at
+their ends. Import this module qualified.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import firstWhere
+from prelude.Data.Range import inRange
+
+
+data IntervalTree[I](
+    split: T.Any,
+    byLower: T.Tuple[I, ...],
+    byUpper: T.Tuple[I, ...],
+    left: T.Any,  # IntervalTree[I]?
+    right: T.Any,
+):
+    """
+    data IntervalTree i r
+    -- the intervals that a number is in, in the order of their ends, and trees of those
+    -- that are all below the number, and above it
+    """
+
+
+def _lower(i: T.Any) -> T.Any = coreOf(i).lower.x
+
+
+def _upper(i: T.Any) -> T.Any = coreOf(i).upper.x
+
+
+def _node[I](
+    split: T.Any,
+    intervals: T.List[I],
+    left: T.Any,
+    right: T.Any,
+) -> IntervalTree[I] = IntervalTree(
+    split,
+    tuple(sorted(intervals, key=_lower)),
+    tuple(sorted(intervals, key=_upper)),
+    left,
+    right,
+)
+
+
+def createTree(ends: T.Any$[]) -> IntervalTree[T.Any]? =
+    """
+    createTree :: Ord r => [r] -> IntervalTree i r
+    -- a balanced tree without any intervals, for those that will start and end at some
+    -- numbers
+    """
+    _created(sorted(set(ends)))
+
+
+def _created(ends: T.List[T.Any]) -> IntervalTree[T.Any]?:
+    middle = len(ends) // 2
+    return (
+        IntervalTree(
+            ends[middle], (), (), _created(ends[:middle]), _created(ends[middle + 1 :])
+        )
+        if ends
+        else None
+    )
+
+
+def fromIntervals[I](intervals: I$[]) -> IntervalTree[I]?:
+    """
+    fromIntervals :: (Ord r, IntervalLike i, NumType i ~ r) => [i] -> IntervalTree i r
+    """
+    given = list(intervals)
+    if not given:
+        return None
+    ends = sorted(x for i in given for x in (_lower(i), _upper(i)))
+    split = ends[len(ends) // 2]
+    return _node(
+        split,
+        [i for i in given if _lower(i) <= split <= _upper(i)],
+        fromIntervals(i for i in given if _upper(i) < split),
+        fromIntervals(i for i in given if _lower(i) > split),
+    )
+
+
+def toList[I](tree: IntervalTree[I]?) -> T.List[I] =
+    """
+    toList :: IntervalTree i r -> [i]
+    """
+    [*toList(tree.left), *tree.byLower, *toList(tree.right)] if tree is not None else []
+
+
+def search[I](x: T.Any, tree: IntervalTree[I]?) -> T.List[I]:
+    """
+    search :: Ord r => r -> IntervalTree i r -> [i]
+    -- every interval that a number is in, in time in O(log n) and for each that's found
+    """
+    if tree is None:
+        return []
+    here, below = (
+        (tree.byLower[: firstWhere(i => _lower(i) > x, tree.byLower)], tree.left)
+        if x < tree.split
+        else (tree.byUpper[firstWhere(i => _upper(i) >= x, tree.byUpper) :], tree.right)
+    )
+    return [
+        *(i for i in here if x `inRange` coreOf(i)),
+        *([] if x == tree.split else search(x, below)),
+    ]
+
+
+def stab[I](x: T.Any, tree: IntervalTree[I]?) -> T.List[I] =
+    """
+    stab :: Ord r => r -> IntervalTree i r -> [i]
+    """
+    search(x, tree)
+
+
+def insert[I](i: I, tree: IntervalTree[I]?) -> IntervalTree[I]:
+    """
+    insert :: (Ord r, IntervalLike i, NumType i ~ r) => i -> IntervalTree i r -> IntervalTree i r
+    -- which keeps a tree balanced only if it was made for the interval's ends
+    """
+    if tree is None:
+        return IntervalTree(_lower(i), (i,), (i,), None, None)
+    if _upper(i) < tree.split:
+        return tree._replace(left=insert(i, tree.left))
+    if _lower(i) > tree.split:
+        return tree._replace(right=insert(i, tree.right))
+    at = firstWhere(j => _lower(j) > _lower(i), tree.byLower)
+    to = firstWhere(j => _upper(j) > _upper(i), tree.byUpper)
+    return tree._replace(
+        byLower=(*tree.byLower[:at], i, *tree.byLower[at:]),
+        byUpper=(*tree.byUpper[:to], i, *tree.byUpper[to:]),
+    )
+
+
+def delete[I](i: I, tree: IntervalTree[I]?) -> IntervalTree[I]? =
+    """
+    delete :: (Ord r, IntervalLike i, NumType i ~ r, Eq i) => i -> IntervalTree i r -> IntervalTree i r
+    """
+    (
+        None
+        if tree is None
+        else tree._replace(left=delete(i, tree.left))
+        if _upper(i) < tree.split
+        else tree._replace(right=delete(i, tree.right))
+        if _lower(i) > tree.split
+        else tree._replace(
+            byLower=_without(i, tree.byLower), byUpper=_without(i, tree.byUpper)
+        )
+    )
+
+
+def _without[I](i: I, xs: T.Tuple[I, ...]) -> T.Tuple[I, ...] = (
+    (*xs[: (k := xs.index(i))], *xs[k + 1 :]) if i in xs else xs
+)
+
+
+__all__ = [
+    "createTree",
+    "delete",
+    "fromIntervals",
+    "insert",
+    "IntervalTree",
+    "search",
+    "stab",
+    "toList",
+]

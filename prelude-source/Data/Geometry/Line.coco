@@ -1,0 +1,85 @@
+"""
+Data.Geometry.Line: lines, through a point and in a direction, in any dimension.
+
+    horizontalLine(2) `intersect` verticalLine(5)
+    # Point2(5, 2)
+    Point2(10, 10) `onSide` lineThrough(Point2(0, 0), Point2(10, 5))
+    # LeftSide()
+    Point2(10, 10) `onSideUpDown` lineThrough(Point2(0, 0), Point2(-10, 5))
+    # Above()
+"""
+
+from prelude.Data.Geometry.Internal import (
+    Line,
+    lineThrough,
+    verticalLine,
+    horizontalLine,
+    perpendicularTo,
+    isPerpendicularTo,
+    isIdenticalTo,
+    isParallelTo,
+    onLine,
+    pointAt,
+    toOffset,
+    toOffset_,
+    supportingLine,
+    fromLinearFunction,
+    toLinearFunction,
+    SideTest,
+    LeftSide,
+    OnLine,
+    RightSide,
+    SideTestUpDown,
+    Below,
+    On,
+    Above,
+    onSide,
+    onSideUpDown,
+    liesAbove,
+    liesBelow,
+    bisector,
+    cmpSlope,
+    pointClosestTo,
+    pointClosestToWithDistance,
+    squaredEuclideanDistTo,
+    sqDistanceTo,
+    sqDistanceToArg,
+)
+
+
+__all__ = [
+    "Line",
+    "lineThrough",
+    "verticalLine",
+    "horizontalLine",
+    "perpendicularTo",
+    "isPerpendicularTo",
+    "isIdenticalTo",
+    "isParallelTo",
+    "onLine",
+    "pointAt",
+    "toOffset",
+    "toOffset_",
+    "supportingLine",
+    "fromLinearFunction",
+    "toLinearFunction",
+    "SideTest",
+    "LeftSide",
+    "OnLine",
+    "RightSide",
+    "SideTestUpDown",
+    "Below",
+    "On",
+    "Above",
+    "onSide",
+    "onSideUpDown",
+    "liesAbove",
+    "liesBelow",
+    "bisector",
+    "cmpSlope",
+    "pointClosestTo",
+    "pointClosestToWithDistance",
+    "squaredEuclideanDistTo",
+    "sqDistanceTo",
+    "sqDistanceToArg",
+]

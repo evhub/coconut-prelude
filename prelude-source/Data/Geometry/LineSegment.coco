@@ -1,0 +1,55 @@
+"""
+Data.Geometry.LineSegment: line segments, whose ends can have something extra, and may or
+may not be part of them.
+
+    one = ClosedLineSegment(Point2(0, 0), Point2(10, 10))
+    interpolate(Fraction(1, 2), one)
+    # Point2(5, 5)
+    one `intersect` ClosedLineSegment(Point2(0, 10), Point2(10, 0))
+    # Point2(5, 5)
+    one `intersect` OpenLineSegment(Point2(5, 5), Point2(20, 20))
+    # LineSegment(Open(Point2(5, 5)), Closed(Point2(10, 10)))
+"""
+
+from prelude.Data.Geometry.Internal import (
+    LineSegment,
+    ClosedLineSegment,
+    OpenLineSegment,
+    validSegment,
+    toClosedSegment,
+    toLineSegment,
+    onSegment,
+    orderedEndPoints,
+    segmentLength,
+    sqSegmentLength,
+    sqDistanceToSeg,
+    sqDistanceToSegArg,
+    flipSegment,
+    interpolate,
+    xCoordAt,
+    yCoordAt,
+    ordAtY,
+    ordAtX,
+)
+
+
+__all__ = [
+    "LineSegment",
+    "ClosedLineSegment",
+    "OpenLineSegment",
+    "validSegment",
+    "toClosedSegment",
+    "toLineSegment",
+    "onSegment",
+    "orderedEndPoints",
+    "segmentLength",
+    "sqSegmentLength",
+    "sqDistanceToSeg",
+    "sqDistanceToSegArg",
+    "flipSegment",
+    "interpolate",
+    "xCoordAt",
+    "yCoordAt",
+    "ordAtY",
+    "ordAtX",
+]

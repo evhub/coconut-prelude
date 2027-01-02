@@ -1,0 +1,414 @@
+"""Tests for Algorithms.Geometry, mostly against definitions, with exact numbers."""
+
+import typing as T
+from itertools import combinations
+from random import Random
+
+import pytest
+
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Algorithms.Geometry.ClosestPair import closestPair
+from prelude.Algorithms.Geometry.ClosestPair import Naive as ClosestPairNaive
+from prelude.Algorithms.Geometry.ConvexHull import (
+    DivideAndConquer,
+    GrahamScan,
+    JarvisMarch,
+    Naive as HullNaive,
+    QuickHull,
+)
+from prelude.Algorithms.Geometry.DelaunayTriangulation import (
+    delaunayTriangulation,
+    edgesAsVertices,
+    triangles,
+)
+from prelude.Algorithms.Geometry.DelaunayTriangulation import Naive as DelaunayNaive
+from prelude.Algorithms.Geometry.DelaunayTriangulation.Naive import inCircle
+from prelude.Algorithms.Geometry.Diameter import diameter, diametralPair
+from prelude.Algorithms.Geometry.Diameter import Naive as DiameterNaive
+from prelude.Algorithms.Geometry.EuclideanMST import euclideanMST
+from prelude.Algorithms.Geometry.FrechetDistance import discreteFrechetDistance
+from prelude.Algorithms.Geometry.LinearProgramming import (
+    LinearProgram,
+    NoSolution,
+    Single,
+    oneDLinearProgramming,
+    solveBoundedLinearProgram,
+    solveLinearProgram,
+)
+from prelude.Algorithms.Geometry.LineSegmentIntersection import (
+    hasIntersections,
+    hasSelfIntersections,
+    interiorIntersections,
+    intersections,
+)
+from prelude.Algorithms.Geometry.LineSegmentIntersection import Naive as SegmentsNaive
+from prelude.Algorithms.Geometry.LowerEnvelope import lowerEnvelope, vertices
+from prelude.Algorithms.Geometry.PolyLineSimplification import (
+    douglasPeucker,
+    simplify,
+)
+from prelude.Algorithms.Geometry.RedBlueSeparator import separatingLine
+from prelude.Algorithms.Geometry.RedBlueSeparator.RIC import (
+    strictVerticalSeparatingLine,
+)
+from prelude.Algorithms.Geometry.SmallestEnclosingBall import smallestEnclosingDisk
+from prelude.Algorithms.Geometry.SmallestEnclosingBall import Naive as DiskNaive
+from prelude.Data.Ext import Ext
+
+from prelude.Data.Geometry.HyperPlane import HyperPlane
+from prelude.Data.Geometry.HalfSpace import HalfSpace
+from prelude.Data.Geometry.LineSegment import (
+    ClosedLineSegment,
+    LineSegment,
+    sqDistanceToSeg,
+)
+from prelude.Data.Geometry.Internal import (
+    Line,
+    fromLinearFunction,
+    verticalLine,
+    toLinearFunction,
+)
+from prelude.Data.Geometry.Point import (
+    Point,
+    Point2,
+    Point3,
+    squaredEuclideanDist,
+    turn,
+)
+from prelude.Data.Geometry.Polygon.Convex import isConvex, inConvex
+from prelude.Data.Geometry.Polygon.Core import fromPoints, toPoints
+from prelude.Data.Geometry.PolyLine import PolyLine
+from prelude.Data.Geometry.Boundary import Outside
+from prelude.Data.Geometry.Vector import Vector2
+from prelude.Data.Intersection import intersect, intersects
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Range import Closed, Open
+
+SEEDS = range(150)
+
+
+def points(r: Random, most: int, n: int) -> T.List[T.Any] = [
+    Point2(r.randint(0, n), r.randint(0, n)) for _ in range(r.randint(1, most))
+]
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_convex_hulls(seed):
+    r = Random(seed)
+    ps = points(r, 12, r.choice([2, 4, 30]))
+    hull = GrahamScan.convexHull(ps)
+    corners = toPoints(hull.simplePolygon)
+    others = [DivideAndConquer, QuickHull, JarvisMarch]
+    assert [m.convexHull(ps) for m in others] == [hull] * 3
+    assert [m.upperHull(ps) for m in (DivideAndConquer, JarvisMarch)] == [
+        GrahamScan.upperHull(ps)
+    ] * 2
+    assert [m.lowerHull(ps) for m in (DivideAndConquer, JarvisMarch)] == [
+        GrahamScan.lowerHull(ps)
+    ] * 2
+    assert set(corners) <= set(ps)
+    if len(corners) > 2:
+        assert isConvex(hull.simplePolygon)
+        assert all(inConvex(p, hull) != Outside() for p in ps)
+    else:
+        assert all(turn(corners[0], corners[-1], p) == 0 for p in ps)
+
+
+def test_upper_and_lower_hulls():
+    ps = [Point2(0, 0), Point2(0, 4), Point2(4, 0), Point2(4, 4), Point2(2, 2)]
+    assert GrahamScan.upperHull(ps) == [Point2(0, 4), Point2(4, 4), Point2(4, 0)]
+    assert GrahamScan.upperHull_(ps) == [Point2(0, 4), Point2(4, 4)]
+    assert GrahamScan.lowerHull(ps) == [Point2(0, 4), Point2(0, 0), Point2(4, 0)]
+    assert GrahamScan.lowerHull_(ps) == [Point2(0, 0), Point2(4, 0)]
+    named = [Ext(p, i) for i, p in enumerate(ps)]
+    assert toPoints(GrahamScan.convexHull(named).simplePolygon) == [
+        named[i] for i in (2, 3, 1, 0)
+    ]
+
+
+def test_hull_in_three_dimensions():
+    top = Point3(1, 1, 9)
+    ps = [Point3(0, 0, 0), Point3(9, 0, 1), Point3(0, 9, 2), top]
+    found = HullNaive.lowerHull_(ps)
+    assert len(found) == 1
+    assert top not in found[0]._points()
+    assert len(HullNaive.lowerHullAll(ps)) == 1
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_delaunay(seed):
+    r = Random(seed)
+    ps = points(r, 14, r.choice([2, 4, 1000]))
+    t: T.Any = delaunayTriangulation(ps)
+    naive = DelaunayNaive.delaunayTriangulation(ps)
+    given = sorted(set(ps))
+    assert list(t.positions) == given == list(naive.positions)
+    edges = edgesAsVertices(t)
+    hull = toPoints(GrahamScan.convexHull(ps).simplePolygon)
+    if len(hull) < 3:
+        assert edges == [(i, i + 1) for i in range(len(given) - 1)]
+        return
+    assert set(edges) <= set(edgesAsVertices(naive))
+    found: T.Any = triangles(t)
+    assert sum(turn(*tri._points()) for tri in found) == sum(
+        p.x * q.y - q.x * p.y for p, q in zip(hull, [*hull[1:], hull[0]])
+    )
+    assert all(
+        T.cast(T.Any, inCircle)(*tri._points(), p) <= 0 for tri in found for p in given
+    )
+    assert len(given) - len(edges) + len(found) == 1
+    assert all(
+        turn(given[i], given[a], given[b]) > 0
+        or any(p == given[i] for p in hull)
+        or turn(given[i], given[a], given[b]) == 0
+        for i, near in enumerate(t.neighbours)
+        for a, b in zip(near, near[1:])
+    )
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_spanning_tree(seed):
+    r = Random(seed)
+    ps = sorted(set(points(r, 7, r.choice([3, 100]))))
+    tree = euclideanMST(ps)
+    assert sorted(list[T.Any](toList(tree))) == ps
+    weight = edges => sum(float(squaredEuclideanDist(p, q)) ** 0.5 for p, q in edges)
+    connected = edges => len(reach(edges, {ps[0]})) == len(ps)
+    best = min(
+        weight(es)
+        for es in combinations([*combinations(ps, 2)], len(ps) - 1)
+        if connected(es)
+    ) if len(ps) < 7 else None
+    if best is not None:
+        assert weight(treeEdges(tree)) == pytest.approx(best)
+
+
+def reach(edges: T.Any, seen: T.Any) -> T.Any:
+    more = seen | {
+        x for p, q in edges for a, b in ((p, q), (q, p)) if a in seen for x in (b,)
+    }
+    return seen if more == seen else reach(edges, more)
+
+
+def treeEdges(tree: T.Any) -> T.List[T.Any] = [
+    e
+    for child in tree.subForest
+    for e in [(tree.rootLabel, child.rootLabel), *treeEdges(child)]
+]
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_pairs_and_disks(seed):
+    r = Random(seed)
+    ps = points(r, 20, r.choice([3, 20, 1000])) + [Point2(1, 1)]
+    dist = pq => squaredEuclideanDist(*pq)
+    assert dist(closestPair(ps)) == dist(ClosestPairNaive.closestPair(ps))
+    assert dist(fromJust(diametralPair(ps))) == dist(
+        fromJust(DiameterNaive.diametralPair(ps))
+    )
+    assert diameter(ps) == DiameterNaive.diameter(ps)
+    few = ps[-8:]
+    disk = smallestEnclosingDisk(few)
+    assert disk.enclosingDisk == DiskNaive.smallestEnclosingDisk(few).enclosingDisk
+    assert DiskNaive.enclosesAll(disk, few)
+    assert DiskNaive.enclosesAll(smallestEnclosingDisk(ps), ps)
+    assert all(
+        squaredEuclideanDist(p, disk.enclosingDisk.center)
+        == disk.enclosingDisk.squaredRadius
+        for p in disk.definingPoints
+    )
+
+
+def heightAt(x: T.Any, l: T.Any) -> T.Any:
+    a, b = fromJust(toLinearFunction(l))
+    return a * x + b
+
+
+def segment(r: Random, n: int) -> LineSegment:
+    end = () => (Open if r.random() < 0.3 else Closed)(
+        Point2(r.randint(0, n), r.randint(0, n))
+    )
+    a, b = end(), end()
+    return LineSegment(a, b) if a.x != b.x else segment(r, n)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_segment_intersections(seed):
+    r = Random(seed)
+    n = r.choice([2, 3, 5, 20])
+    segments = [segment(r, n) for _ in range(r.randint(2, 9))]
+    found, naive = intersections(segments), SegmentsNaive.intersections(segments)
+    those = a => {s for part in tuple(a) for s in part}
+    assert all(p in found and those(a) <= those(found[p]) for p, a in naive.items())
+    assert all(
+        any(intersects(s, t) for s, t in combinations(segments, 2) if {s, t} <= those(a))
+        for a in found.values()
+    )
+    assert hasIntersections(segments) == bool(naive)
+    assert set(interiorIntersections(segments)) == {
+        p for p, a in found.items() if a.interiorTo
+    }
+
+
+def test_self_intersections():
+    bow = fromPoints([Point2(0, 0), Point2(2, 2), Point2(2, 0), Point2(0, 3)])
+    assert hasSelfIntersections(bow)
+    assert not hasSelfIntersections(
+        fromPoints([Point2(0, 0), Point2(2, 0), Point2(1, 1), Point2(0, 3)])
+    )
+
+
+def halfPlane(r: Random) -> HalfSpace:
+    n = Vector2(r.randint(-3, 3), r.randint(-3, 3))
+    p = Point2(r.randint(-5, 5), r.randint(-5, 5))
+    return HalfSpace(HyperPlane(p, n)) if n.x != 0 or n.y != 0 else halfPlane(r)
+
+
+def corners(halves: T.List[HalfSpace]) -> T.List[T.Any] = [
+    p
+    for g, h in combinations(halves, 2)
+    for p in [
+        Line(g.boundingPlane.inPlane, turned(g)) `intersect` Line(
+            h.boundingPlane.inPlane, turned(h)
+        )
+    ]
+    if p `isinstance` Point
+]
+
+
+def turned(h: HalfSpace) -> T.Any = Vector2(
+    -h.boundingPlane.normalVec.y, h.boundingPlane.normalVec.x
+)
+
+
+@pytest.mark.parametrize("seed", range(600))
+def test_linear_programs(seed):
+    r = Random(seed)
+    halves = [halfPlane(r) for _ in range(r.randint(1, 7))]
+    c = Vector2(r.randint(-3, 3), r.randint(-3, 3))
+    value = p => c.x * p.x + c.y * p.y
+    feasible = [p for p in corners(halves) if all(intersects(p, h) for h in halves)]
+    found: T.Any = solveLinearProgram(LinearProgram(c, halves))
+    if found == NoSolution():
+        # Boxes around what's asked for show that nothing at all is in all of them.
+        assert not feasible
+        box = [
+            HalfSpace(HyperPlane(Point2(x * 999, y * 999), Vector2(-x, -y)))
+            for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        ]
+        assert not [
+            p
+            for p in corners([*halves, *box])
+            if all(intersects(p, h) for h in [*halves, *box])
+        ]
+    elif found `isinstance` Single:
+        assert all(intersects(found.solution, h) for h in halves)
+        assert all(value(p) <= value(found.solution) for p in feasible)
+        assert solveBoundedLinearProgram(LinearProgram(c, halves)) == Just(
+            found.solution
+        )
+    else:
+        line = found.direction
+        far = line.startPoint + line.halfLineDirection * 10**6
+        assert all(
+            intersects(p, h) for p in (line.startPoint, far) for h in halves
+        )
+        assert value(far) > value(line.startPoint)
+
+
+def test_separating_lines():
+    reds = [Point2(0, 0), Point2(4, 1), Point2(2, 3)]
+    line = fromJust(separatingLine(reds, [Point2(0, 9), Point2(3, 7), Point2(5, 5)]))
+    assert all(heightAt(p.x, line) >= p.y for p in reds)
+    assert separatingLine(reds, [Point2(2, 1)]) == nothing
+    assert separatingLine(reds, [Point2(4, 0), Point2(6, 9)]) == Just(verticalLine(4))
+    assert strictVerticalSeparatingLine(reds, [Point2(-4, 0)]) == Just(verticalLine(-2))
+    assert strictVerticalSeparatingLine(reds, [Point2(0, 0)]) == nothing
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_separating_random_points(seed):
+    r = Random(seed)
+    reds, blues = points(r, 5, 9), points(r, 5, 9)
+    found: T.Any = separatingLine(reds, blues)
+    sides = (l, ps) => {compare(side(l, p), 0) for p in ps} - {EQ()}
+    overlap = [
+        l
+        for p, q in combinations({*reds, *blues}, 2)
+        for l in [Line(p, q - p)]
+        if len(sides(l, reds)) < 2
+        and len(sides(l, blues)) < 2
+        and not (sides(l, reds) & sides(l, blues))
+    ]
+    assert (found == nothing) == (not overlap and len({*reds, *blues}) > 1)
+    if found != nothing:
+        red, blue = sides(found.x, reds), sides(found.x, blues)
+        assert len(red) < 2 and len(blue) < 2 and not red & blue
+
+
+def side(l: T.Any, p: T.Any) -> T.Any = turn(
+    l.anchorPoint, l.anchorPoint + l.direction, p
+)
+
+
+def test_one_dimension():
+    from prelude.Data.Geometry.Internal import HalfLine
+
+    x = Line(Point2(0, 0), Vector2(2, 0))
+    halves = [
+        HalfLine(Point2(3, 0), Vector2(1, 0)),
+        HalfLine(Point2(8, 0), Vector2(-5, 0)),
+    ]
+    assert oneDLinearProgramming(Vector2(1, 1), x, halves) == Just(Point2(8, 0))
+    assert oneDLinearProgramming(Vector2(-1, 1), x, halves) == Just(Point2(3, 0))
+    assert oneDLinearProgramming(Vector2(1, 1), x, halves[:1]) == nothing
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_lower_envelope(seed):
+    r = Random(seed)
+    lines = [
+        Ext(fromLinearFunction(r.randint(-4, 4), r.randint(-9, 9)), i) for i in range(8)
+    ]
+    found = lowerEnvelope(lines)
+    turns = vertices(found)
+    xs = [p.core.x for p in turns]
+    assert xs == sorted(set(xs))
+    assert all(
+        heightAt(p.core.x, lines[i].core)
+        == p.core.y
+        == min(heightAt(p.core.x, l.core) for l in lines)
+        for p in turns
+        for i in p.extra
+    )
+    assert heightAt(-100, found[0].core) == min(heightAt(-100, l.core) for l in lines)
+    assert heightAt(100, found[-1].core) == min(heightAt(100, l.core) for l in lines)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_simpler_lines(seed):
+    r = Random(seed)
+    line = PolyLine([Point2(i, r.randint(0, 3)) for i in range(9)])
+    for_ = [(f(1, line), f) for f in (douglasPeucker, simplify)]
+    assert len(for_[1][0].points) <= len(for_[0][0].points)
+    assert all(
+        short.points[0] == line.points[0] and short.points[-1] == line.points[-1]
+        for short, _ in for_
+    )
+    assert all(
+        min(
+            sqDistanceToSeg(p, ClosedLineSegment(a, b))
+            for a, b in zip(short.points, short.points[1:])
+        )
+        <= 1
+        for short, _ in for_
+        for p in line.points
+    )
+
+
+def test_frechet_distance():
+    a = [Point2(0, 0), Point2(1, 0), Point2(2, 0)]
+    b = [Point2(0, 1), Point2(1, 2), Point2(2, 1)]
+    assert discreteFrechetDistance(a, b) == 4
+    assert discreteFrechetDistance(a, a[:1]) == 4
+    assert discreteFrechetDistance(a, a) == 0

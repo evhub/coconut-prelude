@@ -1,0 +1,63 @@
+"""
+Algorithms.Geometry.RedBlueSeparator.RIC: a line with all of some points on one side, and all
+of some others on the other side, where any of them can be on the line itself.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.LinearProgramming.LP2DRIC import (
+    solveBoundedLinearProgram,
+)
+from prelude.Algorithms.Geometry.LinearProgramming.Types import LinearProgram
+from prelude.base.classes import alt
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.HalfSpace import above, below
+from prelude.Data.Geometry.Internal import Line, fromLinearFunction, verticalLine
+from prelude.Data.Geometry.Vector import V2, quotient
+
+
+def separatingLine(reds: T.Any$[], blues: T.Any$[]) -> Maybe[Line[T.Any]] =
+    """
+    separatingLine :: (MonadRandom m, Foldable1 f, Foldable1 g, Fractional r, Ord r) => f (Point 2 r :+ redData) -> g (Point 2 r :+ blueData) -> m (Maybe (Line 2 r))
+    """
+    _separating(rs, bs) `alt` _separating(bs, rs) where:
+        rs = [coreOf(p) for p in reds]
+        bs = [coreOf(p) for p in blues]
+
+
+def _separating(reds: T.List[T.Any], blues: T.List[T.Any]) -> Maybe[Line[T.Any]]:
+    """A line that the reds aren't above, or that they aren't left of."""
+    r, b = min(reds, key=.x), max(blues, key=.x)
+    if b.x <= r.x:
+        return Just(verticalLine(b.x))
+    # A line y = a * x + c is the point (a, c), and r and b limit a, one from each side.
+    found = solveBoundedLinearProgram(
+        LinearProgram(
+            V2(1, 0),
+            [
+                *(above(fromLinearFunction(-p.x, p.y)) for p in reds),
+                *(below(fromLinearFunction(-p.x, p.y)) for p in blues),
+            ],
+        )
+    )
+    return found.__fmap__(p => fromLinearFunction(p.x, p.y))
+
+
+def strictVerticalSeparatingLine(
+    reds: T.Any$[],
+    blues: T.Any$[],
+) -> Maybe[Line[T.Any]] =
+    """
+    strictVerticalSeparatingLine :: (Foldable1 f, Foldable1 g, Fractional r, Ord r) => f (Point 2 r :+ redData) -> g (Point 2 r :+ blueData) -> Maybe (Line 2 r)
+    -- a vertical line with the blue points left of it, the red ones right, and none on it
+    """
+    (Just(verticalLine(quotient(red + blue, 2))) if blue < red else nothing) where:
+        red = min(coreOf(p).x for p in reds)
+        blue = max(coreOf(p).x for p in blues)
+
+
+__all__ = [
+    "separatingLine",
+    "strictVerticalSeparatingLine",
+]

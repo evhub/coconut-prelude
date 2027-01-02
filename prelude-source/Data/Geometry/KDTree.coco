@@ -1,0 +1,85 @@
+"""
+Data.Geometry.KDTree: points, of any dimension, divided by one coordinate after another,
+for finding those that are in a box.
+
+    tree = buildKDTree([Point2(1, 1), Point2(2, 5), Point2(4, 2), Point2(6, 6)])
+    searchKDTree(Box(Point2(0, 0), Point2(4, 4)), tree)
+    # [Point2(1, 1), Point2(4, 2)]
+
+It takes less space than prelude.Data.Geometry.RangeTree, but more time. To find what's next
+to a point, use prelude.Data.KdTree.Static.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Box import Box, boundingBoxList, inBox
+
+
+data KDTree[P](box: Box, points: T.Tuple[P, ...], left: T.Any, right: T.Any):
+    """
+    data KDTree d p r = Empty | Tree (KDTree' d p r)
+    -- points, which are divided into the lower and the upper half by one of their
+    -- coordinates, and the smallest box around them. Haskell's Empty is None
+    """
+
+
+def _built[P](axis: int, points: T.List[P]) -> KDTree[P]:
+    dimensions = len(coreOf(points[0])._coords())
+    ordered = sorted(points, key=(p => coreOf(p)._coords()[axis]))
+    middle = len(ordered) // 2
+    half = (ps) => _built((axis + 1) % dimensions, ps) if len(points) > 1 else None
+    return KDTree(
+        boundingBoxList([coreOf(p) for p in points]),
+        tuple(points),
+        half(ordered[:middle]),
+        half(ordered[middle:]),
+    )
+
+
+def buildKDTree[P](points: P$[]) -> KDTree[P]? =
+    """
+    buildKDTree :: (Arity d, 1 <= d, Ord r) => [Point d r :+ p] -> KDTree d p r
+    """
+    _built(0, given) if given else None where:
+        given = list(points)
+
+
+def reportSubTree[P](tree: KDTree[P]?) -> T.List[P] =
+    """
+    reportSubTree :: KDTree' d p r -> NonEmpty (Point d r :+ p)
+    -- all of the points
+    """
+    list(tree.points) if tree is not None else []
+
+
+def searchKDTree[P](box: Box, tree: KDTree[P]?) -> T.List[P]:
+    """
+    searchKDTree :: (Arity d, Ord r) => Box d q r -> KDTree d p r -> [Point d r :+ p]
+    """
+    if tree is None:
+        return []
+    low, high = (coreOf(p)._coords() for p in tree.box)
+    isApart = any(
+        b < c or d < a
+        for a, b, c, d in zip(
+            coreOf(box.minPoint)._coords(), coreOf(box.maxPoint)._coords(), low, high
+        )
+    )
+    return (
+        []
+        if isApart
+        else reportSubTree(tree)
+        if tree.left is None
+        or coreOf(tree.box.minPoint) `inBox` box
+        and coreOf(tree.box.maxPoint) `inBox` box
+        else [*searchKDTree(box, tree.left), *searchKDTree(box, tree.right)]
+    )
+
+
+__all__ = [
+    "buildKDTree",
+    "KDTree",
+    "reportSubTree",
+    "searchKDTree",
+]

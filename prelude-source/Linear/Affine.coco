@@ -4,12 +4,16 @@ vector, and a point plus a vector is another point, but there's no sum of two po
 
     P(V2(3, 4)) .-. P(V2(1, 1)) == V2(2, 3)
     P(V2(1, 1)) .+^ V2(2, 3) == P(V2(3, 4))
+
+Another type's points define `__apart__`, the vector to one from another one, and
+`__moved__`.
 """
 
 import typing as T
 
 from prelude.base.classes import \fmap
 from prelude.base.foldable import toList, traverse
+from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
 from prelude.base.num import sqrt
 from prelude.Control.Lens.Iso import iso
@@ -68,12 +72,14 @@ operator .-^
 case def _apart:
     type(p: T.Any, q: T.Any) -> T.Any
     case(Point(u), Point(v)) = u ^-^ v
+    case(p `defines` "__apart__", q) = method(p, "__apart__")(q)
     case(u, v) = u ^-^ v
 
 
 case def _moved:
     type(p: T.Any, v: T.Any) -> T.Any
     case(Point(u), v) = Point(u ^+^ v)
+    case(p `defines` "__moved__", v) = method(p, "__moved__")(v)
     case(u, v) = u ^+^ v
 
 

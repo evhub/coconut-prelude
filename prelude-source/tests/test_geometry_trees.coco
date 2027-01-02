@@ -1,0 +1,341 @@
+"""Tests for trees of intervals and points, and for Bézier curves."""
+
+import typing as T
+from fractions import Fraction
+from random import Random
+
+import pytest
+
+import prelude.Data.Geometry.IntervalTree as IntervalTree
+import prelude.Data.Geometry.PrioritySearchTree as PrioritySearchTree
+import prelude.Data.Geometry.QuadTree as QuadTree
+import prelude.Data.Geometry.RangeTree as RangeTree
+import prelude.Data.Geometry.SegmentTree as SegmentTree
+from prelude.base.types import ErrorCall, Just, nothing, Right
+from prelude.Data.Ext import Ext
+import prelude.Data.Geometry.BezierSpline as Bezier
+from prelude.Data.Geometry.BezierSpline import BezierSpline
+from prelude.Data.Geometry.Box import Box, inBox
+from prelude.Data.Geometry.KDTree import buildKDTree, reportSubTree, searchKDTree
+from prelude.Data.Geometry.Point import (
+    point,
+    Point2,
+    squaredEuclideanDist,
+)
+from prelude.Data.Geometry.Polygon import fromPoints, isStarShaped, toPoints
+from prelude.Data.Geometry.Vector import Vector2
+from prelude.Data.Monoid import Sum
+from prelude.Data.Range import Closed, ClosedRange, inRange, Open, Range
+from prelude.tests.geometry_helpers import p2
+from prelude.tests.helpers import raised
+from prelude.tests.test_triangulation import simplePolygon
+
+
+def someRange(r: Random) -> Range[int]:
+    a, b = sorted(r.randint(0, 20) for _ in range(2))
+    if a == b:
+        return ClosedRange(a, b)
+    low, high = (r.choice([Open, Closed]) for _ in range(2))
+    return Range(low(a), high(b))
+
+
+@pytest.mark.parametrize("seed", range(150))
+def test_intervals(seed):
+    r = Random(seed)
+    given = [Ext(someRange(r), i) for i in range(r.randint(0, 20))]
+    places = [Fraction(i, 2) for i in range(-2, 44)]
+    expected = [[i.extra for i in given if x `inRange` i.core] for x in places]
+    found = IntervalTree.fromIntervals(given)
+    added = reduce(
+        (tree, i) => IntervalTree.insert(i, tree),
+        given,
+        IntervalTree.createTree(r.sample(range(20), 5)),
+    )
+    for_ = [
+        [sorted(i.extra for i in IntervalTree.search(x, t)) for x in places]
+        for t in (found, added)
+    ]
+    assert for_ == [expected] * 2
+    fewer = reduce((tree, i) => IntervalTree.delete(i, tree), given[::2], added)
+    assert sorted(i.extra for i in IntervalTree.toList(fewer)) == [
+        i.extra for i in given[1::2]
+    ]
+    assert sorted(i.extra for i in IntervalTree.toList(found)) == [
+        i.extra for i in given
+    ]
+    assert IntervalTree.stab(100, found) == []
+    sums = SegmentTree.fromIntervals(i => Sum(2**i.extra), given)
+    assert [SegmentTree.search(x, sums) for x in places] == [
+        Just(Sum(sum(2**i for i in e))) if e else nothing for e in expected
+    ]
+
+
+def test_intervals_of_a_segment_tree_made_before():
+    tree = SegmentTree.createTree([1, 3, 7])
+    both = (
+        tree
+        |> SegmentTree.insert$(const("a"), ClosedRange(1, 7))
+        |> SegmentTree.insert$(const("b"), ClosedRange(3, 7))
+    )
+    assert [sorted(SegmentTree.stab(x, both)) for x in (0, 1, 2, 3, 7, 8)] == [
+        [], ["a"], ["a"], ["a", "b"], ["a", "b"], []
+    ]
+
+
+@pytest.mark.parametrize("dimensions", [1, 2, 3])
+@pytest.mark.parametrize("seed", range(60))
+def test_points_in_boxes(seed, dimensions):
+    r = Random(seed)
+    points = [
+        Ext(point(*(r.randint(0, 20) for _ in range(dimensions))), i)
+        for i in range(r.randint(0, 40))
+    ]
+    ranges = [[someRange(r) for _ in range(dimensions)] for _ in range(10)]
+    tree = RangeTree.createRangeTree(points)
+    kd = buildKDTree(points)
+    boxes = [
+        Box(
+            point(*(x.lower.x for x in xs)), point(*(x.upper.x for x in xs))
+        )
+        for xs in ranges
+    ]
+    within = (xs, p) => all(c `inRange` x for c, x in zip(p.core._coords(), xs))
+    assert [sorted(p.extra for p in RangeTree.search(xs, tree)) for xs in ranges] == [
+        [p.extra for p in points if within(xs, p)] for xs in ranges
+    ]
+    assert [RangeTree.count(xs, tree) for xs in ranges] == [
+        len([p for p in points if within(xs, p)]) for xs in ranges
+    ]
+    assert [sorted(p.extra for p in searchKDTree(box, kd)) for box in boxes] == [
+        [p.extra for p in points if p.core `inBox` box] for box in boxes
+    ]
+    assert len(reportSubTree(kd)) == len(RangeTree.toAscList(tree)) == len(points)
+
+
+@pytest.mark.parametrize("seed", range(100))
+def test_priority_search_trees(seed):
+    r = Random(seed)
+    points = [Ext(p2(r, 15), i) for i in range(r.randint(0, 40))]
+    queries = [(someRange(r), r.randint(0, 15)) for _ in range(20)]
+    half = len(points) // 2
+    trees = [
+        PrioritySearchTree.createTree(points),
+        reduce(
+            (tree, p) => PrioritySearchTree.insert(p, tree),
+            points[half:],
+            PrioritySearchTree.createTree(points[:half]),
+        ),
+    ]
+    found = [
+        [
+            sorted(p.extra for p in PrioritySearchTree.queryRange(xs, y, t))
+            for xs, y in queries
+        ]
+        for t in trees
+    ]
+    assert found == [
+        [
+            [p.extra for p in points if p.core.x `inRange` xs and p.core.y >= y]
+            for xs, y in queries
+        ]
+    ] * 2
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_quad_trees(seed):
+    r = Random(seed)
+    points = list({p2(r, 30) for _ in range(r.randint(1, 30))})
+    tree: T.Any = QuadTree.fromPoints(points)
+    assert sorted(p.x for p in QuadTree.leaves(tree) if p != nothing) == sorted(points)
+    found: T.Any = [QuadTree.findLeaf(p, tree) for p in points]
+    assert [f.x.core for f in found] == [Just(p) for p in points]
+    assert all(QuadTree.inCell(p, f.x.extra) for p, f in zip(points, found))
+    cells = [leaf.extra for leaf in QuadTree.leaves(QuadTree.withCells(tree))]
+    assert sum(QuadTree.cellWidth(c) ** 2 for c in cells) == (
+        QuadTree.cellWidth(tree.startingCell) ** 2
+    )
+    assert QuadTree.findLeaf(Point2(-50, 0), tree) == nothing
+    levels = QuadTree.perLevel(tree)
+    assert len(levels) == QuadTree.height(tree.tree)
+    assert sum(1 for level in levels for n in level if n `isinstance` Right) == len(
+        cells
+    )
+
+
+def test_zeros():
+    start = QuadTree.Cell(3, Point2(0, 0))
+    circle = QuadTree.fromZeros(start, p => p.x**2 + p.y**2 - 9)
+    found = [
+        leaf.extra
+        for leaf in QuadTree.leaves(QuadTree.withCells(circle))
+        if QuadTree.isZeroCell(QuadTree.Zero(), leaf.core)
+    ]
+    assert QuadTree.height(circle.tree) == 5
+    assert found and all(QuadTree.cellWidth(c) == Fraction(1, 2) for c in found)
+    # Each of those has the circle going through it.
+    assert all(
+        min(d) <= 9 <= max(d)
+        for c in found
+        for d in [[p.x**2 + p.y**2 for p in QuadTree.cellCorners(c)]]
+    )
+    assert len(QuadTree.leaves(QuadTree.completeTree(start))) == 64
+    assert (
+        len(
+            QuadTree.leaves(QuadTree.build(QuadTree.limitWidthTo(1, _always), start, ()))
+        )
+        == 16
+    )
+
+
+def _always(_c: T.Any, _x: T.Any) -> T.Any = QuadTree.Yes(
+    (), QuadTree.Corners((), (), (), ())
+)
+
+
+@pytest.mark.parametrize("seed", range(150))
+def test_star_shaped(seed):
+    polygon = simplePolygon(Random(seed), 7)
+    found = isStarShaped(polygon)
+    ring = toPoints(polygon)
+    left = (p) => all(
+        (b.x - a.x) * (p.y - a.y) >= (b.y - a.y) * (p.x - a.x)
+        for a, b in zip(ring, [*ring[1:], ring[0]])
+    )
+    if found == nothing:
+        grid = [
+            Point2(Fraction(x, 4), Fraction(y, 4)) for x in range(33) for y in range(33)
+        ]
+        assert not any(map(left, grid))
+    else:
+        assert left(T.cast(T.Any, found).x)
+
+
+def test_a_star():
+    star = [
+        Point2(0, 6),
+        Point2(-1, 1),
+        Point2(-6, 0),
+        Point2(-1, -1),
+        Point2(0, -6),
+        Point2(1, -1),
+        Point2(6, 0),
+        Point2(1, 1),
+    ]
+    assert isStarShaped(fromPoints(star)) != nothing
+    u = [
+        Point2(0, 0),
+        Point2(5, 0),
+        Point2(5, 5),
+        Point2(4, 5),
+        Point2(4, 1),
+        Point2(1, 1),
+        Point2(1, 5),
+        Point2(0, 5),
+    ]
+    assert isStarShaped(fromPoints(u)) == nothing
+
+
+def cubic(r: Random) -> BezierSpline[T.Any] = BezierSpline([p2(r, 20) for _ in range(4)])
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_bezier_curves(seed):
+    r = Random(seed)
+    b = cubic(r)
+    ts = [Fraction(i, 7) for i in range(8)]
+    p, q, s, e = b.controlPoints
+    at = (t) => Point2(
+        *(
+            (1 - t) ** 3 * w + 3 * t * (1 - t) ** 2 * x + 3 * t**2 * (
+                1 - t
+            ) * y + t**3 * z
+            for w, x, y, z in zip(p, q, s, e)
+        )
+    )
+    assert [Bezier.evaluate(b, t) for t in ts] == [at(t) for t in ts]
+    assert [Bezier.evaluate(Bezier.reverse(b), 1 - t) for t in ts] == [at(t) for t in ts]
+    u, v = Fraction(1, 5), Fraction(2, 3)
+    part = Bezier.subBezier(u, v, b)
+    assert [Bezier.evaluate(part, t) for t in ts] == [at(u + (v - u) * t) for t in ts]
+    first, second, third = Bezier.splitMany([v, u], b)
+    assert (
+        second == part
+        and first.controlPoints[-1] == at(u)
+        and third.controlPoints[0] == at(v)
+    )
+    longer = Bezier.extend(2, b)
+    assert [Bezier.evaluate(longer, t) for t in ts] == [at(2 * t) for t in ts]
+    before = Bezier.extension(-1, b)
+    assert [Bezier.evaluate(before, t) for t in ts] == [at(-t) for t in ts]
+    assert [Bezier.evaluate(Bezier.extend(-1, b), t) for t in ts] == [
+        at(2 * t - 1) for t in ts
+    ]
+    line = Bezier.approximate(Fraction(1, 4), b).points
+    assert line[0] == p and line[-1] == e
+    assert all(
+        min(_toSegment(at(t), a, c) for a, c in zip(line, line[1:])) <= Fraction(1, 16)
+        for t in (Fraction(i, 50) for i in range(51))
+    )
+
+
+def _toSegment(p: T.Any, a: T.Any, b: T.Any) -> T.Any:
+    d = b - a
+    size = d.x * d.x + d.y * d.y
+    t = Fraction((p.x - a.x) * d.x + (p.y - a.y) * d.y, size) if size else 0
+    return squaredEuclideanDist(p, a + d * max(0, min(1, t)))
+
+
+def test_quadratic_curves():
+    b = BezierSpline([Point2(0, 0), Point2(2, 6), Point2(8, 0)])
+    c = Bezier.quadToCubic(b)
+    ts = [Fraction(i, 5) for i in range(6)]
+    assert [Bezier.evaluate(b, t) for t in ts] == [Bezier.evaluate(c, t) for t in ts]
+    assert Bezier.tangent(b) == Vector2(2, 6)
+    assert raised(() => Bezier.split(2, b)) `isinstance` ErrorCall
+    assert raised(() => Bezier.extend(Fraction(1, 2), b)) `isinstance` ErrorCall
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_nearest_points_of_curves(seed):
+    r = Random(seed)
+    b = BezierSpline([p.__fmap__(float) for p in cubic(r).controlPoints])
+    p = Point2(r.uniform(-5, 25), r.uniform(-5, 25))
+    found = squaredEuclideanDist(p, Bezier.snap(1e-3, b, p)) ** 0.5
+    best = min(
+        squaredEuclideanDist(p, Bezier.evaluate(b, i / 1000)) ** 0.5 for i in range(1001)
+    )
+    assert found <= best + 2e-3
+    t = r.random()
+    on = Bezier.evaluate(b, t)
+    assert squaredEuclideanDist(on, Bezier.snap(1e-3, b, on)) < 1e-5
+
+
+def test_extremes():
+    wave = BezierSpline([Point2(0, 0), Point2(1, 9), Point2(2, -9), Point2(3, 0)])
+    at = Bezier.locallyExtremalParameters(2, wave)
+    assert len(at) == 2 and at[0] + at[1] == pytest.approx(1)
+    assert Bezier.locallyExtremalParameters(1, wave) == []
+    parts = Bezier.splitMonotone(2, wave)
+    assert len(parts) == 3
+    assert [
+        ys in (sorted(ys), sorted(ys, reverse=True))
+        for part in parts
+        for ys in [[Bezier.evaluate(part, i / 20).y for i in range(21)]]
+    ] == [True] * 3
+    assert Bezier.solveQuadraticEquation(1, -3, 2) == [1, 2]
+    assert Bezier.solveQuadraticEquation(0, 2, 1) == [Fraction(-1, 2)]
+    assert Bezier.solveQuadraticEquation(1, 0, 1) == []
+
+
+def test_curves_that_meet():
+    a = BezierSpline(
+        [Point2(0.0, 0.0), Point2(1.0, 9.0), Point2(2.0, -9.0), Point2(3.0, 0.0)]
+    )
+    line = BezierSpline([Point2(-1.0, 0.1), Point2(4.0, -0.1)])
+    found = sorted(Bezier.intersectB(1e-3, a, line))
+    assert len(found) == 3
+    assert all(abs(p.y - 0.06 + 0.04 * p.x) < 2e-3 for p in found)
+    far = BezierSpline([Point2(0.0, 9.0), Point2(3.0, 9.0)])
+    assert Bezier.intersectB(1e-3, a, far) == []
+    halves = Bezier.splitByPoints(1e-3, [found[1]], a)
+    assert halves[0].controlPoints[-1] == found[1] == halves[1].controlPoints[0]

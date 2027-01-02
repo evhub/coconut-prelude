@@ -1,0 +1,182 @@
+"""
+Data.Geometry.Arrangement: what lines divide the plane into.
+
+    lines = [horizontalLine(0), verticalLine(0), lineThrough(Point2(0, 1), Point2(1, 0))]
+    found = constructArrangement(lines)
+    numFaces(found.subdivision) - 1
+    # 7
+    len(traverseLine(lines[0], found))
+    # 3
+
+It's a planar subdivision, in a rectangle around every point where two lines meet.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Box import (
+    Box,
+    boundingBoxList,
+    centerPoint,
+    grow,
+    inBox,
+    sides_,
+)
+from prelude.Data.Geometry.Internal import dotted, isOn, Line
+from prelude.Data.Geometry.LineSegment import ClosedLineSegment, LineSegment
+from prelude.Data.Geometry.PlanarSubdivision import (
+    Dart,
+    edgeSegment,
+    edgeSegments,
+    fromSegments,
+    headOf,
+    outgoingEdges,
+    PlanarSubdivision,
+    twin,
+)
+from prelude.Data.Geometry.Point import Point, Point2, sortAround, turn
+from prelude.Data.Intersection import intersect
+from prelude.Data.Maybe import listToMaybe
+
+
+data Arrangement[L](
+    inputLines: T.Tuple[L, ...],
+    subdivision: PlanarSubdivision[(;), Maybe[L], (;)],
+    boundedArea: Box,
+    unboundedIntersections: T.Tuple[(T.Any; L), ...],
+):
+    """
+    data Arrangement s l v e f r
+    -- lines, and the rectangle that's divided by them. An edge's data is the line that it's
+    -- on, if it isn't on the rectangle. The last field is where the lines leave it, in
+    -- counterclockwise order
+    """
+
+
+def _consecutive(points: T.Any$[]) -> T.List[LineSegment]:
+    along = sorted(set(points))
+    return [ClosedLineSegment(p, q) for p, q in zip(along, along[1:])]
+
+
+def _meetings(lines: T.Any[]) -> T.List[T.Any] = [
+    p
+    for i, l in enumerate(lines)
+    for m in lines[i + 1 :]
+    for p in [coreOf(l) `intersect` coreOf(m)]
+    if p `isinstance` Point
+]
+
+
+def constructArrangement[L](lines: L$[]) -> Arrangement[L]:
+    """
+    constructArrangement :: (Ord r, Fractional r) => [Line 2 r :+ l] -> Arrangement s l () (Maybe l) () r
+    -- in O(n² log n) time, where the lines all have to be different
+    """
+    given = tuple(lines)
+    inside = [*_meetings(given), *(coreOf(l).anchorPoint for l in given)]
+    return constructArrangementInBox(
+        grow(1, boundingBoxList(inside or [Point2(0, 0)])), given
+    )
+
+
+def constructArrangementInBox[L](box: Box, lines: L$[]) -> Arrangement[L]:
+    """
+    constructArrangementInBox :: (Ord r, Fractional r) => Rectangle () r -> [Line 2 r :+ l] -> Arrangement s l () (Maybe l) () r
+    -- only what's inside of a rectangle
+    """
+    given = tuple(lines)
+    parts = [
+        (l, part)
+        for l in given
+        for part in [coreOf(l) `intersect` box]
+        if part `isinstance` LineSegment
+    ]
+    hits = [(p, l) for l, part in parts for p in (part.start, part.end)]
+    alongLines = [
+        Ext(s, Just(l))
+        for l, part in parts
+        for s in _consecutive(
+            [
+                part.start,
+                part.end,
+                *(
+                    p
+                    for m, _ in parts
+                    if m is not l
+                    for p in [coreOf(l) `intersect` coreOf(m)]
+                    if p `isinstance` Point and inBox(p, box)
+                ),
+            ]
+        )
+    ]
+    alongSides = [
+        Ext(s, nothing)
+        for side in sides_(box)
+        for s in _consecutive(
+            [side.start, side.end, *(p for p, _ in hits if p `isOn` side)]
+        )
+    ]
+    # A line can go along a side.
+    edges = {(s.core.start, s.core.end): s for s in [*alongSides, *alongLines]}
+    found = fromSegments(edges.values())
+    return Arrangement(
+        given,
+        found._replace(vertexData=((),) * len(found.locations)),
+        box,
+        tuple(
+            (e.core, e.extra)
+            for e in sortAround(centerPoint(box), [Ext(p, l) for p, l in hits])
+        ),
+    )
+
+
+def traverseLine(line: Line[T.Any], arrangement: Arrangement[T.Any]) -> T.List[Dart]:
+    """
+    traverseLine :: (Ord r, Fractional r) => Line 2 r -> Arrangement s l v (Maybe e) f r -> [Dart s]
+    -- the edges on one of the lines, in its direction
+    """
+    g = arrangement.subdivision
+    along = (p) => dotted(line.direction, coreOf(p) - line.anchorPoint)
+    found = [
+        (along(s.core.start), d if along(s.core.start) < along(s.core.end) else twin(d))
+        for d, s in edgeSegments(g)
+        if s.extra `isinstance` Just and coreOf(s.extra.x) == line
+    ]
+    return [d for _, d in sorted(found, key=.[0])]
+
+
+def follow(arrangement: Arrangement[T.Any], d: Dart) -> Maybe[Dart]:
+    """
+    follow :: (Ord r, Num r) => Arrangement s l v e f r -> Dart s -> Maybe (Dart s)
+    -- the next edge on the same line, if that goes on inside of the rectangle
+    """
+    g = arrangement.subdivision
+    s = edgeSegment(d, g).core
+    start, end = coreOf(s.start), coreOf(s.end)
+    return listToMaybe(
+        [
+            e
+            for e in outgoingEdges(headOf(d, g), g)
+            for q in [coreOf(edgeSegment(e, g).core.end)]
+            if turn(start, end, q) == 0 and dotted(end - start, q - end) > 0
+        ]
+    )
+
+
+def findStart(line: Line[T.Any], arrangement: Arrangement[T.Any]) -> Maybe[Dart] =
+    """
+    findStart :: (Ord r, Fractional r) => Line 2 r -> Arrangement s l v (Maybe e) f r -> Maybe (Dart s)
+    -- the first edge of one of the lines
+    """
+    listToMaybe(traverseLine(line, arrangement))
+
+
+__all__ = [
+    "Arrangement",
+    "constructArrangement",
+    "constructArrangementInBox",
+    "findStart",
+    "follow",
+    "traverseLine",
+]

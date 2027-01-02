@@ -1,0 +1,21 @@
+"""
+Data.Geometry.HalfLine: lines that start at a point, and go on forever from there.
+
+    HalfLine(Point2(0, 0), Vector2(1, 1)) `intersect` horizontalLine(3)
+    # Point2(3, 3)
+    HalfLine(Point2(0, 0), Vector2(1, 1)) `intersect` horizontalLine(-3)
+    # NoIntersection()
+"""
+
+from prelude.Data.Geometry.Internal import (
+    HalfLine,
+    onHalfLine,
+    toHalfLine,
+)
+
+
+__all__ = [
+    "HalfLine",
+    "onHalfLine",
+    "toHalfLine",
+]

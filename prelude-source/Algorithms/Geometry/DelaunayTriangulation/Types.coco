@@ -1,0 +1,64 @@
+"""
+Algorithms.Geometry.DelaunayTriangulation.Types: triangulations of points, as the neighbors of
+each one.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Triangle import Triangle
+
+
+type VertexID = int
+
+
+data Triangulation[P](
+    vertexIds: T.Mapping[T.Any, int],
+    positions: T.Tuple[P, ...],
+    neighbours: T.Tuple[T.Tuple[int, ...], ...],
+):
+    """
+    data Triangulation p r = Triangulation { _vertexIds :: Map (Point 2 r) VertexID, _positions :: Vector (Point 2 r :+ p), _neighbours :: Vector (CList VertexID) }
+    -- the points from left to right, whose positions there are their numbers, and the
+    -- numbers of each one's neighbors, in counterclockwise order
+    """
+
+
+def edgesAsVertices(t: Triangulation[T.Any]) -> T.List[(int; int)] =
+    """
+    edgesAsVertices :: Triangulation p r -> [(VertexID, VertexID)]
+    """
+    [(i, j) for i, near in enumerate(t.neighbours) for j in near if i < j]
+
+
+def edgesAsPoints[P](t: Triangulation[P]) -> T.List[(P; P)] =
+    """
+    edgesAsPoints :: Triangulation p r -> [(Point 2 r :+ p, Point 2 r :+ p)]
+    """
+    [(t.positions[i], t.positions[j]) for i, j in edgesAsVertices(t)]
+
+
+def triangles[P](t: Triangulation[P]) -> T.List[Triangle[P]] =
+    """
+    The triangles that a triangulation is made of, each counterclockwise from its leftmost
+    point.
+    """
+    [
+        Triangle(t.positions[i], t.positions[j], t.positions[k])
+        for i, near in enumerate(t.neighbours)
+        for j, k in zip(near, (*near[1:], *near[:1]))
+        if i < j
+        and i < k
+        and turn(*(coreOf(t.positions[v]) for v in (i, j, k))) > 0
+        and j in t.neighbours[k]
+    ]
+
+
+__all__ = [
+    "edgesAsPoints",
+    "edgesAsVertices",
+    "triangles",
+    "Triangulation",
+    "VertexID",
+]

@@ -1,0 +1,161 @@
+"""
+Algorithms.Geometry.SSSP: the shortest paths inside of a polygon, from its first vertex to
+all others.
+
+    hook = fromPoints(
+        [Point2(0, 0), Point2(5, 0), Point2(5, 5), Point2(4, 5), Point2(4, 1), Point2(0, 1)]
+    )
+    sssp(hook)
+    # [0, 0, 4, 4, 0, 0]
+    pathTo(3, sssp(hook))
+    # [0, 4, 3]
+
+Such a path goes through the triangles of the polygon between the two vertices. All of the
+paths that go through an edge between two of them are in a funnel, whose sides are the
+shortest paths to the edge's ends.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.PolygonTriangulation import triangulate
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.PlanarSubdivision import (
+    boundaryFrom,
+    Dart,
+    headOf,
+    outgoingEdges,
+    PlanarSubdivision,
+    rightFace,
+    tailOf,
+    twin,
+    VertexId,
+)
+from prelude.Data.Geometry.Boundary import Inside
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Core import Polygon, SimplePolygon, toPoints
+
+
+type SSSP = T.List[int]
+
+
+data _Funnel(door: Dart, left: T.Tuple[int, ...], right: T.Tuple[int, ...]):
+    """
+    The shortest paths to the two ends of an edge from the last vertex that they have in
+    common, where the edge is a dart that goes to the left end.
+    """
+
+
+def _along(
+    at: int -> T.Any,
+    side: T.Tuple[int, ...],
+    w: int,
+    sign: int,
+) -> int =
+    """How many edges of a funnel's side the shortest path to w goes along."""
+    len(
+        [
+            *takewhile(
+                pair => turn(at(pair[0]), at(pair[1]), at(w)) * sign >= 0,
+                zip(side, side[1:]),
+            )
+        ]
+    )
+
+
+def _through(
+    g: PlanarSubdivision[T.Any, T.Any, T.Any],
+    funnel: _Funnel,
+) -> ((int; int); T.List[_Funnel])?:
+    """
+    The vertex behind the funnel's edge, with the one before it on its path, and the funnels
+    to the edges behind.
+    """
+    door, left, right = funnel
+    if g.faceData[rightFace(door, g).unFaceId] != Inside():
+        return None
+    _, first, second = boundaryFrom(door, g)
+    w = headOf(first, g).unVertexId
+    at = (v) => g.locations[v]
+    i, j = _along(at, left, w, 1), _along(at, right, w, -1)
+    doors = (twin(first), twin(second))
+    if i > 0:
+        return (
+            (w, left[i]),
+            [
+                _Funnel(doors[0], left[i:], (left[i], w)),
+                _Funnel(doors[1], (*left[: i + 1], w), right),
+            ],
+        )
+    return (
+        (w, right[j]),
+        [
+            _Funnel(doors[0], left, (*right[: j + 1], w)),
+            _Funnel(doors[1], (right[j], w), right[j:]),
+        ],
+    )
+
+
+case def _step:
+    type(
+        g: PlanarSubdivision[T.Any, T.Any, T.Any],
+        funnels: T.List[_Funnel],
+    ) -> (T.List[(int; int)]; T.List[_Funnel])?
+    case(_, []) = None
+    case(g, funnels):
+        found = [f for f in map(_through$(g), funnels) if f is not None]
+        return ([pair for pair, _ in found], [f for _, more in found for f in more])
+
+
+def ssspIn(g: PlanarSubdivision[int, T.Any, T.Any]) -> SSSP:
+    """
+    sssp :: (Ord r, Fractional r) => PlaneGraph s Int PolygonEdgeType PolygonFaceData r -> SSSP
+    -- the shortest paths in a triangulated polygon, whose vertices' data is their numbers
+    """
+    start = g.vertexData.index(0)
+    # The triangles at the first vertex, each with the edge that's not at it.
+    funnels = [
+        _Funnel(
+            twin(door),
+            (start, tailOf(door, g).unVertexId),
+            (start, headOf(door, g).unVertexId),
+        )
+        for d in outgoingEdges(VertexId(start), g)
+        if g.faceData[rightFace(d, g).unFaceId] == Inside()
+        for door in [boundaryFrom(d, g)[1]]
+    ]
+    near = [(v, start) for f in funnels for v in (f.left[-1], f.right[-1])]
+    found = frozendict(
+        {
+            g.vertexData[v]: g.vertexData[parent]
+            for v, parent in near :: flatten(unfold(_step$(g), funnels))
+        }
+    )
+    return [found.get(i, 0) for i in range(len(g.vertexData))]
+
+
+def sssp(polygon: Polygon[T.Any]) -> SSSP =
+    """
+    sssp :: (Ord r, Fractional r) => SimplePolygon p r -> SSSP
+    -- for each vertex, the number of the one before it on the shortest path from the first
+    -- one, whose own is 0
+    """
+    ssspIn(
+        triangulate(
+            SimplePolygon([Ext(coreOf(p), i) for i, p in enumerate(toPoints(polygon))])
+        )
+    )
+
+
+def pathTo(i: int, found: SSSP) -> T.List[int] =
+    """
+    The numbers of the vertices on the shortest path from the first one to another one.
+    """
+    [*takewhile((.!=0), iterate(found[], i)), 0][::-1]
+
+
+__all__ = [
+    "pathTo",
+    "SSSP",
+    "sssp",
+    "ssspIn",
+]

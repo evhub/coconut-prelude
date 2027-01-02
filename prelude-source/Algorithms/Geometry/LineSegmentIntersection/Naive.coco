@@ -1,0 +1,58 @@
+"""
+Algorithms.Geometry.LineSegmentIntersection.Naive: the same by looking at every pair of line
+segments.
+"""
+
+import typing as T
+from itertools import combinations
+
+from prelude.Algorithms.Geometry.LineSegmentIntersection import (
+    Associated,
+    Intersections,
+    mkAssociated,
+)
+from prelude.base.classes import mappend
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import LineSegment
+from prelude.Data.Intersection import NoIntersection, intersect
+
+
+def _meeting(s: T.Any, t: T.Any) -> T.List[T.Any]:
+    found = coreOf(s) `intersect` coreOf(t)
+    return (
+        []
+        if found `isinstance` NoIntersection
+        else [min(coreOf(found.start), coreOf(found.end))]
+        if found `isinstance` LineSegment
+        else [found]
+    )
+
+
+def intersections(segments: T.Any$[]) -> Intersections =
+    """
+    intersections :: (Ord r, Fractional r) => [LineSegment 2 p r :+ e] -> Intersections p r e
+    -- two that overlap meet only where that starts
+    """
+    frozendict(
+        collectby(
+            .[0],
+            [
+                (p, mkAssociated(p, [s, t]))
+                for s, t in combinations(segments, 2)
+                for p in _meeting(s, t)
+            ],
+            .[1],
+            reduce_func=_both,
+        )
+    )
+
+
+def _both(
+    a: Associated[T.Any],
+    b: Associated[T.Any],
+) -> Associated[T.Any] = a `mappend` b
+
+
+__all__ = [
+    "intersections",
+]

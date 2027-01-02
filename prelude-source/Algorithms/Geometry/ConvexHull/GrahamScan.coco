@@ -1,0 +1,128 @@
+"""
+Algorithms.Geometry.ConvexHull.GrahamScan: convex hulls by going over the points from left to
+right and back.
+
+    convexHull([Point2(0, 0), Point2(4, 0), Point2(1, 1), Point2(4, 4), Point2(0, 4)])
+    # ConvexPolygon(SimplePolygon((Point2(4, 0), Point2(4, 4), Point2(0, 4), Point2(0, 0))))
+    upperHull([Point2(0, 0), Point2(2, 3), Point2(3, 1), Point2(4, 0)])
+    # [Point2(0, 0), Point2(2, 3), Point2(4, 0)]
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import turn
+from prelude.Data.Geometry.Polygon.Convex import ConvexPolygon
+from prelude.Data.Geometry.Polygon.Core import SimplePolygon
+
+
+def sortedPoints[P](points: P$[]) -> T.List[P] =
+    """
+    Points from left to right, those above each other from top to bottom, and only one of
+    those in the same place.
+    """
+    sorted(
+        {coreOf(p): p for p in reversed(tuple(points))}.values(),
+        key=(p => (coreOf(p).x, -coreOf(p).y)),
+    )
+
+
+def scanned[P](points: P$[]) -> T.List[P] =
+    """
+    Those points that are left if only right turns are allowed.
+    """
+    [*reversed(linked)] where:
+        linked = _unlinked(reduce(_added, points, None))
+
+
+# A list from its last element back, so that removing some of them doesn't copy the others.
+type _Linked = (T.Any; T.Any)?
+
+
+case def _added:
+    type(hull: T.Any, p: T.Any) -> _Linked
+    case(None, p) = (p, None)
+    case((_, None) as hull, p) = (p, hull)
+    case((q, (o, _) as rest) as hull, p) = (
+        (p, hull) if turn(o, q, p) < 0 else _added(rest, p)
+    )
+
+
+def _unlinked(hull: _Linked) -> T.List[T.Any] = [
+    *unfold(ident, hull)
+]
+
+
+def convexHull[P](points: P$[]) -> ConvexPolygon[P] =
+    """
+    convexHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> ConvexPolygon p r
+    -- the smallest convex polygon with all of the points in it. Those that are on a line
+    -- between two others aren't among its points
+    """
+    hullOf(scanned(given), scanned(reversed(given))) where:
+        given = sortedPoints(points)
+
+
+def hullOf[P](upper: P[], lower: P[]) -> ConvexPolygon[P] =
+    """
+    A polygon from both of its halves, clockwise, each with its first and last point.
+    """
+    ConvexPolygon(
+        SimplePolygon(reversed([*lower[1:], *upper[1:]] if len(upper) > 1 else upper))
+    )
+
+
+def upperHull[P](points: P$[]) -> T.List[P] =
+    """
+    upperHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    -- the part of the hull that's above, from left to right, with an edge that goes straight
+    -- down, if there's one on the right
+    """
+    upperHullFromSorted(sortedPoints(points))
+
+
+def upperHull_[P](points: P$[]) -> T.List[P] =
+    """
+    upperHull' :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    -- without vertical edges
+    """
+    upperHullFromSorted_(sortedPoints(points))
+
+
+def lowerHull[P](points: P$[]) -> T.List[P] =
+    """
+    lowerHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    -- the part that's below, from left to right, with an edge that goes straight down, if
+    -- there's one on the left
+    """
+    scanned(reversed(sortedPoints(points)))[::-1]
+
+
+def lowerHull_[P](points: P$[]) -> T.List[P] =
+    """
+    lowerHull' :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    -- without vertical edges
+    """
+    (hull[1:] if _isVertical(hull[:2]) else hull) where:
+        hull = lowerHull(points)
+
+
+def upperHullFromSorted[P](points: P$[]) -> T.List[P] =
+    """
+    upperHullFromSorted :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    -- of points that are already from left to right, and from top to bottom
+    """
+    scanned(points)
+
+
+def upperHullFromSorted_[P](points: P$[]) -> T.List[P] =
+    """
+    upperHullFromSorted' :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    """
+    (hull[:-1] if _isVertical(hull[-2:]) else hull) where:
+        hull = scanned(points)
+
+
+def _isVertical(edge: T.Any[]) -> bool = (
+    len(edge) == 2 and coreOf(edge[0]).x == coreOf(edge[1]).x
+)

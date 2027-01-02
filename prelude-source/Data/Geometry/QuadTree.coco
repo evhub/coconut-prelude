@@ -1,0 +1,479 @@
+"""
+Data.Geometry.QuadTree: squares that are divided into four, as often as necessary.
+
+    points = [Point2(1, 1), Point2(2, 5), Point2(6, 6)]
+    tree = fromPoints(points)
+    [p for p in leaves(tree) if p != nothing] |> sorted
+    # [Just(Point2(1, 1)), Just(Point2(2, 5)), Just(Point2(6, 6))]
+    findLeaf(Point2(2, 4), tree)
+    # Just(Ext(Just(Point2(2, 5)), Cell(2, Point2(0, 4))))
+
+It can also find out where a function is zero, by dividing only the squares whose corners
+don't all have the same sign:
+
+    circle = fromZeros(Cell(3, Point2(0, 0)), p => p.x ** 2 + p.y ** 2 - 9)
+    height(circle.tree)
+    # 5
+
+The width of a cell is a power of two, whose exponent is the cell's index. Import this
+module qualified.
+"""
+
+import typing as T
+from fractions import Fraction
+from math import ceil
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Ordering, Right
+from prelude.base.types import EQ, GT, LT
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Box import (
+    Box,
+    boundingBoxList,
+    corners,
+    Corners,
+    inBox,
+    sides,
+    Sides,
+)
+from prelude.Data.Geometry.Vector import Vector2
+import prelude.Data.Tree as _RoseTree
+
+
+# Cells.
+
+
+data Cell(widthIndex: int, lowerLeft: T.Any):
+    """
+    data Cell r = Cell { _cellWidthIndex :: WidthIndex, _lowerLeft :: Point 2 r }
+    -- a square whose sides are 2 ** widthIndex long
+    """
+
+    def __boundingPoints__(self) -> T.Any$[] = toBox(self)
+
+
+def pow_(i: int) -> T.Any =
+    """
+    pow :: Fractional r => WidthIndex -> r
+    """
+    2**i if i >= 0 else Fraction(1, 2**-i)
+
+
+def cellWidth(c: Cell) -> T.Any =
+    """
+    cellWidth :: Fractional r => Cell r -> r
+    """
+    pow_(c.widthIndex)
+
+
+def toBox(c: Cell) -> Box =
+    """
+    toBox :: Fractional r => Cell r -> Box 2 () r
+    """
+    Box(c.lowerLeft, c.lowerLeft + Vector2(w, w)) where:
+        w = cellWidth(c)
+
+
+def fitsRectangle(box: Box) -> Cell =
+    """
+    fitsRectangle :: (RealFrac r, Ord r) => Rectangle p r -> Cell r
+    -- a cell that a rectangle is inside of
+    """
+    Cell(ceil(1 + max(high - low)).bit_length(), low - Vector2(1, 1)) where:
+        low, high = coreOf(box.minPoint), coreOf(box.maxPoint)
+
+
+def inCell(p: T.Any, c: Cell) -> bool =
+    """
+    inCell :: (Fractional r, Ord r) => Point 2 r :+ p -> Cell r -> Bool
+    """
+    coreOf(p) `inBox` toBox(c)
+
+
+def cellCorners(c: Cell) -> Corners[T.Any] =
+    """
+    cellCorners :: Fractional r => Cell r -> Quadrants (Point 2 r)
+    """
+    corners(toBox(c))
+
+
+def cellSides(c: Cell) -> Sides[T.Any] =
+    """
+    cellSides :: Fractional r => Cell r -> Sides (LineSegment 2 () r)
+    """
+    sides(toBox(c))
+
+
+def midPoint(c: Cell) -> T.Any =
+    """
+    midPoint :: Fractional r => Cell r -> Point 2 r
+    """
+    c.lowerLeft + Vector2(half, half) where:
+        half = pow_(c.widthIndex - 1)
+
+
+def splitCell(c: Cell) -> Corners[Cell] =
+    """
+    splitCell :: (Num r, Fractional r) => Cell r -> Quadrants (Cell r)
+    """
+    Corners(at(0, half), at(half, half), at(half, 0), at(0, 0)) where:
+        half = pow_(c.widthIndex - 1)
+        at = (x, y) => Cell(c.widthIndex - 1, c.lowerLeft + Vector2(x, y))
+
+
+def quadrantOf(q: T.Any, c: Cell) -> int =
+    """
+    quadrantOf :: (Fractional r, Ord r) => Point 2 r -> Cell r -> InterCardinalDirection
+    -- which one of a cell's corners, from the top left one clockwise, a point is next to
+    """
+    (0 if p.x < m.x else 1) if p.y >= m.y else (3 if p.x < m.x else 2) where:
+        p, m = coreOf(q), midPoint(c)
+
+
+def partitionPoints[P](c: Cell, points: P$[]) -> Corners[T.List[P]] =
+    """
+    partitionPoints :: (Fractional r, Ord r) => Cell r -> [Point 2 r :+ p] -> Quadrants [Point 2 r :+ p]
+    """
+    Corners(*(parts.get(i, []) for i in range(4))) where:
+        parts = collectby(p => quadrantOf(p, c), points)
+
+
+# Trees.
+
+
+union Tree[V, P]:
+    """
+    data Tree v p = Leaf p | Node v (Quadrants (Tree v p))
+    """
+    data Leaf(value: P)
+    data Node(value: V, quadrants: Corners[T.Any])
+
+
+data QuadTree[V, P](startingCell: Cell, tree: Tree[V, P]):
+    """
+    data QuadTree v p r = QuadTree { _startingCell :: Cell r, _tree :: Tree v p }
+    """
+
+
+@deriving(Ord, Read)
+union Split[I, V, P]:
+    """
+    data Split i v p = No p | Yes v (Quadrants i)
+    -- whether to divide a cell
+    """
+    data No(value: P)
+    data Yes(value: V, parts: Corners[T.Any])
+
+
+type Splitter[I, V, P] = (Cell, I) -> Split[I, V, P]
+
+
+case def foldTree[V, P, B]:
+    type(
+        onLeaf: P -> B,
+        onNode: (V, Corners[B]) -> B,
+        tree: Tree[V, P],
+    ) -> B
+    case(onLeaf, _, Leaf(p)):
+        """
+        foldTree :: (p -> b) -> (v -> Quadrants b -> b) -> Tree v p -> b
+        """
+        return onLeaf(p)
+    case(onLeaf, onNode, Node(v, qs)) = onNode(
+        v, Corners(*(foldTree(onLeaf, onNode, q) for q in qs))
+    )
+
+
+def leaves[P](tree: QuadTree[T.Any, P]) -> T.List[P] =
+    """
+    leaves :: QuadTree v p r -> NonEmpty p
+    """
+    foldTree(
+        T.cast(T.Any, p => [p]), (_v, qs) => [p for q in qs for p in q], tree.tree
+    )
+
+
+def height(tree: Tree[T.Any, T.Any]) -> int =
+    """
+    height :: Tree v p -> Integer
+    """
+    foldTree(const(1), (_v, qs) => 1 + max(qs), tree)
+
+
+def toRoseTree[V, P](tree: Tree[V, P]) -> _RoseTree.Tree[Either[V, P]] =
+    """
+    toRoseTree :: Tree v p -> Tree (TreeNode v p)
+    -- where a leaf is a Right, and another node is a Left
+    """
+    foldTree(
+        T.cast(T.Any, p => _RoseTree.Tree(Right(p), [])),
+        (v, qs) => _RoseTree.Tree(Left(v), list(qs)),
+        tree,
+    )
+
+
+def perLevel[V, P](tree: QuadTree[V, P]) -> T.List[T.List[Either[V, P]]] =
+    """
+    perLevel :: QuadTree v p r -> NonEmpty (NonEmpty (TreeNode v p))
+    """
+    T.cast(T.Any, _RoseTree.levels(toRoseTree(tree.tree)))
+
+
+def _built(
+    split: Splitter[T.Any, T.Any, T.Any],
+    c: Cell,
+    x: T.Any,
+) -> Tree[T.Any, T.Any]:
+    match split(c, x):
+        case No(p):
+            return Leaf(p)
+        case Yes(v, parts):
+            return Node(
+                v, Corners(*(_built(split, d, y) for d, y in zip(splitCell(c), parts)))
+            )
+
+
+def build[I, V, P](split: Splitter[I, V, P], c: Cell, x: I) -> QuadTree[V, P] =
+    """
+    build :: (Fractional r, Ord r) => (Cell r -> i -> Split i v p) -> Cell r -> i -> QuadTree v p r
+    """
+    QuadTree(c, _built(split, c, x))
+
+
+def _withCells(c: Cell, tree: Tree[T.Any, T.Any]) -> Tree[T.Any, T.Any] = (
+    Leaf(Ext(tree.value, c))
+    if tree `isinstance` Leaf
+    else Node(
+        Ext(tree.value, c),
+        Corners(*(_withCells(d, q) for d, q in zip(splitCell(c), tree.quadrants))),
+    )
+)
+
+
+def withCells(tree: QuadTree[T.Any, T.Any]) -> QuadTree[T.Any, T.Any] =
+    """
+    withCells :: (Fractional r, Ord r) => QuadTree v p r -> QuadTree (v :+ Cell r) (p :+ Cell r) r
+    """
+    QuadTree(tree.startingCell, _withCells(tree.startingCell, tree.tree))
+
+
+def _splitPoints(c: Cell, points: T.List[T.Any]) -> Split[T.Any, T.Any, T.Any] = (
+    Yes((), partitionPoints(c, points))
+    if len(points) > 1
+    else No(Just(points[0]) if points else nothing)
+)
+
+
+def fromPointsBox[P](c: Cell, points: P$[]) -> QuadTree[(;), Maybe[P]] =
+    """
+    fromPointsBox :: (Fractional r, Ord r) => Cell r -> [Point 2 r :+ p] -> QuadTree () (Maybe (Point 2 r :+ p)) r
+    -- divides a cell until there's at most one of the points, which have to be different, in
+    -- each part
+    """
+    build(_splitPoints, c, list(points))
+
+
+def fromPoints[P](points: P$[]) -> QuadTree[(;), Maybe[P]] =
+    """
+    fromPoints :: (RealFrac r, Ord r) => NonEmpty (Point 2 r :+ p) -> QuadTree () (Maybe (Point 2 r :+ p)) r
+    """
+    fromPointsBox(fitsRectangle(boundingBoxList(given)), given) where:
+        given = list(points)
+
+
+case def _leafAt:
+    type(q: T.Any, c: Cell, tree: Tree[T.Any, T.Any]) -> T.Any
+    case(_, c, Leaf(p)) = Ext(p, c)
+    case(q, c, Node(_, qs)) = _leafAt(q, splitCell(c)[i], qs[i]) where:
+        i = quadrantOf(q, c)
+
+
+def findLeaf(q: T.Any, tree: QuadTree[T.Any, T.Any]) -> Maybe[T.Any] =
+    """
+    findLeaf :: (Fractional r, Ord r) => Point 2 r -> QuadTree v p r -> Maybe (p :+ Cell r)
+    -- the leaf that a point is in, and its cell
+    """
+    (
+        Just(_leafAt(q, tree.startingCell, tree.tree))
+        if q `inCell` tree.startingCell
+        else nothing
+    )
+
+
+def completeTree(c: Cell) -> QuadTree[(;), (;)] =
+    """
+    completeTree :: (Fractional r, Ord r) => Cell r -> QuadTree () () r
+    -- down to cells whose width is 1
+    """
+    build(
+        (_c, w) => No(()) if w == 0 else Yes((), Corners(w - 1, w - 1, w - 1, w - 1)),
+        c,
+        c.widthIndex,
+    )
+
+
+# Zeros.
+
+
+@deriving(Ord, Read)
+union Sign:
+    """
+    data Sign = Negative | Zero | Positive
+    """
+    data Negative()
+    data Zero()
+    data Positive()
+
+
+case def fromOrdering:
+    type(o: Ordering) -> Sign
+    case(LT()):
+        """
+        fromOrdering :: Ordering -> Sign
+        """
+        return Negative()
+    case(EQ()) = Zero()
+    case(GT()) = Positive()
+
+
+def fromSignum[B](func: B -> T.Any, x: B) -> Sign =
+    """
+    fromSignum :: (Num a, Eq a) => (b -> a) -> b -> Sign
+    """
+    Negative() if y < 0 else Zero() if y == 0 else Positive() where:
+        y = func(x)
+
+
+def limitWidthTo(
+    smallest: int,
+    split: Splitter[T.Any, T.Any, T.Any],
+) -> Splitter[T.Any, T.Any, T.Any] =
+    """
+    limitWidthTo :: WidthIndex -> Limiter r i v p
+    -- doesn't divide cells that have this index, whose leaves are then a Left of what they'd
+    -- be divided by
+    """
+    _limited$(smallest, split)
+
+
+def _limited(
+    smallest: int,
+    split: Splitter[T.Any, T.Any, T.Any],
+    c: Cell,
+    x: T.Any,
+) -> Split[T.Any, T.Any, T.Any] = (
+    No(Right(found.value))
+    if found `isinstance` No
+    else found
+    if smallest < c.widthIndex
+    else No(Left(x))
+) where:
+    found = split(c, x)
+
+
+def shouldSplitZeros(
+    func: T.Any -> T.Any,
+    c: Cell,
+    signs: Corners[T.Any],
+) -> Split[T.Any, T.Any, T.Any]:
+    """
+    shouldSplitZeros :: (Fractional r, Eq sign) => (Point 2 r -> sign) -> Splitter r (Quadrants sign) (Quadrants sign) sign
+    -- divides a cell whose corners don't all have the same sign
+    """
+    nw, ne, se, sw = signs
+    if nw == ne == se == sw:
+        return No(ne)
+    whole, half = cellWidth(c), pow_(c.widthIndex - 1)
+    at = (x, y) => func(c.lowerLeft + Vector2(x, y))
+    m, n, e, s, w = (
+        at(half, half), at(half, whole), at(whole, half), at(half, 0), at(0, half)
+    )
+    return Yes(
+        signs,
+        Corners(
+            Corners(nw, n, m, w),
+            Corners(n, ne, e, m),
+            Corners(m, e, se, s),
+            Corners(w, m, s, sw),
+        ),
+    )
+
+
+def fromZerosWith(
+    limit: Splitter[T.Any, T.Any, T.Any] -> Splitter[T.Any, T.Any, T.Any],
+    c: Cell,
+    func: T.Any -> T.Any,
+) -> QuadTree[Corners[Sign], Either[Corners[Sign], Sign]] =
+    """
+    fromZerosWith :: (Fractional r, Ord r, Eq a, Num a) => Limiter r (Corners Sign) (Corners Sign) Sign -> Cell r -> (Point 2 r -> a) -> QuadTree (Quadrants Sign) (Signs Sign) r
+    """
+    build(
+        limit(shouldSplitZeros$(signOf)), c, Corners(*map(signOf, cellCorners(c)))
+    ) where:
+        signOf = fromSignum$(func)
+
+
+def fromZeros(
+    c: Cell,
+    func: T.Any -> T.Any,
+) -> QuadTree[Corners[Sign], Either[Corners[Sign], Sign]] =
+    """
+    fromZeros :: (Fractional r, Ord r, Num a, Eq a, v ~ Quadrants Sign) => Cell r -> (Point 2 r -> a) -> QuadTree v (Either v Sign) r
+    -- where a function is zero, in cells down to half a unit wide, as long as not all of the
+    -- first cell's corners have the same sign
+    """
+    fromZerosWith(limitWidthTo$(-1), c, func)
+
+
+def isZeroCell(zero: T.Any, leaf: Either[T.Any, T.Any]) -> bool =
+    """
+    isZeroCell :: Eq sign => sign -> Either v sign -> Bool
+    -- whether the function is zero somewhere in a leaf
+    """
+    leaf `isinstance` Left or leaf == Right(zero)
+
+
+__all__ = [
+    "build",
+    "Cell",
+    "cellCorners",
+    "cellSides",
+    "cellWidth",
+    "completeTree",
+    "findLeaf",
+    "fitsRectangle",
+    "foldTree",
+    "fromOrdering",
+    "fromPoints",
+    "fromPointsBox",
+    "fromSignum",
+    "fromZeros",
+    "fromZerosWith",
+    "height",
+    "inCell",
+    "isZeroCell",
+    "Leaf",
+    "leaves",
+    "limitWidthTo",
+    "midPoint",
+    "Negative",
+    "No",
+    "Node",
+    "partitionPoints",
+    "perLevel",
+    "Positive",
+    "pow_",
+    "quadrantOf",
+    "QuadTree",
+    "shouldSplitZeros",
+    "Sign",
+    "Split",
+    "splitCell",
+    "Splitter",
+    "toBox",
+    "toRoseTree",
+    "Tree",
+    "withCells",
+    "Yes",
+    "Zero",
+]

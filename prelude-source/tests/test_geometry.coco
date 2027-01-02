@@ -1,0 +1,643 @@
+"""Tests for Data.Geometry's points, lines, and shapes, with exact numbers."""
+
+from fractions import Fraction
+from itertools import combinations
+from random import Random
+
+import pytest
+
+
+from prelude import *  # NOQA (all of it is tested)
+
+from prelude.Control.Lens import over, set_, view
+from prelude.Control.Monad.Random import evalRand
+from prelude.Data.Ext import Ext
+from prelude.Data.Geometry.Ball import (
+    Ball,
+    Circle,
+    Sphere,
+    Touching,
+    disk,
+    fromCenterAndPoint,
+    fromDiameter,
+    inBall,
+    insideBall,
+    radius,
+    unitBall,
+)
+from prelude.Data.Geometry.Boundary import Boundary, Inside, OnBoundary, Outside
+from prelude.Data.Geometry.Box import (
+    Box,
+    Corners,
+    boundingBox,
+    boundingBoxList,
+    centerPoint,
+    corners,
+    extent,
+    fromCenter,
+    fromExtent,
+    grow,
+    height,
+    inBox,
+    inBox_,
+    insideBox,
+    sides,
+    sides_,
+    size as boxSize,
+    width,
+    widthIn_,
+)
+from prelude.Data.Geometry.Duality import dualLine, dualPoint
+from prelude.Data.Geometry.HalfLine import HalfLine, onHalfLine, toHalfLine
+from prelude.Data.Geometry.HalfSpace import (
+    above,
+    below,
+    inHalfSpace,
+    leftOf,
+    rightOf,
+)
+from prelude.Data.Geometry.HyperPlane import (
+    HyperPlane,
+    from3Points,
+    planeCoordinatesWith,
+    supportingPlane,
+)
+from prelude.Data.Geometry.Internal import (
+    Above,
+    Below,
+    On,
+    bisector,
+    cmpSlope,
+    isIdenticalTo,
+    isParallelTo,
+    onLine,
+    onSideUpDown,
+    pointClosestTo,
+    sqDistanceToArg,
+    squaredEuclideanDistTo,
+    supportingLine,
+    toLinearFunction,
+)
+from prelude.Data.Geometry.Line import (
+    Line,
+    fromLinearFunction,
+    horizontalLine,
+    lineThrough,
+    verticalLine,
+)
+from prelude.Data.Geometry.LineSegment import (
+    ClosedLineSegment,
+    LineSegment,
+    OpenLineSegment,
+    interpolate,
+    sqDistanceToSeg,
+    sqSegmentLength,
+    validSegment,
+    xCoordAt,
+    yCoordAt,
+)
+from prelude.Data.Geometry.Matrix import Matrix, det, identityMatrix, inverse_, multM
+from prelude.Data.Geometry.Point import (
+    CCW,
+    CW,
+    CoLinear,
+    Point,
+    Point2,
+    Point3,
+    ccw,
+    cmpByDistanceTo,
+    insertIntoCyclicOrder,
+    origin,
+    partitionIntoQuadrants,
+    point,
+    pointFromList,
+    projectPoint,
+    sortAround,
+    squaredEuclideanDist,
+    turn,
+    xCoord,
+    zCoord,
+)
+from prelude.Data.Geometry.PolyLine import (
+    PolyLine,
+    asLineSegment_,
+    edgeSegments,
+    fromPoints as polyLineFrom,
+    interpolatePoly,
+)
+from prelude.Data.Geometry.Polygon import Convex, Monotone
+from prelude.Data.Geometry.Polygon.Core import (
+    MultiPolygon,
+    SimplePolygon,
+    area,
+    centroid,
+    extremesLinear,
+    findDiagonal,
+    findRotateTo,
+    fromPoints,
+    inPolygon,
+    isCounterClockwise,
+    isSimple,
+    numberVertices,
+    outerBoundary,
+    pickPoint,
+    polygonHoles,
+    polygonVertices,
+    reflexVertices,
+    rotateLeft,
+    rotateRight,
+    signedArea,
+    simpleFromPoints,
+    size,
+    strictlyConvexVertices,
+    toClockwiseOrder,
+    toCounterClockWiseOrder,
+    toPoints,
+    withIncidentEdges,
+)
+from prelude.Data.Geometry.Transformation import (
+    identity,
+    inverseOf,
+    operator |.|,
+    reflection,
+    rotation,
+    scaleBy,
+    scaleUniformlyBy,
+    skewX,
+    transformBy,
+    translateBy,
+    translation,
+    uniformScaling,
+)
+from prelude.Data.Geometry.Triangle import (
+    Triangle,
+    area as triangleArea,
+    fromBarricentric,
+    inTriangle,
+    inscribedDisk,
+    isDegenerateTriangle,
+    toBarricentric,
+)
+from prelude.Data.Geometry.Vector import (
+    Vector2,
+    Vector3,
+    isScalarMultipleOf,
+    quotient,
+    scalarMultiple,
+)
+from prelude.Data.Intersection import NoIntersection, intersect, intersects
+from prelude.Data.Range import (
+    Closed,
+    ClosedRange,
+    Open,
+    OpenRange,
+    Range,
+    clampTo,
+    covers,
+    inRange,
+    prettyShow,
+    shiftRight,
+    width as rangeWidth,
+)
+from prelude.Data.UnBounded import MaxInfinity, MinInfinity, Val
+from prelude.System.Random import mkStdGen
+from prelude.tests.geometry_helpers import p2, randomPolygon
+from prelude.tests.helpers import raised
+
+HALF = Fraction(1, 2)
+
+
+def test_ranges():
+    assert OpenRange(1, 10) `intersect` ClosedRange(5, 12) == Range(Closed(5), Open(10))
+    assert OpenRange(5, 10) `intersect` ClosedRange(10, 12) == NoIntersection()
+    assert ClosedRange(5, 10) `intersect` ClosedRange(10, 12) == ClosedRange(10, 10)
+    assert [inRange(x, Range(Open(0), Closed(2))) for x in range(4)] == [
+        False,
+        True,
+        True,
+        False,
+    ]
+    assert prettyShow(Range(Open(0), Closed(10))) == "(0,10]"
+    assert clampTo(ClosedRange(0, 10), 20) == 10
+    assert covers(ClosedRange(0, 10), OpenRange(0, 10))
+    assert not covers(OpenRange(0, 10), ClosedRange(0, 10))
+    assert rangeWidth(shiftRight(3, ClosedRange(0, 10))) == 10
+    assert MinInfinity() < Val(3) < MaxInfinity()
+
+
+def test_points():
+    assert Point2(3, 4) - Point2(1, 1) == Vector2(2, 3)
+    assert Point2(1, 1) + Vector2(2, 3) == Point2(3, 4)
+    assert show(Ext(Point2(1, -2), "a")) == 'Point2 1 (-2) :+ "a"'
+    assert view(xCoord, Point3(1, 2, 3)) == 1
+    assert over(zCoord, (.+1), Point3(1, 2, 3)) == Point3(1, 2, 4)
+    assert pointFromList(3, [1, 2, 3]) == Just(Point3(1, 2, 3))
+    assert pointFromList(3, [1, 2]) == nothing
+    assert projectPoint(2, Point3(1, 2, 3)) == Point2(1, 2)
+    assert point(1, 2, 3, 4, 5) == point(*range(1, 6))
+    assert [ccw(Point2(0, 0), Point2(1, 0), q) for q in (Point2(1, 1), Point2(1, -1), Point2(9, 0))] == [
+        CCW(),
+        CW(),
+        CoLinear(),
+    ]
+    assert cmpByDistanceTo(Point2(0, 0), Point2(1, 0), Point2(3, 0)) == LT()
+
+
+def test_around_a_point():
+    ring = [Point2(1, 0), Point2(2, 0), Point2(0, 1), Point2(-1, 0), Point2(1, -1)]
+    assert sortAround(origin(2), ring[::-1]) == ring
+    found = insertIntoCyclicOrder(origin(2), Point2(0, -1), [ring[0], *ring[2:4]])
+    assert SimplePolygon(found) == SimplePolygon([ring[0], *ring[2:4], Point2(0, -1)])
+    ne, nw, sw, se = partitionIntoQuadrants(origin(2), ring)
+    assert sum(map(len, (ne, nw, sw, se))) == len(ring)
+
+
+def test_vectors():
+    assert quotient(6, 3) == 2 and quotient(1, 2) == HALF and quotient(1.0, 2) == 0.5
+    assert scalarMultiple(Vector2(2, 1), Vector2(4, 2)) == Just(HALF)
+    assert not Vector3(2, 1, 0) `isScalarMultipleOf` Vector3(4, 0, 5)
+
+
+def test_lines():
+    l = lineThrough(Point2(0, 0), Point2(2, 2))
+    assert l `intersect` horizontalLine(3) == Point2(3, 3)
+    assert l `intersect` Line(Point2(0, 1), Vector2(5, 5)) == NoIntersection()
+    assert l `intersect` Line(Point2(4, 4), Vector2(-1, -1)) == l
+    assert l == Line(Point2(4, 4), Vector2(-1, -1))
+    assert hash(l) == hash(Line(Point2(4, 4), Vector2(-1, -1)))
+    assert isIdenticalTo(l, l) and isParallelTo(l, Line(Point2(0, 1), Vector2(5, 5)))
+    assert onLine(Point2(HALF, HALF), l) and not onLine(Point2(0, 1), l)
+    assert toLinearFunction(fromLinearFunction(3, 4)) == Just((3, 4))
+    assert toLinearFunction(verticalLine(3)) == nothing
+    assert [onSideUpDown(Point2(1, y), l) for y in (0, 1, 2)] == [Below(), On(), Above()]
+    assert bisector(Point2(0, 0), Point2(4, 0)) == verticalLine(2)
+    assert sqDistanceToArg(Point2(0, 4), l) == (8, Point2(2, 2))
+    assert cmpSlope(horizontalLine(1), fromLinearFunction(1, 0)) == LT()
+
+
+def test_lines_in_three_dimensions():
+    a = Line(Point3(0, 0, 0), Vector3(1, 1, 1))
+    assert a `intersect` Line(Point3(3, 3, 0), Vector3(0, 0, 1)) == Point3(3, 3, 3)
+    assert a `intersect` Line(Point3(3, 2, 0), Vector3(0, 0, 1)) == NoIntersection()
+    plane = from3Points(Point3(0, 0, 2), Point3(1, 0, 2), Point3(0, 1, 2))
+    assert a `intersect` plane == Point3(2, 2, 2)
+    assert onSideUpDown(Point3(0, 0, 9), plane) == Above()
+    assert pointClosestTo(Point3(7, 8, 9), plane) == Point3(7, 8, 2)
+    assert planeCoordinatesWith(
+        HyperPlane(Point3(1, 1, 1), Vector3(0, 0, 1)), Vector3(0, 1, 0), Point3(4, 6, 1)
+    ) == Point2(3, 5)
+
+
+def test_half_lines():
+    h = HalfLine(Point2(1, 0), Vector2(2, 0))
+    assert onHalfLine(Point2(9, 0), h) and not onHalfLine(Point2(0, 0), h)
+    assert h `intersect` HalfLine(Point2(5, 0), Vector2(-1, 0)) == ClosedLineSegment(
+        Point2(1, 0), Point2(5, 0)
+    )
+    assert h `intersect` HalfLine(Point2(1, 0), Vector2(-1, 0)) == Point2(1, 0)
+    assert h `intersect` verticalLine(0) == NoIntersection()
+    assert supportingLine(h) == horizontalLine(0)
+    assert toHalfLine(ClosedLineSegment(Point2(1, 0), Point2(3, 0))) == h
+
+
+def test_line_segments():
+    s = ClosedLineSegment(Point2(0, 0), Point2(10, 10))
+    assert interpolate(HALF, s) == Point2(5, 5)
+    assert s `intersect` ClosedLineSegment(Point2(0, 10), Point2(10, 0)) == Point2(5, 5)
+    assert s `intersect` OpenLineSegment(Point2(5, 5), Point2(20, 20)) == LineSegment(
+        Open(Point2(5, 5)), Closed(Point2(10, 10))
+    )
+    assert (
+        s `intersect` OpenLineSegment(Point2(10, 10), Point2(20, 20)) == NoIntersection()
+    )
+    assert xCoordAt(3, s) == 3 == yCoordAt(3, s)
+    assert sqSegmentLength(s) == 200
+    assert sqDistanceToSeg(Point2(12, 10), s) == 4
+    assert validSegment(Open(Point2(1, 1)), Closed(Point2(1, 1))) == nothing
+
+
+def test_half_planes():
+    assert horizontalLine(2) `intersect` leftOf(verticalLine(5)) == HalfLine(
+        Point2(5, 2), Vector2(-1, 0)
+    )
+    assert horizontalLine(2) `intersect` above(horizontalLine(3)) == NoIntersection()
+    assert inHalfSpace(Point2(0, 1), above(horizontalLine(0))) == Inside()
+    assert inHalfSpace(Point2(0, 1), below(horizontalLine(0))) == Outside()
+    assert inHalfSpace(Point2(0, 0), below(horizontalLine(0))) == OnBoundary()
+    assert inHalfSpace(Point2(0, 0), rightOf(verticalLine(3))) == Outside()
+    up = Line(Point2(0, 0), Vector2(-1, 0))
+    assert inHalfSpace(Point2(0, 1), above(up)) == Inside()
+    assert inHalfSpace(Point2(0, 1), leftOf(up)) == Outside()
+
+
+def test_duality():
+    l = fromLinearFunction(2, 3)
+    assert dualPoint(l).__fmap__(dualLine) == Just(l)
+    assert dualPoint(verticalLine(1)) == nothing
+
+
+def test_boxes():
+    b = Box(Point2(0, 0), Point2(4, 2))
+    assert (width(b), height(b), boxSize(b)) == (4, 2, Vector2(4, 2))
+    assert list(extent(b)._elements()) == [ClosedRange(0, 4), ClosedRange(0, 2)]
+    assert fromExtent(extent(b)) == b
+    assert centerPoint(b) == Point2(2, 1)
+    assert fromCenter(Point2(2, 1), Vector2(4, 2)) == b
+    assert widthIn_(3, b) == nothing
+    assert inBox(Point2(4, 2), b) and not insideBox(Point2(4, 2), b)
+    assert [inBox_(Point2(x, 1), b) for x in (0, 1, 5)] == [
+        OnBoundary(),
+        Inside(),
+        Outside(),
+    ]
+    assert grow(1, b) == Box(Point2(-1, -1), Point2(5, 3))
+    assert b `intersect` Box(Point2(4, 1), Point2(9, 9)) == Box(
+        Point2(4, 1), Point2(4, 2)
+    )
+    assert b `intersect` Box(Point2(5, 1), Point2(9, 9)) == NoIntersection()
+    assert mappend(b, Box(Point2(5, 1), Point2(9, 9))) == Box(Point2(0, 0), Point2(9, 9))
+    assert corners(b) == Corners(Point2(0, 2), Point2(4, 2), Point2(4, 0), Point2(0, 0))
+    assert sides(b).south == ClosedLineSegment(Point2(4, 0), Point2(0, 0))
+    assert sides_(b).south == ClosedLineSegment(Point2(0, 0), Point2(4, 0))
+    assert boundingBox(Ball(Point2(1, 1), 9)) == Box(Point2(-2, -2), Point2(4, 4))
+    assert boundingBoxList([Point2(3, 1), ClosedLineSegment(Point2(1, 5), Point2(2, 2))]) == Box(
+        Point2(1, 1), Point2(3, 5)
+    )
+    assert horizontalLine(1) `intersect` b == ClosedLineSegment(
+        Point2(0, 1), Point2(4, 1)
+    )
+    assert horizontalLine(1) `intersect` Boundary(b) == (Point2(0, 1), Point2(4, 1))
+    assert horizontalLine(2) `intersect` Boundary(b) == ClosedLineSegment(
+        Point2(0, 2), Point2(4, 2)
+    )
+    assert horizontalLine(3) `intersect` b == NoIntersection()
+    assert lineThrough(Point2(0, 2), Point2(-1, 1)) `intersect` Boundary(b) == Point2(
+        0, 2
+    )
+    assert pointClosestTo(Point2(9, 1), b) == Point2(4, 1)
+
+
+def test_balls():
+    b = Ball(Point2(0, 0), 25)
+    assert view(radius, b) == 5
+    assert set_(radius, 3, b) == Ball(Point2(0, 0), 9)
+    assert [inBall(Point2(3, y), b) for y in (3, 4, 5)] == [
+        Inside(),
+        OnBoundary(),
+        Outside(),
+    ]
+    assert insideBall(Point3(0, 0, 0), unitBall(3))
+    assert horizontalLine(3) `intersect` b == ClosedLineSegment(
+        Point2(-4, 3), Point2(4, 3)
+    )
+    circle = Circle(Point2(0, 0), 25)
+    assert horizontalLine(3) `intersect` circle == (Point2(-4, 3), Point2(4, 3))
+    assert horizontalLine(5) `intersect` circle == Touching(Point2(0, 5))
+    assert horizontalLine(6) `intersect` circle == NoIntersection()
+    inner = ClosedLineSegment(Point2(0, 3), Point2(9, 3))
+    assert inner `intersect` circle == Point2(4, 3)
+    assert inner `intersect` b == ClosedLineSegment(Point2(0, 3), Point2(4, 3))
+    assert Line(Point3(0, 3, 0), Vector3(1, 0, 0)) `intersect` Sphere(
+        Point3(0, 0, 0), 25
+    ) == (Point3(-4, 3, 0), Point3(4, 3, 0))
+    assert fromDiameter(Point2(0, 0), Point2(4, 0)) == Ball(Point2(2, 0), 4)
+    assert fromCenterAndPoint(Point2(0, 0), Point2(1, 1)) == Ball(Point2(0, 0), 2)
+    assert disk(Point2(0, 10), Point2(10, 0), Point2(-10, 0)) == Just(
+        Ball(Point2(0, 0), 100)
+    )
+    assert disk(Point2(0, 0), Point2(1, 1), Point2(2, 2)) == nothing
+    assert squaredEuclideanDistTo(Point2(9, 12), b) == 100
+
+
+def test_triangles():
+    t = Triangle(Point2(0, 0), Point2(4, 0), Point2(0, 4))
+    assert triangleArea(t) == 8
+    assert [inTriangle(q, t) for q in (Point2(1, 1), Point2(2, 2), Point2(3, 2), Point2(-1, 0))] == [
+        Inside(),
+        OnBoundary(),
+        Outside(),
+        Outside(),
+    ]
+    assert horizontalLine(2) `intersect` t == ClosedLineSegment(
+        Point2(0, 2), Point2(2, 2)
+    )
+    assert horizontalLine(4) `intersect` t == Point2(0, 4)
+    weights = toBarricentric(Point2(1, 1), t)
+    assert weights == Vector3(HALF, Fraction(1, 4), Fraction(1, 4))
+    assert fromBarricentric(weights, t) == Point2(1, 1)
+    assert inscribedDisk(t) == Just(Ball(Point2(2, 2), 8))
+    assert isDegenerateTriangle(Triangle(Point2(0, 0), Point2(1, 1), Point2(2, 2)))
+    flat = Triangle(Point3(0, 0, 1), Point3(4, 0, 1), Point3(0, 4, 1))
+    assert supportingPlane(flat) == HyperPlane(Point3(9, 9, 1), Vector3(0, 0, 1))
+    up = (x, y) => Line(Point3(x, y, 0), Vector3(0, 0, 1))
+    assert up(1, 1) `intersect` flat == Point3(1, 1, 1)
+    assert up(3, 3) `intersect` flat == NoIntersection()
+    assert Line(Point3(0, 2, 1), Vector3(1, 0, 0)) `intersect` flat == ClosedLineSegment(
+        Point3(0, 2, 1), Point3(2, 2, 1)
+    )
+
+
+def test_matrices():
+    m = Matrix([[1, 2], [3, 4]])
+    assert det(m) == -2
+    assert multM(m, inverse_(m)) == identityMatrix(2)
+    assert det(Matrix([[0, 1, 2], [1, 0, 3], [4, -3, 8]])) == -2
+    assert (
+        raised(() => inverse_(Matrix([[1, 2], [2, 4]]))) `isinstance` ZeroDivisionError
+    )
+
+
+def test_transformations():
+    s = ClosedLineSegment(Point2(1, 1), Point2(2, 3))
+    assert translateBy(Vector2(1, 2), s) == ClosedLineSegment(Point2(2, 3), Point2(3, 5))
+    assert scaleBy(Vector2(2, -1), s) == ClosedLineSegment(Point2(2, -1), Point2(4, -3))
+    move = skewX(2) |.| translation(Vector2(1, 2)) |.| uniformScaling(3)
+    assert transformBy(move, Point2(1, 1)) == Point2(14, 5)
+    assert transformBy(inverseOf(move), Point2(14, 5)) == Point2(1, 1)
+    assert inverseOf(move) |.| move == identity()
+    assert transformBy(move, Vector2(1, 0)) == Vector2(3, 0)
+    quarter = transformBy(rotation(pi / 2), Point2(1, 0))
+    assert quarter._coords() == pytest.approx((0, 1))
+    assert transformBy(reflection(pi / 2), Point2(3, 1))._coords() == pytest.approx(
+        (-3, 1)
+    )
+    assert scaleUniformlyBy(2, Point3(1, 2, 3)) == Point3(2, 4, 6)
+    assert translateBy(Vector2(0, 1), horizontalLine(2)) == horizontalLine(3)
+    assert translateBy(Vector2(0, 1), Box(Point2(0, 0), Point2(1, 1))) == Box(
+        Point2(0, 1), Point2(1, 2)
+    )
+    assert transformBy(identity(), Ext(Point2(1, 2), "a")) == Ext(Point2(1, 2), "a")
+
+
+def test_polylines():
+    line = PolyLine([Point2(0, 0), Point2(10, 10), Point2(10, 20)])
+    assert interpolatePoly(Fraction(3, 2), line) == Point2(10, 15)
+    assert interpolatePoly(HALF, line) == Point2(5, 5)
+    assert interpolatePoly(2, line) == Point2(10, 20)
+    assert len(edgeSegments(line)) == 2
+    assert asLineSegment_(line) == nothing
+    assert polyLineFrom([Point2(0, 0)]) == nothing
+    assert squaredEuclideanDistTo(Point2(12, 15), line) == 4
+
+
+# Haskell's examples
+
+SIMPLE = fromPoints(
+    [Point2(0, 0), Point2(10, 0), Point2(10, 10), Point2(5, 15), Point2(1, 11)]
+)
+TRIANGLE = fromPoints([Point2(0, 0), Point2(2, 0), Point2(1, 1)])
+MULTI = MultiPolygon(
+    fromPoints([Point2(-1, -1), Point2(3, -1), Point2(2, 3)]),
+    [toClockwiseOrder(TRIANGLE)],
+)
+
+
+def test_polygons():
+    assert [inPolygon(q, SIMPLE) for q in (Point2(1, 1), Point2(0, 0), Point2(5, 0), Point2(0, 5), Point2(-1, 0))] == [
+        Inside(),
+        OnBoundary(),
+        OnBoundary(),
+        Outside(),
+        Outside(),
+    ]
+    assert polygonVertices(numberVertices(TRIANGLE)) == [
+        Ext(Point2(0, 0), 0),
+        Ext(Point2(2, 0), 1),
+        Ext(Point2(1, 1), 2),
+    ]
+    assert polygonVertices(withIncidentEdges(SIMPLE))[0] == Ext(
+        Point2(0, 0),
+        (
+            ClosedLineSegment(Point2(1, 11), Point2(0, 0)),
+            ClosedLineSegment(Point2(0, 0), Point2(10, 0)),
+        ),
+    )
+    assert findRotateTo((. == Point2(1, 1)), TRIANGLE).__fmap__(toPoints) == Just(
+        [Point2(1, 1), Point2(0, 0), Point2(2, 0)]
+    )
+    assert findRotateTo((. == Point2(7, 0)), TRIANGLE) == nothing
+    assert toPoints(rotateRight(1, TRIANGLE)) == [
+        Point2(2, 0),
+        Point2(1, 1),
+        Point2(0, 0),
+    ]
+    assert rotateLeft(1, rotateRight(1, TRIANGLE)) == TRIANGLE
+    assert hash(rotateRight(1, TRIANGLE)) == hash(TRIANGLE)
+    assert rotateRight(1, TRIANGLE) == TRIANGLE != toClockwiseOrder(TRIANGLE)
+    assert (
+        raised(
+            () => simpleFromPoints(
+                [Point2(0, 0), Point2(2, 2), Point2(2, 0), Point2(0, 3)]
+            )
+        )
+        `isinstance` ValueError
+    )
+    assert raised(() => fromPoints([Point2(0, 0), Point2(2, 2)])) `isinstance` ValueError
+
+
+def test_polygons_with_holes():
+    assert area(MULTI) == area(outerBoundary(MULTI)) - 1
+    assert polygonHoles(MULTI) == [toClockwiseOrder(TRIANGLE)]
+    assert size(MULTI) == 6
+    assert inPolygon(Point2(1, HALF), MULTI) == Outside()
+    assert inPolygon(Point2(1, 0), MULTI) == OnBoundary()
+    assert inPolygon(Point2(1, -HALF), MULTI) == Inside()
+    assert toCounterClockWiseOrder(toClockwiseOrder(MULTI)) == MULTI
+    assert horizontalLine(0) `intersect` Boundary(MULTI) |> len == 3
+    assert horizontalLine(HALF) `intersect` MULTI |> len == 2
+    assert inPolygon(pickPoint(MULTI), MULTI) == Inside()
+    assert [i for i, _ in reflexVertices(MULTI)] == [3, 4, 5]
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_random_polygons(seed):
+    r = Random(seed)
+    polygon = randomPolygon(r)
+    if not isSimple(polygon):
+        return
+    assert isCounterClockwise(polygon)
+    assert signedArea(polygon) == area(polygon) > 0
+    assert inPolygon(pickPoint(polygon), polygon) == Inside()
+    ring = toPoints(polygon)
+    assert len(strictlyConvexVertices(polygon)) >= 3
+    if len(ring) > 3:
+        d = findDiagonal(polygon)
+        i, j = sorted([ring.index(d.start), ring.index(d.end)])
+        parts = [
+            SimplePolygon(ring[i : j + 1]),
+            SimplePolygon([*ring[j:], *ring[: i + 1]]),
+        ]
+        assert sum(map(signedArea, parts)) == area(polygon)
+        assert all(signedArea(p) >= 0 for p in parts)
+    low, high = extremesLinear(Vector2(1, 2), polygon)
+    along = q => q.x + 2 * q.y
+    assert (along(low), along(high)) == (min(map(along, ring)), max(map(along, ring)))
+    line = Line(p2(r, 8), Vector2(r.randint(1, 3), r.randint(-3, 3)))
+    parts_ = line `intersect` polygon
+    at = t => line.anchorPoint + line.direction * t
+    assert all(
+        (inPolygon(at(Fraction(k, 7)), polygon) != Outside())
+        == any(at(Fraction(k, 7)) `intersects` part for part in parts_)
+        for k in range(-30, 30)
+    )
+    edges = line `intersect` Boundary(polygon)
+    assert all(
+        inPolygon(q, polygon) == OnBoundary() for q in edges if q `isinstance` Point
+    )
+    assert all(
+        (inPolygon(at(Fraction(k, 7)), polygon) == OnBoundary())
+        == any(at(Fraction(k, 7)) `intersects` part for part in edges)
+        for k in range(-30, 30)
+    )
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_convex_polygons(seed):
+    r = Random(seed)
+    convex = evalRand(Convex.randomConvex(r.randint(3, 9), 20), mkStdGen(seed))
+    polygon = convex.simplePolygon
+    assert Convex.verifyConvex(convex)
+    assert centroid(polygon) == Point2(0, 0)
+    ring = toPoints(polygon)
+    at = () => Point2(Fraction(r.randint(-9, 9), 10), Fraction(r.randint(-9, 9), 10))
+    tried = [*ring, *(at() for _ in range(20))]
+    assert [Convex.inConvex(q, convex) for q in tried] == [
+        inPolygon(q, polygon) for q in tried
+    ]
+    assert squaredEuclideanDist(*Convex.diametralPair(convex)) == max(
+        squaredEuclideanDist(a, b) for a, b in combinations(ring, 2)
+    )
+    for_ = [q for q in tried if Convex.inConvex(q, convex) == Outside()]
+    assert all(
+        turn(q, Convex.leftTangent(convex, q), v) <= 0
+        and turn(q, Convex.rightTangent(convex, q), v) >= 0
+        for q in for_
+        for v in ring
+    )
+    other = evalRand(Convex.randomConvex(5, 20), mkStdGen(seed + 1000))
+    total = Convex.minkowskiSum(convex, other)
+    from prelude.Algorithms.Geometry.ConvexHull import convexHull
+
+    others = toPoints(other.simplePolygon)
+    assert total == convexHull([a + b.vector for a in ring for b in others])
+    far = translateBy(Vector2(5, 0), other)
+    merged, lower, upper = Convex.merge(convex, far)
+    assert merged == convexHull([*ring, *toPoints(far.simplePolygon)])
+    line = Line(at(), Vector2(r.randint(1, 3), r.randint(-3, 3)))
+    found = line `intersect` convex
+    assert ([] if found == NoIntersection() else [found]) == line `intersect` polygon
+
+
+def test_monotone_polygons():
+    made = Monotone.monotoneFrom(
+        Vector2(1, 0), [Point2(0, 0), Point2(1, 3), Point2(3, 0), Point2(2, -1)]
+    )
+    assert toPoints(made) == [Point2(0, 0), Point2(2, -1), Point2(3, 0), Point2(1, 3)]
+    assert Monotone.isMonotone(Vector2(1, 0), made)
+    made_ = evalRand(Monotone.randomMonotoneDirected(20, Vector2(1, 2)), mkStdGen(1))
+    assert Monotone.isMonotone(Vector2(1, 2), made_)
+    zigzag = fromPoints(
+        [Point2(0, 0), Point2(9, 0), Point2(2, 1), Point2(9, 2), Point2(0, 2)]
+    )
+    assert not Monotone.isMonotone(Vector2(1, 0), zigzag)
+    assert Monotone.isMonotone(Vector2(0, 1), zigzag)

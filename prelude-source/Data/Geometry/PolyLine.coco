@@ -1,0 +1,111 @@
+"""
+Data.Geometry.PolyLine: lines with bends, through at least two points.
+
+    line = PolyLine([Point2(0, 0), Point2(10, 10), Point2(10, 20)])
+    interpolatePoly(Fraction(3, 2), line)
+    # Point2(10, 15)
+    edgeSegments(line)
+    # [ClosedLineSegment(Point2(0, 0), Point2(10, 10)), ClosedLineSegment(Point2(10, 10), Point2(10, 20))]
+"""
+
+import typing as T
+
+from prelude.base.num import floor
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf, overCore
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    interpolate,
+    pointClosestTo,
+)
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+
+
+data PolyLine[P](points: T.Tuple[P, ...]):
+    """
+    newtype PolyLine d p r = PolyLine { _points :: LSeq 2 (Point d r :+ p) }
+    """
+
+    def __new__(cls, points: P$[]) -> PolyLine[P] = makedata(cls, tuple(points))  # type: ignore
+
+    def __mappend__(self, other: PolyLine[T.Any]) -> PolyLine[T.Any] = PolyLine(
+        (*self.points, *other.points)
+    )
+
+    def __pmap__(self, func: T.Any -> T.Any) -> PolyLine[T.Any] = PolyLine(
+        overCore(func, p) for p in self.points
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = self.points
+
+    def __closestTo__(self, q: T.Any) -> T.Any = min(
+        (pointClosestTo(q, s) for s in edgeSegments(self)), key=squaredEuclideanDist$(q)
+    )
+
+
+def fromPoints[P](points: P$[]) -> Maybe[PolyLine[P]] =
+    """
+    fromPoints :: [Point d r :+ p] -> Maybe (PolyLine d p r)
+    -- Nothing, if there are fewer than two points
+    """
+    (Just(line) if len(line.points) >= 2 else nothing) where:
+        line = PolyLine(points)
+
+
+fromPointsUnsafe = PolyLine
+
+
+def fromLineSegment(s: LineSegment) -> PolyLine[T.Any] =
+    """
+    fromLineSegment :: LineSegment d p r -> PolyLine d p r
+    """
+    PolyLine((s.start, s.end))
+
+
+def asLineSegment(line: PolyLine[T.Any]) -> LineSegment =
+    """
+    asLineSegment :: PolyLine d p r -> LineSegment d p r
+    -- from the first point to the second
+    """
+    ClosedLineSegment(line.points[0], line.points[1])
+
+
+def asLineSegment_(line: PolyLine[T.Any]) -> Maybe[LineSegment] =
+    """
+    asLineSegment' :: PolyLine d p r -> Maybe (LineSegment d p r)
+    -- Nothing, if it has any bends
+    """
+    Just(asLineSegment(line)) if len(line.points) == 2 else nothing
+
+
+def edgeSegments(line: PolyLine[T.Any]) -> T.List[LineSegment] =
+    """
+    edgeSegments :: Arity d => PolyLine d p r -> LSeq 1 (LineSegment d p r)
+    """
+    [ClosedLineSegment(p, q) for p, q in zip(line.points, line.points[1:])]
+
+
+def interpolatePoly(t: T.Any, line: PolyLine[T.Any]) -> T.Any =
+    """
+    interpolatePoly :: (RealFrac r, Arity d) => r -> PolyLine d p r -> Point d r
+    -- where something is that goes over a line segment in each unit of time
+    """
+    (
+        interpolate(t - i, ClosedLineSegment(*line.points[i : i + 2]))
+        if 0 <= i < len(line.points) - 1
+        else coreOf(line.points[-1])
+    ) where:
+        i = floor(t)
+
+
+__all__ = [
+    "asLineSegment",
+    "asLineSegment_",
+    "edgeSegments",
+    "fromLineSegment",
+    "fromPoints",
+    "fromPointsUnsafe",
+    "interpolatePoly",
+    "PolyLine",
+]

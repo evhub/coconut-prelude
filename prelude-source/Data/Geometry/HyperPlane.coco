@@ -1,0 +1,139 @@
+"""
+Data.Geometry.HyperPlane: planes in three dimensions, lines in two, and so on, each from
+a point and a vector that's perpendicular to it.
+
+    plane = from3Points(Point3(0, 0, 0), Point3(1, 0, 0), Point3(0, 1, 0))
+    Point3(5, 5, 5) `onSideUpDown` plane
+    # Above()
+    Line(Point3(1, 2, 3), Vector3(0, 0, 1)) `intersect` plane
+    # Point3(1, 2, 0)
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import Line, Straight, dotted, perpendicularTo
+from prelude.Data.Geometry.Point import Point, projectPoint
+from prelude.Data.Geometry.Transformation import (
+    Transformation,
+    operator |.|,
+    rotateTo,
+    transformBy,
+    translation,
+)
+from prelude.Data.Geometry.Vector import V2, cross, isScalarMultipleOf, quotient
+from prelude.Data.Intersection import NoIntersection
+
+
+data HyperPlane[A](inPlane: Point[A], normalVec: T.Any):
+    """
+    data HyperPlane d r = HyperPlane { _inPlane :: Point d r, _normalVec :: Vector d r }
+    """
+
+    def __upDown__(self, p: T.Any) -> T.Any = dotted(self.normalVec, p - self.inPlane)
+
+    def __pmap__(self, func: T.Any -> T.Any) -> HyperPlane[T.Any] = HyperPlane(
+        func(self.inPlane), func(self.inPlane + self.normalVec) - func(self.inPlane)
+    )
+
+    def __supportingLine__(self) -> Line[T.Any] = perpendicularTo(
+        Line(self.inPlane, self.normalVec)
+    )
+
+    def __closestTo__(self, q: T.Any) -> T.Any:
+        n = self.normalVec
+        t = quotient(-self.__upDown__(q), dotted(n, n))
+        return Line(q, n).__span__().at(t)
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        _ifIn(other, self)
+        if other `isinstance` Point
+        else _crossed(other, self)
+        if other `isinstance` Straight
+        else None
+    )
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` HyperPlane
+        and self.__upDown__(other.inPlane) == 0
+        and isScalarMultipleOf(self.normalVec, other.normalVec)
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash((HyperPlane, len(self.normalVec._elements())))
+
+
+def _ifIn(p: T.Any, h: HyperPlane[T.Any]) -> T.Any = (
+    p if h.__upDown__(p) == 0 else NoIntersection()
+)
+
+
+def _crossed(l: T.Any, h: HyperPlane[T.Any]) -> T.Any:
+    s = l.__span__()
+    slope, height = dotted(h.normalVec, s.direction), -h.__upDown__(s.anchor)
+    t = quotient(height, slope) if slope != 0 else 0
+    return (
+        (l if height == 0 else NoIntersection())
+        if slope == 0
+        else s.at(t)
+        if s.has(t)
+        else NoIntersection()
+    )
+
+
+Plane = HyperPlane
+
+
+def from3Points(p: T.Any, q: T.Any, r: T.Any) -> HyperPlane[T.Any] =
+    """
+    from3Points :: Num r => Point 3 r -> Point 3 r -> Point 3 r -> HyperPlane 3 r
+    -- the plane through three points, which are counterclockwise when seen from above it
+    """
+    HyperPlane(a, cross(coreOf(q) - a, coreOf(r) - a)) where:
+        a = coreOf(p)
+
+
+def asHyperPlane(l: Line[T.Any]) -> HyperPlane[T.Any] =
+    """
+    A line as a hyperplane of two dimensions, which is the opposite of supportingLine: what's
+    left of the line is above it.
+    """
+    HyperPlane(l.anchorPoint, V2(-l.direction.y, l.direction.x))
+
+
+def supportingPlane(x: T.Any) -> HyperPlane[T.Any] =
+    """
+    supportingPlane :: HasSupportingPlane t => t -> HyperPlane (Dimension t) (NumType t)
+    -- the plane that something, such as a triangle, is in
+    """
+    x if x `isinstance` HyperPlane else x.__supportingPlane__()
+
+
+def planeCoordinatesWith(h: HyperPlane[T.Any], up: T.Any, p: T.Any) -> T.Any =
+    """
+    planeCoordinatesWith :: Fractional r => Plane r -> Vector 3 r -> Point 3 r -> Point 2 r
+    -- where a point of a plane is in it, if its point is the origin and a unit vector in it
+    -- points up
+    """
+    projectPoint(2, transformBy(planeCoordinatesTransform(h, up), p))
+
+
+def planeCoordinatesTransform(h: HyperPlane[T.Any], up: T.Any) -> Transformation =
+    """
+    planeCoordinatesTransform :: Num r => Plane r -> Vector 3 r -> Transformation 3 r
+    """
+    rotateTo([cross(up, h.normalVec), up, h.normalVec]) |.| translation(
+        [-x for x in h.inPlane._coords()]
+    )
+
+
+__all__ = [
+    "asHyperPlane",
+    "from3Points",
+    "HyperPlane",
+    "Plane",
+    "planeCoordinatesTransform",
+    "planeCoordinatesWith",
+    "supportingPlane",
+]

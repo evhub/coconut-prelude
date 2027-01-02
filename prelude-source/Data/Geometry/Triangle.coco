@@ -1,0 +1,216 @@
+"""
+Data.Geometry.Triangle: triangles, in two dimensions or more.
+
+    t = Triangle(Point2(0, 0), Point2(4, 0), Point2(0, 4))
+    area(t)
+    # 8
+    Point2(1, 1) `inTriangle` t
+    # Inside()
+    horizontalLine(2) `intersect` t
+    # ClosedLineSegment(Point2(0, 2), Point2(2, 2))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.foldable import toList
+from prelude.base.types import Maybe
+from prelude.Data.Ext import coreOf, overCore
+from prelude.Data.Geometry.Ball import Ball, disk
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Box import onSides
+from prelude.Data.Geometry.HyperPlane import HyperPlane, from3Points, supportingPlane
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    Straight,
+    clippedTo,
+    dotted,
+)
+from prelude.Data.Geometry.Point import Point, point, turn
+from prelude.Data.Geometry.Vector import V2, V3, cross, quotient, simplified
+from prelude.Data.Intersection import NoIntersection, intersect
+
+
+@deriving(Ord)
+data Triangle[P](first: P, second: P, third: P):
+    """
+    data Triangle d p r = Triangle (Point d r :+ p) (Point d r :+ p) (Point d r :+ p)
+    """
+
+    def _points(self) -> T.List[T.Any] = [self.first, self.second, self.third]
+
+    def __pmap__(self, func: T.Any -> T.Any) -> Triangle[T.Any] = Triangle(
+        *(overCore(func, p) for p in self._points())
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = self._points()
+
+    def __supportingPlane__(self) -> HyperPlane[T.Any] = from3Points(*self._points())
+
+    def sides(self) -> T.List[(T.Any; T.Any)]:
+        """A point of each side, with a vector to the inside that's in the triangle's plane."""
+        ps = [coreOf(p) for p in self._points()]
+        edges = [(p, q - p) for p, q in zip(ps, [*ps[1:], ps[0]])]
+        if len(ps[0]._coords()) == 2:
+            sign = 1 if turn(*ps) >= 0 else -1
+            return [(p, V2(-sign * v.y, sign * v.x)) for p, v in edges]
+        normal = supportingPlane(self).normalVec
+        return [(p, cross(normal, v)) for p, v in edges]
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        _clippedTo3D(other, self)
+        if len(coreOf(self.first)._coords()) == 3
+        and other `isinstance` (Straight, Point)
+        else (other if onTriangleRelaxed(other, self) else NoIntersection())
+        if other `isinstance` Point
+        else clippedTo(other, self.sides())
+        if other `isinstance` Straight
+        else None
+    )
+
+    def __intersectBoundary__(self, other: T.Any) -> T.Any = onSides(
+        other,
+        self.sides(),
+        (p => inTriangleRelaxed(p, self) `isinstance` OnBoundary),
+    )
+
+
+def _clippedTo3D(x: T.Any, t: Triangle[T.Any]) -> T.Any:
+    found = x `intersect` supportingPlane(t)
+    return (
+        clippedTo(found, t.sides())
+        if found `isinstance` Straight
+        else found
+        if found `isinstance` Point
+        and all(dotted(normal, found - p) >= 0 for p, normal in t.sides())
+        else NoIntersection()
+    )
+
+
+def sideSegments(t: Triangle[T.Any]) -> T.List[LineSegment] =
+    """
+    sideSegments :: Triangle d p r -> [LineSegment d p r]
+    """
+    [
+        ClosedLineSegment(t.first, t.second),
+        ClosedLineSegment(t.second, t.third),
+        ClosedLineSegment(t.third, t.first),
+    ]
+
+
+def area(t: Triangle[T.Any]) -> T.Any =
+    """
+    area :: Fractional r => Triangle 2 p r -> r
+    """
+    quotient(doubleArea(t), 2)
+
+
+def doubleArea(t: Triangle[T.Any]) -> T.Any =
+    """
+    doubleArea :: Num r => Triangle 2 p r -> r
+    """
+    abs(turn(t.first, t.second, t.third))
+
+
+def isDegenerateTriangle(t: Triangle[T.Any]) -> bool =
+    """
+    isDegenerateTriangle :: (Num r, Eq r) => Triangle 2 p r -> Bool
+    -- whether its points are on a line
+    """
+    doubleArea(t) == 0
+
+
+def inscribedDisk(t: Triangle[T.Any]) -> Maybe[Ball[T.Any]] =
+    """
+    inscribedDisk :: (Ord r, Fractional r) => Triangle 2 p r -> Maybe (Disk () r)
+    -- the disk that all three of the points are on the boundary of, in spite of the name
+    """
+    disk(t.first, t.second, t.third)
+
+
+def toBarricentric(q: T.Any, t: Triangle[T.Any]) -> T.Any =
+    """
+    toBarricentric :: Fractional r => Point 2 r -> Triangle 2 p r -> Vector 3 r
+    -- the weights of the triangle's points whose weighted mean is a point
+    """
+    V3(alpha, beta, simplified(1 - alpha - beta)) where:
+        whole = turn(t.first, t.second, t.third)
+        alpha = quotient(turn(q, t.second, t.third), whole)
+        beta = quotient(turn(t.first, q, t.third), whole)
+
+
+def fromBarricentric(weights: T.Any, t: Triangle[T.Any]) -> T.Any =
+    """
+    fromBarricentric :: (Arity d, Num r) => Vector 3 r -> Triangle d p r -> Point d r
+    """
+    point(
+        *(
+            simplified(sum(w * x for w, x in zip(toList(weights), xs)))
+            for xs in zip(*(coreOf(p)._coords() for p in t._points()))
+        )
+    )
+
+
+def inTriangleRelaxed(q: T.Any, t: Triangle[T.Any]) -> PointLocationResult:
+    """
+    inTriangleRelaxed :: (Ord r, Num r) => Point 2 r -> Triangle 2 p r -> PointLocationResult
+    """
+    whole = turn(t.first, t.second, t.third)
+    sign = 1 if whole >= 0 else -1
+    parts = [
+        sign * turn(t.first, t.second, q),
+        sign * turn(t.second, t.third, q),
+        sign * turn(t.third, t.first, q),
+    ]
+    return (
+        Inside()
+        if min(parts) > 0
+        else Outside()
+        if min(parts) < 0 or (whole == 0 and not _between(q, t))
+        else OnBoundary()
+    )
+
+
+def _between(q: T.Any, t: Triangle[T.Any]) -> bool:
+    """Whether a point on the same line as all of a triangle's is between two of them."""
+    ps = [coreOf(p) for p in t._points()]
+    return min(ps) <= coreOf(q) <= max(ps)
+
+
+inTriangle = inTriangleRelaxed
+"""
+inTriangle :: (Ord r, Fractional r) => Point 2 r -> Triangle 2 p r -> PointLocationResult
+"""
+
+
+def onTriangle(q: T.Any, t: Triangle[T.Any]) -> bool =
+    """
+    onTriangle :: (Ord r, Fractional r) => Point 2 r -> Triangle 2 p r -> Bool
+    -- whether a point is in a triangle, or on its boundary
+    """
+    not inTriangle(q, t) `isinstance` Outside
+
+
+onTriangleRelaxed = onTriangle
+
+
+__all__ = [
+    "area",
+    "doubleArea",
+    "fromBarricentric",
+    "inscribedDisk",
+    "inTriangle",
+    "inTriangleRelaxed",
+    "isDegenerateTriangle",
+    "onTriangle",
+    "onTriangleRelaxed",
+    "sideSegments",
+    "toBarricentric",
+    "Triangle",
+]

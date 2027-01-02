@@ -1,0 +1,235 @@
+"""
+Algorithms.Geometry.LinearProgramming.LP2DRIC: linear programs with two variables, by adding
+one constraint after another.
+
+    below2 = below(horizontalLine(2))
+    solveLinearProgram(LinearProgram(Vector2(1, 1), [below2, leftOf(verticalLine(3))]))
+    # Single(Point2(3, 2))
+    solveLinearProgram(LinearProgram(Vector2(1, 1), [below2]))
+    # UnBounded(HalfLine(Point2(0, 2), V2(2, 0)))
+
+The constraints are put into an order that's as good as random, so that it takes a time that's
+about proportional to how many there are, whatever they are.
+"""
+
+import typing as T
+from random import Random
+
+from prelude.Algorithms.Geometry.LinearProgramming.Types import (
+    LinearProgram,
+    LPSolution,
+    NoSolution,
+    Single,
+    UnBounded,
+)
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Geometry.HalfSpace import HalfSpace
+from prelude.Data.Geometry.Internal import HalfLine, Line, dotted
+from prelude.Data.Geometry.Point import Point2
+from prelude.Data.Geometry.Vector import V2, quotient, simplified
+
+
+_INFINITY = float("inf")
+
+
+def _turned(v: T.Any) -> T.Any = V2(-v.y, v.x)
+
+
+type _Range = (T.Any; T.Any)?
+
+
+def _range(anchor: T.Any, direction: T.Any, halves: HalfSpace$[]) -> _Range:
+    """
+    The part of a line that's in all of some half planes, as the least and the greatest
+    multiple of its direction, or None, if nothing is.
+    """
+    limits = [
+        (
+            dotted(h.boundingPlane.normalVec, direction),
+            -dotted(h.boundingPlane.normalVec, anchor - h.boundingPlane.inPlane),
+        )
+        for h in halves
+    ]
+    low = max((quotient(b, a) for a, b in limits if a > 0), default=-_INFINITY)
+    high = min((quotient(b, a) for a, b in limits if a < 0), default=_INFINITY)
+    return (
+        None if low > high or any(a == 0 and b > 0 for a, b in limits) else (low, high)
+    )
+
+
+def _along(anchor: T.Any, direction: T.Any, t: T.Any) -> T.Any = Point2(
+    simplified(anchor.x + t * direction.x), simplified(anchor.y + t * direction.y)
+)
+
+
+def _bestOn(c: T.Any, h: HalfSpace, seen: HalfSpace$[]) -> T.Any?:
+    """The best point on the boundary of a half plane that's in others too."""
+    anchor = h.boundingPlane.inPlane
+    direction = _turned(h.boundingPlane.normalVec)
+    found = _range(anchor, direction, seen)
+    if found is None:
+        return None
+    low, high = found
+    slope = dotted(c, direction)
+    return _along(
+        anchor,
+        direction,
+        high if slope > 0 else low if slope < 0 else max(low, min(high, 0)),
+    )
+
+
+def _solved(
+    c: T.Any,
+    start: T.Any,
+    constraints: HalfSpace[],
+    known: int,
+) -> T.Any?:
+    """
+    The best point, given one for the first of the constraints, which already limit it.
+    """
+    following = (at, i) => (
+        at
+        if at is None or constraints[i].boundingPlane.__upDown__(at) >= 0
+        else _bestOn(c, constraints[i], constraints[:i])
+    )
+    return reduce(following, range(known, len(constraints)), start)
+
+
+def _shuffled(constraints: HalfSpace$[]) -> T.List[HalfSpace]:
+    given = list(constraints)
+    return Random(len(given)).sample(given, len(given))
+
+
+def _corner(g: HalfSpace, h: HalfSpace) -> T.Any?:
+    """Where the boundaries of two half planes meet, if they aren't parallel."""
+    p, n = g.boundingPlane.inPlane, _turned(g.boundingPlane.normalVec)
+    slope = dotted(h.boundingPlane.normalVec, n)
+    return (
+        None
+        if slope == 0
+        else _along(p, n, quotient(-h.boundingPlane.__upDown__(p), slope))
+    )
+
+
+case def _limiting:
+    """
+    One or two of some half planes that already limit an objective, with the best point of
+    those, or else a direction that isn't limited by any.
+    """
+    type(c: T.Any, halves: T.List[HalfSpace]) -> (T.List[HalfSpace]; T.Any)
+    case(c, halves):
+        normal = h => h.boundingPlane.normalVec
+        # A direction c + t * across gets farther away, so each half plane limits t.
+        across = _turned(c)
+        opposite = [
+            h
+            for h in halves
+            if dotted(normal(h), across) == 0 and dotted(normal(h), c) < 0
+        ]
+        if opposite:
+            return (opposite[:1], opposite[0].boundingPlane.inPlane)
+        limit = h => quotient(-dotted(normal(h), c), dotted(normal(h), across))
+        lowest = max(
+            (h for h in halves if dotted(normal(h), across) > 0), key=limit, default=None
+        )
+        highest = min(
+            (h for h in halves if dotted(normal(h), across) < 0), key=limit, default=None
+        )
+        if lowest is not None and highest is not None and limit(lowest) > limit(highest):
+            return ([lowest, highest], _corner(lowest, highest))
+        low = -_INFINITY if lowest is None else limit(lowest)
+        high = _INFINITY if highest is None else limit(highest)
+        t = max(low, min(high, 0))
+        return (
+            [],
+            V2(simplified(c.x + t * across.x), simplified(c.y + t * across.y)),
+        )
+
+
+def _best(
+    c: T.Any,
+    limits: T.List[HalfSpace],
+    start: T.Any,
+    constraints: HalfSpace$[],
+) -> T.Any? = _solved(c, start, [*limits, *_shuffled(constraints)], len(limits))
+
+
+def solveLinearProgram(program: LinearProgram) -> LPSolution:
+    """
+    solveLinearProgram :: (Ord r, Fractional r) => LinearProgram 2 r -> LPSolution 2 r
+    -- which is still undefined in Haskell's package. If there are several best points, it's
+    -- one of them, and if the objective is 0, anywhere that's in all of the half planes
+    """
+    c, halves = program.objective, list(program.constraints)
+    if not halves:
+        return (
+            Single(Point2(0, 0))
+            if c.x == 0 == c.y
+            else UnBounded(HalfLine(Point2(0, 0), c))
+        )
+    limits, start = ([], c) if c.x == 0 == c.y else _limiting(c, halves)
+    if limits:
+        found = _best(c, limits, start, halves)
+        return NoSolution() if found is None else Single(found)
+    # The first half plane limits the direction away from it, so that finds somewhere.
+    first = halves[0].boundingPlane
+    inside = _best(-first.normalVec, halves[:1], first.inPlane, halves)
+    return (
+        NoSolution()
+        if inside is None
+        else Single(inside)
+        if start.x == 0 == start.y
+        else UnBounded(HalfLine(inside, start))
+    )
+
+
+case def _asMaybe:
+    type(found: LPSolution) -> Maybe[T.Any]
+    case(Single(p)) = Just(p)
+    case(UnBounded(_)) = nothing
+    case(NoSolution()) = nothing
+
+
+def solveBoundedLinearProgram(program: LinearProgram) -> Maybe[T.Any] =
+    """
+    solveBoundedLinearProgram :: (MonadRandom m, Ord r, Fractional r) => LinearProgram 2 r -> m (Maybe (Point 2 r))
+    -- Nothing, if there's no solution, or no limit to it
+    """
+    _asMaybe(solveLinearProgram(program))
+
+
+def oneDLinearProgramming(
+    c: T.Any,
+    line: Line[T.Any],
+    halfLines: HalfLine[T.Any]$[],
+) -> Maybe[T.Any]:
+    """
+    oneDLinearProgramming :: (Ord r, Num r, Arity d) => Vector d r -> Line d r -> [HalfLine d r] -> Maybe (Point d r)
+    -- the point in all of these half lines on a line that's the farthest in a direction
+    """
+    times = [
+        (
+            dotted(h.halfLineDirection, line.direction) > 0,
+            quotient(
+                dotted(line.direction, h.startPoint - line.anchorPoint),
+                dotted(line.direction, line.direction),
+            ),
+        )
+        for h in halfLines
+    ]
+    low = max((t for up, t in times if up), default=-_INFINITY)
+    high = min((t for up, t in times if not up), default=_INFINITY)
+    slope = dotted(c, line.direction)
+    best = high if slope > 0 else low if slope < 0 else max(low, min(high, 0))
+    return (
+        nothing
+        if low > high or best in (_INFINITY, -_INFINITY)
+        else Just(line.__span__().at(best))
+    )
+
+
+__all__ = [
+    "solveLinearProgram",
+    "solveBoundedLinearProgram",
+    "oneDLinearProgramming",
+]

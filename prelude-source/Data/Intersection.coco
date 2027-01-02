@@ -1,0 +1,67 @@
+"""
+Data.Intersection: what two things have in common, as in hgeometry-combinatorial.
+
+    horizontalLine(2) `intersect` verticalLine(5)
+    # Point2(5, 2)
+
+Haskell's result is one of a list of types, which depends on the types of both things.
+Here, it's simply a value of one of them, or NoIntersection(), so match on it:
+
+    case def meeting:
+        type(l: Line[int], m: Line[int]) -> str
+        case(l, m):
+            match l `intersect` m:
+                case Point2(x, y):
+                    return f"at {x}, {y}"
+                case Line(_, _):
+                    return "everywhere"
+                case _:
+                    return "nowhere"
+
+A type takes part by way of `__intersect__`, which returns None for types that it
+doesn't know; then the other value is asked.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.instances import defines, method
+
+
+@deriving(Ord, Read)
+data NoIntersection():
+    """
+    data NoIntersection = NoIntersection
+    """
+
+
+def _asked(x: T.Any, y: T.Any) -> T.Any = (
+    method(x, "__intersect__")(y) if x `defines` "__intersect__" else None
+)
+
+
+def intersect(x: T.Any, y: T.Any) -> T.Any =
+    """
+    intersect :: IsIntersectableWith g h => g -> h -> Intersection g h
+    """
+    _asked(x, y) ?? _asked(y, x) ?? _unknown(x, y)
+
+
+def _unknown(x: T.Any, y: T.Any) -> T.Any:
+    raise TypeError(
+        f"no instance for (IsIntersectableWith {type(x).__name__} {type(y).__name__})"
+    )
+
+
+def intersects(x: T.Any, y: T.Any) -> bool =
+    """
+    intersects :: HasIntersectionWith g h => g -> h -> Bool
+    """
+    not x `intersect` y `isinstance` NoIntersection
+
+
+__all__ = [
+    "NoIntersection",
+    "intersect",
+    "intersects",
+]

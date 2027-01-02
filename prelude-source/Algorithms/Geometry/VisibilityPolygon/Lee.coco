@@ -1,0 +1,152 @@
+"""
+Algorithms.Geometry.VisibilityPolygon.Lee: what can be seen from a point in a polygon, by
+turning a ray around the point, and keeping track of the edges that it goes through, in
+order of how far away they are.
+"""
+
+import typing as T
+from itertools import groupby
+
+from prelude.Algorithms.Geometry.PolygonTriangulation.MakeMonotone import insideToLeft
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import dotted, firstWhere
+from prelude.Data.Geometry.Point import sortAroundWith, turn
+from prelude.Data.Geometry.Polygon.Core import (
+    Polygon,
+    polygonVertices,
+    SimplePolygon,
+    toPoints,
+)
+from prelude.Data.Geometry.Vector import quotient, Vector2
+
+
+type StarShapedPolygon[P] = Polygon[P]
+
+# The ends of an edge, which has the inside of the polygon to its left.
+type _Edge = (T.Any; T.Any)
+
+
+def _far(q: T.Any, direction: T.Any, edge: _Edge) -> T.Any:
+    """How far it is from q to an edge, in a direction."""
+    a, b = edge
+    along, apart = b - a, a - q
+    return quotient(
+        apart.x * along.y - apart.y * along.x,
+        direction.x * along.y - direction.y * along.x,
+    )
+
+
+data _Turn(status: T.Tuple[_Edge, ...], front: _Edge?):
+    """
+    The edges that the ray goes through, and the one that's seen, if the ray is inside.
+    """
+
+
+def _directions(q: T.Any, points: T.List[T.Any]) -> T.List[T.List[T.Any]]:
+    """The points around q, where those that are in the same direction are together."""
+    around = sortAroundWith(Vector2(1, 0), q, [p for p in points if p != q])
+    same = [
+        turn(q, a, b) == 0 and dotted(a - q, b - q) > 0
+        for a, b in zip(around, around[1:])
+    ]
+    numbers = scan((n, joined) => n if joined else n + 1, same, 0)
+    return [[p for _, p in group] for _, group in groupby(zip(numbers, around), .[0])]
+
+
+def _turned(
+    q: T.Any,
+    starting: T.Mapping[int, T.List[_Edge]],
+    ending: T.Mapping[int, T.List[_Edge]],
+    state: _Turn,
+    gap: (int; T.Any; T.Any),
+) -> _Turn:
+    """Goes on to what's between two directions that are next to each other."""
+    k, a, b = gap
+    if turn(q, a, b) <= 0:
+        # Only on the polygon's boundary, on its outside.
+        return _Turn((), None)
+    far = _far$(q, (a - q) + (b - q))
+    gone = ending.get(k, [])
+    status = reduce(
+        (edges, edge) => (
+            *edges[: (i := firstWhere(e => far(e) >= far(edge), edges))],
+            edge,
+            *edges[i:],
+        ),
+        starting.get(k, []),
+        tuple(e for e in state.status if e not in gone),
+    )
+    seen = status and turn(status[0][0], status[0][1], q) > 0
+    return _Turn(status, status[0] if seen else None)
+
+
+def _cleaned(points: T.List[T.Any]) -> T.List[T.Any]:
+    """A closed path without its points that change nothing."""
+    apart = [p for p, before in zip(points, [*points[-1:], *points]) if p != before]
+    return [
+        p
+        for before, p, after in zip(
+            [*apart[-1:], *apart], apart, [*apart[1:], *apart[:1]]
+        )
+        if turn(before, p, after) != 0
+    ]
+
+
+def visibilityPolygon(q: T.Any, polygon: Polygon[T.Any]) -> StarShapedPolygon[T.Any]:
+    """
+    visibilityPolygon :: (Ord r, Fractional r) => Point 2 r -> Polygon t p r -> StarShapedPolygon (Definer p () r) r
+    -- everything that can be seen from a point in a polygon, or on its boundary, without
+    -- lines that one can only look along
+    """
+    center = coreOf(q)
+    edges: T.List[_Edge] = [
+        (coreOf(s.start), coreOf(s.end)) for s in insideToLeft(polygon).edges()
+    ]
+    groups = _directions(center, [a for a, _ in edges])
+    n = len(groups)
+    firsts = [ps[0] for ps in groups]
+    places = {p: k for k, ps in enumerate(groups) for p in ps}
+    # Each edge with the directions where it starts and ends, counterclockwise.
+    spans = [
+        (edge, places[a], places[b])
+        for edge in edges
+        for a, b in [edge if turn(center, *edge) > 0 else edge[::-1]]
+        if turn(center, a, b) != 0
+    ]
+    gaps = [(k, firsts[k], firsts[(k + 1) % n]) for k in range(n)]
+    # It goes around twice, since some edges are already there when it starts.
+    states = scan(
+        _turned$(center, collectby(.[1], spans, .[0]), collectby(.[2], spans, .[0])),
+        [*gaps, *gaps],
+        _Turn((), None),
+    )
+    hit = (p, edge) => center + (p - center) * _far(center, p - center, edge)
+    path = [
+        p
+        for (_, a, b), state in zip(gaps, list(states)[n + 1 :])
+        for p in (
+            [center]
+            if state.front is None
+            else [hit(a, state.front), hit(b, state.front)]
+        )
+    ]
+    given = {coreOf(p): p for p in polygonVertices(polygon)}
+    return SimplePolygon([given.get(p, p) for p in _cleaned(path)])
+
+
+def visibilityPolygonFromVertex(
+    polygon: Polygon[T.Any],
+    i: int,
+) -> StarShapedPolygon[T.Any] =
+    """
+    visibilityPolygonFromVertex :: (Ord r, Fractional r) => Polygon t p r -> Int -> VisibilityPolygon p () r
+    -- what can be seen from a vertex of a polygon
+    """
+    visibilityPolygon(toPoints(polygon)[i], polygon)
+
+
+__all__ = [
+    "StarShapedPolygon",
+    "visibilityPolygon",
+    "visibilityPolygonFromVertex",
+]

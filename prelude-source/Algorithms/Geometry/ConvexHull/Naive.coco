@@ -1,0 +1,67 @@
+"""
+Algorithms.Geometry.ConvexHull.Naive: the lower half of a convex hull in three dimensions, as
+triangles, by trying every one of them.
+"""
+
+import typing as T
+from itertools import combinations
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.HalfSpace import HalfSpace
+from prelude.Data.Geometry.HyperPlane import HyperPlane, supportingPlane
+from prelude.Data.Geometry.Triangle import Triangle
+
+
+type ConvexHull = T.List[Triangle[T.Any]]
+
+
+def lowerHull_(points: T.Any$[]) -> ConvexHull =
+    """
+    lowerHull' :: (Ord r, Fractional r, Show r) => NonEmpty (Point 3 r :+ p) -> ConvexHull 3 p r
+    -- without those that go straight up. If more than three points are in the same plane,
+    -- these triangles overlap
+    """
+    [t for t in lowerHullAll(points) if supportingPlane(t).normalVec.z != 0]
+
+
+def lowerHullAll(points: T.Any$[]) -> ConvexHull =
+    """
+    lowerHullAll :: (Ord r, Fractional r, Show r) => NonEmpty (Point 3 r :+ p) -> ConvexHull 3 p r
+    """
+    [
+        t
+        for t in starmap(Triangle, combinations(given, 3))
+        if isValidTriangle(t, given) == nothing
+    ] where:
+        given = tuple(points)
+
+
+def isValidTriangle(t: Triangle[T.Any], points: T.Any$[]) -> Maybe[T.Any] =
+    """
+    isValidTriangle :: (Num r, Ord r) => Triangle 3 p r -> [Point 3 r :+ q] -> Maybe (Point 3 r :+ q)
+    -- a point below the triangle's plane, if there's one
+    """
+    (Just(below[0]) if below else nothing) where:
+        plane = upperHalfSpaceOf(t).boundingPlane
+        below = [p for p in points if plane.__upDown__(coreOf(p)) < 0]
+
+
+def upperHalfSpaceOf(t: Triangle[T.Any]) -> HalfSpace =
+    """
+    upperHalfSpaceOf :: (Ord r, Num r) => Triangle 3 p r -> HalfSpace 3 r
+    -- what's above a triangle's plane
+    """
+    HalfSpace(
+        plane if plane.normalVec.z >= 0 else HyperPlane(plane.inPlane, -plane.normalVec)
+    ) where:
+        plane = supportingPlane(t)
+
+
+__all__ = [
+    "ConvexHull",
+    "lowerHull_",
+    "lowerHullAll",
+    "isValidTriangle",
+    "upperHalfSpaceOf",
+]

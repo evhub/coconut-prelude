@@ -1,0 +1,8 @@
+"""
+Algorithms.Geometry.SmallestEnclosingBall: the smallest disk that some points are all in.
+"""
+
+from prelude.Algorithms.Geometry.SmallestEnclosingBall.RIC import smallestEnclosingDisk
+from prelude.Algorithms.Geometry.SmallestEnclosingBall.Types import DiskResult
+
+__all__ = ["DiskResult", "smallestEnclosingDisk"]

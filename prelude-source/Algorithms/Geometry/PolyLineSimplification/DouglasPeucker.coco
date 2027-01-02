@@ -1,0 +1,37 @@
+"""
+Algorithms.Geometry.PolyLineSimplification.DouglasPeucker: lines with fewer bends, by leaving
+out what's close to a line between two points, and otherwise dividing at the farthest one.
+
+    douglasPeucker(1, PolyLine([Point2(0, 0), Point2(5, 1), Point2(10, 0), Point2(10, 9)]))
+    # PolyLine((Point2(0, 0), Point2(10, 0), Point2(10, 9)))
+"""
+
+import typing as T
+
+from prelude.Data.Geometry.Internal import ClosedLineSegment, sqDistanceToSeg
+from prelude.Data.Geometry.PolyLine import PolyLine
+
+
+def douglasPeucker[P](eps: T.Any, line: PolyLine[P]) -> PolyLine[P] =
+    """
+    douglasPeucker :: (Ord r, Fractional r, Arity d) => r -> PolyLine d p r -> PolyLine d p r
+    -- where no point that's left out is farther away than that
+    """
+    PolyLine([*_kept(eps * eps, line.points), line.points[-1]])
+
+
+def _kept(most: T.Any, points: T.Tuple[T.Any, ...]) -> T.List[T.Any]:
+    """The points to keep, without the last one."""
+    shortcut = ClosedLineSegment(points[0], points[-1])
+    distances = [sqDistanceToSeg(p, shortcut) for p in points]
+    i = max(range(len(points)), key=distances.__getitem__)
+    return (
+        [points[0]]
+        if distances[i] <= most
+        else [*_kept(most, points[: i + 1]), *_kept(most, points[i:])]
+    )
+
+
+__all__ = [
+    "douglasPeucker",
+]

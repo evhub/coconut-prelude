@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff16f451
+# __coconut_hash__ = 0x5dfedbf0
 
 # Compiled with Coconut version 3.4.0-post_dev144
 # This file was compiled from ../../prelude-source/Linear/Affine.coco by the Coconut compiler; edit that file rather than this one.
@@ -12,6 +12,9 @@ vector, and a point plus a vector is another point, but there's no sum of two po
 
     P(V2(3, 4)) .-. P(V2(1, 1)) == V2(2, 3)
     P(V2(1, 1)) .+^ V2(2, 3) == P(V2(3, 4))
+
+Another type's points define `__apart__`, the vector to one from another one, and
+`__moved__`.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -96,331 +99,374 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #9 (line in Coconut source)
-    import typing as T  #9 (line in Coconut source)
-else:  #9 (line in Coconut source)
-    try:  #9 (line in Coconut source)
-        T = _coconut.typing  #9 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #9 (line in Coconut source)
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    import typing as T  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    try:  #12 (line in Coconut source)
+        T = _coconut.typing  #12 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #12 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #12 (line in Coconut source)
 
-from prelude.base.classes import fmap  #11 (line in Coconut source)
-from prelude.base.foldable import toList  #12 (line in Coconut source)
-from prelude.base.foldable import traverse  #12 (line in Coconut source)
-from prelude.base.newtype import Wrapper  #13 (line in Coconut source)
-from prelude.base.num import sqrt  #14 (line in Coconut source)
-from prelude.Control.Lens.Iso import iso  #15 (line in Coconut source)
-from prelude.Linear.Metric import quadrance  #16 (line in Coconut source)
-from prelude.Linear.Vector import liftU2  #17 (line in Coconut source)
-from prelude.Linear.Vector import negated  #17 (line in Coconut source)
-from prelude.Linear.Vector import zero  #17 (line in Coconut source)
-from prelude.Linear.Vector import _coconut_op_U5e_U2b_U5e  #18 (line in Coconut source)
-from prelude.Linear.Vector import _coconut_op_U5e_U2d_U5e  #18 (line in Coconut source)
+from prelude.base.classes import fmap  #14 (line in Coconut source)
+from prelude.base.foldable import toList  #15 (line in Coconut source)
+from prelude.base.foldable import traverse  #15 (line in Coconut source)
+from prelude.base.instances import defines  #16 (line in Coconut source)
+from prelude.base.instances import method  #16 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #17 (line in Coconut source)
+from prelude.base.num import sqrt  #18 (line in Coconut source)
+from prelude.Control.Lens.Iso import iso  #19 (line in Coconut source)
+from prelude.Linear.Metric import quadrance  #20 (line in Coconut source)
+from prelude.Linear.Vector import liftU2  #21 (line in Coconut source)
+from prelude.Linear.Vector import negated  #21 (line in Coconut source)
+from prelude.Linear.Vector import zero  #21 (line in Coconut source)
+from prelude.Linear.Vector import _coconut_op_U5e_U2b_U5e  #22 (line in Coconut source)
+from prelude.Linear.Vector import _coconut_op_U5e_U2d_U5e  #22 (line in Coconut source)
 
 
-class Point(_coconut.NamedTuple("Point", [("unP", 'T.Any')]), Wrapper):  #21 (line in Coconut source)
+class Point(_coconut.NamedTuple("Point", [("unP", 'T.Any')]), Wrapper):  #25 (line in Coconut source)
     """
     newtype Point f a = P {unP :: f a}
     -- the point that's at a vector from the origin; _x and the like work on it too
-    """  #25 (line in Coconut source)
+    """  #29 (line in Coconut source)
 
-    __slots__ = ()  #21 (line in Coconut source)
-    _coconut_is_data = True  #21 (line in Coconut source)
-    __match_args__ = ('unP',)  #21 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #21 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
-    def __eq__(self, other):  #21 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #21 (line in Coconut source)
-    def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #21 (line in Coconut source)
-    if not TYPE_CHECKING:  #21 (line in Coconut source)
-        unP: T.Any  #21 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unP,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
-        __reduce_ex__ = _coconut.object.__reduce_ex__  #21 (line in Coconut source)
-        __reversed__ = _coconut.data_reversed  #21 (line in Coconut source)
-        __iter_getitem__ = None  #21 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('unP',)  #25 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        unP: T.Any  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unP,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #25 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #25 (line in Coconut source)
+        __iter_getitem__ = None  #25 (line in Coconut source)
 
-    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Point:  #27 (line in Coconut source)
-        return Point(fmap(func, self.unP))  #27 (line in Coconut source)
-
-
-    @_coconut_tco  #29 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #29 (line in Coconut source)
-        return _coconut_tail_call_of(toList)(self.unP)  #29 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Point:  #31 (line in Coconut source)
+        return Point(fmap(func, self.unP))  #31 (line in Coconut source)
 
 
-    @_coconut_tco  #31 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #31 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(  #31 (line in Coconut source)
-            Point, traverse(func, self.unP))  #32 (line in Coconut source)
+    @_coconut_tco  #33 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(self.unP)  #33 (line in Coconut source)
 
 
-    def __liftU2__(  #35 (line in Coconut source)
-        self,  #36 (line in Coconut source)
-        func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #37 (line in Coconut source)
-        other: Point) -> Point:  #38 (line in Coconut source)
-        return Point(liftU2(func, self.unP, other.unP))  #39 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #35 (line in Coconut source)
+            Point, traverse(func, self.unP))  #36 (line in Coconut source)
 
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def __indexRep__(self, position: T.Any) -> T.Any:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(self.unP.__indexRep__)(position)  #41 (line in Coconut source)
+    def __liftU2__(  #39 (line in Coconut source)
+        self,  #40 (line in Coconut source)
+        func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #41 (line in Coconut source)
+        other: Point) -> Point:  #42 (line in Coconut source)
+        return Point(liftU2(func, self.unP, other.unP))  #43 (line in Coconut source)
 
 
-    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Point:  #43 (line in Coconut source)
-        return Point(  #43 (line in Coconut source)
-            self.unP.__tabulate__(func))  #44 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __indexRep__(self, position: T.Any) -> T.Any:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(self.unP.__indexRep__)(position)  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #47 (line in Coconut source)
-    def _component(self, name: str) -> T.Any:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(self.unP._component)(name)  #47 (line in Coconut source)
+    def __tabulate__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Point:  #47 (line in Coconut source)
+        return Point(  #47 (line in Coconut source)
+            self.unP.__tabulate__(func))  #48 (line in Coconut source)
 
 
-    def _with_component(self, name: str, x: T.Any) -> Point:  #49 (line in Coconut source)
-        return Point(  #49 (line in Coconut source)
-            self.unP._with_component(name, x))  #50 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def _component(self, name: str) -> T.Any:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(self.unP._component)(name)  #51 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #53 (line in Coconut source)
-        return f"P({self.unP!r})"  #53 (line in Coconut source)
+    def _with_component(self, name: str, x: T.Any) -> Point:  #53 (line in Coconut source)
+        return Point(  #53 (line in Coconut source)
+            self.unP._with_component(name, x))  #54 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unP',))  #53 (line in Coconut source)
-
-P = Point  #56 (line in Coconut source)
-
-unP = ((lambda _coconut_obj: _coconut_obj.unP) if TYPE_CHECKING else _coconut.operator.attrgetter("unP"))  #58 (line in Coconut source)
-
-_Point = iso(P, unP)  #60 (line in Coconut source)
+    def __repr__(self) -> str:  #57 (line in Coconut source)
+        return f"P({self.unP!r})"  #57 (line in Coconut source)
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unP',))  #57 (line in Coconut source)
 
-if TYPE_CHECKING:  #68 (line in Coconut source)
-    @_coconut_tco  #68 (line in Coconut source)
-    def _apart(p: T.Any, q: T.Any) -> T.Any:  #68 (line in Coconut source)
+P = Point  #60 (line in Coconut source)
 
-        _coconut_case_item_0 = p  #70 (line in Coconut source)
-        _coconut_case_item_1 = q  #70 (line in Coconut source)
-        if _coconut.bool():  #70 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, Point)  #70 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, Point)  #70 (line in Coconut source)
-            _coconut_case_u_0 = _coconut_case_item_0.unP  #70 (line in Coconut source)
-            _coconut_case_v_0 = _coconut_case_item_1.unP  #70 (line in Coconut source)
-            return (_coconut_op_U5e_U2d_U5e)(_coconut_case_u_0, _coconut_case_v_0)  #70 (line in Coconut source)
-        _coconut_case_u_1 = p  #71 (line in Coconut source)
-        _coconut_case_v_1 = q  #71 (line in Coconut source)
-        return (_coconut_op_U5e_U2d_U5e)(_coconut_case_u_1, _coconut_case_v_1)  #71 (line in Coconut source)
+unP = ((lambda _coconut_obj: _coconut_obj.unP) if TYPE_CHECKING else _coconut.operator.attrgetter("unP"))  #62 (line in Coconut source)
 
-
-else:  #68 (line in Coconut source)
-    @_coconut_tco  #68 (line in Coconut source)
-    @_coconut_match_params('2 p, q', {"p": 'T.Any', "q": 'T.Any', "return": 'T.Any'})  #68 (line in Coconut source)
-    def _apart(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #68 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #70 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #70 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1]  #70 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_0, Point)) and (_coconut.isinstance(_coconut_match_temp_1, Point)):  #70 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, Point, 'Point', 1)  #70 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_1, Point, 'Point', 1)  #70 (line in Coconut source)
-                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #70 (line in Coconut source)
-                        _coconut_match_set_name_u = _coconut_match_temp_2[0]  #70 (line in Coconut source)
-                        _coconut_match_set_name_v = _coconut_match_temp_3[0]  #70 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                            _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
-                u = _coconut_match_set_name_u  #70 (line in Coconut source)
-                v = _coconut_match_set_name_v  #70 (line in Coconut source)
-
-                return _coconut_tail_call_of((_coconut_op_U5e_U2d_U5e))(u, v)  #70 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #71 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("u" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #71 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("u")  #71 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #71 (line in Coconut source)
-                _coconut_match_set_name_u = _coconut_match_temp_4  #71 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_temp_5  #71 (line in Coconut source)
-                if not _coconut_match_kwargs:  #71 (line in Coconut source)
-                    _coconut_match_check_0 = True  #71 (line in Coconut source)
-            if _coconut_match_check_0:  #71 (line in Coconut source)
-                u = _coconut_match_set_name_u  #71 (line in Coconut source)
-                v = _coconut_match_set_name_v  #71 (line in Coconut source)
-
-                return _coconut_tail_call_of((_coconut_op_U5e_U2d_U5e))(u, v)  #71 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #68 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _apart', _coconut_match_args, _coconut_match_kwargs)  #68 (line in Coconut source)
+_Point = iso(P, unP)  #64 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #74 (line in Coconut source)
-    @_coconut_tco  #74 (line in Coconut source)
-    def _moved(p: T.Any, v: T.Any) -> T.Any:  #74 (line in Coconut source)
+if TYPE_CHECKING:  #72 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def _apart(p: T.Any, q: T.Any) -> T.Any:  #72 (line in Coconut source)
 
-        if _coconut.isinstance(p, Point):  #76 (line in Coconut source)
-            _coconut_case_u_2 = p.unP  #76 (line in Coconut source)
-            return Point((_coconut_op_U5e_U2b_U5e)(_coconut_case_u_2, v))  #76 (line in Coconut source)
-        _coconut_case_u_3 = p  #77 (line in Coconut source)
-        return (_coconut_op_U5e_U2b_U5e)(_coconut_case_u_3, v)  #77 (line in Coconut source)
+        _coconut_case_item_0 = p  #74 (line in Coconut source)
+        _coconut_case_item_1 = q  #74 (line in Coconut source)
+        if _coconut.bool():  #74 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, Point)  #74 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, Point)  #74 (line in Coconut source)
+            _coconut_case_u_0 = _coconut_case_item_0.unP  #74 (line in Coconut source)
+            _coconut_case_v_0 = _coconut_case_item_1.unP  #74 (line in Coconut source)
+            return (_coconut_op_U5e_U2d_U5e)(_coconut_case_u_0, _coconut_case_v_0)  #74 (line in Coconut source)
+        _coconut_case_item_2 = p  #75 (line in Coconut source)
+        if _coconut.bool():  #75 (line in Coconut source)
+            _coconut_case_p_0 = _coconut_sentinel  #75 (line in Coconut source)
+            return method(_coconut_case_p_0, "__apart__")(q)  #75 (line in Coconut source)
+        _coconut_case_u_1 = _coconut_case_v_1 = _coconut_sentinel  #76 (line in Coconut source)
+        return (_coconut_op_U5e_U2d_U5e)(_coconut_case_u_1, _coconut_case_v_1)  #76 (line in Coconut source)
 
 
-else:  #74 (line in Coconut source)
-    @_coconut_tco  #74 (line in Coconut source)
-    @_coconut_match_params('1 p, v', {"p": 'T.Any', "v": 'T.Any', "return": 'T.Any'})  #74 (line in Coconut source)
-    def _moved(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
+else:  #72 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    @_coconut_match_params('0 p, q', {"p": 'T.Any', "q": 'T.Any', "return": 'T.Any'})  #72 (line in Coconut source)
+    def _apart(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #74 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #74 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #72 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #74 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #74 (line in Coconut source)
-        if not _coconut_match_check_1:  #76 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #76 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #72 (line in Coconut source)
+        if not _coconut_match_check_0:  #74 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #74 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #74 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1]  #74 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_0, Point)) and (_coconut.isinstance(_coconut_match_temp_1, Point)):  #74 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, Point, 'Point', 1)  #74 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_1, Point, 'Point', 1)  #74 (line in Coconut source)
+                    if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #74 (line in Coconut source)
+                        _coconut_match_set_name_u = _coconut_match_temp_2[0]  #74 (line in Coconut source)
+                        _coconut_match_set_name_v = _coconut_match_temp_3[0]  #74 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                            _coconut_match_check_0 = True  #74 (line in Coconut source)
+            if _coconut_match_check_0:  #74 (line in Coconut source)
+                u = _coconut_match_set_name_u  #74 (line in Coconut source)
+                v = _coconut_match_set_name_v  #74 (line in Coconut source)
+
+                return _coconut_tail_call_of((_coconut_op_U5e_U2d_U5e))(u, v)  #74 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("q" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #75 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("q")  #75 (line in Coconut source)
+                if (defines)(_coconut_match_temp_4, "__apart__"):  #75 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_4  #75 (line in Coconut source)
+                    _coconut_match_set_name_q = _coconut_match_temp_5  #75 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                        _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                p = _coconut_match_set_name_p  #75 (line in Coconut source)
+                q = _coconut_match_set_name_q  #75 (line in Coconut source)
+
+                return _coconut_tail_call_of(method(p, "__apart__"))(q)  #75 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #76 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #76 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("u" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #76 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("u")  #76 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #76 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Point):  #76 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_data_fields(_coconut_match_temp_6, Point, 'Point', 1)  #76 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_match_temp_7  #76 (line in Coconut source)
-                    if _coconut_match_temp_8 is not None:  #76 (line in Coconut source)
-                        _coconut_match_set_name_u = _coconut_match_temp_8[0]  #76 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                            _coconut_match_check_1 = True  #76 (line in Coconut source)
-            if _coconut_match_check_1:  #76 (line in Coconut source)
+                _coconut_match_set_name_u = _coconut_match_temp_6  #76 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_7  #76 (line in Coconut source)
+                if not _coconut_match_kwargs:  #76 (line in Coconut source)
+                    _coconut_match_check_0 = True  #76 (line in Coconut source)
+            if _coconut_match_check_0:  #76 (line in Coconut source)
                 u = _coconut_match_set_name_u  #76 (line in Coconut source)
                 v = _coconut_match_set_name_v  #76 (line in Coconut source)
 
-                return Point((_coconut_op_U5e_U2b_U5e)(u, v))  #76 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #77 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #77 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("u" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #77 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("u")  #77 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #77 (line in Coconut source)
-                _coconut_match_set_name_u = _coconut_match_temp_9  #77 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_match_temp_10  #77 (line in Coconut source)
-                if not _coconut_match_kwargs:  #77 (line in Coconut source)
-                    _coconut_match_check_1 = True  #77 (line in Coconut source)
-            if _coconut_match_check_1:  #77 (line in Coconut source)
-                u = _coconut_match_set_name_u  #77 (line in Coconut source)
-                v = _coconut_match_set_name_v  #77 (line in Coconut source)
-
-                return _coconut_tail_call_of((_coconut_op_U5e_U2b_U5e))(u, v)  #77 (line in Coconut source)
+                return _coconut_tail_call_of((_coconut_op_U5e_U2d_U5e))(u, v)  #76 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #74 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _moved', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #72 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _apart', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def _coconut_op_U2e_U2d_U2e(p: T.Any, q: T.Any) -> T.Any:  #80 (line in Coconut source)
+if TYPE_CHECKING:  #79 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def _moved(p: T.Any, v: T.Any) -> T.Any:  #79 (line in Coconut source)
+
+        if _coconut.isinstance(p, Point):  #81 (line in Coconut source)
+            _coconut_case_u_2 = p.unP  #81 (line in Coconut source)
+            return Point((_coconut_op_U5e_U2b_U5e)(_coconut_case_u_2, v))  #81 (line in Coconut source)
+        _coconut_case_item_3 = p  #82 (line in Coconut source)
+        if _coconut.bool():  #82 (line in Coconut source)
+            _coconut_case_p_1 = _coconut_sentinel  #82 (line in Coconut source)
+            return method(_coconut_case_p_1, "__moved__")(v)  #82 (line in Coconut source)
+        _coconut_case_u_3 = _coconut_sentinel  #83 (line in Coconut source)
+        return (_coconut_op_U5e_U2b_U5e)(_coconut_case_u_3, v)  #83 (line in Coconut source)
+
+
+else:  #79 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    @_coconut_match_params('0 p, v', {"p": 'T.Any', "v": 'T.Any', "return": 'T.Any'})  #79 (line in Coconut source)
+    def _moved(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #79 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #79 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #79 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #79 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #79 (line in Coconut source)
+        if not _coconut_match_check_1:  #81 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #81 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #81 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #81 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #81 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Point):  #81 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_data_fields(_coconut_match_temp_8, Point, 'Point', 1)  #81 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_match_temp_9  #81 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #81 (line in Coconut source)
+                        _coconut_match_set_name_u = _coconut_match_temp_10[0]  #81 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                            _coconut_match_check_1 = True  #81 (line in Coconut source)
+            if _coconut_match_check_1:  #81 (line in Coconut source)
+                u = _coconut_match_set_name_u  #81 (line in Coconut source)
+                v = _coconut_match_set_name_v  #81 (line in Coconut source)
+
+                return Point((_coconut_op_U5e_U2b_U5e)(u, v))  #81 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #82 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #82 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #82 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #82 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #82 (line in Coconut source)
+                if (defines)(_coconut_match_temp_11, "__moved__"):  #82 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_11  #82 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut_match_temp_12  #82 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #82 (line in Coconut source)
+                        _coconut_match_check_1 = True  #82 (line in Coconut source)
+            if _coconut_match_check_1:  #82 (line in Coconut source)
+                p = _coconut_match_set_name_p  #82 (line in Coconut source)
+                v = _coconut_match_set_name_v  #82 (line in Coconut source)
+
+                return _coconut_tail_call_of(method(p, "__moved__"))(v)  #82 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #83 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #83 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("u" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("v" in _coconut_match_kwargs)):  #83 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("u")  #83 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("v")  #83 (line in Coconut source)
+                _coconut_match_set_name_u = _coconut_match_temp_13  #83 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut_match_temp_14  #83 (line in Coconut source)
+                if not _coconut_match_kwargs:  #83 (line in Coconut source)
+                    _coconut_match_check_1 = True  #83 (line in Coconut source)
+            if _coconut_match_check_1:  #83 (line in Coconut source)
+                u = _coconut_match_set_name_u  #83 (line in Coconut source)
+                v = _coconut_match_set_name_v  #83 (line in Coconut source)
+
+                return _coconut_tail_call_of((_coconut_op_U5e_U2b_U5e))(u, v)  #83 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #79 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _moved', _coconut_match_args, _coconut_match_kwargs)  #79 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def _coconut_op_U2e_U2d_U2e(p: T.Any, q: T.Any) -> T.Any:  #86 (line in Coconut source)
     """
     (.-.) :: (Affine p, Num a) => p a -> p a -> Diff p a
     -- the vector from q to p. A vector is a point too, for these.
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(_apart)(p, q)  #85 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(_apart)(p, q)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2d_U2e)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2d_U2e)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def _coconut_op_U2e_U2b_U5e(p: T.Any, v: T.Any) -> T.Any:  #88 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def _coconut_op_U2e_U2b_U5e(p: T.Any, v: T.Any) -> T.Any:  #94 (line in Coconut source)
     """
     (.+^) :: (Affine p, Num a) => p a -> Diff p a -> p a
     -- p, moved by v
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_moved)(p, v)  #93 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(_moved)(p, v)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2b_U5e)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2b_U5e)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def _coconut_op_U2e_U2d_U5e(p: T.Any, v: T.Any) -> T.Any:  #96 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def _coconut_op_U2e_U2d_U5e(p: T.Any, v: T.Any) -> T.Any:  #102 (line in Coconut source)
     """
     (.-^) :: (Affine p, Num a) => p a -> Diff p a -> p a
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(_moved)(p, negated(v))  #100 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of(_moved)(p, negated(v))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2d_U5e)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2d_U5e)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def qdA(p: T.Any, q: T.Any) -> T.Any:  #103 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def qdA(p: T.Any, q: T.Any) -> T.Any:  #109 (line in Coconut source)
     """
     qdA :: (Affine p, Foldable (Diff p), Num a) => p a -> p a -> a
     -- the square of the distance between two points
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(quadrance)((_coconut_op_U2e_U2d_U2e)(p, q))  #108 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(quadrance)((_coconut_op_U2e_U2d_U2e)(p, q))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(qdA)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(qdA)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #111 (line in Coconut source)
-def distanceA(p: T.Any, q: T.Any) -> T.Any:  #111 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def distanceA(p: T.Any, q: T.Any) -> T.Any:  #117 (line in Coconut source)
     """
     distanceA :: (Floating a, Foldable (Diff p), Affine p) => p a -> p a -> a
     -- the distance between two points
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(sqrt)(qdA(p, q))  #116 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(sqrt)(qdA(p, q))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(distanceA)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distanceA)  #117 (line in Coconut source)
 
 
-def origin(like: T.Any) -> Point:  #119 (line in Coconut source)
+def origin(like: T.Any) -> Point:  #125 (line in Coconut source)
     """
     origin :: (Additive f, Num a) => Point f a
     -- the origin of the space of vectors like another one, or of a type: origin(V2)
-    """  #123 (line in Coconut source)
-    return Point(zero(like))  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return Point(zero(like))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(origin)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(origin)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def relative(p: Point) -> T.Any:  #127 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def relative(p: Point) -> T.Any:  #133 (line in Coconut source)
     """
     relative :: (Additive f, Num a) => Point f a -> Iso' (Point f a) (f a)
     -- the optic of a point as the vector to it from p
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(iso)((lambda q: (_coconut_op_U2e_U2d_U2e)(q, p)), (lambda v: (_coconut_op_U2e_U2b_U5e)(p, v)))  #132 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(iso)((lambda q: (_coconut_op_U2e_U2d_U2e)(q, p)), (lambda v: (_coconut_op_U2e_U2b_U5e)(p, v)))  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative)  #133 (line in Coconut source)
 
 
-__all__ = [  #135 (line in Coconut source)
-    "_Point",  #136 (line in Coconut source)
-    "Point",  #137 (line in Coconut source)
-    "P",  #138 (line in Coconut source)
-    "unP",  #139 (line in Coconut source)
-    "qdA",  #140 (line in Coconut source)
-    "distanceA",  #141 (line in Coconut source)
-    "origin",  #142 (line in Coconut source)
-    "relative", "_coconut_op_U2e_U2d_U2e", "_coconut_op_U2e_U2b_U5e", "_coconut_op_U2e_U2d_U5e"]  #143 (line in Coconut source)
+__all__ = [  #141 (line in Coconut source)
+    "_Point",  #142 (line in Coconut source)
+    "Point",  #143 (line in Coconut source)
+    "P",  #144 (line in Coconut source)
+    "unP",  #145 (line in Coconut source)
+    "qdA",  #146 (line in Coconut source)
+    "distanceA",  #147 (line in Coconut source)
+    "origin",  #148 (line in Coconut source)
+    "relative", "_coconut_op_U2e_U2d_U2e", "_coconut_op_U2e_U2b_U5e", "_coconut_op_U2e_U2d_U5e"]  #149 (line in Coconut source)

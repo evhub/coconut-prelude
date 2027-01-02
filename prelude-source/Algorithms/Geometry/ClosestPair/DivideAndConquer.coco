@@ -1,0 +1,61 @@
+"""
+Algorithms.Geometry.ClosestPair.DivideAndConquer: the closest two of some points, from those
+of both halves.
+
+    closestPair([Point2(0, 0), Point2(5, 5), Point2(9, 1), Point2(6, 6)])
+    # (Point2(5, 5), Point2(6, 6))
+"""
+
+import typing as T
+from heapq import merge
+
+from prelude.Algorithms.Geometry.ClosestPair.Naive import closestPair as _naive
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+
+
+def _height(p: T.Any) -> (T.Any; T.Any) = (coreOf(p).y, coreOf(p).x)
+
+
+case def _closest:
+    """The closest pair, and the points from the lowest up."""
+    type(points: T.List[T.Any]) -> ((T.Any; T.Any); T.List[T.Any])
+    case(points if len(points) <= 3) = (_naive(points), sorted(points, key=_height))
+    case(points):
+        half = len(points) // 2
+        middle = coreOf(points[half]).x
+        left, lower = _closest(points[:half])
+        right, upper = _closest(points[half:])
+        best = min(left, right, key=(pq => squaredEuclideanDist(*pq)))
+        upwards = [*merge(lower, upper, key=_height)]
+        return (_across(middle, best, upwards), upwards)
+
+
+def _across(
+    middle: T.Any,
+    best: (T.Any; T.Any),
+    upwards: T.List[T.Any],
+) -> (T.Any; T.Any):
+    """A closer pair with one point on each side of the middle, if there is one."""
+    distance = squaredEuclideanDist(*best)
+    near = [p for p in upwards if (coreOf(p).x - middle) ** 2 < distance]
+    return min(
+        # Only seven points can be so close, and not below.
+        [best, *((p, q) for i, p in enumerate(near) for q in near[i + 1 : i + 8])],
+        key=(pq => squaredEuclideanDist(*pq)),
+    )
+
+
+def closestPair[P](points: P$[]) -> (P; P):
+    """
+    closestPair :: (Ord r, Num r) => LSeq 2 (Point 2 r :+ p) -> Two (Point 2 r :+ p)
+    """
+    given = sorted(points, key=coreOf)
+    if len(given) < 2:
+        raise ValueError("closestPair takes at least two points")
+    return _closest(given)[0]
+
+
+__all__ = [
+    "closestPair",
+]

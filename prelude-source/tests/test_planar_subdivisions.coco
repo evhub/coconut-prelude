@@ -1,0 +1,325 @@
+"""Tests for Data.PlanarGraph, Data.Geometry.PlanarSubdivision, and what's made from them."""
+
+import typing as T
+from fractions import Fraction
+from itertools import combinations
+from random import Random
+
+import pytest
+
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Control.Lens import set_, view
+from prelude.Data.Ext import coreOf, Ext
+from prelude.Data.Geometry.Boundary import Outside
+from prelude.Data.Geometry.LineSegment import ClosedLineSegment
+from prelude.Data.Geometry.Point import Point2, turn
+from prelude.Data.Geometry.PlanarSubdivision import *  # NOQA (all of it is tested)
+from prelude.Data.Geometry.PointLocation import (
+    dartAbove,
+    dartAboveOrOn,
+    faceContaining,
+    faceIdContaining,
+    faceIdsContaining,
+    inPolygonDS,
+    pointInPolygon,
+    pointLocationDS,
+)
+from prelude.Data.Geometry.Polygon.Core import (
+    MultiPolygon,
+    area,
+    fromPoints,
+    inPolygon,
+)
+from prelude.Data.Geometry.VerticalRayShooting import (
+    segmentAbove,
+    segmentAboveOrOn,
+    verticalRayShootingStructure,
+)
+from prelude.Data.PlanarGraph import (
+    dual,
+    fromAdjacencyLists,
+    planarGraph,
+    toAdjacencyLists,
+    vertices as graphVertices,
+)
+
+V, F = VertexId, FaceId
+
+# The example of Haskell's Data.PlanarGraph
+
+a, b, c, d, e, g = (Dart(i) for i in range(6))
+GRAPH = planarGraph(
+    [
+        [(twin(a), "a-"), (c, "c+"), (b, "b+"), (a, "a+")],
+        [(twin(e), "e-"), (twin(b), "b-"), (twin(d), "d-"), (g, "g+")],
+        [(e, "e+"), (d, "d+"), (twin(c), "c-")],
+        [(twin(g), "g-")],
+    ]
+)._replace(
+    vertexData=("u", "v", "w", "x"), faceData=("f_3", "f_infty", "f_1", "f_2")
+)
+
+
+def test_planar_graphs():
+    assert (numVertices(GRAPH), numDarts(GRAPH), numEdges(GRAPH), numFaces(GRAPH)) == (
+        4,
+        12,
+        6,
+        4,
+    )
+    assert graphVertices(GRAPH)[0] == (V(0), "u")
+    assert [x for _, x in edges(GRAPH)] == ["a+", "b+", "c+", "d+", "e+", "g+"]
+    assert [leftFace(x, GRAPH) for x in (b, twin(b), a)] == [F(1), F(2), F(0)]
+    assert [rightFace(x, GRAPH) for x in (b, twin(b), a)] == [F(2), F(1), F(1)]
+    assert nextEdge(b, GRAPH) == twin(d) and nextEdge(c, GRAPH) == e
+    assert prevEdge(b, GRAPH) == twin(c) and prevEdge(twin(d), GRAPH) == b
+    assert boundaryDart(F(2), GRAPH) == b
+    assert boundary(F(2), GRAPH) == [b, twin(d), twin(c)] == boundaryFrom(b, GRAPH)
+    assert boundaryFrom(twin(d), GRAPH) == [twin(d), twin(c), b]
+    assert [view(dataOf(x), GRAPH) for x in boundaryVertices(F(2), GRAPH)] == [
+        "u",
+        "v",
+        "w",
+    ]
+    assert view(dataOf(F(1)), GRAPH) == "f_infty"
+    assert view(dataOf(twin(a)), set_(dataOf(twin(a)), "!", GRAPH)) == "!"
+    assert view(dataOf(V(3)), set_(dataOf(V(3)), "!", GRAPH)) == "!"
+    assert endPointData(b, GRAPH) == ("u", "v")
+    assert incomingEdges(V(3), GRAPH) == [g] and tailOf(g, GRAPH) == V(1)
+    assert nextIncidentEdgeFrom(c, GRAPH) == b == prevIncidentEdgeFrom(a, GRAPH)
+    assert nextIncidentEdge(twin(c), GRAPH) == b == prevIncidentEdge(twin(a), GRAPH)
+    assert repr(twin(b)) == "Dart(1, -1)"
+
+
+def test_dual():
+    other = dual(GRAPH)
+    assert (numVertices(other), numFaces(other)) == (4, 4)
+    assert view(dataOf(tailOf(b, other)), other) == "f_1"
+    assert view(dataOf(headOf(b, other)), other) == "f_infty"
+    assert dual(other).vertexData == GRAPH.vertexData
+    assert dual(other).embedding.around[1] `isRotationOf` GRAPH.embedding.around[1]
+
+
+def isRotationOf(xs: T.Any, ys: T.Any) -> bool = any(
+    (*xs[i:], *xs[:i]) == ys for i in range(len(xs))
+)
+
+
+def test_adjacency_lists():
+    square = fromAdjacencyLists([[1, 2, 3], [2, 0], [3, 0, 1], [0, 2]])
+    assert numFaces(square) == 3
+    assert toAdjacencyLists(square)[1] == (V(1), [V(2), V(0)])
+    assert neighboursOf(V(2), square) == [V(3), V(0), V(1)]
+
+
+def rectangle(x: T.Any, y: T.Any, w: T.Any, h: T.Any) -> T.Any = fromPoints(
+    [Point2(x, y), Point2(x + w, y), Point2(x + w, y + h), Point2(x, y + h)]
+)
+
+
+NESTED = fromPolygons(
+    "outside",
+    [
+        Ext(MultiPolygon(rectangle(0, 0, 10, 10), [rectangle(1, 1, 8, 8)]), "ring"),
+        Ext(rectangle(2, 2, 2, 2), "left"),
+        Ext(MultiPolygon(rectangle(5, 2, 3, 3), [rectangle(6, 3, 1, 1)]), "small ring"),
+        Ext(rectangle(20, 0, 3, 3), "right"),
+    ],
+)
+
+
+def test_faces_with_holes():
+    assert numComponents(NESTED) == 6 and numFaces(NESTED) == 7
+    assert sorted(NESTED.faceData) == [
+        "left", "outside", "outside", "outside", "right", "ring", "small ring"
+    ]
+    assert {
+        (x.extra, area(x.core)) for _, x in internalFacePolygons(NESTED)
+    } == {
+        ("ring", 36), ("outside", 64 - 4 - 9), ("left", 4), ("small ring", 8),
+        ("outside", 1), ("right", 9),
+    }
+    located = pointLocationDS(NESTED)
+    assert [faceContaining(Point2(x, Fraction(7, 2)), located) for x in (-1, Fraction(1, 2), 3, Fraction(9, 2), Fraction(13, 2), 21, 30)] == [
+        "outside", "ring", "left", "outside", "outside", "right", "outside"
+    ][:5] + ["outside", "outside"]
+    assert faceContaining(Point2(21, 1), located) == "right"
+    assert all(
+        {rightFace(h, NESTED) for h in holesOf(f, NESTED)} <= {f}
+        for f in faceIds(NESTED)
+    )
+    outer = outerFacePolygon(NESTED)
+    assert area(outer.core) == 25 * 12 - 100 - 9
+
+
+def test_subdivisions():
+    points = [Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(0, 4)]
+    found = fromSegments(
+        [
+            *(
+                Ext(ClosedLineSegment(Ext(p, i), Ext(q, i + 1)), f"side {i}")
+                for i, (p, q) in enumerate(zip(points, [*points[1:], points[0]]))
+            ),
+            Ext(ClosedLineSegment(Ext(points[0], "x"), Ext(points[2], "y")), "diagonal"),
+            Ext(
+                ClosedLineSegment(Ext(Point2(2, 1), "p"), Ext(Point2(3, 1), "q")),
+                "inside",
+            ),
+        ]
+    )
+    assert vertices(found)[0] == (V(0), Ext(Point2(0, 0), (0, 4, "x")))
+    assert numFaces(found) == 3 and numComponents(found) == 2
+    assert view(locationOf(headOf(Dart(4), found)), found) == Point2(4, 4)
+    assert edgeSegment(Dart(5), found).core.start.extra == ("p",)
+    assert [x.extra for _, x in edgeSegments(found)][-2:] == ["diagonal", "inside"]
+    low = rightFace(Dart(4), found)
+    assert holesOf(low, found) |> map$(.arc) |> list == [5]
+    assert commonDarts(found, low, leftFace(Dart(4), found)) == [Dart(4)]
+    assert commonVertices(found, Dart(0), Dart(1)) == [headOf(Dart(0), found)]
+    assert commonFaces(found, Dart(0), Dart(4)) == [low]
+
+
+def randomSubdivision(r: Random) -> T.List[T.Any] = reduce(
+    (found, s) => found if any(crosses(s, t) for t in found) else [*found, s],
+    [
+        ClosedLineSegment(p, q)
+        for _ in range(r.randint(1, 25))
+        for p, q in [
+            (
+                Point2(r.randint(0, 8), r.randint(0, 8)),
+                Point2(r.randint(0, 8), r.randint(0, 8)),
+            )
+        ]
+        if p != q
+    ],
+    T.cast(T.Any, []),
+)
+
+
+def crosses(s: T.Any, t: T.Any) -> bool:
+    """Whether two segments have a point in common that isn't an end of both of them."""
+    signs = [turn(s.start, s.end, p) for p in (t.start, t.end)]
+    others = [turn(t.start, t.end, p) for p in (s.start, s.end)]
+    between = (p, u) => turn(u.start, u.end, p) == 0 and min(u.start, u.end) < p < max(
+        u.start, u.end
+    )
+    return (
+        signs[0] * signs[1] < 0 and others[0] * others[1] < 0
+        or any(between(p, t) for p in (s.start, s.end))
+        or any(between(p, s) for p in (t.start, t.end))
+        or {s.start, s.end} == {t.start, t.end}
+    )
+
+
+@pytest.mark.parametrize("seed", range(250))
+def test_random_subdivisions(seed):
+    r = Random(seed)
+    segments = randomSubdivision(r)
+    if not segments:
+        return
+    found = fromSegments(segments)
+    # Euler's formula
+    assert numVertices(found) - numEdges(found) + numFaces(found) == 1 + numComponents(
+        found
+    )
+    rays = verticalRayShootingStructure(segments)
+    located = pointLocationDS(found)
+    polygons = internalFacePolygons(found)
+    half = () => Point2(Fraction(r.randint(-1, 33), 4), Fraction(r.randint(-1, 33), 4))
+    for_ = [*(half() for _ in range(40)), *found.locations]
+    assert [height(segmentAbove(p, rays), p) for p in for_] == [
+        naiveAbove(p, segments, False) for p in for_
+    ]
+    assert [height(segmentAboveOrOn(p, rays), p) for p in for_] == [
+        naiveAbove(p, segments, True) for p in for_
+    ]
+    on = [any(onSegment(p, s) for s in segments) for p in for_]
+    assert all(
+        ([f for f, x in polygons if inPolygon(p, x.core) != Outside()] or [FaceId(0)])
+        == [faceIdContaining(p, located)]
+        == faceIdsContaining(p, located)
+        for p, isOn_ in zip(for_, on)
+        if not isOn_
+    )
+    # around a point on an edge
+    near = Fraction(1, 10_000)
+    assert all(
+        {
+            faceIdContaining(Point2(p.x + x * near, p.y + y * near), located)
+            for x in range(-9, 10)
+            for y in range(-9, 10)
+            if max(abs(x), abs(y)) == 9
+        }
+        <= set(faceIdsContaining(p, located))
+        for p, isOn_ in zip(for_, on)
+        if isOn_
+    )
+    assert all(
+        dartAboveOrOn(p, located) != dartAbove(p, located)
+        for p, isOn_ in zip(for_, on)
+        if isOn_ and p not in found.locations
+    )
+
+
+def onSegment(p: T.Any, s: T.Any) -> bool = (
+    turn(s.start, s.end, p) == 0 and min(s.start, s.end) <= p <= max(s.start, s.end)
+)
+
+
+def heightOf(s: T.Any, p: T.Any) -> (T.Any; T.Any):
+    """The lowest and the highest point of a segment above or below p."""
+    a, b = sorted([s.start, s.end])
+    return (
+        (a.y, b.y)
+        if a.x == b.x
+        else ((y := a.y + Fraction((b.y - a.y) * (p.x - a.x), b.x - a.x)), y)
+    )
+
+
+def height(found: T.Any, p: T.Any) -> T.Any =
+    None if found == nothing else heightOf(found.x, p)[0]
+
+
+def naiveAbove(p: T.Any, segments: T.Any, orOn: bool) -> T.Any:
+    above = [
+        low
+        for s in segments
+        if min(s.start.x, s.end.x) <= p.x <= max(s.start.x, s.end.x)
+        for low, high in [heightOf(s, p)]
+        if (high >= p.y if orOn else low > p.y)
+    ]
+    return min(above, default=None)
+
+
+def test_points_in_polygons():
+    polygon = MultiPolygon(rectangle(0, 0, 4, 4), [rectangle(1, 1, 2, 2)])
+    found = inPolygonDS(polygon)
+    at = [
+        Point2(Fraction(x, 2), Fraction(y, 2))
+        for x in range(-1, 10)
+        for y in range(-1, 10)
+    ]
+    assert [pointInPolygon(p, found) for p in at] == [inPolygon(p, polygon) for p in at]
+
+
+@pytest.mark.parametrize("seed", range(120))
+def test_segments_that_cross(seed):
+    r = Random(seed)
+    place = () => Point2(r.randint(0, 6), r.randint(0, 6))
+    pairs = [(place(), place()) for _ in range(r.randint(1, 12))]
+    segments = [ClosedLineSegment(p, q) for p, q in pairs if p != q]
+    found = fromCrossingSegments(segments)
+    assert numVertices(found) - numEdges(found) + numFaces(found) == 1 + numComponents(
+        found
+    )
+    edges = [
+        (d, Ext(ClosedLineSegment(coreOf(s.core.start), coreOf(s.core.end)), s.extra))
+        for d, s in edgeSegments(found)
+    ]
+    assert not any(crosses(s.core, t.core) for (_, s), (_, t) in combinations(edges, 2))
+    # Each segment is as long as the edges that are parts of it.
+    long = s => abs(s.end.x - s.start.x) + abs(s.end.y - s.start.y)
+    assert [
+        sum(long(s.core) for _, s in edges if any(t is u for u in s.extra))
+        for t in segments
+    ] == [long(t) for t in segments]

@@ -1,0 +1,36 @@
+"""Random shapes, for the tests of geometry."""
+
+import typing as T
+from itertools import combinations
+from random import Random
+
+from prelude.Data.Geometry.Point import Point2, squaredEuclideanDist, turn
+from prelude.Data.Geometry.Polygon.Core import fromPoints, Polygon
+
+
+def p2(r: Random, n: int) -> T.Any = Point2(r.randint(0, n), r.randint(0, n))
+
+
+def randomPolygon(r: Random, size: int = 9) -> Polygon[T.Any]:
+    points = sorted(
+        {p2(r, 8) for _ in range(r.randint(3, size))}, key=(_p => r.random())
+    )
+    return (
+        untangled(points)
+        if any(turn(a, b, c) != 0 for a, b, c in combinations(points, 3))
+        else randomPolygon(r, size)
+    )
+
+
+def untangled(points: T.List[T.Any]) -> Polygon[T.Any]:
+    """Turns parts of a polygon around for as long as that makes it shorter."""
+    length = ps => sum(
+        float(squaredEuclideanDist(p, q)) ** 0.5 for p, q in zip(ps, [*ps[1:], ps[0]])
+    )
+    better = [
+        other
+        for i, j in combinations(range(len(points) + 1), 2)
+        for other in [[*points[:i], *points[i:j][::-1], *points[j:]]]
+        if length(other) < length(points) - 1e-9
+    ]
+    return untangled(better[0]) if better else fromPoints(points)

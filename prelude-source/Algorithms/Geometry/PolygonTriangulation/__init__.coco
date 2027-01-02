@@ -1,0 +1,96 @@
+"""
+Algorithms.Geometry.PolygonTriangulation: dividing polygons, which can have holes, into
+triangles.
+
+    square = fromPoints([Point2(0, 0), Point2(6, 0), Point2(6, 6), Point2(0, 6)])
+    hole = fromPoints([Point2(2, 2), Point2(4, 2), Point2(3, 4)])
+    len(computeDiagonals(MultiPolygon(square, [hole])))
+    # 7
+    len(triangles(MultiPolygon(square, [hole])))
+    # 7
+
+First, a line that goes down over the polygon finds diagonals that divide it into monotone
+parts, and then each of those can be triangulated in linear time.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.PolygonTriangulation import (
+    MakeMonotone as _MakeMonotone,
+    TriangulateMonotone as _TriangulateMonotone,
+)
+from prelude.Algorithms.Geometry.PolygonTriangulation.Types import (
+    atPlaces,
+    constructSubdivision,
+    Diagonal,
+    Original,
+    PolygonEdgeType,
+)
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Boundary import Inside, PointLocationResult
+from prelude.Data.Geometry.LineSegment import ClosedLineSegment
+from prelude.Data.Geometry.PlanarSubdivision import (
+    boundaryVertices,
+    faceIds,
+    PlanarSubdivision,
+)
+from prelude.Data.Geometry.Polygon.Core import Polygon, SimplePolygon
+from prelude.Data.Geometry.Triangle import Triangle
+
+
+def _insides(
+    found: PlanarSubdivision[T.Any, PolygonEdgeType, PointLocationResult],
+) -> T.List[T.List[T.Any]] = [
+    [found.locations[v.unVertexId] for v in boundaryVertices(f, found)[::-1]]
+    for f in faceIds(found)
+    if found.faceData[f.unFaceId] == Inside()
+]
+
+
+def computeDiagonals(polygon: Polygon[T.Any]) -> T.List[T.Any]:
+    """
+    computeDiagonals :: (Ord r, Fractional r) => Polygon t p r -> [LineSegment 2 p r]
+    -- diagonals that divide a polygon into triangles
+    """
+    points = atPlaces(polygon)
+    return [
+        *_MakeMonotone.computeDiagonals(polygon),
+        *(
+            ClosedLineSegment(points[coreOf(s.start)], points[coreOf(s.end)])
+            for part in _insides(_MakeMonotone.makeMonotone(polygon))
+            for s in _TriangulateMonotone.computeDiagonals(SimplePolygon(part))
+        ),
+    ]
+
+
+def triangulate(
+    polygon: Polygon[T.Any],
+) -> PlanarSubdivision[T.Any, PolygonEdgeType, PointLocationResult] =
+    """
+    triangulate :: (Ord r, Fractional r) => Polygon t p r -> PlanarSubdivision s p PolygonEdgeType PolygonFaceData r
+    -- a polygon as its triangles, whose faces are Inside(). Its vertices' data is what's
+    -- extra about the polygon's points
+    """
+    constructSubdivision(
+        _MakeMonotone.insideToLeft(polygon).edges(), computeDiagonals(polygon)
+    )
+
+
+def triangles(polygon: Polygon[T.Any]) -> T.List[Triangle[T.Any]]:
+    """
+    A polygon's triangles, each in counterclockwise order, with its own points.
+    """
+    points = atPlaces(polygon)
+    return [
+        Triangle(*(points[p] for p in part)) for part in _insides(triangulate(polygon))
+    ]
+
+
+__all__ = [
+    "computeDiagonals",
+    "Diagonal",
+    "Original",
+    "PolygonEdgeType",
+    "triangles",
+    "triangulate",
+]

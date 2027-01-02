@@ -1,0 +1,114 @@
+"""
+Algorithms.Geometry.WSPD: pairs of groups of points that are far apart compared to their
+sizes, so that every two points are in exactly one of the pairs: a well separated pair
+decomposition. There are only linearly many pairs, for any fixed separation.
+
+    points = [Point2(0, 0), Point2(1, 0), Point2(20, 0), Point2(21, 0)]
+    [
+        (groupOf(a), groupOf(b))
+        for a, b in wellSeparatedPairs(2, fairSplitTree(points))
+        if len(groupOf(a)) > 1
+    ]
+    # [([Point2(0, 0), Point2(1, 0)], [Point2(20, 0), Point2(21, 0)])]
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Box import Box, boundingBoxList, centerPoint
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+from prelude.Data.Geometry.Vector import quotient
+
+
+union SplitTree[P]:
+    """
+    type SplitTree d p r a = BinLeafTree (NodeData d r a) (Point d r :+ p)
+    -- points, which are divided in the middle of where they're the widest
+    """
+    data Single(point: P)
+    data Divided(left: T.Any, box: Box, right: T.Any)
+
+
+type WSP[P] = (SplitTree[P]; SplitTree[P])
+
+
+def fairSplitTree[P](points: P$[]) -> SplitTree[P]:
+    """
+    fairSplitTree :: (Fractional r, Ord r, Arity d, 1 <= d) => NonEmpty (Point d r :+ p) -> SplitTree d p r ()
+    -- of at least one point, which all have to be different
+    """
+    given = list(points)
+    if len(given) == 1:
+        return Single(given[0])
+    box = boundingBoxList(given)
+    low, high = box.minPoint._coords(), box.maxPoint._coords()
+    i = max(range(len(low)), key=(k => high[k] - low[k]))
+    middle = quotient(low[i] + high[i], 2)
+    isLow = (p) => coreOf(p)._coords()[i] <= middle
+    return Divided(
+        fairSplitTree([p for p in given if isLow(p)]),
+        box,
+        fairSplitTree([p for p in given if not isLow(p)]),
+    )
+
+
+case def groupOf[P]:
+    """The points of a tree."""
+    type(tree: SplitTree[P]) -> T.List[P]
+    case(Single(p)) = [p]
+    case(Divided(left, _, right)) = [*groupOf(left), *groupOf(right)]
+
+
+case def _round:
+    """The center of a group of points, and the square of a radius that's around them."""
+    type(tree: SplitTree[T.Any]) -> (T.Any; T.Any)
+    case(Single(p)) = (coreOf(p), 0)
+    case(Divided(_, box, _)) = (
+        centerPoint(box), quotient(squaredEuclideanDist(box.minPoint, box.maxPoint), 4)
+    )
+
+
+def areWellSeparated(s: T.Any, a: SplitTree[T.Any], b: SplitTree[T.Any]) -> bool:
+    """
+    areWellSeparated :: (Arity d, Arity (d + 1), Fractional r, Ord r) => r -> SplitTree d p r a -> SplitTree d p r a -> Bool
+    -- whether the distance between two groups is at least s times the radius of both
+    """
+    (p, r), (q, t) = _round(a), _round(b)
+    return squaredEuclideanDist(p, q) >= (s + 2) ** 2 * max(r, t)
+
+
+case def _pairs:
+    """The pairs of groups with one point from each tree."""
+    type(s: T.Any, a: SplitTree[T.Any], b: SplitTree[T.Any]) -> T.List[WSP[T.Any]]
+    case(s, a, b if areWellSeparated(s, a, b)) = [(a, b)]
+    case(s, Divided(left, _, right) as a, b if _round(a)[1] >= _round(b)[1]) = [
+        *_pairs(s, left, b), *_pairs(s, right, b)
+    ]
+    case(s, a, Divided(left, _, right)) = [*_pairs(s, a, left), *_pairs(s, a, right)]
+    case(_, a, b) = [(a, b)]
+
+
+case def wellSeparatedPairs[P]:
+    type(s: T.Any, tree: SplitTree[P]) -> T.List[WSP[P]]
+    case(_, Single(_)):
+        """
+        wellSeparatedPairs :: (Floating r, Ord r, Arity d, Arity (d + 1)) => r -> SplitTree d p r a -> [WSP d p r a]
+        """
+        return []
+    case(s, Divided(left, _, right)) = [
+        *wellSeparatedPairs(s, left),
+        *wellSeparatedPairs(s, right),
+        *_pairs(s, left, right),
+    ]
+
+
+__all__ = [
+    "areWellSeparated",
+    "Divided",
+    "fairSplitTree",
+    "groupOf",
+    "Single",
+    "SplitTree",
+    "wellSeparatedPairs",
+    "WSP",
+]

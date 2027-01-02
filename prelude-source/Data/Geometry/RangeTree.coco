@@ -1,0 +1,120 @@
+"""
+Data.Geometry.RangeTree: points, of any dimension, for finding those that are in a box.
+
+    points = [Point2(1, 1), Point2(2, 5), Point2(4, 2), Point2(6, 6)]
+    tree = createRangeTree(points)
+    search([ClosedRange(1, 4), ClosedRange(1, 4)], tree)
+    # [Point2(1, 1), Point2(4, 2)]
+    count([ClosedRange(1, 4), OpenRange(1, 6)], tree)
+    # 2
+
+With d dimensions, that takes time in O(log^d n), and the time to list what's found. Import
+this module qualified.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import firstWhere
+from prelude.Data.Range import isClosed, Range
+
+
+data RangeTree[P](
+    axis: int,
+    points: T.Tuple[P, ...],
+    below: T.Any,  # a tree of the same points by the next axis
+    left: T.Any,
+    right: T.Any,
+):
+    """
+    newtype RT i d v p r
+    -- points by one of their coordinates
+    """
+
+
+def _at(axis: int, p: T.Any) -> T.Any = coreOf(p)._coords()[axis]
+
+
+def _created[P](axis: int, dimensions: int, points: T.List[P]) -> RangeTree[P]:
+    """A tree of points that are in order by this axis."""
+    middle = len(points) // 2
+    isLast = axis + 1 == dimensions
+    halves = [] if isLast or len(points) < 2 else [points[:middle], points[middle:]]
+    left, right = [_created(axis, dimensions, half) for half in halves] or [None, None]
+    return RangeTree(
+        axis,
+        tuple(points),
+        None
+        if isLast
+        else _created(axis + 1, dimensions, sorted(points, key=_at$(axis + 1))),
+        left,
+        right,
+    )
+
+
+def createRangeTree[P](points: P$[]) -> RangeTree[P]? =
+    """
+    createRangeTree' :: (Ord r, RTMeasure v d p r) => [Point d r :+ p] -> Maybe (RT i d v p r)
+    """
+    _created(0, len(coreOf(given[0])._coords()), given) if given else None where:
+        given = sorted(points, key=_at$(0))
+
+
+def toAscList[P](tree: RangeTree[P]?) -> T.List[P] =
+    """
+    toAscList :: RT i d v p r -> [Point d r :+ p]
+    -- the points, by their first coordinate
+    """
+    list(tree.points) if tree is not None else []
+
+
+def _bounds(r: Range[T.Any], points: T.Any[], axis: int) -> (int; int):
+    """Where the points that are in a range start and end."""
+    low, high = r.lower.x, r.upper.x
+    return (
+        firstWhere(
+            p => _at(axis, p) >= low if isClosed(r.lower) else _at(axis, p) > low, points
+        ),
+        firstWhere(
+            p => _at(axis, p) > high if isClosed(r.upper) else _at(axis, p) >= high,
+            points,
+        ),
+    )
+
+
+def _found[P](ranges: Range[T.Any][], tree: RangeTree[P]) -> T.List[P][]:
+    """Parts of the tree's last dimension, which together are all of the points in the box."""
+    low, high = _bounds(ranges[tree.axis], tree.points, tree.axis)
+    return (
+        []
+        if low >= high
+        else [list(tree.points[low:high])]
+        if tree.below is None
+        else _found(ranges, tree.below)
+        if high - low == len(tree.points)
+        else [*_found(ranges, tree.left), *_found(ranges, tree.right)]
+    )
+
+
+def search[P](ranges: Range[T.Any]$[], tree: RangeTree[P]?) -> T.List[P] =
+    """
+    search :: (Ord r, Monoid (v (Point d r :+ p)), Query i d) => Vector d (Range r) -> RT i d v p r -> v (Point d r :+ p)
+    -- the points whose coordinates are each in their range
+    """
+    [] if tree is None else [p for part in _found(tuple(ranges), tree) for p in part]
+
+
+def \count(ranges: Range[T.Any]$[], tree: RangeTree[T.Any]?) -> int =
+    """
+    How many points search would find.
+    """
+    0 if tree is None else sum(map(len, _found(tuple(ranges), tree)))
+
+
+__all__ = [
+    "count",
+    "createRangeTree",
+    "RangeTree",
+    "search",
+    "toAscList",
+]

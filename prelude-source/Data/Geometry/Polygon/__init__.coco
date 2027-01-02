@@ -1,0 +1,44 @@
+"""
+Data.Geometry.Polygon: polygons, whose points are in counterclockwise order, and which can
+have holes.
+
+    square = fromPoints([Point2(0, 0), Point2(0, 4), Point2(4, 4), Point2(4, 0)])
+    area(square), centroid(square)
+    # (16, Point2(2, 2))
+    Point2(1, 1) `inPolygon` square
+    # Inside()
+    horizontalLine(1) `intersect` square
+    # [ClosedLineSegment(Point2(0, 1), Point2(4, 1))]
+    area(MultiPolygon(square, [fromPoints([Point2(1, 1), Point2(1, 2), Point2(2, 2)])]))
+    # Fraction(31, 2)
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.LinearProgramming.LP2DRIC import (
+    solveBoundedLinearProgram,
+)
+from prelude.Algorithms.Geometry.LinearProgramming.Types import LinearProgram
+from prelude.base.types import Maybe
+import prelude.Data.Geometry.Polygon.Core as _Core
+from prelude.Data.Geometry.HalfSpace import leftOf
+from prelude.Data.Geometry.Internal import supportingLine
+from prelude.Data.Geometry.Polygon.Core import *  # NOQA (re-exported)
+from prelude.Data.Geometry.Polygon.Core import outerBoundaryEdges, Polygon
+from prelude.Data.Geometry.Vector import Vector2
+
+
+def isStarShaped(polygon: Polygon[T.Any]) -> Maybe[T.Any] =
+    """
+    isStarShaped :: (MonadRandom m, Ord r, Fractional r) => SimplePolygon p r -> m (Maybe (Point 2 r))
+    -- somewhere that the whole polygon can be seen from, if there's any such place
+    """
+    solveBoundedLinearProgram(
+        LinearProgram(
+            Vector2(0, 0), map(supportingLine ..> leftOf, outerBoundaryEdges(polygon))
+        )
+    )
+
+
+__all__ = ["isStarShaped"]
+__all__.extend(_Core.__all__)  # NOQA (re-exported; pyright reads this form)

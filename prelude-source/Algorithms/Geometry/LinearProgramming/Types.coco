@@ -1,0 +1,36 @@
+"""
+Algorithms.Geometry.LinearProgramming.Types: linear programs, and what their solutions can be.
+"""
+
+import typing as T
+
+from prelude.Data.Geometry.HalfSpace import HalfSpace
+from prelude.Data.Geometry.Internal import HalfLine
+
+
+union LPSolution:
+    """
+    data LPSolution d r = NoSolution | Single !(Point d r) | UnBounded (HalfLine d r)
+    -- a point where the objective is the greatest, or if there's no limit to it, a half line
+    -- that it always gets greater along
+    """
+
+    data NoSolution()
+    data Single(solution: T.Any)
+    data UnBounded(direction: HalfLine[T.Any])
+
+
+data LinearProgram(objective: T.Any, constraints: HalfSpace$[]):
+    """
+    data LinearProgram d r = LinearProgram { _objective :: !(Vector d r), _constraints :: [HalfSpace d r] }
+    -- looks for the point in all of the half spaces that's the farthest in a direction
+    """
+
+
+__all__ = [
+    "LPSolution",
+    "NoSolution",
+    "Single",
+    "UnBounded",
+    "LinearProgram",
+]

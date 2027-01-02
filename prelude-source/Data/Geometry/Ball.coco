@@ -1,0 +1,250 @@
+"""
+Data.Geometry.Ball: disks and balls, and with Boundary around them, circles and spheres.
+
+    disk(Point2(0, 10), Point2(10, 0), Point2(-10, 0))
+    # Just(Ball(Point2(0, 0), 100))
+    horizontalLine(3) `intersect` Circle(Point2(0, 0), 25)
+    # (Point2(-4, 3), Point2(4, 3))
+
+Their radii are squared, so that they can be exact.
+"""
+
+import typing as T
+from fractions import Fraction
+from math import isqrt
+
+from prelude.base.num import sqrt
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Boundary import (
+    Boundary,
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Internal import (
+    Straight,
+    bisector,
+    dotted,
+    within,
+)
+from prelude.Data.Geometry.Point import (
+    Point,
+    origin,
+    point,
+    squaredEuclideanDist,
+)
+from prelude.Data.Geometry.Vector import quotient
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Intersection import NoIntersection, intersect
+
+
+data Ball[P](center: P, squaredRadius: T.Any):
+    """
+    data Ball d p r = Ball { _center :: Point d r :+ p, _squaredRadius :: r }
+    """
+
+    def __boundingPoints__(self) -> T.Any$[] = [
+        point(*(x + sign * r for x in coreOf(self.center)._coords())) for sign in (-1, 1)
+    ] where:
+        r = exactSqrt(self.squaredRadius)
+
+    def __closestTo__(self, q: T.Any) -> T.Any:
+        c = coreOf(self.center)
+        far = squaredEuclideanDist(c, q)
+        return (
+            q if far <= self.squaredRadius
+            else c + (q - c) * exactSqrt(quotient(self.squaredRadius, far))
+        )
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        (other if inClosedBall(other, self) else NoIntersection())
+        if other `isinstance` Point
+        else _inside(other, self)
+        if other `isinstance` Straight
+        else None
+    )
+
+    def __intersectBoundary__(self, other: T.Any) -> T.Any = (
+        (other if onBall(other, self) else NoIntersection())
+        if other `isinstance` Point
+        else _through(other, self)
+        if other `isinstance` Straight
+        else None
+    )
+
+
+Disk = Ball
+
+
+data Touching[P](point: P):
+    """
+    newtype Touching p = Touching p
+    -- the only point where a line and a circle meet, if the line doesn't go inside
+    """
+
+
+def Sphere(center: T.Any, squaredRadius: T.Any) -> Boundary[Ball[T.Any]] =
+    """
+    pattern Sphere :: Point d r :+ p -> r -> Sphere d p r
+    """
+    Boundary(Ball(center, squaredRadius))
+
+
+Circle = Sphere
+
+
+case def exactSqrt:
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` (int, Fraction)):
+        """
+        The square root of a number that isn't negative: exact, if it's a fraction too.
+        """
+        num, denom = isqrt(x.numerator), isqrt(x.denominator)
+        return (
+            quotient(num, denom)
+            if num * num == x.numerator and denom * denom == x.denominator
+            else sqrt(float(x))
+        )
+    case(x) = sqrt(x)
+
+
+def _crossings(x: T.Any, b: Ball[T.Any]) -> T.List[T.Any]:
+    """
+    Where the line that something is part of crosses a sphere, as multiples of its direction.
+    """
+    s = x.__span__()
+    u = s.anchor - coreOf(b.center)
+    a, half = dotted(s.direction, s.direction), dotted(s.direction, u)
+    under = half * half - a * (dotted(u, u) - b.squaredRadius)
+    if under < 0:
+        return []
+    root = exactSqrt(under)
+    return (
+        [quotient(-half, a)]
+        if under == 0
+        else [quotient(-half - root, a), quotient(-half + root, a)]
+    )
+
+
+def _inside(x: T.Any, b: Ball[T.Any]) -> T.Any:
+    found = _crossings(x, b)
+    return within(x, found[0], found[-1]) if found else NoIntersection()
+
+
+def _through(x: T.Any, b: Ball[T.Any]) -> T.Any:
+    s = x.__span__()
+    crossings = _crossings(x, b)
+    found = [s.at(t) for t in crossings if s.has(t)]
+    return (
+        NoIntersection()
+        if not found
+        else Touching(found[0])
+        if len(crossings) == 1
+        else found[0]
+        if len(found) == 1
+        else tuple(found)
+    )
+
+
+radius = lens((b => exactSqrt(b.squaredRadius)), (b, r) => Ball(b.center, r * r))
+
+
+def fromDiameter(p: T.Any, q: T.Any) -> Ball[T.Any] =
+    """
+    fromDiameter :: (Arity d, Fractional r) => Point d r -> Point d r -> Ball d () r
+    -- the smallest ball with two points
+    """
+    Ball(
+        point(
+            *(
+                quotient(x + y, 2)
+                for x, y in zip(coreOf(p)._coords(), coreOf(q)._coords())
+            )
+        ),
+        quotient(squaredEuclideanDist(p, q), 4),
+    )
+
+
+def fromCenterAndPoint(c: T.Any, p: T.Any) -> Ball[T.Any] =
+    """
+    fromCenterAndPoint :: (Arity d, Num r) => Point d r :+ p -> Point d r :+ p -> Ball d p r
+    """
+    Ball(c, squaredEuclideanDist(c, p))
+
+
+def unitBall(dimensions: int) -> Ball[T.Any] =
+    """
+    unitBall :: (Arity d, Num r) => Ball d () r
+    """
+    Ball(origin(dimensions), 1)
+
+
+def inBall(p: T.Any, b: Ball[T.Any]) -> PointLocationResult =
+    """
+    inBall :: (Arity d, Ord r, Num r) => Point d r -> Ball d p r -> PointLocationResult
+    """
+    (Inside() if far < 0 else Outside() if far > 0 else OnBoundary()) where:
+        far = squaredEuclideanDist(p, b.center) - b.squaredRadius
+
+
+def insideBall(p: T.Any, b: Ball[T.Any]) -> bool =
+    """
+    insideBall :: (Arity d, Ord r, Num r) => Point d r -> Ball d p r -> Bool
+    """
+    squaredEuclideanDist(p, b.center) < b.squaredRadius
+
+
+def inClosedBall(p: T.Any, b: Ball[T.Any]) -> bool =
+    """
+    inClosedBall :: (Arity d, Ord r, Num r) => Point d r -> Ball d p r -> Bool
+    """
+    squaredEuclideanDist(p, b.center) <= b.squaredRadius
+
+
+def onBall(p: T.Any, b: Ball[T.Any]) -> bool =
+    """
+    onBall :: (Arity d, Ord r, Num r) => Point d r -> Ball d p r -> Bool
+    """
+    squaredEuclideanDist(p, b.center) == b.squaredRadius
+
+
+def disk(p: T.Any, q: T.Any, r: T.Any) -> Maybe[Ball[T.Any]] =
+    """
+    disk :: (Ord r, Fractional r) => Point 2 r -> Point 2 r -> Point 2 r -> Maybe (Disk () r)
+    -- the disk with three points on its boundary, if they aren't on a line
+    """
+    (
+        Just(fromCenterAndPoint(center, p)) if center `isinstance` Point else nothing
+    ) where:
+        center = bisector(p, q) `intersect` bisector(q, r)
+
+
+def from3Points(p: T.Any, q: T.Any, r: T.Any) -> Boundary[Ball[T.Any]] =
+    """
+    from3Points :: Fractional r => Point 2 r :+ p -> Point 2 r :+ q -> Point 2 r :+ s -> Circle () r
+    -- the circle through three points
+    """
+    Boundary(fromJust(disk(p, q, r)))
+
+
+__all__ = [
+    "Ball",
+    "Circle",
+    "Disk",
+    "disk",
+    "exactSqrt",
+    "from3Points",
+    "fromCenterAndPoint",
+    "fromDiameter",
+    "inBall",
+    "inClosedBall",
+    "insideBall",
+    "onBall",
+    "radius",
+    "Sphere",
+    "Touching",
+    "unitBall",
+]

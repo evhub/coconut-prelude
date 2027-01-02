@@ -1,0 +1,84 @@
+"""
+Algorithms.Geometry.ConvexHull.JarvisMarch: convex hulls by looking for one point after
+another, which is fast if the hull has only a few.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import hullOf, sortedPoints
+from prelude.Data.Geometry.Point import squaredEuclideanDist, turn
+from prelude.Data.Geometry.Polygon.Convex import ConvexPolygon
+
+
+def steepestCcwFrom[P](p: T.Any, points: P$[]) -> P =
+    """
+    steepestCcwFrom :: (Ord r, Num r) => (Point 2 r :+ a) -> NonEmpty (Point 2 r :+ b) -> Point 2 r :+ b
+    -- of points that are to the right of one, or straight below, the one in the lowest
+    -- direction, and the farthest of those
+    """
+    _extreme(1, p, points)
+
+
+def steepestCwFrom[P](p: T.Any, points: P$[]) -> P =
+    """
+    steepestCwFrom :: (Ord r, Num r) => (Point 2 r :+ a) -> NonEmpty (Point 2 r :+ b) -> Point 2 r :+ b
+    -- the one in the highest direction
+    """
+    _extreme(-1, p, points)
+
+
+def _extreme(side: int, p: T.Any, points: T.Any$[]) -> T.Any = reduce(
+    _better$(side, p), points
+)
+
+
+def _better(side: int, p: T.Any, q: T.Any, r: T.Any) -> T.Any:
+    turned = side * turn(p, q, r)
+    return (
+        r
+        if turned < 0
+        or (turned == 0 and squaredEuclideanDist(p, r) > squaredEuclideanDist(p, q))
+        else q
+    )
+
+
+def _marched(
+    step: (T.Any, T.Any$[]) -> T.Any,
+    points: T.List[T.Any],
+) -> T.List[T.Any] = [*unfold(_next$(step, points), 0)] where:
+    places = {id(p): i for i, p in enumerate(points)}
+    _next = (find, ps, i) => (
+        None
+        if i is None
+        else (ps[i], places[id(find(ps[i], ps[i + 1 :]))] if i + 1 < len(ps) else None)
+    )
+
+
+def convexHull[P](points: P$[]) -> ConvexPolygon[P] =
+    """
+    convexHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> ConvexPolygon p r
+    """
+    hullOf(upperHull(points), lowerHull(points)[::-1])
+
+
+def upperHull[P](points: P$[]) -> T.List[P] =
+    """
+    upperHull :: (Num r, Ord r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    """
+    _marched(steepestCwFrom, sortedPoints(points))
+
+
+def lowerHull[P](points: P$[]) -> T.List[P] =
+    """
+    lowerHull :: (Num r, Ord r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    """
+    _marched(steepestCcwFrom, sortedPoints(points))
+
+
+__all__ = [
+    "convexHull",
+    "upperHull",
+    "lowerHull",
+    "steepestCcwFrom",
+    "steepestCwFrom",
+]

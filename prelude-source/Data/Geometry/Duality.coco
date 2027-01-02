@@ -1,0 +1,42 @@
+"""
+Data.Geometry.Duality: points as lines, and lines as points, so that one is above another
+just if their duals are the other way around.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Internal import Line, fromLinearFunction, toLinearFunction
+from prelude.Data.Geometry.Point import Point2
+from prelude.Data.Maybe import fromJust
+
+
+def dualLine(p: T.Any) -> Line[T.Any] =
+    """
+    dualLine :: Num r => Point 2 r -> Line 2 r
+    -- the line y = a * x - b, for the point (a, b)
+    """
+    fromLinearFunction(coreOf(p).x, -coreOf(p).y)
+
+
+def dualPoint(l: Line[T.Any]) -> Maybe[T.Any] =
+    """
+    dualPoint :: (Fractional r, Ord r) => Line 2 r -> Maybe (Point 2 r)
+    -- the opposite, for a line that isn't vertical
+    """
+    toLinearFunction(l).__fmap__(f => Point2(f[0], -f[1]))
+
+
+def dualPoint_(l: Line[T.Any]) -> T.Any =
+    """
+    dualPoint' :: (Fractional r, Ord r) => Line 2 r -> Point 2 r
+    """
+    fromJust(dualPoint(l))
+
+
+__all__ = [
+    "dualLine",
+    "dualPoint",
+    "dualPoint_",
+]

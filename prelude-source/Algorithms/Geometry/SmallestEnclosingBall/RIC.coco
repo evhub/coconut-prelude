@@ -1,0 +1,77 @@
+"""
+Algorithms.Geometry.SmallestEnclosingBall.RIC: the smallest disk around points, by adding one
+after another in an order that's as good as random.
+
+    smallestEnclosingDisk([Point2(0, 0), Point2(4, 0), Point2(2, 1)]).enclosingDisk
+    # Ball(Point2(2, 0), 4)
+"""
+
+import typing as T
+from random import Random
+
+from prelude.Algorithms.Geometry.SmallestEnclosingBall.Types import DiskResult
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Ball import disk, fromDiameter, inClosedBall
+from prelude.Data.Maybe import maybe
+
+
+def _around(p: T.Any, q: T.Any) -> DiskResult[T.Any] = DiskResult(
+    fromDiameter(p, q), (p, q)
+)
+
+
+def _including(
+    bigger: (T.Any, int) -> DiskResult[T.Any],
+    start: DiskResult[T.Any],
+    points: T.List[T.Any],
+) -> DiskResult[T.Any] =
+    """
+    The smallest disk around all of the points, from one around nothing but what's given, and
+    how to find one with a point on its boundary that's around those before it.
+    """
+    reduce(
+        (found, i) => (
+            found
+            if inClosedBall(points[i], found.enclosingDisk)
+            else bigger(points[i], i)
+        ),
+        range(len(points)),
+        start,
+    )
+
+
+def smallestEnclosingDisk[P](points: P$[]) -> DiskResult[P]:
+    """
+    smallestEnclosingDisk :: (Ord r, Fractional r, MonadRandom m) => [Point 2 r :+ p] -> m (DiskResult p r)
+    """
+    given = [*{coreOf(p): p for p in points}.values()]
+    if not given:
+        raise ValueError("smallestEnclosingDisk takes at least one point")
+    p, *ps = Random(len(given)).sample(given, len(given))
+    return _including((q, i) => _withPoint(q, [p, *ps[:i]]), _around(p, p), ps)
+
+
+def _withPoint(p: T.Any, points: T.List[T.Any]) -> DiskResult[T.Any] = _including(
+    (q, i) => _withPoints(p, q, points[:i]), _around(p, p), points
+)
+
+
+def _withPoints(
+    p: T.Any,
+    q: T.Any,
+    points: T.List[T.Any],
+) -> DiskResult[T.Any] = _including(
+    (r, _i) => maybe(
+        # Three points on a line: the disk around the farthest two of them.
+        max(_around(p, r), _around(q, r), key=.enclosingDisk.squaredRadius),
+        DiskResult$(?, (p, q, r)),
+        disk(p, q, r),
+    ),
+    _around(p, q),
+    points,
+)
+
+
+__all__ = [
+    "smallestEnclosingDisk",
+]

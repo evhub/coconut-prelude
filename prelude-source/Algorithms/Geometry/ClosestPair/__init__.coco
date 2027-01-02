@@ -1,0 +1,7 @@
+"""
+Algorithms.Geometry.ClosestPair: the two points that are the closest to each other.
+"""
+
+from prelude.Algorithms.Geometry.ClosestPair.DivideAndConquer import closestPair
+
+__all__ = ["closestPair"]

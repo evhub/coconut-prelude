@@ -1,0 +1,19 @@
+"""
+Algorithms.Geometry.SmallestEnclosingBall.Types: the smallest disks around points.
+"""
+
+import typing as T
+
+from prelude.Data.Geometry.Ball import Ball
+
+
+data DiskResult[P](enclosingDisk: Ball[T.Any], definingPoints: T.Tuple[P, ...]):
+    """
+    data DiskResult p r = DiskResult { _enclosingDisk :: Disk () r, _definingPoints :: TwoOrThree (Point 2 r :+ p) }
+    -- a disk, and two or three points on its boundary that it's the smallest disk around
+    """
+
+
+__all__ = [
+    "DiskResult",
+]

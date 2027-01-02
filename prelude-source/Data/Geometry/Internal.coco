@@ -1,0 +1,894 @@
+"""
+What prelude.Data.Geometry's lines, half lines, and line segments are made of: each is part
+of a line, from one multiple of its direction to another (a Span), so that what any two
+of them have in common, and what part of one is inside something convex, is only worked
+out once.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.num import sqrt
+from prelude.base.show import ShowS, showParen, showsPrec, showString
+from prelude.base.types import GT, Just, LT, EQ, Maybe, nothing, Ordering, compare
+from prelude.Data.Ext import coreOf, overCore
+from prelude.Data.Geometry.Point import (
+    Point,
+    Point2,
+    point,
+    squaredEuclideanDist,
+)
+from prelude.Data.Geometry.Vector import (
+    V2,
+    isScalarMultipleOf,
+    quotient,
+    scalarMultiple,
+    simplified,
+    vectorFromList,
+)
+from prelude.Data.Intersection import NoIntersection
+from prelude.Data.Range import Closed, EndPoint, Open, isClosed, isOpen
+
+
+_INFINITY = float("inf")
+
+
+data Span(
+    anchor: T.Any,
+    direction: T.Any,
+    low: T.Any = -_INFINITY,
+    high: T.Any = _INFINITY,
+    start: EndPoint[T.Any]? = None,
+    end: EndPoint[T.Any]? = None,
+):
+    """
+    The points anchor + t * direction, for low <= t <= high, which are infinite if that end
+    is. The start and the end are the points there, if they are known, and whether they
+    are part of it.
+    """
+
+    def at(self, t: T.Any) -> T.Any = _moved(self.anchor, self.direction, t)
+
+    def has(self, t: T.Any) -> bool = self.hasQuotient(t, 1)
+
+    def hasQuotient(self, num: T.Any, denom: T.Any) -> bool = (
+        self.low * denom <= num <= self.high * denom
+        and not (_isOpen(self.start) and self.low * denom == num)
+        and not (_isOpen(self.end) and self.high * denom == num)
+    )
+
+    """Whether t can be num / denom, for a positive denom."""
+
+
+def _isOpen(end: EndPoint[T.Any]?) -> bool = end is not None and isOpen(end)
+
+
+def _moved(p: T.Any, v: T.Any, t: T.Any) -> T.Any = point(
+    *(simplified(a + t * b) for a, b in zip(p._coords(), v._elements()))
+)
+
+
+def dotted(u: T.Any, v: T.Any) -> T.Any = sum(
+    a * b for a, b in zip(u._elements(), v._elements())
+)
+
+
+def spanOf(x: T.Any) -> Span? = x.__span__() if x `isinstance` Straight else None
+
+
+# What two of them have in common.
+
+
+def _solved(one: Span, two: Span) -> (T.Any; T.Any; T.Any)?:
+    """
+    The place where two lines meet, as multiples of their directions, both divided by the
+    last number, which is positive. None if they are parallel, or don't meet.
+    """
+    between = two.anchor - one.anchor
+    u, v = one.direction, two.direction
+    if len(u._elements()) == 2:
+        denom = u.x * v.y - u.y * v.x
+        sign = 1 if denom > 0 else -1
+        return (
+            None
+            if denom == 0
+            else (
+                sign * (between.x * v.y - between.y * v.x),
+                sign * (between.x * u.y - between.y * u.x),
+                sign * denom,
+            )
+        )
+    uu, uv, vv = dotted(u, u), dotted(u, v), dotted(v, v)
+    bu, bv = dotted(between, u), dotted(between, v)
+    gram = uu * vv - uv * uv
+    first = bu * vv - bv * uv
+    second = bu * uv - bv * uu
+    meets = gram != 0 and all(
+        a * gram + b * first == c * gram + d * second
+        for a, b, c, d in zip(
+            one.anchor._coords(), u._elements(), two.anchor._coords(), v._elements()
+        )
+    )
+    return (first, second, gram) if meets else None
+
+
+def common(one: T.Any, two: T.Any) -> T.Any:
+    """
+    What two parts of lines have in common: nothing, a point, or part of a line.
+    """
+    s, t = one.__span__(), two.__span__()
+    if s.direction `isScalarMultipleOf` t.direction:
+        return _commonOfParallel(one, two, s, t)
+    meeting = _solved(s, t)
+    return (
+        s.at(quotient(meeting[0], meeting[2]))
+        if meeting is not None
+        and s.hasQuotient(meeting[0], meeting[2])
+        and t.hasQuotient(meeting[1], meeting[2])
+        else NoIntersection()
+    )
+
+
+def meet(one: T.Any, two: T.Any) -> bool:
+    """
+    Whether two parts of lines have anything in common, without dividing.
+    """
+    s, t = one.__span__(), two.__span__()
+    if s.direction `isScalarMultipleOf` t.direction:
+        return not _commonOfParallel(one, two, s, t) `isinstance` NoIntersection
+    meeting = _solved(s, t)
+    return (
+        meeting is not None
+        and s.hasQuotient(meeting[0], meeting[2])
+        and t.hasQuotient(meeting[1], meeting[2])
+    )
+
+
+def _commonOfParallel(one: T.Any, two: T.Any, s: Span, t: Span) -> T.Any:
+    between = t.anchor - s.anchor
+    if not between `isScalarMultipleOf` s.direction:
+        return NoIntersection()
+    size = dotted(s.direction, s.direction)
+    if size == 0:
+        return _ifOn(s.anchor, two)
+    offset = quotient(dotted(between, s.direction), size)
+    factor = quotient(dotted(t.direction, s.direction), size)
+    a = (offset + factor * t.low, t.start)
+    b = (offset + factor * t.high, t.end)
+    low, high = (a, b) if factor > 0 else (b, a)
+    start = _later((s.low, s.start), low)
+    end = _earlier((s.high, s.end), high)
+    return (
+        one if start == (s.low, s.start) and end == (s.high, s.end)
+        else two if start == low and end == high
+        else partOf(s, start, end)
+    )
+
+
+type _End = (T.Any; EndPoint[T.Any]?)
+
+
+def _later(a: _End, b: _End) -> _End = (
+    b if (b[0], _isOpen(b[1])) > (a[0], _isOpen(a[1])) else a
+)
+
+
+def _earlier(a: _End, b: _End) -> _End = (
+    b if (b[0], not _isOpen(b[1])) < (a[0], not _isOpen(a[1])) else a
+)
+
+
+def partOf(s: Span, start: _End, end: _End) -> T.Any:
+    """
+    The part of a line between two multiples of its direction, as the type it is.
+    """
+    low, high = start[0], end[0]
+    first = start[1] ?? Closed(s.at(low)) if low != -_INFINITY else None
+    last = end[1] ?? Closed(s.at(high)) if high != _INFINITY else None
+    return (
+        NoIntersection()
+        if low > high or (low == high and (_isOpen(first) or _isOpen(last)))
+        else Line(s.anchor, s.direction)
+        if first is None and last is None
+        else HalfLine(coreOf(last.x), vectorFromList(-x for x in s.direction._elements()))
+        if first is None and last is not None
+        else HalfLine(coreOf(first.x), s.direction)
+        if last is None and first is not None
+        else coreOf(first.x)  # type: ignore[union-attr]
+        if low == high
+        else LineSegment(first, last)  # type: ignore[arg-type]
+    )
+
+
+def clippedTo(one: T.Any, sides: (T.Any; T.Any)$[]) -> T.Any:
+    """
+    The part of a part of a line that's in something closed and convex, which is described by
+    points on its sides, each with a vector from there to the inside.
+    """
+    s = one.__span__()
+    limits = [
+        (dotted(normal, s.direction), dotted(normal, s.anchor - p))
+        for p, normal in sides
+    ]
+    if any(slope == 0 and inside < 0 for slope, inside in limits):
+        return NoIntersection()
+    lows = [quotient(-inside, slope) for slope, inside in limits if slope > 0]
+    highs = [quotient(-inside, slope) for slope, inside in limits if slope < 0]
+    return within(
+        one, max(lows) if lows else -_INFINITY, min(highs) if highs else _INFINITY
+    )
+
+
+def within(one: T.Any, low: T.Any, high: T.Any) -> T.Any:
+    """
+    The part of a part of a line that's between two multiples of its direction.
+    """
+    s = one.__span__()
+    start = _later((s.low, s.start), (low, None))
+    end = _earlier((s.high, s.end), (high, None))
+    return (
+        one if start == (s.low, s.start) and end == (s.high, s.end)
+        else partOf(s, start, end)
+    )
+
+
+# The types.
+
+
+class Straight:
+    """
+    The base class of parts of lines.
+    """
+    __slots__ = ()
+
+    def __span__(self) -> Span:
+        raise NotImplementedError
+
+    def __supportingLine__(self) -> Line[T.Any] = Line(
+        self.__span__().anchor, self.__span__().direction
+    )
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        common(self, other)
+        if other `isinstance` Straight
+        else _ifOn(other, self)
+        if other `isinstance` Point
+        else None
+    )
+
+    def __closestTo__(self, q: T.Any) -> T.Any:
+        s = self.__span__()
+        t = quotient(dotted(q - s.anchor, s.direction), dotted(s.direction, s.direction))
+        return s.at(max(s.low, min(s.high, t)))
+
+    def __transformed__(self, func: T.Any -> T.Any) -> T.Any = self.__pmap__(func)  # type: ignore[attr-defined]
+
+
+def _ifOn(p: T.Any, part: T.Any) -> T.Any = p if isOn(p, part) else NoIntersection()
+
+
+def isOn(p: T.Any, part: T.Any) -> bool:
+    """
+    Whether a point is on part of a line.
+    """
+    s = part.__span__()
+    v, u = s.direction, coreOf(p) - s.anchor
+    return (not any(u._elements()) if not any(v._elements()) else (
+        u.x * v.y == u.y * v.x
+        if len(v._elements()) == 2
+        else isScalarMultipleOf(u, v)
+    ) and s.hasQuotient(dotted(u, v), dotted(v, v)))
+
+
+data Line[A](anchorPoint: Point[A], direction: T.Any) from Straight:
+    """
+    data Line d r = Line { _anchorPoint :: Point d r, _direction :: Vector d r }
+    -- a line, through a point and in a direction. Lines are equal if all of their points
+    -- are the same.
+    """
+
+    def __span__(self) -> Span = Span(self.anchorPoint, self.direction)
+
+    def __supportingLine__(self) -> Line[T.Any] = self
+
+    def __pmap__(self, func: T.Any -> T.Any) -> Line[T.Any] = lineThrough(
+        func(self.anchorPoint), func(_moved(self.anchorPoint, self.direction, 1))
+    )
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Line
+        and isScalarMultipleOf(self.direction, other.direction)
+        and isOn(self.anchorPoint, other)
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int:
+        v = self.direction._elements()
+        i = [j for j, x in enumerate(v) if x != 0][0]
+        start = _moved(
+            self.anchorPoint,
+            self.direction,
+            quotient(-self.anchorPoint._coords()[i], v[i]),
+        )
+        return hash((start, *(quotient(x, v[i]) for x in v)))
+
+
+data HalfLine[A](startPoint: Point[A], halfLineDirection: T.Any) from Straight:
+    """
+    data HalfLine d r = HalfLine { _startPoint :: Point d r, _halfLineDirection :: Vector d r }
+    """
+
+    def __span__(self) -> Span = Span(
+        self.startPoint, self.halfLineDirection, 0, _INFINITY, None, None
+    )
+
+    def __pmap__(self, func: T.Any -> T.Any) -> HalfLine[T.Any]:
+        start = func(self.startPoint)
+        return HalfLine(
+            start, func(_moved(self.startPoint, self.halfLineDirection, 1)) - start
+        )
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` HalfLine
+        and self.startPoint == other.startPoint
+        and isScalarMultipleOf(self.halfLineDirection, other.halfLineDirection)
+        and dotted(self.halfLineDirection, other.halfLineDirection) > 0
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash((HalfLine, self.startPoint))
+
+
+data LineSegment(startPoint: EndPoint[T.Any], endPoint: EndPoint[T.Any]) from Straight:
+    """
+    data LineSegment d p r = LineSegment (EndPoint (Point d r :+ p)) (EndPoint (Point d r :+ p))
+    -- a line segment, each of whose ends is part of it, or isn't
+    """
+
+    @property
+    def start(self) -> T.Any = self.startPoint.x
+
+    @property
+    def end(self) -> T.Any = self.endPoint.x
+
+    def __span__(self) -> Span:
+        start = coreOf(self.startPoint.x)
+        return Span(
+            start, coreOf(self.endPoint.x) - start, 0, 1, self.startPoint, self.endPoint
+        )
+
+    def __pmap__(self, func: T.Any -> T.Any) -> LineSegment = LineSegment(
+        self.startPoint.__fmap__(overCore$(func)),
+        self.endPoint.__fmap__(overCore$(func)),
+    )
+
+    def __boundingPoints__(self) -> T.Any$[] = [self.start, self.end]
+
+    def __showsPrec__(self, d: int) -> ShowS = showParen(
+        d > 10,
+        showString(name)
+        <.. showsPrec(11, start)
+        <.. showString(" ")
+        <.. showsPrec(11, end),
+    ) where:
+        kinds = (isOpen(self.startPoint), isOpen(self.endPoint))
+        name, start, end = (
+            ("ClosedLineSegment ", self.start, self.end)
+            if kinds == (False, False)
+            else ("OpenLineSegment ", self.start, self.end)
+            if kinds == (True, True)
+            else ("LineSegment ", self.startPoint, self.endPoint)
+        )
+
+    def __repr__(self) -> str = (
+        f"ClosedLineSegment({self.start!r}, {self.end!r})"
+        if isClosed(self.startPoint) and isClosed(self.endPoint)
+        else f"OpenLineSegment({self.start!r}, {self.end!r})"
+        if isOpen(self.startPoint) and isOpen(self.endPoint)
+        else f"LineSegment({self.startPoint!r}, {self.endPoint!r})"
+    )
+
+
+# Lines.
+
+
+def lineThrough(p: T.Any, q: T.Any) -> Line[T.Any] =
+    """
+    lineThrough :: (Num r, Arity d) => Point d r -> Point d r -> Line d r
+    """
+    Line(coreOf(p), coreOf(q) - coreOf(p))
+
+
+def verticalLine(x: T.Any) -> Line[T.Any] =
+    """
+    verticalLine :: Num r => r -> Line 2 r
+    -- the line of all points with an x
+    """
+    Line(Point2(x, 0), V2(0, 1))
+
+
+def horizontalLine(y: T.Any) -> Line[T.Any] =
+    """
+    horizontalLine :: Num r => r -> Line 2 r
+    """
+    Line(Point2(0, y), V2(1, 0))
+
+
+def perpendicularTo(l: Line[T.Any]) -> Line[T.Any] =
+    """
+    perpendicularTo :: Num r => Line 2 r -> Line 2 r
+    -- the line turned counterclockwise around its anchor
+    """
+    Line(l.anchorPoint, V2(-l.direction.y, l.direction.x))
+
+
+def isPerpendicularTo(v: T.Any, l: Line[T.Any]) -> bool =
+    """
+    isPerpendicularTo :: (Num r, Eq r) => Vector 2 r -> Line 2 r -> Bool
+    """
+    dotted(v, l.direction) == 0
+
+
+def isIdenticalTo(l: Line[T.Any], m: Line[T.Any]) -> bool =
+    """
+    isIdenticalTo :: (Eq r, Arity d) => Line d r -> Line d r -> Bool
+    -- whether lines have the same anchors and directions, too
+    """
+    (l.anchorPoint, l.direction) == (m.anchorPoint, m.direction)
+
+
+def isParallelTo(l: Line[T.Any], m: Line[T.Any]) -> bool =
+    """
+    isParallelTo :: (Eq r, Fractional r, Arity d) => Line d r -> Line d r -> Bool
+    """
+    isScalarMultipleOf(l.direction, m.direction)
+
+
+def onLine(p: T.Any, l: Line[T.Any]) -> bool =
+    """
+    onLine :: (Eq r, Fractional r, Arity d) => Point d r -> Line d r -> Bool
+    """
+    isOn(p, l)
+
+
+def pointAt(t: T.Any, l: Line[T.Any]) -> T.Any =
+    """
+    pointAt :: (Num r, Arity d) => r -> Line d r -> Point d r
+    -- the anchor plus that many times the direction
+    """
+    _moved(l.anchorPoint, l.direction, t)
+
+
+def toOffset(p: T.Any, l: Line[T.Any]) -> Maybe[T.Any] =
+    """
+    toOffset :: (Eq r, Fractional r, Arity d) => Point d r -> Line d r -> Maybe r
+    -- the opposite of pointAt, for a point on the line
+    """
+    scalarMultiple(coreOf(p) - l.anchorPoint, l.direction)
+
+
+def toOffset_(p: T.Any, l: Line[T.Any]) -> T.Any =
+    """
+    toOffset' :: (Eq r, Fractional r, Arity d) => Point d r -> Line d r -> r
+    -- for any point, the offset of the closest one on the line
+    """
+    quotient(
+        dotted(coreOf(p) - l.anchorPoint, l.direction), dotted(l.direction, l.direction)
+    )
+
+
+def supportingLine(x: T.Any) -> Line[T.Any] =
+    """
+    supportingLine :: HasSupportingLine t => t -> Line (Dimension t) (NumType t)
+    -- the line that a half line, a line segment, or a two-dimensional HyperPlane is on
+    """
+    x.__supportingLine__()
+
+
+def fromLinearFunction(a: T.Any, b: T.Any) -> Line[T.Any] =
+    """
+    fromLinearFunction :: Num r => r -> r -> Line 2 r
+    -- the line where y = a * x + b
+    """
+    Line(Point2(0, b), V2(1, a))
+
+
+def toLinearFunction(l: Line[T.Any]) -> Maybe[(T.Any; T.Any)] =
+    """
+    toLinearFunction :: (Fractional r, Ord r) => Line 2 r -> Maybe (r, r)
+    -- the a and b of y = a * x + b, if the line isn't vertical
+    """
+    (Just((a, simplified(l.anchorPoint.y - a * l.anchorPoint.x))) if l.direction.x != 0 else nothing) where:  # type: ignore[attr-defined]
+        a = quotient(l.direction.y, l.direction.x) if l.direction.x != 0 else 0
+
+
+@deriving(Ord, Read)
+union SideTest:
+    """
+    data SideTest = LeftSide | OnLine | RightSide
+    """
+    data LeftSide()
+    data OnLine()
+    data RightSide()
+
+
+@deriving(Ord, Read)
+union SideTestUpDown:
+    """
+    data SideTestUpDown = Below | On | Above
+    """
+    data Below()
+    data On()
+    data Above()
+
+
+def _sideOf(p: T.Any, l: Line[T.Any]) -> T.Any:
+    u = coreOf(p) - l.anchorPoint
+    return l.direction.x * u.y - l.direction.y * u.x
+
+
+def onSide(p: T.Any, l: Line[T.Any]) -> SideTest =
+    """
+    onSide :: (Ord r, Num r) => Point 2 r -> Line 2 r -> SideTest
+    -- which side a point is on, for someone looking in the line's direction
+    """
+    (LeftSide() if side > 0 else RightSide() if side < 0 else OnLine()) where:
+        side = _sideOf(p, l)
+
+
+def onSideUpDown(p: T.Any, x: T.Any) -> SideTestUpDown =
+    """
+    onSideUpDown :: (OnSideUpDownTest t, d ~ Dimension t, r ~ NumType t, Ord r, Num r) => Point d r -> t -> SideTestUpDown
+    -- whether a point is above a line, whatever its direction, or a plane (on the side that
+    -- its normal points to). What's to the right of a vertical line counts as above it
+    """
+    (Above() if side > 0 else Below() if side < 0 else On()) where:
+        side = (
+            x.__upDown__(coreOf(p)) if not x `isinstance` Line else _upDown(coreOf(p), x)
+        )
+
+
+def _upDown(p: T.Any, l: Line[T.Any]) -> T.Any = (
+    _sideOf(p, l)
+    if l.direction.x > 0 or (l.direction.x == 0 and l.direction.y < 0)
+    else -_sideOf(p, l)
+)
+
+
+def liesAbove(p: T.Any, l: Line[T.Any]) -> bool =
+    """
+    liesAbove :: (Ord r, Num r) => Point 2 r -> Line 2 r -> Bool
+    """
+    _upDown(coreOf(p), l) > 0
+
+
+def liesBelow(p: T.Any, l: Line[T.Any]) -> bool =
+    """
+    liesBelow :: (Ord r, Num r) => Point 2 r -> Line 2 r -> Bool
+    """
+    _upDown(coreOf(p), l) < 0
+
+
+def bisector(p: T.Any, q: T.Any) -> Line[T.Any] =
+    """
+    bisector :: Fractional r => Point 2 r -> Point 2 r -> Line 2 r
+    -- the line of the points that are as far from p as they are from q. Its left side is
+    -- p's side
+    """
+    Line(
+        Point2(quotient(a.x + b.x, 2), quotient(a.y + b.y, 2)), V2(a.y - b.y, b.x - a.x)
+    ) where:
+        a = coreOf(p)
+        b = coreOf(q)
+
+
+def cmpSlope(l: Line[T.Any], m: Line[T.Any]) -> Ordering =
+    """
+    cmpSlope :: (Num r, Ord r) => Line 2 r -> Line 2 r -> Ordering
+    -- which line is steeper, where vertical ones are the steepest
+    """
+    (LT() if side > 0 else GT() if side < 0 else EQ()) where:
+        u = _rightward(l.direction)
+        v = _rightward(m.direction)
+        side = u.x * v.y - u.y * v.x
+
+
+def _rightward(v: T.Any) -> T.Any = (
+    v if v.x > 0 or (v.x == 0 and v.y >= 0) else V2(-v.x, -v.y)
+)
+
+
+# Distances.
+
+
+def pointClosestTo(q: T.Any, x: T.Any) -> T.Any =
+    """
+    pointClosestTo :: HasSquaredEuclideanDistance g => Point (Dimension g) (NumType g) -> g -> Point (Dimension g) (NumType g)
+    -- the point of something that's closest to another point
+    """
+    x if coreOf(x) `isinstance` Point else x.__closestTo__(coreOf(q))
+
+
+def pointClosestToWithDistance(q: T.Any, x: T.Any) -> (T.Any; T.Any) =
+    """
+    pointClosestToWithDistance :: HasSquaredEuclideanDistance g => Point (Dimension g) (NumType g) -> g -> (Point (Dimension g) (NumType g), NumType g)
+    -- the closest point, and the square of the distance to it
+    """
+    (closest, squaredEuclideanDist(closest, q)) where:
+        closest = pointClosestTo(q, x)
+
+
+def squaredEuclideanDistTo(q: T.Any, x: T.Any) -> T.Any =
+    """
+    squaredEuclideanDistTo :: HasSquaredEuclideanDistance g => Point (Dimension g) (NumType g) -> g -> NumType g
+    """
+    squaredEuclideanDist(pointClosestTo(q, x), q)
+
+
+def sqDistanceTo(p: T.Any, l: Line[T.Any]) -> T.Any =
+    """
+    sqDistanceTo :: (Fractional r, Arity d) => Point d r -> Line d r -> r
+    """
+    squaredEuclideanDistTo(p, l)
+
+
+def sqDistanceToArg(p: T.Any, l: Line[T.Any]) -> (T.Any; T.Any) =
+    """
+    sqDistanceToArg :: (Fractional r, Arity d) => Point d r -> Line d r -> (r, Point d r)
+    """
+    (found[1], found[0]) where:
+        found = pointClosestToWithDistance(p, l)
+
+
+# Half lines.
+
+
+def onHalfLine(p: T.Any, h: HalfLine[T.Any]) -> bool =
+    """
+    onHalfLine :: (Ord r, Fractional r, Arity d) => Point d r -> HalfLine d r -> Bool
+    """
+    isOn(p, h)
+
+
+def toHalfLine(s: LineSegment) -> HalfLine[T.Any] =
+    """
+    toHalfLine :: (Num r, Arity d) => LineSegment d p r -> HalfLine d r
+    -- the half line that goes on past the end of a line segment
+    """
+    HalfLine(coreOf(s.start), coreOf(s.end) - coreOf(s.start))
+
+
+# Line segments.
+
+
+def ClosedLineSegment(p: T.Any, q: T.Any) -> LineSegment =
+    """
+    pattern ClosedLineSegment :: Point d r :+ p -> Point d r :+ p -> LineSegment d p r
+    """
+    LineSegment(Closed(p), Closed(q))
+
+
+def OpenLineSegment(p: T.Any, q: T.Any) -> LineSegment =
+    """
+    pattern OpenLineSegment :: Point d r :+ p -> Point d r :+ p -> LineSegment d p r
+    """
+    LineSegment(Open(p), Open(q))
+
+
+def validSegment(u: EndPoint[T.Any], v: EndPoint[T.Any]) -> Maybe[LineSegment] =
+    """
+    validSegment :: (Eq r, Arity d) => EndPoint (Point d r :+ p) -> EndPoint (Point d r :+ p) -> Maybe (LineSegment d p r)
+    -- a line segment, if its ends aren't the same
+    """
+    Just(LineSegment(u, v)) if coreOf(u.x) != coreOf(v.x) else nothing
+
+
+def toClosedSegment(s: LineSegment) -> LineSegment =
+    """
+    toClosedSegment :: LineSegment d p r -> LineSegment d p r
+    """
+    ClosedLineSegment(s.start, s.end)
+
+
+def toLineSegment(l: Line[T.Any]) -> LineSegment =
+    """
+    toLineSegment :: (Monoid p, Num r, Arity d) => Line d r -> LineSegment d p r
+    -- from a line's anchor, as long as its direction
+    """
+    ClosedLineSegment(l.anchorPoint, pointAt(1, l))
+
+
+def onSegment(p: T.Any, s: LineSegment) -> bool =
+    """
+    onSegment :: (Ord r, Fractional r, Arity d) => Point d r -> LineSegment d p r -> Bool
+    """
+    isOn(p, s)
+
+
+def orderedEndPoints(s: LineSegment) -> (T.Any; T.Any) =
+    """
+    orderedEndPoints :: Ord r => LineSegment 2 p r -> (Point 2 r :+ p, Point 2 r :+ p)
+    -- the end that's more to the left first, or the lower one
+    """
+    (s.start, s.end) if coreOf(s.start) <= coreOf(s.end) else (s.end, s.start)
+
+
+def segmentLength(s: LineSegment) -> T.Any =
+    """
+    segmentLength :: (Arity d, Floating r) => LineSegment d p r -> r
+    """
+    sqrt(sqSegmentLength(s))
+
+
+def sqSegmentLength(s: LineSegment) -> T.Any =
+    """
+    sqSegmentLength :: (Arity d, Num r) => LineSegment d p r -> r
+    """
+    squaredEuclideanDist(s.start, s.end)
+
+
+def sqDistanceToSeg(p: T.Any, s: LineSegment) -> T.Any =
+    """
+    sqDistanceToSeg :: (Arity d, Fractional r, Ord r) => Point d r -> LineSegment d p r -> r
+    """
+    squaredEuclideanDistTo(p, s)
+
+
+def sqDistanceToSegArg(p: T.Any, s: LineSegment) -> (T.Any; T.Any) =
+    """
+    sqDistanceToSegArg :: (Arity d, Fractional r, Ord r) => Point d r -> LineSegment d p r -> (r, Point d r)
+    -- the square of the distance to a line segment, and where it's closest, as if it were
+    -- closed
+    """
+    (found[1], found[0]) where:
+        found = pointClosestToWithDistance(p, s)
+
+
+def flipSegment(s: LineSegment) -> LineSegment =
+    """
+    flipSegment :: LineSegment d p r -> LineSegment d p r
+    -- the same one, in the other direction
+    """
+    LineSegment(s.endPoint, s.startPoint)
+
+
+def interpolate(t: T.Any, s: LineSegment) -> T.Any =
+    """
+    interpolate :: (Fractional r, Arity d) => r -> LineSegment d p r -> Point d r
+    -- the point that's a part of the way from the start to the end
+    """
+    s.__span__().at(t)
+
+
+def xCoordAt(y: T.Any, s: LineSegment) -> T.Any =
+    """
+    xCoordAt :: (Fractional r, Ord r) => r -> LineSegment 2 p r -> r
+    -- where a line segment is at some height; the right end of a horizontal one
+    """
+    (
+        max(p.x, q.x) if p.y == q.y
+        else simplified(p.x + quotient((y - p.y) * (q.x - p.x), q.y - p.y))
+    ) where:
+        p = coreOf(s.start)
+        q = coreOf(s.end)
+
+
+def yCoordAt(x: T.Any, s: LineSegment) -> T.Any =
+    """
+    yCoordAt :: (Fractional r, Ord r) => r -> LineSegment 2 p r -> r
+    -- how high a line segment is at an x; the upper end of a vertical one
+    """
+    (
+        max(p.y, q.y) if p.x == q.x
+        else simplified(p.y + quotient((x - p.x) * (q.y - p.y), q.x - p.x))
+    ) where:
+        p = coreOf(s.start)
+        q = coreOf(s.end)
+
+
+def ordAtY(y: T.Any, s: LineSegment, t: LineSegment) -> Ordering =
+    """
+    ordAtY :: (Fractional r, Ord r) => r -> LineSegment 2 p r -> LineSegment 2 p r -> Ordering
+    -- which of two line segments is further left at some height
+    """
+    compare(xCoordAt(y, s), xCoordAt(y, t))
+
+
+def ordAtX(x: T.Any, s: LineSegment, t: LineSegment) -> Ordering =
+    """
+    ordAtX :: (Fractional r, Ord r) => r -> LineSegment 2 p r -> LineSegment 2 p r -> Ordering
+    """
+    compare(yCoordAt(x, s), yCoordAt(x, t))
+
+
+def firstWhere[A](
+    isRight: A -> bool,
+    xs: A[],
+    low: int = 0,
+    high: int? = None,
+) -> int:
+    """
+    The position of the first element that something is true of, as it's then true of all the
+    ones after it too, or the length if there's none.
+    """
+    end = high ?? len(xs)
+    middle = (low + end) // 2
+    return (
+        low
+        if low >= end
+        else firstWhere(isRight, xs, low, middle)
+        if isRight(xs[middle])
+        else firstWhere(isRight, xs, middle + 1, end)
+    )
+
+
+__all__ = [
+    "Above",
+    "Below",
+    "bisector",
+    "clippedTo",
+    "ClosedLineSegment",
+    "cmpSlope",
+    "common",
+    "dotted",
+    "firstWhere",
+    "flipSegment",
+    "fromLinearFunction",
+    "HalfLine",
+    "horizontalLine",
+    "interpolate",
+    "isIdenticalTo",
+    "isOn",
+    "isParallelTo",
+    "isPerpendicularTo",
+    "LeftSide",
+    "liesAbove",
+    "liesBelow",
+    "Line",
+    "LineSegment",
+    "lineThrough",
+    "meet",
+    "On",
+    "onHalfLine",
+    "onLine",
+    "OnLine",
+    "onSegment",
+    "onSide",
+    "onSideUpDown",
+    "OpenLineSegment",
+    "ordAtX",
+    "ordAtY",
+    "orderedEndPoints",
+    "partOf",
+    "perpendicularTo",
+    "pointAt",
+    "pointClosestTo",
+    "pointClosestToWithDistance",
+    "RightSide",
+    "segmentLength",
+    "SideTest",
+    "SideTestUpDown",
+    "Span",
+    "spanOf",
+    "sqDistanceTo",
+    "sqDistanceToArg",
+    "sqDistanceToSeg",
+    "sqDistanceToSegArg",
+    "sqSegmentLength",
+    "squaredEuclideanDistTo",
+    "Straight",
+    "supportingLine",
+    "toClosedSegment",
+    "toHalfLine",
+    "toLinearFunction",
+    "toLineSegment",
+    "toOffset",
+    "toOffset_",
+    "validSegment",
+    "verticalLine",
+    "within",
+    "xCoordAt",
+    "yCoordAt",
+]

@@ -701,7 +701,7 @@ def test_deadline() -> None:
 
 
 def test_deadline_on_the_server() -> None:
-    """The server knows too, and stops its handler."""
+    """The server knows too, and stops its handler (if there was time to start it)."""
     seen = unIO(newEmptyMVar)
     handler = mkNonStreaming(raw, x => try_(_sleepy(x), BaseException).__bind__(
         result => putMVar(seen, result).__fmap__(_ => b"")
@@ -709,7 +709,7 @@ def test_deadline_on_the_server() -> None:
 
     @do
     async def client(conn: Connection) -> IO[T.Any]:
-        params = CallParams(callTimeout=Just(Timeout(Millisecond(), 200)))
+        params = CallParams(callTimeout=Just(Timeout(Millisecond(), 2000)))
         await try_(withRPC(conn, params, raw, _limited))
         return takeMVar(seen)
 

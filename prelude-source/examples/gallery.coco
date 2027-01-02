@@ -1,0 +1,237 @@
+"""
+Guards for an art gallery: corners of a building from which every spot can be seen
+(Data.Geometry and Algorithms.Geometry).
+
+    python -m prelude.examples.gallery corners.txt plan.svg
+
+Each line has a corner's x and y, in order around the building:
+
+    0 0
+    12 0
+    12 8
+
+A third of the corners is always enough: after dividing the building into triangles, their
+corners can be given three colors so that no triangle has two of the same, so that all of
+the corners with one of the colors see everything. Most of those often aren't necessary,
+which is found out by dividing the building by everything that limits what anybody sees.
+All of that is exact, as the coordinates are fractions.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Algorithms.Geometry.PolygonTriangulation import triangles
+from prelude.Algorithms.Geometry.VisibilityPolygon import visibilityPolygonFromVertex
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Box import Box, boundingBox, height, width
+from prelude.Data.Geometry.LineSegment import LineSegment
+from prelude.Data.Geometry.PlanarSubdivision import (
+    fromCrossingSegments,
+    internalFacePolygons,
+)
+from prelude.Data.Geometry.Point import Point2
+from prelude.Data.Geometry.Polygon import (
+    area,
+    fromPoints,
+    insidePolygon,
+    isSimple,
+    listEdges,
+    Polygon,
+    toPoints,
+)
+from prelude.Data.Geometry.Triangle import Triangle
+import prelude.Graphics.Svg as Svg
+from prelude.Graphics.Svg import operator <<-
+from prelude.System.Environment import getArgs, getProgName
+from prelude.System.Exit import die
+
+
+data Guard(place: Point2[T.Any], sees: Polygon[T.Any]):
+    """
+    A corner where somebody stands, and what they can see.
+    """
+
+
+def parse(text: str) -> Polygon[T.Any]?:
+    """The building, or None if the lines aren't the corners of one."""
+    rows = [[*map(_number, line.split())] for line in text.splitlines() if line.strip()]
+    if len(rows) < 3 or any(len(row) != 2 or None in row for row in rows):
+        return None
+    building = fromPoints([Point2(*row) for row in rows])
+    return building if isSimple(building) and area(building) > 0 else None
+
+
+def _number(word: str) -> Fraction? = safe_call(Fraction, word).result
+
+
+# Guards:
+
+
+case def colored:
+    """Gives each of the triangles' corners one of three colors."""
+    type(
+        parts: Triangle[T.Any][],
+        colors: T.Mapping[T.Any, int],
+    ) -> T.Mapping[T.Any, int]
+    case(==(), colors) = colors
+    case(parts, colors) = colored(
+        tuple(part for part in parts if part is not following),
+        {**colors, **dict(zip(new, missing))},
+    ) where:
+        # A triangle that's next to those that are done, which leaves one color for it.
+        following = max(parts, key=(part => sum(p in colors for p in part)))
+        new = [p for p in following if p not in colors]
+        missing = sorted({0, 1, 2} - {colors[p] for p in following if p in colors})
+
+
+def candidates(building: Polygon[T.Any]) -> T.List[Guard]:
+    """The corners with the color that the fewest of them have, by how much they see."""
+    colors = colored(tuple(triangles(building)), {})
+    groups = collectby(.[1], colors.items(), .[0])
+    corners = toPoints(building)
+    guards = [
+        Guard(p, visibilityPolygonFromVertex(building, corners.index(p)))
+        for p in min(groups.values(), key=len)
+    ]
+    return sorted(guards, key=(g => (-area(g.sees), g.place)))
+
+
+def spots(building: Polygon[T.Any], guards: Guard$[]) -> T.List[Point2[T.Any]] =
+    """
+    Somewhere in each part of the building that's all seen by the same guards.
+    """
+    [
+        a + ((b - a) + (c - a)) * Fraction(1, 3)
+        for _, part in internalFacePolygons(fromCrossingSegments(edges))
+        for corners in triangles(part.core)[:1]
+        for a, b, c in [map(coreOf, corners)]
+    ] where:
+        edges: T.List[LineSegment] = [
+            edge
+            for shape in [building, *(g.sees for g in guards)]
+            for edge in listEdges(shape)
+        ]
+
+
+def _without(places: T.List[T.Any], kept: T.List[Guard], g: Guard) -> T.List[Guard] = (
+    others
+    if all(any(p `insidePolygon` h.sees for h in others) for p in places)
+    else kept
+) where:
+    others = [h for h in kept if h != g]
+
+
+def necessary(building: Polygon[T.Any], guards: T.List[Guard]) -> T.List[Guard] =
+    """Leaves out guards that only see what others do, starting with who sees the least."""
+    reduce(_without$(spots(building, guards)), guards[::-1], guards)
+
+
+def placed(building: Polygon[T.Any]) -> T.List[Guard] =
+    """Guards who see all of a building together."""
+    necessary(building, candidates(building))
+
+
+# What's shown:
+
+
+def _written(x: T.Any) -> str = f"{float(x):g}"
+
+
+def report(building: Polygon[T.Any], guards: T.List[Guard]) -> str = "".join([
+    f"{len(guards)} of {len(toPoints(building))} corners see everything:\n\n",
+    *(
+        f"  ({_written(g.place.x)}, {_written(g.place.y)})"
+        + f" sees {float(area(g.sees) / area(building)):.0%}\n"
+        for g in guards
+    ),
+])
+
+
+def _shape(polygon: Polygon[T.Any], *attributes: Svg.Attribute) -> Svg.Element =
+    Svg.polygon_([
+        Svg.Points_ <<- " ".join(
+            f"{_written(p.x)},{_written(-p.y)}" for p in toPoints(polygon)
+        ),
+        *attributes,
+    ])
+
+
+_COLORS = ("#2a78d6", "#1baf7a", "#eda100", "#4a3aa7", "#e34948", "#eb6834")
+
+
+def drawing(building: Polygon[T.Any], guards: T.List[Guard]) -> Svg.Element:
+    """The building, what each guard sees, and where they are."""
+    box: Box = boundingBox(building)
+    size = max(width(box), height(box))
+    margin = size / 20
+    view = (
+        box.minPoint.x - margin,
+        -box.maxPoint.y - margin,
+        width(box) + 2 * margin,
+        height(box) + 2 * margin,
+    )
+    colors = [color for color, _ in zip(cycle(_COLORS), guards)]
+    return Svg.with_(
+        Svg.svg11_(
+            _shape(building, Svg.Fill_ <<- "#fcfcfb"),
+            *(
+                _shape(g.sees, Svg.Fill_ <<- color, Svg.Fill_opacity_ <<- 0.25)
+                for g, color in zip(guards, colors)
+            ),
+            _shape(
+                building,
+                Svg.Fill_ <<- "none",
+                Svg.Stroke_ <<- "#0b0b0b",
+                Svg.Stroke_width_ <<- _written(size / 150),
+            ),
+            *(
+                Svg.circle_([
+                    Svg.Cx_ <<- _written(g.place.x),
+                    Svg.Cy_ <<- _written(-g.place.y),
+                    Svg.R_ <<- _written(size / 60),
+                    Svg.Fill_ <<- color,
+                ])
+                for g, color in zip(guards, colors)
+            ),
+        ),
+        [Svg.ViewBox_ <<- " ".join(map(_written, view))],
+    )
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    name = await getProgName
+    path, to = await (
+        pure(args) if len(args) == 2 else die(f"usage: {name} corners.txt plan.svg")
+    )
+    building = parse(await readFile(path))
+    return _planned(building, to) if building is not None else (
+        die("each line has a corner's x and y, and the walls can't cross each other")
+    )
+
+
+@do
+async def _planned(building: Polygon[T.Any], path: str) -> IO[Unit]:
+    guards = placed(building)
+    await putStr(report(building, guards))
+    return Svg.renderToFile(path, drawing(building, guards))
+
+
+if __name__ == "__main__":
+    unIO(main())
+
+
+__all__ = [
+    "candidates",
+    "colored",
+    "drawing",
+    "Guard",
+    "main",
+    "necessary",
+    "parse",
+    "placed",
+    "report",
+    "spots",
+]

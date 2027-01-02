@@ -1,0 +1,11 @@
+"""
+Algorithms.Geometry.VisibilityPolygon: what can be seen from a point in a polygon.
+
+    hook = fromPoints(
+        [Point2(0, 0), Point2(4, 0), Point2(4, 4), Point2(2, 4), Point2(2, 2), Point2(0, 2)]
+    )
+    area(visibilityPolygon(Point2(1, 1), hook))
+    # 10
+"""
+
+from prelude.Algorithms.Geometry.VisibilityPolygon.Lee import *  # NOQA (re-exported)

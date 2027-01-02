@@ -1,0 +1,88 @@
+"""
+Data.Geometry.PrioritySearchTree: points, for finding those that are between two lines
+that go up, and above another one.
+
+    tree = createTree([Point2(1, 1), Point2(2, 5), Point2(4, 2), Point2(6, 6)])
+    queryRange(ClosedRange(1, 4), 2, tree) |> sorted
+    # [Point2(2, 5), Point2(4, 2)]
+
+That takes time in O(log n) and for each point that's found, as each part of the tree knows
+its highest point. Import this module qualified.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Range import inRange, Range
+
+
+data PrioritySearchTree[P](highest: P, split: T.Any, left: T.Any, right: T.Any):
+    """
+    newtype PrioritySearchTree p r
+    -- the highest one of some points, and the others: those whose x is at most that of the
+    -- split, and those that are to the right of it
+    """
+
+
+def createTree[P](points: P$[]) -> PrioritySearchTree[P]? =
+    """
+    createTree :: Ord r => NonEmpty (Point 2 r :+ p) -> PrioritySearchTree p r
+    """
+    _created(sorted(points, key=(p => coreOf(p).x)))
+
+
+def _created[P](points: T.List[P]) -> PrioritySearchTree[P]?:
+    """A tree of points that are in order from left to right."""
+    if not points:
+        return None
+    k = max(range(len(points)), key=(i => coreOf(points[i]).y))
+    others = [*points[:k], *points[k + 1 :]]
+    split = coreOf((others or points)[(len(others) - 1) // 2 if others else 0]).x
+    n = len([*takewhile(p => coreOf(p).x <= split, others)])
+    return PrioritySearchTree(
+        points[k], split, _created(others[:n]), _created(others[n:])
+    )
+
+
+def insert[P](p: P, tree: PrioritySearchTree[P]?) -> PrioritySearchTree[P]:
+    """
+    insert :: Ord r => (Point 2 r :+ p) -> PrioritySearchTree p r -> PrioritySearchTree p r
+    """
+    if tree is None:
+        return PrioritySearchTree(p, coreOf(p).x, None, None)
+    high, low = (
+        (p, tree.highest) if coreOf(p).y > coreOf(tree.highest).y else (tree.highest, p)
+    )
+    return (
+        tree._replace(highest=high, left=insert(low, tree.left))
+        if coreOf(low).x <= tree.split
+        else tree._replace(highest=high, right=insert(low, tree.right))
+    )
+
+
+def queryRange[P](
+    xs: Range[T.Any],
+    y: T.Any,
+    tree: PrioritySearchTree[P]?,
+) -> T.List[P] =
+    """
+    queryRange :: Ord r => (Range r, r) -> PrioritySearchTree p r -> [Point 2 r :+ p]
+    -- the points whose x is in a range, and whose y is at least some number
+    """
+    (
+        []
+        if tree is None or coreOf(tree.highest).y < y
+        else [
+            *([tree.highest] if coreOf(tree.highest).x `inRange` xs else []),
+            *(queryRange(xs, y, tree.left) if xs.lower.x <= tree.split else []),
+            *(queryRange(xs, y, tree.right) if xs.upper.x > tree.split else []),
+        ]
+    )
+
+
+__all__ = [
+    "createTree",
+    "insert",
+    "PrioritySearchTree",
+    "queryRange",
+]

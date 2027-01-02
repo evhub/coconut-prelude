@@ -1,0 +1,85 @@
+"""
+Algorithms.Geometry.SSSP.Naive: the shortest paths in a polygon, by looking for all pairs of
+its vertices that can see each other, and then for the shortest paths along those.
+"""
+
+import typing as T
+from math import sqrt
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Boundary import Outside
+from prelude.Data.Geometry.Point import squaredEuclideanDist, turn
+from prelude.Data.Geometry.Polygon.Core import inPolygon, Polygon, toPoints
+from prelude.Data.Geometry.Vector import quotient
+
+
+def _sees(polygon: Polygon[T.Any], p: T.Any, q: T.Any) -> bool:
+    """Whether the line between two vertices is in the polygon, and touches no others."""
+    ring = [coreOf(r) for r in toPoints(polygon)]
+    blocked = any(
+        turn(p, q, a) * turn(p, q, b) < 0 and turn(a, b, p) * turn(a, b, q) < 0
+        for a, b in zip(ring, [*ring[1:], ring[0]])
+    )
+    touched = any(
+        turn(p, q, r) == 0 and min(p, q) < r < max(p, q) for r in ring
+    )
+    return not blocked and not touched and inPolygon(
+        p + (q - p) * quotient(1, 2), polygon
+    ) != Outside()
+
+
+def visibleEdges(polygon: Polygon[T.Any]) -> T.List[(int; int; float)]:
+    """
+    visibleEdges :: (Real r, Fractional r) => SimplePolygon p r -> [(Int, Int, Double)]
+    -- the pairs of vertices that see each other, and how far apart they are
+    """
+    ring = [coreOf(p) for p in toPoints(polygon)]
+    return [
+        (i, j, sqrt(squaredEuclideanDist(p, q)))
+        for i, p in enumerate(ring)
+        for j, q in enumerate(ring)
+        if i < j and _sees(polygon, p, q)
+    ]
+
+
+def _nearer(
+    near: T.Mapping[int, T.List[(int; float)]],
+    known: T.Mapping[int, (float; int)],
+    todo: T.Mapping[int, (float; int)],
+) -> T.Mapping[int, (float; int)]:
+    """Dijkstra's algorithm."""
+    if not todo:
+        return known
+    i = min(todo, key=(k => todo[k]))
+    dist = todo[i][0]
+    better = {
+        j: (dist + d, i)
+        for j, d in near.get(i, [])
+        if j not in known and j != i and (j not in todo or dist + d < todo[j][0])
+    }
+    return _nearer(
+        near,
+        {**known, i: todo[i]},
+        {j: x for j, x in {**todo, **better}.items() if j != i},
+    )
+
+
+def sssp(polygon: Polygon[T.Any]) -> T.List[int]:
+    """
+    sssp :: (Real r, Fractional r) => SimplePolygon p r -> SSSP
+    -- for each vertex, the one before it on the shortest path from the first one
+    """
+    pairs = visibleEdges(polygon)
+    near = collectby(
+        .[0],
+        [pair for i, j, d in pairs for pair in ((i, (j, d)), (j, (i, d)))],
+        .[1],
+    )
+    found = _nearer(near, {}, {0: (0.0, 0)})
+    return [found[i][1] for i in range(len(found))]
+
+
+__all__ = [
+    "sssp",
+    "visibleEdges",
+]

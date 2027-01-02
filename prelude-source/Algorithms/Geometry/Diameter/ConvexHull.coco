@@ -1,0 +1,40 @@
+"""
+Algorithms.Geometry.Diameter.ConvexHull: the farthest two of some points, which are always
+among those of their convex hull.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import convexHull
+from prelude.Algorithms.Geometry.Diameter.Naive import (
+    diameter as _diameter,
+    diametralPair as _naive,
+)
+from prelude.base.types import Just, Maybe
+from prelude.Data.Geometry.Polygon.Convex import diametralPair as _ofPolygon
+from prelude.Data.Maybe import maybe
+
+
+def diametralPair[P](points: P$[]) -> Maybe[(P; P)]:
+    """
+    diametralPair :: (Ord r, Num r) => [Point 2 r :+ p] -> Maybe (Point 2 r :+ p, Point 2 r :+ p)
+    """
+    given: T.Any = tuple(points)
+    if len(given) < 2:
+        return _naive(given)
+    hull: T.Any = convexHull(given)
+    corners = hull.simplePolygon._rings()[0]
+    return Just(_ofPolygon(hull)) if len(corners) > 2 else _naive([*corners, corners[0]])
+
+
+def diameter(points: T.Any$[]) -> T.Any =
+    """
+    diameter :: (Ord r, Floating r) => [Point 2 r :+ p] -> r
+    """
+    maybe(0, _diameter, diametralPair(points))
+
+
+__all__ = [
+    "diametralPair",
+    "diameter",
+]

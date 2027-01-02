@@ -1,0 +1,104 @@
+"""
+Data.Geometry.HalfSpace: everything on one side of a hyperplane.
+
+    horizontalLine(2) `intersect` leftOf(verticalLine(5))
+    # HalfLine(Point2(5, 2), V2(-1, 0))
+    Point2(0, 0) `inHalfSpace` above(horizontalLine(0))
+    # OnBoundary()
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.HyperPlane import HyperPlane, asHyperPlane
+from prelude.Data.Geometry.Internal import Line, Straight, clippedTo
+from prelude.Data.Geometry.Point import Point, pmap
+from prelude.Data.Geometry.Vector import V2
+from prelude.Data.Intersection import NoIntersection
+
+
+data HalfSpace(boundingPlane: HyperPlane[T.Any]):
+    """
+    newtype HalfSpace d r = HalfSpace { _boundingPlane :: HyperPlane d r }
+    -- what's on the side of a hyperplane that its normal vector points to, and the
+    -- hyperplane itself
+    """
+
+    def sides(self) -> T.List[(T.Any; T.Any)] = [
+        (self.boundingPlane.inPlane, self.boundingPlane.normalVec)
+    ]
+
+    def __pmap__(self, func: T.Any -> T.Any) -> HalfSpace = HalfSpace(
+        pmap(func, self.boundingPlane)
+    )
+
+    def __intersect__(self, other: T.Any) -> T.Any = (
+        (other if self.boundingPlane.__upDown__(other) >= 0 else NoIntersection())
+        if other `isinstance` Point
+        else clippedTo(other, self.sides())
+        if other `isinstance` Straight
+        else None
+    )
+
+
+HalfPlane = HalfSpace
+
+
+def leftOf(l: Line[T.Any]) -> HalfSpace =
+    """
+    leftOf :: Num r => Line 2 r -> HalfPlane r
+    -- what's to the left for someone looking in the line's direction
+    """
+    HalfSpace(asHyperPlane(l))
+
+
+def rightOf(l: Line[T.Any]) -> HalfSpace =
+    """
+    rightOf :: Num r => Line 2 r -> HalfPlane r
+    """
+    HalfSpace(HyperPlane(l.anchorPoint, V2(l.direction.y, -l.direction.x)))
+
+
+def _pointsRight(l: Line[T.Any]) -> bool = l.direction.x > 0 or (
+    l.direction.x == 0 and l.direction.y < 0
+)
+
+
+def above(l: Line[T.Any]) -> HalfSpace =
+    """
+    above :: Num r => Line 2 r -> HalfPlane r
+    -- or what's to the right of a vertical line
+    """
+    leftOf(l) if _pointsRight(l) else rightOf(l)
+
+
+def below(l: Line[T.Any]) -> HalfSpace =
+    """
+    below :: Num r => Line 2 r -> HalfPlane r
+    """
+    rightOf(l) if _pointsRight(l) else leftOf(l)
+
+
+def inHalfSpace(p: T.Any, h: HalfSpace) -> PointLocationResult =
+    """
+    inHalfSpace :: (Num r, Ord r, Arity d) => Point d r -> HalfSpace d r -> PointLocationResult
+    """
+    (Inside() if height > 0 else Outside() if height < 0 else OnBoundary()) where:
+        height = h.boundingPlane.__upDown__(coreOf(p))
+
+
+__all__ = [
+    "above",
+    "below",
+    "HalfPlane",
+    "HalfSpace",
+    "inHalfSpace",
+    "leftOf",
+    "rightOf",
+]

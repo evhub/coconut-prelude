@@ -1,0 +1,87 @@
+"""
+Algorithms.Geometry.EuclideanMST: the shortest way to connect points by lines between them.
+
+    drawTree(euclideanMST([Point2(0, 0), Point2(1, 1), Point2(5, 0)]) |> fmap$(show))
+    # Point2 0 0
+    # |
+    # `- Point2 1 1
+    #    |
+    #    `- Point2 5 0
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.DelaunayTriangulation.DivideAndConquer import (
+    delaunayTriangulation,
+)
+from prelude.Algorithms.Geometry.DelaunayTriangulation.Types import edgesAsVertices
+from prelude.base.inttree import Tree as Inttree, insert, lookup
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+from prelude.Data.Tree import Tree, unfoldTree
+
+
+def euclideanMST[P](points: P$[]) -> Tree[P] =
+    """
+    euclideanMST :: (Ord r, Fractional r) => NonEmpty (Point 2 r :+ p) -> Tree (Point 2 r :+ p)
+    -- from the leftmost point. All of its edges are in the Delaunay triangulation
+    """
+    unfoldTree(_grown, (0, None)) where:
+        t = delaunayTriangulation(points)
+        ps = t.positions
+        near = collectby(
+            .[0],
+            [
+                edge
+                for i, j in _spanning(
+                    sorted(
+                        edgesAsVertices(t),
+                        key=(ij => squaredEuclideanDist(ps[ij[0]], ps[ij[1]])),
+                    ),
+                )
+                for edge in ((i, j), (j, i))
+            ],
+            .[1],
+        )
+        _grown = (at) => (
+            ps[at[0]],
+            [(j, at[0]) for j in near.get(at[0], []) if j != at[1]],
+        )
+
+
+data _Groups(parents: Inttree, sizes: Inttree):
+    """
+    Which points are connected: each one's parent in a tree of those that are, and how many
+    there are in a root's.
+    """
+
+    def root(self, i: int) -> int:
+        parent = lookup(i, self.parents, i)
+        return i if parent == i else self.root(parent)
+
+    def join(self, a: int, b: int) -> _Groups:
+        """Puts the smaller of the trees with these roots under the other."""
+        x, y = lookup(a, self.sizes, 1), lookup(b, self.sizes, 1)
+        small, large = (a, b) if x < y else (b, a)
+        return _Groups(
+            insert(small, large, self.parents), insert(large, x + y, self.sizes)
+        )
+
+
+def _spanning(edges: T.List[(int; int)]) -> T.List[(int; int)] =
+    """Kruskal's algorithm: the edges that connect what wasn't connected by shorter ones."""
+    [
+        edge
+        for edge, before, after in zip(edges, steps, steps[1:])
+        if before is not after
+    ] where:
+        steps = [*scan(_connected, edges, _Groups(None, None))]
+
+
+def _connected(groups: _Groups, edge: (int; int)) -> _Groups:
+    a, b = map(groups.root, edge)
+    return groups if a == b else groups.join(a, b)
+
+
+__all__ = [
+    "euclideanMST",
+]

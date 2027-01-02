@@ -1,0 +1,732 @@
+"""
+Data.Geometry.Polygon.Core: polygons, with or without holes, and what can be asked about
+them.
+"""
+
+import typing as T
+from functools import cmp_to_key
+
+from prelude.base.enum import fromEnum
+from prelude.base.types import Just, Maybe, Ordering, compare, nothing
+from prelude.Data.Ext import Ext, coreOf, overCore
+from prelude.Data.Geometry.Boundary import (
+    Inside,
+    OnBoundary,
+    Outside,
+    PointLocationResult,
+)
+from prelude.Data.Geometry.Internal import (
+    ClosedLineSegment,
+    LineSegment,
+    Span,
+    Straight,
+    dotted,
+    pointClosestTo,
+)
+from prelude.Data.Geometry.Point import Point, point, squaredEuclideanDist, turn
+from prelude.Data.Geometry.Triangle import Triangle, onTriangle
+from prelude.Data.Geometry.Vector import quotient
+from prelude.Data.Intersection import NoIntersection
+from prelude.Data.Range import Closed, Open
+
+
+union Polygon[P]:
+    """
+    data Polygon (t :: PolygonType) p r
+      = SimplePolygon (Vertices (Point 2 r :+ p))
+      | MultiPolygon (SimplePolygon p r) [SimplePolygon p r]
+    -- a polygon, with the points of its outer boundary in counterclockwise order, and maybe
+    -- with holes, whose points are in clockwise order. Two are equal even if they start at
+    -- different points
+    """
+
+    data SimplePolygon(vertices: T.Tuple[P, ...]):
+        def __new__(cls, vertices: P$[]) -> Polygon[P] = makedata(cls, tuple(vertices))  # type: ignore
+
+    data MultiPolygon(outer: Polygon[P], holes: T.Tuple[Polygon[P], ...]):
+        def __new__(cls, outer: Polygon[P], holes: Polygon[P]$[]) -> Polygon[P] = (
+            makedata(cls, outer, tuple(holes))  # type: ignore
+        )
+
+    with:
+        case def _rings:
+            """The points of the outer boundary, and of each hole."""
+            type(self) -> T.Tuple[P, ...][]
+            case(SimplePolygon(ps)) = [ps]
+            case(MultiPolygon(outer, holes)) = [
+                ring for part in (outer, *holes) for ring in part._rings()
+            ]
+
+        def edges(self) -> T.List[LineSegment] = [
+            LineSegment(Closed(p), Open(q))
+            for ring in self._rings()
+            for p, q in _around(ring)
+        ]
+
+        def _sides(self) -> T.List[(T.Any; T.Any)] = [
+            (coreOf(p), coreOf(q)) for ring in self._rings() for p, q in _around(ring)
+        ]
+
+        case def __pmap__:
+            type(self, func: T.Any -> T.Any) -> Polygon[T.Any]
+            case(SimplePolygon(ps), func) = SimplePolygon(overCore(func, p) for p in ps)
+            case(MultiPolygon(outer, holes), func) = MultiPolygon(
+                outer.__pmap__(func), (h.__pmap__(func) for h in holes)
+            )
+
+        def __boundingPoints__(self) -> T.Any$[] = self._rings()[0]
+
+        def __closestTo__(self, q: T.Any) -> T.Any = (
+            q if inPolygon(q, self) != Outside() else self.__closestOnBoundary__(q)
+        )
+
+        def __closestOnBoundary__(self, q: T.Any) -> T.Any = min(
+            (pointClosestTo(q, ClosedLineSegment(a, b)) for a, b in self._sides()),
+            key=squaredEuclideanDist$(q),
+        )
+
+        def __intersect__(self, other: T.Any) -> T.Any = (
+            (other if inPolygon(other, self) != Outside() else NoIntersection())
+            if other `isinstance` Point
+            else _parts(other, self, (p => inPolygon(p, self) != Outside()))
+            if other `isinstance` Straight
+            else None
+        )
+
+        def __intersectBoundary__(self, other: T.Any) -> T.Any = (
+            (other if onBoundary(other, self) else NoIntersection())
+            if other `isinstance` Point
+            else _parts(other, self, (p => onBoundary(p, self)))
+            if other `isinstance` Straight
+            else None
+        )
+
+        def __eq__(self, other: object) -> bool = (
+            other `isinstance` (SimplePolygon, MultiPolygon)
+            and len(self._rings()) == len(other._rings())
+            and all(map(_isShiftOf, self._rings(), other._rings()))
+        )
+
+        def __ne__(self, other: object) -> bool = not self == other
+
+        def __hash__(self) -> int = (
+            self._rings()
+            |> map$(frozenset)
+            |> tuple
+            |> hash
+        )
+
+
+def _around[X](xs: X[]) -> T.List[(X; X)] = [
+    (xs[i], xs[(i + 1) % len(xs)]) for i in range(len(xs))
+]
+
+
+def _isShiftOf(
+    xs: T.Tuple[T.Any, ...],
+    ys: T.Tuple[T.Any, ...],
+) -> bool = len(xs) == len(
+    ys
+) and (
+    not xs or any(ys[i] == xs[0] and ys[i:] + ys[:i] == xs for i in range(len(ys)))
+)
+
+
+def _parts(x: T.Any, polygon: Polygon[T.Any], isIn: T.Any -> bool) -> T.List[T.Any]:
+    """
+    The points and line segments that something straight and a polygon (or its boundary) have
+    in common, in the direction of what's straight.
+    """
+    s = x.__span__()
+    line = Span(s.anchor, s.direction)
+    whole = dotted(s.direction, s.direction)
+    ends = [end for end in (s.low, s.high) if abs(end) != float("inf")]
+    times = sorted(
+        {
+            *ends,
+            *(
+                t
+                for a, b in polygon._sides()
+                for t in _times(line, a, b, whole)
+                if s.low <= t <= s.high
+            ),
+        }
+    )
+    return _joined(
+        line,
+        [(t, isIn(line.at(t)) and s.has(t)) for t in times],
+        [isIn(line.at(quotient(t + u, 2))) for t, u in zip(times, times[1:])],
+    )
+
+
+def _times(line: Span, a: T.Any, b: T.Any, whole: T.Any) -> T.List[T.Any]:
+    """Where a line meets a closed line segment, as multiples of its direction."""
+    from_, to = (
+        line.direction.x * (p.y - line.anchor.y) - line.direction.y * (
+            p.x - line.anchor.x
+        )
+        for p in (a, b)
+    )
+    along = p => quotient(dotted(line.direction, p - line.anchor), whole)
+    return (
+        [along(a), along(b)]
+        if from_ == 0 == to
+        else [along(a + (b - a) * quotient(from_, from_ - to))]
+        if min(from_, to) <= 0 <= max(from_, to)
+        else []
+    )
+
+
+case def _joined:
+    type(
+        line: Span,
+        places: T.List[(T.Any; bool)],
+        between: T.List[bool],
+    ) -> T.List[T.Any]
+    case(_, [], _) = []
+    case(line, [(t, isIn)] + rest, between):
+        size = len([*takewhile(ident, between)])
+        if size == 0:
+            return [*([line.at(t)] if isIn else []), *_joined(line, rest, between[1:])]
+        # Points between parts that are in the polygon can only be missing at the ends.
+        last, lastIn = rest[size - 1]
+        return [
+            LineSegment(
+                (Closed if isIn else Open)(line.at(t)),
+                (Closed if lastIn else Open)(line.at(last)),
+            ),
+            *_joined(line, rest[size:], between[size + 1 :]),
+        ]
+
+
+# Making polygons
+
+
+def unsafeFromPoints[P](points: P$[]) -> Polygon[P] =
+    """
+    unsafeFromPoints :: [Point 2 r :+ p] -> SimplePolygon p r
+    -- a polygon from points that are already in counterclockwise order, which isn't checked
+    """
+    SimplePolygon(points)
+
+
+def fromPoints[P](points: P$[]) -> Polygon[P]:
+    """
+    fromPoints :: (Eq r, Num r) => [Point 2 r :+ p] -> SimplePolygon p r
+    -- a polygon from at least three points in either order, whose edges mustn't cross
+    """
+    polygon = SimplePolygon(points)
+    if size(polygon) < 3:
+        raise ValueError("a polygon has at least three points")
+    return toCounterClockWiseOrder(polygon)
+
+
+def simpleFromPoints[P](points: P$[]) -> Polygon[P]:
+    """
+    simpleFromPoints :: (Ord r, Fractional r) => [Point 2 r :+ p] -> SimplePolygon p r
+    -- the same, but an error if any edges do cross
+    """
+    polygon = fromPoints(points)
+    if not isSimple(polygon):
+        raise ValueError("the polygon's edges cross")
+    return polygon
+
+
+def isSimple(polygon: Polygon[T.Any]) -> bool =
+    """
+    isSimple :: (Ord r, Fractional r) => Polygon p t r -> Bool
+    -- whether no edges meet, apart from those next to each other at their common point
+    """
+    not hasIntersections(polygon.edges()) where:
+        from prelude.Algorithms.Geometry.LineSegmentIntersection import hasIntersections
+
+
+# Looking at them
+
+
+def toPoints[P](polygon: Polygon[P]) -> T.List[P] =
+    """
+    toPoints :: Polygon t p r -> [Point 2 r :+ p]
+    -- those of the outer boundary
+    """
+    list(polygon._rings()[0])
+
+
+def toVector[P](polygon: Polygon[P]) -> T.Tuple[P, ...] =
+    """
+    toVector :: Polygon t p r -> Vector (Point 2 r :+ p)
+    """
+    polygon._rings()[0]
+
+
+def polygonVertices[P](polygon: Polygon[P]) -> T.List[P] =
+    """
+    polygonVertices :: Polygon t p r -> NonEmpty (Point 2 r :+ p)
+    -- also those of its holes
+    """
+    [p for ring in polygon._rings() for p in ring]
+
+
+def size(polygon: Polygon[T.Any]) -> int =
+    """
+    size :: Polygon t p r -> Int
+    -- the number of points, including those of holes
+    """
+    sum(map(len, polygon._rings()))
+
+
+def outerBoundary[P](polygon: Polygon[P]) -> Polygon[P] =
+    """
+    outerBoundary :: Lens' (Polygon t p r) (SimplePolygon p r)
+    -- a polygon without its holes
+    """
+    SimplePolygon(polygon._rings()[0])
+
+
+def holeList[P](polygon: Polygon[P]) -> T.List[Polygon[P]] =
+    """
+    holeList :: Polygon t p r -> [Polygon Simple p r]
+    """
+    [SimplePolygon(ring) for ring in polygon._rings()[1:]]
+
+
+polygonHoles = holeList
+
+
+def outerVertex[P](i: int, polygon: Polygon[P]) -> P =
+    """
+    outerVertex :: Int -> Getter (Polygon t p r) (Point 2 r :+ p)
+    -- one of the outer boundary's points, counting from 0, and around it again if need be
+    """
+    (ring[i % len(ring)]) where:
+        ring = polygon._rings()[0]
+
+
+def outerBoundaryEdge(i: int, polygon: Polygon[T.Any]) -> LineSegment =
+    """
+    outerBoundaryEdge :: Int -> Polygon t p r -> LineSegment 2 p r
+    -- the edge that starts at a point
+    """
+    LineSegment(Closed(outerVertex(i, polygon)), Open(outerVertex(i + 1, polygon)))
+
+
+def outerBoundaryEdges(polygon: Polygon[T.Any]) -> T.List[LineSegment] =
+    """
+    outerBoundaryEdges :: Polygon t p r -> CircularVector (LineSegment 2 p r)
+    -- all without their second ends, so that each point is in one of them
+    """
+    outerBoundary(polygon).edges()
+
+
+def listEdges(polygon: Polygon[T.Any]) -> T.List[LineSegment] =
+    """
+    listEdges :: Polygon t p r -> [LineSegment 2 p r]
+    -- also those of its holes
+    """
+    polygon.edges()
+
+
+case def _overRings:
+    type(
+        func: T.Tuple[T.Any, ...] -> T.Any$[],
+        polygon: Polygon[T.Any],
+    ) -> Polygon[T.Any]
+    case(func, SimplePolygon(ps)) = SimplePolygon(func(ps))
+    case(func, MultiPolygon(outer, holes)) = MultiPolygon(
+        _overRings(func, outer), (_overRings(func, h) for h in holes)
+    )
+
+
+def withIncidentEdges(polygon: Polygon[T.Any]) -> Polygon[T.Any] =
+    """
+    withIncidentEdges :: Polygon t p r -> Polygon t (Two (LineSegment 2 p r)) r
+    -- with the edges before and after each point as what's extra about it
+    """
+    _overRings(_withEdges, polygon)
+
+
+def _withEdges(ring: T.Tuple[T.Any, ...]) -> T.Any$[]:
+    edges = [ClosedLineSegment(p, q) for p, q in _around(ring)]
+    return [Ext(coreOf(p), (edges[i - 1], edges[i])) for i, p in enumerate(ring)]
+
+
+def numberVertices(polygon: Polygon[T.Any]) -> Polygon[T.Any] =
+    """
+    numberVertices :: Polygon t p r -> Polygon t (SP Int p) r
+    -- with each point's number, from 0, as what's extra about it, or if something already
+    -- was, a pair of both. Those of holes go on from the outer boundary's
+    """
+    (
+        polygons[0] if len(polygons) == 1 else MultiPolygon(polygons[0], polygons[1:])
+    ) where:
+        rings = polygon._rings()
+        starts = [*scan((+), map(len, rings), 0)]
+        polygons = [
+            SimplePolygon(
+                Ext(p.core, (i, p.extra)) if p `isinstance` Ext else Ext(p, i)
+                for i, p in enumerate(ring, start)
+            )
+            for start, ring in zip(starts, rings)
+        ]
+
+
+# What they measure
+
+
+def signedArea(polygon: Polygon[T.Any]) -> T.Any =
+    """
+    signedArea :: Fractional r => SimplePolygon p r -> r
+    -- negative, if the points are in clockwise order
+    """
+    quotient(_doubleArea(polygon._rings()[0]), 2)
+
+
+def _doubleArea(ring: T.Any[]) -> T.Any = sum(
+    coreOf(p).x * coreOf(q).y - coreOf(q).x * coreOf(p).y for p, q in _around(ring)
+)
+
+
+def area(polygon: Polygon[T.Any]) -> T.Any =
+    """
+    area :: Fractional r => Polygon t p r -> r
+    -- without the holes'
+    """
+    quotient(areas[0] - sum(areas[1:]), 2) where:
+        areas = [abs(_doubleArea(ring)) for ring in polygon._rings()]
+
+
+def centroid(polygon: Polygon[T.Any]) -> T.Any =
+    """
+    centroid :: Fractional r => SimplePolygon p r -> Point 2 r
+    """
+    point(
+        *(
+            quotient(
+                sum(
+                    (along(p) + along(q)) * (p.x * q.y - q.x * p.y)
+                    for p, q in outerBoundary(polygon)._sides()
+                ),
+                3 * _doubleArea(polygon._rings()[0]),
+            )
+            for along in (.x, .y)
+        )
+    )
+
+
+# Their order
+
+
+def isCounterClockwise(polygon: Polygon[T.Any]) -> bool =
+    """
+    isCounterClockwise :: (Eq r, Num r) => Polygon t p r -> Bool
+    """
+    _doubleArea(polygon._rings()[0]) >= 0
+
+
+def reverseOuterBoundary[P](polygon: Polygon[P]) -> Polygon[P] =
+    """
+    reverseOuterBoundary :: Polygon t p r -> Polygon t p r
+    """
+    _withOuter(SimplePolygon(reversed(polygon._rings()[0])), polygon)
+
+
+case def _withOuter[P]:
+    type(outer: Polygon[P], polygon: Polygon[P]) -> Polygon[P]
+    case(outer, MultiPolygon(_, holes)) = MultiPolygon(outer, holes)
+    case(outer, SimplePolygon(_)) = outer
+
+
+def toClockwiseOrder[P](polygon: Polygon[P]) -> Polygon[P] =
+    """
+    toClockwiseOrder :: (Eq r, Num r) => Polygon t p r -> Polygon t p r
+    -- with the outer boundary in clockwise order, and holes counterclockwise
+    """
+    _ordered(False, polygon)
+
+
+def toCounterClockWiseOrder[P](polygon: Polygon[P]) -> Polygon[P] =
+    """
+    toCounterClockWiseOrder :: (Eq r, Num r) => Polygon t p r -> Polygon t p r
+    -- with the outer boundary in counterclockwise order, and holes clockwise, as all of
+    -- these functions expect them
+    """
+    _ordered(True, polygon)
+
+
+case def _ordered[P]:
+    type(ccw: bool, polygon: Polygon[P]) -> Polygon[P]
+    case(ccw, MultiPolygon(outer, holes)) = MultiPolygon(
+        _ordered(ccw, outer), (_ordered(not ccw, h) for h in holes)
+    )
+    case(ccw, polygon) = (
+        polygon if isCounterClockwise(polygon) == ccw else reverseOuterBoundary(polygon)
+    )
+
+
+def rotateLeft[P](n: int, polygon: Polygon[P]) -> Polygon[P] =
+    """
+    rotateLeft :: Int -> SimplePolygon p r -> SimplePolygon p r
+    -- the same polygon, but starting that many points earlier
+    """
+    rotateRight(-n, polygon)
+
+
+def rotateRight[P](n: int, polygon: Polygon[P]) -> Polygon[P] =
+    """
+    rotateRight :: Int -> SimplePolygon p r -> SimplePolygon p r
+    -- the same polygon, but starting that many points later
+    """
+    _withOuter(SimplePolygon((*ring[i:], *ring[:i])), polygon) where:
+        ring = polygon._rings()[0]
+        i = n % len(ring)
+
+
+def findRotateTo[P](pred: P -> bool, polygon: Polygon[P]) -> Maybe[Polygon[P]] =
+    """
+    findRotateTo :: (Point 2 r :+ p -> Bool) -> SimplePolygon p r -> Maybe (SimplePolygon p r)
+    -- the same polygon, but starting at the first point for which something is true
+    """
+    (Just(rotateRight(found[0], polygon)) if found else nothing) where:
+        found = [i for i, p in enumerate(polygon._rings()[0]) if pred(p)]
+
+
+def maximumVertexBy[P](cmp: (P, P) -> Ordering, polygon: Polygon[P]) -> P =
+    """
+    maximumVertexBy :: (Point 2 r :+ p -> Point 2 r :+ p -> Ordering) -> Polygon t p r -> Point 2 r :+ p
+    """
+    max(polygonVertices(polygon), key=_keyOf(cmp))
+
+
+def minimumVertexBy[P](cmp: (P, P) -> Ordering, polygon: Polygon[P]) -> P =
+    """
+    minimumVertexBy :: (Point 2 r :+ p -> Point 2 r :+ p -> Ordering) -> Polygon t p r -> Point 2 r :+ p
+    """
+    min(polygonVertices(polygon), key=_keyOf(cmp))
+
+
+def _keyOf(cmp: (T.Any, T.Any) -> Ordering) -> T.Any -> T.Any = cmp_to_key(
+    (p, q) => fromEnum(cmp(p, q)) - 1
+)
+
+
+def cmpExtreme(u: T.Any, p: T.Any, q: T.Any) -> Ordering =
+    """
+    cmpExtreme :: (Num r, Ord r) => Vector 2 r -> Point 2 r :+ p -> Point 2 r :+ q -> Ordering
+    -- which of two points is farther in a direction
+    """
+    compare(dotted(u, coreOf(p) - coreOf(q)), 0)
+
+
+def extremesLinear[P](u: T.Any, polygon: Polygon[P]) -> (P; P) =
+    """
+    extremesLinear :: (Ord r, Num r) => Vector 2 r -> Polygon t p r -> (Point 2 r :+ p, Point 2 r :+ p)
+    -- the points that are the least and the most far in a direction
+    """
+    (
+        minimumVertexBy(cmpExtreme$(u), outerBoundary(polygon)),
+        maximumVertexBy(cmpExtreme$(u), outerBoundary(polygon)),
+    )
+
+
+# Points in them
+
+
+def inPolygon(q: T.Any, polygon: Polygon[T.Any]) -> PointLocationResult:
+    """
+    inPolygon :: (Fractional r, Ord r) => Point 2 r -> Polygon t p r -> PointLocationResult
+    -- where a point is. What's in a hole is outside, and a hole's edges are on the boundary
+    """
+    p = coreOf(q)
+    sides = polygon._sides()
+    return (
+        OnBoundary()
+        if any(
+            min(a.y, b.y) <= p.y <= max(a.y, b.y)
+            and min(a.x, b.x) <= p.x <= max(a.x, b.x)
+            and turn(a, b, p) == 0
+            for a, b in sides
+        )
+        else Inside()
+        if sum(
+            (a.y > p.y) != (b.y > p.y) and (turn(a, b, p) > 0) == (b.y > a.y)
+            for a, b in sides
+        )
+        % 2
+        == 1
+        else Outside()
+    )
+
+
+def insidePolygon(q: T.Any, polygon: Polygon[T.Any]) -> bool =
+    """
+    insidePolygon :: (Fractional r, Ord r) => Point 2 r -> Polygon t p r -> Bool
+    -- whether a point is inside, and not on the boundary
+    """
+    inPolygon(q, polygon) == Inside()
+
+
+def onBoundary(q: T.Any, polygon: Polygon[T.Any]) -> bool =
+    """
+    onBoundary :: (Num r, Ord r) => Point 2 r -> Polygon t p r -> Bool
+    """
+    inPolygon(q, polygon) == OnBoundary()
+
+
+def pickPoint(polygon: Polygon[T.Any]) -> T.Any =
+    """
+    pickPoint :: (Ord r, Fractional r) => Polygon p t r -> Point 2 r
+    -- some point that's inside
+    """
+    (
+        point(*(quotient(sum(xs), 3) for xs in zip(*(p._coords() for p in points))))
+        if isTriangle(polygon)
+        else _middle(findDiagonal(polygon))
+    ) where:
+        points = [coreOf(p) for p in toPoints(polygon)]
+
+
+def _middle(s: LineSegment) -> T.Any = s.__span__().at(quotient(1, 2))
+
+
+def isTriangle(polygon: Polygon[T.Any]) -> bool =
+    """
+    isTriangle :: Polygon p t r -> Bool
+    """
+    size(polygon) == 3
+
+
+def findDiagonal(polygon: Polygon[T.Any]) -> LineSegment =
+    """
+    findDiagonal :: (Ord r, Fractional r) => Polygon t p r -> LineSegment 2 p r
+    -- a line segment between two of the points of a polygon with more than three, that's
+    -- inside of it
+    """
+    (
+        ClosedLineSegment(v, farthest[1]) if inEar else ClosedLineSegment(before, after)
+    ) where:
+        ring = polygon._rings()[0]
+        i = min(range(len(ring)), key=(j => coreOf(ring[j])))
+        v, before, after = ring[i], ring[i - 1], ring[(i + 1) % len(ring)]
+        inEar = [
+            (abs(turn(before, after, p)), p)
+            for p in polygonVertices(polygon)
+            if not any(p is q for q in (v, before, after))
+            and onTriangle(p, Triangle(before, v, after))
+        ]
+        farthest = max(inEar, key=.[0]) if inEar else (0, v)
+
+
+# The angles at their points
+
+
+def _turnAt(ring: T.Any[], i: int) -> T.Any = turn(
+    ring[i - 1], ring[i], ring[(i + 1) % len(ring)]
+)
+
+
+def isReflexVertex(i: int, polygon: Polygon[T.Any]) -> bool =
+    """
+    isReflexVertex :: (Ord r, Num r) => Int -> Polygon Simple p r -> Bool
+    -- whether the angle inside, at one of the points, is more than 180 degrees
+    """
+    _turnAt(polygon._rings()[0], i) < 0
+
+
+def isConvexVertex(i: int, polygon: Polygon[T.Any]) -> bool =
+    """
+    isConvexVertex :: (Ord r, Num r) => Int -> Polygon Simple p r -> Bool
+    -- whether it's at most 180 degrees
+    """
+    not isReflexVertex(i, polygon)
+
+
+def isStrictlyConvexVertex(i: int, polygon: Polygon[T.Any]) -> bool =
+    """
+    isStrictlyConvexVertex :: (Ord r, Num r) => Int -> Polygon t p r -> Bool
+    -- whether it's less than 180 degrees
+    """
+    _turnAt(polygon._rings()[0], i) > 0
+
+
+def _verticesWhere[P](pred: T.Any -> bool, polygon: Polygon[P]) -> T.List[(int; P)] =
+    [
+        (start + i, p)
+        for start, ring in zip(starts, rings)
+        for i, p in enumerate(ring)
+        if pred(_turnAt(ring, i))
+    ] where:
+        rings = polygon._rings()
+        starts = [*scan((+), map(len, rings), 0)]
+
+
+def reflexVertices[P](polygon: Polygon[P]) -> T.List[(int; P)] =
+    """
+    reflexVertices :: (Ord r, Num r) => Polygon t p r -> [Int :+ (Point 2 r :+ p)]
+    -- the points where the angle inside is more than 180 degrees, with their numbers (as
+    -- from numberVertices)
+    """
+    _verticesWhere((.<0), polygon)
+
+
+def convexVertices[P](polygon: Polygon[P]) -> T.List[(int; P)] =
+    """
+    convexVertices :: (Ord r, Num r) => Polygon t p r -> [Int :+ (Point 2 r :+ p)]
+    """
+    _verticesWhere((.>=0), polygon)
+
+
+def strictlyConvexVertices[P](polygon: Polygon[P]) -> T.List[(int; P)] =
+    """
+    strictlyConvexVertices :: (Ord r, Num r) => Polygon t p r -> [Int :+ (Point 2 r :+ p)]
+    """
+    _verticesWhere((.>0), polygon)
+
+
+__all__ = [
+    "area",
+    "centroid",
+    "cmpExtreme",
+    "convexVertices",
+    "extremesLinear",
+    "findDiagonal",
+    "findRotateTo",
+    "fromPoints",
+    "holeList",
+    "inPolygon",
+    "insidePolygon",
+    "isConvexVertex",
+    "isCounterClockwise",
+    "isReflexVertex",
+    "isSimple",
+    "isStrictlyConvexVertex",
+    "isTriangle",
+    "listEdges",
+    "maximumVertexBy",
+    "minimumVertexBy",
+    "MultiPolygon",
+    "numberVertices",
+    "onBoundary",
+    "outerBoundary",
+    "outerBoundaryEdge",
+    "outerBoundaryEdges",
+    "outerVertex",
+    "pickPoint",
+    "Polygon",
+    "polygonHoles",
+    "polygonVertices",
+    "reflexVertices",
+    "reverseOuterBoundary",
+    "rotateLeft",
+    "rotateRight",
+    "signedArea",
+    "simpleFromPoints",
+    "SimplePolygon",
+    "size",
+    "strictlyConvexVertices",
+    "toClockwiseOrder",
+    "toCounterClockWiseOrder",
+    "toPoints",
+    "toVector",
+    "unsafeFromPoints",
+    "withIncidentEdges",
+]

@@ -1,0 +1,48 @@
+"""
+Algorithms.Geometry.FrechetDistance.Discrete: how far two polylines are from each other: the
+shortest leash for someone who jumps along the points of one, and a dog that does along the
+other's, if neither ever goes back.
+"""
+
+import typing as T
+
+from prelude.Data.Ext import coreOf
+from prelude.Data.Geometry.Point import squaredEuclideanDist
+
+
+def discreteFrechetDistance(ps: T.Any$[], qs: T.Any$[]) -> T.Any =
+    """
+    discreteFrechetDistance :: (Foldable f, Foldable g, Functor f, Functor g, Ord r, Num r) => f (Point 2 r :+ p) -> g (Point 2 r :+ q) -> r
+    -- squared
+    """
+    discreteFrechetDistanceWith(squaredEuclideanDist, ps, qs)
+
+
+def discreteFrechetDistanceWith(
+    distance: (T.Any, T.Any) -> T.Any,
+    ps: T.Any$[],
+    qs: T.Any$[],
+) -> T.Any =
+    """
+    discreteFrechetDistanceWith :: (Foldable f, Functor f, Functor g, Foldable g, Ord r) => (Point 2 r -> Point 2 r -> r) -> f (Point 2 r :+ p) -> g (Point 2 r :+ q) -> r
+    """
+    reduce(_row, rest, [*scan(max, first)])[-1] where:
+        others = [coreOf(q) for q in qs]
+        first, *rest = [[distance(coreOf(p), q) for q in others] for p in ps]
+
+
+def _row(before: T.List[T.Any], distances: T.List[T.Any]) -> T.List[T.Any] =
+    """The least leash up to each pair of points, from those with the point before."""
+    [
+        *scan(
+            (left, now) => max(now[0], min(left, now[1])),
+            zip(distances[1:], map(min, before, before[1:])),
+            max(distances[0], before[0]),
+        )
+    ]
+
+
+__all__ = [
+    "discreteFrechetDistance",
+    "discreteFrechetDistanceWith",
+]

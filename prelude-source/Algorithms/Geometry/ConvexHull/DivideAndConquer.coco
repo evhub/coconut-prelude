@@ -1,0 +1,59 @@
+"""
+Algorithms.Geometry.ConvexHull.DivideAndConquer: convex hulls by joining those of half of the
+points.
+"""
+
+import typing as T
+
+from prelude.Algorithms.Geometry.ConvexHull.GrahamScan import hullOf, sortedPoints
+from prelude.Data.Geometry.Polygon.Convex import (
+    ConvexPolygon,
+    lowerTangent_,
+    upperTangent_,
+)
+
+
+type _Tangent = (T.Any$[], T.Any$[]) -> (
+    (T.Any; T.List[T.Any]);
+    (T.Any; T.List[T.Any])
+)
+
+
+case def _halved:
+    type(tangent: _Tangent, points: T.List[T.Any]) -> T.List[T.Any]
+    case(_, points if len(points) <= 1) = points
+    case(tangent, points):
+        half = len(points) // 2
+        (l, left), (r, right) = tangent(
+            reversed(_halved(tangent, points[:half])), _halved(tangent, points[half:])
+        )
+        return [*reversed(left), l, r, *right]
+
+
+def convexHull[P](points: P$[]) -> ConvexPolygon[P] =
+    """
+    convexHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> ConvexPolygon p r
+    """
+    hullOf(_halved(upperTangent_, given), _halved(lowerTangent_, given)[::-1]) where:
+        given = sortedPoints(points)
+
+
+def upperHull[P](points: P$[]) -> T.List[P] =
+    """
+    upperHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    """
+    _halved(upperTangent_, sortedPoints(points))
+
+
+def lowerHull[P](points: P$[]) -> T.List[P] =
+    """
+    lowerHull :: (Ord r, Num r) => NonEmpty (Point 2 r :+ p) -> NonEmpty (Point 2 r :+ p)
+    """
+    _halved(lowerTangent_, sortedPoints(points))
+
+
+__all__ = [
+    "convexHull",
+    "upperHull",
+    "lowerHull",
+]

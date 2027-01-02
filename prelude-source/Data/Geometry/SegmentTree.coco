@@ -1,0 +1,147 @@
+"""
+Data.Geometry.SegmentTree: intervals, for combining something about all of those that a
+number is in.
+
+    shifts = [Ext(ClosedRange(8, 16), 2), Ext(ClosedRange(12, 20), 3), Ext(ClosedRange(15, 23), 1)]
+    workers = fromIntervals(shift => Sum(shift.extra), shifts)
+    search(13, workers)
+    # Just(Sum(5))
+    search(24, workers)
+    # Nothing()
+
+Each interval's value is in O(log n) places of the tree, so that only the values on the way
+to a number have to be combined. Import this module qualified.
+"""
+
+import typing as T
+from bisect import bisect_left
+
+from prelude.base.classes import mappend
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Ext import coreOf
+from prelude.Data.Range import isClosed
+
+
+data _Node[V](low: int, high: int, value: Maybe[V], left: T.Any, right: T.Any):
+    """
+    The places from the low one to the high one, with what's combined about the intervals
+    that are in all of them. Even places are those of a single number, and odd ones are
+    what's between two of them.
+    """
+
+
+data SegmentTree[V](ends: T.Tuple[T.Any, ...], root: _Node[V]?):
+    """
+    data SegmentTree v r
+    """
+
+
+def _place(ends: T.Tuple[T.Any, ...], x: T.Any) -> int:
+    i = bisect_left(ends, x)
+    return 2 * i if i < len(ends) and ends[i] == x else 2 * i - 1
+
+
+def _span(ends: T.Tuple[T.Any, ...], interval: T.Any) -> (int; int):
+    """The first and the last place that an interval is in."""
+    r = coreOf(interval)
+    return (
+        _place(ends, r.lower.x) + (0 if isClosed(r.lower) else 1),
+        _place(ends, r.upper.x) - (0 if isClosed(r.upper) else 1),
+    )
+
+
+def _empty(low: int, high: int) -> _Node[T.Any] = (
+    _Node(low, high, nothing, None, None)
+    if low == high
+    else _Node(low, high, nothing, _empty(low, middle), _empty(middle + 1, high))
+) where:
+    middle = (low + high) // 2
+
+
+def _added[V](span: (int; int), value: V, node: _Node[V]) -> _Node[V]:
+    a, b = span
+    return (
+        node
+        if b < node.low or node.high < a
+        else node._replace(value=mappend(node.value, Just(value)))
+        if a <= node.low and node.high <= b
+        else node._replace(
+            left=_added(span, value, node.left), right=_added(span, value, node.right)
+        )
+    )
+
+
+def createTree(ends: T.Any$[]) -> SegmentTree[T.Any]:
+    """
+    createTree :: NonEmpty r -> v -> SegmentTree v r
+    -- without any intervals, for those that will start and end at some numbers
+    """
+    places = tuple(sorted(set(ends)))
+    return SegmentTree(places, _empty(0, 2 * len(places) - 2) if places else None)
+
+
+def insert[I, V](func: I -> V, interval: I, tree: SegmentTree[V]) -> SegmentTree[V] =
+    """
+    insert :: (Assoc v i, NumType i ~ r, Ord r, IntervalLike i) => i -> SegmentTree v r -> SegmentTree v r
+    -- an interval whose ends are among those that the tree was made for
+    """
+    (
+        tree
+        if tree.root is None
+        else tree._replace(
+            root=_added(_span(tree.ends, interval), func(interval), tree.root)
+        )
+    )
+
+
+def fromIntervals[I, V](func: I -> V, intervals: I$[]) -> SegmentTree[V]:
+    """
+    fromIntervals :: (Ord r, Eq p, Assoc v i, IntervalLike i, Monoid v, NumType i ~ r) => (Interval p r -> i) -> NonEmpty (Interval p r) -> SegmentTree v r
+    -- with a value for each interval, from any semigroup
+    """
+    given = list(intervals)
+    empty: SegmentTree[V] = createTree(
+        x for i in given for r in [coreOf(i)] for x in (r.lower.x, r.upper.x)
+    )
+    return reduce((tree, i) => insert(func, i, tree), given, empty)
+
+
+def stab[V](x: T.Any, tree: SegmentTree[V]) -> T.List[V] =
+    """
+    stab :: Ord r => r -> SegmentTree v r -> [v]
+    -- the values on the way to a number
+    """
+    (
+        _stabbed(_place(tree.ends, x), tree.root)
+        if tree.ends and tree.ends[0] <= x <= tree.ends[-1]
+        else []
+    )
+
+
+case def _stabbed[V]:
+    type(place: int, node: _Node[V]?) -> T.List[V]
+    case(_, None) = []
+    case(place, node) = [
+        *([value.x] if (value := node.value) `isinstance` Just else []),
+        *_stabbed(
+            place, node.left if place <= (node.low + node.high) // 2 else node.right
+        ),
+    ]
+
+
+def search[V](x: T.Any, tree: SegmentTree[V]) -> Maybe[V] =
+    """
+    search :: (Ord r, Monoid v) => r -> SegmentTree v r -> v
+    -- the values of all the intervals that a number is in, combined, if there are any
+    """
+    reduce((found, v) => mappend(found, Just(v)), stab(x, tree), T.cast(T.Any, nothing))
+
+
+__all__ = [
+    "createTree",
+    "fromIntervals",
+    "insert",
+    "search",
+    "SegmentTree",
+    "stab",
+]

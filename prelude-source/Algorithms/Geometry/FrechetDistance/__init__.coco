@@ -1,0 +1,10 @@
+"""
+Algorithms.Geometry.FrechetDistance: how alike two polylines are.
+"""
+
+from prelude.Algorithms.Geometry.FrechetDistance.Discrete import (
+    discreteFrechetDistance,
+    discreteFrechetDistanceWith,
+)
+
+__all__ = ["discreteFrechetDistance", "discreteFrechetDistanceWith"]
