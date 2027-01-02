@@ -560,7 +560,8 @@ def _same(tp: T.Any, x: T.Any, text: str, tolerance: float) -> bool = (
     else math.isnan(x) and math.isnan(y) or x == y
     or math.isclose(x, y, rel_tol=tolerance, abs_tol=tolerance)
 ) where:
-    y = float.fromhex(text) if C.isFloating(tp) else 0.0
+    # Windows' C library writes -nan(ind) for a NaN.
+    y = float.fromhex(text.split("(")[0]) if C.isFloating(tp) else 0.0
 
 
 def compare(
