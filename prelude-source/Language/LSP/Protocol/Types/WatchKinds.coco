@@ -1,0 +1,30 @@
+"""
+Language.LSP.Protocol.Types.WatchKinds: which changes of files to hear of,
+which can be added up.
+"""
+
+from prelude.Language.LSP.Protocol.Types.Enumerations import WatchKind
+
+
+def _contains(kind: WatchKind, x: WatchKind | int) -> bool =
+    x & kind != 0
+
+
+containsCreate = _contains$(WatchKind.Create)
+containsChange = _contains$(WatchKind.Change)
+containsDelete = _contains$(WatchKind.Delete)
+
+
+def combineWatchKinds(kinds: (WatchKind | int)$[]) -> WatchKind | int =
+    """
+    combineWatchKinds :: Set WatchKind -> WatchKind
+    """
+    reduce((|), kinds, 0) |> (n => WatchKind(n) if n in (1, 2, 4) else n)
+
+
+__all__ = [
+    "combineWatchKinds",
+    "containsChange",
+    "containsCreate",
+    "containsDelete",
+]

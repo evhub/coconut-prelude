@@ -1,0 +1,87 @@
+"""
+Language.LSP.Protocol.Types.Location: making and comparing ranges, and finding
+positions in a text, whose characters are counted as UTF-16 does.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Language.LSP.Protocol.Types.Structures import Position, Range
+
+
+def mkRange(line: int, char: int, endLine: int, endChar: int) -> Range =
+    """
+    mkRange :: UInt -> UInt -> UInt -> UInt -> Range
+    """
+    Range(Position(line, char), Position(endLine, endChar))
+
+
+def isSubrangeOf(smaller: Range, larger: Range) -> bool =
+    """
+    isSubrangeOf :: Range -> Range -> Bool
+    """
+    smaller.start >= larger.start and smaller.end <= larger.end
+
+
+def positionInRange(p: Position, within: Range) -> bool =
+    """
+    positionInRange :: Position -> Range -> Bool
+    -- the end of a range isn't in it
+    """
+    within.start <= p < within.end
+
+
+def lineOffset(text: str, line: int) -> int? =
+    """Where a line starts in a text, or None if there aren't that many."""
+    (sum(map(len, before)) + line if len(pieces) > line else None) where:
+        pieces = text.split("\n", line)
+        before = pieces[:line]
+
+
+case def utf16Column:
+    """
+    How many characters of a line come before a column of UTF-16, or Nothing if
+    that's inside of a character. What's after the line's end is at its end.
+    """
+    type(line: str, column: int) -> Maybe[int]
+    case(line, column if line.isascii()) = Just(min(column, len(line)))
+    case(line, column) = (
+        Just(len(line))
+        if column >= utf16Length(line)
+        else Just(len(line.encode("utf-16-le")[: 2 * column].decode("utf-16-le")))
+        if not 0xDC00 <= _unit(line, column) < 0xE000
+        else nothing
+    )
+
+
+def _unit(line: str, n: int) -> int =
+    int.from_bytes(line.encode("utf-16-le")[2 * n : 2 * n + 2], "little")
+
+
+def utf16Length(s: str) -> int =
+    """How many units of UTF-16 a text takes."""
+    len(s) if s.isascii() else len(s.encode("utf-16-le")) // 2
+
+
+def positionOffset(text: str, p: Position) -> Maybe[int] =
+    """
+    Where a position is in a text, or Nothing if it's inside of a character.
+    What's after the last line is at the text's end.
+    """
+    (
+        Just(len(text))
+        if start is None
+        else utf16Column(text[start:end], p.character).__fmap__((+)$(start))
+    ) where:
+        start = lineOffset(text, p.line)
+        newline = text.find("\n", start or 0)
+        end = len(text) if newline < 0 else newline
+
+
+__all__ = [
+    "isSubrangeOf",
+    "lineOffset",
+    "mkRange",
+    "positionInRange",
+    "positionOffset",
+    "utf16Column",
+    "utf16Length",
+]

@@ -1,0 +1,172 @@
+"""
+Language.LSP.Protocol.Message.Types: messages: requests, their responses, and
+notifications.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.Maybe import fromMaybeNone
+from prelude.Data.Aeson import Null, Object, String, Value
+from prelude.Language.LSP.Protocol.Message.Method import (
+    CustomMethod,
+    Method,
+    Notification,
+    Request,
+)
+from prelude.Language.LSP.Protocol.Types.Common import (
+    Structure,
+    encoded,
+    parsed,
+)
+from prelude.Language.LSP.Protocol.Types.Enumerations import ErrorCodes, LSPErrorCodes
+
+type LspId = int | str
+
+
+data TNotificationMessage[P](
+    method: Notification[P] | CustomMethod,
+    params: P,
+    jsonrpc: str = "2.0",
+):
+    """
+    data TNotificationMessage (m :: Method f Notification)
+    """
+
+    def __toJSON__(self) -> Value = Object(
+        {
+            "jsonrpc": String(self.jsonrpc),
+            "method": String(self.method.method),
+            **_params(self.params),
+        },
+    )
+
+
+data TRequestMessage[P](
+    id_: LspId,
+    method: Request[P, T.Any] | CustomMethod,
+    params: P,
+    jsonrpc: str = "2.0",
+):
+    """
+    data TRequestMessage (m :: Method f Request)
+    """
+
+    def __toJSON__(self) -> Value = Object(
+        {
+            "jsonrpc": String(self.jsonrpc),
+            "id": encoded(self.id_),
+            "method": String(self.method.method),
+            **_params(self.params),
+        },
+    )
+
+
+def _params(params: T.Any) -> T.Mapping[str, Value] =
+    fd{} if params is None else {"params": encoded(params)}
+
+
+data TResponseError[E](
+    code: LSPErrorCodes | ErrorCodes | int,
+    message: str,
+    data: Maybe[E] = nothing,
+) from Structure:
+    """
+    data TResponseError (m :: Method f Request)
+    """
+
+
+type ResponseError = TResponseError[Value]
+
+
+data TResponseMessage[R](
+    id_: LspId?,
+    result: Either[TResponseError[T.Any], R],
+    jsonrpc: str = "2.0",
+):
+    """
+    data TResponseMessage (m :: Method f Request)
+    """
+
+    def __toJSON__(self) -> Value = Object(
+        {
+            "jsonrpc": String(self.jsonrpc),
+            "id": encoded(self.id_),
+            **_result(self.result),
+        },
+    )
+
+
+case def _result:
+    type(result: Either[T.Any, T.Any]) -> T.Mapping[str, Value]
+    case(Left(err)) = {"error": encoded(err)}
+    case(Right(x)) = {"result": encoded(x)}
+
+
+type TMessage = TRequestMessage[T.Any] | TNotificationMessage[T.Any]
+
+
+def parseMessage(method: Method, v: Value) -> Either[str, TMessage] =
+    """A request or notification, whose method is known."""
+    (
+        parsed(T.cast(T.Any, method.paramsType), params)
+        .__bind__(x => _read_id(items).__fmap__(i => _message(method, i, x)))
+    ) where:
+        items = v.items if v `isinstance` Object else fd{}
+        params = items.get("params", Null())
+
+
+def _read_id(items: T.Mapping[str, Value]) -> Either[str, Maybe[LspId]] =
+    parsed(type int | str, items["id"]).__fmap__(Just) if "id" in items else Right(
+        nothing
+    )
+
+
+case def _message:
+    type(method: Method, i: Maybe[LspId], params: T.Any) -> TMessage
+    case(method `isinstance` Notification, _, params) = TNotificationMessage(
+        method, params
+    )
+    case(method, Just(i), params) = TRequestMessage(i, T.cast(T.Any, method), params)
+    case(method, Nothing(), params) = TNotificationMessage(T.cast(T.Any, method), params)
+
+
+def parseResponse(
+    method: Request[T.Any, T.Any] | CustomMethod,
+    v: Value,
+) -> Either[str, TResponseMessage[T.Any]] =
+    """The response to a request with a method."""
+    _read_result(
+        method,
+        items.get("result"),
+        Null() if items.get("error") is None else items["error"],
+    ).__bind__(
+        result => _read_id(items).__fmap__(
+            i => TResponseMessage(fromMaybeNone(i), result)
+        )
+    ) where:
+        items = v.items if v `isinstance` Object else fd{}
+
+
+case def _read_result:
+    type(method: T.Any, result: Value?, err: Value) -> Either[str, Either[T.Any, T.Any]]
+    case(_, None, Null()) = Left("both error and result cannot be Nothing")
+    case(method, result, Null()) = parsed(method.resultType, result).__fmap__(Right)
+    case(method, None, err) =
+        parsed(T.cast(T.Any, TResponseError)[method.errorData ?? Value], err).__fmap__(
+            Left
+        )
+    case(_, _, _) = Left("both error and result cannot be present")
+
+
+__all__ = [
+    "LspId",
+    "parseMessage",
+    "parseResponse",
+    "ResponseError",
+    "TMessage",
+    "TNotificationMessage",
+    "TRequestMessage",
+    "TResponseError",
+    "TResponseMessage",
+]

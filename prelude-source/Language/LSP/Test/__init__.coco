@@ -1,0 +1,1191 @@
+"""
+Language.LSP.Test: testing a language server the way an editor uses it (the
+lsp-test package). A Session is a script: it opens and changes documents, asks
+the server for things, and waits for messages. The combinators that parsers
+have, such as skipManyTill and many, work on it.
+
+@do
+async def hovers() -> Session[None]:
+    doc = await openDoc("Main.py", LanguageKind.Python)
+    found = await getHover(doc, Position(1, 2))
+    return liftIO(IO(() => print(found)))
+
+unIO(runSession("my-server --stdio", fullLatestClientCaps, "tests/data", hovers()))
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_, traverse
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    error,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.MVar import modifyMVar, putMVar, readMVar
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.Combinators import *  # NOQA (re-exported)
+from prelude.Control.Monad.Combinators import manyTill_, skipManyTill
+from prelude.Data.Aeson import toJSON
+from prelude.Data.ByteString import hGetLine
+from prelude.Data.Maybe import fromJust, fromMaybe
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
+from prelude.Language.LSP.Protocol.Types.Common import encoded
+from prelude.Language.LSP.Test.Exceptions import *  # NOQA (re-exported)
+from prelude.Language.LSP.Test.Exceptions import (
+    IllegalInitSequenceMessage,
+    IncorrectApplyEditRequest,
+    UnexpectedDiagnostics,
+    UnexpectedResponseError,
+)
+from prelude.Language.LSP.Test.Parsing import *  # NOQA (re-exported)
+from prelude.Language.LSP.Test.Parsing import anyMessage, message, responseForId
+from prelude.Language.LSP.Test.Session import satisfyMaybe, withTimeout  # NOQA (re-exported)
+from prelude.Language.LSP.Test.Session import (
+    Session,
+    SessionConfig,
+    applyWorkspaceEdit,
+    changingVFS,
+    defaultConfig,
+    documentChangeUri,
+    gets,
+    liftSession,
+    modifyState,
+    runSession_,
+    sendMessage,
+    withContext,
+)
+from prelude.Language.LSP.VFS import (
+    VirtualFile,
+    changeFromClientVFS,
+    closeVFS,
+    openVFS,
+)
+from prelude.System.Directory import canonicalizePath
+from prelude.System.FilePath import isAbsolute, operator </>
+from prelude.System.FilePath.Glob import match as _glob_match
+from prelude.System.Process import (
+    CreatePipe,
+    CreateProcess,
+    ProcessHandle,
+    proc,
+    withCreateProcess,
+)
+
+# Running
+
+
+def runSession[A](
+    serverExe: str,
+    caps: ClientCapabilities,
+    rootDir: str,
+    session: Session[A],
+) -> IO[A] =
+    """
+    runSession :: String -> ClientCapabilities -> FilePath -> Session a -> IO a
+    -- starts a server by its command, and runs the session in a directory
+    """
+    runSessionWithConfig(defaultConfig, serverExe, caps, rootDir, session)
+
+
+def runSessionWithConfig[A](
+    config: SessionConfig,
+    serverExe: str,
+    caps: ClientCapabilities,
+    rootDir: str,
+    session: Session[A],
+) -> IO[A] =
+    """
+    runSessionWithConfig :: SessionConfig -> String -> ClientCapabilities -> FilePath -> Session a -> IO a
+    """
+    runSessionWithConfigCustomProcess(ident, config, serverExe, caps, rootDir, session)
+
+
+def runSessionWithConfigCustomProcess[A](
+    modifyCreateProcess: CreateProcess -> CreateProcess,
+    config: SessionConfig,
+    serverExe: str,
+    caps: ClientCapabilities,
+    rootDir: str,
+    session: Session[A],
+) -> IO[A] =
+    """
+    runSessionWithConfigCustomProcess :: (CreateProcess -> CreateProcess) -> SessionConfig -> String -> ClientCapabilities -> FilePath -> Session a -> IO a
+    """
+    withCreateProcess(
+        modifyCreateProcess(proc(command, args))._replace(
+            std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe()
+        ),
+        (serverIn, serverOut, serverErr, process) => withAsync(
+            _forwarding(_overridden(config).logStdErr, fromJust(serverErr)),
+            _ => runSessionWithHandles_(
+                Just(process),
+                fromJust(serverIn),
+                fromJust(serverOut),
+                config,
+                caps,
+                rootDir,
+                session,
+            ),
+        ),
+    ) where:
+        command, *args = serverExe.split()
+
+
+def _forwarding(shown: bool, handle: T.Any) -> IO[T.Any] =
+    """Reads what the server writes to stderr, and prints it if that's wanted."""
+    forever(
+        hGetLine(handle) `bind` (
+            line => IO(() => print(line.decode(errors="replace")) if shown else None)
+        )
+    )
+
+
+def runSessionWithHandles[A](
+    serverIn: T.Any,
+    serverOut: T.Any,
+    config: SessionConfig,
+    caps: ClientCapabilities,
+    rootDir: str,
+    session: Session[A],
+) -> IO[A] =
+    """
+    runSessionWithHandles :: Handle -> Handle -> SessionConfig -> ClientCapabilities -> FilePath -> Session a -> IO a
+    -- with a server that's running already, given its input and output
+    """
+    runSessionWithHandles_(
+        nothing, serverIn, serverOut, config, caps, rootDir, session
+    )
+
+
+@do
+async def runSessionWithHandles_(
+    process: Maybe[ProcessHandle],
+    serverIn: T.Any,
+    serverOut: T.Any,
+    config: SessionConfig,
+    caps: ClientCapabilities,
+    rootDir: str,
+    session: Session[T.Any],
+) -> IO[T.Any]:
+    """
+    runSessionWithHandles' :: Maybe ProcessHandle -> Handle -> Handle -> SessionConfig -> ClientCapabilities -> FilePath -> Session a -> IO a
+    """
+    root = await canonicalizePath(rootDir)
+    return runSession_(
+        serverIn,
+        serverOut,
+        process,
+        _overridden(config),
+        caps,
+        rootDir,
+        request_(SMethod_Shutdown, None) `seqM` sendNotification(SMethod_Exit, None),
+        _initialized(
+            InitializeParams(
+                _os.getpid(),
+                filePathToUri(root),
+                caps,
+                clientInfo=Just(ClientInfo("lsp-test")),
+                rootPath=Just(root),
+                initializationOptions=Just(encoded(config.lspConfig)),
+                trace=Just(TraceValue.Off),
+                workspaceFolders=config.initialWorkspaceFolders,
+            )
+        ) `seqM` session,
+    )
+
+
+def _overridden(config: SessionConfig) -> SessionConfig =
+    """The configuration, where environment variables go first."""
+    config._replace(
+        logMessages=_flag("LSP_TEST_LOG_MESSAGES", config.logMessages),
+        logStdErr=_flag("LSP_TEST_LOG_STDERR", config.logStdErr),
+    )
+
+
+def _flag(name: str, default: bool) -> bool =
+    _os.environ.get(name, "1" if default else "0") != "0"
+
+
+@do
+async def _initialized(params: InitializeParams) -> Session[T.Any]:
+    """Says hello. What the server sends before its answer comes up again after it."""
+    i = await sendRequest(SMethod_Initialize, params)
+    between, answer = await manyTill_(anyMessage, responseForId(SMethod_Initialize, i))
+    await liftSession(
+        either(
+            problem => IO(
+                () => print(f"Error while initializing: {problem.message}")
+            ),
+            const(pure(())),
+            answer.result,
+        )
+    )
+    await withContext(context => putMVar(context.initRsp, answer))
+    await sendNotification(SMethod_Initialized, InitializedParams())
+    await mapM_(_check_early, between)
+    return modifyState(
+        state => state._replace(
+            received=(*between, *state.received[state.position :]), position=0
+        )
+    )
+
+
+def _check_early(early: FromServerMessage[T.Any]) -> Session[T.Any] =
+    liftSession(
+        pure(())
+        if early `isinstance` FromServerMess
+        and early.method
+        in (
+            SMethod_WindowShowMessage,
+            SMethod_WindowLogMessage,
+            SMethod_TelemetryEvent,
+            SMethod_WindowShowMessageRequest,
+        )
+        else throwIO(IllegalInitSequenceMessage(early))
+    )
+
+
+#: initializeResponse :: Session (TResponseMessage Method_Initialize)
+#: -- what the server said about itself
+initializeResponse: Session[TResponseMessage[InitializeResult]] = withContext(
+    .initRsp ..> readMVar
+)
+
+# Sending
+
+
+def sendRequest[P](m: Request[P, T.Any] | CustomMethod, params: P) -> Session[LspId] =
+    """
+    sendRequest :: SClientMethod m -> MessageParams m -> Session (LspId m)
+    """
+    gets(.curReqId) `bind` (
+        i => modifyState(._replace(curReqId=i + 1))
+        `seqM` withContext(
+            context => modifyMVar(
+                context.requestMap,
+                requests => pure((frozendict({**requests, i: m}), ())),
+            )
+        )
+        `seqM` sendMessage(TRequestMessage(i, m, params))
+        `seqM` pure(i)
+    )
+
+
+def request[P, R](
+    m: Request[P, R] | CustomMethod,
+    params: P,
+) -> Session[TResponseMessage[R]] =
+    """
+    request :: SClientMethod m -> MessageParams m -> Session (TResponseMessage m)
+    -- sends a request, and waits for the answer
+    """
+    sendRequest(m, params).__bind__(
+        i => skipManyTill(anyMessage, responseForId(m, i))
+    )
+
+
+def request_[P](m: Request[P, T.Any] | CustomMethod, params: P) -> Session[Unit] =
+    """
+    request_ :: SClientMethod m -> MessageParams m -> Session ()
+    """
+    request(m, params).__fmap__(const(()))
+
+
+_VFS_CHANGES: T.Mapping[str, (T.Any, T.Any) -> T.Any] = {
+    SMethod_TextDocumentDidOpen.method: openVFS,
+    SMethod_TextDocumentDidClose.method: closeVFS,
+    SMethod_TextDocumentDidChange.method: changeFromClientVFS,
+}
+
+
+def sendNotification[P](
+    m: Notification[P] | CustomMethod,
+    params: P,
+) -> Session[T.Any] =
+    """
+    sendNotification :: SClientMethod m -> MessageParams m -> Session ()
+    """
+    (
+        pure(())
+        if change is None
+        else modifyState(changingVFS(change, params))
+    ) `seqM` sendMessage(TNotificationMessage(m, params)) where:
+        change = _VFS_CHANGES.get(m.method)
+
+
+def sendResponse(answer: TResponseMessage[T.Any]) -> Session[T.Any] =
+    """
+    sendResponse :: TResponseMessage m -> Session ()
+    """
+    sendMessage(answer)
+
+
+def getResponseResult[R](response: TResponseMessage[R]) -> R =
+    """
+    getResponseResult :: TResponseMessage m -> MessageResult m
+    """
+    either(
+        problem => (raise)(UnexpectedResponseError(response.id_, problem)),
+        ident,
+        response.result,
+    )
+
+
+def _ask[P, R](m: Request[P, R], params: P) -> Session[R] =
+    """Sends a request, and gives its result, or throws what was wrong."""
+    request(m, params).__fmap__(getResponseResult)
+
+
+def _ask_all(m: Request[T.Any, T.Any], params: T.Any) -> Session[T.Any] =
+    """The same, with an empty list if there's no result."""
+    _ask(m, params).__fmap__(found => found ?? [])
+
+
+def _resolving(m: Request[T.Any, T.Any], xs: T.Any[]) -> Session[T.Any] =
+    """Asks for the rest of those things that have data to do so with."""
+    traverse(x => _ask(m, x) if x.data `isinstance` Just else pure(x), xs)
+
+
+# Settings
+
+
+def setIgnoringLogNotifications(ignoring: bool) -> Session[Unit] =
+    """
+    setIgnoringLogNotifications :: Bool -> Session ()
+    """
+    modifyState(._replace(ignoringLogNotifications=ignoring))
+
+
+def setIgnoringConfigurationRequests(ignoring: bool) -> Session[Unit] =
+    """
+    setIgnoringConfigurationRequests :: Bool -> Session ()
+    """
+    modifyState(._replace(ignoringConfigurationRequests=ignoring))
+
+
+def setIgnoringRegistrationRequests(ignoring: bool) -> Session[Unit] =
+    """
+    setIgnoringRegistrationRequests :: Bool -> Session ()
+    """
+    modifyState(._replace(ignoringRegistrationRequests=ignoring))
+
+
+type _Config = T.Mapping[str, T.Any]
+
+
+@do
+async def modifyConfig(func: _Config -> _Config) -> Session[T.Any]:
+    """
+    modifyConfig :: (Object -> Object) -> Session ()
+    -- changes the settings, and tells the server about those that it registered for
+    """
+    config = func(await gets(.curLspConfig))
+    await modifyState(._replace(curLspConfig=config))
+    sections = _wanted_sections(await getRegisteredCapabilities)
+    return sendNotification(
+        SMethod_WorkspaceDidChangeConfiguration,
+        DidChangeConfigurationParams(
+            toJSON(
+                frozendict(config)
+                if sections is None
+                else frozendict({k: v for k, v in config.items() if k in sections})
+            )
+        ),
+    )
+
+
+def _wanted_sections(registered: TRegistration[]) -> str[]? =
+    found[0] if found else None where:
+        found = [
+            [section.x] if section.x `isinstance` str else section.x
+            for r in registered
+            if r.method == SMethod_WorkspaceDidChangeConfiguration
+            for section in [r.registerOptions.__bind__(.section)]
+            if section `isinstance` Just
+        ]
+
+
+def setConfig(config: _Config) -> Session[T.Any] =
+    """
+    setConfig :: Object -> Session ()
+    """
+    modifyConfig(const(config))
+
+
+def modifyConfigSection(section: str, func: T.Any -> T.Any) -> Session[T.Any] =
+    """
+    modifyConfigSection :: String -> (Value -> Value) -> Session ()
+    """
+    modifyConfig(
+        config => frozendict({**config, section: func(config[section])})
+        if section in config
+        else config
+    )
+
+
+def setConfigSection(section: str, value: T.Any) -> Session[T.Any] =
+    """
+    setConfigSection :: String -> Value -> Session ()
+    """
+    modifyConfig(config => frozendict({**config, section: value}))
+
+
+#: getRegisteredCapabilities :: Session [SomeRegistration]
+getRegisteredCapabilities: Session[TRegistration[]] = gets(
+    state => [
+        r.x
+        for r in map(toSomeRegistration, state.curDynCaps.values())
+        if r `isinstance` Just
+    ]
+)
+
+
+# Documents
+
+
+def _path(file: str) -> Session[str] =
+    withContext(context => pure(context.rootDir </> file))
+
+
+@do
+async def createDoc(
+    file: str,
+    languageId: LanguageKind | str,
+    contents: str,
+) -> Session[TextDocumentIdentifier]:
+    """
+    createDoc :: FilePath -> LanguageKind -> Text -> Session TextDocumentIdentifier
+    -- opens a document that isn't a file yet, and tells the server if it
+    --  watches for such files
+    """
+    path = await _path(file)
+    caps: ClientCapabilities = await withContext(
+        context => pure(context.sessionCapabilities)
+    )
+    watching = (
+        caps.workspace.__bind__(.didChangeWatchedFiles).__bind__(.dynamicRegistration)
+        == Just(True)
+    )
+    registered = await getRegisteredCapabilities
+    if watching and any(_watches(file, path, r) for r in registered):
+        await sendNotification(
+            SMethod_WorkspaceDidChangeWatchedFiles,
+            DidChangeWatchedFilesParams(
+                [FileEvent(filePathToUri(path), FileChangeType.Created)]
+            ),
+        )
+    return _open_with(file, languageId, contents)
+
+
+def _watches(file: str, path: str, r: TRegistration) -> bool =
+    r.method == SMethod_WorkspaceDidChangeWatchedFiles and any(
+        _glob_match(pattern, path if isAbsolute(pattern) else file)
+        for watcher in maybe((), .watchers, r.registerOptions)
+        for pattern in [watcher.globPattern]
+        if pattern `isinstance` str
+        if int(fromMaybe(WatchKind.Create, watcher.kind)) & WatchKind.Create
+    )
+
+
+def openDoc(
+    file: str,
+    languageId: LanguageKind | str,
+) -> Session[TextDocumentIdentifier] =
+    """
+    openDoc :: FilePath -> LanguageKind -> Session TextDocumentIdentifier
+    -- opens a file in the session's directory
+    """
+    _path(file).__bind__(
+        path => liftSession(IO(() => _read_text(path))).__bind__(
+            _open_with$(file, languageId)
+        )
+    )
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def _open_with(
+    file: str,
+    languageId: LanguageKind | str,
+    contents: str,
+) -> Session[TextDocumentIdentifier] =
+    getDocUri(file).__bind__(
+        uri => sendNotification(
+            SMethod_TextDocumentDidOpen,
+            DidOpenTextDocumentParams(TextDocumentItem(uri, languageId, 0, contents)),
+        ).__fmap__(const(TextDocumentIdentifier(uri)))
+    )
+
+
+def closeDoc(doc: TextDocumentIdentifier) -> Session[T.Any] =
+    """
+    closeDoc :: TextDocumentIdentifier -> Session ()
+    """
+    sendNotification(
+        SMethod_TextDocumentDidClose,
+        DidCloseTextDocumentParams(TextDocumentIdentifier(doc.uri)),
+    )
+
+
+def changeDoc(
+    doc: TextDocumentIdentifier,
+    changes: TextDocumentContentChangeEvent[],
+) -> Session[T.Any] =
+    """
+    changeDoc :: TextDocumentIdentifier -> [TextDocumentContentChangeEvent] -> Session ()
+    """
+    getVersionedDoc(doc).__bind__(
+        known => sendNotification(
+            SMethod_TextDocumentDidChange,
+            DidChangeTextDocumentParams(
+                known._replace(version=known.version + 1), changes
+            ),
+        )
+    )
+
+
+def getDocUri(file: str) -> Session[Uri] =
+    """
+    getDocUri :: FilePath -> Session Uri
+    """
+    _path(file).__fmap__(filePathToUri)
+
+
+def _open_file(doc: TextDocumentIdentifier) -> Session[VirtualFile?] =
+    gets(state => state.vfs.vfsMap.get(toNormalizedUri(doc.uri))).__fmap__(
+        file => file if file `isinstance` VirtualFile else None
+    )
+
+
+def getVersionedDoc(
+    doc: TextDocumentIdentifier,
+) -> Session[VersionedTextDocumentIdentifier] =
+    """
+    getVersionedDoc :: TextDocumentIdentifier -> Session VersionedTextDocumentIdentifier
+    """
+    _open_file(doc).__fmap__(
+        file => VersionedTextDocumentIdentifier(
+            doc.uri, 0 if file is None else file.lsp_version
+        )
+    )
+
+
+def documentContents(doc: TextDocumentIdentifier) -> Session[str] =
+    """
+    documentContents :: TextDocumentIdentifier -> Session Text
+    """
+    _open_file(doc).__fmap__(
+        file => error(f"documentContents: {doc.uri.getUri} isn't open")
+        if file is None
+        else file.file_text
+    )
+
+
+def getDocumentEdit(doc: TextDocumentIdentifier) -> Session[str] =
+    """
+    getDocumentEdit :: TextDocumentIdentifier -> Session Text
+    -- what a document is after the next message, in which the server changes it
+    """
+    message(SMethod_WorkspaceApplyEdit).__bind__(
+        found => documentContents(doc)
+        if doc.uri in fromMaybe((), found.params.edit.documentChanges) |> fmap$(
+            documentChangeUri
+        )
+        or doc.uri in fromMaybe(fd{}, found.params.edit.changes)
+        else liftSession(throwIO(IncorrectApplyEditRequest(str(found))))
+    )
+
+
+def _edit_by_hand(edit: WorkspaceEdit) -> Session[T.Any] =
+    """Makes changes as if the server had asked for them."""
+    withContext(applyWorkspaceEdit$(?, ApplyWorkspaceEditParams(edit)))
+
+
+def _edit_document(doc: TextDocumentIdentifier, edits: TextEdit[]) -> Session[T.Any] =
+    _edit_by_hand(WorkspaceEdit(changes=Just(frozendict({doc.uri: edits}))))
+
+
+@do
+async def applyEdit(
+    doc: TextDocumentIdentifier,
+    edit: TextEdit,
+) -> Session[VersionedTextDocumentIdentifier]:
+    """
+    applyEdit :: TextDocumentIdentifier -> TextEdit -> Session VersionedTextDocumentIdentifier
+    -- changes a document, and gives its new version
+    """
+    known = await getVersionedDoc(doc)
+    caps: ClientCapabilities = await withContext(
+        context => pure(context.sessionCapabilities)
+    )
+    if caps.workspace.__bind__(.workspaceEdit).__bind__(.documentChanges) == Just(True):
+        await _edit_by_hand(
+            WorkspaceEdit(
+                documentChanges=Just(
+                    [
+                        TextDocumentEdit(
+                            OptionalVersionedTextDocumentIdentifier(*known), [edit]
+                        )
+                    ]
+                )
+            )
+        )
+    else:
+        await _edit_document(doc, [edit])
+    return getVersionedDoc(doc)
+
+
+def formatDoc(
+    doc: TextDocumentIdentifier,
+    options: FormattingOptions,
+) -> Session[T.Any] =
+    """
+    formatDoc :: TextDocumentIdentifier -> FormattingOptions -> Session ()
+    """
+    _ask_all(
+        SMethod_TextDocumentFormatting, DocumentFormattingParams(doc, options)
+    ).__bind__(_edit_document$(doc))
+
+
+def formatRange(
+    doc: TextDocumentIdentifier,
+    options: FormattingOptions,
+    within: Range,
+) -> Session[T.Any] =
+    """
+    formatRange :: TextDocumentIdentifier -> FormattingOptions -> Range -> Session ()
+    """
+    _ask_all(
+        SMethod_TextDocumentRangeFormatting,
+        DocumentRangeFormattingParams(doc, within, options),
+    ).__bind__(_edit_document$(doc))
+
+
+def rename(doc: TextDocumentIdentifier, p: Position, newName: str) -> Session[T.Any] =
+    """
+    rename :: TextDocumentIdentifier -> Position -> String -> Session ()
+    """
+    _ask(SMethod_TextDocumentRename, RenameParams(doc, p, newName)).__bind__(
+        edit => pure(()) if edit is None else _edit_by_hand(edit)
+    )
+
+
+# Diagnostics
+
+
+#: waitForDiagnostics :: Session [Diagnostic]
+waitForDiagnostics: Session[Diagnostic[]] = skipManyTill(
+    anyMessage, message(SMethod_TextDocumentPublishDiagnostics)
+).__fmap__(.params.diagnostics)
+
+
+def waitForDiagnosticsSource(source: str) -> Session[Diagnostic[]] =
+    """
+    waitForDiagnosticsSource :: String -> Session [Diagnostic]
+    -- waits for some that are from a source, and leaves out the others
+    """
+    waitForDiagnostics.__fmap__(
+        found => [d for d in found if d.source == Just(source)]
+    ).__bind__(found => pure(found) if found else waitForDiagnosticsSource(source))
+
+
+#: noDiagnostics :: Session ()
+#: -- the next message has to say that there aren't any (anymore)
+noDiagnostics: Session[T.Any] = message(
+    SMethod_TextDocumentPublishDiagnostics
+).__bind__(
+    found => liftSession(
+        throwIO(UnexpectedDiagnostics()) if found.params.diagnostics else pure(())
+    )
+)
+
+
+def getCurrentDiagnostics(doc: TextDocumentIdentifier) -> Session[Diagnostic[]] =
+    """
+    getCurrentDiagnostics :: TextDocumentIdentifier -> Session [Diagnostic]
+    """
+    gets(state => state.curDiagnostics.get(toNormalizedUri(doc.uri), ()))
+
+
+#: getIncompleteProgressSessions :: Session (Set ProgressToken)
+getIncompleteProgressSessions: Session[T.FrozenSet[ProgressToken]] = gets(
+    .curProgressSessions
+)
+
+# Code actions
+
+
+def _code_actions(
+    doc: TextDocumentIdentifier,
+    within: Range,
+    diagnostics: Diagnostic[],
+) -> Session[(Command | CodeAction)[]] =
+    _ask_all(
+        SMethod_TextDocumentCodeAction,
+        CodeActionParams(doc, within, CodeActionContext(diagnostics)),
+    )
+
+
+def getCodeActions(
+    doc: TextDocumentIdentifier,
+    within: Range,
+) -> Session[(Command | CodeAction)[]] =
+    """
+    getCodeActions :: TextDocumentIdentifier -> Range -> Session [Command |? CodeAction]
+    -- what can be done about a range, and the problems that are there
+    """
+    getCurrentDiagnostics(doc).__bind__(
+        found => _code_actions(
+            doc,
+            within,
+            [
+                d
+                for d in found
+                if d.range_.start <= within.start <= d.range_.end
+                or d.range_.start <= within.end <= d.range_.end
+            ],
+        )
+    )
+
+
+def getAndResolveCodeActions(
+    doc: TextDocumentIdentifier,
+    within: Range,
+) -> Session[(Command | CodeAction)[]] =
+    """
+    getAndResolveCodeActions :: TextDocumentIdentifier -> Range -> Session [Command |? CodeAction]
+    """
+    getCodeActions(doc, within).__bind__(
+        found => traverse(
+            action => resolveCodeAction(action)
+            if action `isinstance` CodeAction and action.data `isinstance` Just
+            else pure(action),
+            found,
+        )
+    )
+
+
+def getAllCodeActions(
+    doc: TextDocumentIdentifier,
+) -> Session[(Command | CodeAction)[]] =
+    """
+    getAllCodeActions :: TextDocumentIdentifier -> Session [Command |? CodeAction]
+    -- what can be done about each problem
+    """
+    getCurrentDiagnostics(doc).__bind__(
+        found => traverse(d => _code_actions(doc, d.range_, found), found)
+    ).__fmap__(flatten ..> list)
+
+
+def resolveCodeAction(action: CodeAction) -> Session[CodeAction] =
+    """
+    resolveCodeAction :: CodeAction -> Session CodeAction
+    """
+    _ask(SMethod_CodeActionResolve, action)
+
+
+def executeCommand(command: Command) -> Session[T.Any] =
+    """
+    executeCommand :: Command -> Session ()
+    """
+    sendRequest(
+        SMethod_WorkspaceExecuteCommand,
+        ExecuteCommandParams(command.command, arguments=command.arguments),
+    ).__fmap__(const(()))
+
+
+def executeCodeAction(action: CodeAction) -> Session[T.Any] =
+    """
+    executeCodeAction :: CodeAction -> Session ()
+    -- makes its changes, and then has the server execute its command
+    """
+    maybe(pure(()), _edit_by_hand, action.edit) `seqM` maybe(
+        Session.__pure__(()), executeCommand, action.command
+    )
+
+
+def resolveAndExecuteCodeAction(action: CodeAction) -> Session[T.Any] =
+    """
+    resolveAndExecuteCodeAction :: CodeAction -> Session ()
+    """
+    (
+        resolveCodeAction(action).__bind__(executeCodeAction)
+        if action.data `isinstance` Just
+        else executeCodeAction(action)
+    )
+
+
+# Asking about places
+
+
+def getCompletions(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[CompletionItem[]] =
+    """
+    getCompletions :: TextDocumentIdentifier -> Position -> Session [CompletionItem]
+    """
+    _ask_all(SMethod_TextDocumentCompletion, CompletionParams(doc, p)).__fmap__(
+        found => found.items if found `isinstance` CompletionList else found
+    )
+
+
+def getAndResolveCompletions(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[CompletionItem[]] =
+    """
+    getAndResolveCompletions :: TextDocumentIdentifier -> Position -> Session [CompletionItem]
+    """
+    getCompletions(doc, p).__bind__(_resolving$(SMethod_CompletionItemResolve))
+
+
+def resolveCompletion(item: CompletionItem) -> Session[CompletionItem] =
+    """
+    resolveCompletion :: CompletionItem -> Session CompletionItem
+    """
+    _ask(SMethod_CompletionItemResolve, item)
+
+
+def getReferences(
+    doc: TextDocumentIdentifier,
+    p: Position,
+    withDeclaration: bool,
+) -> Session[Location[]] =
+    """
+    getReferences :: TextDocumentIdentifier -> Position -> Bool -> Session [Location]
+    """
+    _ask_all(
+        SMethod_TextDocumentReferences,
+        ReferenceParams(doc, p, ReferenceContext(withDeclaration)),
+    )
+
+
+def getDeclarations(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[Declaration | DeclarationLink[] | None] =
+    """
+    getDeclarations :: TextDocumentIdentifier -> Position -> Session (Declaration |? [DeclarationLink] |? Null)
+    """
+    _ask(SMethod_TextDocumentDeclaration, DeclarationParams(doc, p))
+
+
+def getDefinitions(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[Definition | DefinitionLink[] | None] =
+    """
+    getDefinitions :: TextDocumentIdentifier -> Position -> Session (Definition |? [DefinitionLink] |? Null)
+    """
+    _ask(SMethod_TextDocumentDefinition, DefinitionParams(doc, p))
+
+
+def getTypeDefinitions(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[Definition | DefinitionLink[] | None] =
+    """
+    getTypeDefinitions :: TextDocumentIdentifier -> Position -> Session (Definition |? [DefinitionLink] |? Null)
+    """
+    _ask(SMethod_TextDocumentTypeDefinition, TypeDefinitionParams(doc, p))
+
+
+def getImplementations(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[Definition | DefinitionLink[] | None] =
+    """
+    getImplementations :: TextDocumentIdentifier -> Position -> Session (Definition |? [DefinitionLink] |? Null)
+    """
+    _ask(SMethod_TextDocumentImplementation, ImplementationParams(doc, p))
+
+
+def getHover(doc: TextDocumentIdentifier, p: Position) -> Session[Hover?] =
+    """
+    getHover :: TextDocumentIdentifier -> Position -> Session (Maybe Hover)
+    """
+    _ask(SMethod_TextDocumentHover, HoverParams(doc, p))
+
+
+def getSignatureHelp(
+    doc: TextDocumentIdentifier,
+    p: Position,
+    context: Maybe[SignatureHelpContext] = nothing,
+) -> Session[SignatureHelp?] =
+    """
+    getSignatureHelp :: TextDocumentIdentifier -> Position -> Maybe SignatureHelpContext -> Session (Maybe SignatureHelp)
+    """
+    _ask(
+        SMethod_TextDocumentSignatureHelp,
+        SignatureHelpParams(doc, p, context=context),
+    )
+
+
+def getHighlights(
+    doc: TextDocumentIdentifier,
+    p: Position,
+) -> Session[DocumentHighlight[]] =
+    """
+    getHighlights :: TextDocumentIdentifier -> Position -> Session [DocumentHighlight]
+    """
+    _ask_all(
+        SMethod_TextDocumentDocumentHighlight, DocumentHighlightParams(doc, p)
+    )
+
+
+# Asking about documents
+
+
+def getDocumentSymbols(
+    doc: TextDocumentIdentifier,
+) -> Session[Either[SymbolInformation[], DocumentSymbol[]]] =
+    """
+    getDocumentSymbols :: TextDocumentIdentifier -> Session (Either [SymbolInformation] [DocumentSymbol])
+    """
+    _ask_all(
+        SMethod_TextDocumentDocumentSymbol, DocumentSymbolParams(doc)
+    ).__fmap__(
+        found => Left(found)
+        if found and found[0] `isinstance` SymbolInformation
+        else Right(found)
+    )
+
+
+def getCodeLenses(doc: TextDocumentIdentifier) -> Session[CodeLens[]] =
+    """
+    getCodeLenses :: TextDocumentIdentifier -> Session [CodeLens]
+    """
+    _ask_all(SMethod_TextDocumentCodeLens, CodeLensParams(doc))
+
+
+def getAndResolveCodeLenses(doc: TextDocumentIdentifier) -> Session[CodeLens[]] =
+    """
+    getAndResolveCodeLenses :: TextDocumentIdentifier -> Session [CodeLens]
+    """
+    getCodeLenses(doc).__bind__(_resolving$(SMethod_CodeLensResolve))
+
+
+def resolveCodeLens(codeLens: CodeLens) -> Session[CodeLens] =
+    """
+    resolveCodeLens :: CodeLens -> Session CodeLens
+    """
+    _ask(SMethod_CodeLensResolve, codeLens)
+
+
+def getInlayHints(doc: TextDocumentIdentifier, within: Range) -> Session[InlayHint[]] =
+    """
+    getInlayHints :: TextDocumentIdentifier -> Range -> Session [InlayHint]
+    """
+    _ask_all(SMethod_TextDocumentInlayHint, InlayHintParams(doc, within))
+
+
+def getAndResolveInlayHints(
+    doc: TextDocumentIdentifier,
+    within: Range,
+) -> Session[InlayHint[]] =
+    """
+    getAndResolveInlayHints :: TextDocumentIdentifier -> Range -> Session [InlayHint]
+    """
+    getInlayHints(doc, within).__bind__(_resolving$(SMethod_InlayHintResolve))
+
+
+def resolveInlayHint(hint: InlayHint) -> Session[InlayHint] =
+    """
+    resolveInlayHint :: InlayHint -> Session InlayHint
+    """
+    _ask(SMethod_InlayHintResolve, hint)
+
+
+def prepareCallHierarchy(
+    params: CallHierarchyPrepareParams,
+) -> Session[CallHierarchyItem[]] =
+    """
+    prepareCallHierarchy :: CallHierarchyPrepareParams -> Session [CallHierarchyItem]
+    """
+    _ask_all(SMethod_TextDocumentPrepareCallHierarchy, params)
+
+
+def incomingCalls(
+    params: CallHierarchyIncomingCallsParams,
+) -> Session[CallHierarchyIncomingCall[]] =
+    """
+    incomingCalls :: CallHierarchyIncomingCallsParams -> Session [CallHierarchyIncomingCall]
+    """
+    _ask_all(SMethod_CallHierarchyIncomingCalls, params)
+
+
+def outgoingCalls(
+    params: CallHierarchyOutgoingCallsParams,
+) -> Session[CallHierarchyOutgoingCall[]] =
+    """
+    outgoingCalls :: CallHierarchyOutgoingCallsParams -> Session [CallHierarchyOutgoingCall]
+    """
+    _ask_all(SMethod_CallHierarchyOutgoingCalls, params)
+
+
+def getSemanticTokens(doc: TextDocumentIdentifier) -> Session[SemanticTokens?] =
+    """
+    getSemanticTokens :: TextDocumentIdentifier -> Session (SemanticTokens |? Null)
+    """
+    _ask(SMethod_TextDocumentSemanticTokensFull, SemanticTokensParams(doc))
+
+
+def getWorkspaceSymbols(
+    query: str,
+) -> Session[SymbolInformation[] | WorkspaceSymbol[] | None] =
+    """
+    getWorkspaceSymbols :: Text -> Session ([SymbolInformation] |? ([WorkspaceSymbol] |? Null))
+    """
+    _ask(SMethod_WorkspaceSymbol, WorkspaceSymbolParams(query))
+
+
+def resolveWorkspaceSymbols(symbol: WorkspaceSymbol) -> Session[WorkspaceSymbol] =
+    """
+    resolveWorkspaceSymbols :: WorkspaceSymbol -> Session WorkspaceSymbol
+    """
+    _ask(SMethod_WorkspaceSymbolResolve, symbol)
+
+
+__all__ = [
+    "anyMessage",
+    "anyNotification",
+    "anyRequest",
+    "anyResponse",
+    "anySessionException",
+    "applyEdit",
+    "between",
+    "changeDoc",
+    "choice",
+    "closeDoc",
+    "configurationRequest",
+    "count",
+    "count_",
+    "createDoc",
+    "customNotification",
+    "customRequest",
+    "defaultConfig",
+    "documentContents",
+    "eitherP",
+    "empty",
+    "endBy",
+    "endBy1",
+    "executeCodeAction",
+    "executeCommand",
+    "formatDoc",
+    "formatRange",
+    "getAllCodeActions",
+    "getAndResolveCodeActions",
+    "getAndResolveCodeLenses",
+    "getAndResolveCompletions",
+    "getAndResolveInlayHints",
+    "getCodeActions",
+    "getCodeLenses",
+    "getCompletions",
+    "getCurrentDiagnostics",
+    "getDeclarations",
+    "getDefinitions",
+    "getDocumentEdit",
+    "getDocumentSymbols",
+    "getDocUri",
+    "getHighlights",
+    "getHover",
+    "getImplementations",
+    "getIncompleteProgressSessions",
+    "getInlayHints",
+    "getReferences",
+    "getRegisteredCapabilities",
+    "getResponseResult",
+    "getSemanticTokens",
+    "getSignatureHelp",
+    "getTypeDefinitions",
+    "getVersionedDoc",
+    "getWorkspaceSymbols",
+    "IllegalInitSequenceMessage",
+    "incomingCalls",
+    "IncorrectApplyEditRequest",
+    "initializeResponse",
+    "loggingNotification",
+    "loggingOrConfiguration",
+    "many",
+    "manyTill",
+    "manyTill_",
+    "message",
+    "MessageSendError",
+    "modifyConfig",
+    "modifyConfigSection",
+    "NoContentLengthHeader",
+    "noDiagnostics",
+    "openDoc",
+    "option",
+    "optional",
+    "outgoingCalls",
+    "prepareCallHierarchy",
+    "publishDiagnosticsNotification",
+    "rename",
+    "request",
+    "request_",
+    "resolveAndExecuteCodeAction",
+    "resolveCodeAction",
+    "resolveCodeLens",
+    "resolveCompletion",
+    "resolveInlayHint",
+    "resolveWorkspaceSymbols",
+    "response",
+    "responseForId",
+    "runSession",
+    "runSessionWithConfig",
+    "runSessionWithConfigCustomProcess",
+    "runSessionWithHandles",
+    "runSessionWithHandles_",
+    "satisfy",
+    "satisfyMaybe",
+    "sendNotification",
+    "sendRequest",
+    "sendResponse",
+    "sepBy",
+    "sepBy1",
+    "sepEndBy",
+    "sepEndBy1",
+    "Session",
+    "SessionConfig",
+    "SessionException",
+    "setConfig",
+    "setConfigSection",
+    "setIgnoringConfigurationRequests",
+    "setIgnoringLogNotifications",
+    "setIgnoringRegistrationRequests",
+    "skipCount",
+    "skipMany",
+    "skipManyTill",
+    "skipSome",
+    "skipSomeTill",
+    "some",
+    "someTill",
+    "someTill_",
+    "Timeout",
+    "UnexpectedDiagnostics",
+    "UnexpectedMessage",
+    "UnexpectedResponseError",
+    "UnexpectedServerTermination",
+    "waitForDiagnostics",
+    "waitForDiagnosticsSource",
+    "withTimeout",
+]

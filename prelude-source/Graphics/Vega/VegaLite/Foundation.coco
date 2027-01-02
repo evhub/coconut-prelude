@@ -1,0 +1,628 @@
+"""
+Graphics.Vega.VegaLite.Foundation: options that many parts of a visualization
+have: positions, alignments, colors, fonts, lines, and symbols.
+"""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, ResolveSpec, labelled, named
+)
+__all__ = []
+
+type FieldName = str
+
+type Color = str
+
+type DashStyle = float[]
+
+type DashOffset = float
+
+type Opacity = float
+
+type StyleLabel = str
+
+type Angle = float
+
+type ZIndex = int
+
+type VegaExpr = str
+
+
+_FONT_WEIGHT = fd{
+    "W100": 100,
+    "W200": 200,
+    "W300": 300,
+    "W400": 400,
+    "W500": 500,
+    "W600": 600,
+    "W700": 700,
+    "W800": 800,
+    "W900": 900,
+}
+
+
+union FontWeight from Label:
+    """How heavy text is."""
+    data Bold()
+    data Bolder()
+    data Lighter()
+    data Normal()
+    data W100()
+    data W200()
+    data W300()
+    data W400()
+    data W500()
+    data W600()
+    data W700()
+    data W800()
+    data W900()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _FONT_WEIGHT)
+
+
+_MEASUREMENT = fd{
+    "GeoFeature": "geojson",
+}
+
+
+union Measurement from Label:
+    """What kind of data a field has."""
+    data Nominal()
+    data Ordinal()
+    data Quantitative()
+    data Temporal()
+    data GeoFeature()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _MEASUREMENT)
+
+
+_ARRANGEMENT = fd{
+    "Flow": "repeat",
+}
+
+
+union Arrangement from Label:
+    """
+    Which of a repeated view's fields something shows: MRepeat(Row()) is the one
+    that's different in each row.
+    """
+    data Column()
+    data Row()
+    data Flow()
+    data Layer()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _ARRANGEMENT)
+
+
+union APosition from Label:
+    """Where text is along something."""
+    data AStart()
+    data AMiddle()
+    data AEnd()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "A")
+
+
+union Orientation from Label:
+    """Which way something goes."""
+    data Horizontal()
+    data Vertical()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+_POSITION = fd{
+    "R": "radius",
+    "R2": "radius2",
+}
+
+
+union Position from Label:
+    """A way to place marks."""
+    data X()
+    data Y()
+    data X2()
+    data Y2()
+    data Theta()
+    data Theta2()
+    data R()
+    data R2()
+    data XError()
+    data XError2()
+    data YError()
+    data YError2()
+    data Longitude()
+    data Latitude()
+    data Longitude2()
+    data Latitude2()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", None, _POSITION)
+
+
+_H_ALIGN = fd{
+    "AlignCenter": "center",
+    "AlignLeft": "left",
+    "AlignRight": "right",
+}
+
+
+union HAlign from Label:
+    """How text is aligned horizontally."""
+    data AlignCenter()
+    data AlignLeft()
+    data AlignRight()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _H_ALIGN)
+
+
+_V_ALIGN = fd{
+    "AlignTop": "top",
+    "AlignMiddle": "middle",
+    "AlignBottom": "bottom",
+    "AlignBaseline": "alphabetic",
+    "AlignLineTop": "line-top",
+    "AlignLineBottom": "line-bottom",
+}
+
+
+union VAlign from Label:
+    """How text is aligned vertically."""
+    data AlignTop()
+    data AlignMiddle()
+    data AlignBottom()
+    data AlignBaseline()
+    data AlignLineTop()
+    data AlignLineBottom()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _V_ALIGN)
+
+
+union BandAlign from Label:
+    """Where a band's ticks are."""
+    data BCenter()
+    data BExtent()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "B")
+
+
+union StrokeCap from Label:
+    """How lines end."""
+    data CButt()
+    data CRound()
+    data CSquare()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "C")
+
+
+union StrokeJoin from Label:
+    """How lines turn."""
+    data JMiter()
+    data JRound()
+    data JBevel()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "J")
+
+
+_SCALE = fd{
+    "ScBinOrdinal": "bin-ordinal",
+}
+
+
+union AnyScale from Label:
+    """How numbers, times, or names become positions, sizes, or colors."""
+    data ScLinear()
+    data ScLog()
+    data ScPow()
+    data ScSqrt()
+    data ScSymLog()
+    data ScTime()
+    data ScUtc()
+    data ScQuantile()
+    data ScQuantize()
+    data ScThreshold()
+    data ScBinOrdinal()
+    data ScOrdinal()
+    data ScPoint()
+    data ScBand()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Sc", "", _SCALE)
+
+
+union SortField:
+    """What to sort by."""
+    data WAscending(x: FieldName)
+    data WDescending(x: FieldName)
+    with:
+        case def __toJSON__:
+            case(WAscending(field)) = toJSON(fd{"field": field, "order": "ascending"})
+            case(WDescending(field)) = toJSON(fd{"field": field, "order": "descending"})
+
+
+_CURSOR = fd{
+    "CNEResize": "ne-resize",
+    "CNWResize": "nw-resize",
+    "CSEResize": "se-resize",
+    "CSWResize": "sw-resize",
+    "CEWResize": "ew-resize",
+    "CNSResize": "ns-resize",
+    "CNESWResize": "nesw-resize",
+    "CNWSEResize": "nwse-resize",
+}
+
+
+union Cursor from Label:
+    """What the pointer looks like."""
+    data CAuto()
+    data CDefault()
+    data CNone()
+    data CContextMenu()
+    data CHelp()
+    data CPointer()
+    data CProgress()
+    data CWait()
+    data CCell()
+    data CCrosshair()
+    data CText()
+    data CVerticalText()
+    data CAlias()
+    data CCopy()
+    data CMove()
+    data CNoDrop()
+    data CNotAllowed()
+    data CAllScroll()
+    data CColResize()
+    data CRowResize()
+    data CNResize()
+    data CEResize()
+    data CSResize()
+    data CWResize()
+    data CNEResize()
+    data CNWResize()
+    data CSEResize()
+    data CSWResize()
+    data CEWResize()
+    data CNSResize()
+    data CNESWResize()
+    data CNWSEResize()
+    data CZoomIn()
+    data CZoomOut()
+    data CGrab()
+    data CGrabbing()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "C", "-", _CURSOR)
+
+
+_OVERLAP_STRATEGY = fd{
+    "ONone": False,
+    "OParity": True,
+}
+
+
+union OverlapStrategy from Label:
+    """
+    What to do with labels that would be on top of each other: show them all, every
+    second one, or as many as fit.
+    """
+    data ONone()
+    data OParity()
+    data OGreedy()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "O", "", _OVERLAP_STRATEGY)
+
+
+union Side from Label:
+    """A side of a plot."""
+    data STop()
+    data SBottom()
+    data SLeft()
+    data SRight()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "S")
+
+
+_SYMBOL = fd{
+    "SymPath": ident,
+}
+
+
+union AnySymbol from Label:
+    """
+    The shape of a point. SymPath has one as an SVG path, in a square from -1 to 1.
+    """
+    data SymCircle()
+    data SymSquare()
+    data SymCross()
+    data SymDiamond()
+    data SymTriangleUp()
+    data SymTriangleDown()
+    data SymTriangleRight()
+    data SymTriangleLeft()
+    data SymStroke()
+    data SymArrow()
+    data SymTriangle()
+    data SymWedge()
+    data SymPath(x: str)
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Sym", "-", _SYMBOL)
+
+
+union StackProperty from Property:
+    """How things are stacked."""
+    data StOffset(x: StackOffset)
+    data StSort(x: SortField[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "St", COMMON)
+
+
+_STACK_OFFSET = fd{
+    "NoStack": None,
+}
+
+
+union StackOffset from Label:
+    """Where stacks start."""
+    data StZero()
+    data StNormalize()
+    data StCenter()
+    data NoStack()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "St", "", _STACK_OFFSET)
+
+
+_TOOLTIP_CONTENT = fd{
+    "TTNone": "null",
+}
+
+
+union TooltipContent from Label:
+    """What a tooltip shows."""
+    data TTEncoding()
+    data TTData()
+    data TTNone()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "TT", "", _TOOLTIP_CONTENT)
+
+
+_CHANNEL = fd{
+    "ChURL": "url",
+}
+
+
+union Channel from Label:
+    """Something about marks that can show data."""
+    data ChX()
+    data ChY()
+    data ChX2()
+    data ChY2()
+    data ChLongitude()
+    data ChLongitude2()
+    data ChLatitude()
+    data ChLatitude2()
+    data ChAngle()
+    data ChTheta()
+    data ChTheta2()
+    data ChRadius()
+    data ChRadius2()
+    data ChColor()
+    data ChFill()
+    data ChFillOpacity()
+    data ChHref()
+    data ChKey()
+    data ChOpacity()
+    data ChShape()
+    data ChSize()
+    data ChStroke()
+    data ChStrokeDash()
+    data ChStrokeOpacity()
+    data ChStrokeWidth()
+    data ChText()
+    data ChDescription()
+    data ChURL()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Ch", None, _CHANNEL)
+
+
+union Resolution from Label:
+    """Whether several views have one scale, axis, or legend, or one each."""
+    data Shared()
+    data Independent()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+union Resolve from Property:
+    """What's shared, or isn't, by views that are put together."""
+    data RAxis(x: (Channel; Resolution)[])
+    data RLegend(x: (Channel; Resolution)[])
+    data RScale(x: (Channel; Resolution)[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "R", _RESOLVE)
+
+
+_RESOLVE: T.Mapping[str, T.Any] = {
+    name: rules => frozendict([(text_of(channel), rule) for channel, rule in rules])
+    for name in ("Axis", "Legend", "Scale")
+}
+
+
+def text_of(x: T.Any) -> str =
+    """The name of an option that's only a name."""
+    T.cast(T.Any, toJSON(x)).text
+
+
+def resolveProperty(rules: Resolve) -> ResolveSpec = ResolveSpec(*rules.__pairs__()[0])
+
+
+union Bounds from Label:
+    """
+    Whether a view's size counts its axes and legends, or only what's between them.
+    """
+    data Full()
+    data Flush()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+union CompositionAlignment from Label:
+    """How several views are aligned with each other."""
+    data CANone()
+    data CAEach()
+    data CAAll()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "CA")
+
+
+union AnyPadding:
+    """The space around a view."""
+    data PSize(x: float)
+    data PEdges(left: float, top: float, right: float, bottom: float)
+    with:
+        case def __toJSON__:
+            case(PSize(x)) = toJSON(x)
+            case(PEdges(left, top, right, bottom)) =
+                toJSON(fd{"left": left, "top": top, "right": right, "bottom": bottom})
+
+
+_AUTOSIZE: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Content": ("contains", "content"),
+    "Fit": ("type", "fit"),
+    "FitX": ("type", "fit-x"),
+    "FitY": ("type", "fit-y"),
+    "None": ("type", "none"),
+    "Pad": ("type", "pad"),
+    "Padding": ("contains", "padding"),
+    "Resize": ("resize", True),
+}
+
+
+union AnyAutosize from Property:
+    """How a visualization's size is decided."""
+    data AContent()
+    data AFit()
+    data AFitX()
+    data AFitY()
+    data ANone()
+    data APad()
+    data APadding()
+    data AResize()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "A", _AUTOSIZE)
+
+
+_REPEAT_FIELDS: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "RowFields": "row",
+    "ColumnFields": "column",
+    "LayerFields": "layer",
+}
+
+
+union RepeatFields from Property:
+    """The fields that a view is repeated for."""
+    data RowFields(x: FieldName[])
+    data ColumnFields(x: FieldName[])
+    data LayerFields(x: FieldName[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _REPEAT_FIELDS)
+
+
+_INTERPOLATE: T.Mapping[str, T.Any] = fd{
+    "CubeHelix": const("cubehelix"),
+    "CubeHelixLong": const("cubehelix-long"),
+}
+
+
+union CInterpolate:
+    """How to go from one color to another."""
+    data CubeHelix(x: float)
+    data CubeHelixLong(x: float)
+    data Hcl()
+    data HclLong()
+    data Hsl()
+    data HslLong()
+    data Lab()
+    data Rgb(x: float)
+    with:
+        def __toJSON__(self) -> Value:
+            kind = labelled(self, "", "-", _INTERPOLATE)
+            return toJSON(frozendict([("type", kind), *(("gamma", x) for x in self)]))
+
+
+_VIEW_BACKGROUND: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Fill": "fill",
+    "NoFill": ("fill", None),
+    "Stroke": "stroke",
+    "NoStroke": ("stroke", None),
+}
+
+
+union ViewBackground from Property:
+    """The background of a view."""
+    data VBStyle(x: StyleLabel[])
+    data VBCornerRadius(x: float)
+    data VBFill(x: Color)
+    data VBNoFill()
+    data VBFillOpacity(x: Opacity)
+    data VBOpacity(x: Opacity)
+    data VBStroke(x: Color)
+    data VBNoStroke()
+    data VBStrokeOpacity(x: Opacity)
+    data VBStrokeWidth(x: float)
+    data VBStrokeCap(x: StrokeCap)
+    data VBStrokeDash(x: DashStyle)
+    data VBStrokeDashOffset(x: DashOffset)
+    data VBStrokeJoin(x: StrokeJoin)
+    data VBStrokeMiterLimit(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "VB", _VIEW_BACKGROUND)
+
+
+_HEADER_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Label": "labels",
+}
+
+
+union HeaderProperty from Property:
+    """The headers of views that are side by side."""
+    data HFormat(x: str)
+    data HFormatAsNum()
+    data HFormatAsTemporal()
+    data HFormatAsCustom(x: str)
+    data HLabel(x: bool)
+    data HLabelAlign(x: HAlign)
+    data HLabelAnchor(x: APosition)
+    data HLabelAngle(x: Angle)
+    data HLabelBaseline(x: VAlign)
+    data HLabelColor(x: Color)
+    data HLabelExpr(x: VegaExpr)
+    data HLabelFont(x: str)
+    data HLabelFontSize(x: float)
+    data HLabelFontStyle(x: str)
+    data HLabelFontWeight(x: FontWeight)
+    data HLabelLimit(x: float)
+    data HLabelLineHeight(x: float)
+    data HLabelOrient(x: Side)
+    data HLabelPadding(x: float)
+    data HOrient(x: Side)
+    data HTitle(x: str)
+    data HNoTitle()
+    data HTitleAlign(x: HAlign)
+    data HTitleAnchor(x: APosition)
+    data HTitleAngle(x: Angle)
+    data HTitleBaseline(x: VAlign)
+    data HTitleColor(x: Color)
+    data HTitleFont(x: str)
+    data HTitleFontSize(x: float)
+    data HTitleFontStyle(x: str)
+    data HTitleFontWeight(x: FontWeight)
+    data HTitleLimit(x: float)
+    data HTitleLineHeight(x: float)
+    data HTitleOrient(x: Side)
+    data HTitlePadding(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "H", _HEADER_PROPERTY)

@@ -1,0 +1,482 @@
+"""
+Hasql.TH: statements whose parameters and results have the types that their
+SQL says (the hasql-th package).
+
+    find_user: Statement[str, Maybe[(int; str?)]] = maybeStatement(
+        "select id :: int8, name :: text? from users where email = $1 :: text"
+    )
+
+Each parameter, and each column of the result, has to have its type after it,
+with ::, or as in cast(x as int4). A ? after a type says that it can be NULL:
+it's a Maybe then. In an array, the elements' is before the brackets, as in
+int4?[]?. A statement with one parameter takes it as it is, and one with
+several takes a tuple, and so it is with a row's columns.
+
+(Haskell checks the whole statement's syntax when it's compiled; here, only
+what this needs is looked at, when the statement is made. So also what
+Haskell's parser doesn't know can be used.)
+"""
+
+import typing as T
+
+from prelude.base.types import Unit, error
+from prelude.Control.Foldl import Fold
+import prelude.Hasql.Decoders as _D
+import prelude.Hasql.Encoders as _E
+from prelude.Hasql.Internal import NonNullable, Nullable, NullableOrNot
+from prelude.Hasql.Lexer import Token, rendered, tokens
+from prelude.Hasql.Statement import Statement, preparable
+
+
+data _Type(name: str, dimensions: int, null_elements: bool, null: bool):
+    """A type as it's written, such as int4?[]."""
+
+
+#: the names of types whose encoders and decoders have other names
+_NAMES: T.Mapping[str, str] = fd{
+    "int": "int4",
+    "integer": "int4",
+    "smallint": "int2",
+    "bigint": "int8",
+    "real": "float4",
+    "float": "float8",
+    "double precision": "float8",
+    "decimal": "numeric",
+    "dec": "numeric",
+    "boolean": "bool",
+    "character": "bpchar",
+    "char": "bpchar",
+    "character varying": "varchar",
+    "timestamp with time zone": "timestamptz",
+    "timestamp without time zone": "timestamp",
+    "time with time zone": "timetz",
+    "time without time zone": "time",
+}
+
+#: those that there are encoders and decoders of, by these names
+_KNOWN: T.FrozenSet[str] = fs{
+    "bool", "int2", "int4", "int8", "float4", "float8", "numeric", "char", "text",
+    "varchar", "bpchar", "bytea", "date", "timestamp", "timestamptz", "time", "timetz",
+    "interval", "uuid", "inet", "json", "jsonb", "macaddr", "citext", "int4range",
+    "int8range", "numrange", "tsrange", "tstzrange", "daterange", "int4multirange",
+    "int8multirange", "nummultirange", "tsmultirange", "tstzmultirange",
+    "datemultirange",
+}
+
+
+# Reading types:
+
+
+def _word(parts: Token[], at: int) -> str =
+    """The word at a place, or ""."""
+    parts[at].text.lower() if at < len(parts) and parts[at].kind == "word" else ""
+
+
+def _is_symbol(parts: Token[], at: int, text: str) -> bool =
+    at < len(parts) and parts[at].kind == "symbol" and parts[at].text == text
+
+
+def _name_at(parts: Token[], at: int) -> (str; int):
+    """A type's name, and where it ends."""
+    if at < len(parts) and parts[at].kind == "name":
+        return (parts[at].text[1:-1], at + 1)
+    first = _word(parts, at) or error(f"there's no type after {rendered(parts[:at])!r}")
+    if (first, _word(parts, at + 1)) in (
+        ("double", "precision"),
+        ("character", "varying"),
+    ):
+        return (
+            _known(f"{first} {_word(parts, at + 1)}"),
+            _after_modifier(parts, at + 2),
+        )
+    after = _after_modifier(parts, at + 1)
+    zone = " ".join(_word(parts, after + i) for i in range(3))
+    return (
+        (_known(f"{first} {zone}"), after + 3)
+        if first in ("time", "timestamp")
+        and zone in ("with time zone", "without time zone")
+        else (_known(first), after)
+    )
+
+
+def _after_modifier(parts: Token[], at: int) -> int:
+    """What's after (10, 2), if that's there."""
+    if not _is_symbol(parts, at, "("):
+        return at
+    end = next(
+        (i for i in range(at, len(parts)) if _is_symbol(parts, i, ")")), len(parts)
+    )
+    return end + 1
+
+
+def _known(name: str) -> str = _NAMES.get(name, name)
+
+
+def _marked(parts: Token[], at: int) -> bool =
+    """Whether there's a ? right after a type (with a space, it's an operator)."""
+    _is_symbol(parts, at, "?") and not parts[at].spaced
+
+
+def _dimensions_at(parts: Token[], at: int, dimensions: int) -> (int; int):
+    """How many [] or [3] there are, and where they end."""
+    if not _is_symbol(parts, at, "["):
+        return (dimensions, at)
+    end = at + 1 if _is_symbol(parts, at + 1, "]") else at + 2
+    return _dimensions_at(parts, end + 1, dimensions + 1)
+
+
+def _type_at(parts: Token[], at: int) -> (_Type; int; T.Tuple[int, ...]):
+    """A type, where it ends, and where its marks are, which aren't SQL."""
+    name, after = _name_at(parts, at)
+    marked = _marked(parts, after)
+    dimensions, end = _dimensions_at(parts, after + marked, 0)
+    if not dimensions:
+        return (
+            _Type(name, 0, False, marked),
+            after + marked,
+            (after,) if marked else (),
+        )
+    is_null = _marked(parts, end)
+    return (
+        _Type(name, dimensions, marked, is_null),
+        end + is_null,
+        (*((after,) if marked else ()), *((end,) if is_null else ())),
+    )
+
+
+# Finding them in a statement:
+
+
+def _depths(parts: Token[]) -> T.List[int] =
+    """How many brackets each token is in, which brackets themselves aren't."""
+    opens = [part.kind == "symbol" and part.text in ("(", "[") for part in parts]
+    closes = [part.kind == "symbol" and part.text in (")", "]") for part in parts]
+    after = [*scan((+), map((-), opens, closes), 0)]
+    [depth - is_open for depth, is_open in zip(after[1:], opens)]
+
+
+def _split(parts: Token[]) -> T.List[Token[]] =
+    """What's between the commas that aren't in any brackets."""
+    depths = _depths(parts)
+    commas = [
+        i for i, depth in enumerate(depths) if depth == 0 and _is_symbol(parts, i, ",")
+    ]
+    [
+        parts[start:end]
+        for start, end in zip([0, *(i + 1 for i in commas)], [*commas, len(parts)])
+    ]
+
+
+#: what ends a list of columns
+_ENDS = fs{
+    "from", "into", "where", "group", "having", "window", "union", "intersect", "except",
+    "order", "limit", "offset", "fetch", "for",
+}
+
+_STARTS = ("select", "insert", "update", "delete", "merge", "values", "table")
+
+
+def _columns(parts: Token[]) -> T.List[Token[]]:
+    """The expressions that a statement gives."""
+    if parts and _is_symbol(parts, 0, "(") and _closing(parts, 0) == len(parts) - 1:
+        return _columns(parts[1:-1])
+    depths = _depths(parts)
+    outside = [i for i, depth in enumerate(depths) if depth == 0]
+    start = next(
+        (i for i in outside if _word(parts, i) in _STARTS), None
+    ) ?? error(f"not a statement: {rendered(parts)!r}")
+    kind = _word(parts, start)
+    first = (
+        _after_distinct(parts, start + 1) if kind == "select"
+        else next((i + 1 for i in outside if _word(parts, i) == "returning"), None)
+        if kind not in ("values", "table")
+        else start + 1
+    )
+    if first is None:
+        return []
+    if kind == "values":
+        return _split(parts[first + 1 : _closing(parts, first)])
+    end = next((
+        i for i in outside
+        if i >= first and (
+            _word(parts, i) in _ENDS and not _is_symbol(parts, i - 1, ".")
+            or _is_symbol(parts, i, ";")
+        )
+    ), len(parts))
+    return _split(parts[first:end]) if end > first else []
+
+
+def _closing(parts: Token[], at: int) -> int =
+    """Where the bracket that opens at a place closes."""
+    depths = _depths(parts)
+    next(
+        (
+            i
+            for i in range(at + 1, len(parts))
+            if depths[i] == depths[at] and parts[i].text in (")", "]")
+        ),
+        len(parts),
+    )
+
+
+def _after_distinct(parts: Token[], at: int) -> int =
+    """What's after a select's distinct, distinct on (…), or all."""
+    (
+        _closing(parts, at + 2) + 1
+        if _word(parts, at) == "distinct" and _word(parts, at + 1) == "on"
+        else at + 1 if _word(parts, at) in ("distinct", "all")
+        else at
+    )
+
+
+def _column_type(parts: Token[]) -> _Type:
+    """The type that an expression says it has."""
+    depths = _depths(parts)
+    casts = [
+        i for i, depth in enumerate(depths) if depth == 0 and _is_symbol(parts, i, "::")
+    ]
+    if casts:
+        tp, end, _ = _type_at(parts, casts[-1] + 1)
+        return tp if _is_alias(parts[end:]) else _untyped(parts)
+    if _word(parts, 0) == "cast" and _is_symbol(parts, 1, "("):
+        close = _closing(parts, 1)
+        inner = parts[2:close]
+        found = [
+            i
+            for i, depth in enumerate(_depths(inner))
+            if depth == 0 and _word(inner, i) == "as"
+        ]
+        return (
+            _type_at(inner, found[-1] + 1)[0]
+            if found and _is_alias(parts[close + 1 :]) else _untyped(parts)
+        )
+    if (
+        parts
+        and _is_symbol(parts, 0, "(")
+        and _is_alias(parts[_closing(parts, 0) + 1 :])
+    ):
+        return _column_type(parts[1 : _closing(parts, 0)])
+    return _untyped(parts)
+
+
+def _is_alias(parts: Token[]) -> bool =
+    """Whether that's all: nothing, a name, or "as" and a name."""
+    (
+        not parts
+        or len(parts) == 1 and parts[0].kind in ("word", "name") and _word(
+            parts, 0
+        ) != "end"
+        or len(parts) == 2 and _word(parts, 0) == "as" and parts[1].kind in (
+            "word",
+            "name",
+        )
+    )
+
+
+def _untyped(parts: Token[]) -> T.Any =
+    error(
+        f"a column needs its type, as in x :: text, but there's {rendered(parts).strip()!r}"
+    )
+
+
+def _cast_at(parts: Token[], at: int) -> (int; _Type; T.Tuple[int, ...]):
+    tp, _, marks = _type_at(parts, at + 1)
+    return (at, tp, marks)
+
+
+def _casts(parts: Token[]) -> T.List[(int; _Type; T.Tuple[int, ...])] =
+    """Every type in a statement: where what has it ends, it, and its marks."""
+    depths = _depths(parts)
+    (
+        _cast_at$(parts)
+        `map` [
+            i for i in range(len(parts))
+            if _is_symbol(parts, i, "::")
+            or _word(parts, i) == "as"
+            and _is_in_cast(parts, depths, i)
+        ]
+        |> list
+    )
+
+
+def _is_in_cast(parts: Token[], depths: int[], at: int) -> bool =
+    """Whether an "as" is of a cast(x as int4)."""
+    _word(parts, start - 1) == "cast" if start > 0 else False where:
+        start = next((
+            i for i in reversed(range(at))
+            if depths[i] == depths[at] - 1 and _is_symbol(parts, i, "(")
+        ), 0)
+
+
+def _params(parts: Token[], casts: (int; _Type; T.Tuple[int, ...])[]) -> T.List[_Type]:
+    """The types of $1, $2, …"""
+    typed = [
+        (int(parts[at - 1].text[1:]), tp)
+        for at, tp, _ in casts if at > 0 and parts[at - 1].kind == "place"
+    ]
+    types = collectby(.[0], typed, .[1])
+    places = sorted({int(part.text[1:]) for part in parts if part.kind == "place"})
+    problem = next((
+        f"${place} is missing" if place not in places
+        else f"${place} needs its type, as in ${place} :: text" if place not in types
+        else f"${place} has different types" if len({*types[place]}) > 1
+        else None
+        for place in range(1, max(places, default=0) + 1)
+        if place not in places or place not in types or len({*types[place]}) > 1
+    ), None)
+    return [types[place][0] for place in places] if problem is None else error(problem)
+
+
+# Encoders and decoders:
+
+
+def _codec(module: T.Any, tp: _Type) -> T.Any =
+    """The encoder or decoder of a type by itself."""
+    (
+        getattr(module, tp.name)
+        if tp.name in _KNOWN
+        else error(f"No codec exists for type: {tp.name}")
+    )
+
+
+def _either(is_null: bool, value: T.Any) -> NullableOrNot[T.Any] =
+    (Nullable if is_null else NonNullable)(value)
+
+
+def _encoder(tp: _Type) -> NullableOrNot[T.Any] =
+    _either(tp.null, _E.array(reduce(
+        (inner, _) => _E.dimension(inner), range(tp.dimensions), element
+    )) if tp.dimensions else value) where:
+        value = _codec(_E, tp)
+        element = _E.element(_either(tp.null_elements, value))
+
+
+def _decoder(tp: _Type) -> NullableOrNot[T.Any] =
+    _either(tp.null, _D.array(reduce(
+        (inner, _) => _D.dimension(tuple, inner), range(tp.dimensions), element
+    )) if tp.dimensions else value) where:
+        value = _codec(_D, tp)
+        element = _D.element(_either(tp.null_elements, value))
+
+
+def _params_encoder(types: _Type[]) -> _E.Params[T.Any] = (
+    _E.param(_encoder(types[0])) if len(types) == 1
+    else _E.Params(tuple(
+        column for i, tp in enumerate(types)
+        for column in _E.param(_encoder(tp)).__contramap__(_item$(i)).columns
+    ))
+)
+
+
+def _item(i: int, xs: T.Any) -> T.Any = xs[i]
+
+
+def _row(types: _Type[]) -> _D.Row[T.Any] = (
+    _D.column(_decoder(types[0])) if len(types) == 1
+    else reduce(
+        (row, tp) => row.__fmap__(xs => x => (*xs, x)).__ap__(
+            _D.column(_decoder(tp))
+        ),
+        types,
+        _D.Row.__pure__(T.cast(T.Any, ())),
+    )
+)
+
+
+def _statement(
+    sql: str,
+    result: _D.Row[T.Any] -> _D.Result[T.Any],
+    has_rows: bool = True,
+) -> Statement[T.Any, T.Any] =
+    """A statement from its SQL, and what to do with its rows."""
+    preparable(
+        rendered(part for i, part in enumerate(parts) if i not in marks).strip(),
+        _params_encoder(_params(parts, casts)),
+        result(_row([*map(_column_type, _columns(parts))] if has_rows else [])),
+    ) where:
+        parts, _ = tokens(sql)
+        casts = _casts(parts)
+        marks = fs{mark for _, _, found in casts for mark in found}
+
+
+# Statements:
+
+
+def singletonStatement(sql: str) -> Statement[T.Any, T.Any] =
+    """
+    singletonStatement :: QuasiQuoter
+    -- Statement params row: a statement with exactly one row
+    """
+    _statement(sql, _D.singleRow)
+
+
+def maybeStatement(sql: str) -> Statement[T.Any, T.Any] =
+    """
+    maybeStatement :: QuasiQuoter
+    -- Statement params (Maybe row)
+    """
+    _statement(sql, _D.rowMaybe)
+
+
+def vectorStatement(sql: str) -> Statement[T.Any, T.Any] =
+    """
+    vectorStatement :: QuasiQuoter
+    -- Statement params (Vector row)
+    """
+    _statement(sql, _D.rowVector)
+
+
+def foldStatement(sql: str) -> (Fold[T.Any, T.Any] -> Statement[T.Any, T.Any]) =
+    """
+    foldStatement :: QuasiQuoter
+    -- Fold row folding -> Statement params folding: a statement whose rows are
+    --  put together by a Fold, of Control.Foldl
+    """
+    fold => _statement(
+        sql, row => _D.foldlRows(fold.step, fold.begin, row).__fmap__(fold.done)
+    )
+
+
+def resultlessStatement(sql: str) -> Statement[T.Any, Unit] =
+    """
+    resultlessStatement :: QuasiQuoter
+    -- Statement params ()
+    """
+    _statement(sql, const(_D.noResult), False)
+
+
+def rowsAffectedStatement(sql: str) -> Statement[T.Any, int] =
+    """
+    rowsAffectedStatement :: QuasiQuoter
+    -- Statement params Int64: how many rows a statement changes
+    """
+    _statement(sql, const(_D.rowsAffected), False)
+
+
+def uncheckedSql(sql: str) -> str =
+    """
+    uncheckedSql :: QuasiQuoter
+    -- SQL as it is
+    """
+    sql
+
+
+def uncheckedSqlFile(path: str) -> str:
+    """
+    uncheckedSqlFile :: QuasiQuoter
+    -- the SQL in a file, such as a script of several statements
+    """
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+__all__ = [
+    "singletonStatement",
+    "maybeStatement",
+    "vectorStatement",
+    "foldStatement",
+    "resultlessStatement",
+    "rowsAffectedStatement",
+    "uncheckedSql",
+    "uncheckedSqlFile",
+]

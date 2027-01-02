@@ -1,0 +1,80 @@
+"""
+Language.LSP.Protocol.Types.MarkupContent: texts that are plain, or Markdown.
+Joining (<>) one of each makes Markdown.
+"""
+
+import typing as T
+
+from prelude.base.instances import instance
+from prelude.Language.LSP.Protocol.Types.Enumerations import MarkupKind
+from prelude.Language.LSP.Protocol.Types.Structures import MarkupContent
+
+
+def mkPlainText(text: str) -> MarkupContent =
+    """
+    mkPlainText :: Text -> MarkupContent
+    """
+    MarkupContent(MarkupKind.PlainText, text)
+
+
+def mkMarkdown(text: str) -> MarkupContent =
+    """
+    mkMarkdown :: Text -> MarkupContent
+    """
+    MarkupContent(MarkupKind.Markdown, text)
+
+
+def mkMarkdownCodeBlock(language: str, quote: str) -> MarkupContent =
+    """
+    mkMarkdownCodeBlock :: Text -> Text -> MarkupContent
+    """
+    mkMarkdown(f"\n```{language}\n{quote}\n```\n")
+
+
+sectionSeparator = "* * *\n"
+
+
+def plainTextToMarkdown(text: str) -> str =
+    """
+    plainTextToMarkdown :: Text -> Text
+    -- with two spaces after each line, which keep them apart
+    """
+    (
+        "".join(line + "  \n" for line in text.removesuffix("\n").split("\n"))
+        if text
+        else ""
+    )
+
+
+def _as_markdown(content: MarkupContent) -> str =
+    content.value if content.kind is MarkupKind.Markdown else plainTextToMarkdown(
+        content.value
+    )
+
+
+@instance(MarkupContent)
+class _MarkupContentMonoid:
+    def __mappend__(self, other: T.Any) -> MarkupContent =
+        _joined(T.cast(MarkupContent, self), other)
+
+    @staticmethod
+    def __mempty__() -> MarkupContent = mkPlainText("")
+
+
+case def _joined:
+    type(x: MarkupContent, y: MarkupContent) -> MarkupContent
+    case(
+        x,
+        y,
+        if x.kind is MarkupKind.PlainText and y.kind is MarkupKind.PlainText
+    ) = mkPlainText(x.value + y.value)
+    case(x, y) = mkMarkdown(_as_markdown(x) + _as_markdown(y))
+
+
+__all__ = [
+    "mkMarkdown",
+    "mkMarkdownCodeBlock",
+    "mkPlainText",
+    "plainTextToMarkdown",
+    "sectionSeparator",
+]

@@ -1,0 +1,78 @@
+"""
+Hasql.Transaction: statements that take effect all together or not at all
+(the hasql-transaction package), and are tried again after a conflict with
+another transaction:
+
+    from prelude.Hasql import Transaction
+    from prelude.Hasql.Transaction.Sessions import Serializable, transaction, Write
+
+    @do
+    async def transfer(source: int, target: int, amount: int) -> Transaction.Transaction[bool]:
+        balance = await Transaction.statement(source, find_balance)
+        if balance < amount:
+            return pure(False)
+        await Transaction.statement((source, -amount), change_balance)
+        await Transaction.statement((target, amount), change_balance)
+        return pure(True)
+
+    # a Session[bool]
+    transaction(Serializable(), Write(), transfer(1, 2, 100))
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, mappend, mempty
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.State import put
+from prelude.Control.Monad.Trans.State import StateT
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Hasql import Session
+from prelude.Hasql.Statement import Statement
+
+
+data Transaction[A](
+    unTransaction: StateT[bool, Session.Session[T.Any], A],
+) from MonadNewtype[A]:
+    """
+    newtype Transaction a = Transaction (StateT Bool Session a)
+    -- what's done in a transaction, whose state is whether to commit it. It
+    --  might be done several times, so it can't do any IO
+    """
+
+    @classmethod
+    def __liftIO__(cls, io: T.Any) -> T.NoReturn:
+        raise TypeError("a Transaction can be tried again, so it can't do IO")
+
+    def __mappend__(self, other: Transaction[T.Any]) -> Transaction[T.Any] =
+        liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Transaction[T.Any] = Transaction.__pure__(mempty)
+
+
+def _session[A](session: Session.Session[A]) -> Transaction[A] =
+    Transaction(lift(session))
+
+
+#: condemn :: Transaction ()
+#: -- makes the transaction undo everything at its end, rather than commit it
+condemn: Transaction[Unit] = Transaction.over(put(False))
+
+
+def sql(text: str | bytes) -> Transaction[Unit] =
+    """
+    sql :: ByteString -> Transaction ()
+    -- any number of statements, without parameters or results
+    """
+    _session(Session.script(text.decode() if text `isinstance` bytes else text))
+
+
+def statement[P, R](params: P, stmt: Statement[P, R]) -> Transaction[R] =
+    """
+    statement :: a -> Statement a b -> Transaction b
+    """
+    _session(Session.statement(params, stmt))
+
+
+__all__ = ["Transaction", "condemn", "sql", "statement"]

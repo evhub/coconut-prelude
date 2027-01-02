@@ -1,0 +1,2062 @@
+"""
+Some of the visualizations in the tests of Haskell's hvega, and the JSON it makes.
+"""
+
+import json
+
+from prelude.base.types import Just, nothing
+from prelude.Graphics.Vega.VegaLite import *  # NOQA (most of it is used)
+
+
+def interaction_curhelp() -> VegaLite = toVegaLite([
+    width(400),
+    configure(configuration(ViewStyle([ViewCursor(CText())]))),
+    dataFromUrl(
+        "https://vega.github.io/vega-lite/data/stocks.csv",
+        [CSV(), Parse([("date", FoDate(""))])],
+    ),
+    transform(filter(FExpr("datum.symbol==='GOOG'"))),
+    selection(
+        select(
+            "myBrush",
+            Interval(),
+            [Encodings([ChX()]), SelectionMark([SMCursor(CHelp())])],
+        )
+    ),
+    encoding([
+        *position(X(), [PName("date"), PmType(Temporal())]),
+        *position(Y(), [PName("price"), PmType(Quantitative())]),
+    ]),
+    mark(Line(), []),
+])
+
+
+_EXPECTED_INTERACTION_CURHELP = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"view":
+{"cursor": "text"}}, "data": {"format": {"parse": {"date": "date"}, "type": "csv"},
+"url": "https://vega.github.io/vega-lite/data/stocks.csv"}, "encoding": {"x":
+{"field": "date", "type": "temporal"}, "y": {"field": "price", "type":
+"quantitative"}}, "mark": "line", "selection": {"myBrush": {"encodings": ["x"],
+"mark": {"cursor": "help"}, "type": "interval"}}, "transform": [{"filter":
+"datum.symbol==='GOOG'"}], "width": 400}
+"""
+
+
+def geo_graticule2() -> VegaLite = toVegaLite([
+    width(300),
+    height(300),
+    projection([PrType(Orthographic()), PrRotate(-42, -30, 0)]),
+    layer([
+        asSpec([sphere, mark(Geoshape(), [MFill("aliceblue")])]),
+        asSpec([
+            graticule([GrExtent((0, 0), (90, 90)), GrStep((2, 2)), GrPrecision(2)]),
+            mark(Geoshape(), [MFilled(False), MStrokeWidth(0.3)]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_GEO_GRATICULE2 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "height": 300,
+"layer": [{"data": {"sphere": true}, "mark": {"fill": "aliceblue", "type":
+"geoshape"}}, {"data": {"graticule": {"extent": [[0, 0], [90, 90]], "precision": 2,
+"step": [2, 2]}}, "mark": {"filled": false, "strokeWidth": 0.3, "type":
+"geoshape"}}], "projection": {"rotate": [-42, -30, 0], "type": "orthographic"},
+"width": 300}
+"""
+
+
+def conditional_axisdatecondition1() -> VegaLite = toVegaLite([
+    width(600),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [
+            PName("Year"),
+            PmType(Temporal()),
+            PTimeUnit(TU(Year())),
+            PAxis([AxDataCondition(
+                FilterOpTrans(
+                    MTimeUnit(TU(MonthDate())),
+                    FEqual("value", DateTime([DTMonth(Jan()), DTDate(1)])),
+                ),
+                CAxGridWidth(4, 1),
+            )]),
+        ]),
+        *position(
+            Y(),
+            [PName("Miles_per_Gallon"), PmType(Quantitative()), PScale([SZero(False)])],
+        ),
+    ]),
+    mark(ErrorBand(), [MExtent(Iqr()), MInterpolate(Monotone()), MBorders([])]),
+])
+
+
+_EXPECTED_CONDITIONAL_AXISDATECONDITION1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"x": {"axis":
+{"gridWidth": {"condition": {"test": {"equal": {"date": 1, "month": "Jan"}, "field":
+"value", "timeUnit": "monthdate"}, "value": 4}, "value": 1}}, "field": "Year",
+"timeUnit": "year", "type": "temporal"}, "y": {"field": "Miles_per_Gallon", "scale":
+{"zero": false}, "type": "quantitative"}}, "mark": {"borders": true, "extent":
+"iqr", "interpolate": "monotone", "type": "errorband"}, "width": 600}
+"""
+
+
+def position_position5() -> VegaLite = toVegaLite([
+    dataFromColumns([], dataColumn("empty", Numbers([0]))),
+    mark(Bar(), [MX(150), MY(150), MX2(200), MY2(200)]),
+])
+
+
+_EXPECTED_POSITION_POSITION5 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"empty": 0}]}, "mark": {"type": "bar", "x": 150, "x2": 200, "y": 150, "y2": 200}}
+"""
+
+
+def legend_corners1() -> VegaLite = toVegaLite([
+    configure(configuration(LegendStyle([
+        LeSymbolStrokeWidth(1),
+        LeSymbolStrokeColor(""),
+        LeRowPadding(15),
+        LeTitlePadding(20),
+        LeStrokeColor("orange"),
+        LeStrokeWidth(2),
+        LePadding(30),
+        LeStrokeDash([4, 2, 6, 1]),
+        LeCornerRadius(5),
+        LeFillColor("pink"),
+        LeLabelOpacity(0.6),
+        LeLabelFontSize(20),
+        LeLabelColor("fireBrick"),
+        LeLabelFontWeight(W600()),
+        LeLabelBaseline(AlignTop()),
+        LeLabelAlign(AlignRight()),
+        LeLabelOverlap(OGreedy()),
+    ]))),
+    width(300),
+    height(300),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *color([MName("Origin"), MmType(Nominal())]),
+        *size([MName("Horsepower"), MmType(Quantitative())]),
+        *opacity([MName("Weight_in_lbs"), MmType(Quantitative())]),
+    ]),
+    mark(Circle(), []),
+])
+
+
+_EXPECTED_LEGEND_CORNERS1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"legend":
+{"cornerRadius": 5, "fillColor": "pink", "labelAlign": "right", "labelBaseline":
+"top", "labelColor": "fireBrick", "labelFontSize": 20, "labelFontWeight": 600,
+"labelOpacity": 0.6, "labelOverlap": "greedy", "padding": 30, "rowPadding": 15,
+"strokeColor": "orange", "strokeDash": [4, 2, 6, 1], "strokeWidth": 2,
+"symbolStrokeColor": null, "symbolStrokeWidth": 1, "titlePadding": 20}}, "data":
+{"url": "https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color":
+{"field": "Origin", "type": "nominal"}, "opacity": {"field": "Weight_in_lbs",
+"type": "quantitative"}, "size": {"field": "Horsepower", "type": "quantitative"},
+"x": {"field": "Horsepower", "type": "quantitative"}, "y": {"field":
+"Miles_per_Gallon", "type": "quantitative"}}, "height": 300, "mark": "circle",
+"width": 300}
+"""
+
+
+def facet_trellisareaseattle() -> VegaLite = toVegaLite([
+    description("Average temps in Seattle, by hour"),
+    title("Seattle Annual Temperatures", []),
+    dataFromUrl("https://vega.github.io/vega-lite/data/seattle-temps.csv", []),
+    transform(calculateAs("(hours(datum.date) + 18) % 24", "order")),
+    spacing(1),
+    configure(configuration(Axis([Grid(False), Domain(False)]))),
+    facet([RowBy([
+        FName("date"),
+        FmType(Nominal()),
+        FTimeUnit(TU(Hours())),
+        FSort([ByFieldOp("order", Max())]),
+        FHeader([
+            HLabelAngle(0),
+            HLabelPadding(2),
+            HTitlePadding(-4),
+            HLabelAlign(AlignLeft()),
+            HLabelExpr(
+                "hours(datum.value) == 0 ? 'Midnight' : hours(datum.value) == 12 ? 'Noon' : timeFormat(datum.value, '%I:%M %p')",
+            ),
+        ]),
+    ])]),
+    specification(asSpec([
+        width(800),
+        height(25),
+        viewBackground([VBNoStroke()]),
+        mark(Area(), []),
+        encoding([
+            *position(X(), [
+                PName("date"),
+                PmType(Temporal()),
+                PTitle("Month"),
+                PAxis([AxFormat("%b")]),
+            ]),
+            *position(Y(), [
+                PName("temp"),
+                PmType(Quantitative()),
+                PScale([SZero(False)]),
+                PAxis([AxNoTitle(), AxLabels(False), AxTicks(False)]),
+            ]),
+        ]),
+    ])),
+])
+
+
+_EXPECTED_FACET_TRELLISAREASEATTLE = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"axis":
+{"domain": false, "grid": false}}, "data": {"url":
+"https://vega.github.io/vega-lite/data/seattle-temps.csv"}, "description":
+"Average temps in Seattle, by hour", "facet": {"row": {"field": "date", "header":
+{"labelAlign": "left", "labelAngle": 0, "labelExpr":
+"hours(datum.value) == 0 ? 'Midnight' : hours(datum.value) == 12 ? 'Noon' : timeFormat(datum.value, '%I:%M %p')",
+"labelPadding": 2, "titlePadding": -4}, "sort": {"field": "order", "op": "max"},
+"timeUnit": "hours", "type": "nominal"}}, "spacing": 1, "spec": {"encoding": {"x":
+{"axis": {"format": "%b"}, "field": "date", "title": "Month", "type": "temporal"},
+"y": {"axis": {"labels": false, "ticks": false, "title": null}, "field": "temp",
+"scale": {"zero": false}, "type": "quantitative"}}, "height": 25, "mark": "area",
+"view": {"stroke": null}, "width": 800}, "title": "Seattle Annual Temperatures",
+"transform": [{"as": "order", "calculate": "(hours(datum.date) + 18) % 24"}]}
+"""
+
+
+def bar_baraxisspacesaving() -> VegaLite = toVegaLite([
+    description("Bar Chart with a spacing-saving y-axis"),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    heightStep(50),
+    mark(Bar(), [MYOffset(5), MCornerRadiusEnd(2)]),
+    encoding([
+        *position(
+            X(), [PAggregate(Count()), PmType(Quantitative()), PAxis([AxGrid(False)])]
+        ),
+        *position(Y(), [
+            PName("Origin"),
+            PmType(Nominal()),
+            PScale([SPadding(0)]),
+            PBand(0.5),
+            PAxis([
+                AxBandPosition(0),
+                AxGrid(True),
+                AxDomain(False),
+                AxTicks(False),
+                AxLabelAlign(AlignLeft()),
+                AxLabelBaseline(AlignMiddle()),
+                AxLabelPadding(-5),
+                AxLabelOffset(-15),
+                AxTitleX(5),
+                AxTitleY(-5),
+                AxTitleAngle(0),
+                AxTitleAlign(AlignLeft()),
+            ]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_BAR_BARAXISSPACESAVING = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "description":
+"Bar Chart with a spacing-saving y-axis", "encoding": {"x": {"aggregate": "count",
+"axis": {"grid": false}, "type": "quantitative"}, "y": {"axis": {"bandPosition": 0,
+"domain": false, "grid": true, "labelAlign": "left", "labelBaseline": "middle",
+"labelOffset": -15, "labelPadding": -5, "ticks": false, "titleAlign": "left",
+"titleAngle": 0, "titleX": 5, "titleY": -5}, "band": 0.5, "field": "Origin",
+"scale": {"padding": 0}, "type": "nominal"}}, "height": {"step": 50}, "mark":
+{"cornerRadiusEnd": 2, "type": "bar", "yOffset": 5}}
+"""
+
+
+def config_titlecfg3() -> VegaLite = toVegaLite([
+    configure(configuration(TitleStyle([
+        TAnchor(AEnd()),
+        TSubtitleColor("red"),
+        TSubtitleFont("serif"),
+        TSubtitleFontSize(10),
+        TSubtitleFontStyle("italic"),
+        TSubtitleFontWeight(W900()),
+        TSubtitleLineHeight(18),
+        TSubtitlePadding(60),
+        TLineHeight(20),
+        TdX(-30),
+        TdY(10),
+    ]))),
+    title("Car\nScatter", [TSubtitle("A subtitle\nalso over two lines")]),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    width(200),
+    height(200),
+    mark(Circle(), []),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+    ]),
+])
+
+
+_EXPECTED_CONFIG_TITLECFG3 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"title":
+{"anchor": "end", "dx": -30, "dy": 10, "lineHeight": 20, "subtitleColor": "red",
+"subtitleFont": "serif", "subtitleFontSize": 10, "subtitleFontStyle": "italic",
+"subtitleFontWeight": 900, "subtitleLineHeight": 18, "subtitlePadding": 60}},
+"data": {"url": "https://vega.github.io/vega-lite/data/cars.json"}, "encoding":
+{"x": {"field": "Horsepower", "type": "quantitative"}, "y": {"field":
+"Miles_per_Gallon", "type": "quantitative"}}, "height": 200, "mark": "circle",
+"title": {"subtitle": ["A subtitle", "also over two lines"], "text": ["Car",
+"Scatter"]}, "width": 200}
+"""
+
+
+def geo_geo5() -> VegaLite = toVegaLite([
+    configure(configuration(ViewStyle([ViewNoStroke()]))),
+    description(
+        "Population per state, engineers per state, and hurricanes per state",
+    ),
+    repeat([RowFields(["population", "engineers", "hurricanes"])]),
+    resolve(resolution(RScale([(ChColor(), Independent())]))),
+    specification(asSpec([
+        width(500),
+        height(300),
+        dataFromUrl(
+            "https://vega.github.io/vega-lite/data/population_engineers_hurricanes.csv",
+            [],
+        ),
+        transform(lookup(
+            "id",
+            dataFromUrl(
+                "https://vega.github.io/vega-lite/data/us-10m.json",
+                [TopojsonFeature("states")],
+            ),
+            "id",
+            LuAs("geo"),
+        )),
+        projection([PrType(AlbersUsa())]),
+        mark(Geoshape(), []),
+        encoding([
+            *shape([MName("geo"), MmType(GeoFeature())]),
+            *color([MRepeat(Row()), MmType(Quantitative()), MSort([Descending()])]),
+        ]),
+    ])),
+])
+
+
+_EXPECTED_GEO_GEO5 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"view":
+{"stroke": null}}, "description":
+"Population per state, engineers per state, and hurricanes per state", "repeat":
+{"row": ["population", "engineers", "hurricanes"]}, "resolve": {"scale": {"color":
+"independent"}}, "spec": {"data": {"url":
+"https://vega.github.io/vega-lite/data/population_engineers_hurricanes.csv"},
+"encoding": {"color": {"field": {"repeat": "row"}, "sort": "descending", "type":
+"quantitative"}, "shape": {"field": "geo", "type": "geojson"}}, "height": 300,
+"mark": "geoshape", "projection": {"type": "albersUsa"}, "transform": [{"as": "geo",
+"from": {"data": {"format": {"feature": "states", "type": "topojson"}, "url":
+"https://vega.github.io/vega-lite/data/us-10m.json"}, "key": "id"}, "lookup":
+"id"}], "width": 500}}
+"""
+
+
+def composite_boxplot3() -> VegaLite = toVegaLite([
+    dataFromUrl("https://vega.github.io/vega-lite/data/population.json", []),
+    mark(Boxplot(), [
+        MExtent(IqrScale(0.5)),
+        MBox([MColor("firebrick")]),
+        MOutliers([MColor("black"), MStrokeWidth(0.3), MSize(10)]),
+        MMedian([MSize(18), MFill("black"), MStrokeWidth(0)]),
+        MRule([MStrokeWidth(0.4)]),
+        MTicks([MSize(8)]),
+    ]),
+    encoding([
+        *position(X(), [PName("age"), PmType(Ordinal())]),
+        *position(
+            Y(),
+            [PName("people"), PmType(Quantitative()), PAxis([AxTitle("Population")])],
+        ),
+    ]),
+])
+
+
+_EXPECTED_COMPOSITE_BOXPLOT3 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/population.json"}, "encoding": {"x":
+{"field": "age", "type": "ordinal"}, "y": {"axis": {"title": "Population"}, "field":
+"people", "type": "quantitative"}}, "mark": {"box": {"color": "firebrick"},
+"extent": 0.5, "median": {"fill": "black", "size": 18, "strokeWidth": 0},
+"outliers": {"color": "black", "size": 10, "strokeWidth": 0.3}, "rule":
+{"strokeWidth": 0.4}, "ticks": {"size": 8}, "type": "boxplot"}}
+"""
+
+
+def advanced_transform1() -> VegaLite = toVegaLite([
+    description("Cumulative Frequency Distribution"),
+    width(500),
+    dataFromUrl(
+        "https://gicentre.github.io/data/putneyAirQuality2018.csv",
+        [Parse([("NOX", FoNumber())])],
+    ),
+    transform(
+        window(
+            [([WAggregateOp(Count())], "cumulativeCount")], [WSort([WAscending("NOX")])]
+        )
+    ),
+    encoding([
+        *position(
+            X(),
+            [PName("NOX"), PmType(Quantitative()), PTitle("NOX concentration (μg/㎥)")],
+        ),
+        *position(Y(), [PName("cumulativeCount"), PmType(Quantitative())]),
+    ]),
+    mark(Area(), [
+        MFillOpacity(0.5),
+        MFillGradient(
+            GrLinear(),
+            [(0, "white"), (1, "black")],
+            [GrX1(0), GrX2(1), GrY1(1), GrY2(1)],
+        ),
+        MStroke("orange"),
+        MStrokeWidth(2),
+        MStrokeOpacity(0.8),
+        MStrokeDash([10, 6, 6, 6]),
+        MStrokeDashOffset(5),
+        MStrokeGradient(
+            GrLinear(),
+            [(0, "orange"), (0.5, "green"), (1, "purple")],
+            [],
+        ),
+    ]),
+])
+
+
+_EXPECTED_ADVANCED_TRANSFORM1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"format":
+{"parse": {"NOX": "number"}}, "url":
+"https://gicentre.github.io/data/putneyAirQuality2018.csv"}, "description":
+"Cumulative Frequency Distribution", "encoding": {"x": {"field": "NOX", "title":
+"NOX concentration (μg/㎥)", "type": "quantitative"}, "y": {"field":
+"cumulativeCount", "type": "quantitative"}}, "mark": {"fill": {"gradient": "linear",
+"stops": [{"color": "white", "offset": 0}, {"color": "black", "offset": 1}], "x1":
+0, "x2": 1, "y1": 1, "y2": 1}, "fillOpacity": 0.5, "stroke": {"gradient": "linear",
+"stops": [{"color": "orange", "offset": 0}, {"color": "green", "offset": 0.5},
+{"color": "purple", "offset": 1}]}, "strokeDash": [10, 6, 6, 6], "strokeDashOffset":
+5, "strokeOpacity": 0.8, "strokeWidth": 2, "type": "area"}, "transform": [{"sort":
+[{"field": "NOX", "order": "ascending"}], "window": [{"as": "cumulativeCount", "op":
+"count"}]}], "width": 500}
+"""
+
+
+def scale_scale7() -> VegaLite = toVegaLite([
+    dataFromColumns(
+        [],
+        dataColumn(
+            "r",
+            Numbers([100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]),
+        ),
+    ),
+    mark(Point(), []),
+    encoding(size([
+        MName("r"),
+        MmType(Quantitative()),
+        MScale([SRange(RPair(0, 80000)), SType(ScPow()), SExponent(2)]),
+        MLegend([]),
+    ])),
+])
+
+
+_EXPECTED_SCALE_SCALE7 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"r": 100}, {"r": 200}, {"r": 300}, {"r": 400}, {"r": 500}, {"r": 600}, {"r": 700},
+{"r": 800}, {"r": 900}, {"r": 1000}]}, "encoding": {"size": {"field": "r", "legend":
+null, "scale": {"exponent": 2, "range": [0, 80000], "type": "pow"}, "type":
+"quantitative"}}, "mark": "point"}
+"""
+
+
+def conditional_selectionheatmap() -> VegaLite = toVegaLite([
+    dataFromColumns([], [
+        *dataColumn("count", Numbers([13, 0, 0, 0, 10, 6, 0, 0, 9])),
+        *dataColumn(
+            "actual",
+            Strings(["A", "A", "A", "B", "B", "B", "C", "C", "C"]),
+        ),
+        *dataColumn(
+            "predicted",
+            Strings(["A", "B", "C", "A", "B", "C", "A", "B", "C"]),
+        ),
+    ]),
+    selection(select("highlight", Single(), [])),
+    encoding([
+        *position(X(), [PName("predicted"), PmType(Nominal())]),
+        *position(Y(), [PName("actual"), PmType(Nominal())]),
+        *fill([MName("count"), MmType(Quantitative())]),
+        *stroke(
+            [MDataCondition(
+                [(
+                    And(
+                        Selection("highlight"),
+                        Expr("length(data(\"highlight_store\"))"),
+                    ),
+                    [MString("black")],
+                )],
+                [MNullValue()],
+            )],
+        ),
+        *opacity(
+            [
+                MSelectionCondition(
+                    SelectionName("highlight"), [MNumber(1)], [MNumber(0.5)]
+                )
+            ],
+        ),
+        *order(
+            [
+                OSelectionCondition(
+                    SelectionName("highlight"), [ONumber(1)], [ONumber(0)]
+                )
+            ],
+        ),
+    ]),
+    mark(Rect(), [MStrokeWidth(2)]),
+    configure([
+        *configuration(ScaleStyle([SCBandPaddingInner(0), SCBandPaddingOuter(0)])),
+        *configuration(ViewStyle([ViewStep(40)])),
+        *configuration(RangeStyle([RRamp("yellowgreenblue")])),
+        *configuration(Axis([Domain(False)])),
+    ]),
+])
+
+
+_EXPECTED_CONDITIONAL_SELECTIONHEATMAP = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"axis":
+{"domain": false}, "range": {"ramp": {"scheme": "yellowgreenblue"}}, "scale":
+{"bandPaddingInner": 0, "bandPaddingOuter": 0}, "view": {"step": 40}}, "data":
+{"values": [{"actual": "A", "count": 13, "predicted": "A"}, {"actual": "A", "count":
+0, "predicted": "B"}, {"actual": "A", "count": 0, "predicted": "C"}, {"actual": "B",
+"count": 0, "predicted": "A"}, {"actual": "B", "count": 10, "predicted": "B"},
+{"actual": "B", "count": 6, "predicted": "C"}, {"actual": "C", "count": 0,
+"predicted": "A"}, {"actual": "C", "count": 0, "predicted": "B"}, {"actual": "C",
+"count": 9, "predicted": "C"}]}, "encoding": {"fill": {"field": "count", "type":
+"quantitative"}, "opacity": {"condition": {"selection": "highlight", "value": 1},
+"value": 0.5}, "order": {"condition": {"selection": "highlight", "value": 1},
+"value": 0}, "stroke": {"condition": {"test": {"and": [{"selection": "highlight"},
+"length(data(\"highlight_store\"))"]}, "value": "black"}, "value": null}, "x":
+{"field": "predicted", "type": "nominal"}, "y": {"field": "actual", "type":
+"nominal"}}, "mark": {"strokeWidth": 2, "type": "rect"}, "selection": {"highlight":
+{"type": "single"}}}
+"""
+
+
+def bar_layer_bar_labels_grey() -> VegaLite = toVegaLite([
+    width(200),
+    heightStep(16),
+    dataFromUrl("https://vega.github.io/vega-lite/data/movies.json", []),
+    encoding(position(Y(), [PName("Major_Genre"), PmType(Nominal()), PAxis([])])),
+    layer([
+        asSpec([
+            mark(Bar(), [MColor("#ddd")]),
+            encoding(position(X(), [
+                PAggregate(Mean()),
+                PName("IMDB_Rating"),
+                PmType(Quantitative()),
+                PScale([SDomain(DNumbers([0, 10]))]),
+                PTitle("Mean IMDB Ratings"),
+            ])),
+        ]),
+        asSpec([
+            mark(Text(), [MAlign(AlignLeft()), MX(5)]),
+            encoding([
+                *text([TName("Major_Genre"), TmType(Nominal())]),
+                *detail([DAggregate(Count()), DmType(Quantitative())]),
+            ]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_BAR_LAYER_BAR_LABELS_GREY = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/movies.json"}, "encoding": {"y": {"axis":
+null, "field": "Major_Genre", "type": "nominal"}}, "height": {"step": 16}, "layer":
+[{"encoding": {"x": {"aggregate": "mean", "field": "IMDB_Rating", "scale":
+{"domain": [0, 10]}, "title": "Mean IMDB Ratings", "type": "quantitative"}}, "mark":
+{"color": "#ddd", "type": "bar"}}, {"encoding": {"detail": {"aggregate": "count",
+"type": "quantitative"}, "text": {"field": "Major_Genre", "type": "nominal"}},
+"mark": {"align": "left", "type": "text", "x": 5}}], "width": 200}
+"""
+
+
+def viewcomposition_columns4() -> VegaLite = toVegaLite([
+    configure(configuration(HeaderStyle([]))),
+    dataFromUrl("https://vega.github.io/vega-lite/data/population.json", []),
+    transform([
+        *filter(FExpr("datum.year == 2000")),
+        *calculateAs("datum.sex == 2 ? 'Female' : 'Male'", "gender"),
+    ]),
+    encoding([
+        *column(
+            [
+                FName("gender"),
+                FmType(Nominal()),
+                FHeader([
+                    HTitleFontSize(20),
+                    HTitleFontWeight(Normal()),
+                    HTitlePadding(-27),
+                    HLabelBaseline(AlignLineBottom()),
+                    HLabelFontSize(15),
+                    HLabelFontWeight(Bold()),
+                    HLabelLineHeight(14),
+                    HLabelPadding(40),
+                ]),
+                FSpacing(0),
+            ],
+        ),
+        *position(X(), [PName("age"), PmType(Ordinal())]),
+        *position(Y(), [
+            PName("people"),
+            PmType(Quantitative()),
+            PAggregate(Sum()),
+            PAxis([AxTitle("Population")]),
+        ]),
+        *color(
+            [
+                MName("gender"),
+                MmType(Nominal()),
+                MScale([SRange(RStrings(["#CC9933", "#3399CC"]))]),
+            ],
+        ),
+    ]),
+    mark(Bar(), []),
+    widthStep(17),
+])
+
+
+_EXPECTED_VIEWCOMPOSITION_COLUMNS4 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"header":
+{}}, "data": {"url": "https://vega.github.io/vega-lite/data/population.json"},
+"encoding": {"color": {"field": "gender", "scale": {"range": ["#CC9933",
+"#3399CC"]}, "type": "nominal"}, "column": {"field": "gender", "header":
+{"labelBaseline": "line-bottom", "labelFontSize": 15, "labelFontWeight": "bold",
+"labelLineHeight": 14, "labelPadding": 40, "titleFontSize": 20, "titleFontWeight":
+"normal", "titlePadding": -27}, "spacing": 0, "type": "nominal"}, "x": {"field":
+"age", "type": "ordinal"}, "y": {"aggregate": "sum", "axis": {"title":
+"Population"}, "field": "people", "type": "quantitative"}}, "mark": "bar",
+"transform": [{"filter": "datum.year == 2000"}, {"as": "gender", "calculate":
+"datum.sex == 2 ? 'Female' : 'Male'"}], "width": {"step": 17}}
+"""
+
+
+def data_impute2() -> VegaLite = toVegaLite([
+    dataFromColumns([], [
+        *dataColumn("a", Numbers([0, 0, 1, 1, 2, 2, 3])),
+        *dataColumn("b", Numbers([28, 91, 43, 55, 81, 53, 19])),
+        *dataColumn("c", Numbers([0, 1, 0, 1, 0, 1, 0])),
+    ]),
+    transform(
+        impute(
+            "b", "a", [ImMethod(ImMean()), ImGroupBy(["c"]), ImFrame(Just(-2), Just(2))]
+        )
+    ),
+    mark(Line(), []),
+    encoding([
+        *position(
+            X(), [PName("a"), PmType(Quantitative()), PScale([SNice(NTickCount(1))])]
+        ),
+        *position(Y(), [PName("b"), PmType(Quantitative())]),
+        *color([MName("c"), MmType(Nominal())]),
+    ]),
+])
+
+
+_EXPECTED_DATA_IMPUTE2 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"a": 0, "b": 28, "c": 0}, {"a": 0, "b": 91, "c": 1}, {"a": 1, "b": 43, "c": 0},
+{"a": 1, "b": 55, "c": 1}, {"a": 2, "b": 81, "c": 0}, {"a": 2, "b": 53, "c": 1},
+{"a": 3, "b": 19, "c": 0}]}, "encoding": {"color": {"field": "c", "type":
+"nominal"}, "x": {"field": "a", "scale": {"nice": 1}, "type": "quantitative"}, "y":
+{"field": "b", "type": "quantitative"}}, "mark": "line", "transform": [{"frame":
+[-2, 2], "groupby": ["c"], "impute": "b", "key": "a", "method": "mean"}]}
+"""
+
+
+def axis_axis6c() -> VegaLite = toVegaLite([
+    configure([
+        *configuration(
+            AxisQuantitative(AxXY(), [
+                DomainColor("orange"),
+                GridColor("seagreen"),
+                LabelFont("Comic Sans MS"),
+                LabelOffset(10),
+                TickOffset(10),
+            ]),
+        ),
+        *configuration(
+            AxisTemporal(AxXY(), [
+                DomainColor("brown"),
+                DomainDash([4, 2]),
+                Grid(False),
+                LabelColor("purple"),
+            ]),
+        ),
+        *configuration(
+            PointStyle([
+                MStroke("black"),
+                MStrokeOpacity(0.4),
+                MStrokeWidth(1),
+                MFill("yellow"),
+            ]),
+        ),
+        *configuration(LineStyle([MStroke("gray"), MStrokeWidth(2)])),
+    ]),
+    dataFromColumns([], [
+        *dataColumn(
+            "date",
+            Strings([
+                "2019-01-01 09:00:00", "2019-01-02 09:00:00",
+                "2019-01-03 09:00:00", "2019-01-04 09:00:00",
+                "2019-01-05 09:00:00", "2019-01-06 09:00:00",
+                "2019-01-07 09:00:00", "2019-01-08 09:00:00",
+                "2019-01-09 09:00:00", "2019-01-10 09:00:00",
+                "2019-01-11 09:00:00", "2019-01-12 09:00:00",
+            ]),
+        ),
+        *dataColumn("y", Numbers([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])),
+    ]),
+    encoding([
+        *position(X(), [
+            PAxis([AxValues(DateTimes([
+                [DTYear(2019), DTMonth(Jan()), DTDate(4)],
+                [DTYear(2019), DTMonth(Jan()), DTDate(8)],
+                [DTYear(2019), DTMonth(Jan()), DTDate(20)],
+            ]))]),
+            PName("date"),
+            PmType(Temporal()),
+        ]),
+        *position(Y(), [PName("y"), PmType(Quantitative())]),
+    ]),
+    mark(Line(), [MPoint(PMMarker([]))]),
+])
+
+
+_EXPECTED_AXIS_AXIS6C = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config":
+{"axisQuantitative": {"domainColor": "orange", "gridColor": "seagreen", "labelFont":
+"Comic Sans MS", "labelOffset": 10, "tickOffset": 10}, "axisTemporal":
+{"domainColor": "brown", "domainDash": [4, 2], "grid": false, "labelColor":
+"purple"}, "line": {"stroke": "gray", "strokeWidth": 2}, "point": {"fill": "yellow",
+"stroke": "black", "strokeOpacity": 0.4, "strokeWidth": 1}}, "data": {"values":
+[{"date": "2019-01-01 09:00:00", "y": 1}, {"date": "2019-01-02 09:00:00", "y": 2},
+{"date": "2019-01-03 09:00:00", "y": 3}, {"date": "2019-01-04 09:00:00", "y": 4},
+{"date": "2019-01-05 09:00:00", "y": 5}, {"date": "2019-01-06 09:00:00", "y": 6},
+{"date": "2019-01-07 09:00:00", "y": 7}, {"date": "2019-01-08 09:00:00", "y": 8},
+{"date": "2019-01-09 09:00:00", "y": 9}, {"date": "2019-01-10 09:00:00", "y": 10},
+{"date": "2019-01-11 09:00:00", "y": 11}, {"date": "2019-01-12 09:00:00", "y":
+12}]}, "encoding": {"x": {"axis": {"values": [{"date": 4, "month": "Jan", "year":
+2019}, {"date": 8, "month": "Jan", "year": 2019}, {"date": 20, "month": "Jan",
+"year": 2019}]}, "field": "date", "type": "temporal"}, "y": {"field": "y", "type":
+"quantitative"}}, "mark": {"point": true, "type": "line"}}
+"""
+
+
+def sort_stack1() -> VegaLite = toVegaLite([
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    transform([
+        *aggregate([opAs(Count(), "", "count_*")], ["Origin", "Cylinders"]),
+        *stack(
+            "count_*",
+            [],
+            "stack_count_Origin1",
+            "stack_count_Origin2",
+            [StOffset(StNormalize()), StSort([WAscending("Origin")])],
+        ),
+        *window(
+            [
+                ([WAggregateOp(Min()), WField("stack_count_Origin1")], "x"),
+                ([WAggregateOp(Max()), WField("stack_count_Origin2")], "x2"),
+            ],
+            [WFrame(nothing, nothing), WGroupBy(["Origin"])],
+        ),
+        *stack(
+            "count_*",
+            ["Origin"],
+            "y",
+            "y2",
+            [StOffset(StNormalize()), StSort([WAscending("Cylinders")])],
+        ),
+    ]),
+    encoding([
+        *position(X(), [PName("x"), PmType(Quantitative()), PAxis([])]),
+        *position(X2(), [PName("x2")]),
+        *position(Y(), [PName("y"), PmType(Quantitative()), PAxis([])]),
+        *position(Y2(), [PName("y2")]),
+        *color([MName("Origin"), MmType(Nominal())]),
+        *opacity([MName("Cylinders"), MmType(Quantitative()), MLegend([])]),
+        *tooltips(
+            [
+                [TName("Origin"), TmType(Nominal())],
+                [TName("Cylinders"), TmType(Quantitative())],
+            ],
+        ),
+    ]),
+    mark(Rect(), []),
+])
+
+
+_EXPECTED_SORT_STACK1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color": {"field":
+"Origin", "type": "nominal"}, "opacity": {"field": "Cylinders", "legend": null,
+"type": "quantitative"}, "tooltip": [{"field": "Origin", "type": "nominal"},
+{"field": "Cylinders", "type": "quantitative"}], "x": {"axis": null, "field": "x",
+"type": "quantitative"}, "x2": {"field": "x2"}, "y": {"axis": null, "field": "y",
+"type": "quantitative"}, "y2": {"field": "y2"}}, "mark": "rect", "transform":
+[{"aggregate": [{"as": "count_*", "op": "count"}], "groupby": ["Origin",
+"Cylinders"]}, {"as": ["stack_count_Origin1", "stack_count_Origin2"], "groupby": [],
+"offset": "normalize", "sort": [{"field": "Origin", "order": "ascending"}], "stack":
+"count_*"}, {"frame": [null, null], "groupby": ["Origin"], "window": [{"as": "x",
+"field": "stack_count_Origin1", "op": "min"}, {"as": "x2", "field":
+"stack_count_Origin2", "op": "max"}]}, {"as": ["y", "y2"], "groupby": ["Origin"],
+"offset": "normalize", "sort": [{"field": "Cylinders", "order": "ascending"}],
+"stack": "count_*"}]}
+"""
+
+
+def fillstroke_geo1() -> VegaLite = toVegaLite([
+    width(300),
+    height(300),
+    dataFromJson(
+        geoFeatureCollection([
+            geometry(
+                GeoPolygon([[(-2, 58), (3, 58), (3, 53), (-2, 53), (-2, 58)]]),
+                [],
+            ),
+            geometry(GeoLine([(4, 52), (4, 59), (-3, 59)]), []),
+        ]),
+        [],
+    ),
+    mark(Geoshape(), []),
+])
+
+
+_EXPECTED_FILLSTROKE_GEO1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+{"features": [{"geometry": {"coordinates": [[[-2, 58], [3, 58], [3, 53], [-2, 53],
+[-2, 58]]], "type": "Polygon"}, "type": "Feature"}, {"geometry": {"coordinates":
+[[4, 52], [4, 59], [-3, 59]], "type": "LineString"}, "type": "Feature"}], "type":
+"FeatureCollection"}}, "height": 300, "mark": "geoshape", "width": 300}
+"""
+
+
+def image_image1() -> VegaLite = toVegaLite([
+    dataFromColumns([], [
+        *dataColumn("x", Numbers([0.5, 1.5, 2.5])),
+        *dataColumn("y", Numbers([0.5, 1.5, 2.5])),
+    ]),
+    encoding([
+        *position(X(), [PName("x"), PmType(Quantitative())]),
+        *position(Y(), [PName("y"), PmType(Quantitative())]),
+        *url([HString("https://vega.github.io/vega-lite/data/ffox.png")]),
+    ]),
+    mark(Image(), [MWidth(25), MHeight(25)]),
+])
+
+
+_EXPECTED_IMAGE_IMAGE1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"x": 0.5, "y": 0.5}, {"x": 1.5, "y": 1.5}, {"x": 2.5, "y": 2.5}]}, "encoding":
+{"url": {"value": "https://vega.github.io/vega-lite/data/ffox.png"}, "x": {"field":
+"x", "type": "quantitative"}, "y": {"field": "y", "type": "quantitative"}}, "mark":
+{"height": 25, "type": "image", "width": 25}}
+"""
+
+
+def bar_initialletter() -> VegaLite = toVegaLite([
+    description("Using `labelExpr` to show only initial letters of month names."),
+    width(400),
+    height(300),
+    dataFromUrl("https://vega.github.io/vega-lite/data/seattle-weather.csv", []),
+    mark(Bar(), [
+        MBlend(BMDifference()),
+        MColorGradient(GrLinear(), [(0, "orange"), (1, "cyan")], []),
+        MCornerRadius(10),
+        MStroke("yellow"),
+        MStrokeWidth(4),
+        MTooltip(TTData()),
+    ]),
+    encoding([
+        *position(X(), [
+            PName("date"),
+            PmType(Temporal()),
+            PTimeUnit(TU(Month())),
+            PAxis([AxLabelAlign(AlignLeft()), AxLabelExpr("datum.label[0]")]),
+        ]),
+        *position(
+            Y(), [PName("precipitation"), PmType(Quantitative()), PAggregate(Mean())]
+        ),
+    ]),
+])
+
+
+_EXPECTED_BAR_INITIALLETTER = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/seattle-weather.csv"}, "description":
+"Using `labelExpr` to show only initial letters of month names.", "encoding": {"x":
+{"axis": {"labelAlign": "left", "labelExpr": "datum.label[0]"}, "field": "date",
+"timeUnit": "month", "type": "temporal"}, "y": {"aggregate": "mean", "field":
+"precipitation", "type": "quantitative"}}, "height": 300, "mark": {"blend":
+"difference", "color": {"gradient": "linear", "stops": [{"color": "orange",
+"offset": 0}, {"color": "cyan", "offset": 1}]}, "cornerRadius": 10, "stroke":
+"yellow", "strokeWidth": 4, "tooltip": {"content": "data"}, "type": "bar"}, "width":
+400}
+"""
+
+
+def advanced_density2() -> VegaLite = toVegaLite([
+    width(400),
+    height(100),
+    dataFromUrl("https://vega.github.io/vega-lite/data/iris.json", []),
+    transform([
+        *foldAs(
+            ["petalWidth", "petalLength", "sepalWidth", "sepalLength"],
+            "measurement",
+            "value",
+        ),
+        *density(
+            "value",
+            [DnBandwidth(0.3), DnGroupBy(["measurement"]), DnExtent(0, 8), DnSteps(200)],
+        ),
+    ]),
+    encoding([
+        *position(
+            X(), [PName("value"), PmType(Quantitative()), PTitle("width/length (cm)")]
+        ),
+        *position(Y(), [PName("density"), PmType(Quantitative())]),
+        *color([MName("measurement"), MmType(Nominal())]),
+    ]),
+    mark(Area(), [MOpacity(0.5)]),
+])
+
+
+_EXPECTED_ADVANCED_DENSITY2 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/iris.json"}, "encoding": {"color": {"field":
+"measurement", "type": "nominal"}, "x": {"field": "value", "title":
+"width/length (cm)", "type": "quantitative"}, "y": {"field": "density", "type":
+"quantitative"}}, "height": 100, "mark": {"opacity": 0.5, "type": "area"},
+"transform": [{"as": ["measurement", "value"], "fold": ["petalWidth", "petalLength",
+"sepalWidth", "sepalLength"]}, {"bandwidth": 0.3, "density": "value", "extent": [0,
+8], "groupby": ["measurement"], "steps": 200}], "width": 400}
+"""
+
+
+def repeat_nested_concat_align() -> VegaLite = toVegaLite([
+    description("Nested concatenation aligned by setting axis minExtent"),
+    dataFromUrl("https://vega.github.io/vega-lite/data/movies.json", []),
+    vConcat([
+        asSpec([
+            title("Ratings", []),
+            repeat([ColumnFields(["Rotten_Tomatoes_Rating", "IMDB_Rating"])]),
+            specification(asSpec([
+                width(150),
+                height(50),
+                mark(Bar(), []),
+                encoding([
+                    *position(
+                        X(),
+                        [PRepeat(Column()), PBin([MaxBins(20)]), PmType(Quantitative())],
+                    ),
+                    *position(Y(), [PAggregate(Count()), PmType(Quantitative())]),
+                ]),
+            ])),
+        ]),
+        asSpec([
+            title("Gross", []),
+            repeat([ColumnFields(["US_Gross", "Worldwide_Gross"])]),
+            specification(asSpec([
+                width(150),
+                height(50),
+                mark(Bar(), []),
+                encoding([
+                    *position(
+                        X(),
+                        [PRepeat(Column()), PBin([MaxBins(20)]), PmType(Quantitative())],
+                    ),
+                    *position(Y(), [PAggregate(Count()), PmType(Quantitative())]),
+                ]),
+            ])),
+        ]),
+    ]),
+    configure([
+        *configuration(CountTitleStyle("Count")),
+        *configuration(AxisX([TitleLimit(150)])),
+        *configuration(AxisY([MinExtent(40)])),
+    ]),
+])
+
+
+_EXPECTED_REPEAT_NESTED_CONCAT_ALIGN = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"axisX":
+{"titleLimit": 150}, "axisY": {"minExtent": 40}, "countTitle": "Count"}, "data":
+{"url": "https://vega.github.io/vega-lite/data/movies.json"}, "description":
+"Nested concatenation aligned by setting axis minExtent", "vconcat": [{"repeat":
+{"column": ["Rotten_Tomatoes_Rating", "IMDB_Rating"]}, "spec": {"encoding": {"x":
+{"bin": {"maxbins": 20}, "field": {"repeat": "column"}, "type": "quantitative"},
+"y": {"aggregate": "count", "type": "quantitative"}}, "height": 50, "mark": "bar",
+"width": 150}, "title": "Ratings"}, {"repeat": {"column": ["US_Gross",
+"Worldwide_Gross"]}, "spec": {"encoding": {"x": {"bin": {"maxbins": 20}, "field":
+{"repeat": "column"}, "type": "quantitative"}, "y": {"aggregate": "count", "type":
+"quantitative"}}, "height": 50, "mark": "bar", "width": 150}, "title": "Gross"}]}
+"""
+
+
+def conditional_selectioncondition5() -> VegaLite = toVegaLite([
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    selection(select("mySelection", Interval(), [
+        Clear("mouseup"),
+        Empty(),
+        On("[mousedown[!event.shiftKey], mouseup] > mousemove"),
+        Translate("[mousedown[!event.shiftKey], mouseup] > mousemove"),
+    ])),
+    mark(Rect(), [MCursor(CGrab())]),
+    encoding([
+        *position(Y(), [PName("Origin"), PmType(Ordinal())]),
+        *position(X(), [PName("Cylinders"), PmType(Ordinal())]),
+        *color(
+            [MSelectionCondition(
+                SelectionName("mySelection"),
+                [MAggregate(Count()), MName("*"), MmType(Quantitative())],
+                [MString("gray")],
+            )],
+        ),
+    ]),
+])
+
+
+_EXPECTED_CONDITIONAL_SELECTIONCONDITION5 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color":
+{"condition": {"aggregate": "count", "field": "*", "selection": "mySelection",
+"type": "quantitative"}, "value": "gray"}, "x": {"field": "Cylinders", "type":
+"ordinal"}, "y": {"field": "Origin", "type": "ordinal"}}, "mark": {"cursor": "grab",
+"type": "rect"}, "selection": {"mySelection": {"clear": "mouseup", "empty": "none",
+"on": "[mousedown[!event.shiftKey], mouseup] > mousemove", "translate":
+"[mousedown[!event.shiftKey], mouseup] > mousemove", "type": "interval"}}}
+"""
+
+
+def data_data2() -> VegaLite = toVegaLite([
+    dataFromRows([], [
+        *dataRow([("cat", Str("a")), ("val", Number(10))]),
+        *dataRow([("cat", Str("b")), ("val", Number(18))]),
+        *dataRow([("cat", Str("c")), ("val", Number(12))]),
+    ]),
+    encoding([
+        *position(X(), [PName("cat"), PmType(Nominal())]),
+        *position(Y(), [PName("val"), PmType(Quantitative())]),
+    ]),
+    mark(Bar(), []),
+])
+
+
+_EXPECTED_DATA_DATA2 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"cat": "a", "val": 10}, {"cat": "b", "val": 18}, {"cat": "c", "val": 12}]},
+"encoding": {"x": {"field": "cat", "type": "nominal"}, "y": {"field": "val", "type":
+"quantitative"}}, "mark": "bar"}
+"""
+
+
+def scale_axislimit() -> VegaLite = toVegaLite([
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [
+            PName("Horsepower"),
+            PmType(Quantitative()),
+            PScale([SDomainOpt(DMin(-10)), SDomainOpt(DMax(300))]),
+        ]),
+        *position(Y(), [
+            PName("Miles_per_Gallon"),
+            PmType(Quantitative()),
+            PScale([SRange(RMin(220)), SRange(RMax(10))]),
+        ]),
+        *size([MName("Acceleration"), MmType(Quantitative()), MBin([])]),
+        *opacity([MName("Acceleration"), MmType(Quantitative()), MBin([])]),
+    ]),
+    mark(Point(), [MFilled(True), MStroke("white"), MStrokeWidth(0.4)]),
+])
+
+
+_EXPECTED_SCALE_AXISLIMIT = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"opacity": {"bin":
+true, "field": "Acceleration", "type": "quantitative"}, "size": {"bin": true,
+"field": "Acceleration", "type": "quantitative"}, "x": {"field": "Horsepower",
+"scale": {"domainMax": 300, "domainMin": -10}, "type": "quantitative"}, "y":
+{"field": "Miles_per_Gallon", "scale": {"rangeMax": 10, "rangeMin": 220}, "type":
+"quantitative"}}, "mark": {"filled": true, "stroke": "white", "strokeWidth": 0.4,
+"type": "point"}}
+"""
+
+
+def scatter_smoothing1() -> VegaLite = toVegaLite([
+    description("How can we 'smooth' data?"),
+    width(300),
+    height(300),
+    dataFromUrl("https://vega.github.io/vega-lite/data/movies.json", []),
+    encoding([
+        *position(X(), [PName("Rotten_Tomatoes_Rating"), PmType(Quantitative())]),
+        *position(Y(), [PName("IMDB_Rating"), PmType(Quantitative())]),
+    ]),
+    layer([
+        asSpec([mark(Point(), [MFilled(True), MOpacity(0.3)])]),
+        asSpec([
+            transform(
+                loess("IMDB_Rating", "Rotten_Tomatoes_Rating", [LsBandwidth(0.1)])
+            ),
+            mark(Line(), [MColor("firebrick")]),
+        ]),
+        asSpec([
+            transform(
+                regression(
+                    "IMDB_Rating",
+                    "Rotten_Tomatoes_Rating",
+                    [RgMethod(RgPoly()), RgOrder(3), RgExtent(10, 90)],
+                )
+            ),
+            mark(Line(), [MColor("orange")]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_SCATTER_SMOOTHING1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/movies.json"}, "description":
+"How can we 'smooth' data?", "encoding": {"x": {"field": "Rotten_Tomatoes_Rating",
+"type": "quantitative"}, "y": {"field": "IMDB_Rating", "type": "quantitative"}},
+"height": 300, "layer": [{"mark": {"filled": true, "opacity": 0.3, "type":
+"point"}}, {"mark": {"color": "firebrick", "type": "line"}, "transform":
+[{"bandwidth": 0.1, "loess": "IMDB_Rating", "on": "Rotten_Tomatoes_Rating"}]},
+{"mark": {"color": "orange", "type": "line"}, "transform": [{"extent": [10, 90],
+"method": "poly", "on": "Rotten_Tomatoes_Rating", "order": 3, "regression":
+"IMDB_Rating"}]}], "width": 300}
+"""
+
+
+def conditional_axiscondition3() -> VegaLite = toVegaLite([
+    width(600),
+    height(600),
+    dataFromUrl("https://vega.github.io/vega-lite/data/movies.json", []),
+    mark(Point(), [MOpacity(0.1)]),
+    encoding([
+        *position(X(), [
+            PName("IMDB_Rating"),
+            PmType(Quantitative()),
+            PAxis([
+                AxTickCount(20),
+                AxDataCondition(
+                    Expr("datum.value <= 2"),
+                    CAxLabelColor("red", "blue"),
+                ),
+                AxDataCondition(
+                    Expr("datum.value <= 1"),
+                    CAxLabelAlign(AlignRight(), AlignLeft()),
+                ),
+                AxDataCondition(
+                    Expr("datum.value <= 3"),
+                    CAxLabelBaseline(AlignTop(), AlignBottom()),
+                ),
+                AxDataCondition(
+                    Expr("datum.value <= 4"),
+                    CAxLabelFont("serif", "sans-serif"),
+                ),
+                AxDataCondition(Expr("datum.value <= 6"), CAxLabelFontSize(12, 18)),
+                AxDataCondition(
+                    Expr("datum.value <=8"),
+                    CAxLabelFontStyle("normal", "italic"),
+                ),
+                AxDataCondition(
+                    Expr("datum.label =='4.0'"),
+                    CAxLabelFontWeight(Bold(), W100()),
+                ),
+                AxDataCondition(Expr("datum.value >=9"), CAxLabelOpacity(0.3, 0.8)),
+            ]),
+        ]),
+        *position(Y(), [PName("Rotten_Tomatoes_Rating"), PmType(Quantitative())]),
+    ]),
+])
+
+
+_EXPECTED_CONDITIONAL_AXISCONDITION3 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/movies.json"}, "encoding": {"x": {"axis":
+{"labelAlign": {"condition": {"test": "datum.value <= 1", "value": "right"},
+"value": "left"}, "labelBaseline": {"condition": {"test": "datum.value <= 3",
+"value": "top"}, "value": "bottom"}, "labelColor": {"condition": {"test":
+"datum.value <= 2", "value": "red"}, "value": "blue"}, "labelFont": {"condition":
+{"test": "datum.value <= 4", "value": "serif"}, "value": "sans-serif"},
+"labelFontSize": {"condition": {"test": "datum.value <= 6", "value": 12}, "value":
+18}, "labelFontStyle": {"condition": {"test": "datum.value <=8", "value": "normal"},
+"value": "italic"}, "labelFontWeight": {"condition": {"test": "datum.label =='4.0'",
+"value": "bold"}, "value": 100}, "labelOpacity": {"condition": {"test":
+"datum.value >=9", "value": 0.3}, "value": 0.8}, "tickCount": 20}, "field":
+"IMDB_Rating", "type": "quantitative"}, "y": {"field": "Rotten_Tomatoes_Rating",
+"type": "quantitative"}}, "height": 600, "mark": {"opacity": 0.1, "type": "point"},
+"width": 600}
+"""
+
+
+def interaction_interaction7() -> VegaLite = toVegaLite([
+    description("Drag the sliders to highlight points"),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    transform(calculateAs("year(datum.Year)", "Year")),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+    ]),
+    layer([
+        asSpec([
+            selection(select("CylYr", Single(), [
+                Fields(["Cylinders", "Year"]),
+                SInit([("Cylinders", Number(4)), ("Year", Number(1977))]),
+                Bind([
+                    IRange(
+                        "Cylinders",
+                        [InName("Cylinders "), InMin(3), InMax(8), InStep(1)],
+                    ),
+                    IRange(
+                        "Year", [InName("Year "), InMin(1969), InMax(1981), InStep(1)]
+                    ),
+                ]),
+            ])),
+            mark(Circle(), []),
+            encoding(color([MSelectionCondition(
+                SelectionName("CylYr"),
+                [MName("Origin"), MmType(Nominal())],
+                [MString("grey")],
+            )])),
+        ]),
+        asSpec([
+            transform(filter(FSelection("CylYr"))),
+            mark(Circle(), []),
+            encoding([
+                *color([MName("Origin"), MmType(Nominal())]),
+                *size([MNumber(100)]),
+            ]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_INTERACTION_INTERACTION7 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "description":
+"Drag the sliders to highlight points", "encoding": {"x": {"field": "Horsepower",
+"type": "quantitative"}, "y": {"field": "Miles_per_Gallon", "type":
+"quantitative"}}, "layer": [{"encoding": {"color": {"condition": {"field": "Origin",
+"selection": "CylYr", "type": "nominal"}, "value": "grey"}}, "mark": "circle",
+"selection": {"CylYr": {"bind": {"Cylinders": {"input": "range", "max": 8, "min": 3,
+"name": "Cylinders ", "step": 1}, "Year": {"input": "range", "max": 1981, "min":
+1969, "name": "Year ", "step": 1}}, "fields": ["Cylinders", "Year"], "init":
+{"Cylinders": 4, "Year": 1977}, "type": "single"}}}, {"encoding": {"color":
+{"field": "Origin", "type": "nominal"}, "size": {"value": 100}}, "mark": "circle",
+"transform": [{"filter": {"selection": "CylYr"}}]}], "transform": [{"as": "Year",
+"calculate": "year(datum.Year)"}]}
+"""
+
+
+def legend_legend10() -> VegaLite = toVegaLite([
+    width(300),
+    height(300),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *color(
+            [
+                MName("Origin"),
+                MmType(Nominal()),
+                MLegend([LOrient(LONone()), LeX(232), LeY(5)]),
+            ],
+        ),
+    ]),
+    mark(Circle(), []),
+])
+
+
+_EXPECTED_LEGEND_LEGEND10 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color": {"field":
+"Origin", "legend": {"legendX": 232, "legendY": 5, "orient": "none"}, "type":
+"nominal"}, "x": {"field": "Horsepower", "type": "quantitative"}, "y": {"field":
+"Miles_per_Gallon", "type": "quantitative"}}, "height": 300, "mark": "circle",
+"width": 300}
+"""
+
+
+def area_lasagna() -> VegaLite = toVegaLite([
+    transform(filter(FExpr("datum.symbol !== 'GOOG'"))),
+    width(300),
+    height(100),
+    dataFromUrl("https://vega.github.io/vega-lite/data/stocks.csv", []),
+    mark(Rect(), []),
+    encoding([
+        *position(X(), [
+            PTimeUnit(TU(YearMonthDate())),
+            PName("date"),
+            PmType(Ordinal()),
+            PTitle("Time"),
+            PAxis([
+                AxFormat("%Y"),
+                AxLabelAngle(0),
+                AxLabelOverlap(ONone()),
+                AxDataCondition(
+                    FilterOpTrans(
+                        MTimeUnit(TU(MonthDate())),
+                        FEqual("value", DateTime([DTMonthNum(1), DTDate(1)])),
+                    ),
+                    CAxLabelColor("black", ""),
+                ),
+                AxDataCondition(
+                    FilterOpTrans(
+                        MTimeUnit(TU(MonthDate())),
+                        FEqual("value", DateTime([DTMonthNum(1), DTDate(1)])),
+                    ),
+                    CAxTickColor("black", ""),
+                ),
+            ]),
+        ]),
+        *position(Y(), [PName("symbol"), PmType(Nominal()), PNoTitle()]),
+        *color(
+            [
+                MAggregate(Sum()),
+                MName("price"),
+                MmType(Quantitative()),
+                MTitle("Price"),
+            ],
+        ),
+    ]),
+])
+
+
+_EXPECTED_AREA_LASAGNA = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/stocks.csv"}, "encoding": {"color":
+{"aggregate": "sum", "field": "price", "title": "Price", "type": "quantitative"},
+"x": {"axis": {"format": "%Y", "labelAngle": 0, "labelColor": {"condition": {"test":
+{"equal": {"date": 1, "month": 1}, "field": "value", "timeUnit": "monthdate"},
+"value": "black"}, "value": null}, "labelOverlap": false, "tickColor": {"condition":
+{"test": {"equal": {"date": 1, "month": 1}, "field": "value", "timeUnit":
+"monthdate"}, "value": "black"}, "value": null}}, "field": "date", "timeUnit":
+"yearmonthdate", "title": "Time", "type": "ordinal"}, "y": {"field": "symbol",
+"title": null, "type": "nominal"}}, "height": 100, "mark": "rect", "transform":
+[{"filter": "datum.symbol !== 'GOOG'"}], "width": 300}
+"""
+
+
+def geo_scribblemap1() -> VegaLite = toVegaLite([
+    title("US connected zip codes", []),
+    configure([
+        *configuration(
+            TitleStyle([TFont("Roboto"), TFontWeight(W300()), TFontSize(28)]),
+        ),
+        *configuration(ViewStyle([ViewNoStroke()])),
+    ]),
+    width(1000),
+    height(600),
+    projection([PrType(AlbersUsa())]),
+    dataFromUrl("https://vega.github.io/vega-lite/data/zipcodes.csv", []),
+    transform([
+        *filter(
+            FExpr(
+                "datum.latitude != '' && datum.county != 'Honolulu' && datum.state !='AS'&& datum.state !='FM'&& datum.state !='PW'&& datum.state !='MH'&& datum.state !='GU'&& datum.state !='MP'&& datum.state !='VI'&& datum.state !='PR'",
+            ),
+        ),
+        *calculateAs(
+            "datum.state == 'HI' ? 'hi' : (datum.state == 'AK' ? 'ak' : 'continent')",
+            "conterminous",
+        ),
+    ]),
+    mark(Line(), [MStrokeWidth(0.2), MInterpolate(Monotone())]),
+    encoding([
+        *position(Longitude(), [PName("longitude"), PmType(Quantitative())]),
+        *position(Latitude(), [PName("latitude"), PmType(Quantitative())]),
+        *order([OName("zip_code"), OmType(Quantitative())]),
+        *color([MString("#666")]),
+        *detail([DName("conterminous"), DmType(Nominal())]),
+    ]),
+])
+
+
+_EXPECTED_GEO_SCRIBBLEMAP1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"title":
+{"font": "Roboto", "fontSize": 28, "fontWeight": 300}, "view": {"stroke": null}},
+"data": {"url": "https://vega.github.io/vega-lite/data/zipcodes.csv"}, "encoding":
+{"color": {"value": "#666"}, "detail": {"field": "conterminous", "type": "nominal"},
+"latitude": {"field": "latitude", "type": "quantitative"}, "longitude": {"field":
+"longitude", "type": "quantitative"}, "order": {"field": "zip_code", "type":
+"quantitative"}}, "height": 600, "mark": {"interpolate": "monotone", "strokeWidth":
+0.2, "type": "line"}, "projection": {"type": "albersUsa"}, "title":
+"US connected zip codes", "transform": [{"filter":
+"datum.latitude != '' && datum.county != 'Honolulu' && datum.state !='AS'&& datum.state !='FM'&& datum.state !='PW'&& datum.state !='MH'&& datum.state !='GU'&& datum.state !='MP'&& datum.state !='VI'&& datum.state !='PR'"},
+{"as": "conterminous", "calculate":
+"datum.state == 'HI' ? 'hi' : (datum.state == 'AK' ? 'ak' : 'continent')"}],
+"width": 1000}
+"""
+
+
+def legend_limits1() -> VegaLite = toVegaLite([
+    width(300),
+    height(300),
+    configure(configuration(LegendStyle([
+        LeSymbolLimit(1),
+        LeUnselectedOpacity(0.1),
+    ]))),
+    selection(
+        select(
+            "sel", Multi(), [On("click"), BindLegend(BLFieldEvent("Origin", "dblclick"))]
+        )
+    ),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *shape([MName("Origin"), MmType(Nominal())]),
+        *color([MName("Origin"), MmType(Nominal())]),
+        *size(
+            [MSelectionCondition(SelectionName("sel"), [MNumber(100)], [MNumber(20)])],
+        ),
+    ]),
+    mark(Point(), [MFilled(True)]),
+])
+
+
+_EXPECTED_LEGEND_LIMITS1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"legend":
+{"symbolLimit": 1, "unselectedOpacity": 0.1}}, "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color": {"field":
+"Origin", "type": "nominal"}, "shape": {"field": "Origin", "type": "nominal"},
+"size": {"condition": {"selection": "sel", "value": 100}, "value": 20}, "x":
+{"field": "Horsepower", "type": "quantitative"}, "y": {"field": "Miles_per_Gallon",
+"type": "quantitative"}}, "height": 300, "mark": {"filled": true, "type": "point"},
+"selection": {"sel": {"bind": {"legend": "dblclick"}, "fields": ["Origin"], "on":
+"click", "type": "multi"}}, "width": 300}
+"""
+
+
+def advanced_advanced5() -> VegaLite = toVegaLite([
+    description(
+        "Line chart showing ranks over time for thw World Cup 2018 Group F teams",
+    ),
+    title(
+        "World Cup 2018: Group F Rankings", [TFrame(FrBounds()), TFontStyle("italic")]
+    ),
+    dataFromColumns([], [
+        *dataColumn(
+            "team",
+            Strings([
+                "Germany", "Mexico", "South Korea", "Sweden", "Germany", "Mexico",
+                "South Korea", "Sweden", "Germany", "Mexico", "South Korea",
+                "Sweden",
+            ]),
+        ),
+        *dataColumn("matchday", Numbers([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3])),
+        *dataColumn("point", Numbers([0, 3, 0, 3, 3, 6, 0, 3, 3, 6, 3, 6])),
+        *dataColumn("diff", Numbers([-1, 1, -1, 1, 0, 2, -2, 0, -2, -1, 0, 3])),
+    ]),
+    transform(
+        window(
+            [([WOp(Rank())], "rank")],
+            [WSort([WDescending("point"), WDescending("diff")]), WGroupBy(["matchday"])],
+        )
+    ),
+    encoding([
+        *position(X(), [PName("matchday"), PmType(Ordinal())]),
+        *position(Y(), [PName("rank"), PmType(Ordinal())]),
+        *color(
+            [
+                MName("team"),
+                MmType(Nominal()),
+                MScale(categoricalDomainMap([
+                    ("Germany", "black"),
+                    ("Mexico", "#127153"),
+                    ("South Korea", "#c91a3c"),
+                    ("Sweden", "#0c71ab"),
+                ])),
+            ],
+        ),
+    ]),
+    mark(Line(), [MOrient(Vertical())]),
+])
+
+
+_EXPECTED_ADVANCED_ADVANCED5 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"diff": -1, "matchday": 1, "point": 0, "team": "Germany"}, {"diff": 1, "matchday":
+1, "point": 3, "team": "Mexico"}, {"diff": -1, "matchday": 1, "point": 0, "team":
+"South Korea"}, {"diff": 1, "matchday": 1, "point": 3, "team": "Sweden"}, {"diff":
+0, "matchday": 2, "point": 3, "team": "Germany"}, {"diff": 2, "matchday": 2,
+"point": 6, "team": "Mexico"}, {"diff": -2, "matchday": 2, "point": 0, "team":
+"South Korea"}, {"diff": 0, "matchday": 2, "point": 3, "team": "Sweden"}, {"diff":
+-2, "matchday": 3, "point": 3, "team": "Germany"}, {"diff": -1, "matchday": 3,
+"point": 6, "team": "Mexico"}, {"diff": 0, "matchday": 3, "point": 3, "team":
+"South Korea"}, {"diff": 3, "matchday": 3, "point": 6, "team": "Sweden"}]},
+"description":
+"Line chart showing ranks over time for thw World Cup 2018 Group F teams",
+"encoding": {"color": {"field": "team", "scale": {"domain": ["Germany", "Mexico",
+"South Korea", "Sweden"], "range": ["black", "#127153", "#c91a3c", "#0c71ab"]},
+"type": "nominal"}, "x": {"field": "matchday", "type": "ordinal"}, "y": {"field":
+"rank", "type": "ordinal"}}, "mark": {"orient": "vertical", "type": "line"},
+"title": {"fontStyle": "italic", "frame": "bounds", "text":
+"World Cup 2018: Group F Rankings"}, "transform": [{"groupby": ["matchday"], "sort":
+[{"field": "point", "order": "descending"}, {"field": "diff", "order":
+"descending"}], "window": [{"as": "rank", "op": "rank"}]}]}
+"""
+
+
+def config_padding() -> VegaLite = toVegaLite([
+    title("Car Scatter", []),
+    configure([
+        *configuration(AutosizeStyle([AFit()])),
+        *configuration(PaddingStyle(PEdges(90, 60, 30, 0))),
+    ]),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    width(200),
+    height(200),
+    mark(Point(), [MSize(100)]),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *color([MName("Cylinders"), MmType(Ordinal())]),
+        *shape([MName("Origin"), MmType(Nominal())]),
+    ]),
+])
+
+
+_EXPECTED_CONFIG_PADDING = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config":
+{"autosize": {"type": "fit"}, "padding": {"bottom": 0, "left": 90, "right": 30,
+"top": 60}}, "data": {"url": "https://vega.github.io/vega-lite/data/cars.json"},
+"encoding": {"color": {"field": "Cylinders", "type": "ordinal"}, "shape": {"field":
+"Origin", "type": "nominal"}, "x": {"field": "Horsepower", "type": "quantitative"},
+"y": {"field": "Miles_per_Gallon", "type": "quantitative"}}, "height": 200, "mark":
+{"size": 100, "type": "point"}, "title": "Car Scatter", "width": 200}
+"""
+
+
+def interaction_interaction2() -> VegaLite = toVegaLite([
+    description("Scatterplot with external links and tooltips"),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    transform(calculateAs(
+        "'https://www.google.com/search?q=' + datum.Name",
+        "url",
+    )),
+    mark(Point(), []),
+    encoding([
+        *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *color([MName("Origin"), MmType(Nominal())]),
+        *tooltip([TName("Name"), TmType(Nominal())]),
+        *hyperlink([HName("url"), HmType(Nominal())]),
+    ]),
+])
+
+
+_EXPECTED_INTERACTION_INTERACTION2 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "description":
+"Scatterplot with external links and tooltips", "encoding": {"color": {"field":
+"Origin", "type": "nominal"}, "href": {"field": "url", "type": "nominal"},
+"tooltip": {"field": "Name", "type": "nominal"}, "x": {"field": "Horsepower",
+"type": "quantitative"}, "y": {"field": "Miles_per_Gallon", "type":
+"quantitative"}}, "mark": "point", "transform": [{"as": "url", "calculate":
+"'https://www.google.com/search?q=' + datum.Name"}]}
+"""
+
+
+def axis_axisstylex() -> VegaLite = toVegaLite([
+    configure(configuration(AxisNamedStyles([(
+        "x-style",
+        [
+            AxDomainColor("orange"),
+            AxGridColor("lightgreen"),
+            AxLabelExpr(
+                "if (datum.value <= 100, 'low:' + datum.label, 'high:' + datum.label)",
+            ),
+        ],
+    )]))),
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(
+            X(),
+            [PName("Horsepower"), PmType(Quantitative()), PAxis([AxStyle(["x-style"])])],
+        ),
+        *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+        *color([MName("Origin"), MmType(Nominal()), MLegend([])]),
+    ]),
+    mark(Point(), []),
+])
+
+
+_EXPECTED_AXIS_AXISSTYLEX = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"style":
+{"x-style": {"domainColor": "orange", "gridColor": "lightgreen", "labelExpr":
+"if (datum.value <= 100, 'low:' + datum.label, 'high:' + datum.label)"}}}, "data":
+{"url": "https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color":
+{"field": "Origin", "legend": null, "type": "nominal"}, "x": {"axis": {"style":
+"x-style"}, "field": "Horsepower", "type": "quantitative"}, "y": {"field":
+"Miles_per_Gallon", "type": "quantitative"}}, "mark": "point"}
+"""
+
+
+def conditional_markcondition1() -> VegaLite = toVegaLite([
+    configure(configuration(MarkStyle([MRemoveInvalid(False)]))),
+    dataFromUrl("https://vega.github.io/vega-lite/data/movies.json", []),
+    mark(Point(), [MTooltip(TTEncoding())]),
+    encoding([
+        *position(X(), [PName("IMDB_Rating"), PmType(Quantitative())]),
+        *position(Y(), [PName("Rotten_Tomatoes_Rating"), PmType(Quantitative())]),
+        *color(
+            [MDataCondition(
+                [(
+                    Or(
+                        Expr("datum.IMDB_Rating === null"),
+                        Expr("datum.Rotten_Tomatoes_Rating === null"),
+                    ),
+                    [MString("#ddd")],
+                )],
+                [MString("#0099ee")],
+            )],
+        ),
+    ]),
+])
+
+
+_EXPECTED_CONDITIONAL_MARKCONDITION1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"mark":
+{"invalid": null}}, "data": {"url":
+"https://vega.github.io/vega-lite/data/movies.json"}, "encoding": {"color":
+{"condition": {"test": {"or": ["datum.IMDB_Rating === null",
+"datum.Rotten_Tomatoes_Rating === null"]}, "value": "#ddd"}, "value": "#0099ee"},
+"x": {"field": "IMDB_Rating", "type": "quantitative"}, "y": {"field":
+"Rotten_Tomatoes_Rating", "type": "quantitative"}}, "mark": {"tooltip": {"content":
+"encoding"}, "type": "point"}}
+"""
+
+
+def scale_scale5() -> VegaLite = toVegaLite([
+    dataFromColumns(
+        [],
+        dataColumn("b", Numbers([28, 55, 43, 91, 81, 53, 19, 87, 52])),
+    ),
+    encoding([
+        *position(Y(), [
+            PName("b"),
+            PmType(Nominal()),
+            PSort([]),
+            PAxis([AxTicks(False), AxDomain(False), AxNoTitle()]),
+        ]),
+        *size(
+            [
+                MName("b"),
+                MmType(Quantitative()),
+                MScale([
+                    SType(ScThreshold()),
+                    SDomain(DNumbers([30, 70])),
+                    SRange(RNumbers([80, 200, 320])),
+                ]),
+            ],
+        ),
+        *color(
+            [
+                MName("b"),
+                MmType(Quantitative()),
+                MScale([
+                    SType(ScThreshold()),
+                    SDomain(DNumbers([30, 70])),
+                    SScheme("viridis", []),
+                ]),
+                MLegend([LTitle("Threshold")]),
+            ],
+        ),
+    ]),
+    mark(Circle(), []),
+])
+
+
+_EXPECTED_SCALE_SCALE5 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"b": 28}, {"b": 55}, {"b": 43}, {"b": 91}, {"b": 81}, {"b": 53}, {"b": 19}, {"b":
+87}, {"b": 52}]}, "encoding": {"color": {"field": "b", "legend": {"title":
+"Threshold"}, "scale": {"domain": [30, 70], "scheme": "viridis", "type":
+"threshold"}, "type": "quantitative"}, "size": {"field": "b", "scale": {"domain":
+[30, 70], "range": [80, 200, 320], "type": "threshold"}, "type": "quantitative"},
+"y": {"axis": {"domain": false, "ticks": false, "title": null}, "field": "b",
+"sort": null, "type": "nominal"}}, "mark": "circle"}
+"""
+
+
+def data_pivot1() -> VegaLite = toVegaLite([
+    repeatFlow(["gold", "silver"]),
+    specification(asSpec([
+        dataFromColumns([], [
+            *dataColumn("country", Strings(["USA", "USA", "Canada", "Canada"])),
+            *dataColumn("medalType", Strings(["gold", "silver", "gold", "silver"])),
+            *dataColumn("count", Numbers([10, 20, 7, 26])),
+        ]),
+        transform(pivot("medalType", "count", [PiGroupBy(["country"])])),
+        encoding([
+            *position(X(), [PName("country"), PmType(Nominal())]),
+            *position(Y(), [PRepeat(Flow()), PmType(Quantitative())]),
+            *color([MName("country"), MmType(Nominal())]),
+        ]),
+        mark(Bar(), []),
+    ])),
+])
+
+
+_EXPECTED_DATA_PIVOT1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "repeat": ["gold",
+"silver"], "spec": {"data": {"values": [{"count": 10, "country": "USA", "medalType":
+"gold"}, {"count": 20, "country": "USA", "medalType": "silver"}, {"count": 7,
+"country": "Canada", "medalType": "gold"}, {"count": 26, "country": "Canada",
+"medalType": "silver"}]}, "encoding": {"color": {"field": "country", "type":
+"nominal"}, "x": {"field": "country", "type": "nominal"}, "y": {"field": {"repeat":
+"repeat"}, "type": "quantitative"}}, "mark": "bar", "transform": [{"groupby":
+["country"], "pivot": "medalType", "value": "count"}]}}
+"""
+
+
+def position_position12r() -> VegaLite = toVegaLite([
+    width(400),
+    dataFromColumns([], [
+        *dataColumn("cat", Numbers([1, 2, 3, 4, 5])),
+        *dataColumn("val", Numbers([10, 20, 30, 15, 12])),
+        *dataColumn("empty", Numbers([0])),
+    ]),
+    encoding([
+        *position(X(), [
+            PName("cat"),
+            PmType(Ordinal()),
+            PScale([SAlign(10), SPaddingInner(0.5), SReverse(True)]),
+        ]),
+        *position(Y(), [PName("val"), PmType(Quantitative())]),
+    ]),
+    mark(Bar(), []),
+])
+
+
+_EXPECTED_POSITION_POSITION12R = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"cat": 1, "empty": 0, "val": 10}, {"cat": 2, "val": 20}, {"cat": 3, "val": 30},
+{"cat": 4, "val": 15}, {"cat": 5, "val": 12}]}, "encoding": {"x": {"field": "cat",
+"scale": {"align": 1, "paddingInner": 0.5, "reverse": true}, "type": "ordinal"},
+"y": {"field": "val", "type": "quantitative"}}, "mark": "bar", "width": 400}
+"""
+
+
+def geo_graticule3() -> VegaLite = toVegaLite([
+    width(300),
+    height(300),
+    projection([PrType(Orthographic()), PrRotate(-42, -30, 0)]),
+    layer([
+        asSpec([sphere, mark(Geoshape(), [MFill("aliceblue")])]),
+        asSpec([
+            graticule([
+                GrExtentMajor((0, 0), (90, 90)),
+                GrExtentMinor((0, 0), (90, 75.01)),
+                GrStepMinor((2, 2)),
+            ]),
+            mark(Geoshape(), [MFilled(False), MStrokeWidth(0.3)]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_GEO_GRATICULE3 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "height": 300,
+"layer": [{"data": {"sphere": true}, "mark": {"fill": "aliceblue", "type":
+"geoshape"}}, {"data": {"graticule": {"extentMajor": [[0, 0], [90, 90]],
+"extentMinor": [[0, 0], [90, 75.01]], "stepMinor": [2, 2]}}, "mark": {"filled":
+false, "strokeWidth": 0.3, "type": "geoshape"}}], "projection": {"rotate": [-42,
+-30, 0], "type": "orthographic"}, "width": 300}
+"""
+
+
+def axis_multiline() -> VegaLite = toVegaLite([
+    dataFromUrl("https://vega.github.io/vega-lite/data/cars.json", []),
+    encoding([
+        *position(X(), [
+            PName("Horsepower"),
+            PmType(Quantitative()),
+            PAxis([
+                AxLabelExpr("datum.label + ' horses'"),
+                AxLabelLineHeight(22),
+                AxLabelFontSize(11),
+            ]),
+        ]),
+        *position(Y(), [
+            PName("Miles_per_Gallon"),
+            PmType(Quantitative()),
+            PAxis([AxLabelExpr("datum.label+' mpg'"), AxLabelFontSize(22)]),
+        ]),
+        *color([MName("Origin"), MmType(Nominal()), MLegend([])]),
+    ]),
+    mark(Point(), []),
+    configure([
+        *configuration(LineBreakStyle(" ")),
+        *configuration(Axis([LabelLineHeight(20)])),
+    ]),
+])
+
+
+_EXPECTED_AXIS_MULTILINE = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "config": {"axis":
+{"labelLineHeight": 20}, "lineBreak": " "}, "data": {"url":
+"https://vega.github.io/vega-lite/data/cars.json"}, "encoding": {"color": {"field":
+"Origin", "legend": null, "type": "nominal"}, "x": {"axis": {"labelExpr":
+"datum.label + ' horses'", "labelFontSize": 11, "labelLineHeight": 22}, "field":
+"Horsepower", "type": "quantitative"}, "y": {"axis": {"labelExpr":
+"datum.label+' mpg'", "labelFontSize": 22}, "field": "Miles_per_Gallon", "type":
+"quantitative"}}, "mark": "point"}
+"""
+
+
+def textformat_textformat1() -> VegaLite = toVegaLite([
+    width(600),
+    height(400),
+    dataFromColumns([], [
+        *dataColumn(
+            "a",
+            Strings([
+                "1981", "1982", "1983", "1984", "1985", "1986", "1987", "1988",
+                "1989", "1990", "1991", "1992", "1993", "1994", "1995", "1996",
+                "1997", "1998", "1999", "2000", "2001",
+            ]),
+        ),
+        *dataColumn(
+            "b",
+            Numbers([
+                2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001,
+                2000, 1999, 1998, 1997, 1996, 1995, 1994, 1993, 1992, 1991,
+            ]),
+        ),
+    ]),
+    layer([
+        asSpec([
+            mark(Circle(), []),
+            encoding([
+                *position(X(), [PName("a"), PmType(Temporal())]),
+                *position(Y(), [PName("b"), PmType(Quantitative())]),
+            ]),
+        ]),
+        asSpec([
+            mark(Text(), [MdY(4), MdX(22)]),
+            encoding([
+                *position(X(), [
+                    PName("a"),
+                    PmType(Temporal()),
+                    PAxis([AxFormatAsTemporal(), AxFormat("%y")]),
+                ]),
+                *position(Y(), [
+                    PName("b"),
+                    PmType(Quantitative()),
+                    PScale([SZero(False)]),
+                    PAxis([AxFormatAsNum(), AxFormat(".2f")]),
+                ]),
+                *text(
+                    [
+                        TName("a"),
+                        TmType(Temporal()),
+                        TFormatAsTemporal(),
+                        TFormat("%b `%y"),
+                    ],
+                ),
+                *color(
+                    [
+                        MName("a"),
+                        MmType(Temporal()),
+                        MLegend([LFormatAsTemporal(), LFormat("%b %Y")]),
+                    ],
+                ),
+            ]),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_TEXTFORMAT_TEXTFORMAT1 = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"values":
+[{"a": "1981", "b": 2011}, {"a": "1982", "b": 2010}, {"a": "1983", "b": 2009}, {"a":
+"1984", "b": 2008}, {"a": "1985", "b": 2007}, {"a": "1986", "b": 2006}, {"a":
+"1987", "b": 2005}, {"a": "1988", "b": 2004}, {"a": "1989", "b": 2003}, {"a":
+"1990", "b": 2002}, {"a": "1991", "b": 2001}, {"a": "1992", "b": 2000}, {"a":
+"1993", "b": 1999}, {"a": "1994", "b": 1998}, {"a": "1995", "b": 1997}, {"a":
+"1996", "b": 1996}, {"a": "1997", "b": 1995}, {"a": "1998", "b": 1994}, {"a":
+"1999", "b": 1993}, {"a": "2000", "b": 1992}, {"a": "2001", "b": 1991}]}, "height":
+400, "layer": [{"encoding": {"x": {"field": "a", "type": "temporal"}, "y": {"field":
+"b", "type": "quantitative"}}, "mark": "circle"}, {"encoding": {"color": {"field":
+"a", "legend": {"format": "%b %Y", "formatType": "time"}, "type": "temporal"},
+"text": {"field": "a", "format": "%b `%y", "formatType": "time", "type":
+"temporal"}, "x": {"axis": {"format": "%y", "formatType": "time"}, "field": "a",
+"type": "temporal"}, "y": {"axis": {"format": ".2f", "formatType": "number"},
+"field": "b", "scale": {"zero": false}, "type": "quantitative"}}, "mark": {"dx": 22,
+"dy": 4, "type": "text"}}], "width": 600}
+"""
+
+
+def multi_selectandzoom() -> VegaLite = toVegaLite([
+    dataSequenceAs(0, 6.28, 0.1, "theta"),
+    transform(calculateAs("cos(datum.theta)", "y")),
+    vConcat([
+        asSpec([
+            encoding([
+                *position(X(), [PName("theta"), PmType(Quantitative()), PAxis([])]),
+                *position(Y(), [PName("y"), PmType(Quantitative()), PAxis([])]),
+            ]),
+            mark(Line(), []),
+            selection(select("brush", Interval(), [
+                Encodings([ChX(), ChY()]),
+                SInitInterval(
+                    Just((Number(0.2), Number(6))),
+                    Just((Number(-0.8), Number(0.8))),
+                ),
+            ])),
+        ]),
+        asSpec([
+            encoding([
+                *position(X(), [
+                    PName("theta"),
+                    PmType(Quantitative()),
+                    PScale([SDomainOpt(DSelectionField("brush", "theta"))]),
+                ]),
+                *position(Y(), [
+                    PName("y"),
+                    PmType(Quantitative()),
+                    PScale([SDomainOpt(DSelectionChannel("brush", ChY()))]),
+                ]),
+            ]),
+            mark(Circle(), []),
+        ]),
+    ]),
+])
+
+
+_EXPECTED_MULTI_SELECTANDZOOM = r"""
+{"$schema": "https://vega.github.io/schema/vega-lite/v4.json", "data": {"sequence":
+{"as": "theta", "start": 0, "step": 0.1, "stop": 6.28}}, "transform": [{"as": "y",
+"calculate": "cos(datum.theta)"}], "vconcat": [{"encoding": {"x": {"axis": null,
+"field": "theta", "type": "quantitative"}, "y": {"axis": null, "field": "y", "type":
+"quantitative"}}, "mark": "line", "selection": {"brush": {"encodings": ["x", "y"],
+"init": {"x": [0.2, 6], "y": [-0.8, 0.8]}, "type": "interval"}}}, {"encoding": {"x":
+{"field": "theta", "scale": {"domain": {"field": "theta", "selection": "brush"}},
+"type": "quantitative"}, "y": {"field": "y", "scale": {"domain": {"encoding": "y",
+"selection": "brush"}}, "type": "quantitative"}}, "mark": "circle"}]}
+"""
+
+
+#: each visualization, and its JSON
+EXAMPLES: (str; VegaLite; object)[] = [
+    (name, example(), json.loads(expected))
+    for name, example, expected in [
+        ("interaction_curhelp", interaction_curhelp, _EXPECTED_INTERACTION_CURHELP),
+        ("geo_graticule2", geo_graticule2, _EXPECTED_GEO_GRATICULE2),
+        (
+            "conditional_axisdatecondition1",
+            conditional_axisdatecondition1,
+            _EXPECTED_CONDITIONAL_AXISDATECONDITION1,
+        ),
+        ("position_position5", position_position5, _EXPECTED_POSITION_POSITION5),
+        ("legend_corners1", legend_corners1, _EXPECTED_LEGEND_CORNERS1),
+        (
+            "facet_trellisareaseattle",
+            facet_trellisareaseattle,
+            _EXPECTED_FACET_TRELLISAREASEATTLE,
+        ),
+        (
+            "bar_baraxisspacesaving",
+            bar_baraxisspacesaving,
+            _EXPECTED_BAR_BARAXISSPACESAVING,
+        ),
+        ("config_titlecfg3", config_titlecfg3, _EXPECTED_CONFIG_TITLECFG3),
+        ("geo_geo5", geo_geo5, _EXPECTED_GEO_GEO5),
+        ("composite_boxplot3", composite_boxplot3, _EXPECTED_COMPOSITE_BOXPLOT3),
+        ("advanced_transform1", advanced_transform1, _EXPECTED_ADVANCED_TRANSFORM1),
+        ("scale_scale7", scale_scale7, _EXPECTED_SCALE_SCALE7),
+        (
+            "conditional_selectionheatmap",
+            conditional_selectionheatmap,
+            _EXPECTED_CONDITIONAL_SELECTIONHEATMAP,
+        ),
+        (
+            "bar_layer_bar_labels_grey",
+            bar_layer_bar_labels_grey,
+            _EXPECTED_BAR_LAYER_BAR_LABELS_GREY,
+        ),
+        (
+            "viewcomposition_columns4",
+            viewcomposition_columns4,
+            _EXPECTED_VIEWCOMPOSITION_COLUMNS4,
+        ),
+        ("data_impute2", data_impute2, _EXPECTED_DATA_IMPUTE2),
+        ("axis_axis6c", axis_axis6c, _EXPECTED_AXIS_AXIS6C),
+        ("sort_stack1", sort_stack1, _EXPECTED_SORT_STACK1),
+        ("fillstroke_geo1", fillstroke_geo1, _EXPECTED_FILLSTROKE_GEO1),
+        ("image_image1", image_image1, _EXPECTED_IMAGE_IMAGE1),
+        ("bar_initialletter", bar_initialletter, _EXPECTED_BAR_INITIALLETTER),
+        ("advanced_density2", advanced_density2, _EXPECTED_ADVANCED_DENSITY2),
+        (
+            "repeat_nested_concat_align",
+            repeat_nested_concat_align,
+            _EXPECTED_REPEAT_NESTED_CONCAT_ALIGN,
+        ),
+        (
+            "conditional_selectioncondition5",
+            conditional_selectioncondition5,
+            _EXPECTED_CONDITIONAL_SELECTIONCONDITION5,
+        ),
+        ("data_data2", data_data2, _EXPECTED_DATA_DATA2),
+        ("scale_axislimit", scale_axislimit, _EXPECTED_SCALE_AXISLIMIT),
+        ("scatter_smoothing1", scatter_smoothing1, _EXPECTED_SCATTER_SMOOTHING1),
+        (
+            "conditional_axiscondition3",
+            conditional_axiscondition3,
+            _EXPECTED_CONDITIONAL_AXISCONDITION3,
+        ),
+        (
+            "interaction_interaction7",
+            interaction_interaction7,
+            _EXPECTED_INTERACTION_INTERACTION7,
+        ),
+        ("legend_legend10", legend_legend10, _EXPECTED_LEGEND_LEGEND10),
+        ("area_lasagna", area_lasagna, _EXPECTED_AREA_LASAGNA),
+        ("geo_scribblemap1", geo_scribblemap1, _EXPECTED_GEO_SCRIBBLEMAP1),
+        ("legend_limits1", legend_limits1, _EXPECTED_LEGEND_LIMITS1),
+        ("advanced_advanced5", advanced_advanced5, _EXPECTED_ADVANCED_ADVANCED5),
+        ("config_padding", config_padding, _EXPECTED_CONFIG_PADDING),
+        (
+            "interaction_interaction2",
+            interaction_interaction2,
+            _EXPECTED_INTERACTION_INTERACTION2,
+        ),
+        ("axis_axisstylex", axis_axisstylex, _EXPECTED_AXIS_AXISSTYLEX),
+        (
+            "conditional_markcondition1",
+            conditional_markcondition1,
+            _EXPECTED_CONDITIONAL_MARKCONDITION1,
+        ),
+        ("scale_scale5", scale_scale5, _EXPECTED_SCALE_SCALE5),
+        ("data_pivot1", data_pivot1, _EXPECTED_DATA_PIVOT1),
+        ("position_position12r", position_position12r, _EXPECTED_POSITION_POSITION12R),
+        ("geo_graticule3", geo_graticule3, _EXPECTED_GEO_GRATICULE3),
+        ("axis_multiline", axis_multiline, _EXPECTED_AXIS_MULTILINE),
+        (
+            "textformat_textformat1",
+            textformat_textformat1,
+            _EXPECTED_TEXTFORMAT_TEXTFORMAT1,
+        ),
+        ("multi_selectandzoom", multi_selectandzoom, _EXPECTED_MULTI_SELECTANDZOOM),
+    ]
+]

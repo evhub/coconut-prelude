@@ -1,0 +1,68 @@
+"""
+The loggers of Language.LSP.Logging, which the server uses as well.
+"""
+
+import typing as T
+
+from prelude.Language.LSP.LogAction import (
+    LogAction,
+    Severity,
+    WithSeverity,
+    andLog,
+    filterBySeverity,
+)
+from prelude.Language.LSP.Protocol.Message.Methods import (
+    SMethod_WindowLogMessage,
+    SMethod_WindowShowMessage,
+)
+from prelude.Language.LSP.Protocol.Types import (
+    LogMessageParams,
+    MessageType,
+    ShowMessageParams,
+)
+from prelude.Language.LSP.Server.Core import sendNotification
+
+
+case def _message_type:
+    type(severity: Severity) -> MessageType
+    case(==Severity.Error) = MessageType.Error
+    case(==Severity.Warning) = MessageType.Warning
+    case(==Severity.Info) = MessageType.Info
+    case(_) = MessageType.Log
+
+
+def logToLogMessage(message: WithSeverity[str]) -> T.Any =
+    """
+    logToLogMessage :: MonadLsp c m => LogAction m (WithSeverity Text)
+    -- writes a message to the client's log of this server
+    """
+    sendNotification(
+        SMethod_WindowLogMessage,
+        LogMessageParams(_message_type(message.getSeverity), message.getMsg),
+    )
+
+
+def logToShowMessage(message: WithSeverity[str]) -> T.Any =
+    """
+    logToShowMessage :: MonadLsp c m => LogAction m (WithSeverity Text)
+    -- shows a message to whoever uses the client
+    """
+    sendNotification(
+        SMethod_WindowShowMessage,
+        ShowMessageParams(_message_type(message.getSeverity), message.getMsg),
+    )
+
+
+#: defaultClientLogger :: MonadLsp c m => LogAction m (WithSeverity Text)
+#: -- shows errors, and logs everything from Info on
+defaultClientLogger: LogAction[str] = andLog(
+    filterBySeverity(Severity.Error, logToShowMessage),
+    filterBySeverity(Severity.Info, logToLogMessage),
+)
+
+
+__all__ = [
+    "defaultClientLogger",
+    "logToLogMessage",
+    "logToShowMessage",
+]

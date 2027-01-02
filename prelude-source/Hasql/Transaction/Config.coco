@@ -1,0 +1,47 @@
+"""
+Hasql.Transaction.Config: what kinds of transactions there are.
+"""
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Mode:
+    """
+    data Mode = Read | Write
+    -- whether it can change anything
+    """
+    data Read_()
+    data Write()
+
+    with:
+        def __mappend__(self, other: Mode) -> Mode = max(self, other)
+
+        @staticmethod
+        def __mempty__() -> Mode = Read_()
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union IsolationLevel:
+    """
+    data IsolationLevel = ReadCommitted | RepeatableRead | Serializable
+    -- what it sees of others: what's committed when a statement starts; what
+    --  was when the transaction did; or nothing that couldn't be so if one ran
+    --  after the other. The last two can fail because of others, and are then
+    --  tried again
+    """
+    data ReadCommitted()
+    data RepeatableRead()
+    data Serializable()
+
+    with:
+        def __mappend__(self, other: IsolationLevel) -> IsolationLevel = max(self, other)
+
+        @staticmethod
+        def __mempty__() -> IsolationLevel = ReadCommitted()
+
+
+__all__ = [
+    "Mode", "Read_", "Write", "IsolationLevel", "ReadCommitted", "RepeatableRead",
+    "Serializable",
+]

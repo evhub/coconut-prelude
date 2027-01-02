@@ -1,0 +1,83 @@
+"""
+Hasql.Pipeline: statements that are sent together, without waiting for each
+one's result before the next. They can't depend on each other, so a Pipeline
+is an Applicative, and not a Monad:
+
+    both: Pipeline[(int; str[])] = liftA2(
+        (,), statement((1, 2), add), statement((), names)
+    )
+
+Outside of a transaction, they're one: if a statement fails, none of them
+has done anything.
+"""
+
+import typing as T
+
+from prelude.Hasql.Statement import Statement
+
+
+union Pipeline[A]:
+    """
+    data Pipeline a
+    """
+    data _Pure(x: A)
+    data _Send(stmt: Statement[T.Any, A], params: T.Any)
+    data _Apply(func: Pipeline[T.Any], arg: Pipeline[T.Any])
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Pipeline[B]
+            case(_Pure(x), func) = _Pure(func(x))
+            case(pipeline, func) = _Apply(_Pure(func), pipeline)
+
+        @staticmethod
+        def __pure__[B](x: B) -> Pipeline[B] = _Pure(x)
+
+        def __ap__(self, other: Pipeline[T.Any]) -> Pipeline[T.Any] = _Apply(self, other)
+
+
+def statement[P, R](params: P, stmt: Statement[P, R]) -> Pipeline[R] =
+    """
+    statement :: params -> Statement params result -> Pipeline result
+    """
+    _Send(stmt, params)
+
+
+case def _flattened:
+    """
+    Its parts in the order of a calculator's, where each _Apply (here, None)
+    comes after its function and argument; from the last to the first. What's
+    left to do is a pair of the next one and the rest, or ().
+    """
+    type(
+        left: T.Any,
+        parts: T.List[Pipeline[T.Any]?],
+    ) -> T.List[Pipeline[T.Any]?]
+    case((), parts) = parts
+    case((_Apply(func, arg), left), parts):
+        parts.append(None)  # NOQA (a list of its own)
+        return _flattened((arg, (func, left)), parts)
+    case((part, left), parts):
+        parts.append(part)  # NOQA (a list of its own)
+        return _flattened(left, parts)
+
+
+def run[A](
+    pipeline: Pipeline[A],
+    send: (Statement[T.Any, T.Any]; T.Any)[] -> T.List[T.Any],
+) -> A:
+    """What a pipeline gives, with a function that sends all of its statements."""
+    parts = _flattened((pipeline, ()), [])[::-1]
+    sent = [(part.stmt, part.params) for part in parts if part `isinstance` _Send]
+    results = iter(send(sent) if sent else [])
+    return reduce(_step$(?, ?, results), parts, ())[0]
+
+
+case def _step:
+    type(stack: T.Any, part: Pipeline[T.Any]?, results: T.Iterator[T.Any]) -> T.Any
+    case((arg, (func, rest)), None, _) = (func(arg), rest)
+    case(stack, _Pure(x), _) = (x, stack)
+    case(stack, _, results) = (next(results), stack)
+
+
+__all__ = ["Pipeline", "statement"]

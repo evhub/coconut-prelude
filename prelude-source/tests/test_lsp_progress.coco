@@ -1,0 +1,222 @@
+"""
+Tests for Language.LSP's reports of progress and workspace folders, with a
+server for each (those of Haskell's lsp-test, in func-test).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, mappend, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Right, either, nothing
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Extra import newBarrier, signalBarrier, waitBarrier
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.Async import AsyncCancelled
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
+from prelude.Language.LSP.Protocol.Types.Common import parsed
+from prelude.Language.LSP.Server import (
+    Handlers,
+    NotCancellable,
+    ProgressAmount,
+    ProgressCancelledException,
+    ServerDefinition,
+    defaultOptions,
+    getWorkspaceFolders,
+    notificationHandler,
+    requestHandler,
+    withProgress,
+)
+from prelude.Language.LSP.Test import *  # NOQA (the client)
+from prelude.tests.lsp_helpers import in_session
+
+SOMETHING = CustomMethod("something")
+STEPS = ((25, "step1"), (50, "step2"), (75, "step3"))
+
+
+def _definition(handlers: Handlers) -> ServerDefinition[T.Any] = ServerDefinition(
+    staticHandlers=const(handlers),
+    defaultConfig=(),
+    configSection="demo",
+    parseConfig=(_old, _v) => Right(()),
+    options=defaultOptions._replace(optSupportClientInitiatedProgress=True),
+)
+
+
+def _fork(action: T.Any) -> T.Any = withRunInIO(run => forkIO(run(action)))
+
+
+def _steps(token: T.Any, barriers: T.Any) -> T.Any =
+    """Reports a step each time that one of the barriers is opened."""
+    _fork(
+        withProgress(
+            "Doing something",
+            token,
+            NotCancellable(),
+            update => mapM_(
+                barrier_and_step => liftIO(waitBarrier(barrier_and_step[0]))
+                `seqM` update(ProgressAmount(*map(Just, barrier_and_step[1]))),
+                list(zip(barriers, STEPS)),
+            )
+            `seqM` liftIO(waitBarrier(barriers[3])),
+        )
+    )
+
+
+def _progress(tp: T.Any) -> Session[T.Any] =
+    """The next report, which has to be of a kind."""
+    satisfyMaybe(
+        found => _report(tp, found.message)
+        if found `isinstance` FromServerMess and found.method == SMethod_Progress
+        else nothing
+    )
+
+
+def _report(tp: T.Any, note: T.Any) -> Maybe[T.Any] =
+    either(const(nothing), Just, parsed(tp, note.params.value))
+
+
+def _eventually(tp: T.Any) -> Session[T.Any] =
+    skipManyTill(anyMessage, _progress(tp))
+
+
+@do
+async def _following(start: Session[T.Any], barriers: T.Any) -> Session[T.Any]:
+    await start
+    await _eventually(WorkDoneProgressBegin)
+    await liftIO(signalBarrier(barriers[0], ()))
+    first = await _progress(WorkDoneProgressReport)
+    await liftIO(signalBarrier(barriers[1], ()))
+    second = await _progress(WorkDoneProgressReport)
+    await liftIO(signalBarrier(barriers[2], ()))
+    third = await _progress(WorkDoneProgressReport)
+    await liftIO(signalBarrier(barriers[3], ()))
+    await _eventually(WorkDoneProgressEnd)
+    return pure([(r.percentage.x, r.message.x) for r in (first, second, third)])
+
+
+def _barriers() -> T.List[T.Any] = [unIO(newBarrier) for _ in range(4)]
+
+
+def test_progress_that_the_server_starts():
+    barriers = _barriers()
+    assert in_session(
+        _following(sendRequest(SOMETHING, None), barriers),
+        definition=_definition(
+            requestHandler(SOMETHING, (_request, _respond) => _steps(nothing, barriers))
+        ),
+    ) == list(STEPS)
+
+
+def test_progress_that_the_client_asks_for():
+    barriers = _barriers()
+    assert in_session(
+        _following(
+            sendRequest(
+                SMethod_TextDocumentCodeLens,
+                CodeLensParams(
+                    TextDocumentIdentifier(Uri(".")), workDoneToken=Just("hello")
+                ),
+            ),
+            barriers,
+        ),
+        definition=_definition(
+            requestHandler(
+                SMethod_TextDocumentCodeLens,
+                (request, _respond) => _steps(request.params.workDoneToken, barriers),
+            )
+        ),
+    ) == list(STEPS)
+
+
+@do
+async def _cancelling() -> Session[T.Any]:
+    await sendRequest(SOMETHING, None)
+    asked = await skipManyTill(
+        anyMessage, message(SMethod_WindowWorkDoneProgressCreate)
+    )
+    await _eventually(WorkDoneProgressBegin)
+    await sendNotification(
+        SMethod_WindowWorkDoneProgressCancel,
+        WorkDoneProgressCancelParams(asked.params.token),
+    )
+    return _eventually(WorkDoneProgressEnd)
+
+
+def test_cancelled_progress():
+    ended = unIO(newEmptyMVar)
+    working = withProgress(
+        "Doing something",
+        nothing,
+        NotCancellable(),
+        _update => liftIO(
+            try_(threadDelay(20_000_000), ProgressCancelledException)
+            `bind` (putMVar$(ended))
+        ),
+    )
+    in_session(
+        _cancelling(),
+        definition=_definition(
+            requestHandler(SOMETHING, (_request, _respond) => _fork(working))
+        ),
+    )
+    assert unIO(takeMVar(ended)).x `isinstance` ProgressCancelledException
+
+
+def test_progress_ends_if_its_thread_is_killed():
+    kill = unIO(newEmptyMVar)
+    working = withProgress(
+        "Doing something",
+        nothing,
+        NotCancellable(),
+        _update => liftIO(takeMVar(kill) `seqM` throwIO(AsyncCancelled())),
+    )
+    in_session(
+        _eventually(WorkDoneProgressBegin)
+        `seqM` liftIO(putMVar(kill, ()))
+        `seqM` _eventually(WorkDoneProgressEnd),
+        definition=_definition(
+            notificationHandler(SMethod_Initialized, _note => _fork(working))
+        ),
+    )
+
+
+def _folder(name: str) -> WorkspaceFolder = WorkspaceFolder(Uri(f"file:///{name}"), name)
+
+
+def _change_folders(added: str[], removed: str[]) -> Session[T.Any] =
+    sendNotification(
+        SMethod_WorkspaceDidChangeWorkspaceFolders,
+        DidChangeWorkspaceFoldersParams(
+            WorkspaceFoldersChangeEvent(
+                [_folder(name) for name in added], [_folder(name) for name in removed]
+            )
+        ),
+    )
+
+
+def test_workspace_folders():
+    seen = []
+
+    def note(_note: T.Any) -> T.Any =
+        getWorkspaceFolders `bind` (
+            folders => liftIO(
+                IO(() => seen.append({f.name for f in folders.x}))  # NOQA (a log)
+            )
+        )
+
+    in_session(
+        _change_folders(["bar"], []) `seqM` _change_folders(["baz"], ["bar"]),
+        defaultConfig._replace(initialWorkspaceFolders=Just([_folder("one")])),
+        _definition(
+            notificationHandler(SMethod_Initialized, note)
+            `mappend` notificationHandler(
+                SMethod_WorkspaceDidChangeWorkspaceFolders, note
+            )
+        ),
+    )
+    assert seen == [{"one"}, {"one", "bar"}, {"one", "baz"}]

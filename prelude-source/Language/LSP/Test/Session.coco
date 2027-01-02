@@ -1,0 +1,808 @@
+"""
+Language.LSP.Test.Session: an editor that does what a script says. A Session
+is an action that sends messages to a server, and parses those that come back:
+if it finds another one than it wants, an alternative can have a look at it.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    error,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    modifyMVar,
+    newEmptyMVar,
+    newMVar,
+)
+from prelude.Control.Exception import finally_, onException, throwIO, try_
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, asks, runReaderT
+from prelude.Data.Aeson import Value, eitherDecode, encode, encodePretty
+from prelude.Data.ByteString import hGet, hGetLine, hPut
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.List import groupBy
+from prelude.Control.Lens.Fold import preview
+from prelude.Data.Maybe import fromJust, fromMaybe, fromMaybeNone, isJust
+from prelude.Language.LSP.LogAction import Severity
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
+from prelude.Language.LSP.Server.Control import prependHeader
+from prelude.Language.LSP.Test.Exceptions import (
+    MessageSendError,
+    NoContentLengthHeader,
+    SessionException,
+    Timeout,
+    UnexpectedMessage,
+    UnexpectedServerTermination,
+)
+from prelude.Language.LSP.VFS import (
+    VFS,
+    VirtualFile,
+    changeFromServerVFS,
+    emptyVFS,
+    openVFS,
+)
+from prelude.System.Console.ANSI import (
+    Cyan,
+    Dull,
+    Foreground,
+    Magenta,
+    Reset,
+    SetColor,
+    setSGRCode,
+)
+from prelude.System.Directory import canonicalizePath
+from prelude.System.IO import hFlush
+from prelude.System.Process import ProcessHandle, cleanupProcess, waitForProcess
+from prelude.System.Timeout import timeout
+
+
+data SessionConfig(
+    messageTimeout: float = 60,
+    logStdErr: bool = False,
+    logMessages: bool = False,
+    logColor: bool = True,
+    lspConfig: T.Mapping[str, T.Any] = fd{},
+    ignoreLogNotifications: bool = True,
+    ignoreConfigurationRequests: bool = True,
+    ignoreRegistrationRequests: bool = True,
+    initialWorkspaceFolders: Maybe[WorkspaceFolder[]] = nothing,
+):
+    """
+    data SessionConfig = SessionConfig { ... }
+    -- how many seconds to wait for a message, what to print, the settings of
+    --  the server, and which of its messages are only answered
+    """
+
+    @staticmethod
+    def __def__() -> SessionConfig = SessionConfig()
+
+
+defaultConfig = SessionConfig()
+
+
+data SessionState(
+    curReqId: int = 0,
+    vfs: VFS = emptyVFS,
+    curDiagnostics: T.Mapping[NormalizedUri, Diagnostic[]] = fd{},
+    deadline: Maybe[float] = nothing,
+    lastReceivedMessage: Maybe[FromServerMessage[T.Any]] = nothing,
+    curDynCaps: T.Mapping[str, Registration] = fd{},
+    curLspConfig: T.Mapping[str, T.Any] = fd{},
+    curProgressSessions: T.FrozenSet[ProgressToken] = fs{},
+    ignoringLogNotifications: bool = True,
+    ignoringConfigurationRequests: bool = True,
+    ignoringRegistrationRequests: bool = True,
+    received: T.Tuple[FromServerMessage[T.Any], ...] = (),
+    position: int = 0,
+):
+    """
+    data SessionState = SessionState { ... }
+    -- received has every message so far, of which the session has parsed those
+    --  before the position
+    """
+
+
+type _Method = Request[T.Any, T.Any] | CustomMethod
+type _Arrived = Either[BaseException, FromServerMessage[_Method]]
+
+
+data SessionContext(
+    serverIn: T.Any,
+    rootDir: str,
+    messageChan: Chan[_Arrived],
+    requestMap: MVar[T.Mapping[LspId, _Method]],
+    initRsp: MVar[TResponseMessage[InitializeResult]],
+    config: SessionConfig,
+    sessionCapabilities: ClientCapabilities,
+    state: IORef[SessionState],
+):
+    """
+    data SessionContext = SessionContext { ... }
+    """
+
+
+class _Mismatch(Exception):
+    """A message wasn't what was wanted, which another alternative may like."""
+
+
+data Session[A](unSession: ReaderT[SessionContext, IO, A]) from MonadNewtype[A]:
+    """
+    newtype Session a = Session (ConduitParser FromServerMessage (StateT SessionState (ReaderT SessionContext IO)) a)
+    -- an Alternative, which goes on with the second one if the first one finds
+    --  a message that it doesn't want, and a MonadIO. Failing throws an
+    --  UnexpectedMessage
+    """
+
+    @classmethod
+    def __empty__(cls) -> T.Any = _throwing(_Mismatch(""))
+
+    def __alt__(self, other: T.Any) -> T.Any =
+        withContext(
+            context => readIORef(context.state) `bind` (
+                before => _rescued(
+                    _Mismatch,
+                    _ => modifyIORef(
+                        context.state, ._replace(position=before.position)
+                    )
+                    `seqM` runIn(context, other),
+                    runIn(context, self),
+                )
+            )
+        )
+
+    @classmethod
+    def __fail__(cls, msg: str) -> T.Any =
+        gets(.lastReceivedMessage) `bind` (
+            last => _throwing(UnexpectedMessage(msg, fromMaybeNone(last)))
+        )
+
+
+def _rescued(
+    tp: T.Any,
+    handler: T.Any -> IO[T.Any],
+    action: IO[T.Any],
+) -> IO[T.Any] =
+    """Goes on with the handler after an exception of some type (or some types)."""
+    try_(action, tp) `bind` either$(handler, IO.__pure__)
+
+
+def _throwing(exc: Exception) -> Session[T.Any] = liftSession(throwIO(exc))
+
+
+def liftSession[A](io: IO[A]) -> Session[A] = Session.__liftIO__(io)
+
+
+def runIn(context: SessionContext, session: T.Any) -> IO[T.Any] =
+    runReaderT(Session.resolve(session).unSession, context)
+
+
+def withContext(func: SessionContext -> IO[T.Any]) -> Session[T.Any] =
+    Session(T.cast(T.Any, asks(ident))).__bind__(func ..> liftSession)
+
+
+def gets[B](func: SessionState -> B) -> Session[B] =
+    withContext(context => readIORef(context.state).__fmap__(func))
+
+
+def modifyState(func: SessionState -> SessionState) -> Session[Unit] =
+    withContext(context => modifyIORef(context.state, func))
+
+
+# Receiving
+
+
+@do
+async def _receive(context: SessionContext) -> IO[FromServerMessage[T.Any]]:
+    """The next message: one that was given back, or one from the server."""
+    state = await readIORef(context.state)
+    if state.position < len(state.received):
+        await writeIORef(context.state, state._replace(position=state.position + 1))
+        return pure(state.received[state.position])
+    arrived = await timeout(
+        max(
+            0,
+            int(
+                1_000_000
+                * maybe(
+                    context.config.messageTimeout,
+                    (. - _time.monotonic()),
+                    state.deadline,
+                )
+            ),
+        ),
+        readChan(context.messageChan),
+    )
+    return _arrived(context, arrived)
+
+
+case def _arrived:
+    type(
+        context: SessionContext,
+        arrived: Maybe[_Arrived],
+    ) -> IO[FromServerMessage[T.Any]]
+    case(context, Nothing()) = readIORef(context.state) `bind` (
+        state => throwIO(Timeout(state.lastReceivedMessage))
+    )
+    case(_, Just(Left(exc))) = throwIO(exc)
+    case(context, Just(Right(message))) = readIORef(context.state) `bind` (
+        state => updateState(context, message)
+        `seqM` _answer(context, message)
+        `seqM` (
+            pure(())
+            if _ignored(state, message)
+            else modifyIORef(
+                context.state,
+                now => now._replace(received=(*now.received, message)),
+            )
+        )
+        `seqM` _receive(context)
+    )
+    case(_, Just(other)) = error(f"_arrived: {other}")
+
+
+case def _ignored:
+    type(state: SessionState, message: FromServerMessage[T.Any]) -> bool
+    case(state, FromServerMess(m, _)) = (
+        (
+            state.ignoringLogNotifications
+            and m
+            in (
+                SMethod_WindowShowMessage,
+                SMethod_WindowLogMessage,
+                SMethod_WindowShowDocument,
+            )
+        )
+        or (
+            state.ignoringConfigurationRequests and m == SMethod_WorkspaceConfiguration
+        )
+        or (
+            state.ignoringRegistrationRequests
+            and m
+            in (SMethod_ClientRegisterCapability, SMethod_ClientUnregisterCapability)
+        )
+    )
+    case(_, _) = False
+
+
+case def _answer:
+    """Answers what an editor would answer without asking anybody."""
+    type(context: SessionContext, message: FromServerMessage[T.Any]) -> IO[T.Any]
+    case(context, FromServerMess(==SMethod_WindowWorkDoneProgressCreate, request)) =
+        _respond(context, request, Right(None))
+    case(context, FromServerMess(==SMethod_WorkspaceApplyEdit, request)) =
+        _respond(context, request, Right(ApplyWorkspaceEditResult(True)))
+    case(context, FromServerMess(==SMethod_WorkspaceConfiguration, request)) =
+        readIORef(context.state) `bind` (
+            state => _respond(
+                context,
+                request,
+                _settings(state.curLspConfig, request.params.items),
+            )
+        )
+    case(_, _) = pure(())
+
+
+def _settings(
+    config: T.Mapping[str, T.Any],
+    items: ConfigurationItem[],
+) -> Either[TResponseError[T.Any], T.Any[]] =
+    (
+        Left(
+            TResponseError(
+                LSPErrorCodes.RequestFailed,
+                f"No configuration for requested sections: {missing}",
+            )
+        )
+        if missing
+        else Right([config[section] for section in sections])
+    ) where:
+        sections = [item.section.x for item in items if item.section `isinstance` Just]
+        missing = [section for section in sections if section not in config]
+
+
+def _respond(
+    context: SessionContext,
+    request: T.Any,
+    result: Either[TResponseError[T.Any], T.Any],
+) -> IO[T.Any] =
+    sendIn(context, TResponseMessage(request.id_, result))
+
+
+# What changes when messages arrive
+
+
+case def updateState:
+    """
+    updateState :: FromServerMessage -> Session ()
+    """
+    type(context: SessionContext, message: FromServerMessage[T.Any]) -> IO[T.Any]
+    case(context, FromServerMess(==SMethod_Progress, note)) = modifyIORef(
+        context.state,
+        state => state._replace(
+            curProgressSessions=_progress(
+                state.curProgressSessions, note.params.token, note.params.value
+            )
+        ),
+    )
+    case(context, FromServerMess(==SMethod_ClientRegisterCapability, request)) =
+        modifyIORef(
+            context.state,
+            state => state._replace(
+                curDynCaps=frozendict(
+                    {
+                        **state.curDynCaps,
+                        **{r.id_: r for r in request.params.registrations},
+                    }
+                )
+            ),
+        )
+    case(context, FromServerMess(==SMethod_ClientUnregisterCapability, request)) =
+        modifyIORef(
+            context.state,
+            state => state._replace(
+                curDynCaps=frozendict(
+                    {i: r for i, r in state.curDynCaps.items() if i not in gone}
+                )
+            ),
+        ) where:
+            gone = [u.id_ for u in request.params.unregisterations]
+    case(context, FromServerMess(==SMethod_TextDocumentPublishDiagnostics, note)) =
+        modifyIORef(
+            context.state,
+            state => state._replace(
+                curDiagnostics=frozendict(
+                    {
+                        **state.curDiagnostics,
+                        toNormalizedUri(note.params.uri): note.params.diagnostics,
+                    }
+                )
+            ),
+        )
+    case(context, FromServerMess(==SMethod_WorkspaceApplyEdit, request)) =
+        applyWorkspaceEdit(context, request.params)
+    case(_, _) = pure(())
+
+
+def _progress(
+    sessions: T.FrozenSet[ProgressToken],
+    token: ProgressToken,
+    value: Value,
+) -> T.FrozenSet[ProgressToken] = (
+    sessions | fs{token}
+    if isJust(preview(workDoneProgressBegin, value))
+    else sessions - fs{token}
+    if isJust(preview(workDoneProgressEnd, value))
+    else sessions
+)
+
+
+@do
+async def applyWorkspaceEdit(
+    context: SessionContext,
+    params: ApplyWorkspaceEditParams,
+) -> IO[T.Any]:
+    """
+    Makes the changes that the server wants, and tells it that they were made,
+    with a new version of each document.
+    """
+    edit = params.edit
+    changes = fromMaybeNone(edit.documentChanges)
+    if changes is None and edit.changes `isinstance` Nothing:
+        return throwIO(
+            ValueError("WorkspaceEdit contains neither documentChanges nor changes!")
+        )
+    await mapM_(
+        _open_if_needed$(context),
+        list(fromMaybe(fd{}, edit.changes))
+        if changes is None
+        else [
+            documentChangeUri(change)
+            for change in changes
+            if not change `isinstance` CreateFile
+        ],
+    )
+    vfs = (await readIORef(context.state)).vfs
+    notes = (
+        _changes_to_edits(vfs, fromMaybe(fd{}, edit.changes))
+        if changes is None
+        else _document_changes(vfs, changes)
+    )
+    logs, changed = changeFromServerVFS(params, vfs)
+    bad = [log.getMsg for log in logs if log.getSeverity == Severity.Error]
+    if bad:
+        return throwIO(ValueError(f"{bad}"))
+    await modifyIORef(context.state, ._replace(vfs=changed))
+    merged = [
+        T.cast(T.Any, DidChangeTextDocumentParams)(
+            note.textDocument, [c for n in group for c in n.contentChanges]
+        )
+        for group in groupBy((a, b) => a.textDocument == b.textDocument, notes)
+        for note in group[:1]
+    ]
+    await mapM_(
+        note => sendIn(
+            context, TNotificationMessage(SMethod_TextDocumentDidChange, note)
+        ),
+        merged,
+    )
+    return modifyIORef(
+        context.state,
+        state => state._replace(vfs=reduce(_with_version, merged, state.vfs)),
+    )
+
+
+def documentChangeUri(change: DocumentChange) -> Uri =
+    """
+    documentChangeUri :: DocumentChange -> Uri
+    """
+    (
+        change.textDocument.uri
+        if change `isinstance` TextDocumentEdit
+        else change.oldUri
+        if change `isinstance` RenameFile
+        else change.uri
+    )
+
+
+def _with_version(vfs: VFS, note: DidChangeTextDocumentParams) -> VFS = (
+    VFS(
+        frozendict(
+            {
+                **vfs.vfsMap,
+                uri: file._replace(
+                    lsp_version=note.textDocument.version,
+                    file_version=file.file_version + 1,
+                ),
+            }
+        )
+    )
+    if file `isinstance` VirtualFile
+    else vfs
+) where:
+    uri = toNormalizedUri(note.textDocument.uri)
+    file = vfs.vfsMap.get(uri)
+
+
+def _version_of(vfs: VFS, uri: Uri) -> int =
+    file.lsp_version if file `isinstance` VirtualFile else 0 where:
+        file = vfs.vfsMap.get(toNormalizedUri(uri))
+
+
+def _document_changes(
+    vfs: VFS,
+    changes: DocumentChange[],
+) -> T.List[DidChangeTextDocumentParams] =
+    """What tells the server about changes of documents that have versions."""
+    [
+        DidChangeTextDocumentParams(
+            VersionedTextDocumentIdentifier(
+                change.textDocument.uri, _version_of(vfs, change.textDocument.uri) + 1
+            ),
+            [
+                TextDocumentContentChangePartial(edit.range_, edit.newText)
+                for edit in change.edits
+            ],
+        )
+        for change in changes
+        if change `isinstance` TextDocumentEdit
+        if change.textDocument.version is not None
+    ]
+
+
+def _changes_to_edits(
+    vfs: VFS,
+    changes: T.Mapping[Uri, TextEdit[]],
+) -> T.List[DidChangeTextDocumentParams] =
+    """The same for edits without versions, which get one for each edit."""
+    [
+        DidChangeTextDocumentParams(
+            VersionedTextDocumentIdentifier(uri, version),
+            [TextDocumentContentChangePartial(edit.range_, edit.newText)],
+        )
+        for uri, edits in changes.items()
+        for version, edit in enumerate(reversed(edits), _version_of(vfs, uri) + 1)
+    ]
+
+
+@do
+async def _open_if_needed(context: SessionContext, uri: Uri) -> IO[T.Any]:
+    state = await readIORef(context.state)
+    if toNormalizedUri(uri) in state.vfs.vfsMap:
+        return pure(())
+    params = DidOpenTextDocumentParams(
+        TextDocumentItem(uri, "", 0, _read_text(fromJust(uriToFilePath(uri))))
+    )
+    await sendIn(context, TNotificationMessage(SMethod_TextDocumentDidOpen, params))
+    return modifyIORef(context.state, changingVFS(openVFS, params))
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def changingVFS(
+    change: (T.Any, VFS) -> (T.Any; VFS),
+    params: T.Any,
+) -> SessionState -> SessionState =
+    state => state._replace(vfs=change(params, state.vfs)[1])
+
+
+# Parsing
+
+
+def satisfyMaybe(pred: FromServerMessage[T.Any] -> Maybe[T.Any]) -> Session[T.Any] =
+    """
+    satisfyMaybe :: (FromServerMessage -> Maybe a) -> Session a
+    """
+    withContext(
+        context => _receive(context) `bind` (
+            message => modifyIORef(
+                context.state, ._replace(lastReceivedMessage=Just(message))
+            )
+            `seqM` maybe(
+                throwIO(_Mismatch("")),
+                x => logMsg(context, "<-- ", message) `seqM` pure(x),
+                pred(message),
+            )
+        )
+    )
+
+
+def named(name: str, session: Session[T.Any]) -> Session[T.Any] =
+    """Says what a session looks for, for the error if that isn't there."""
+    withContext(
+        context => _rescued(
+            _Mismatch,
+            exc => throwIO(exc if str(exc) else _Mismatch(name)),
+            runIn(context, session),
+        )
+    )
+
+
+def withTimeout(seconds: float, session: T.Any) -> Session[T.Any] =
+    """
+    withTimeout :: Int -> Session a -> Session a
+    -- gives a session so many seconds for all of its messages, rather than each
+    """
+    withContext(
+        context => readIORef(context.state) `bind` (
+            before => modifyIORef(
+                context.state,
+                ._replace(deadline=Just(_time.monotonic() + seconds)),
+            )
+            `seqM` finally_(
+                runIn(context, session),
+                modifyIORef(context.state, ._replace(deadline=before.deadline)),
+            )
+        )
+    )
+
+
+# Sending
+
+
+def sendIn(context: SessionContext, message: T.Any) -> IO[T.Any] =
+    logMsg(context, "--> ", message) `seqM` _rescued(
+        (OSError, ValueError),
+        exc => throwIO(MessageSendError(message, exc)),
+        hPut(context.serverIn, prependHeader(encode(message)))
+        `seqM` hFlush(context.serverIn),
+    )
+
+
+def sendMessage(message: T.Any) -> Session[T.Any] =
+    """
+    sendMessage :: ToJSON a => a -> Session ()
+    """
+    withContext(sendIn$(?, message))
+
+
+def logMsg(context: SessionContext, arrow: str, message: T.Any) -> IO[T.Any] =
+    """Prints a message, if the configuration says to."""
+    IO(() => print(_shown(context.config.logColor, arrow, message))) if (
+        context.config.logMessages
+    ) else pure(())
+
+
+def _shown(color: bool, arrow: str, message: T.Any) -> str =
+    start + arrow + encodePretty(message).decode() + end where:
+        start, end = (
+            (
+                setSGRCode(
+                    [
+                        SetColor(
+                            Foreground(),
+                            Dull(),
+                            Magenta() if arrow == "<-- " else Cyan(),
+                        )
+                    ]
+                ),
+                setSGRCode([Reset()]),
+            )
+            if color
+            else ("", "")
+        )
+
+
+# Running
+
+
+def getNextMessage(handle: T.Any) -> IO[bytes] =
+    """
+    getNextMessage :: Handle -> IO ByteString
+    """
+    _content_length(handle, nothing) `bind` maybe$(
+        throwIO(NoContentLengthHeader()),
+        size => hGet(handle, size),
+    )
+
+
+def _content_length(handle: T.Any, found: Maybe[int]) -> IO[Maybe[int]] =
+    """How long the message is after the headers, up to an empty line."""
+    _rescued(
+        Exception,
+        _ => throwIO(UnexpectedServerTermination()),
+        hGetLine(handle),
+    ) `bind` (
+        line => pure(found)
+        if not line.strip()
+        else _content_length(
+            handle,
+            Just(int(line.split(b":")[1]))
+            if line.startswith(b"Content-Length:")
+            else found,
+        )
+    )
+
+
+def _listen(handle: T.Any, context: SessionContext) -> IO[T.Any] =
+    """Decodes the server's messages, until it says that it has shut down."""
+    try_(
+        getNextMessage(handle) `bind` (
+            message => modifyMVar(
+                context.requestMap, _decode$(message) ..> either$(
+                    problem => throwIO(
+                        ValueError(f"Error decoding {message.decode()}: {problem}")
+                    ),
+                    IO.__pure__,
+                )
+            )
+        )
+    ) `bind` (
+        arrived => writeChan(context.messageChan, arrived) `seqM` (
+            pure(()) if arrived `isinstance` Left
+            or _is_shutdown(arrived.x)
+            else _listen(handle, context)
+        )
+    )
+
+
+case def _is_shutdown:
+    type(message: FromServerMessage[T.Any]) -> bool
+    case(FromServerRsp(m, _)) = m == SMethod_Shutdown
+    case(_) = False
+
+
+def _decode(
+    message: bytes,
+    requests: T.Mapping[LspId, _Method],
+) -> Either[str, (T.Mapping[LspId, _Method]; FromServerMessage[_Method])] =
+    eitherDecode(Value, message).__bind__(
+        parseServerMessage$(
+            i => Just((requests[i], requests[i])) if i in requests else nothing
+        )
+    ).__fmap__(found => (_answered(found, requests), found))
+
+
+case def _answered:
+    type(
+        message: FromServerMessage[_Method],
+        requests: T.Mapping[LspId, _Method],
+    ) -> T.Mapping[LspId, _Method]
+    case(FromServerRsp(_, response), requests) =
+        frozendict({i: m for i, m in requests.items() if i != response.id_})
+    case(_, requests) = requests
+
+
+@do
+async def runSession_(
+    serverIn: T.Any,
+    serverOut: T.Any,
+    process: Maybe[ProcessHandle],
+    config: SessionConfig,
+    caps: ClientCapabilities,
+    rootDir: str,
+    exitServer: Session[T.Any],
+    session: T.Any,
+) -> IO[T.Any]:
+    """
+    runSession' :: Handle -> Handle -> Maybe ProcessHandle -> (Handle -> SessionContext -> IO ()) -> SessionConfig -> ClientCapabilities -> FilePath -> Session () -> Session a -> IO a
+    """
+    context = SessionContext(
+        serverIn,
+        await canonicalizePath(rootDir),
+        await newChan,
+        await newMVar(T.cast(T.Any, fd{})),
+        await newEmptyMVar,
+        config,
+        caps,
+        await newIORef(
+            SessionState(
+                curLspConfig=config.lspConfig,
+                ignoringLogNotifications=config.ignoreLogNotifications,
+                ignoringConfigurationRequests=config.ignoreConfigurationRequests,
+                ignoringRegistrationRequests=config.ignoreRegistrationRequests,
+            )
+        ),
+    )
+    await forkIO(_listen(serverOut, context))
+    exiting = timeout(int(config.messageTimeout * 1_000_000), runIn(context, exitServer))
+    running = _rescued(
+        _Mismatch,
+        exc => readIORef(context.state) `bind` (
+            state => throwIO(
+                UnexpectedMessage(str(exc), fromMaybeNone(state.lastReceivedMessage))
+            )
+        ),
+        runIn(context, session),
+    )
+    return finally_(
+        # (what went wrong first is what's worth knowing)
+        onException(running, try_(exiting, SessionException)) `bind` (
+            x => exiting `seqM` pure(x)
+        ),
+        maybe(
+            pure(()),
+            found => timeout(
+                int(config.messageTimeout * 1_000_000), waitForProcess(found)
+            )
+            `seqM` cleanupProcess((Just(serverIn), Just(serverOut), nothing, found)),
+            process,
+        ),
+    )
+
+
+__all__ = [
+    "applyWorkspaceEdit",
+    "changingVFS",
+    "defaultConfig",
+    "documentChangeUri",
+    "getNextMessage",
+    "gets",
+    "liftSession",
+    "logMsg",
+    "modifyState",
+    "named",
+    "runIn",
+    "runSession_",
+    "satisfyMaybe",
+    "sendIn",
+    "sendMessage",
+    "Session",
+    "SessionConfig",
+    "SessionContext",
+    "SessionState",
+    "updateState",
+    "withContext",
+    "withTimeout",
+]

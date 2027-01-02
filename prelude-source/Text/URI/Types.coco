@@ -1,0 +1,471 @@
+"""
+Text.URI.Types: URIs and their parts, each of which is text of its own type that's
+known to be allowed there, and remembers how it was spelled.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, ShowS, showString
+from prelude.base.types import Either, error, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Either import fromLeft
+from prelude.Data.Maybe import isJust
+from prelude.Text.Megaparsec.Error import ParseErrorBundle
+from prelude.Text.URI.Escaping import (
+    DELIMITERS, lowerCase, normalizeSpelling, percentEncode, PIECE, QUERY_DELIMITERS,
+    UNRESERVED,
+)
+
+
+# Text that's allowed somewhere:
+
+
+@deriving(Ord)
+union RTextLabel:
+    """
+    What part of a URI some text is. These are also the types of each part's text:
+    an RText[Host] is a host.
+    """
+    data Scheme()
+    data Host()
+    data Username()
+    data Password()
+    data PathPiece()
+    data QueryKey()
+    data QueryValue()
+    data Fragment()
+
+
+data _Rules(
+    allows: str -> bool,
+    literal: T.FrozenSet[int],
+    lower: bool = False,
+    space_as_plus: bool = False,
+):
+    """
+    What text is allowed in some part, which of its bytes don't need percent signs, and
+    whether its case doesn't matter, and its spaces can be plus signs.
+    """
+
+
+_SCHEME = _re.compile("[A-Za-z][A-Za-z0-9+.-]*")
+_HOST = _re.compile("(?:[^\x00-\x7f]|[A-Za-z0-9._~!$&'()*+,;=-])*")
+_IP_LITERAL = _re.compile(
+    r"\[(?:([0-9A-Fa-f:.]+)|[vV][0-9A-Fa-f]+\.[A-Za-z0-9._~!$&'()*+,;=:-]+)\]"
+)
+_GROUP = _re.compile("[0-9A-Fa-f]{1,4}")
+_OCTET = _re.compile("0|[1-9][0-9]{0,2}")
+
+
+def isHostName(host: str) -> bool:
+    """Whether a URI can have this host: a name, or an address in brackets."""
+    return match _IP_LITERAL.fullmatch(host):
+        case None = _HOST.fullmatch(host) is not None
+        case found = found[1] is None or isIPv6(found[1])
+
+
+def isIPv6(address: str) -> bool:
+    """Whether this is an IPv6 address, as RFC 3986 has them."""
+    start, colons, end = address.partition("::")
+    before, after = _sizes(start), _sizes(end)
+    return (
+        before is not None
+        and after is not None
+        and _is_whole(before, after if colons else None)
+    )
+
+
+case def _is_whole:
+    """Whether groups make an address, if what's after :: is known."""
+    type(before: int[], after: int[]?) -> bool
+    case(before, None) = sum(before) == 8 and _only_last(before)
+    case(before, after) = (
+        sum(before) + sum(after) <= 7
+        and all(size == 1 for size in before)
+        and _only_last(after)
+    )
+
+
+def _only_last(sizes: int[]) -> bool =
+    # (only the end of an address can be written as an IPv4 address)
+    all(size == 1 for size in sizes[:-1])
+
+
+def _sizes(groups: str) -> int[]?:
+    """How many groups of 16 bits each part between colons has, if they're all right."""
+    sizes = [_size(group) for group in groups.split(":")] if groups else []
+    return sizes if all(sizes) else None
+
+
+def _size(group: str) -> int:
+    if _GROUP.fullmatch(group):
+        return 1
+    octets = group.split(".")
+    ipv4 = len(octets) == 4 and all(
+        _OCTET.fullmatch(octet) is not None and int(octet) <= 255 for octet in octets
+    )
+    return 2 if ipv4 else 0
+
+
+_anything: str -> bool = const(True)
+
+_RULES: T.Mapping[RTextLabel, _Rules] = fd{
+    Scheme(): _Rules(
+        text => _SCHEME.fullmatch(text) is not None,
+        UNRESERVED | set(b"+"),
+        lower=True,
+    ),
+    Host(): _Rules(
+        isHostName,
+        UNRESERVED | DELIMITERS | set(b":[]"),
+        lower=True,
+    ),
+    Username(): _Rules(_anything, UNRESERVED | DELIMITERS),
+    Password(): _Rules(
+        _anything, UNRESERVED | DELIMITERS | set(b":")
+    ),
+    PathPiece(): _Rules(_anything, PIECE),
+    QueryKey(): _Rules(
+        _anything, PIECE | QUERY_DELIMITERS | set(b"/?"), space_as_plus=True
+    ),
+    QueryValue(): _Rules(
+        _anything, PIECE | QUERY_DELIMITERS | set(b"/?"), space_as_plus=True
+    ),
+    Fragment(): _Rules(_anything, PIECE | DELIMITERS | set(b"/?")),
+}
+
+
+@deriving(Ord)
+data RText[L](text: str, spelling: str):
+    """
+    Text that's allowed in the part of a URI that L says. mkHost and the other functions
+    make it. Two of these are only the same if they're also spelled the same, since
+    servers can tell a%3Bb from a;b.
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS = (
+        showsPrec(d, self.text)
+        if self.text == self.spelling
+        else showParen(d > 10, (
+            showsPrec(11, self.text)
+            <.. showString(" spelled ")
+            <.. showsPrec(11, self.spelling)
+        ))
+    )
+
+    @staticmethod
+    def __arbitrary__(label: T.Any = PathPiece) -> T.Any:
+        from prelude.Text.URI.Arbitrary import arbitraryRText
+        return arbitraryRText(label())
+
+
+def unRText(x: RText[T.Any]) -> str =
+    """
+    unRText :: RText l -> Text
+    -- the text itself, without any percent signs that aren't a part of it
+    """
+    x.text
+
+
+def rtextSpelling(x: RText[T.Any]) -> str =
+    """
+    rtextSpelling :: RText l -> Text
+    -- how a URI has it
+    """
+    x.spelling
+
+
+class RTextException(ValueError):
+    """Text isn't allowed in some part of a URI."""
+
+    def __init__(self, label: RTextLabel, text: str):
+        super().__init__(label, text)
+
+    def __str__(self) -> str =
+        f'The value "{self.args[1]}" could not be lifted into a {_name(self.args[0])}'
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` RTextException and self.args == other.args
+
+    def __hash__(self) -> int = hash(self.args)
+
+
+def _name(label: RTextLabel) -> str = type(label).__name__
+
+
+def _well_formed(text: str) -> str =
+    # (halves of characters can't be written in UTF-8)
+    text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+
+
+def refined(label: RTextLabel, text: str) -> Either[RTextException, RText[T.Any]]:
+    """Text as the part of a URI that label says, if it's allowed there."""
+    rules = _RULES[label]
+    if not rules.allows(text):
+        return Left(RTextException(label, text))
+    known = _well_formed(text)
+    lowered = lowerCase(known) if rules.lower else known
+    return Right(
+        RText(lowered, percentEncode(rules.literal, rules.space_as_plus, lowered))
+    )
+
+
+def parsedRText(
+    label: RTextLabel,
+    decoded: int?,
+    spelling: bytes?,
+    text: str,
+) -> Maybe[RText[T.Any]]:
+    """
+    Text that was read from a URI, where it was spelled like this (if that's different),
+    with one more character whose percent encoding doesn't mean anything.
+    """
+    rules = _RULES[label]
+    if not rules.allows(text):
+        return nothing
+    lowered = lowerCase(text) if rules.lower else text
+    return Just(RText(lowered, (
+        normalizeSpelling(rules.lower, decoded, spelling)
+        if spelling is not None
+        else lowered.replace(" ", "+")
+        if rules.space_as_plus
+        else lowered
+    )))
+
+
+def _always(label: RTextLabel, text: str) -> T.Any:
+    return match refined(label, text):
+        case Right(x) = x
+        case Left(problem) = error(str(problem))
+
+
+def _in_monad(label: RTextLabel, text: str) -> T.Any:
+    return match refined(label, text):
+        case Right(x) = pure(x)
+        case Left(problem) = throwM(problem)
+
+
+def mkScheme(text: str) -> T.Any =
+    """
+    mkScheme :: MonadThrow m => Text -> m (RText 'Scheme)
+    -- such as https, in small letters; anything else throws an RTextException
+    """
+    _in_monad(Scheme(), text)
+
+
+def mkHost(text: str) -> T.Any =
+    """
+    mkHost :: MonadThrow m => Text -> m (RText 'Host)
+    -- such as example.com, 127.0.0.1, or [::1]
+    """
+    _in_monad(Host(), text)
+
+
+def mkUsername(text: str) -> RText[Username] =
+    """
+    mkUsername :: Text -> RText 'Username
+    """
+    _always(Username(), text)
+
+
+def mkPassword(text: str) -> RText[Password] =
+    """
+    mkPassword :: Text -> RText 'Password
+    """
+    _always(Password(), text)
+
+
+def mkPathPiece(text: str) -> RText[PathPiece] =
+    """
+    mkPathPiece :: Text -> RText 'PathPiece
+    -- what's between two slashes
+    """
+    _always(PathPiece(), text)
+
+
+def mkQueryKey(text: str) -> RText[QueryKey] =
+    """
+    mkQueryKey :: Text -> RText 'QueryKey
+    """
+    _always(QueryKey(), text)
+
+
+def mkQueryValue(text: str) -> RText[QueryValue] =
+    """
+    mkQueryValue :: Text -> RText 'QueryValue
+    """
+    _always(QueryValue(), text)
+
+
+def mkFragment(text: str) -> RText[Fragment] =
+    """
+    mkFragment :: Text -> RText 'Fragment
+    """
+    _always(Fragment(), text)
+
+
+# URIs:
+
+
+@deriving(Ord)
+data UserInfo(
+    uiUsername: RText[Username],
+    uiPassword: Maybe[RText[Password]] = nothing,
+):
+    """Who asks, which is before the host."""
+    __record_syntax__ = True
+
+
+@deriving(Ord)
+data Authority(
+    authUserInfo: Maybe[UserInfo],
+    authHost: RText[Host],
+    authPort: Maybe[int] = nothing,
+):
+    """What's between // and the path."""
+    __record_syntax__ = True
+
+    @staticmethod
+    def __arbitrary__() -> T.Any:
+        from prelude.Text.URI.Arbitrary import arbitraryAuthority
+        return arbitraryAuthority
+
+
+@deriving(Ord)
+union AnyQueryParam:
+    """A part of the query between two &s: with a value, or only a name."""
+    data QueryFlag(key: RText[QueryKey])
+    data QueryParam(key: RText[QueryKey], value: RText[QueryValue])
+
+
+@deriving(Ord)
+data URI(
+    uriScheme: Maybe[RText[Scheme]] = nothing,
+    uriAuthority: Either[bool, Authority] = Left(False),
+    uriPath: RText[PathPiece][] = (),
+    uriQuery: AnyQueryParam[] = (),
+    uriFragment: Maybe[RText[Fragment]] = nothing,
+):
+    """
+    A URI, or a relative reference, which has no scheme. Without an authority, there's
+    whether the path starts with a slash. A path that ends with a slash has an empty
+    piece at its end.
+    """
+    __record_syntax__ = True
+
+    def __new__(
+        cls,
+        uriScheme: Maybe[RText[Scheme]] = nothing,
+        uriAuthority: Either[bool, Authority] = Left(False),
+        uriPath: RText[PathPiece]$[] = (),
+        uriQuery: AnyQueryParam$[] = (),
+        uriFragment: Maybe[RText[Fragment]] = nothing,
+    ) -> URI =
+        # (so that it's the same URI, whether these are lists or tuples)
+        makedata(  # type: ignore
+            cls, uriScheme, uriAuthority, tuple(uriPath), tuple(uriQuery), uriFragment
+        )
+
+    def __str__(self) -> str:
+        from prelude.Text.URI.Render import render
+        return render(self)
+
+    @staticmethod
+    def __arbitrary__() -> T.Any:
+        from prelude.Text.URI.Arbitrary import arbitraryURI
+        return arbitraryURI
+
+
+#: emptyURI :: URI
+emptyURI = URI()
+
+
+def isPathAbsolute(uri: URI) -> bool =
+    """
+    isPathAbsolute :: URI -> Bool
+    -- whether the path starts with a slash, as it does after an authority
+    """
+    fromLeft(True, uri.uriAuthority)
+
+
+case def encodedPath:
+    """
+    The path, where the first piece of a relative reference can't have a colon, since
+    what's before that would be its scheme.
+    """
+    type(uri: URI) -> RText[PathPiece][]
+    case(URI(Nothing(), Left(==False), [RText(text, spelling), *rest], _, _)) =
+        (RText(text, spelling.replace(":", "%3A")), *rest)
+    case(uri) = uri.uriPath
+
+
+def makeAbsolute(scheme: RText[Scheme], uri: URI) -> URI =
+    """
+    makeAbsolute :: RText 'Scheme -> URI -> URI
+    -- gives a URI a scheme, if it has none
+    """
+    uri if isJust(uri.uriScheme) else uri._replace(
+        uriScheme=Just(scheme), uriPath=encodedPath(uri)
+    )
+
+
+class ParseException(ValueError):
+    """Text isn't a URI: what Text.Megaparsec says about it."""
+
+    def __init__(self, bundle: ParseErrorBundle):
+        super().__init__(bundle)
+
+    def __str__(self) -> str = str(self.args[0])
+
+    def __eq__(self, other: object) -> bool =
+        type(self) is type(other) and self.args == T.cast(Exception, other).args
+
+    def __hash__(self) -> int = hash(self.args)
+
+
+class ParseExceptionBs(ParseException):
+    """Bytes aren't a URI."""
+
+
+__all__ = [
+    "AnyQueryParam",
+    "Authority",
+    "emptyURI",
+    "encodedPath",
+    "Fragment",
+    "Host",
+    "isHostName",
+    "isIPv6",
+    "isPathAbsolute",
+    "makeAbsolute",
+    "mkFragment",
+    "mkHost",
+    "mkPassword",
+    "mkPathPiece",
+    "mkQueryKey",
+    "mkQueryValue",
+    "mkScheme",
+    "mkUsername",
+    "parsedRText",
+    "ParseException",
+    "ParseExceptionBs",
+    "Password",
+    "PathPiece",
+    "QueryFlag",
+    "QueryKey",
+    "QueryParam",
+    "QueryValue",
+    "refined",
+    "RText",
+    "RTextException",
+    "RTextLabel",
+    "rtextSpelling",
+    "Scheme",
+    "unRText",
+    "URI",
+    "UserInfo",
+    "Username",
+]

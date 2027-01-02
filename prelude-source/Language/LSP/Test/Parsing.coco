@@ -1,0 +1,170 @@
+"""
+Language.LSP.Test.Parsing: sessions that wait for some message. They fail if
+the next one is another, so skipManyTill(anyMessage, message(...)) is what
+waits for one that may come later.
+"""
+
+import typing as T
+
+from prelude.base.classes import alt
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Language.LSP.Protocol.Message import (
+    CustomMethod,
+    FromServerMess,
+    FromServerMessage,
+    FromServerRsp,
+    LspId,
+    Method,
+    Request,
+    SMethod_TextDocumentPublishDiagnostics,
+    SMethod_WindowLogMessage,
+    SMethod_WindowShowDocument,
+    SMethod_WindowShowMessage,
+    SMethod_WindowShowMessageRequest,
+    SMethod_WorkspaceConfiguration,
+    TNotificationMessage,
+    TRequestMessage,
+    TResponseMessage,
+)
+from prelude.Language.LSP.Test.Session import Session, named, satisfyMaybe
+
+
+def satisfy(
+    pred: FromServerMessage[T.Any] -> bool,
+) -> Session[FromServerMessage[T.Any]] =
+    """
+    satisfy :: (FromServerMessage -> Bool) -> Session FromServerMessage
+    """
+    satisfyMaybe(message => Just(message) if pred(message) else nothing)
+
+
+case def _sent:
+    """The request or notification of some method, if that's what a message is."""
+    type(m: Method, kind: T.Any, message: FromServerMessage[T.Any]) -> Maybe[T.Any]
+    case(m, kind, FromServerMess(found, x)) =
+        Just(x) if found == m and x `isinstance` kind else nothing
+    case(_, _, _) = nothing
+
+
+def message(m: Method) -> Session[T.Any] =
+    """
+    message :: SServerMethod m -> Session (TMessage m)
+    -- a request or a notification
+    """
+    named(f"Request for: {m}", satisfyMaybe(_sent$(m, object)))
+
+
+def customRequest(name: str) -> Session[TRequestMessage[T.Any]] =
+    """
+    customRequest :: KnownSymbol s => Proxy s -> Session (TMessage (Method_CustomMethod s))
+    """
+    named(name, satisfyMaybe(_sent$(CustomMethod(name), TRequestMessage)))
+
+
+def customNotification(name: str) -> Session[TNotificationMessage[T.Any]] =
+    """
+    customNotification :: KnownSymbol s => Proxy s -> Session (TMessage (Method_CustomMethod s))
+    """
+    named(name, satisfyMaybe(_sent$(CustomMethod(name), TNotificationMessage)))
+
+
+def _is_sent(kind: T.Any, message: FromServerMessage[T.Any]) -> bool =
+    message `isinstance` FromServerMess and (message.message `isinstance` kind)
+
+
+#: anyNotification :: Session FromServerMessage
+anyNotification = named("Any notification", satisfy(_is_sent$(TNotificationMessage)))
+
+#: anyRequest :: Session FromServerMessage
+anyRequest = named("Any request", satisfy(_is_sent$(TRequestMessage)))
+
+#: anyResponse :: Session FromServerMessage
+anyResponse = named("Any response", satisfy(isinstance$(?, FromServerRsp)))
+
+#: anyMessage :: Session FromServerMessage
+anyMessage = satisfy(const(True))
+
+
+case def _answers:
+    type(
+        m: Request[T.Any, T.Any] | CustomMethod,
+        i: LspId?,
+        message: FromServerMessage[T.Any],
+    ) -> Maybe[T.Any]
+    case(m, i, FromServerRsp(found, x)) =
+        Just(x) if found == m and (i is None or x.id_ == i) else nothing
+    case(_, _, _) = nothing
+
+
+def response[R](
+    m: Request[T.Any, R] | CustomMethod,
+) -> Session[TResponseMessage[R]] =
+    """
+    response :: SMethod m -> Session (TResponseMessage m)
+    """
+    named(f"Response for: {m}", satisfyMaybe(_answers$(m, None)))
+
+
+def responseForId[R](
+    m: Request[T.Any, R] | CustomMethod,
+    i: LspId,
+) -> Session[TResponseMessage[R]] =
+    """
+    responseForId :: SMethod m -> LspId m -> Session (TResponseMessage m)
+    """
+    named(f"Response for id: {i}", satisfyMaybe(_answers$(m, i)))
+
+
+def _is_one_of(methods: Method[], message: FromServerMessage[T.Any]) -> bool =
+    message `isinstance` FromServerMess and message.method in methods
+
+
+#: loggingNotification :: Session FromServerMessage
+loggingNotification = named(
+    "Logging notification",
+    satisfy(
+        _is_one_of$(
+            (
+                SMethod_WindowLogMessage,
+                SMethod_WindowShowMessage,
+                SMethod_WindowShowMessageRequest,
+                SMethod_WindowShowDocument,
+            )
+        )
+    ),
+)
+
+#: configurationRequest :: Session FromServerMessage
+configurationRequest = named(
+    "Configuration request",
+    satisfy(_is_one_of$((SMethod_WorkspaceConfiguration,))),
+)
+
+#: loggingOrConfiguration :: Session FromServerMessage
+loggingOrConfiguration = loggingNotification `alt` configurationRequest
+
+#: publishDiagnosticsNotification :: Session (TMessage Method_TextDocumentPublishDiagnostics)
+publishDiagnosticsNotification = named(
+    "Publish diagnostics notification",
+    satisfyMaybe(
+        _sent$(SMethod_TextDocumentPublishDiagnostics, TNotificationMessage)
+    ),
+)
+
+
+__all__ = [
+    "anyMessage",
+    "anyNotification",
+    "anyRequest",
+    "anyResponse",
+    "configurationRequest",
+    "customNotification",
+    "customRequest",
+    "loggingNotification",
+    "loggingOrConfiguration",
+    "message",
+    "publishDiagnosticsNotification",
+    "response",
+    "responseForId",
+    "satisfy",
+]

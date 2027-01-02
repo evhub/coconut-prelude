@@ -1,0 +1,187 @@
+"""
+Text.URI: URIs as RFC 3986 has them, whose parts have types that only allow what's
+allowed there (the modern-uri package).
+
+    from prelude.Text.URI import mkURI, relativeTo, render
+    from prelude.Text.URI import QQ
+
+    uri = QQ.uri("https://example.com/a%20b?page=2#top")
+
+    [piece.text for piece in uri.uriPath]                     # ["a b"]
+    render(uri)                     # "https://example.com/a%20b?page=2#top"
+    fmap(render, relativeTo(QQ.uri("../c"), uri))  # Just("https://example.com/c")
+
+mkURI and the functions for parts that can be wrong (mkScheme and mkHost) give their
+result in any monad that can fail, such as IO or Maybe:
+
+    async def page() -> IO[URI]:
+        home = await mkURI("https://example.com/")
+        return pure(appendPath([mkPathPiece("page")], home))
+
+Text that's been put into a URI by these functions never needs to be escaped. render
+writes what was read as it was, apart from differences that don't mean anything.
+"""
+
+from prelude.base.classes import alt
+from prelude.base.types import Just, Left, Maybe, nothing, Right
+from prelude.Data.Maybe import isJust
+from prelude.Text.URI.Types import (
+    AnyQueryParam, Authority, emptyURI, encodedPath, Fragment, Host, isPathAbsolute,
+    makeAbsolute, mkFragment, mkHost, mkPassword, mkPathPiece, mkQueryKey,
+    mkQueryValue, mkScheme, mkUsername, ParseException, ParseExceptionBs, Password,
+    PathPiece, QueryFlag, QueryKey, QueryParam, QueryValue, RText, RTextException,
+    RTextLabel, rtextSpelling, Scheme, unRText, URI, UserInfo, Username,
+)
+from prelude.Text.URI.Parser import mkURI, mkURIBs, parser, parserBs
+from prelude.Text.URI.Render import (
+    render, render_, renderBs, renderBs_, renderStr, renderStr_,
+)
+
+
+type _Path = RText[PathPiece][]
+
+_EMPTY: RText[PathPiece] = mkPathPiece("")
+
+
+def relativeTo(reference: URI, base: URI) -> Maybe[URI] =
+    """
+    relativeTo :: URI -> URI -> Maybe URI
+    -- what a reference means on a page that's at base, as section 5.2 of RFC 3986
+    --  says (Nothing if base has no scheme)
+    """
+    Just(_resolved(reference, base)) if isJust(base.uriScheme) else nothing
+
+
+case def _resolved:
+    type(reference: URI, base: URI) -> URI
+    case(
+        reference,
+        base,
+        if isJust(reference.uriScheme) or reference.uriAuthority `isinstance` Right
+    ) = _with_path(isPathAbsolute(reference), reference.uriPath, reference._replace(
+        uriScheme=alt(reference.uriScheme, base.uriScheme)
+    ))
+    case(
+        reference,
+        base,
+        if not isPathAbsolute(reference) and not _joined(reference.uriPath)
+    ) = base._replace(
+        uriQuery=reference.uriQuery or base.uriQuery,
+        uriFragment=reference.uriFragment,
+    )
+    case(reference, base) = _with_path(
+        *_merged(reference, base),
+        reference._replace(uriScheme=base.uriScheme, uriAuthority=base.uriAuthority),
+    )
+
+
+case def _merged:
+    """Where a path leads from the base's, and whether that starts with a slash."""
+    type(reference: URI, base: URI) -> (bool; _Path)
+    case(reference, _ if isPathAbsolute(reference)) = (True, encodedPath(reference))
+    case(reference, URI(_, Right(_), ==(), _, _)) = (True, encodedPath(reference))
+    case(reference, base) = (
+        isPathAbsolute(base), (*base.uriPath[:-1], *encodedPath(reference))
+    )
+
+
+def _joined(path: _Path) -> str = "/".join(map(unRText, path))
+
+
+def _with_path(absolute: bool, path: _Path, uri: URI) -> URI:
+    """A URI with another path, without the dots that mean some directory."""
+    is_absolute, pieces = _without_dots(absolute, path)
+    return uri._replace(
+        uriPath=pieces,
+        uriAuthority=(
+            Left(is_absolute) if uri.uriAuthority `isinstance` Left else uri.uriAuthority
+        ),
+    )
+
+
+def appendPath(pieces: _Path, uri: URI) -> URI =
+    """
+    appendPath :: [RText 'PathPiece] -> URI -> URI
+    -- more pieces at the end of the path, whether it ends with a slash or not
+    """
+    uri._replace(uriPath=(*_directory(uri.uriPath), *pieces)) if pieces else uri
+
+
+def _directory(path: _Path) -> _Path = path[:-1] if path and not path[-1].text else path
+
+
+case def _without_dots:
+    """
+    A path without . and .., and whether it starts with a slash, which it can after
+    going up from its first piece.
+    """
+    type(absolute: bool, path: _Path) -> (bool; _Path)
+    case(==True, path) = _go_up(True, (), path)
+    case(_, [RText("." or "..", _), _, *_] as path) = _without_dots(False, path[1:])
+    case(_, [] or [RText("." or ".." or "", _)]) = (False, ())
+    case(_, [RText(=="", _), _, *_] as path) = _go_up(True, (), path[1:])
+    case(_, [piece, *rest]) = _go_up(False, (piece,), rest)
+
+
+case def _go_up:
+    type(absolute: bool, done: _Path, path: _Path) -> (bool; _Path)
+    case(absolute, done, []) = (absolute, done)
+    case(absolute, done, [RText(".", _), *rest]) =
+        _go_up(absolute, _ended(done, rest), rest)
+    case(==False, [_], [RText("..", _), *rest]) = _go_up(True, _ended((), rest), rest)
+    case(absolute, done, [RText("..", _), *rest]) =
+        _go_up(absolute, _ended(done[:-1], rest), rest)
+    case(absolute, done, [piece, *rest]) = _go_up(absolute, (*done, piece), rest)
+
+
+def _ended(done: _Path, rest: _Path) -> _Path =
+    # (a path that ends with a directory ends with a slash)
+    done if rest else (*done, _EMPTY)
+
+
+__all__ = [
+    "AnyQueryParam",
+    "appendPath",
+    "Authority",
+    "emptyURI",
+    "Fragment",
+    "Host",
+    "isPathAbsolute",
+    "makeAbsolute",
+    "mkFragment",
+    "mkHost",
+    "mkPassword",
+    "mkPathPiece",
+    "mkQueryKey",
+    "mkQueryValue",
+    "mkScheme",
+    "mkURI",
+    "mkURIBs",
+    "mkUsername",
+    "ParseException",
+    "ParseExceptionBs",
+    "parser",
+    "parserBs",
+    "Password",
+    "PathPiece",
+    "QueryFlag",
+    "QueryKey",
+    "QueryParam",
+    "QueryValue",
+    "relativeTo",
+    "render",
+    "render_",
+    "renderBs",
+    "renderBs_",
+    "renderStr",
+    "renderStr_",
+    "RText",
+    "RTextException",
+    "RTextLabel",
+    "rtextSpelling",
+    "Scheme",
+    "unRText",
+    "URI",
+    "UserInfo",
+    "Username",
+]

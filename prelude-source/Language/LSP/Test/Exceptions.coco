@@ -1,0 +1,109 @@
+"""
+Language.LSP.Test.Exceptions: how a session with a server can go wrong.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, maybe
+from prelude.Data.Aeson import encodePretty
+from prelude.Language.LSP.Protocol.Message import (
+    FromServerMessage,
+    LspId,
+    TResponseError,
+)
+
+
+def _json(x: T.Any) -> str = encodePretty(x).decode()
+
+
+class SessionException(Exception):
+    """
+    data SessionException = Timeout (Maybe FromServerMessage) | ...
+    -- a class for each of Haskell's constructors
+    """
+
+
+class Timeout(SessionException):
+    def __init__(self, last: Maybe[FromServerMessage[T.Any]]) -> None:
+        super().__init__(last)
+        self.last = last  # NOQA (an exception's field)
+
+    def __str__(self) -> str = (
+        "Timed out waiting to receive a message from the server."
+        + maybe("", message => f"\nLast message received:\n{_json(message)}", self.last)
+    )
+
+
+class NoContentLengthHeader(SessionException):
+    def __str__(self) -> str = "Couldn't read Content-Length header from the server."
+
+
+class UnexpectedMessage(SessionException):
+    def __init__(self, expected: str, last: FromServerMessage[T.Any]?) -> None:
+        super().__init__(expected, last)
+        self.expected = expected  # NOQA (an exception's field)
+        self.last = last  # NOQA (an exception's field)
+
+    def __str__(self) -> str = (
+        f"Received an unexpected message from the server:\nWas parsing: {self.expected}\n"
+        + f"But the last message received was:\n{_json(self.last)}"
+    )
+
+
+class UnexpectedDiagnostics(SessionException):
+    def __str__(self) -> str = "Unexpectedly received diagnostics from the server."
+
+
+class IncorrectApplyEditRequest(SessionException):
+    def __str__(self) -> str =
+        f"ApplyEditRequest didn't contain document, instead received:\n{self.args[0]}"
+
+
+class UnexpectedResponseError(SessionException):
+    def __init__(self, lspId: LspId?, problem: TResponseError[T.Any]) -> None:
+        super().__init__(lspId, problem)
+        self.lspId = lspId  # NOQA (an exception's field)
+        self.problem = problem  # NOQA (an exception's field)
+
+    def __str__(self) -> str =
+        f"Received an unexpected error in a response for id {self.lspId}:\n{self.problem.message}"
+
+
+class UnexpectedServerTermination(SessionException):
+    def __str__(self) -> str = "Language server unexpectedly terminated"
+
+
+class IllegalInitSequenceMessage(SessionException):
+    def __str__(self) -> str = (
+        "Received an illegal message between the initialize request and response:\n"
+        + _json(self.args[0])
+    )
+
+
+class MessageSendError(SessionException):
+    def __str__(self) -> str = (
+        f"IO exception:\n{self.args[1]}\narose while trying to send message:\n"
+        + _json(self.args[0])
+    )
+
+
+def anySessionException(_exc: SessionException) -> bool =
+    """
+    anySessionException :: Selector SessionException
+    """
+    True
+
+
+__all__ = [
+    "anySessionException",
+    "IllegalInitSequenceMessage",
+    "IncorrectApplyEditRequest",
+    "MessageSendError",
+    "NoContentLengthHeader",
+    "SessionException",
+    "Timeout",
+    "UnexpectedDiagnostics",
+    "UnexpectedMessage",
+    "UnexpectedResponseError",
+    "UnexpectedServerTermination",
+]

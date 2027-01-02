@@ -1,0 +1,89 @@
+"""Text.URI.Render: URIs as text."""
+
+from prelude.base.show import ShowS, showString
+from prelude.base.types import Either, Left, maybe, Right
+from prelude.Data.ByteString.Builder import Builder as _ByteBuilder, byteString
+from prelude.Data.Text.Lazy.Builder import Builder as _TextBuilder, fromText
+from prelude.Text.URI.Types import (
+    AnyQueryParam, Authority, encodedPath, QueryFlag, QueryParam, RText, URI, UserInfo,
+)
+
+
+def render(uri: URI) -> str =
+    """
+    render :: URI -> Text
+    -- with everything spelled as it was where it's from
+    """
+    "".join([
+        *(scheme.spelling + ":" for scheme in uri.uriScheme),
+        _authority(uri.uriAuthority),
+        _first_slash(uri),
+        "/".join(piece.spelling for piece in encodedPath(uri)),
+        "?" + "&".join(map(_param, uri.uriQuery)) if uri.uriQuery else "",
+        *("#" + fragment.spelling for fragment in uri.uriFragment),
+    ])
+
+
+case def _authority:
+    type(authority: Either[bool, Authority]) -> str
+    case(Left(_)) = ""
+    case(Right(Authority(user, host, port))) = "".join([
+        "//", maybe("", _user, user), host.spelling, *(f":{number}" for number in port)
+    ])
+
+
+def _user(user: UserInfo) -> str = "".join([
+    user.uiUsername.spelling, *(":" + x.spelling for x in user.uiPassword), "@"
+])
+
+
+def _first_slash(uri: URI) -> str:
+    """
+    What's before the first piece of the path. An empty one without an authority would
+    look like an authority, so there's a dot before it, which doesn't mean anything.
+    """
+    return match (uri.uriAuthority, uri.uriPath):
+        case (Right(_), path) = "/" if path else ""
+        case (Left(absolute), [RText(=="", _), _, *_]) = "/./" if absolute else "./"
+        case (Left(absolute), _) = "/" if absolute else ""
+
+
+case def _param:
+    type(param: AnyQueryParam) -> str
+    case(QueryFlag(key)) = key.spelling
+    case(QueryParam(key, value)) = f"{key.spelling}={value.spelling}"
+
+
+def renderBs(uri: URI) -> bytes =
+    """renderBs :: URI -> ByteString"""
+    render(uri).encode("utf-8")
+
+
+def renderStr(uri: URI) -> str =
+    """renderStr :: URI -> String"""
+    render(uri)
+
+
+def render_(uri: URI) -> _TextBuilder =
+    """render' :: URI -> Text.Builder"""
+    fromText(render(uri))
+
+
+def renderBs_(uri: URI) -> _ByteBuilder =
+    """renderBs' :: URI -> ByteString.Builder"""
+    byteString(renderBs(uri))
+
+
+def renderStr_(uri: URI) -> ShowS =
+    """renderStr' :: URI -> ShowS"""
+    showString(render(uri))
+
+
+__all__ = [
+    "render",
+    "render_",
+    "renderBs",
+    "renderBs_",
+    "renderStr",
+    "renderStr_",
+]

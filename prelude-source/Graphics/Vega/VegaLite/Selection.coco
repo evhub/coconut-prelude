@@ -1,0 +1,190 @@
+"""Graphics.Vega.VegaLite.Selection: marks that can be selected, with the pointer or an input."""
+
+import typing as T
+
+from prelude.base.types import Maybe, Nothing
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, PropertySpec, SelectSpec, SelectionLabel,
+    VLSelection, Whole, inline, labelled, named, newer, pairs, properties
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import (
+    Channel, Color, Cursor, DashOffset, DashStyle, FieldName, Opacity
+)
+from prelude.Graphics.Vega.VegaLite.Data import DataValue
+__all__ = []
+
+
+union AnySelection from Label:
+    """Whether one mark, several, or everything in a rectangle can be selected."""
+    data Single()
+    data Multi()
+    data Interval()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+def _orFalse(event: str) -> T.Any = event.strip() or False
+
+
+case def _initInterval:
+    type(x: Maybe[(DataValue; DataValue)], y: Maybe[(DataValue; DataValue)]) -> Pair[]
+    case(Nothing(), Nothing()) = []
+    case(x, y) =
+        [("init", frozendict([
+            (name, list(ends)) for name, found in (("x", x), ("y", y)) for ends in found
+        ]))]
+
+
+_SELECTION_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Empty": ("empty", "none"),
+    "BindScales": ("bind", "scales"),
+    "BindLegend": Whole(inline),
+    "Clear": _orFalse,
+    "Translate": _orFalse,
+    "Zoom": _orFalse,
+    "SInit": ("init", frozendict),
+    "SInitInterval": Whole(_initInterval),
+    "ResolveSelections": "resolve",
+    "SelectionMark": ("mark", properties),
+    "Bind": properties,
+}
+
+
+union SelectionProperty from Property:
+    """How a selection works."""
+    data Empty()
+    data BindScales()
+    data BindLegend(x: BindLegendProperty)
+    data On(x: str)
+    data Clear(x: str)
+    data Translate(x: str)
+    data Zoom(x: str)
+    data Fields(x: FieldName[])
+    data Encodings(x: Channel[])
+    data SInit(x: (FieldName; DataValue)[])
+
+    data SInitInterval(
+        x: Maybe[(DataValue; DataValue)],
+        y: Maybe[(DataValue; DataValue)],
+    )
+
+    data ResolveSelections(x: SelectionResolution)
+    data SelectionMark(x: SelectionMarkProperty[])
+    data Bind(x: Binding[])
+    data Nearest(x: bool)
+    data Toggle(x: str)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _SELECTION_PROPERTY)
+
+
+_SELECTION_RESOLUTION = fd{
+    "Intersection": "intersect",
+}
+
+
+union SelectionResolution from Label:
+    """What selecting something in one of several views does in the others."""
+    data Global()
+    data Union()
+    data Intersection()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _SELECTION_RESOLUTION)
+
+
+union SelectionMarkProperty from Property:
+    """What the rectangle of an Interval looks like."""
+    data SMCursor(x: Cursor)
+    data SMFill(x: Color)
+    data SMFillOpacity(x: Opacity)
+    data SMStroke(x: Color)
+    data SMStrokeOpacity(x: Opacity)
+    data SMStrokeWidth(x: float)
+    data SMStrokeDash(x: DashStyle)
+    data SMStrokeDashOffset(x: DashOffset)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "SM", COMMON)
+
+
+union InputProperty from Property:
+    """An input's options."""
+    data Debounce(x: float)
+    data Element(x: str)
+    data InOptions(x: str[])
+    data InMin(x: float)
+    data InMax(x: float)
+    data InName(x: str)
+    data InStep(x: float)
+    data InPlaceholder(x: str)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "In", COMMON)
+
+
+union Binding from Property:
+    """
+    An input that a selection is bound to, with the name of the field it selects by.
+    """
+    data IRange(name: str, options: InputProperty[])
+    data ICheckbox(name: str, options: InputProperty[])
+    data IRadio(name: str, options: InputProperty[])
+    data ISelect(name: str, options: InputProperty[])
+    data IText(name: str, options: InputProperty[])
+    data INumber(name: str, options: InputProperty[])
+    data IDate(name: str, options: InputProperty[])
+    data ITime(name: str, options: InputProperty[])
+    data IMonth(name: str, options: InputProperty[])
+    data IWeek(name: str, options: InputProperty[])
+    data IDateTimeLocal(name: str, options: InputProperty[])
+    data ITel(name: str, options: InputProperty[])
+    data IColor(name: str, options: InputProperty[])
+    with:
+        def __pairs__(self) -> Pair[] = [(self.name, frozendict([
+            ("input", type(self).__name__[1:].lower()), *pairs(self.options)
+        ]))]
+
+
+def _legendBind(kind: str, by: str | Channel, event: str? = None) -> Pair[] = [
+    ("bind", "legend" if event is None else fd{"legend": event}), (kind, [by])
+]
+
+
+_BIND_LEGEND_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Field": Whole(field => _legendBind("fields", field)),
+    "Channel": Whole(channel => _legendBind("encodings", channel)),
+    "FieldEvent": Whole(_legendBind$("fields")),
+    "ChannelEvent": Whole(_legendBind$("encodings")),
+}
+
+
+union BindLegendProperty from Property:
+    """What's selected by clicking on a legend, and with which event."""
+    data BLField(x: FieldName)
+    data BLChannel(x: Channel)
+    data BLFieldEvent(field: FieldName, event: str)
+    data BLChannelEvent(channel: Channel, event: str)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "BL", _BIND_LEGEND_PROPERTY)
+
+
+def selection(selections: SelectSpec[]) -> PropertySpec =
+    """
+    selection :: [SelectSpec] -> PropertySpec
+    """
+    (VLSelection(), toJSON(frozendict([(x.name, x.spec) for x in selections])))
+
+
+def select(
+    name: SelectionLabel,
+    kind: AnySelection,
+    options: SelectionProperty[],
+    rest: SelectSpec[] = (),
+) -> T.List[SelectSpec] =
+    """
+    select :: SelectionLabel -> Selection -> [SelectionProperty] -> BuildSelectSpecs
+    -- a selection with a name, by which filters, conditions, and scales can use it
+
+        selection(select("brush", Interval(), [Encodings([ChX()])]))
+    """
+    newer(SelectSpec(name, frozendict([("type", kind), *pairs(options)])), rest)

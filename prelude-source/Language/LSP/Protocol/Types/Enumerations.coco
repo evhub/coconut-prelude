@@ -1,0 +1,454 @@
+"""
+Language.LSP.Protocol.Types.Enumerations: the protocol's enumerations (made from the protocol's own description, version 3.17.0).
+"""
+
+from enum import Enum
+
+
+class CodeActionKind(str, Enum):
+    """A set of predefined code action kinds."""
+    Empty = ""
+    QuickFix = "quickfix"
+    Refactor = "refactor"
+    RefactorExtract = "refactor.extract"
+    RefactorInline = "refactor.inline"
+    RefactorMove = "refactor.move"
+    RefactorRewrite = "refactor.rewrite"
+    Source = "source"
+    SourceOrganizeImports = "source.organizeImports"
+    SourceFixAll = "source.fixAll"
+    Notebook = "notebook"
+
+
+class CodeActionTriggerKind(int, Enum):
+    """The reason why code actions were requested."""
+    Invoked = 1
+    Automatic = 2
+
+
+class CompletionItemKind(int, Enum):
+    """The kind of a completion entry."""
+    Text = 1
+    Method = 2
+    Function = 3
+    Constructor = 4
+    Field = 5
+    Variable = 6
+    Class = 7
+    Interface = 8
+    Module = 9
+    Property = 10
+    Unit = 11
+    Value = 12
+    Enum = 13
+    Keyword = 14
+    Snippet = 15
+    Color = 16
+    File = 17
+    Reference = 18
+    Folder = 19
+    EnumMember = 20
+    Constant = 21
+    Struct = 22
+    Event = 23
+    Operator = 24
+    TypeParameter = 25
+
+
+class CompletionItemTag(int, Enum):
+    """
+    Completion item tags are extra annotations that tweak the rendering of a completion
+    item.
+    """
+    Deprecated = 1
+
+
+class CompletionTriggerKind(int, Enum):
+    """How a completion was triggered."""
+    Invoked = 1
+    TriggerCharacter = 2
+    TriggerForIncompleteCompletions = 3
+
+
+class DiagnosticSeverity(int, Enum):
+    """The diagnostic's severity."""
+    Error = 1
+    Warning = 2
+    Information = 3
+    Hint = 4
+
+
+class DiagnosticTag(int, Enum):
+    """The diagnostic tags."""
+    Unnecessary = 1
+    Deprecated = 2
+
+
+class DocumentDiagnosticReportKind(str, Enum):
+    """The document diagnostic report kinds."""
+    Full = "full"
+    Unchanged = "unchanged"
+
+
+class DocumentHighlightKind(int, Enum):
+    """A document highlight kind."""
+    Text = 1
+    Read = 2
+    Write = 3
+
+
+class ErrorCodes(int, Enum):
+    """Predefined error codes."""
+    ParseError = -32700
+    InvalidRequest = -32600
+    MethodNotFound = -32601
+    InvalidParams = -32602
+    InternalError = -32603
+    ServerNotInitialized = -32002
+    UnknownErrorCode = -32001
+
+
+class FailureHandlingKind(str, Enum):
+    Abort = "abort"
+    Transactional = "transactional"
+    TextOnlyTransactional = "textOnlyTransactional"
+    Undo = "undo"
+
+
+class FileChangeType(int, Enum):
+    """The file event type."""
+    Created = 1
+    Changed = 2
+    Deleted = 3
+
+
+class FileOperationPatternKind(str, Enum):
+    """A pattern kind describing if a glob pattern matches a file a folder or both."""
+    File = "file"
+    Folder = "folder"
+
+
+class FoldingRangeKind(str, Enum):
+    """A set of predefined range kinds."""
+    Comment = "comment"
+    Imports = "imports"
+    Region = "region"
+
+
+class InlayHintKind(int, Enum):
+    """Inlay hint kinds."""
+    Type = 1
+    Parameter = 2
+
+
+class InlineCompletionTriggerKind(int, Enum):
+    """Describes how an InlineCompletionItemProvider was triggered."""
+    Invoked = 1
+    Automatic = 2
+
+
+class InsertTextFormat(int, Enum):
+    """
+    Defines whether the insert text in a completion item should be interpreted as plain
+    text or a snippet.
+    """
+    PlainText = 1
+    Snippet = 2
+
+
+class InsertTextMode(int, Enum):
+    """How whitespace and indentation is handled during completion item insertion."""
+    AsIs = 1
+    AdjustIndentation = 2
+
+
+class LSPErrorCodes(int, Enum):
+    RequestFailed = -32803
+    ServerCancelled = -32802
+    ContentModified = -32801
+    RequestCancelled = -32800
+
+
+class LanguageKind(str, Enum):
+    """Predefined Language kinds."""
+    ABAP = "abap"
+    WindowsBat = "bat"
+    BibTeX = "bibtex"
+    Clojure = "clojure"
+    Coffeescript = "coffeescript"
+    C = "c"
+    CPP = "cpp"
+    CSharp = "csharp"
+    CSS = "css"
+    D = "d"
+    Delphi = "pascal"
+    Diff = "diff"
+    Dart = "dart"
+    Dockerfile = "dockerfile"
+    Elixir = "elixir"
+    Erlang = "erlang"
+    FSharp = "fsharp"
+    GitCommit = "git-commit"
+    GitRebase = "rebase"
+    Go = "go"
+    Groovy = "groovy"
+    Handlebars = "handlebars"
+    Haskell = "haskell"
+    HTML = "html"
+    Ini = "ini"
+    Java = "java"
+    JavaScript = "javascript"
+    JavaScriptReact = "javascriptreact"
+    JSON = "json"
+    LaTeX = "latex"
+    Less = "less"
+    Lua = "lua"
+    Makefile = "makefile"
+    Markdown = "markdown"
+    ObjectiveC = "objective-c"
+    ObjectiveCPP = "objective-cpp"
+    Pascal = "pascal"
+    Perl = "perl"
+    Perl6 = "perl6"
+    PHP = "php"
+    Powershell = "powershell"
+    Pug = "jade"
+    Python = "python"
+    R = "r"
+    Razor = "razor"
+    Ruby = "ruby"
+    Rust = "rust"
+    SCSS = "scss"
+    SASS = "sass"
+    Scala = "scala"
+    ShaderLab = "shaderlab"
+    ShellScript = "shellscript"
+    SQL = "sql"
+    Swift = "swift"
+    TypeScript = "typescript"
+    TypeScriptReact = "typescriptreact"
+    TeX = "tex"
+    VisualBasic = "vb"
+    XML = "xml"
+    XSL = "xsl"
+    YAML = "yaml"
+
+
+class MarkupKind(str, Enum):
+    """
+    Describes the content type that a client supports in various result literals like
+    `Hover`, `ParameterInfo` or `CompletionItem`.
+    """
+    PlainText = "plaintext"
+    Markdown = "markdown"
+
+
+class MessageType(int, Enum):
+    """The message type."""
+    Error = 1
+    Warning = 2
+    Info = 3
+    Log = 4
+    Debug = 5
+
+
+class MonikerKind(str, Enum):
+    """The moniker kind."""
+    Import = "import"
+    Export = "export"
+    Local = "local"
+
+
+class NotebookCellKind(int, Enum):
+    """A notebook cell kind."""
+    Markup = 1
+    Code = 2
+
+
+class PositionEncodingKind(str, Enum):
+    """A set of predefined position encoding kinds."""
+    UTF8 = "utf-8"
+    UTF16 = "utf-16"
+    UTF32 = "utf-32"
+
+
+class PrepareSupportDefaultBehavior(int, Enum):
+    Identifier = 1
+
+
+class ResourceOperationKind(str, Enum):
+    Create = "create"
+    Rename = "rename"
+    Delete = "delete"
+
+
+class SemanticTokenModifiers(str, Enum):
+    """
+    A set of predefined token modifiers. This set is not fixed an clients can specify
+    additional token types via the corresponding client capabilities.
+    """
+    Declaration = "declaration"
+    Definition = "definition"
+    Readonly = "readonly"
+    Static = "static"
+    Deprecated = "deprecated"
+    Abstract = "abstract"
+    Async = "async"
+    Modification = "modification"
+    Documentation = "documentation"
+    DefaultLibrary = "defaultLibrary"
+
+
+class SemanticTokenTypes(str, Enum):
+    """
+    A set of predefined token types. This set is not fixed an clients can specify
+    additional token types via the corresponding client capabilities.
+    """
+    Namespace = "namespace"
+    Type = "type"
+    Class = "class"
+    Enum = "enum"
+    Interface = "interface"
+    Struct = "struct"
+    TypeParameter = "typeParameter"
+    Parameter = "parameter"
+    Variable = "variable"
+    Property = "property"
+    EnumMember = "enumMember"
+    Event = "event"
+    Function = "function"
+    Method = "method"
+    Macro = "macro"
+    Keyword = "keyword"
+    Modifier = "modifier"
+    Comment = "comment"
+    String = "string"
+    Number = "number"
+    Regexp = "regexp"
+    Operator = "operator"
+    Decorator = "decorator"
+
+
+class SignatureHelpTriggerKind(int, Enum):
+    """How a signature help was triggered."""
+    Invoked = 1
+    TriggerCharacter = 2
+    ContentChange = 3
+
+
+class SymbolKind(int, Enum):
+    """A symbol kind."""
+    File = 1
+    Module = 2
+    Namespace = 3
+    Package = 4
+    Class = 5
+    Method = 6
+    Property = 7
+    Field = 8
+    Constructor = 9
+    Enum = 10
+    Interface = 11
+    Function = 12
+    Variable = 13
+    Constant = 14
+    String = 15
+    Number = 16
+    Boolean = 17
+    Array = 18
+    Object = 19
+    Key = 20
+    Null = 21
+    EnumMember = 22
+    Struct = 23
+    Event = 24
+    Operator = 25
+    TypeParameter = 26
+
+
+class SymbolTag(int, Enum):
+    """Symbol tags are extra annotations that tweak the rendering of a symbol."""
+    Deprecated = 1
+
+
+class TextDocumentSaveReason(int, Enum):
+    """Represents reasons why a text document is saved."""
+    Manual = 1
+    AfterDelay = 2
+    FocusOut = 3
+
+
+class TextDocumentSyncKind(int, Enum):
+    """
+    Defines how the host (editor) should sync document changes to the language server.
+    """
+    None_ = 0
+    Full = 1
+    Incremental = 2
+
+
+class TokenFormat(str, Enum):
+    Relative = "relative"
+
+
+class TraceValue(str, Enum):
+    Off = "off"
+    Messages = "messages"
+    Verbose = "verbose"
+
+
+class UniquenessLevel(str, Enum):
+    """Moniker uniqueness level to define scope of the moniker."""
+    Document = "document"
+    Project = "project"
+    Group = "group"
+    Scheme = "scheme"
+    Global = "global"
+
+
+class WatchKind(int, Enum):
+    Create = 1
+    Change = 2
+    Delete = 4
+
+
+__all__ = [
+    "CodeActionKind",
+    "CodeActionTriggerKind",
+    "CompletionItemKind",
+    "CompletionItemTag",
+    "CompletionTriggerKind",
+    "DiagnosticSeverity",
+    "DiagnosticTag",
+    "DocumentDiagnosticReportKind",
+    "DocumentHighlightKind",
+    "ErrorCodes",
+    "FailureHandlingKind",
+    "FileChangeType",
+    "FileOperationPatternKind",
+    "FoldingRangeKind",
+    "InlayHintKind",
+    "InlineCompletionTriggerKind",
+    "InsertTextFormat",
+    "InsertTextMode",
+    "LanguageKind",
+    "LSPErrorCodes",
+    "MarkupKind",
+    "MessageType",
+    "MonikerKind",
+    "NotebookCellKind",
+    "PositionEncodingKind",
+    "PrepareSupportDefaultBehavior",
+    "ResourceOperationKind",
+    "SemanticTokenModifiers",
+    "SemanticTokenTypes",
+    "SignatureHelpTriggerKind",
+    "SymbolKind",
+    "SymbolTag",
+    "TextDocumentSaveReason",
+    "TextDocumentSyncKind",
+    "TokenFormat",
+    "TraceValue",
+    "UniquenessLevel",
+    "WatchKind",
+]

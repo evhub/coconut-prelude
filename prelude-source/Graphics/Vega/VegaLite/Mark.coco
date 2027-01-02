@@ -1,0 +1,350 @@
+"""Graphics.Vega.VegaLite.Mark: the marks that show data, and what they look like."""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, Whole, fromColor, inline, labelled, named,
+    orTrue, pairs
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import (
+    Angle, AnySymbol, Color, Cursor, DashOffset, DashStyle, FontWeight, HAlign,
+    Opacity, Orientation, StrokeCap, StrokeJoin, StyleLabel, TTNone, TooltipContent,
+    VAlign
+)
+__all__ = []
+
+type GradientCoord = float
+
+type GradientStops = (GradientCoord; Color)[]
+
+
+union AnyMark from Label:
+    """A kind of mark."""
+    data Arc()
+    data Area()
+    data Bar()
+    data Boxplot()
+    data Circle()
+    data ErrorBar()
+    data ErrorBand()
+    data Geoshape()
+    data Image()
+    data Line()
+    data Point()
+    data Rect()
+    data Rule()
+    data Square()
+    data Text()
+    data Tick()
+    data Trail()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+def _tooltip(content: TooltipContent) -> T.Any =
+    None if content == TTNone() else fd{"content": content}
+
+
+def _gradient(
+    gradient: ColorGradient,
+    stops: GradientStops,
+    options: GradientProperty[],
+) -> T.Any = frozendict([
+    ("gradient", gradient),
+    ("stops", [
+        fd{"offset": x, "color": fromColor(color)}
+        for x, color in sorted(stops, key=.[0])
+    ]),
+    *pairs(options),
+])
+
+
+_MARK_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Borders": orTrue,
+    "NoBorders": ("borders", False),
+    "Box": orTrue,
+    "NoBox": ("box", False),
+    "ColorGradient": ("color", _gradient),
+    "CornerRadiusTL": "cornerRadiusTopLeft",
+    "CornerRadiusTR": "cornerRadiusTopRight",
+    "CornerRadiusBL": "cornerRadiusBottomLeft",
+    "CornerRadiusBR": "cornerRadiusBottomRight",
+    "Extent": Whole(inline),
+    "FillGradient": ("fill", _gradient),
+    "HRef": "href",
+    "Median": orTrue,
+    "NoMedian": ("median", False),
+    "Outliers": orTrue,
+    "NoOutliers": ("outliers", False),
+    "RemoveInvalid": ("invalid", b => "filter" if b else None),
+    "Rule": orTrue,
+    "NoRule": ("rule", False),
+    "StrokeGradient": ("stroke", _gradient),
+    "Texts": "text",
+    "Ticks": orTrue,
+    "NoTicks": ("ticks", False),
+    "Tooltip": _tooltip,
+    "XWidth": ("x", "width"),
+    "X2Width": ("x2", "width"),
+    "YHeight": ("y", "height"),
+    "Y2Height": ("y2", "height"),
+}
+
+
+union MarkProperty from Property:
+    """What a mark looks like."""
+    data MAlign(x: HAlign)
+    data MAngle(x: Angle)
+    data MAria(x: bool)
+    data MAriaDescription(x: str)
+    data MAriaRole(x: str)
+    data MAriaRoleDescription(x: str)
+    data MAspect(x: bool)
+    data MBandSize(x: float)
+    data MBaseline(x: VAlign)
+    data MBinSpacing(x: float)
+    data MBlend(x: BlendMode)
+    data MBorders(x: MarkProperty[])
+    data MNoBorders()
+    data MBox(x: MarkProperty[])
+    data MNoBox()
+    data MClip(x: bool)
+    data MColor(x: Color)
+
+    data MColorGradient(
+        gradient: ColorGradient,
+        stops: GradientStops,
+        options: GradientProperty[],
+    )
+
+    data MCornerRadius(x: float)
+    data MCornerRadiusEnd(x: float)
+    data MCornerRadiusTL(x: float)
+    data MCornerRadiusTR(x: float)
+    data MCornerRadiusBL(x: float)
+    data MCornerRadiusBR(x: float)
+    data MCursor(x: Cursor)
+    data MDir(x: TextDirection)
+    data MContinuousBandSize(x: float)
+    data MDiscreteBandSize(x: float)
+    data MdX(x: float)
+    data MdY(x: float)
+    data MEllipsis(x: str)
+    data MExtent(x: MarkErrorExtent)
+    data MFill(x: Color)
+    data MFilled(x: bool)
+
+    data MFillGradient(
+        gradient: ColorGradient,
+        stops: GradientStops,
+        options: GradientProperty[],
+    )
+
+    data MFillOpacity(x: Opacity)
+    data MFont(x: str)
+    data MFontSize(x: float)
+    data MFontStyle(x: str)
+    data MFontWeight(x: FontWeight)
+    data MHeight(x: float)
+    data MHRef(x: str)
+    data MInnerRadius(x: float)
+    data MInterpolate(x: MarkInterpolation)
+    data MLimit(x: float)
+    data MLine(x: LineMarker)
+    data MLineBreak(x: str)
+    data MLineHeight(x: float)
+    data MMedian(x: MarkProperty[])
+    data MNoMedian()
+    data MOpacity(x: Opacity)
+    data MOrder(x: bool)
+    data MOrient(x: Orientation)
+    data MOuterRadius(x: float)
+    data MOutliers(x: MarkProperty[])
+    data MNoOutliers()
+    data MPadAngle(x: float)
+    data MPoint(x: PointMarker)
+    data MRadius(x: float)
+    data MRadius2(x: float)
+    data MRadiusOffset(x: float)
+    data MRadius2Offset(x: float)
+    data MRemoveInvalid(x: bool)
+    data MRule(x: MarkProperty[])
+    data MNoRule()
+    data MShape(x: AnySymbol)
+    data MSize(x: float)
+    data MStroke(x: Color)
+    data MStrokeCap(x: StrokeCap)
+    data MStrokeDash(x: DashStyle)
+    data MStrokeDashOffset(x: DashOffset)
+
+    data MStrokeGradient(
+        gradient: ColorGradient,
+        stops: GradientStops,
+        options: GradientProperty[],
+    )
+
+    data MStrokeJoin(x: StrokeJoin)
+    data MStrokeMiterLimit(x: float)
+    data MStrokeOpacity(x: Opacity)
+    data MStrokeWidth(x: float)
+    data MStyle(x: StyleLabel[])
+    data MTension(x: float)
+    data MText(x: str)
+    data MTexts(x: str[])
+    data MTheta(x: float)
+    data MTheta2(x: float)
+    data MThetaOffset(x: float)
+    data MTheta2Offset(x: float)
+    data MThickness(x: float)
+    data MTicks(x: MarkProperty[])
+    data MNoTicks()
+    data MTimeUnitBand(x: float)
+    data MTimeUnitBandPosition(x: float)
+    data MTooltip(x: TooltipContent)
+    data MWidth(x: float)
+    data MX(x: float)
+    data MX2(x: float)
+    data MXOffset(x: float)
+    data MX2Offset(x: float)
+    data MY(x: float)
+    data MY2(x: float)
+    data MYOffset(x: float)
+    data MY2Offset(x: float)
+    data MXWidth()
+    data MX2Width()
+    data MYHeight()
+    data MY2Height()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "M", _MARK_PROPERTY)
+
+
+_MARK_INTERPOLATION = fd{
+    "Stepwise": "step",
+}
+
+
+union MarkInterpolation from Label:
+    """How a line goes from one point to the next."""
+    data Basis()
+    data BasisClosed()
+    data BasisOpen()
+    data Bundle()
+    data Cardinal()
+    data CardinalClosed()
+    data CardinalOpen()
+    data Linear()
+    data LinearClosed()
+    data Monotone()
+    data StepAfter()
+    data StepBefore()
+    data Stepwise()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "-", _MARK_INTERPOLATION)
+
+
+union PointMarker:
+    """The points on a line or an area."""
+    data PMTransparent()
+    data PMNone()
+    data PMMarker(x: MarkProperty[])
+    with:
+        case def __toJSON__:
+            case(PMTransparent()) = toJSON("transparent")
+            case(PMNone()) = toJSON(False)
+            case(PMMarker(options)) = toJSON(orTrue(options))
+
+
+union LineMarker:
+    """The line at the top of an area."""
+    data LMNone()
+    data LMMarker(x: MarkProperty[])
+    with:
+        case def __toJSON__:
+            case(LMNone()) = toJSON(False)
+            case(LMMarker(options)) = toJSON(orTrue(options))
+
+
+_MARK_ERROR_EXTENT: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "ConfidenceInterval": ("extent", "ci"),
+    "StdErr": ("extent", "stderr"),
+    "StdDev": ("extent", "stdev"),
+    "Iqr": ("extent", "iqr"),
+    "ExRange": ("extent", "min-max"),
+    "IqrScale": "extent",
+}
+
+
+union MarkErrorExtent from Property:
+    """
+    What an error bar or band, or a box plot's whiskers, show. IqrScale is for box
+    plots: how many times the range between the quartiles.
+    """
+    data ConfidenceInterval()
+    data StdErr()
+    data StdDev()
+    data Iqr()
+    data ExRange()
+    data IqrScale(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _MARK_ERROR_EXTENT)
+
+
+union ColorGradient from Label:
+    """The kind of a gradient."""
+    data GrLinear()
+    data GrRadial()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Gr")
+
+
+union GradientProperty from Property:
+    """
+    Where a gradient starts and ends, as parts of the mark's width or height (and the
+    radii of both circles of a radial one).
+    """
+    data GrX1(x: GradientCoord)
+    data GrY1(x: GradientCoord)
+    data GrX2(x: GradientCoord)
+    data GrY2(x: GradientCoord)
+    data GrR1(x: GradientCoord)
+    data GrR2(x: GradientCoord)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Gr", COMMON)
+
+
+union TextDirection from Label:
+    """Which way text is read."""
+    data LTR()
+    data RTL()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")
+
+
+_BLEND_MODE = fd{
+    "BMNormal": None,
+}
+
+
+union BlendMode from Label:
+    """How a mark's color is put together with those behind it."""
+    data BMNormal()
+    data BMMultiply()
+    data BMScreen()
+    data BMOverlay()
+    data BMDarken()
+    data BMLighten()
+    data BMColorDodge()
+    data BMColorBurn()
+    data BMHardLight()
+    data BMSoftLight()
+    data BMDifference()
+    data BMExclusion()
+    data BMHue()
+    data BMSaturation()
+    data BMColor()
+    data BMLuminosity()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "BM", "-", _BLEND_MODE)

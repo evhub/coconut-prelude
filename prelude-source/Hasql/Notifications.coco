@@ -1,0 +1,182 @@
+"""
+Hasql.Notifications: messages between clients of a database, with NOTIFY and
+LISTEN (the hasql-notifications package).
+
+    channel = toPgIdentifier("news")
+
+    @do
+    async def main() -> IO[Unit]:
+        await listen(connection, channel)
+        # (for as long as the connection lasts)
+        return waitForNotifications(
+            (channel, payload) => print(f"{channel}: {payload}"), connection
+        )
+
+    notifyPool(pool, "news", "hello")
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Right, Unit, maybe
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad import forever
+from prelude.Database.PostgreSQL.LibPQ import (
+    Connection as _LibPQ,
+    consumeInput,
+    exec_,
+    notifies,
+    resultErrorMessage,
+    waitForInput,
+)
+from prelude.Database.PostgreSQL.LibPQ.Connection import LibPQError
+from prelude.Hasql import Connection, Decoders, Encoders, Pool, Session
+from prelude.Hasql.Errors import UseError
+from prelude.Hasql.Statement import Statement, unpreparable
+
+
+@deriving(Ord)
+data PgIdentifier(fromPgIdentifier: str):
+    """
+    newtype PgIdentifier
+    -- a name in quotes, as it's written in SQL
+    """
+
+
+def toPgIdentifier(name: str) -> PgIdentifier =
+    """
+    toPgIdentifier :: Text -> PgIdentifier
+    """
+    PgIdentifier('"' + name.replace('"', '""') + '"')
+
+
+def fromPgIdentifier(name: PgIdentifier) -> str =
+    """
+    fromPgIdentifier :: PgIdentifier -> Text
+    """
+    name.fromPgIdentifier
+
+
+class FatalError(Exception):
+    """
+    newtype FatalError = FatalError {fatalErrorMessage :: String}
+    """
+
+    @property
+    def fatalErrorMessage(self) -> str = str(self)
+
+
+_notify: Statement[(str; str), Unit] = unpreparable(
+    "SELECT pg_notify($1, $2)",
+    text.__contramap__(.[0]).__mappend__(text.__contramap__(.[1])),
+    Decoders.noResult,
+) where:
+    text: Encoders.Params[T.Any] = Encoders.param(Encoders.nonNullable(Encoders.text))
+
+
+def notifyPool(
+    pool: Pool.Pool,
+    channel: str,
+    message: str,
+) -> IO[Either[Pool.UsageError, Unit]] =
+    """
+    notifyPool :: Pool -> Text -> Text -> IO (Either UsageError ())
+    """
+    Pool.use(pool, Session.statement((channel, message), _notify))
+
+
+def notify(
+    connection: Connection.Connection,
+    channel: PgIdentifier,
+    message: str,
+) -> IO[Either[UseError, Unit]] =
+    """
+    notify :: Connection -> PgIdentifier -> Text -> IO (Either UseError ())
+    """
+    # (the same statement as notifyPool's, which Haskell's isn't: a message with
+    # a quote in it would be SQL there)
+    Connection.use(connection, Session.statement((name, message), _notify)) where:
+        name = channel.fromPgIdentifier[1:-1].replace('""', '"')
+
+
+def listen(connection: Connection.Connection, channel: PgIdentifier) -> IO[Unit] =
+    """
+    listen :: Connection -> PgIdentifier -> IO ()
+    -- makes the connection get what's sent to a channel
+    """
+    _command(connection, f"LISTEN {channel.fromPgIdentifier}")
+
+
+def unlisten(connection: Connection.Connection, channel: PgIdentifier) -> IO[Unit] =
+    """
+    unlisten :: Connection -> PgIdentifier -> IO ()
+    """
+    _command(connection, f"UNLISTEN {channel.fromPgIdentifier}")
+
+
+def _on_libpq[A](
+    connection: Connection.Connection,
+    action: _LibPQ -> IO[A],
+) -> IO[Unit] =
+    Connection.use(connection, Session.onLibpqConnection(
+        conn => action(conn) `bind` (x => pure((Right(x), conn)))
+    )) `bind` (
+        found => (
+            throwIO(FatalError(f"{found.x}")) if found `isinstance` Left else pure(())
+        )
+    )
+
+
+def _command(connection: Connection.Connection, sql: str) -> IO[Unit] =
+    _on_libpq(connection, conn => exec_(conn, sql) `bind` (
+        result => (
+            throwIO(
+                FatalError(
+                    maybe("", .decode("utf-8", "replace"), resultErrorMessage(result))
+                )
+            )
+            if result.failed else pure(())
+        )
+    ))
+
+
+def waitForNotifications(
+    handler: (str, str) -> IO[T.Any],
+    connection: Connection.Connection,
+) -> IO[Unit] =
+    """
+    waitForNotifications :: (ByteString -> ByteString -> IO ()) -> Connection -> IO ()
+    -- does something for each notification, with its channel and its message,
+    --  for as long as the connection lasts, which nothing else can use meanwhile
+    """
+    _on_libpq(connection, conn => forever(_handle_next(handler, conn)))
+
+
+def _handle_next(handler: (str, str) -> IO[T.Any], conn: _LibPQ) -> IO[Unit] =
+    notifies(conn) `bind` (found => (
+        handler(found.x.notifyRelname.decode(), found.x.notifyExtra.decode())
+        if found `isinstance` Just else _wait(conn)
+    ))
+
+
+def _wait(conn: _LibPQ) -> IO[T.Any] =
+    try_(consumeInput(conn) `bind` (_ => waitForInput(conn)), LibPQError) `bind` (
+        found => (
+            throwIO(FatalError(f"{found.x}")) if found `isinstance` Left else pure(())
+        )
+    )
+
+
+__all__ = [
+    "notifyPool",
+    "notify",
+    "listen",
+    "unlisten",
+    "waitForNotifications",
+    "PgIdentifier",
+    "toPgIdentifier",
+    "fromPgIdentifier",
+    "FatalError",
+]

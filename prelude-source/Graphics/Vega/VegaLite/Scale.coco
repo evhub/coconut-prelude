@@ -1,0 +1,114 @@
+"""Graphics.Vega.VegaLite.Scale: what scales go from and to."""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, SelectionLabel, eachProperties, labelled, named,
+    properties, several
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import Channel, FieldName
+from prelude.Graphics.Vega.VegaLite.Time import AnyDateTime
+__all__ = []
+
+
+_SCALE_DOMAIN: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Max": "domainMax",
+    "MaxTime": ("domainMax", properties),
+    "Mid": "domainMid",
+    "Min": "domainMin",
+    "MinTime": ("domainMin", properties),
+    "Selection": ("domain", name => fd{"selection": name}),
+    "SelectionField": ("domain", (name, field) => fd{"selection": name, "field": field}),
+    "SelectionChannel": (
+        "domain",
+        (name, channel) => fd{"selection": name, "encoding": channel},
+    ),
+    "UnionWith": ("domain", x => fd{"unionWith": x}),
+    "Unaggregated": ("domain", "unaggregated"),
+}
+
+
+union ScaleDomain from Property:
+    """What a scale goes from, or a part of it."""
+    data DMax(x: float)
+    data DMaxTime(x: AnyDateTime[])
+    data DMid(x: float)
+    data DMin(x: float)
+    data DMinTime(x: AnyDateTime[])
+    data DSelection(x: SelectionLabel)
+    data DSelectionField(selection: SelectionLabel, field: FieldName)
+    data DSelectionChannel(selection: SelectionLabel, channel: Channel)
+    data DUnionWith(x: DomainLimits)
+    data Unaggregated()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "D", _SCALE_DOMAIN)
+
+
+union DomainLimits:
+    """All of what a scale goes from: both ends, or each name."""
+    data DNumbers(x: float[])
+    data DStrings(x: str[])
+    data DDateTimes(x: AnyDateTime[][])
+    with:
+        case def __toJSON__:
+            case(DDateTimes(times)) = toJSON(eachProperties(times))
+            case(limits) = toJSON(limits.x)
+
+
+union ScaleNice:
+    """Whether a scale starts and ends with round numbers."""
+    data NTU(x: NTimeUnit)
+    data NInterval(unit: NTimeUnit, step: int)
+    data IsNice(x: bool)
+    data NTickCount(x: int)
+    with:
+        case def __toJSON__:
+            case(NInterval(unit, step)) = toJSON(fd{"interval": unit, "step": step})
+            case(nice) = toJSON(nice.x)
+
+
+union NTimeUnit from Label:
+    """A unit that a scale of times can start and end with."""
+    data NMillisecond()
+    data NSecond()
+    data NMinute()
+    data NHour()
+    data NDay()
+    data NWeek()
+    data NMonth()
+    data NYear()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "N")
+
+
+_SCALE_RANGE: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Field": ("range", field => fd{"field": field}),
+    "Max": "rangeMax",
+    "Min": "rangeMin",
+    "Pair": ("range", several),
+    "Height": ("range", x => ["height", x]),
+    "Width": ("range", x => [x, "width"]),
+    "Numbers": "range",
+    "NumberLists": "range",
+    "Strings": "range",
+    "Name": "range",
+}
+
+
+union ScaleRange from Property:
+    """What a scale goes to."""
+    data RField(x: FieldName)
+    data RMax(x: float)
+    data RMin(x: float)
+    data RPair(low: float, high: float)
+    data RHeight(x: float)
+    data RWidth(x: float)
+    data RNumbers(x: float[])
+    data RNumberLists(x: float[][])
+    data RStrings(x: str[])
+    data RName(x: str)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "R", _SCALE_RANGE)

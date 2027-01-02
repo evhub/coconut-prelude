@@ -164,7 +164,11 @@ async def ev(e: Expr) -> Eval[Value]:
         case Op(op, a, b):
             left = await ev(a)
             right = await ev(b)
-            return pure(ops[op](left, right))
+            return (
+                throwError("a function isn't a number")
+                if left `isinstance` Function or right `isinstance` Function
+                else pure(ops[op](left, right))
+            )
         case If(c, yes, no):
             cond = await ev(c)
             return ev(yes if cond else no)

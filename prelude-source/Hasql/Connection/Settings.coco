@@ -1,0 +1,153 @@
+"""
+Hasql.Connection.Settings: what to connect to, as a Monoid, in which the
+settings on the right win:
+
+    hostAndPort("localhost", 5432) <> dbname("app") <> user("me")
+    connectionString("postgresql://me@localhost:5432/app")
+
+What's not there is from the environment (PGHOST, …) or the usual.
+"""
+
+import typing as T
+
+from prelude.Database.PostgreSQL.LibPQ.Conninfo import (
+    ConninfoError, _from_uri, _settings,
+)
+
+
+data Settings(
+    hosts: T.Tuple[(str; str), ...] = (),
+    params: T.Mapping[str, str] = frozendict(),
+):
+    """
+    data Settings
+    -- hosts, which are tried in order, with their ports, and everything else
+    """
+
+    def __mappend__(self, other: Settings) -> Settings =
+        Settings(
+            (*self.hosts, *other.hosts), frozendict({**self.params, **other.params})
+        )
+
+    @staticmethod
+    def __mempty__() -> Settings = Settings()
+
+
+def _param(name: str, value: str) -> Settings = Settings((), frozendict({name: value}))
+
+
+#: Hasql's own setting
+_UNPREPARED = "no_prepared_statements"
+
+
+def noPreparedStatements(is_so: bool) -> Settings =
+    """
+    noPreparedStatements :: Bool -> Settings
+    -- runs every statement without preparing it, as proxies such as old
+    --  versions of PgBouncer need
+    """
+    _param(_UNPREPARED, "true" if is_so else "false")
+
+
+def host(name: str) -> Settings =
+    """
+    host :: Text -> Settings
+    -- a name, an address, or the folder that a local server's socket is in
+    """
+    Settings(((name, ""),))
+
+
+def hostAndPort(name: str, port: int) -> Settings =
+    """
+    hostAndPort :: Text -> Word16 -> Settings
+    """
+    Settings(((name, str(port)),))
+
+
+#: user :: Text -> Settings
+user: str -> Settings = _param$("user")
+
+#: password :: Text -> Settings
+password: str -> Settings = _param$("password")
+
+#: dbname :: Text -> Settings
+dbname: str -> Settings = _param$("dbname")
+
+#: applicationName :: Text -> Settings
+applicationName: str -> Settings = _param$("application_name")
+
+
+def other(name: str, value: str) -> Settings =
+    """
+    other :: Text -> Text -> Settings
+    -- any other of libpq's parameters, such as "sslmode"
+    """
+    _param(name, value)
+
+
+def connectionString(text: str) -> Settings:
+    """
+    connectionString :: Text -> Settings
+    -- settings from a URI, or from "host=localhost dbname=app". (Like
+    --  Haskell's, it treats one that it can't read as empty)
+    """
+    try:
+        is_uri = text.startswith(("postgres://", "postgresql://"))
+        found = _from_uri(text) if is_uri else _settings(text)
+    except ConninfoError:
+        return Settings()
+    hosts = found.get("host", "").split(",") if found.get("host") else []
+    ports = found.get("port", "").split(",")
+    return Settings(
+        tuple(
+            (name, ports[i] if i < len(ports) else ports[-1])
+            for i, name in enumerate(hosts)
+        ),
+        frozendict({
+            name: value for name, value in found.items()
+            if name != "host" and not (hosts and name == "port")
+        }),
+    )
+
+
+def _prepares(settings: Settings) -> bool =
+    settings.params.get(_UNPREPARED, "").lower() not in (
+        "1",
+        "true",
+        "t",
+        "yes",
+        "y",
+        "on",
+    )
+
+
+def _conninfo(settings: Settings) -> str =
+    """What libpq calls these settings."""
+    " ".join(f"{name}={_quoted(value)}" for name, value in all_params.items()) where:
+        hosts, params = settings
+        all_params = {
+            **{name: value for name, value in params.items() if name != _UNPREPARED},
+            **({
+                "host": ",".join(name for name, _ in hosts),
+                "port": ",".join(port or "5432" for _, port in hosts),
+            } if hosts else {}),
+        }
+
+
+def _quoted(value: str) -> str = (
+    "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+)
+
+
+__all__ = [
+    "Settings",
+    "noPreparedStatements",
+    "host",
+    "hostAndPort",
+    "user",
+    "password",
+    "dbname",
+    "applicationName",
+    "other",
+    "connectionString",
+]

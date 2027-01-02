@@ -1,0 +1,52 @@
+"""
+Language.LSP.Protocol.Types.Edit: changes to a text.
+"""
+
+from prelude.base.types import Just, Maybe, Nothing, error
+from prelude.Language.LSP.Protocol.Types.Location import positionOffset
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    CreateFile,
+    DeleteFile,
+    Position,
+    RenameFile,
+    TextDocumentEdit,
+    TextEdit,
+)
+
+type DocumentChange = TextDocumentEdit | CreateFile | RenameFile | DeleteFile
+
+
+def applyTextEdit(edit: TextEdit, text: str) -> str =
+    """
+    applyTextEdit :: TextEdit -> Text -> Text
+    -- with positions that are counted in UTF-16, as the protocol says, unlike Haskell's
+    """
+    (
+        text[: _offset(text, edit.range_.start)]
+        + edit.newText
+        + text[_offset(text, edit.range_.end) :]
+    )
+
+
+def _offset(text: str, p: Position) -> int = _known(p, positionOffset(text, p))
+
+
+case def _known:
+    type(p: Position, found: Maybe[int]) -> int
+    case(_, Just(n)) = n
+    case(p, Nothing()) = error(f"applyTextEdit: {p} is inside of a character")
+
+
+def editTextEdit(edit: TextEdit, inner: TextEdit) -> TextEdit =
+    """
+    editTextEdit :: TextEdit -> TextEdit -> TextEdit
+    -- changes the text that an edit inserts, with positions relative to it
+    """
+    edit._replace(newText=applyTextEdit(inner, edit.newText))
+
+
+__all__ = [
+    "applyTextEdit",
+    "DocumentChange",
+    "editTextEdit",
+]

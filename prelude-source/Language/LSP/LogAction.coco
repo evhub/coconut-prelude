@@ -1,0 +1,79 @@
+"""
+Language.LSP.LogAction: where messages about what a server does go. A logger is
+a function from a message with its severity to an action; (f ..> logger) logs
+what f makes of things, and andLog sends them to two loggers.
+"""
+
+import typing as T
+from enum import IntEnum
+
+from prelude.base.classes import liftIO, pure, seqM
+from prelude.System.IO import hPutStrLn, stderr
+
+
+class Severity(IntEnum):
+    """
+    data Severity = Debug | Info | Warning | Error
+    """
+
+    Debug = 0
+    Info = 1
+    Warning = 2
+    Error = 3
+
+
+data WithSeverity[A](getMsg: A, getSeverity: Severity):
+    """
+    data WithSeverity msg = WithSeverity { getMsg :: msg, getSeverity :: Severity }
+    """
+
+    def __fmap__[B](self, func: A -> B) -> WithSeverity[B] =
+        WithSeverity(func(self.getMsg), self.getSeverity)
+
+
+type LogAction[A] = WithSeverity[A] -> T.Any
+
+
+def noLogging(_message: T.Any) -> T.Any =
+    """A logger that does nothing."""
+    pure(())
+
+
+def andLog[A](first: LogAction[A], second: LogAction[A]) -> LogAction[A] =
+    """
+    (<>) :: LogAction m a -> LogAction m a -> LogAction m a
+    """
+    message => first(message) `seqM` second(message)
+
+
+def filterBySeverity[A](least: Severity, logger: LogAction[A]) -> LogAction[A] =
+    """
+    filterBySeverity :: Severity -> (a -> Severity) -> LogAction m a -> LogAction m a
+    -- leaves out messages that aren't as severe
+    """
+    message => logger(message) if message.getSeverity >= least else pure(())
+
+
+def mapLog[A, B](func: A -> B, logger: LogAction[B]) -> LogAction[A] =
+    """
+    cmap . fmap :: (a -> b) -> LogAction m (WithSeverity b) -> LogAction m (WithSeverity a)
+    -- logs what func makes of each message, with the same severity
+    """
+    message => logger(message.__fmap__(func))
+
+
+def stderrLogger(message: WithSeverity[T.Any]) -> T.Any =
+    """A logger that writes to stderr, which clients usually show somewhere."""
+    liftIO(hPutStrLn(stderr, f"[{message.getSeverity.name}] {message.getMsg}"))
+
+
+__all__ = [
+    "andLog",
+    "filterBySeverity",
+    "LogAction",
+    "mapLog",
+    "noLogging",
+    "Severity",
+    "stderrLogger",
+    "WithSeverity",
+]

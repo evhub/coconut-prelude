@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12a1e88f
+# __coconut_hash__ = 0x85d43bf1
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/test_quickcheck2.coco by the Coconut compiler; edit that file rather than this one.
@@ -642,4 +642,14 @@ def test_placeholders_are_generators() -> None:  #289 (line in Coconut source)
     assert [run_gen(gen) for gen in gens] == [1, 1, 1, 1]  #296 (line in Coconut source)
     assert Q.isSuccess(check(Q.forAll(pure(1), _coconut_partial((_coconut.operator.eq), 1))))  #297 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_placeholders_are_generators)  #289 (line in Coconut source)
+
+
+def test_choose_any_random_type() -> None:  #300 (line in Coconut source)
+    assert Q.assertProperty(Q.forAll(Q.choose(("a", "f")), lambda c: "a" <= c <= "f")) == ()  #301 (line in Coconut source)
+    assert (  #302 (line in Coconut source)
+        Q.assertProperty(Q.forAll(Q.choose((False, True)), (_coconut_complex_partial(isinstance, {1: bool}, 2, ())))) == ())  #303 (line in Coconut source)
+    assert Q.assertProperty(Q.forAll(Q.choose((1, 1.5)), lambda x: 1 <= x <= 1.5)) == ()  #305 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_choose_any_random_type)  #300 (line in Coconut source)

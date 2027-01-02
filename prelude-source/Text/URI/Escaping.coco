@@ -1,0 +1,80 @@
+"""Text.URI.Escaping: percent signs, and which bytes don't need them."""
+
+import re as _re
+import typing as T
+
+
+#: what never needs to be encoded
+UNRESERVED: T.FrozenSet[int] = frozenset(
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+)
+
+#: what can mean something in a part of a URI, and in its query, where & and = do
+#: already, and + is a space
+DELIMITERS: T.FrozenSet[int] = frozenset(b"!$&'()*+,;=")
+QUERY_DELIMITERS: T.FrozenSet[int] = DELIMITERS - set(b"&+=")
+
+#: what's as it is in a path, apart from delimiters
+PIECE: T.FrozenSet[int] = UNRESERVED | set(b":@")
+
+
+def encoded(byte: int) -> str = f"%{byte:02X}"
+
+
+def percentEncode(literal: T.FrozenSet[int], space_as_plus: bool, text: str) -> str =
+    """Text with everything that isn't literal encoded, or spaces as plus signs."""
+    text if text.isascii() and literal.issuperset(text.encode("ascii")) else "".join([
+        "+" if space_as_plus and byte == 32
+        else chr(byte) if byte in literal
+        else encoded(byte)
+        for byte in text.encode("utf-8")
+    ])
+
+
+def lowerCase(text: str) -> str =
+    # (one character at a time, since str.lower has another sigma at a word's end)
+    "".join(map(.lower(), text))
+
+
+_ESCAPE = _re.compile(rb"%([0-9A-Fa-f]{2})")
+
+
+def normalizeSpelling(lower: bool, decoded: int?, spelling: bytes) -> str:
+    """
+    One way to spell what means the same: without encoding what needn't be, and with
+    large letters after percent signs. Names of hosts are also in small letters, for
+    which their encoded characters are decoded.
+    """
+
+    def decode(found) -> bytes:
+        byte = int(found[1], 16)
+        plain = byte in UNRESERVED or byte == decoded or lower and byte >= 128
+        return bytes([byte]) if plain else found[0].upper()
+
+    known = _ESCAPE.sub(decode, spelling)
+    if not lower:
+        return known.decode("ascii")
+    return "".join([
+        part.decode("ascii") if i % 2 else _small(part)
+        for i, part in enumerate(_re.split(rb"(%[0-9A-F]{2})", known))
+    ])
+
+
+def _small(name: bytes) -> str = percentEncode(
+    _ASCII, False, lowerCase(name.decode("utf-8", "replace"))
+)
+
+
+_ASCII: T.FrozenSet[int] = frozenset(range(128))
+
+
+__all__ = [
+    "DELIMITERS",
+    "encoded",
+    "lowerCase",
+    "normalizeSpelling",
+    "percentEncode",
+    "PIECE",
+    "QUERY_DELIMITERS",
+    "UNRESERVED",
+]

@@ -1,0 +1,100 @@
+"""
+Hasql.Statement: a query, with how its parameters are written and its result
+is read.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Maybe
+from prelude.Hasql import Decoders, Encoders
+from prelude.Hasql.Internal import TypeName
+
+
+data Statement[P, R](
+    sql: str,
+    encoder: Encoders.Params[P],
+    decoder: Decoders.Result[R],
+    isPrepared: bool = True,
+):
+    """
+    data Statement params result
+    -- a Profunctor: lmap changes what it takes, and fmap what it gives
+    """
+
+    @property
+    def needs(self) -> frozenset[TypeName] =
+        """The types whose numbers have to be known to run it."""
+        frozenset([
+            *(name for column in self.encoder.columns for name in column.needs),
+            *self.decoder.needs,
+        ])
+
+    def __fmap__[B](self, func: R -> B) -> Statement[P, B] =
+        Statement(self.sql, self.encoder, self.decoder.__fmap__(func), self.isPrepared)
+
+    def __mapMaybe__[B](self, func: R -> Maybe[B]) -> Statement[P, B] =
+        Statement(
+            self.sql, self.encoder, self.decoder.__mapMaybe__(func), self.isPrepared
+        )
+
+    def __dimap__[A, B](
+        self,
+        before: A -> P,
+        after: R -> B,
+    ) -> Statement[A, B] = Statement(
+        self.sql,
+        self.encoder.__contramap__(before),
+        self.decoder.__fmap__(after),
+        self.isPrepared,
+    )
+
+
+def preparable[P, R](
+    sql: str,
+    encoder: Encoders.Params[P],
+    decoder: Decoders.Result[R],
+) -> Statement[P, R] =
+    """
+    preparable :: Text -> Params params -> Result result -> Statement params result
+    -- a statement that each connection prepares once, so that the server only
+    --  has to parse and plan it the first time. Its SQL shouldn't be made from
+    --  values, or there will be too many of them
+    """
+    Statement(sql, encoder, decoder)
+
+
+def unpreparable[P, R](
+    sql: str,
+    encoder: Encoders.Params[P],
+    decoder: Decoders.Result[R],
+) -> Statement[P, R] =
+    """
+    unpreparable :: Text -> Params params -> Result result -> Statement params result
+    -- a statement that's only used once, such as one that was made for a search
+    """
+    Statement(sql, encoder, decoder, False)
+
+
+def refineResult[P, A, B](
+    func: A -> Either[str, B],
+    stmt: Statement[P, A],
+) -> Statement[P, B] =
+    """
+    refineResult :: (a -> Either Text b) -> Statement params a -> Statement params b
+    """
+    Statement(
+        stmt.sql,
+        stmt.encoder,
+        Decoders.refineResult(func, stmt.decoder),
+        stmt.isPrepared,
+    )
+
+
+def toSql(stmt: Statement[T.Any, T.Any]) -> str =
+    """
+    toSql :: Statement params result -> Text
+    """
+    stmt.sql
+
+
+__all__ = ["Statement", "preparable", "unpreparable", "refineResult", "toSql"]

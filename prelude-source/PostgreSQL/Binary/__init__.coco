@@ -1,0 +1,10 @@
+"""
+PostgreSQL.Binary: the bytes that PostgreSQL has for values of its types
+(the postgresql-binary package), from Python's with Encoding, and back with
+Decoding.
+
+    from prelude.PostgreSQL.Binary import Decoding, Encoding
+
+    Encoding.numeric(Scientific(314, -2))  # b"\\x00\\x02\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x03\\x05x"
+    Decoding.valueParser(Decoding.bool, b"\\x01")  # Right(True)
+"""

@@ -82,6 +82,7 @@ from prelude.tests.http2_helpers import (
     described,
     described_all,
     eventually,
+    exactly,
     exchange,
     exchanged,
     fields,
@@ -1053,7 +1054,10 @@ def test_handlers_are_told():
             connected(port, post(1, b"/")).close()
             return unIO(takeMVar(told))
 
-    assert asked((req, respond) => try_(request_body(req))).x == C.ConnectionIsClosed()
+    # (closing a socket with something to read in it is a reset on Windows)
+    assert asked((req, respond) => try_(request_body(req))).x in (
+        C.ConnectionIsClosed(), C.ConnectionIsReset()
+    )
 
 
 def test_reset_handlers():
@@ -1179,10 +1183,7 @@ def answering(
         sock, _ = listener.accept()
         with sock:
             sock.settimeout(10)
-            assert (
-                sock.recv(len(connectionPreface), _socket.MSG_WAITALL)
-                == connectionPreface
-            )
+            assert exactly(sock, len(connectionPreface)) == connectionPreface
             sock.sendall(SETTINGS)
             respond(sock)
 
@@ -1477,7 +1478,9 @@ def test_server_programs_end():
     def run(action, config) -> IO = HI.runIO(H.defaultServerConfig, config, action)
     with serving(run=run$(reading)) as (port, _):
         connected(port).close()
-        assert unIO(takeMVar(ended)).x == C.ConnectionIsClosed()
+        assert unIO(takeMVar(ended)).x in (
+            C.ConnectionIsClosed(), C.ConnectionIsReset()
+        )
     with serving(run=run$(failing)) as (failing_port, ends):
         assert goodbye(exchanged(failing_port)) == (InternalError, b"application failed")
         assert eventually(() => ends)[0].x `isinstance` ValueError

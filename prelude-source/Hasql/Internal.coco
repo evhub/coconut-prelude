@@ -1,0 +1,107 @@
+"""
+Hasql.Internal: what encoders and decoders share: the types that there are,
+by their names, which the server numbers.
+
+The numbers of its own types are always the same. Others are looked up when
+a statement with them first runs on a connection: what needs them is a
+function of a Resolver, next to the names that it'll ask for.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+
+
+#: a type's name, with its schema if it isn't wherever the server looks first
+type TypeName = (Maybe[str]; str)
+
+#: a type's number, and that of arrays of it
+type TypeInfo = (int; int)
+
+type Resolver = TypeName -> TypeInfo
+
+
+#: the types that every server has
+TYPES: T.Mapping[str, TypeInfo] = fd{
+    "bool": (16, 1000),
+    "bpchar": (1042, 1014),
+    "bytea": (17, 1001),
+    "char": (18, 1002),
+    "date": (1082, 1182),
+    "daterange": (3912, 3913),
+    "datemultirange": (4535, 6155),
+    "float4": (700, 1021),
+    "float8": (701, 1022),
+    "inet": (869, 1041),
+    "int2": (21, 1005),
+    "int4": (23, 1007),
+    "int4range": (3904, 3905),
+    "int4multirange": (4451, 6150),
+    "int8": (20, 1016),
+    "int8range": (3926, 3927),
+    "int8multirange": (4536, 6157),
+    "interval": (1186, 1187),
+    "json": (114, 199),
+    "jsonb": (3802, 3807),
+    "macaddr": (829, 1040),
+    "name": (19, 1003),
+    "numeric": (1700, 1231),
+    "numrange": (3906, 3907),
+    "nummultirange": (4532, 6151),
+    "record": (2249, 2287),
+    "text": (25, 1009),
+    "time": (1083, 1183),
+    "timestamp": (1114, 1115),
+    "timestamptz": (1184, 1185),
+    "timetz": (1266, 1270),
+    "tsrange": (3908, 3909),
+    "tsmultirange": (4533, 6152),
+    "tstzrange": (3910, 3911),
+    "tstzmultirange": (4534, 6153),
+    "unknown": (705, 705),
+    "uuid": (2950, 2951),
+    "varchar": (1043, 1015),
+}
+
+
+data Typed(schema: Maybe[str], name: str, info: TypeInfo?, dimensions: int = 0):
+    """A type: its name, its numbers if they're known, and how many dimensions of arrays of it."""
+
+    @staticmethod
+    def known(name: str) -> Typed = Typed(nothing, name, TYPES[name])
+
+    @property
+    def key(self) -> TypeName = (self.schema, self.name)
+
+    @property
+    def needs(self) -> T.Tuple[TypeName, ...] = (self.key,) if self.info is None else ()
+
+    def element_oid(self, resolve: Resolver) -> int = self._numbers(resolve)[0]
+
+    def oid(self, resolve: Resolver) -> int =
+        """Its own number, or that of arrays of it."""
+        self._numbers(resolve)[1 if self.dimensions else 0]
+
+    def _numbers(self, resolve: Resolver) -> TypeInfo =
+        resolve(self.key) if self.info is None else self.info
+
+
+union NullableOrNot[V]:
+    """
+    data NullableOrNot value a
+    -- an encoder or decoder of something, and whether it can be NULL
+    """
+    data NonNullable(value: V)
+    data Nullable(value: V)
+
+
+__all__ = [
+    "TypeName",
+    "TypeInfo",
+    "Resolver",
+    "TYPES",
+    "Typed",
+    "NullableOrNot",
+    "NonNullable",
+    "Nullable",
+]

@@ -1,0 +1,535 @@
+"""
+Hasql.Interpolate: SQL with values in it, which are sent as its parameters,
+and results read as a type says (the hasql-interpolate package).
+
+    data Person(name: str, age: Maybe[int])
+
+    def older_than(age: int) -> Statement[Unit, Person[]] =
+        interp(True, sql("select name, age from people where age > #{age}", age=age), type Person[])
+
+#{…} is a value, and ^{…} another piece of SQL. Like the templates of
+Text.Shakespeare, sql finds names in what it's given: names, or whole scopes,
+such as locals().
+
+A statement's type says how many rows there should be: (;) for none at all,
+A? or Maybe[A] for one at most, A[] and T.Tuple[A, ...] for any number,
+OneRow[A] for exactly one, and RowsAffected for how many were changed. A row
+is a tuple, a data type, or what a single column has; its types are as in
+Hasql.Implicits.Encoders, except that an int can come from any of the
+integral types, and a float from both of the floating ones. Types of one's
+own define the static methods __decodeValue__, __decodeRow__, or
+__decodeResult__, which take the type's arguments, and __encodeValue__.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Right, Unit, error
+from prelude.Data.Aeson.Types import Value as _JSON
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Data.Int import Int16, Int32, Int64
+from prelude.Data.IP import AddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone
+from prelude.Data.UUID import UUID
+import prelude.Hasql.Decoders as _D
+import prelude.Hasql.Encoders as _E
+from prelude.Hasql.DynamicStatements.Snippet import (
+    Snippet, encoderAndParam, encoder_of, param, sql as _piece, toSql,
+)
+from prelude.Hasql.Implicits.Encoders import (
+    _is_kind_of,
+    _is_list,
+    defaultParam,
+    valueEncoder,
+)
+from prelude.Hasql.Internal import NonNullable, Nullable, NullableOrNot, TYPES
+from prelude.Hasql.Lexer import Token, tokens
+from prelude.Hasql.Statement import Statement
+from prelude.PostgreSQL.Binary import Decoding as _Binary
+from prelude.Text.Parsec import parse
+from prelude.Text.Shakespeare.Base import Scope, derefValue, make_scope, parseDeref
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+
+# SQL:
+
+
+#: a piece of SQL with its parameters, a Monoid
+Sql = Snippet
+
+
+def sql(text: str, /, *scopes: Scope, **names: T.Any) -> Sql =
+    """
+    sql :: QuasiQuoter
+    -- SQL with #{values} and ^{pieces of SQL}, whose names are those given.
+    --  Comments are left out, and there's no more than one space anywhere
+    --  outside of quotes
+    """
+    Snippet(_joined(
+        piece for part in parts for piece in _pieces(make_scope(scopes, names), part)
+    ) + ((" ",) if ends_with_space else ())) where:
+        parts, ends_with_space = tokens(text)
+
+
+def _joined(pieces: T.Any$[]) -> T.Tuple[T.Any, ...] =
+    """Pieces, with those of only SQL after each other in one."""
+    reduce(
+        (done, piece) => (
+            (*done[:-1], done[-1] + piece)
+            if done and done[-1] `isinstance` str and piece `isinstance` str
+            else (*done, piece)
+        ),
+        pieces,
+        T.cast(T.Any, ()),
+    )
+
+
+def _pieces(scope: Scope, part: Token) -> T.Tuple[T.Any, ...] =
+    """What a token stands for."""
+    (" ", *found) if part.spaced else found where:
+        found = (
+            param(_value(scope, part.text)).pieces if part.kind == "param"
+            else _value(scope, part.text).pieces if part.kind == "splice"
+            else (part.text,)
+        )
+
+
+def _value(scope: Scope, text: str) -> T.Any =
+    derefValue(scope, _deref(text))
+
+
+def _deref(text: str) -> T.Any =
+    found.x if found else error(f"in {text!r}: {found.x}") where:
+        found = parse(parseDeref, text, text.strip())
+
+
+case def _one_columns:
+    """A value's parts, for toTable."""
+    type(x: T.Any) -> T.Any[]
+    case(x if x `isinstance` tuple) = tuple(x)
+    case(x) = (x,)
+
+
+def toTable(rows: T.Any$[], tp: T.Any = None) -> Sql:
+    """
+    toTable :: EncodeRow a => [a] -> Sql
+    -- a table of these rows, each a tuple or a value of a data type, to
+    --  select from. It's sent as an array for each column, in one statement
+    --  for any number of rows. tp is the rows' type, which is needed if there
+    --  might not be any:
+
+        sql("insert into points select * from ^{rows}", rows=toTable(points, Point))
+    """
+    found = [*rows]
+    types = (
+        _row_types(tp) if tp is not None
+        else [None for _ in _one_columns(found[0])] if found
+        else error("toTable needs the type of its rows if there aren't any")
+    )
+    columns = list(zip(*map(_one_columns, found))) if found else [() for _ in types]
+    return _concat(
+        _piece("unnest("),
+        *(
+            piece for i, (column_type, xs) in enumerate(zip(types, columns))
+            for piece in (
+                *((_piece(", "),) if i else ()),
+                _array_param(column_type, [*xs]),
+            )
+        ),
+        _piece(")"),
+    )
+
+
+def _concat(*pieces: Snippet) -> Snippet =
+    Snippet(tuple(part for piece in pieces for part in piece.pieces))
+
+
+case def _array_param:
+    type(tp: T.Any, xs: T.Any[]) -> Snippet
+    case(None, xs) = param(xs)
+    case(tp, xs) = encoderAndParam(
+        NonNullable(_E.foldableArray(defaultParam(tp))), xs
+    )
+
+
+def _row_types(tp: T.Any) -> T.Any[] =
+    """The types of a row's columns."""
+    (
+        args if origin is tuple
+        else [*field_types(origin, args).values()] if _is_record(origin)
+        else [tp]
+    ) where:
+        origin, args = type_parts(tp)
+
+
+# Statements:
+
+
+def interp[A](prepared: bool, query: Sql, tp: TypeForm[A]) -> Statement[Unit, A] =
+    """
+    interp :: DecodeResult b => Bool -> Sql -> Statement () b
+    -- a statement, whether it's to be prepared, and with results of type tp
+    """
+    interpWith(prepared, decodeResult(tp), query)
+
+
+def interpFoldl[A, B](
+    prepared: bool,
+    func: (B, A) -> B,
+    init: B,
+    query: Sql,
+    tp: TypeForm[A],
+) -> Statement[Unit, B] =
+    """
+    interpFoldl :: DecodeRow a => Bool -> (b -> a -> b) -> b -> Sql -> Statement () b
+    -- a fold of the rows, each of type tp
+    """
+    interpWith(prepared, _D.foldlRows(func, init, decodeRow(tp)), query)
+
+
+def interpWith[A](
+    prepared: bool,
+    decoder: _D.Result[A],
+    query: Sql,
+) -> Statement[Unit, A] =
+    """
+    interpWith :: Bool -> Result b -> Sql -> Statement () b
+    """
+    Statement(toSql(query), encoder_of(query), decoder, prepared)
+
+
+# Decoders:
+
+
+def _float(bs: bytes) -> float = _struct.unpack(">d" if len(bs) == 8 else ">f", bs)[0]
+
+
+def _also(decoder: _D.Value[T.Any], *names: str) -> _D.Value[T.Any] =
+    """A decoder that also reads some other types."""
+    decoder._replace(also=tuple(TYPES[name][0] for name in names))
+
+
+_any_text = _also(_D.text, "varchar", "bpchar", "name", "unknown")
+
+_any_float = _D.Value(
+    _D.float8.tp, (), const(_Binary.Value(_float)), (TYPES["float4"][0],)
+)
+
+#: the decoder of each type, of which the first one that fits is taken, with
+#: what makes the type's values
+_DECODERS: T.Tuple[(T.Any; _D.Value[T.Any]), ...] = (
+    (bool, _D.bool),
+    (Int16, _D.int2.__fmap__(Int16)),
+    (Int32, _also(_D.int4, "int2").__fmap__(Int32)),
+    (Int64, _also(_D.int8, "int2", "int4").__fmap__(Int64)),
+    (int, _also(_D.int8, "int2", "int4")),
+    (float, _any_float),
+    (str, _any_text),
+    (bytes, _D.bytea),
+    (Scientific, _D.numeric),
+    (UTCTime, _D.timestamptz),
+    (UUID, _D.uuid),
+    (Day, _D.date),
+    (DiffTime, _D.interval),
+    (TimeOfDay, _D.time),
+    (LocalTime, _D.timestamp),
+    (AddrRange, _D.inet),
+    (_JSON, _D.jsonb),
+)
+
+
+def decodeValue[A](tp: TypeForm[A]) -> _D.Value[A] =
+    """
+    decodeValue :: DecodeValue a => Value a
+    """
+    _decoder(*type_parts(tp))
+
+
+case def _decoder:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> _D.Value[T.Any]
+    case(origin, args if origin `defines` "__decodeValue__") =
+        method(origin, "__decodeValue__")(*args)
+    case(==tuple, (==TimeOfDay, ==TimeZone)) = _D.timetz
+    case(==tuple, (tp, ==...)) = _D.array(_dimensions(tuple, tp))
+    case(origin, args if _is_list(origin, args)) = _D.array(_dimensions(list, args[0]))
+    case(origin, _) =
+        found = next(
+            (decoder for cls, decoder in _DECODERS if _is_kind_of(origin, cls)), None
+        )
+        found ?? error(
+            f"no decoder for {getattr(origin, '__name__', origin)!r}: give it a __decodeValue__"
+        )
+
+
+def _dimensions(make: T.Any, tp: T.Any) -> _D.Array[T.Any] =
+    """The array of a list of these."""
+    _D.dimension(make, (
+        _dimensions(tuple if origin is tuple else list, args[0]) if is_nested
+        else _D.element(decodeField(tp))
+    )) where:
+        origin, args = type_parts(tp)
+        is_nested = not origin `defines` "__decodeValue__" and _is_list(origin, args)
+
+
+def decodeField[A](tp: TypeForm[A]) -> NullableOrNot[_D.Value[A]] =
+    """
+    decodeField :: DecodeField a => NullableOrNot Value a
+    -- of a Maybe, what can be NULL; so can A?, which is None then
+    """
+    _field(*type_parts(tp))
+
+
+case def _field:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any
+    case(==Maybe, (tp,)) = Nullable(decodeValue(tp))
+    case(==T.Union, args if type(None) in args) =
+        error(f"a column that can be NULL is a Maybe, not {args[0]!r} or None")
+    case(origin, args) = NonNullable(_decoder(origin, args))
+
+
+def decodeRow[A](tp: TypeForm[A]) -> _D.Row[A] =
+    """
+    decodeRow :: DecodeRow a => Row a
+    -- a tuple or a data type from as many columns as it has fields, or
+    --  anything else from one
+    """
+    _row(tp, *type_parts(tp))
+
+
+def _is_record(origin: T.Any) -> bool =
+    """Whether a type's values are made from several columns."""
+    (
+        origin `py_isinstance` type
+        and issubclass(origin, tuple)
+        and hasattr(origin, "_fields")
+        and not any(_is_kind_of(origin, cls) for cls, _ in _DECODERS)
+    )
+
+
+case def _row:
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _D.Row[T.Any]
+    case(_, origin, args if origin `defines` "__decodeRow__") =
+        method(origin, "__decodeRow__")(*args)
+    case(_, ==tuple, args if not ... in args and args != (TimeOfDay, TimeZone)) =
+        _in_turn(args, (*xs) => xs)
+    case(
+        _,
+        origin,
+        args,
+        if _is_record(origin) and not origin `defines` "__decodeValue__"
+    ) =
+        _in_turn(field_types(origin, args).values(), origin)
+    case(tp, _, _) = _D.column(decodeField(tp))
+
+
+def _in_turn(types: T.Any$[], make: T.Any) -> _D.Row[T.Any] =
+    """What make makes from columns of these types."""
+    reduce(
+        (row, tp) => row.__fmap__(xs => x => (*xs, x)).__ap__(
+            _D.column(decodeField(tp))
+        ),
+        types,
+        _D.Row.__pure__(T.cast(T.Any, ())),
+    ).__fmap__(xs => make(*xs))
+
+
+def decodeResult[A](tp: TypeForm[A]) -> _D.Result[A] =
+    """
+    decodeResult :: DecodeResult a => Result a
+    """
+    _result(*type_parts(tp))
+
+
+case def _result:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any
+    case(origin, args if origin `defines` "__decodeResult__") =
+        method(origin, "__decodeResult__")(*args)
+    case(==Maybe, (tp,)) = _D.rowMaybe(decodeRow(tp))
+    case(==tuple, ==()) = _D.noResult
+    case(==tuple, (tp, ==...)) = _D.rowVector(decodeRow(tp))
+    case(origin, args if _is_list(origin, args)) = _D.rowList(decodeRow(args[0]))
+    case(origin, _) = error(
+        f"{getattr(origin, '__name__', origin)!r} doesn't say how many rows there are: is it OneRow[…]?"
+    )
+
+
+# What says more about a type:
+
+
+data OneRow[A](getOneRow: A):
+    """
+    newtype OneRow a = OneRow { getOneRow :: a }
+    -- a result of exactly one row
+    """
+
+    @staticmethod
+    def __decodeResult__(tp: T.Any) -> _D.Result[T.Any] =
+        _D.singleRow(decodeRow(tp)).__fmap__(OneRow)
+
+
+data OneColumn[A](getOneColumn: A):
+    """
+    newtype OneColumn a = OneColumn { getOneColumn :: a }
+    -- a row of one column, which a type like int is here by itself, but a data
+    --  type isn't
+    """
+
+    @staticmethod
+    def __decodeRow__(tp: T.Any) -> _D.Row[T.Any] =
+        _D.column(decodeField(tp)).__fmap__(OneColumn)
+
+
+@deriving(Ord)
+data RowsAffected(getRowsAffected: int):
+    """
+    newtype RowsAffected = RowsAffected { getRowsAffected :: Int64 }
+    """
+
+    @staticmethod
+    def __decodeResult__() -> _D.Result[T.Any] = _D.rowsAffected.__fmap__(RowsAffected)
+
+
+data CompositeValue[A](value: A):
+    """
+    newtype CompositeValue a = CompositeValue a
+    -- a tuple, or a value of a data type, in one column, as row(1, 'a') makes
+    --  it. Another type reads itself so with
+
+        @staticmethod
+        def __decodeValue__() = decodeComposite(Point)
+    """
+
+    @staticmethod
+    def __decodeValue__(tp: T.Any) -> _D.Value[T.Any] =
+        decodeComposite(tp).__fmap__(CompositeValue)
+
+
+def decodeComposite[A](tp: TypeForm[A]) -> _D.Value[A] =
+    """What CompositeValue has in it. (In Haskell, a type derives it via that)"""
+    _D.record(reduce(
+        (fields, field_type) => fields.__fmap__(xs => x => (*xs, x)).__ap__(
+            _D.field(decodeField(field_type))
+        ),
+        _row_types(tp),
+        _D.Composite.__pure__(T.cast(T.Any, ())),
+    )).__fmap__(xs => xs if origin is tuple else origin(*xs)) where:
+        origin, _ = type_parts(tp)
+
+
+data Json(value: _JSON):
+    """
+    newtype Json = Json Value
+    -- an Aeson Value in a json, rather than a jsonb
+    """
+
+    @staticmethod
+    def __encodeValue__() -> _E.Value[T.Any] = _E.json.__contramap__(.value)
+
+    @staticmethod
+    def __decodeValue__() -> _D.Value[T.Any] = _D.json.__fmap__(Json)
+
+
+data Jsonb(value: _JSON):
+    """
+    newtype Jsonb = Jsonb Value
+    """
+
+    @staticmethod
+    def __encodeValue__() -> _E.Value[T.Any] = _E.jsonb.__contramap__(.value)
+
+    @staticmethod
+    def __decodeValue__() -> _D.Value[T.Any] = _D.jsonb.__fmap__(Jsonb)
+
+
+data JsonBytes(value: bytes):
+    """
+    newtype JsonBytes = JsonBytes ByteString
+    -- a json as it's written
+    """
+
+    @staticmethod
+    def __encodeValue__() -> _E.Value[T.Any] = _E.jsonBytes.__contramap__(.value)
+
+    @staticmethod
+    def __decodeValue__() -> _D.Value[T.Any] = _D.jsonBytes(JsonBytes ..> Right)
+
+
+data JsonbBytes(value: bytes):
+    """
+    newtype JsonbBytes = JsonbBytes ByteString
+    """
+
+    @staticmethod
+    def __encodeValue__() -> _E.Value[T.Any] = _E.jsonbBytes.__contramap__(.value)
+
+    @staticmethod
+    def __decodeValue__() -> _D.Value[T.Any] = _D.jsonbBytes(JsonbBytes ..> Right)
+
+
+data AsJson[A](value: A):
+    """
+    newtype AsJson a = AsJson a
+    -- anything that's a FromJSON or ToJSON, in a json
+    """
+
+    @staticmethod
+    def __encodeValue__(*_: T.Any) -> _E.Value[T.Any] =
+        _E.jsonBytes.__contramap__(.value ..> encode)
+
+    @staticmethod
+    def __decodeValue__(tp: T.Any) -> _D.Value[T.Any] =
+        _D.jsonBytes(eitherDecode$(tp)).__fmap__(AsJson)
+
+
+data AsJsonb[A](value: A):
+    """
+    newtype AsJsonb a = AsJsonb a
+    """
+
+    @staticmethod
+    def __encodeValue__(*_: T.Any) -> _E.Value[T.Any] =
+        _E.jsonbBytes.__contramap__(.value ..> encode)
+
+    @staticmethod
+    def __decodeValue__(tp: T.Any) -> _D.Value[T.Any] =
+        _D.jsonbBytes(eitherDecode$(tp)).__fmap__(AsJsonb)
+
+
+#: encodeValue :: EncodeValue a => Value a
+encodeValue = valueEncoder
+
+#: encodeField :: EncodeField a => NullableOrNot Value a
+encodeField = defaultParam
+
+
+__all__ = [
+    "sql",
+    "Sql",
+    "interp",
+    "interpFoldl",
+    "interpWith",
+    "decodeValue",
+    "decodeField",
+    "decodeRow",
+    "decodeResult",
+    "encodeValue",
+    "encodeField",
+    "OneRow",
+    "OneColumn",
+    "RowsAffected",
+    "Json",
+    "Jsonb",
+    "JsonBytes",
+    "JsonbBytes",
+    "AsJson",
+    "AsJsonb",
+    "CompositeValue",
+    "decodeComposite",
+    "toTable",
+]

@@ -4,6 +4,7 @@ package), on top of Python's subprocess. Pipes are ordinary text-mode
 Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 """
 
+import errno as _errno
 import typing as T
 import os as _os
 import select as _select
@@ -153,8 +154,18 @@ def createProcess(
     IO(() => _create_process(cp))
 
 
+def _close_pipe(handle: T.Any) -> None:
+    """Closes a pipe, also if the process has stopped reading what was written to it."""
+    try:
+        handle.close()
+    except OSError as err:
+        # (on Windows, it's an invalid argument, as in Python's subprocess)
+        if err.errno not in (_errno.EPIPE, _errno.EINVAL):
+            raise
+
+
 def _cleanup(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> (;):
-    consume(h.x.close() for h in handles[:3] if h `isinstance` Just)
+    consume(_close_pipe(h.x) for h in handles[:3] if h `isinstance` Just)
     popen = handles[3].popen
     if popen.poll() is None:
         popen.terminate()

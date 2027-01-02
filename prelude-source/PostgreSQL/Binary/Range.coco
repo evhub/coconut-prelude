@@ -1,0 +1,34 @@
+"""
+PostgreSQL.Binary.Range: everything between two bounds.
+"""
+
+from prelude.base.deriving import deriving, Ord, Read
+
+
+@deriving(Ord, Read)
+union Bound[A]:
+    """
+    data Bound a = Incl a | Excl a | Inf
+    -- where a range ends: at a value that's still in it, at one that isn't, or nowhere
+    """
+    data Incl(x: A)
+    data Excl(x: A)
+    data Inf()
+
+
+@deriving(Ord, Read)
+union AnyRange[A]:
+    """
+    data Range a = Empty | Range (Bound a) (Bound a)
+    """
+    data Empty()
+    data Range(lower: Bound[A], upper: Bound[A])
+
+
+#: several ranges, such as an int4multirange's
+type Multirange[A] = AnyRange[A][]
+
+
+__all__ = [
+    "Bound", "Incl", "Excl", "Inf", "AnyRange", "Empty", "Range", "Multirange",
+]

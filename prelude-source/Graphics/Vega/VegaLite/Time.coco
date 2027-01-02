@@ -1,0 +1,138 @@
+"""Graphics.Vega.VegaLite.Time: dates, times, and units to round them to."""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, labelled, named
+)
+__all__ = []
+
+
+_DATE_TIME: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "MonthNum": "month",
+    "DayNum": "day",
+    "DayOfYear": "dayofyear",
+}
+
+
+union AnyDateTime from Property:
+    """
+    A part of a date and time, which is a list of these: [DTYear(2019),
+    DTMonth(Jun())].
+    """
+    data DTYear(x: int)
+    data DTQuarter(x: int)
+    data DTMonth(x: MonthName)
+    data DTMonthNum(x: int)
+    data DTWeek(x: int)
+    data DTDay(x: DayName)
+    data DTDayNum(x: int)
+    data DTDayOfYear(x: int)
+    data DTDate(x: int)
+    data DTHours(x: int)
+    data DTMinutes(x: int)
+    data DTSeconds(x: int)
+    data DTMilliseconds(x: int)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "DT", _DATE_TIME)
+
+
+union DayName from Label:
+    """A day of the week."""
+    data Mon()
+    data Tue()
+    data Wed()
+    data Thu()
+    data Fri()
+    data Sat()
+    data Sun()
+    with:
+        def __toJSON__(self) -> Value = toJSON(type(self).__name__)
+
+
+union MonthName from Label:
+    """A month."""
+    data Jan()
+    data Feb()
+    data Mar()
+    data Apr()
+    data May()
+    data Jun()
+    data Jul()
+    data Aug()
+    data Sep()
+    data Oct()
+    data Nov()
+    data Dec()
+    with:
+        def __toJSON__(self) -> Value = toJSON(type(self).__name__)
+
+
+union TimeUnit:
+    """What to round times to."""
+    data TU(x: BaseTimeUnit)
+    data Utc(x: BaseTimeUnit)
+    data TUMaxBins(x: int)
+    data TUStep(step: float, unit: BaseTimeUnit)
+    data UtcStep(step: float, unit: BaseTimeUnit)
+    with:
+        case def __toJSON__:
+            case(TU(unit)) = toJSON(unit)
+            case(Utc(unit)) = toJSON(_utc(unit))
+            case(TUMaxBins(n)) = toJSON(fd{"maxbins": n})
+            case(TUStep(step, unit)) = toJSON(fd{"step": step, "unit": unit})
+            case(UtcStep(step, unit)) = toJSON(fd{"step": step, "unit": _utc(unit)})
+
+
+def _utc(unit: BaseTimeUnit) -> str = "utc" + T.cast(T.Any, toJSON(unit)).text
+
+
+union BaseTimeUnit from Label:
+    """
+    The parts of a time that are kept: with YearMonth, all days of a month are the
+    same.
+    """
+    data Year()
+    data Quarter()
+    data Month()
+    data Week()
+    data Date()
+    data Day()
+    data DayOfYear()
+    data Hours()
+    data Minutes()
+    data Seconds()
+    data Milliseconds()
+    data YearQuarter()
+    data YearQuarterMonth()
+    data YearMonth()
+    data YearMonthDate()
+    data YearMonthDateHours()
+    data YearMonthDateHoursMinutes()
+    data YearMonthDateHoursMinutesSeconds()
+    data YearWeek()
+    data YearWeekDay()
+    data YearWeekDayHours()
+    data YearWeekDayHoursMinutes()
+    data YearWeekDayHoursMinutesSeconds()
+    data YearDayOfYear()
+    data QuarterMonth()
+    data MonthDate()
+    data MonthDateHours()
+    data MonthDateHoursMinutes()
+    data MonthDateHoursMinutesSeconds()
+    data WeekDay()
+    data WeeksDayHours()
+    data WeeksDayHoursMinutes()
+    data WeeksDayHoursMinutesSeconds()
+    data DayHours()
+    data DayHoursMinutes()
+    data DayHoursMinutesSeconds()
+    data HoursMinutes()
+    data HoursMinutesSeconds()
+    data MinutesSeconds()
+    data SecondsMilliseconds()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "")

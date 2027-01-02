@@ -293,14 +293,14 @@ def connected(port: int, *frames: bytes) -> _socket.socket:
     return sock
 
 
-def _exactly(sock: _socket.socket, n: int, got: bytes = b"") -> bytes?:
+def exactly(sock: _socket.socket, n: int, got: bytes = b"") -> bytes?:
     if len(got) == n:
         return got
     try:
         more = sock.recv(n - len(got))
     except OSError:
         return None
-    return _exactly(sock, n, got + more) if more else None
+    return exactly(sock, n, got + more) if more else None
 
 
 type Received = (FrameType; FrameHeader; T.Any)
@@ -308,11 +308,11 @@ type Received = (FrameType; FrameHeader; T.Any)
 
 def next_frame(sock: _socket.socket) -> Received?:
     """The next frame, or None at the end, or after the socket's timeout."""
-    head = _exactly(sock, 9)
+    head = exactly(sock, 9)
     if head is None:
         return None
     kind, header = decodeFrameHeader(head)
-    body = _exactly(sock, header.payloadLength)
+    body = exactly(sock, header.payloadLength)
     return None if body is None else (kind, header, framePayloadOf(kind, header, body))
 
 

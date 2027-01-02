@@ -1,0 +1,46 @@
+"""
+Hasql: queries for PostgreSQL whose parameters and results have types (the
+hasql package). A Statement is a query with an encoder of its parameters and
+a decoder of its result, which are checked against the types that the server
+says the result has, and sent in the server's binary format.
+
+    from prelude.Data.Functor.Contravariant import contramap
+    from prelude.Hasql import Connection, Decoders as D, Encoders as E, Session, Statement
+    from prelude.Hasql.Connection import Settings
+
+    add = Statement.preparable(
+        "select $1 + $2",
+        contramap(.[0], E.param(E.nonNullable(E.int8)))
+        <> contramap(.[1], E.param(E.nonNullable(E.int8))),
+        D.singleRow(D.column(D.nonNullable(D.int8))),
+    )
+
+    @do
+    async def main() -> IO[Unit]:
+        connected = await Connection.acquire(Settings.connectionString("postgresql:///postgres"))
+        match connected:
+            case Left(err):
+                return print(toDetailedText(err))
+            case Right(connection):
+                # Right(3), or a Left with a UseError, which says all about what went wrong
+                print(await Connection.use(connection, Session.statement((1, 2), add)))
+                return Connection.release(connection)
+
+A Session is a monad of statements on one connection, and a Pipeline an
+applicative of statements that are sent together. Its modules are for
+importing qualified, as above:
+
+ * Connection (+ Settings), Session, Pipeline, Statement, Encoders, Decoders,
+   and Errors: hasql itself
+ * Transaction (+ Sessions): transactions that are tried again after conflicts
+   (hasql-transaction)
+ * Pool (+ Config, Observation): connections for many threads (hasql-pool)
+ * Notifications: LISTEN and NOTIFY (hasql-notifications)
+ * TH: statements whose types are written in their SQL, as in
+   "select name :: text from users where id = $1 :: int8" (hasql-th)
+ * Interpolate: statements with values in their SQL, whose results are made
+   by their types (hasql-interpolate)
+ * DynamicStatements.Snippet: statements put together from pieces
+   (hasql-dynamic-statements)
+ * Implicits.Encoders: types' usual encoders (hasql-implicits)
+"""

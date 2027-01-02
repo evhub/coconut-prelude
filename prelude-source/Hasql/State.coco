@@ -1,0 +1,284 @@
+"""
+Hasql.State: what a session works on, a connection and what it knows, and
+how statements are run on it, several at once if need be.
+
+These are plain functions, which are called in masked IO actions, as LibPQ's
+own are, and raise a UseProblem for what a session gives as a Left.
+"""
+
+import hashlib as _hashlib
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.Database.PostgreSQL.LibPQ import (
+    Binary,
+    Connection as _LibPQ,
+    Format,
+    Oid,
+    Param,
+    Result as _Answer, Text, _bind_and_run, _parse, _query_text,
+)
+from prelude.Database.PostgreSQL.LibPQ.Connection import LibPQError, packet, text
+from prelude.Hasql import Decoders, Encoders
+from prelude.Hasql.Decoders import StatementProblem, serverError
+from prelude.Hasql.Errors import (
+    ConnectionError_,
+    ConnectionUseError,
+    LocalConnectionError,
+    MissingTypesSessionError,
+    ScriptSessionError,
+    ServerConnectionError,
+    SessionError,
+    SessionUseError,
+    StatementSessionError,
+    UnexpectedRowCountStatementError,
+    UseError,
+)
+from prelude.Hasql.Internal import Resolver, TypeInfo, TypeName
+from prelude.Hasql.Statement import Statement, unpreparable
+
+
+class UseProblem(Exception):
+    """What ends a session, unless catchError catches it."""
+
+    def __init__(self, err: UseError) -> None:
+        super().__init__(err)
+        self.err = err  # NOQA (an exception's fields)
+
+
+def _in_session(err: SessionError) -> UseProblem = UseProblem(SessionUseError(err))
+
+
+def _lost(err: ConnectionError_) -> UseProblem = UseProblem(ConnectionUseError(err))
+
+
+#: a prepared statement is for these types of parameters
+type _Key = (str; T.Tuple[int, ...])
+
+
+class State:
+    """A connection, what it has prepared, and the types that it has asked about."""
+    __slots__ = ("conn", "prepares", "prepared", "types")
+
+    def __init__(self, conn: _LibPQ, prepares: bool) -> None:
+        self.conn = conn  # NOQA (a connection's state)
+        self.prepares = prepares  # NOQA (a connection's state)
+        self.prepared: frozenset[_Key] = frozenset()  # NOQA (a connection's state)
+        self.types: T.Mapping[TypeName, TypeInfo] = frozendict()  # NOQA (a connection's state)
+
+
+def _name(key: _Key) -> bytes:
+    """What a statement is called on the server: always the same, whoever prepares it."""
+    sql, oids = key
+    query = sql.encode()
+    numbers = (len(query).to_bytes(8, "big"), query, len(oids).to_bytes(8, "big"), *(
+        oid.to_bytes(4, "big") for oid in oids
+    ))
+    return b"hasql_" + _hashlib.sha256(b"".join(numbers)).hexdigest()[:57].encode()
+
+
+data _Query(
+    stmt: Statement[T.Any, T.Any],
+    params: T.Any,
+    key: _Key,
+    values: Param[],
+    prepares: bool,
+):
+    """A statement with its parameters, ready to be sent."""
+
+    def error(self, total: int, index: int, problem: T.Any) -> UseProblem = _in_session(
+        StatementSessionError(
+            total,
+            index,
+            self.stmt.sql,
+            [column.shown(self.params) for column in self.stmt.encoder.columns],
+            self.prepares,
+            problem,
+        )
+    )
+
+
+def _query(
+    state: State,
+    resolve: Resolver,
+    stmt: Statement[T.Any, T.Any],
+    params: T.Any,
+) -> _Query =
+    _Query(
+        stmt,
+        params,
+        (stmt.sql, tuple(column.tp.oid(resolve) for column in columns)),
+        [_value(column, resolve, params) for column in columns],
+        state.prepares and stmt.isPrepared,
+    ) where:
+        columns = stmt.encoder.columns
+
+
+def _value(column: T.Any, resolve: Resolver, params: T.Any) -> Param =
+    nothing if bs is None else Just((Oid(column.tp.oid(resolve)), bs, form)) where:
+        bs = column.encoder(resolve)(params)
+        form: Format = Text() if column.is_text else Binary()
+
+
+def run_statements(
+    state: State,
+    statements: (Statement[T.Any, T.Any]; T.Any)[],
+) -> T.List[T.Any]:
+    """Send statements with their parameters, all at once, for their results."""
+    resolve = _resolver(
+        state, frozenset().union(*(stmt.needs for stmt, _ in statements))
+    )
+    queries = [_query(state, resolve, stmt, params) for stmt, params in statements]
+    fresh = _fresh(state.prepared, queries)
+    answers, prepared = _asked(
+        state, () => state.conn.ask_each(_messages(queries, fresh) + packet(b"S", b""))
+    )
+    # (those that were prepared are, also if something failed after that)
+    parsed = [query for query, is_new in zip(queries, fresh) if is_new][:prepared]
+    state.prepared |= fs{query.key for query in parsed if query.prepares}  # NOQA (a connection's state)
+    if answers and answers[-1].failed:
+        _check_connection(state, answers[-1])
+        failed = queries[len(answers) - 1]
+        if answers[-1].diagnostics.get(b"C") == b"42P05":
+            # (someone else has prepared it on this connection)
+            state.prepared |= fs{failed.key}  # NOQA (a connection's state)
+    return [
+        _decoded(resolve, query, answer, len(queries), index)
+        for index, (query, answer) in enumerate(
+            zip(queries, _padded(answers, len(queries)))
+        )
+    ]
+
+
+def _padded(answers: T.List[_Answer], size: int) -> _Answer?$[] =
+    answers :: (None for _ in range(size - len(answers)))
+
+
+def _fresh(known: frozenset[_Key], queries: _Query[]) -> T.List[bool] =
+    """Which of them have to be parsed first: what isn't prepared, and what's only then prepared."""
+    [
+        not query.prepares or query.key not in before
+        for query, before in zip(
+            queries, scan((|), (fs{query.key} for query in queries), known)
+        )
+    ]
+
+
+def _messages(queries: _Query[], fresh: bool[]) -> bytes =
+    b"".join(
+        (_parse(name, query.stmt.sql, [*map(Oid, query.key[1])]) if is_new else b"")
+        + _bind_and_run(name, query.values, Binary(), b"")
+        for query, is_new in zip(queries, fresh)
+        for name in (_name(query.key) if query.prepares else b"",)
+    )
+
+
+def _decoded(
+    resolve: Resolver,
+    query: _Query,
+    answer: _Answer?,
+    total: int,
+    index: int,
+) -> T.Any:
+    if answer is None:
+        raise query.error(total, index, UnexpectedRowCountStatementError(1, 1, 0))
+    try:
+        return query.stmt.decoder.run(resolve, answer)
+    except StatementProblem as problem:
+        raise query.error(total, index, problem.err) from problem
+
+
+def _asked[A](state: State, ask: () -> A) -> A:
+    try:
+        return ask()
+    except LibPQError as err:
+        raise _lost(
+            ServerConnectionError(serverError(err.diagnostics)) if err.diagnostics
+            else LocalConnectionError(str(err))
+        ) from err
+
+
+def _check_connection(state: State, answer: _Answer) -> None:
+    """Whether the server closed the connection after an error."""
+    if state.conn.link is None:
+        raise _lost(ServerConnectionError(serverError(answer.diagnostics)))
+
+
+def run_script(state: State, sql: str) -> None:
+    """Run statements with semicolons between them, which have neither parameters nor results."""
+    answer = _asked(state, () => state.conn.ask(packet(b"Q", text(_query_text(sql)))))
+    if answer.failed:
+        _check_connection(state, answer)
+        raise _in_session(ScriptSessionError(sql, serverError(answer.diagnostics)))
+    if state.conn.copying is not None:
+        raise _lost(LocalConnectionError(
+            f"Unexpected result in script: Unexpected result status: {answer.status!r}"
+        ))
+
+
+# Types' numbers:
+
+
+_TYPES_SQL = """
+with
+  inputs as (
+    select * from unnest($1, $2) as x(schema_name, type_name)
+  )
+select null :: text, inputs.type_name, pg_type.oid :: int8, pg_type.typarray :: int8
+from inputs
+join pg_type on pg_type.oid = to_regtype(inputs.type_name)
+where inputs.schema_name is null
+union
+select inputs.schema_name, inputs.type_name, pg_type.oid :: int8, pg_type.typarray :: int8
+from inputs
+join pg_namespace on pg_namespace.nspname = inputs.schema_name
+join pg_type
+  on pg_type.typname = inputs.type_name
+  and pg_type.typnamespace = pg_namespace.oid
+where inputs.schema_name is not null
+"""
+
+
+def _texts(value: T.Any) -> Encoders.Params[T.Any] =
+    Encoders.param(Encoders.nonNullable(Encoders.foldableArray(value)))
+
+
+#: the numbers of types, from their schemas and names
+_select_types: Statement[T.Any, T.Any] = unpreparable(
+    _TYPES_SQL,
+    _texts(Encoders.nullable(Encoders.text)).__contramap__(.[0]).__mappend__(
+        _texts(Encoders.nonNullable(Encoders.text)).__contramap__(.[1])
+    ),
+    Decoders.rowList(reduce(
+        (row, value) => (
+            row.__fmap__(before => x => (*before, x)).__ap__(Decoders.column(value))
+        ),
+        [
+            Decoders.nullable(Decoders.text),
+            Decoders.nonNullable(Decoders.text),
+            Decoders.nonNullable(Decoders.int8),
+            Decoders.nonNullable(Decoders.int8),
+        ],
+        T.cast(T.Any, Decoders.Row.__pure__(())),
+    )),
+)
+
+
+def _resolver(state: State, needs: frozenset[TypeName]) -> Resolver:
+    missing = [*(needs - state.types.keys())]
+    if missing:
+        rows = run_statements(
+            state, [(_select_types, ([x for x, _ in missing], [x for _, x in missing]))]
+        )[0]
+        found = {
+            (schema, name): (oid, array_oid) for schema, name, oid, array_oid in rows
+        }
+        unknown = frozenset(missing) - found.keys()
+        if unknown:
+            raise _in_session(MissingTypesSessionError(unknown))
+        state.types = frozendict({**state.types, **found})  # NOQA (a connection's state)
+    types = state.types
+    return types.__getitem__
+
+
+__all__ = ["State", "UseProblem", "run_statements", "run_script"]

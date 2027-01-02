@@ -1,0 +1,510 @@
+"""
+Hasql.Encoders: how a statement's parameters are written.
+
+Params are put together with <>, each for a part of what the statement takes,
+which contramap says how to get:
+
+    data Person(name: str, age: Maybe[int])
+
+    person: Params[Person] = (
+        contramap(.name, param(nonNullable(text)))
+        <> contramap(.age, param(nullable(int4)))
+    )
+
+The first one is $1. A Value is how one type's values are written, and a
+parameter is either nonNullable, or takes a Maybe.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.show import show
+from prelude.base.types import Maybe, maybe, nothing
+from prelude.Data.Aeson import encode as _as_json
+from prelude.Data.Aeson.Types import Value as _JSON
+from prelude.Data.IP import AddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone
+from prelude.Data.UUID import UUID
+from prelude.Hasql.Internal import (
+    NonNullable, Nullable, NullableOrNot, Resolver, Typed, TypeInfo, TypeName,
+)
+from prelude.PostgreSQL.Binary import Encoding as _Binary
+from prelude.PostgreSQL.Binary.Range import AnyRange, Multirange
+
+
+type _Names = T.Tuple[TypeName, ...]
+
+
+data Value[A](
+    tp: Typed,
+    needs: _Names,
+    encoder: Resolver -> A -> bytes,
+    shown: A -> str,
+    is_text: _builtins.bool = False,
+):
+    """
+    data Value a
+    -- how values of one type are written, and shown in errors
+    """
+
+    def __contramap__[B](self, func: B -> A) -> Value[B] =
+        tp, needs, encoder, shown, is_text = self
+        Value(tp, needs, resolve => func ..> encoder(resolve), func ..> shown, is_text)
+
+
+def _primitive(
+    name: str,
+    encode: T.Any -> bytes,
+    is_text: _builtins.bool = False,
+) -> Value[T.Any] =
+    Value(Typed.known(name), (), const(encode), show, is_text)
+
+
+#: nonNullable :: encoder a -> NullableOrNot encoder a
+nonNullable = NonNullable
+
+#: nullable :: encoder a -> NullableOrNot encoder (Maybe a)
+nullable = Nullable
+
+
+# Parameters:
+
+
+data _Param[A](
+    tp: Typed,
+    needs: _Names,
+    encoder: Resolver -> A -> bytes?,
+    shown: A -> str,
+    is_text: _builtins.bool,
+):
+    """One parameter, whose bytes are None if it's NULL."""
+
+
+data Params[A](columns: T.Tuple[_Param[A], ...]):
+    """
+    data Params a
+    -- how all of a statement's parameters are made from one value; a Monoid,
+    --  Contravariant, and Divisible
+    """
+
+    def __mappend__(self, other: Params[A]) -> Params[A] = Params(
+        (*self.columns, *other.columns)
+    )
+
+    @staticmethod
+    def __mempty__() -> Params[T.Any] = Params(())
+
+    def __contramap__[B](self, func: B -> A) -> Params[B] = Params(tuple(
+        _Param(tp, needs, _after(func, encoder), func ..> shown, is_text)
+        for tp, needs, encoder, shown, is_text in self.columns
+    ))
+
+    @staticmethod
+    def __conquer__() -> Params[T.Any] = Params(())
+
+    def __divide__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+        other: Params[T.Any],
+    ) -> Params[T.Any] =
+        self.__contramap__(func ..> .[0]).__mappend__(other.__contramap__(func ..> .[1]))
+
+
+def _after[A, B, C](func: B -> A, encoder: Resolver -> A -> C) -> Resolver -> B -> C =
+    resolve => func ..> encoder(resolve)
+
+
+#: noParams :: Params ()
+noParams: Params[T.Any] = Params(())
+
+
+case def param[A]:
+    """
+    param :: NullableOrNot Value a -> Params a
+    """
+    type(column: NonNullable[Value[A]]) -> Params[A]
+    type(column: Nullable[Value[A]]) -> Params[Maybe[A]]
+    case(NonNullable(Value(tp, needs, encoder, shown, is_text))) = Params((
+        _Param(tp, needs, encoder, shown, is_text),
+    ))
+    case(Nullable(Value(tp, needs, encoder, shown, is_text))) = Params((_Param(
+        tp,
+        needs,
+        resolve => maybe$(None, encoder(resolve)),
+        maybe$("null", shown),
+        is_text,
+    ),))
+
+
+# Types:
+
+
+#: bool :: Value Bool
+\bool: Value[_builtins.bool] = _primitive("bool", _Binary.bool)
+#: int2 :: Value Int16
+int2: Value[int] = _primitive("int2", _Binary.int2_int16)
+#: int4 :: Value Int32
+int4: Value[int] = _primitive("int4", _Binary.int4_int32)
+#: int8 :: Value Int64
+int8: Value[int] = _primitive("int8", _Binary.int8_int64)
+#: float4 :: Value Float
+float4: Value[float] = _primitive("float4", _Binary.float4)
+#: float8 :: Value Double
+float8: Value[float] = _primitive("float8", _Binary.float8)
+#: numeric :: Value Scientific
+numeric: Value[Scientific] = _primitive("numeric", _Binary.numeric)
+#: char :: Value Char -- any character, as a text
+char: Value[str] = _primitive("text", _Binary.char_utf8)
+#: text :: Value Text
+text: Value[str] = _primitive("text", _Binary.text_strict)
+#: varchar :: Value Text
+varchar: Value[str] = _primitive("varchar", _Binary.text_strict)
+#: bpchar :: Value Text -- what SQL calls char(n)
+bpchar: Value[str] = _primitive("bpchar", _Binary.text_strict)
+#: bytea :: Value ByteString
+bytea: Value[bytes] = _primitive("bytea", _Binary.bytea_strict)
+#: date :: Value Day
+date: Value[Day] = _primitive("date", _Binary.date)
+#: timestamp :: Value LocalTime
+timestamp: Value[LocalTime] = _primitive("timestamp", _Binary.timestamp_int)
+#: timestamptz :: Value UTCTime
+timestamptz: Value[UTCTime] = _primitive("timestamptz", _Binary.timestamptz_int)
+#: time :: Value TimeOfDay
+time: Value[TimeOfDay] = _primitive("time", _Binary.time_int)
+#: timetz :: Value (TimeOfDay, TimeZone)
+timetz: Value[(TimeOfDay; TimeZone)] = _primitive("timetz", _Binary.timetz_int)
+#: interval :: Value DiffTime
+interval: Value[DiffTime] = _primitive("interval", _Binary.interval_int)
+#: uuid :: Value UUID
+uuid: Value[UUID] = _primitive("uuid", _Binary.uuid)
+#: inet :: Value IPRange
+inet: Value[AddrRange[T.Any]] = _primitive("inet", _Binary.inet)
+#: macaddr :: Value (Word8, Word8, Word8, Word8, Word8, Word8)
+macaddr: Value[int[]] = _primitive("macaddr", _Binary.macaddr)
+#: json :: Value Aeson.Value
+json: Value[_JSON] = _primitive("json", _as_json)
+#: jsonBytes :: Value ByteString -- of JSON that's already encoded
+jsonBytes: Value[bytes] = _primitive("json", _Binary.json_bytes)
+#: jsonLazyBytes :: Value L.ByteString
+jsonLazyBytes = jsonBytes
+#: jsonb :: Value Aeson.Value
+jsonb: Value[_JSON] = _primitive("jsonb", _Binary.jsonb_ast)
+#: jsonbBytes :: Value ByteString
+jsonbBytes: Value[bytes] = _primitive("jsonb", _Binary.jsonb_bytes)
+#: jsonbLazyBytes :: Value L.ByteString
+jsonbLazyBytes = jsonbBytes
+
+#: int4range :: Value (Range Int32)
+int4range: Value[AnyRange[int]] = _primitive("int4range", _Binary.int4range)
+#: int8range :: Value (Range Int64)
+int8range: Value[AnyRange[int]] = _primitive("int8range", _Binary.int8range)
+#: numrange :: Value (Range Scientific)
+numrange: Value[AnyRange[Scientific]] = _primitive("numrange", _Binary.numrange)
+#: tsrange :: Value (Range LocalTime)
+tsrange: Value[AnyRange[LocalTime]] = _primitive("tsrange", _Binary.tsrange_int)
+#: tstzrange :: Value (Range UTCTime)
+tstzrange: Value[AnyRange[UTCTime]] = _primitive("tstzrange", _Binary.tstzrange_int)
+#: daterange :: Value (Range Day)
+daterange: Value[AnyRange[Day]] = _primitive("daterange", _Binary.daterange)
+#: int4multirange :: Value (Multirange Int32)
+int4multirange: Value[Multirange[int]] = _primitive(
+    "int4multirange", _Binary.int4multirange
+)
+#: int8multirange :: Value (Multirange Int64)
+int8multirange: Value[Multirange[int]] = _primitive(
+    "int8multirange", _Binary.int8multirange
+)
+#: nummultirange :: Value (Multirange Scientific)
+nummultirange: Value[Multirange[Scientific]] = _primitive(
+    "nummultirange", _Binary.nummultirange
+)
+#: tsmultirange :: Value (Multirange LocalTime)
+tsmultirange: Value[Multirange[LocalTime]] = _primitive(
+    "tsmultirange", _Binary.tsmultirange_int
+)
+#: tstzmultirange :: Value (Multirange UTCTime)
+tstzmultirange: Value[Multirange[UTCTime]] = _primitive(
+    "tstzmultirange", _Binary.tstzmultirange_int
+)
+#: datemultirange :: Value (Multirange Day)
+datemultirange: Value[Multirange[Day]] = _primitive(
+    "datemultirange", _Binary.datemultirange
+)
+
+
+#: unknown :: Value ByteString
+#: -- something in PostgreSQL's text format, whose type is whatever fits
+unknown: Value[bytes] = _primitive("unknown", _Binary.bytea_strict, True)
+
+#: citext :: Value Text -- text without regard to case, of that extension
+citext: Value[str] = Value(
+    Typed(nothing, "citext", None),
+    ((nothing, "citext"),),
+    const(_Binary.text_strict),
+    show,
+)
+
+
+def enum[A](schema: Maybe[str], name: str, func: A -> str) -> Value[A] =
+    """
+    enum :: Maybe Text -> Text -> (a -> Text) -> Value a
+    -- a type made with "create type ... as enum", by its schema (Nothing for
+    --  the usual ones) and name, from the labels that func gives
+    """
+    Value(tp, tp.needs, const(func ..> .encode()), func) where:
+        tp = Typed(schema, name, None)
+
+
+def custom[A](
+    schema: Maybe[str],
+    name: str,
+    oids: Maybe[TypeInfo],
+    required: TypeName[],
+    encode: (Resolver, A) -> bytes,
+    render: A -> str,
+) -> Value[A] =
+    """
+    custom :: Maybe Text -> Text -> Maybe (Word32, Word32) -> [(Maybe Text, Text)]
+        -> (((Maybe Text, Text) -> (Word32, Word32)) -> a -> ByteString) -> (a -> Text) -> Value a
+    -- a type by its name, its numbers if they're known (its own, and that of
+    --  arrays of it), and the names of other types whose numbers encode asks for
+    """
+    Value(tp, (*required, *tp.needs), resolve => encode$(resolve), render) where:
+        tp = Typed(schema, name, maybe(None, ident, oids))
+
+
+#: hstore :: Foldable foldable => Value (foldable (Text, Maybe Text))
+#: -- a mapping of texts, or a list of pairs, of that extension
+hstore: Value[T.Any] = Value(
+    Typed(nothing, "hstore", None),
+    ((nothing, "hstore"),),
+    const(pairs => _Binary.hStore_foldable(_items(pairs))),
+    pairs => "hstore({})".format(", ".join(
+        f"({show(key)}, {maybe('NULL', show, value)})" for key, value in _items(pairs)
+    )),
+)
+
+
+def _items(pairs: T.Any) -> T.Any$[] =
+    pairs.items() if pairs `isinstance` T.Mapping else toList(pairs)
+
+
+# Arrays:
+
+
+data Array[A](
+    tp: Typed,
+    needs: _Names,
+    encoder: Resolver -> A -> _Binary.Array,
+    shown: A -> str,
+):
+    """
+    data Array a
+    -- how an array is written, made from an element by adding dimensions
+    """
+
+    def __contramap__[B](self, func: B -> A) -> Array[B] =
+        tp, needs, encoder, shown = self
+        Array(tp, needs, resolve => func ..> encoder(resolve), func ..> shown)
+
+
+case def element[A]:
+    """
+    element :: NullableOrNot Value a -> Array a
+    """
+    type(value: NonNullable[Value[A]]) -> Array[A]
+    type(value: Nullable[Value[A]]) -> Array[Maybe[A]]
+    case(NonNullable(Value(tp, needs, encoder, shown, _))) = Array(
+        tp, needs, resolve => encoder(resolve) ..> _Binary.encodingArray, shown
+    )
+    case(Nullable(Value(tp, needs, encoder, shown, _))) = Array(
+        tp,
+        needs,
+        resolve => maybe$(_Binary.nullArray, encoder(resolve) ..> _Binary.encodingArray),
+        maybe$("null", shown),
+    )
+
+
+def dimension[A](inner: Array[A]) -> Array[A$[]] =
+    """
+    dimension :: (forall a. (a -> b -> a) -> a -> c -> a) -> Array b -> Array c
+    -- an array of those, from anything Foldable
+    """
+    tp, needs, encoder, shown = inner
+    Array(
+        tp._replace(dimensions=tp.dimensions + 1),
+        needs,
+        resolve => _Binary.dimensionArray$(encoder(resolve)),
+        xs => f"[{', '.join(shown(x) for x in toList(xs))}]",
+    )
+
+
+def array[A](contents: Array[A]) -> Value[A] =
+    """
+    array :: Array a -> Value a
+
+        matrix = array(dimension(dimension(element(nonNullable(float8)))))
+    """
+    tp, needs, encoder, shown = contents
+    Value(
+        tp,
+        needs,
+        resolve => encoder(resolve) ..> _Binary.array$(tp.element_oid(resolve)),
+        shown,
+    )
+
+
+def foldableArray(value: NullableOrNot[Value[T.Any]]) -> Value[T.Any] =
+    """
+    foldableArray :: Foldable foldable => NullableOrNot Value element -> Value (foldable element)
+    -- an array of one dimension
+    """
+    array(dimension(element(value)))
+
+
+# Composite types:
+
+
+data Composite[A](
+    needs: _Names,
+    encoder: Resolver -> A -> _Binary.Composite,
+    shown: A -> str[],
+):
+    """
+    data Composite a
+    -- how the fields of a composite type are written, put together as Params are
+    """
+
+    def __mappend__(self, other: Composite[A]) -> Composite[A] =
+        needs, encoder, shown = self
+        Composite(
+            (*needs, *other.needs),
+            resolve => _both_fields$(encoder(resolve), other.encoder(resolve)),
+            x => [*shown(x), *other.shown(x)],
+        )
+
+    @staticmethod
+    def __mempty__() -> Composite[T.Any] =
+        Composite((), const(const(_Binary.Composite(0, b""))), const([]))
+
+    def __contramap__[B](self, func: B -> A) -> Composite[B] =
+        needs, encoder, shown = self
+        Composite(needs, resolve => func ..> encoder(resolve), func ..> shown)
+
+    @staticmethod
+    def __conquer__() -> Composite[T.Any] = Composite.__mempty__()
+
+    def __divide__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+        other: Composite[T.Any],
+    ) -> Composite[T.Any] =
+        self.__contramap__(func ..> .[0]).__mappend__(other.__contramap__(func ..> .[1]))
+
+
+def _both_fields[A](
+    first: A -> _Binary.Composite,
+    second: A -> _Binary.Composite,
+    x: A,
+) -> _Binary.Composite = first(x).__mappend__(second(x))
+
+
+case def field[A]:
+    """
+    field :: NullableOrNot Value a -> Composite a
+    """
+    type(value: NonNullable[Value[A]]) -> Composite[A]
+    type(value: Nullable[Value[A]]) -> Composite[Maybe[A]]
+    case(NonNullable(Value(tp, needs, encoder, shown, _))) = Composite(
+        needs,
+        resolve => encoder(resolve) ..> _Binary.field$(tp.oid(resolve)),
+        x => [shown(x)],
+    )
+    case(Nullable(Value(tp, needs, encoder, shown, _))) = Composite(
+        needs,
+        resolve => maybe$(
+            _Binary.nullField(tp.oid(resolve)),
+            encoder(resolve) ..> _Binary.field$(tp.oid(resolve)),
+        ),
+        x => [maybe("NULL", shown, x)],
+    )
+
+
+def composite[A](schema: Maybe[str], name: str, fields: Composite[A]) -> Value[A] =
+    """
+    composite :: Maybe Text -> Text -> Composite a -> Value a
+    -- a type made with "create type ... as (...)", or a table's rows
+    """
+    Value(
+        tp,
+        (*fields.needs, *tp.needs),
+        resolve => fields.encoder(resolve) ..> _Binary.composite,
+        x => f"ROW ({', '.join(fields.shown(x))})",
+    ) where:
+        tp = Typed(schema, name, None)
+
+
+__all__ = [
+    "array",
+    "Array",
+    "bool",
+    "bpchar",
+    "bytea",
+    "char",
+    "citext",
+    "composite",
+    "Composite",
+    "custom",
+    "date",
+    "datemultirange",
+    "daterange",
+    "dimension",
+    "element",
+    "enum",
+    "field",
+    "float4",
+    "float8",
+    "foldableArray",
+    "hstore",
+    "inet",
+    "int2",
+    "int4",
+    "int4multirange",
+    "int4range",
+    "int8",
+    "int8multirange",
+    "int8range",
+    "interval",
+    "json",
+    "jsonb",
+    "jsonbBytes",
+    "jsonbLazyBytes",
+    "jsonBytes",
+    "jsonLazyBytes",
+    "macaddr",
+    "nonNullable",
+    "noParams",
+    "nullable",
+    "numeric",
+    "nummultirange",
+    "numrange",
+    "param",
+    "Params",
+    "text",
+    "time",
+    "timestamp",
+    "timestamptz",
+    "timetz",
+    "tsmultirange",
+    "tsrange",
+    "tstzmultirange",
+    "tstzrange",
+    "unknown",
+    "uuid",
+    "Value",
+    "varchar",
+]

@@ -1,0 +1,98 @@
+"""
+Language.LSP.Protocol.Message.Method: what a method is: its name, who sends
+it, and the types of its parameters and its result.
+"""
+
+import typing as T
+from enum import Enum
+
+from prelude.Data.Aeson import Value
+
+
+class Direction(Enum):
+    """
+    data MessageDirection = ClientToServer | ServerToClient
+    -- or Both, where Haskell has a method that's polymorphic
+    """
+
+    ClientToServer = "clientToServer"
+    ServerToClient = "serverToClient"
+    Both = "both"
+
+
+def methodConstructor(method: str) -> str =
+    """The name of a method in this package, such as SMethod_TextDocumentHover."""
+    "SMethod_" + "".join(
+        part[:1].upper() + part[1:] for part in method.removeprefix("$/").split("/")
+    )
+
+
+data Request[P, R](
+    method: str,
+    direction: Direction,
+    paramsType: T.Any,
+    resultType: T.Any,
+    registrationOptions: T.Any = None,
+    registrationMethod: str? = None,
+    errorData: T.Any = Value,
+):
+    """
+    SMethod (m :: Method f Request)
+    -- a method whose sender waits for a result, an R; its parameters are a P
+    """
+
+    def __repr__(self) -> str = methodConstructor(self.method)
+
+
+data Notification[P](
+    method: str,
+    direction: Direction,
+    paramsType: T.Any,
+    registrationOptions: T.Any = None,
+    registrationMethod: str? = None,
+):
+    """
+    SMethod (m :: Method f Notification)
+    """
+
+    def __repr__(self) -> str = methodConstructor(self.method)
+
+
+data CustomMethod(method: str):
+    """
+    SMethod_CustomMethod :: KnownSymbol s => Proxy s -> SMethod (Method_CustomMethod s)
+    -- a method that isn't the protocol's, a request or a notification, whose
+    --  parameters and result are any JSON
+    """
+
+    direction = Direction.Both
+    paramsType = Value
+    resultType = Value
+    registrationOptions = None
+    registrationMethod = None
+    errorData = Value
+
+
+SMethod_CustomMethod = CustomMethod
+
+type Method = Request[T.Any, T.Any] | Notification[T.Any] | CustomMethod
+
+
+def isOptionalMethod(m: Method) -> bool =
+    """
+    isOptionalMethod :: SomeMethod -> Bool
+    -- whether whoever gets it can ignore it
+    """
+    m.method.startswith("$/")
+
+
+__all__ = [
+    "CustomMethod",
+    "Direction",
+    "isOptionalMethod",
+    "Method",
+    "methodConstructor",
+    "Notification",
+    "Request",
+    "SMethod_CustomMethod",
+]

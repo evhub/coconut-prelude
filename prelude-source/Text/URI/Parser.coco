@@ -1,0 +1,402 @@
+"""
+Text.URI.Parser: URIs with Text.Megaparsec, from text or bytes, by one grammar, which
+RFC 3986 has.
+"""
+
+import re as _re
+import typing as T
+from urllib.parse import unquote_to_bytes as _unquote
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator *>, operator <*
+from prelude.base.types import either, Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Data.Bifunctor import first
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Maybe import fromJust, isJust
+from prelude.Text.Megaparsec import (
+    choice, eof, failure, getOffset, label, lookAhead, many, match_, notFollowedBy,
+    option, optional, parseError, Parsec, runParser, satisfy, sepBy1, setOffset,
+    takeWhile1P, takeWhileP, try_, unexpected,
+)
+from prelude.Text.Megaparsec.Byte import (
+    char as byteChar, hexDigitChar as byteHexDigit, string as byteString,
+)
+from prelude.Text.Megaparsec.Byte.Lexer import decimal as byteDecimal
+from prelude.Text.Megaparsec.Char import char as textChar, hexDigitChar, string
+from prelude.Text.Megaparsec.Char.Lexer import decimal
+from prelude.Text.Megaparsec.Error import Label, Tokens, TrivialError
+from prelude.Text.URI.Escaping import DELIMITERS, UNRESERVED
+from prelude.Text.URI.Types import (
+    AnyQueryParam, Authority, Fragment, Host, isHostName, ParseException,
+    ParseExceptionBs, parsedRText, Password, PathPiece, QueryFlag, QueryKey,
+    QueryParam, QueryValue, RText, RTextLabel, Scheme, unRText, URI, UserInfo, Username,
+)
+
+
+data _Input(
+    char: int -> Parsec[T.Any],
+    string: str -> Parsec[T.Any],
+    hexDigit: Parsec[T.Any],
+    decimal: Parsec[int],
+    code: T.Any -> int,
+    encode: T.Any -> bytes,
+    tokens: str -> T.Any,
+):
+    """What's different between parsing text and bytes."""
+
+
+_TEXT = _Input(
+    chr ..> textChar, string, hexDigitChar, decimal, ord, .encode("utf-8"), ident
+)
+_BYTES = _Input(
+    byteChar,
+    .encode("ascii") ..> byteString,
+    byteHexDigit,
+    byteDecimal,
+    ident,
+    ident,
+    .encode("ascii"),
+)
+
+_LETTERS: T.FrozenSet[int] = frozenset(
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+)
+_LETTERS_AND_DIGITS: T.FrozenSet[int] = _LETTERS | set(b"0123456789")
+
+#: what can be in the first piece of a path without a scheme, a user's name and
+#: password, and an address in brackets (before anything is decoded)
+_SEGMENT: T.FrozenSet[int] = UNRESERVED | DELIMITERS | set(b"@%")
+_USER: T.FrozenSet[int] = UNRESERVED | DELIMITERS | set(b":%")
+_ADDRESS: T.FrozenSet[int] = UNRESERVED | DELIMITERS | set(b":")
+
+_MAX_PORT = 2**64 - 1
+
+
+def _hex_byte(high: int, low: int) -> int = int(chr(high) + chr(low), 16)
+
+
+def _grammar(inp: _Input) -> Parsec[URI]:
+    """A URI, whose characters are all parsed as the numbers of bytes."""
+
+    def one_of(name: str, allowed: T.FrozenSet[int]) -> Parsec[int] =
+        label(name, satisfy(tok => inp.code(tok) in allowed)).__fmap__(inp.code)
+
+    def char(x: str) -> Parsec[int] = inp.char(ord(x)).__fmap__(inp.code)
+
+    def among(allowed: T.FrozenSet[int]) -> T.Any -> bool = (
+        tok => inp.code(tok) in allowed
+    )
+
+    @do
+    async def text(
+        part: RTextLabel,
+        name: str,
+        p: Parsec[int[]],
+        decoded: int? = None,
+    ) -> Parsec[T.Any]:
+        """Some part of the URI, from its bytes, which have to be UTF-8."""
+        start = await getOffset
+        toks, codes = await match_(p)
+        found = safe_call(bytes(codes).decode, "utf-8")
+        if found.result is None:
+            return parseError(TrivialError(
+                start,
+                Just(Tokens(toks)),
+                fs{Label(name + " that can be decoded as UTF-8")},
+            ))
+        spelling = None if len(toks) == len(codes) else inp.encode(toks)
+        return maybe(
+            failure(nothing, ()),
+            pure,
+            parsedRText(part, decoded, spelling, found.result),
+        )
+
+    hex_digit = inp.hexDigit.__fmap__(inp.code)
+    percent = char("%") *> liftA2(_hex_byte, hex_digit, hex_digit)
+    unreserved = one_of("unreserved character", UNRESERVED)
+    delimiter = one_of("sub-delimiter", DELIMITERS)
+    in_path = choice([unreserved, percent, delimiter, char(":"), char("@")])
+    in_query = choice([
+        unreserved,
+        percent,
+        char("+").__fmap__(const(ord(" "))),
+        one_of("sub-delimiter", DELIMITERS - set(b"+&=")),
+        char(":"),
+        char("@"),
+        char("/"),
+        char("?"),
+    ])
+
+    @do
+    async def scheme_name() -> Parsec[int[]]:
+        start = await one_of("ASCII alpha character", _LETTERS)
+        rest = await many(choice([
+            one_of("ASCII alpha-numeric character", _LETTERS_AND_DIGITS),
+            char("+"),
+            char("-"),
+            char("."),
+        ]))
+        return pure([start, *rest])
+
+    @do
+    async def address() -> Parsec[int[]]:
+        """An address in brackets."""
+        start = await getOffset
+        toks, _ = await match_(
+            char("[") *> takeWhile1P(nothing, among(_ADDRESS)) *> char("]")
+        )
+        codes = [inp.code(tok) for tok in toks]
+        if isHostName(bytes(codes).decode("ascii")):
+            return pure(codes)
+        await setOffset(start + 1)
+        return failure(Just(Tokens(toks[1:-1])), [Label("valid IPv6 address")])
+
+    @do
+    async def host_name() -> Parsec[int[]]:
+        parts = await sepBy1(many(choice([percent, unreserved, delimiter])), char("."))
+        return pure([*parts[0], *(x for part in parts[1:] for x in (ord("."), *part))])
+
+    @do
+    async def user_info() -> Parsec[UserInfo]:
+        await label("username", try_(lookAhead(
+            takeWhileP(nothing, among(_USER)) *> char("@")
+        )))
+        username = await text(Username(), "username", label(
+            "username", many(choice([unreserved, percent, delimiter]))
+        ))
+        password = await optional(char(":") *> text(Password(), "password", many(
+            choice([unreserved, percent, delimiter, char(":")])
+        )))
+        await char("@")
+        return pure(UserInfo(username, password))
+
+    @do
+    async def port() -> Parsec[int]:
+        start = await getOffset
+        toks, number = await match_(inp.decimal)
+        if number <= _MAX_PORT:
+            return pure(number)
+        await setOffset(start)
+        return failure(
+            Just(Tokens(toks)), [Label(f"port number from 0 to {_MAX_PORT}")]
+        )
+
+    @do
+    async def authority() -> Parsec[Authority]:
+        await inp.string("//")
+        user = await optional(user_info())
+        host = await text(Host(), "host", choice([try_(address()), host_name()]))
+        number = await optional(char(":") *> optional(port()))
+        return pure(Authority(user, host, maybe(nothing, ident, number)))
+
+    def piece(decoded: int? = None) -> Parsec[RText[PathPiece]] =
+        text(PathPiece(), "path piece", label("path piece", many(in_path)), decoded)
+
+    @do
+    async def path(
+        has_scheme: bool,
+        has_authority: bool,
+    ) -> Parsec[(bool; RText[PathPiece][])]:
+        """Whether the path starts with a slash, and the pieces after that."""
+        two = await lookAhead(option(False, inp.string("//").__fmap__(const(True))))
+        if two and not has_authority:
+            await unexpected(Tokens(inp.tokens("//")))
+        slash = await option(False, char("/").__fmap__(const(True)))
+        relative = not (has_scheme or has_authority or slash)
+        if relative:
+            await lookAhead(
+                takeWhileP(nothing, among(_SEGMENT)) *> notFollowedBy(char(":"))
+            )
+        if has_authority and not slash:
+            return pure((False, ()))
+        begin = await piece(ord(":") if relative else None)
+        rest = await many(char("/") *> piece())
+        found = (begin, *rest)
+        return pure((slash, found if slash or any(map(unRText, found)) else ()))
+
+    @do
+    async def param() -> Parsec[AnyQueryParam]:
+        key = await text(QueryKey(), "query key", many(in_query))
+        value = await optional(char("=") *> text(
+            QueryValue(), "query value", many(choice([in_query, char("=")]))
+        ))
+        return pure(maybe(QueryFlag(key), x => QueryParam(key, x), value))
+
+    fragment = char("#") *> text(Fragment(), "fragment", many(
+        label("fragment character", choice([in_path, char("/"), char("?")]))
+    ))
+    query = char("?") *> sepBy1(label("query parameter", param()), char("&"))
+
+    @do
+    async def uri() -> Parsec[URI]:
+        scheme = await optional(
+            try_(text(Scheme(), "scheme", scheme_name()) <* char(":"))
+        )
+        found = await optional(authority())
+        absolute, parts = await path(isJust(scheme), isJust(found))
+        params = await option((), query)
+        last = await optional(fragment)
+        return pure(URI(
+            scheme, maybe(Left(absolute), Right, found), parts, tuple(params), last
+        ))
+
+    return uri()
+
+
+#: parser :: MonadParsec e Text m => m URI
+#: -- a URI in other text, which goes on for as long as it can
+parser: Parsec[URI] = _grammar(_TEXT)
+
+#: parserBs :: MonadParsec e ByteString m => m URI
+parserBs: Parsec[URI] = _grammar(_BYTES)
+
+
+# Most URIs are right, and a regular expression finds their parts much faster. It only
+# answers for those: the grammar says what's wrong with the others.
+
+_CHARACTER = r"[A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2}"
+_URI = _re.compile(rf"""
+    (?: ([A-Za-z][A-Za-z0-9+.-]*) : )?
+    (?: (//)
+        (?: ((?:{_CHARACTER})*) (?: : ((?:{_CHARACTER}|:)*) )? @ )?
+        ((?:{_CHARACTER})* | \[[^]\[/?\#@]*\])
+        (?: : ([0-9]*) )?
+        (?= [/?\#] | \Z )
+    )?
+    ((?:{_CHARACTER}|[:@/])*)
+    (?: \? ((?:{_CHARACTER}|[:@/?])*) )?
+    (?: \# ((?:{_CHARACTER}|[:@/?])*) )?
+""", _re.VERBOSE)
+
+
+def _quickly(text: str) -> URI?:
+    """A URI from text, or None if there's something wrong with it, or might be."""
+    found = _URI.fullmatch(text)
+    if found is None:
+        return None
+    scheme, slashes, user, password, host, port, path, query, fragment = found.groups()
+    first_piece = path.split("/", 1)[0]
+    relative = scheme is None and slashes is None and not path.startswith("/")
+    if slashes is None and path.startswith("//") or relative and ":" in first_piece:
+        return None
+    return safe_call(
+        _from_parts, scheme, slashes, user, password, host, port, path, query, fragment
+    ).result
+
+
+def _from_parts(
+    scheme: str?,
+    slashes: str?,
+    user: str?,
+    password: str?,
+    host: str,
+    port: str?,
+    path: str,
+    query: str?,
+    fragment: str?,
+) -> URI:
+    """A URI from its parts. This raises an exception if one of them isn't allowed."""
+    authority = None if slashes is None else Authority(
+        nothing if user is None else Just(
+            UserInfo(_part(Username(), user), _maybe_part(Password(), password))
+        ),
+        _part(Host(), host),
+        Just(_port(port)) if port else nothing,
+    )
+    absolute = path.startswith("/")
+    first_piece, *rest = (path[1:] if absolute else path).split("/")
+    relative = scheme is None and slashes is None and not absolute
+    pieces = (
+        _part(PathPiece(), first_piece, ord(":") if relative else None),
+        *map(_part$(PathPiece()), rest),
+    )
+    return URI(
+        _maybe_part(Scheme(), scheme),
+        Left(absolute) if authority is None else Right(authority),
+        pieces if path else (),
+        [] if query is None else map(_param, query.split("&")),
+        _maybe_part(Fragment(), fragment),
+    )
+
+
+def _port(digits: str) -> int:
+    number = int(digits)
+    assert number <= _MAX_PORT, number
+    return number
+
+
+def _maybe_part(part: RTextLabel, spelling: str?) -> Maybe[RText[T.Any]] =
+    nothing if spelling is None else Just(_part(part, spelling))
+
+
+def _part(
+    part: RTextLabel,
+    spelling: str,
+    decoded: int? = None,
+    spaced: str? = None,
+) -> RText[T.Any]:
+    """Some part of a URI, whose spaces might have been plus signs."""
+    plain = spelling if spaced is None else spaced
+    return fromJust(
+        parsedRText(
+            part, decoded, spelling.encode("ascii"), _unquote(plain).decode("utf-8")
+        )
+        if "%" in spelling
+        else parsedRText(part, decoded, None, plain)
+    )
+
+
+def _param(param: str) -> AnyQueryParam:
+    key, equals, value = param.partition("=")
+    known = _part(QueryKey(), key, spaced=key.replace("+", " "))
+    return (
+        QueryParam(known, _part(QueryValue(), value, spaced=value.replace("+", " ")))
+        if equals
+        else QueryFlag(known)
+    )
+
+
+def parseURI(text: str) -> Either[ParseException, URI]:
+    """All of a text as a URI, or why it isn't one."""
+    found = _quickly(text)
+    return (
+        first(ParseException, runParser(parser <* eof, "", text))
+        if found is None
+        else Right(found)
+    )
+
+
+def parseURIBs(text: bytes) -> Either[ParseException, URI]:
+    """All of some bytes as a URI, or why they aren't one."""
+    found = _quickly(text.decode("ascii")) if text.isascii() else None
+    return (
+        first(ParseExceptionBs, runParser(parserBs <* eof, "", text))
+        if found is None
+        else Right(found)
+    )
+
+
+def mkURI(text: str) -> T.Any =
+    """
+    mkURI :: MonadThrow m => Text -> m URI
+    -- throws a ParseException, which says what's wrong with the text
+    """
+    either(throwM, pure, parseURI(text))
+
+
+def mkURIBs(text: bytes) -> T.Any =
+    """
+    mkURIBs :: MonadThrow m => ByteString -> m URI
+    """
+    either(throwM, pure, parseURIBs(text))
+
+
+__all__ = [
+    "mkURI",
+    "mkURIBs",
+    "parser",
+    "parserBs",
+    "parseURI",
+    "parseURIBs",
+]

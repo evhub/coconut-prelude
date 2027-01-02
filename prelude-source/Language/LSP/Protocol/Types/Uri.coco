@@ -1,0 +1,234 @@
+"""
+Language.LSP.Protocol.Types.Uri: the names of documents, and the files that
+they are.
+"""
+
+import re
+import sys
+
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <$>
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Maybe, Nothing, Right, nothing
+from prelude.Data.Aeson import String, Value, withText
+from prelude.Network.URI import (
+    URI,
+    URIAuth,
+    escapeURIString,
+    isUnescapedInURI,
+    isUnreserved,
+    parseURI,
+    unEscapeString,
+)
+from prelude.System.FilePath import normalise
+
+
+@deriving(Ord, Read)
+data Uri(getUri: str):
+    """
+    newtype Uri = Uri {getUri :: Text}
+    """
+
+    def __toJSON__(self) -> Value = String(self.getUri)
+
+    def __toJSONKey__(self) -> str = self.getUri
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, Uri] = withText("Uri", Uri ..> Right, v)
+
+    @staticmethod
+    def __fromJSONKey__(key: str) -> Uri = Uri(key)
+
+
+@deriving(Ord, Read)
+data NormalizedUri(getNormalizedUri: str):
+    """
+    data NormalizedUri
+    -- a URI that's always written in the same way, so that it can be a key
+    """
+
+
+@deriving(Ord)
+data NormalizedFilePath(uri: NormalizedUri, path: str):
+    """
+    data NormalizedFilePath
+    -- a file's path after normalise, with its URI
+    """
+
+    def __show__(self) -> str = f"NormalizedFilePath {show(self.path)}"
+
+
+_FILE = "file:"
+_WINDOWS = "mingw32"
+_OS = _WINDOWS if sys.platform == "win32" else "posix"
+
+
+def _unescaped_in_path(systemOS: str, c: str) -> bool =
+    isUnreserved(c) or c in (":\\/" if systemOS == _WINDOWS else "/")
+
+
+def filePathToUri(path: str) -> Uri =
+    """
+    filePathToUri :: FilePath -> Uri
+    """
+    platformAwareFilePathToUri(_OS, normalise(path))
+
+
+def uriToFilePath(uri: Uri) -> Maybe[str] =
+    """
+    uriToFilePath :: Uri -> Maybe FilePath
+    -- Nothing if it isn't the URI of a file
+    """
+    platformAwareUriToFilePath(_OS, uri)
+
+
+def platformAwareFilePathToUri(systemOS: str, path: str) -> Uri =
+    """
+    platformAwareFilePathToUri :: SystemOS -> FilePath -> Uri
+    -- for "mingw32", which is Windows, or any other system
+    """
+    Uri(_FILE + "//" + _uri_path(systemOS, path))
+
+
+case def _uri_path:
+    type(systemOS: str, path: str) -> str
+    case(==(_WINDOWS), path) = (
+        "/"
+        + drive.replace("\\", "/")
+        + _escaped_path(_WINDOWS, re.split(r"[\\/]+", rest))
+    ) where:
+        drive, rest = _split_drive(path)
+    case(systemOS, path) =
+        ("/" if path.startswith("/") else "") + _escaped_path(
+            systemOS, re.split("/+", path.lstrip("/"))
+        )
+
+
+def _escaped_path(systemOS: str, segments: str[]) -> str =
+    "/".join(
+        escapeURIString(_unescaped_in_path$(systemOS), segment) for segment in segments
+    )
+
+
+def _split_drive(path: str) -> (str; str) =
+    """A path of Windows, as its drive, with one slash, and the rest."""
+    (
+        (found[1] + ("\\" if found[2] else ""), path[found.end() :])
+        if found is not None
+        else ("", path)
+    ) where:
+        found = re.match(r"([A-Za-z]:)([\\/]*)", path)
+
+
+def platformAwareUriToFilePath(systemOS: str, uri: Uri) -> Maybe[str] =
+    """
+    platformAwareUriToFilePath :: SystemOS -> Uri -> Maybe FilePath
+    """
+    _file_path(systemOS, parseURI(uri.getUri))
+
+
+case def _file_path:
+    type(systemOS: str, uri: Maybe[URI]) -> Maybe[str]
+    case(systemOS, Just(URI(==(_FILE), authority, path, _, _))) =
+        Just(
+            _authority(authority) + _from_uri_path(systemOS, unEscapeString(path))
+        )
+    case(_, _) = nothing
+
+
+case def _authority:
+    type(authority: Maybe[URIAuth]) -> str
+    case(Just(URIAuth(_, name, _))) = name
+    case(Nothing()) = ""
+
+
+case def _from_uri_path:
+    type(systemOS: str, path: str) -> str
+    case(==(_WINDOWS), path if len(path) > 1) =
+        drive + "\\".join(re.split(r"[\\/]+", rest)) where:
+            drive, rest = _split_drive(path[1:])
+    case(_, path) = path
+
+
+def toNormalizedUri(uri: Uri) -> NormalizedUri =
+    """
+    toNormalizedUri :: Uri -> NormalizedUri
+    """
+    NormalizedUri(_normalized(_named_again(uri, uriToFilePath(uri)).getUri))
+
+
+case def _named_again:
+    type(uri: Uri, path: Maybe[str]) -> Uri
+    case(_, Just(path)) = filePathToUri(path)
+    case(uri, Nothing()) = uri
+
+
+def _normalized(uri: str) -> str = (
+    prefix
+    + escapeURIString(
+        _unescaped_in_path$(_OS),
+        unEscapeString(uri[len(prefix) :]),
+    )
+    if uri.startswith(prefix)
+    else escapeURIString(isUnescapedInURI, unEscapeString(uri))
+) where:
+    prefix = _FILE + "//"
+
+
+def fromNormalizedUri(uri: NormalizedUri) -> Uri =
+    """
+    fromNormalizedUri :: NormalizedUri -> Uri
+    """
+    Uri(uri.getNormalizedUri)
+
+
+def toNormalizedFilePath(path: str) -> NormalizedFilePath =
+    """
+    toNormalizedFilePath :: FilePath -> NormalizedFilePath
+    """
+    NormalizedFilePath(NormalizedUri(filePathToUri(path).getUri), normalise(path))
+
+
+def fromNormalizedFilePath(path: NormalizedFilePath) -> str =
+    """
+    fromNormalizedFilePath :: NormalizedFilePath -> FilePath
+    """
+    path.path
+
+
+def normalizedFilePathToUri(path: NormalizedFilePath) -> NormalizedUri =
+    """
+    normalizedFilePathToUri :: NormalizedFilePath -> NormalizedUri
+    """
+    path.uri
+
+
+def uriToNormalizedFilePath(uri: NormalizedUri) -> Maybe[NormalizedFilePath] =
+    """
+    uriToNormalizedFilePath :: NormalizedUri -> Maybe NormalizedFilePath
+    """
+    NormalizedFilePath$(uri) <$> uriToFilePath(fromNormalizedUri(uri))
+
+
+emptyNormalizedUri = NormalizedUri("file://")
+emptyNormalizedFilePath = NormalizedFilePath(emptyNormalizedUri, "")
+
+
+__all__ = [
+    "emptyNormalizedFilePath",
+    "emptyNormalizedUri",
+    "filePathToUri",
+    "fromNormalizedFilePath",
+    "fromNormalizedUri",
+    "NormalizedFilePath",
+    "normalizedFilePathToUri",
+    "NormalizedUri",
+    "platformAwareFilePathToUri",
+    "platformAwareUriToFilePath",
+    "toNormalizedFilePath",
+    "toNormalizedUri",
+    "Uri",
+    "uriToFilePath",
+    "uriToNormalizedFilePath",
+]

@@ -1,0 +1,36 @@
+"""
+Language.LSP.Protocol.Types.Progress: prisms for the three kinds of reports of
+progress, which are sent as any JSON.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Lens.Prism import prism
+from prelude.Data.Aeson import Value
+from prelude.Language.LSP.Protocol.Types.Common import encoded, parsed
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    WorkDoneProgressBegin,
+    WorkDoneProgressEnd,
+    WorkDoneProgressReport,
+)
+
+
+def _json(tp: T.Any) -> T.Any =
+    prism(encoded, _or_itself$(tp))
+
+
+def _or_itself(tp: T.Any, v: Value) -> Either[Value, T.Any] =
+    either(const(Left(v)), Right, parsed(tp, v))
+
+
+workDoneProgressBegin = _json(WorkDoneProgressBegin)
+workDoneProgressReport = _json(WorkDoneProgressReport)
+workDoneProgressEnd = _json(WorkDoneProgressEnd)
+
+
+__all__ = [
+    "workDoneProgressBegin",
+    "workDoneProgressEnd",
+    "workDoneProgressReport",
+]

@@ -1,0 +1,172 @@
+"""Graphics.Vega.VegaLite.Geometry: shapes on a map, and how to draw a globe on paper."""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, PropertySpec, VLData, VLProjection, labelled,
+    named, orTrue, properties, several
+)
+from prelude.Graphics.Vega.VegaLite.Data import DataValue
+from prelude.Graphics.Vega.VegaLite.Input import Data
+__all__ = []
+
+
+_PROJECTION = fd{
+    "ConicEqualArea": "conicEqualarea",
+    "Custom": ident,
+}
+
+
+union AnyProjection from Label:
+    """A projection of the globe. Custom has the name of one from elsewhere."""
+    data Albers()
+    data AlbersUsa()
+    data AzimuthalEqualArea()
+    data AzimuthalEquidistant()
+    data ConicConformal()
+    data ConicEqualArea()
+    data ConicEquidistant()
+    data Custom(x: str)
+    data EqualEarth()
+    data Equirectangular()
+    data Gnomonic()
+    data Identity()
+    data Mercator()
+    data NaturalEarth1()
+    data Orthographic()
+    data Stereographic()
+    data TransverseMercator()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", None, _PROJECTION)
+
+
+union ClipRect:
+    """The part of a map that's shown, in pixels."""
+    data NoClip()
+    data LTRB(left: float, top: float, right: float, bottom: float)
+
+
+_PROJECTION_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "ClipExtent": (rect => None if rect == NoClip() else [*rect]),
+    "Center": several,
+    "Translate": several,
+    "Rotate": several,
+}
+
+
+union ProjectionProperty from Property:
+    """How a globe is drawn."""
+    data PrType(x: AnyProjection)
+    data PrClipAngle(x: Maybe[float])
+    data PrClipExtent(x: ClipRect)
+    data PrCenter(longitude: float, latitude: float)
+    data PrScale(x: float)
+    data PrTranslate(x: float, y: float)
+    data PrRotate(yaw: float, pitch: float, roll: float)
+    data PrPrecision(x: float)
+    data PrReflectX(x: bool)
+    data PrReflectY(x: bool)
+    data PrCoefficient(x: float)
+    data PrDistance(x: float)
+    data PrFraction(x: float)
+    data PrLobes(x: int)
+    data PrParallel(x: float)
+    data PrRadius(x: float)
+    data PrRatio(x: float)
+    data PrSpacing(x: float)
+    data PrTilt(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Pr", _PROJECTION_PROPERTY)
+
+
+def projection(options: ProjectionProperty[]) -> PropertySpec =
+    """
+    projection :: [ProjectionProperty] -> PropertySpec
+    """
+    (VLProjection(), toJSON(properties(options)))
+
+
+union Geometry:
+    """A shape on a map, by longitudes and latitudes."""
+    data GeoPoint(x: float, y: float)
+    data GeoPoints(x: (float; float)[])
+    data GeoLine(x: (float; float)[])
+    data GeoLines(x: (float; float)[][])
+    data GeoPolygon(x: (float; float)[][])
+    data GeoPolygons(x: (float; float)[][][])
+    with:
+        def __toJSON__(self) -> Value = toJSON(fd{
+            "type": _GEOMETRIES[type(self).__name__],
+            "coordinates": list(self) if self `isinstance` GeoPoint else self.x,
+        })
+
+
+_GEOMETRIES: T.Mapping[str, str] = {
+    "GeoPoint": "Point",
+    "GeoPoints": "MultiPoint",
+    "GeoLine": "LineString",
+    "GeoLines": "MultiLineString",
+    "GeoPolygon": "Polygon",
+    "GeoPolygons": "MultiPolygon",
+}
+
+
+def geometry(shape: Geometry, fields: (str; DataValue)[] = ()) -> Value =
+    """
+    geometry :: Geometry -> [(Text, DataValue)] -> VLSpec
+    -- a shape, and data about it
+    """
+    toJSON(fd{
+        "type": "Feature",
+        "geometry": shape,
+        **(fd{"properties": frozendict(fields)} if fields else {}),
+    })
+
+
+def geoFeatureCollection(features: Value[]) -> Value =
+    """
+    geoFeatureCollection :: [VLSpec] -> VLSpec
+    """
+    toJSON(fd{"type": "FeatureCollection", "features": features})
+
+
+def geometryCollection(geometries: Value[]) -> Value =
+    """
+    geometryCollection :: [VLSpec] -> VLSpec
+    """
+    toJSON(fd{"type": "GeometryCollection", "geometries": geometries})
+
+
+sphere: Data = (VLData(), toJSON(fd{"sphere": True}))
+"""The whole globe, as data."""
+
+
+_GRATICULE_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "ExtentMajor": several,
+    "ExtentMinor": several,
+}
+
+
+union GraticuleProperty from Property:
+    """The lines of longitude and latitude on a map."""
+    data GrExtent(low: (float; float), high: (float; float))
+    data GrExtentMajor(low: (float; float), high: (float; float))
+    data GrExtentMinor(low: (float; float), high: (float; float))
+    data GrStep(x: (float; float))
+    data GrStepMajor(x: (float; float))
+    data GrStepMinor(x: (float; float))
+    data GrPrecision(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Gr", _GRATICULE_PROPERTY)
+
+
+def graticule(options: GraticuleProperty[]) -> Data =
+    """
+    graticule :: [GraticuleProperty] -> Data
+    -- lines of longitude and latitude, as data
+    """
+    (VLData(), toJSON(fd{"graticule": orTrue(options)}))

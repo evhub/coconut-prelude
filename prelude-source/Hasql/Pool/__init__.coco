@@ -1,0 +1,493 @@
+"""
+Hasql.Pool: connections for many threads (the hasql-pool package), which are
+made as they're needed, up to as many as the configuration says, and made
+again after they're lost.
+
+    from prelude.Hasql import Pool
+    from prelude.Hasql.Pool import Config
+
+    pool = Pool.acquire(Config.settings([
+        Config.size(10), Config.staticConnectionSettings(connectionString("dbname=app"))
+    ]))
+
+    # an IO of an Either of a UsageError and a result
+    Pool.use(pool, session)
+"""
+
+import threading as _threading
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _start  # NOQA (private)
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Exception import mask, mask_, onException, throwIO, try_
+from prelude.Control.Monad.STM import (
+    STM, TVar, atomically, newTVarIO, readTVar, stateTVar, writeTVar,
+)
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar, newEmptyTMVarIO, putTMVar, takeTMVar, tryTakeTMVar,
+)
+from prelude.base.foldable import mapM_
+from prelude.Data.UUID import UUID
+from prelude.Data.UUID.V4 import nextRandom
+from prelude.Database.PostgreSQL.LibPQ import ConnectionBad, status
+from prelude.Hasql import Connection, Session
+from prelude.Hasql.Errors import (
+    AcquireError,
+    ConnectionUseError,
+    ScriptSessionError,
+    ServerError,
+    ServerStatementError,
+    SessionError,
+    StatementSessionError,
+    UseError,
+)
+import prelude.Hasql.Pool.Config as _Config
+from prelude.Hasql.Pool.Observation import (
+    AcquireErrorConnectionTerminationReason,
+    AgingConnectionTerminationReason,
+    ConnectingConnectionStatus,
+    ConnectionStatus,
+    ConnectionTerminationReason,
+    EstablishedConnectionReadyForUseReason,
+    ExceptionConnectionTerminationReason,
+    IdlenessConnectionTerminationReason,
+    InUseConnectionStatus,
+    InitializationErrorTerminationReason,
+    NetworkErrorConnectionTerminationReason,
+    Observation,
+    ReadyForUseConnectionStatus,
+    ReleaseConnectionTerminationReason,
+    SessionErrorConnectionTerminationReason,
+    SessionFailedConnectionReadyForUseReason,
+    SessionSucceededConnectionReadyForUseReason,
+    TerminatedConnectionStatus,
+)
+from prelude.System.Timeout import timeout
+
+
+union UsageError:
+    """
+    data UsageError
+        = ConnectionUsageError AcquireError
+        | SessionUsageError UseError
+        | AcquisitionTimeoutUsageError
+    -- why there's no result: no connection could be made, the session failed,
+    --  or every connection was used for too long
+    """
+    data ConnectionUsageError(err: AcquireError)
+    data SessionUsageError(err: UseError)
+    data AcquisitionTimeoutUsageError()
+
+
+data _Entry(connection: Connection.Connection, made: float, used: float, name: UUID):
+    """A connection, and when it was made and last used."""
+
+
+#: what's given to whoever waits: a connection, or room to make one
+type _Given = Maybe[_Entry]
+
+
+data _State(
+    room: int,
+    idle: T.Tuple[_Entry, ...] = (),
+    waiting: T.Tuple[TMVar[(int; _Given)], ...] = (),
+    release: int = 0,
+    collector: _threading.Timer? = None,
+):
+    """
+    How many more connections can be made, those that aren't used, from the
+    next one on, whoever waits for one, how often the pool was released (what
+    was given before then isn't used again), and the thread that closes old ones.
+    """
+
+
+data Pool(config: _Config.Config, state: TVar[_State]):
+    """
+    data Pool
+    """
+
+
+def acquire(config: _Config.Config) -> IO[Pool] =
+    """
+    acquire :: Config -> IO Pool
+    -- a pool, without any connections yet. (As with Connection's, Haskell's
+    --  has an adapter first)
+    """
+    newTVarIO(_State(config.size)).__fmap__(Pool$(config))
+
+
+# What a pool is doing, in STM:
+
+
+@do
+async def _taken(
+    state: TVar[_State],
+    mine: TMVar[(int; _Given)],
+) -> STM[Maybe[(int; _Given)]]:
+    """What can be used at once, or Nothing, when mine is where it will be put."""
+    now = await readTVar(state)
+    given = (
+        nothing if now.waiting
+        else Just(Just(now.idle[0])) if now.idle
+        else Just(nothing) if now.room > 0
+        else nothing
+    )
+    await writeTVar(state, (
+        now._replace(waiting=(*now.waiting, mine)) if not given `isinstance` Just
+        else now._replace(idle=now.idle[1:]) if given.x `isinstance` Just
+        else now._replace(room=now.room - 1)
+    ))
+    return pure(given.__fmap__(x => (now.release, x)))
+
+
+@do
+async def _give(pool: Pool, given: _Given) -> STM[bool]:
+    """Pass something on to whoever waits for it, or else keep it; whether it was passed on."""
+    now = await readTVar(pool.state)
+    if now.waiting:
+        await putTMVar(now.waiting[0], (now.release, given))
+        await writeTVar(pool.state, now._replace(waiting=now.waiting[1:]))
+        return pure(True)
+    await writeTVar(pool.state, (
+        now._replace(room=now.room + 1) if not given `isinstance` Just
+        else now._replace(
+            idle=(given.x, *now.idle)
+        ) if pool.config.reuseOrder == _Config.LIFO()
+        else now._replace(idle=(*now.idle, given.x))
+    ))
+    return pure(False)
+
+
+@do
+async def _gave_up(pool: Pool, mine: TMVar[(int; _Given)]) -> STM[Maybe[(int; _Given)]]:
+    """Stop waiting, unless something has just been given."""
+    now = await readTVar(pool.state)
+    await writeTVar(pool.state, now._replace(
+        waiting=tuple(x for x in now.waiting if x is not mine)
+    ))
+    return tryTakeTMVar(mine)
+
+
+def _room(pool: Pool) -> IO[T.Any] =
+    """Gives back the room that a connection had."""
+    atomically(_give(pool, nothing))
+
+
+# Connections:
+
+
+def _observe(pool: Pool, entry: UUID, what: ConnectionStatus) -> IO[Unit] =
+    try_(pool.config.observationHandler(Observation(entry, what))) `bind` (_ => pure(()))
+
+
+def _ended(pool: Pool, entry: _Entry, why: ConnectionTerminationReason) -> IO[Unit] =
+    """Closes a connection, and says so."""
+    Connection.release(entry.connection) `bind` (
+        _ => _observe(pool, entry.name, TerminatedConnectionStatus(why))
+    )
+
+
+def _closed(pool: Pool, entry: _Entry, why: ConnectionTerminationReason) -> IO[Unit] =
+    """Closes a connection, after which there's room for another one."""
+    Connection.release(entry.connection) `bind` (_ => _room(pool)) `bind` (
+        _ => _observe(pool, entry.name, TerminatedConnectionStatus(why))
+    )
+
+
+@do
+async def _established(pool: Pool) -> IO[Either[UsageError, _Entry]]:
+    """A new connection, in the room that there is for it."""
+    config = pool.config
+    settings = await config.connectionSettingsProvider
+    name = await nextRandom()
+    await _observe(pool, name, ConnectingConnectionStatus())
+    found = await Connection.acquire(settings)
+    if found `isinstance` Left:
+        await _observe(pool, name, TerminatedConnectionStatus(
+            AcquireErrorConnectionTerminationReason(found.x)
+        ))
+        return pure(Left(ConnectionUsageError(found.x)))
+    connection = found.x
+    now = _time.monotonic()
+    entry = _Entry(connection, now, now, name)
+    started = await (
+        Connection.use(connection, config.initSession)
+        `onException` Connection.release(connection)
+    )
+    if started `isinstance` Left:
+        await _ended(pool, entry, _start_problem(started.x))
+        return pure(Left(SessionUsageError(started.x)))
+    await _observe(pool, name, ReadyForUseConnectionStatus(
+        EstablishedConnectionReadyForUseReason()
+    ))
+    return pure(Right(entry))
+
+
+def _start_problem(err: UseError) -> ConnectionTerminationReason = (
+    NetworkErrorConnectionTerminationReason(err.err) if err `isinstance` ConnectionUseError
+    else InitializationErrorTerminationReason(err.err)
+)
+
+
+def _too_old(
+    config: _Config.Config,
+    entry: _Entry,
+    now: float,
+) -> ConnectionTerminationReason? =
+    (
+        AgingConnectionTerminationReason() if now > entry.made + config.agingTimeout
+        else IdlenessConnectionTerminationReason() if now > entry.used + config.idlenessTimeout
+        else None
+    )
+
+
+@do
+async def _usable(pool: Pool, given: _Given) -> IO[Either[UsageError, _Entry]]:
+    """What was given, or a new connection, if that's too old, or only room for one."""
+    if not given `isinstance` Just:
+        return _established(pool) `onException` _room(pool)
+    entry = given.x
+    why = _too_old(pool.config, entry, _time.monotonic())
+    if why is None:
+        return pure(Right(entry))
+    await (_ended(pool, entry, why) `onException` _room(pool))
+    return _established(pool) `onException` _room(pool)
+
+
+# Using them:
+
+
+def use[A](pool: Pool, session: Session.Session[A]) -> IO[Either[UsageError, A]] =
+    """
+    use :: Pool -> Session a -> IO (Either UsageError a)
+    -- runs a session on one of the connections, waiting for one if need be
+    """
+    mask(restore => _use(pool, session, restore))
+
+
+@do
+async def _use[A](
+    pool: Pool,
+    session: Session.Session[A],
+    restore: T.Any,
+) -> IO[Either[UsageError, A]]:
+    mine: TMVar[(int; _Given)] = await newEmptyTMVarIO
+    at_once = await atomically(_taken(pool.state, mine))
+    given = await (pure(at_once) if at_once `isinstance` Just else _waited(pool, mine))
+    if not given `isinstance` Just:
+        return pure(Left(AcquisitionTimeoutUsageError()))
+    release_, what = given.x
+    found = await _usable(pool, what)
+    if found `isinstance` Left:
+        await _room(pool)
+        return pure(Left(found.x))
+    return _with_entry(pool, release_, found.x, session, restore)
+
+
+@do
+async def _waited(pool: Pool, mine: TMVar[(int; _Given)]) -> IO[Maybe[(int; _Given)]]:
+    given = await (
+        timeout(int(pool.config.acquisitionTimeout * 10**6), atomically(takeTMVar(mine)))
+        `onException` _abandoned(pool, mine)
+    )
+    return pure(given) if given `isinstance` Just else atomically(_gave_up(pool, mine))
+
+
+def _abandoned(pool: Pool, mine: TMVar[(int; _Given)]) -> IO[T.Any] =
+    """Passes on whatever was given in the last moment."""
+    atomically(_gave_up(pool, mine)) `bind` (
+        given => _returned(pool, *given.x) if given `isinstance` Just else pure(())
+    )
+
+
+@do
+async def _returned(pool: Pool, release_: int, given: _Given) -> IO[Unit]:
+    """Makes a connection, or the room for one, available again."""
+    if not given `isinstance` Just:
+        await _room(pool)
+        return pure(())
+    now = _time.monotonic()
+    entry = given.x._replace(used=now)
+    is_kept = await atomically(_kept(pool, release_, entry))
+    if not is_kept:
+        return _closed(pool, entry, ReleaseConnectionTerminationReason())
+    await (atomically(_next_collector(pool, now)) `bind` _started)
+    return pure(())
+
+
+@do
+async def _kept(pool: Pool, release_: int, entry: _Entry) -> STM[bool]:
+    """Keep a connection, unless the pool was released since it was given."""
+    now = await readTVar(pool.state)
+    if now.release != release_:
+        return pure(False)
+    await _give(pool, Just(entry))
+    return pure(True)
+
+
+@do
+async def _with_entry[A](
+    pool: Pool,
+    release_: int,
+    entry: _Entry,
+    session: Session.Session[A],
+    restore: T.Any,
+) -> IO[Either[UsageError, A]]:
+    returned = _returned(pool, release_, Just(entry))
+    await _observe(pool, entry.name, InUseConnectionStatus())
+    result = await try_(
+        restore(Connection.use(entry.connection, session)), BaseException
+    )
+    match result:
+        case Left(exc):
+            await _closed(pool, entry, ExceptionConnectionTerminationReason(str(exc)))
+            return throwIO(exc)
+        case Right(Left(ConnectionUseError(lost) as err)):
+            await _closed(pool, entry, NetworkErrorConnectionTerminationReason(lost))
+            return pure(Left(SessionUsageError(err)))
+        case Right(Left(err)):
+            failed = err.err
+            if _is_discarded(failed) or await _is_lost(entry.connection):
+                await _closed(
+                    pool, entry, SessionErrorConnectionTerminationReason(failed)
+                )
+            else:
+                await returned
+                await _observe(pool, entry.name, ReadyForUseConnectionStatus(
+                    SessionFailedConnectionReadyForUseReason(failed)
+                ))
+            return pure(Left(SessionUsageError(err)))
+        case Right(found):
+            await returned
+            await _observe(pool, entry.name, ReadyForUseConnectionStatus(
+                SessionSucceededConnectionReadyForUseReason()
+            ))
+            return pure(Right(found.x))
+
+
+def _is_lost(connection: Connection.Connection) -> IO[bool] =
+    Connection.use(connection, Session.onLibpqConnection(
+        conn => status(conn) `bind` (
+            found => pure((Right(found == ConnectionBad()), conn))
+        )
+    )) `bind` (found => pure(found.x if found `isinstance` Right else True))
+
+
+case def _is_discarded:
+    """Whether a connection shouldn't be used any more after an error."""
+    type(err: SessionError) -> bool
+    case(ScriptSessionError(_, err)) = _spoils(err)
+    case(StatementSessionError(_, _, _, _, _, ServerStatementError(err))) = _spoils(err)
+    case(_) = False
+
+
+#: a cached plan that isn't right any more, prepared statements that are gone
+#: or there already, a transaction that's still open after it failed, …
+_SPOILING = fs{"XX000", "0A000", "26000", "42P05", "25P02", "40003"}
+
+
+def _spoils(err: ServerError) -> bool =
+    err.code in _SPOILING or err.code.startswith(("08", "57P"))
+
+
+# Closing them:
+
+
+@do
+async def release(pool: Pool) -> IO[Unit]:
+    """
+    release :: Pool -> IO ()
+    -- closes every connection: those that aren't used now, and the others once
+    --  they aren't. The pool can go on being used, with new ones
+    """
+    return mask_(
+        atomically(stateTVar(pool.state, now => (
+            now, now._replace(idle=(), release=now.release + 1, collector=None)
+        ))) `bind` (
+            before => (
+                mapM_(
+                    _closed$(pool, ?, ReleaseConnectionTerminationReason()), before.idle
+                ) `bind` (
+                    _ => IO(
+                        () => before.collector.cancel() if before.collector else None
+                    )
+                ) `bind` (_ => pure(()))
+            )
+        )
+    )
+
+
+# (as in Data.Pool, a thread that closes old connections is only there while
+# there are any that could get too old)
+
+
+@do
+async def _next_collector(pool: Pool, now: float) -> STM[_threading.Timer?]:
+    """The thread that will close the next connection that gets too old, if there's none yet."""
+    state = await readTVar(pool.state)
+    if state.collector is not None or not state.idle:
+        return pure(None)
+    config = pool.config
+    due = min(
+        min(entry.made + config.agingTimeout, entry.used + config.idlenessTimeout)
+        for entry in state.idle
+    )
+    timer = _threading.Timer(max(due - now, 0) + 0.01, _collect$(pool))
+    timer.daemon = True  # NOQA (configuring the timer thread)
+    timer.name = "hasql-pool: collector"  # NOQA (configuring the timer thread)
+    await writeTVar(pool.state, state._replace(collector=timer))
+    return pure(timer)
+
+
+def _started(timer: _threading.Timer?) -> IO[Unit] =
+    IO(() => (_start(timer) if timer is not None else None) ?? ())
+
+
+def _collect(pool: Pool) -> None:
+    unIO(mask_(_collected(pool)))
+
+
+@do
+async def _collected(pool: Pool) -> IO[Unit]:
+    now = _time.monotonic()
+    me = _threading.current_thread()
+    old = await atomically(
+        stateTVar(pool.state, state => _without_old(pool, me, now, state))
+    )
+    await mapM_((def ((entry, why)) => _closed(pool, entry, why)), old)
+    return atomically(_next_collector(pool, now)) `bind` _started
+
+
+def _without_old(
+    pool: Pool,
+    me: _threading.Thread,
+    now: float,
+    state: _State,
+) -> ((_Entry; ConnectionTerminationReason)[]; _State):
+    """Which connections are too old, and the rest."""
+    if state.collector is not me:
+        # (the pool has been released)
+        return ((), state)
+    found = [(entry, _too_old(pool.config, entry, now)) for entry in state.idle]
+    return (
+        [(entry, why) for entry, why in found if why is not None],
+        state._replace(
+            idle=tuple(entry for entry, why in found if why is None), collector=None
+        ),
+    )
+
+
+__all__ = [
+    "Pool",
+    "acquire",
+    "use",
+    "release",
+    "UsageError",
+    "ConnectionUsageError",
+    "SessionUsageError",
+    "AcquisitionTimeoutUsageError",
+]

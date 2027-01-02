@@ -1,0 +1,398 @@
+"""
+Text.URI: the tests of Haskell's modern-uri, and its two parsers compared.
+"""
+
+import typing as T
+from urllib.parse import unquote
+
+import pytest
+
+from prelude.base.classes import asTypeOf
+from prelude.base.io import unIO
+from prelude.base.operators import operator <*
+from prelude.base.show import show
+from prelude.base.types import Just, Left, nothing, Right
+from prelude.Data.Either import isLeft
+from prelude.Control.Lens import \over, toListOf, view
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    assertProperty,
+    elements,
+    forAll,
+    Gen,
+    listOf,
+    oneof,
+    scale,
+    stdArgs,
+)
+from prelude.Text.Megaparsec import eof, runParser
+from prelude.Text.Megaparsec.Error.Builder import (
+    eeof, elabel, err, etok, etoks, utok, utoks,
+)
+from prelude.Text.URI import *  # NOQA (all of it is tested)
+from prelude.Text.URI import Lens as L, QQ
+from prelude.Text.URI.Parser import parseURI, parseURIBs
+from prelude.tests.helpers import raised
+
+
+_TEST_URI = (
+    "https://mark%3A%40:secret:%40@github.com:443/mrkkrp/modern-uri%2B:@"
+    + "?foo:@=bar+:@#fragment:@"
+)
+
+_uri = URI(
+    Just(QQ.scheme("https")),
+    Right(Authority(
+        Just(UserInfo(mkUsername("mark:@"), Just(mkPassword("secret:@")))),
+        QQ.host("github.com"),
+        Just(443),
+    )),
+    [mkPathPiece("mrkkrp"), mkPathPiece("modern-uri+:@")],
+    [QueryParam(mkQueryKey("foo:@"), mkQueryValue("bar :@"))],
+    Just(mkFragment("fragment:@")),
+)
+
+
+def _error(text: str) -> T.Any:
+    """What the parser says is wrong with some text."""
+    bundle: T.Any = parseURI(text).x
+    return bundle.args[0].bundleErrors.head
+
+
+def _mconcat(*parts: T.Any) -> T.Any = reduce((x, y) => x.__mappend__(y), parts)
+
+
+def _texts(path: RText[PathPiece][]) -> str[] = [*map(unRText, path)]
+
+
+def test_parse_and_render():
+    assert QQ.uri(_TEST_URI) == _uri
+    assert unIO(mkURIBs(_TEST_URI.encode())) == _uri
+    assert render(_uri) == renderStr(_uri) == str(_uri) == _TEST_URI
+    assert renderBs(_uri) == _TEST_URI.encode()
+    assert renderStr_(_uri)("!") == _TEST_URI + "!"
+    assert QQ.uri("") == emptyURI
+    assert render(emptyURI) == ""
+    empty = QueryFlag(mkQueryKey(""))
+    assert (
+        QQ.uri(_TEST_URI.replace("?", "?&"))
+        == _uri._replace(uriQuery=(empty, *_uri.uriQuery))
+    )
+
+
+@pytest.mark.parametrize("text", [
+    "https:/fir:st/se:cond", "//host/fir:st/se:cond", "a+b.c-d:path",
+    "https://example.com/", "https://example.com", "mailto:john.smith@example.org",
+    "/.//evil.com", ".//evil.com", "data:,A%20brief%20note",
+    "data:text/plain;charset=utf-8,caf%C3%A9%20au%20lait", "cid:foo4*foo1@bar.net",
+    "file:///", "file://", "file:///etc/hosts", "http://@example.com/",
+    "http://:secret@example.com/", "http://example.com/?", "http://example.com/?a=1&",
+    "http://example.com/?a&&b", "http://example.com/?=v", "http://example.com/?a=b%3Dc",
+    "http://a/b;c=d", "http://a/b%3Bc", "http://a/x/%3A", "http://a/a@b",
+    "http://a/?a=b=c", "http://a/?q=%20", "http://a/?q=a+b%2Bc", "http://a/#%3B",
+    "mailto:a@b", "mailto:a%40b", "http://us%21er:p%3Bw@a/", "http://ex%2Cam.com/",
+    "http://i%E2%9D%A4.ws/", "http://col%C2%B7legi.cat/", "http://a,b;c=d!/",
+    "http://a:18446744073709551615", "http://104.155.144.4.sslip.io:443/", "a%3Ab/c:d",
+    "http://a//b", "a//b/", "//h//",
+])
+def test_kept(text):
+    """What's written again just as it was."""
+    assert render(QQ.uri(text)) == text
+
+
+def test_normalized():
+    cases = [
+        ("http://a/%7e", "http://a/~"),
+        ("http://a/%3b", "http://a/%3B"),
+        ("HTTP://Ex%2cam.COM/", "http://ex%2Cam.com/"),
+        ("http://%C3%89x.com/", "http://%C3%A9x.com/"),
+        ("http://%c3%89%2cX.com/", "http://%C3%A9%2Cx.com/"),
+        ("http://example.com:/", "http://example.com/"),
+        ("%2E:/a", None),
+        ("http://a:007/", "http://a:7/"),
+    ]
+    assert [
+        str(x.x) if (x := parseURI(text)) `isinstance` Right else None
+        for text, _ in cases
+    ] == [normal for _, normal in cases]
+    assert QQ.uri("http://a/b;c") != QQ.uri("http://a/b%3Bc")
+
+
+def test_parts():
+    assert _texts(QQ.uri("http://a/%C3%A9%c3%a9").uriPath) == ["éé"]
+    assert [_texts(QQ.uri(text).uriPath) for text in (
+        "", "/", "https://example.com", "https://example.com/", "http://a/b/", "a//b/"
+    )] == [[], [""], [], [""], ["b", ""], ["a", "", "b", ""]]
+    assert QQ.uri("").uriAuthority == Left(False)
+    assert QQ.uri("/").uriAuthority == Left(True)
+    assert isPathAbsolute(QQ.uri("http://a")) and not isPathAbsolute(QQ.uri("a/b"))
+    assert QQ.uri("?a=b%3Dc&d+e").uriQuery == (
+        QueryParam(mkQueryKey("a"), RText("b=c", "b%3Dc")), QueryFlag(mkQueryKey("d e"))
+    )
+
+
+@pytest.mark.parametrize("text", [
+    "::", ":a", ".:a", "1a:b", "%41:b", "http://exa%20mple.com/", "http://a%25b/",
+    "http://a%2Fb/", "http://example.com:80a", "http://[0123:4567:89ab]/",
+    "http://[0123::4567:89ab::]/", "http://[1:2:3:4:5:6:7:8:9]/", "http://[:1:2]/",
+    "http://[1:::2]/", "http://[1:2:3:4:5:6:7:1.2.3.4]/", "http://[1.2.3.4::]/",
+    "http://[::256.1.1.1]/", "http://[::01.2.3.4]/", "http://[vv.something]/",
+    "http://caf%C3@example.com/", "http://user:caf%C3@example.com/", "http://caf%C3/",
+    "http://example.com/caf%C3", "http://example.com/?caf%C3",
+    "http://example.com/?q=caf%C3", "http://example.com/#caf%C3", "a b", "a\n", "%4",
+])
+def test_rejected(text):
+    assert isLeft(parseURI(text)) and isLeft(parseURIBs(text.encode()))
+
+
+def test_hosts():
+    hosts = [
+        "127.0.0.1", "[0123:4567:89ab:cdef:0:0:0:0]", "[0123::4567:89ab]",
+        "[::0123:4567:89ab]", "[0123:4567:89ab::]", "[::]", "[::ffff:192.0.2.128]",
+        "[1:2:3:4:5:6:1.2.3.4]", "[va.something]", "[v1.123-456]", "localhost",
+        "юникод.рф", "", ".", "my-host.", "auth_service", "cafe\u0301.fr", ")something",
+    ]
+    assert [QQ.host(host).text for host in hosts] == hosts
+    assert QQ.host("LOCALHOST").text == "localhost"
+    assert QQ.host("\u0130stanbul").text == "i\u0307stanbul"
+    assert QQ.host("ΟΔΟΣ").text == "οδοσ"
+    assert unIO(mkHost("[::FFFF:192.0.2.128]")).text == "[::ffff:192.0.2.128]"
+    wrong = ["some@thing", "some/thing", "some thing", "[1:2]", "[vv.something]"]
+    assert [raised(() => unIO(mkHost(host))) for host in wrong] == [
+        RTextException(Host(), host) for host in wrong
+    ]
+
+
+def test_schemes():
+    assert [QQ.scheme(text).text for text in ("http", "HTTPS", "a+-.")] == [
+        "http", "https", "a+-."
+    ]
+    assert (mkScheme("1http") `asTypeOf` nothing) == nothing
+    assert str(raised(() => QQ.scheme("1http"))) == (
+        'The value "1http" could not be lifted into a Scheme'
+    )
+    assert makeAbsolute(QQ.scheme("s"), QQ.uri("a%3Ab/c:d")) |> render == "s:a%3Ab/c:d"
+    assert makeAbsolute(QQ.scheme("s"), _uri) == _uri
+
+
+def test_spelling():
+    first = emptyURI._replace(uriPath=(mkPathPiece("fir:st"), mkPathPiece("se:cond")))
+    assert render(first) == "fir%3Ast/se:cond"
+    assert rtextSpelling(mkPathPiece("a b;c@d")) == "a%20b%3Bc@d"
+    assert rtextSpelling(mkQueryValue("a b=c")) == "a+b%3Dc"
+    assert rtextSpelling(mkFragment("a b;c")) == "a%20b;c"
+    assert rtextSpelling(mkPathPiece("\ud800")) == "%EF%BF%BD"
+    assert show([*QQ.uri("http://a/b;c").uriPath]) == '["b;c"]'
+    encoded = QQ.uri("http://a/b%3Bc").uriPath
+    assert show([*encoded]) == '["b;c" spelled "b%3Bc"]'
+    assert show(Just(encoded[0])) == 'Just ("b;c" spelled "b%3Bc")'
+
+
+def test_errors():
+    start = [
+        etok("#"),
+        etok("/"),
+        etoks("//"),
+        etok("?"),
+        elabel("ASCII alpha character"),
+    ]
+    assert _error("что-то") == err(
+        0, _mconcat(utok("ч"), *start, elabel("path piece"), eeof)
+    )
+    in_host = [
+        etok("%"), etok("."), elabel("sub-delimiter"), elabel("unreserved character")
+    ]
+    assert _error("https://юникод.рф") == err(8, _mconcat(
+        utok("ю"), *in_host, etok("#"), etok("/"), etok(":"), etok("?"), etok("["),
+        elabel("username"), eeof,
+    ))
+    assert _error("https://github.com/марк") == err(19, _mconcat(
+        utok("м"), etok("#"), etok("/"), etok("?"), elabel("path piece"), eeof
+    ))
+    assert _error("https://foo%f0bar") == err(8, _mconcat(
+        utoks("foo%f0bar"), elabel("host that can be decoded as UTF-8"), *in_host
+    ))
+    assert _error("http://a:18446744073709551616/") == err(9, _mconcat(
+        utoks("18446744073709551616"),
+        elabel("digit"),
+        elabel("port number from 0 to 18446744073709551615"),
+    ))
+    assert "unexpected 'ч'" in str(raised(() => QQ.uri("что-то")))
+    problem = raised(() => unIO(mkURIBs(b"%")))
+    assert problem `isinstance` ParseExceptionBs
+    assert problem == raised(() => unIO(mkURIBs(b"%"))) != raised(() => QQ.uri("%"))
+
+
+_RESOLVED = [
+    ("g:h", "g:h"),
+    ("g", "http://a/b/c/g"),
+    ("./g", "http://a/b/c/g"),
+    ("g/", "http://a/b/c/g/"),
+    ("/g", "http://a/g"),
+    ("//g", "http://g"),
+    ("?y", "http://a/b/c/d;p?y"),
+    ("g?y", "http://a/b/c/g?y"),
+    ("#s", "http://a/b/c/d;p?q#s"),
+    ("g#s", "http://a/b/c/g#s"),
+    ("g?y#s", "http://a/b/c/g?y#s"),
+    (";x", "http://a/b/c/;x"),
+    ("g;x", "http://a/b/c/g;x"),
+    ("g;x?y#s", "http://a/b/c/g;x?y#s"),
+    ("", "http://a/b/c/d;p?q"),
+    (".", "http://a/b/c/"),
+    ("./", "http://a/b/c/"),
+    ("..", "http://a/b/"),
+    ("../", "http://a/b/"),
+    ("../g", "http://a/b/g"),
+    ("../..", "http://a/"),
+    ("../../", "http://a/"),
+    ("../../g", "http://a/g"),
+    ("../../../g", "http://a/g"),
+    ("../../../../g", "http://a/g"),
+    ("/./g", "http://a/g"),
+    ("/../g", "http://a/g"),
+    ("g.", "http://a/b/c/g."),
+    (".g", "http://a/b/c/.g"),
+    ("g..", "http://a/b/c/g.."),
+    ("..g", "http://a/b/c/..g"),
+    ("./../g", "http://a/b/g"),
+    ("./g/.", "http://a/b/c/g/"),
+    ("g/./h", "http://a/b/c/g/h"),
+    ("g/../h", "http://a/b/c/h"),
+    ("g;x=1/./y", "http://a/b/c/g;x=1/y"),
+    ("g;x=1/../y", "http://a/b/c/y"),
+    ("g?y/./x", "http://a/b/c/g?y/./x"),
+    ("g?y/../x", "http://a/b/c/g?y/../x"),
+    ("g#s/./x", "http://a/b/c/g#s/./x"),
+    ("g#s/../x", "http://a/b/c/g#s/../x"),
+]
+
+
+@pytest.mark.parametrize("reference, expected", _RESOLVED)
+def test_relativeTo(reference, expected):
+    """RFC 3986's own examples."""
+    assert relativeTo(QQ.uri(reference), QQ.uri("http://a/b/c/d;p?q")) == Just(
+        QQ.uri(expected)
+    )
+
+
+def test_relativeTo_others():
+    cases = [
+        ("http://a/b/c/", "..", "http://a/b/"),
+        ("http://a/b/c/", "", "http://a/b/c/"),
+        ("http://a/b/c/d;p?q", "?", "http://a/b/c/d;p?"),
+        ("http://a/b/c/d;p?q", "/", "http://a/"),
+        ("http://a/b/c/d;p?q", "ftp:g", "ftp:g"),
+        ("http://a/b/c/d;p?q", "a%3Ab/c:d", "http://a/b/c/a%3Ab/c:d"),
+        ("http://a/b/c/d;p?q", "./a:b", "http://a/b/c/a:b"),
+        ("http://a", "g", "http://a/g"),
+        ("http://a", "?y", "http://a?y"),
+        ("http://a", "a%3Ab", "http://a/a%3Ab"),
+        ("file:/a/b", "g", "file:/a/g"),
+        ("file:/a/b", "/g", "file:/g"),
+        ("urn:example:a", "g", "urn:g"),
+        ("urn:example:a", "#s", "urn:example:a#s"),
+        ("urn:a/b", "g", "urn:a/g"),
+        ("urn:a/b", ".", "urn:a/"),
+        ("urn:a/b", "..", "urn:/"),
+        ("urn:a/b", "../g", "urn:/g"),
+        ("urn:a/b", "../..", "urn:/"),
+        ("http://a/b/./c/../d?q", "#s", "http://a/b/./c/../d?q#s"),
+    ]
+    assert [
+        relativeTo(QQ.uri(reference), QQ.uri(base)) for base, reference, _ in cases
+    ] == [Just(QQ.uri(expected)) for _, _, expected in cases]
+    assert relativeTo(_uri, QQ.uri("a/b")) == nothing
+
+
+def test_paths_like_authorities():
+    """What starts with an empty piece, and isn't an authority."""
+    path = [mkPathPiece(""), mkPathPiece("evil.com")]
+    uris = [emptyURI._replace(uriAuthority=Left(x), uriPath=path) for x in (True, False)]
+    assert [*map(render, uris)] == ["/.//evil.com", ".//evil.com"]
+    assert relativeTo(QQ.uri(".//g"), QQ.uri("urn:a")) == Just(
+        URI(Just(QQ.scheme("urn")), Left(True), [mkPathPiece("g")])
+    )
+
+
+def test_appendPath():
+    cases = [
+        ("http://a/pub", ["some", "dir"], "http://a/pub/some/dir"),
+        ("http://a/pub/", ["some", "dir"], "http://a/pub/some/dir"),
+        ("http://a", ["b"], "http://a/b"),
+        ("http://a/", ["b"], "http://a/b"),
+        ("http://a/b//", ["c"], "http://a/b//c"),
+        ("http://a/pub?q=1#f", ["b", ""], "http://a/pub/b/?q=1#f"),
+        ("http://a/pub/", [], "http://a/pub/"),
+        ("/", ["a"], "/a"),
+        ("", ["a:b"], "a%3Ab"),
+    ]
+    assert [
+        render(appendPath([mkPathPiece(x) for x in pieces], QQ.uri(text)))
+        for text, pieces, _ in cases
+    ] == [expected for _, _, expected in cases]
+
+
+def test_lenses():
+    uri = QQ.uri("http://ann:pw@a:80/x?page=2&all&page=3")
+    page, \all = QQ.queryKey("page"), QQ.queryKey("all")
+    pages = L.uriQuery .. L.queryParam(page)
+    assert toListOf(pages .. L.unRText, uri) == ["2", "3"]
+    assert view(L.uriQuery .. L.queryFlag(\all), uri)
+    assert not view(L.uriQuery .. L.queryFlag(page), uri)
+    assert render(over(pages, const(mkQueryValue("a b")), uri)) == (
+        "http://ann:pw@a:80/x?page=a+b&all&page=a+b"
+    )
+    assert view(L.isPathAbsolute, uri)
+    other = over(L.uriPath, path => [*path, mkPathPiece("y")], uri)
+    assert _texts(other.uriPath) == ["x", "y"]
+
+
+def test_arbitrary():
+    def same(uri: URI) -> bool = (
+        parseURI(render(uri)) == Right(uri)
+        and parseURIBs(renderBs(uri)) == Right(uri)
+        and hash(QQ.uri(render(uri))) == hash(uri)
+    )
+
+    assertProperty(same)
+    assertProperty(forAll(arbitrary(str), text => (
+        unquote(rtextSpelling(mkPathPiece(text))) == unRText(mkPathPiece(text))
+    )))
+    assertProperty(forAll(arbitrary(RText[Host]), host => QQ.host(host.text) == host))
+
+
+_PIECES = [
+    "http:", "a+b.c-d:", "//", "/", "?", "#", "&", "=", "@", ":", ".", "..", "-",
+    "_", "~", "+", "!", "'", "[", "]", "::", "v1.", "0", "1", "255", "256",
+    "1.2.3.4", "99999999999999999999", "a", "Z", "%41", "%7E", "%2e", "%3A", "%3B",
+    "%2F", "%3F", "%23", "%40", "%20", "%2B", "%3D", "%26", "%25", "%c3%a9",
+    "%C3%A9", "%E2%9D%A4", "%c3", "%", "%g0", " ", "й",
+]
+
+_some: Gen[str] = scale(n => n // 4, listOf(elements(_PIECES)) |> fmap$("".join))
+
+_like_a_uri: Gen[str] = oneof([
+    _some.__fmap__((+)$(scheme)) for scheme in ("", "http:", "http://", "//")
+])
+
+
+def test_parsers_agree():
+    """The regular expression, and the grammars of text and bytes."""
+
+    def agree(text: str) -> bool:
+        known = parseURI(text)
+        slowly = runParser(parser <* eof, "", text)
+        from_bytes = parseURIBs(text.encode())
+        return (
+            known `isinstance` Left and slowly `isinstance` Left
+            and from_bytes `isinstance` Left
+            and (not text.isascii() or str(known.x) == str(from_bytes.x))
+            or known == slowly == from_bytes == runParser(
+                parserBs <* eof, "", text.encode()
+            )
+        )
+
+    assertProperty(
+        forAll(_like_a_uri, agree), stdArgs._replace(maxSuccess=300, chatty=False)
+    )

@@ -1,0 +1,111 @@
+"""
+Tests for the example language's server, which runs as a program of its own.
+"""
+
+import sys
+from tempfile import TemporaryDirectory
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.types import Just, Right
+from prelude.examples.editor import problems, value_on
+from prelude.Language.LSP.Protocol.Capabilities import fullLatestClientCaps
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
+from prelude.Language.LSP.Test import (
+    Session,
+    UnexpectedServerTermination,
+    changeDoc,
+    createDoc,
+    defaultConfig,
+    getCompletions,
+    getDefinitions,
+    getDocumentSymbols,
+    getHover,
+    runSessionWithConfig,
+    waitForDiagnostics,
+)
+from prelude.tests.helpers import raised
+
+PROGRAM = """-- 𐐀 doubles
+let y = 2 in y
+double = \\x -> x * 2
+{- 𐐀 -} double nothing
+double 21
+"""
+
+
+def test_problems():
+    assert [tuple(p) for p in problems("x = 1\ny = x + )\nz")] == [
+        (1, 8, 9, "unexpected ')'\nexpecting '(', integer, or variable"),
+        (2, 0, 1, "no variable z"),
+    ]
+
+
+def test_values():
+    assert [value_on(PROGRAM, i) for i in range(5)] == [
+        None,
+        "it = 2",
+        "double = a function",
+        "no variable nothing",
+        "it = 42",
+    ]
+
+
+@do
+async def _session() -> Session[T.Any]:
+    doc = await createDoc("double.fun", "language", PROGRAM)
+    found = await waitForDiagnostics
+    hover = await getHover(doc, Position(4, 1))
+    names = await getCompletions(doc, Position(4, 0))
+    place: T.Any = await getDefinitions(doc, Position(4, 3))
+    symbols = await getDocumentSymbols(doc)
+    await changeDoc(
+        doc, [TextDocumentContentChangePartial(mkRange(3, 16, 3, 23), "3")]
+    )
+    fixed = await waitForDiagnostics
+    forever_ = "(\\x -> x x) (\\x -> x x)"
+    await changeDoc(
+        doc, [TextDocumentContentChangePartial(mkRange(4, 0, 4, 9), forever_)]
+    )
+    endless = await getHover(doc, Position(4, 1))
+    return pure((found, hover, names, place.range_, symbols, fixed, endless))
+
+
+def test_editor():
+    with TemporaryDirectory() as root:
+        found, hover, names, place, symbols, fixed, endless = unIO(
+            runSessionWithConfig(
+                defaultConfig._replace(messageTimeout=60),
+                f"{sys.executable} -m prelude.examples.editor",
+                fullLatestClientCaps,
+                root,
+                _session(),
+            )
+        )
+    assert [(d.range_, d.message, d.severity) for d in found] == [
+        (mkRange(3, 16, 3, 23), "no variable nothing", Just(DiagnosticSeverity.Error))
+    ]
+    assert hover == Hover(mkMarkdownCodeBlock("haskell", "it = 42"))
+    assert [item.label for item in names][:3] == ["double", "it", "else"]
+    assert place == mkRange(2, 0, 2, 20)
+    assert symbols `isinstance` Right
+    assert [(s.name, s.kind) for s in symbols.x] == [("double", SymbolKind.Function)]
+    assert fixed == []
+    assert endless is None
+
+
+def test_server_that_ends_by_itself():
+    exc = raised(
+        () => unIO(
+            runSessionWithConfig(
+                defaultConfig._replace(messageTimeout=60),
+                f"{sys.executable} -m prelude.examples",
+                fullLatestClientCaps,
+                ".",
+                _session(),
+            )
+        )
+    )
+    assert exc `isinstance` UnexpectedServerTermination

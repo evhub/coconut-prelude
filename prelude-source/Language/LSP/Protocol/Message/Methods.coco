@@ -1,0 +1,859 @@
+"""
+Language.LSP.Protocol.Message.Methods: every method of the protocol, by Haskell's names (made from the protocol's own description, version 3.17.0).
+"""
+
+from prelude.Data.Aeson import Value
+from prelude.Language.LSP.Protocol.Message.Method import (
+    Direction, Notification, Request,
+)
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    ApplyWorkspaceEditParams,
+    ApplyWorkspaceEditResult,
+    CallHierarchyIncomingCall,
+    CallHierarchyIncomingCallsParams,
+    CallHierarchyItem,
+    CallHierarchyOutgoingCall,
+    CallHierarchyOutgoingCallsParams,
+    CallHierarchyPrepareParams,
+    CallHierarchyRegistrationOptions,
+    CancelParams,
+    CodeAction,
+    CodeActionParams,
+    CodeActionRegistrationOptions,
+    CodeLens,
+    CodeLensParams,
+    CodeLensRegistrationOptions,
+    ColorInformation,
+    ColorPresentation,
+    ColorPresentationParams,
+    Command,
+    CompletionItem,
+    CompletionList,
+    CompletionParams,
+    CompletionRegistrationOptions,
+    ConfigurationParams,
+    CreateFilesParams,
+    Declaration,
+    DeclarationLink,
+    DeclarationParams,
+    DeclarationRegistrationOptions,
+    Definition,
+    DefinitionLink,
+    DefinitionParams,
+    DefinitionRegistrationOptions,
+    DeleteFilesParams,
+    DiagnosticRegistrationOptions,
+    DiagnosticServerCancellationData,
+    DidChangeConfigurationParams,
+    DidChangeConfigurationRegistrationOptions,
+    DidChangeNotebookDocumentParams,
+    DidChangeTextDocumentParams,
+    DidChangeWatchedFilesParams,
+    DidChangeWatchedFilesRegistrationOptions,
+    DidChangeWorkspaceFoldersParams,
+    DidCloseNotebookDocumentParams,
+    DidCloseTextDocumentParams,
+    DidOpenNotebookDocumentParams,
+    DidOpenTextDocumentParams,
+    DidSaveNotebookDocumentParams,
+    DidSaveTextDocumentParams,
+    DocumentColorParams,
+    DocumentColorRegistrationOptions,
+    DocumentDiagnosticParams,
+    DocumentDiagnosticReport,
+    DocumentFormattingParams,
+    DocumentFormattingRegistrationOptions,
+    DocumentHighlight,
+    DocumentHighlightParams,
+    DocumentHighlightRegistrationOptions,
+    DocumentLink,
+    DocumentLinkParams,
+    DocumentLinkRegistrationOptions,
+    DocumentOnTypeFormattingParams,
+    DocumentOnTypeFormattingRegistrationOptions,
+    DocumentRangeFormattingParams,
+    DocumentRangeFormattingRegistrationOptions,
+    DocumentRangesFormattingParams,
+    DocumentSymbol,
+    DocumentSymbolParams,
+    DocumentSymbolRegistrationOptions,
+    ExecuteCommandParams,
+    ExecuteCommandRegistrationOptions,
+    FileOperationRegistrationOptions,
+    FoldingRange,
+    FoldingRangeParams,
+    FoldingRangeRegistrationOptions,
+    Hover,
+    HoverParams,
+    HoverRegistrationOptions,
+    ImplementationParams,
+    ImplementationRegistrationOptions,
+    InitializedParams,
+    InitializeError,
+    InitializeParams,
+    InitializeResult,
+    InlayHint,
+    InlayHintParams,
+    InlayHintRegistrationOptions,
+    InlineCompletionItem,
+    InlineCompletionList,
+    InlineCompletionParams,
+    InlineCompletionRegistrationOptions,
+    InlineValue,
+    InlineValueParams,
+    InlineValueRegistrationOptions,
+    LinkedEditingRangeParams,
+    LinkedEditingRangeRegistrationOptions,
+    LinkedEditingRanges,
+    Location,
+    LogMessageParams,
+    LogTraceParams,
+    MessageActionItem,
+    Moniker,
+    MonikerParams,
+    MonikerRegistrationOptions,
+    NotebookDocumentSyncRegistrationOptions,
+    PrepareRenameParams,
+    PrepareRenameResult,
+    ProgressParams,
+    PublishDiagnosticsParams,
+    ReferenceParams,
+    ReferenceRegistrationOptions,
+    RegistrationParams,
+    RenameFilesParams,
+    RenameParams,
+    RenameRegistrationOptions,
+    SelectionRange,
+    SelectionRangeParams,
+    SelectionRangeRegistrationOptions,
+    SemanticTokens,
+    SemanticTokensDelta,
+    SemanticTokensDeltaParams,
+    SemanticTokensParams,
+    SemanticTokensRangeParams,
+    SemanticTokensRegistrationOptions,
+    SetTraceParams,
+    ShowDocumentParams,
+    ShowDocumentResult,
+    ShowMessageParams,
+    ShowMessageRequestParams,
+    SignatureHelp,
+    SignatureHelpParams,
+    SignatureHelpRegistrationOptions,
+    SymbolInformation,
+    TextDocumentChangeRegistrationOptions,
+    TextDocumentRegistrationOptions,
+    TextDocumentSaveRegistrationOptions,
+    TextEdit,
+    TypeDefinitionParams,
+    TypeDefinitionRegistrationOptions,
+    TypeHierarchyItem,
+    TypeHierarchyPrepareParams,
+    TypeHierarchyRegistrationOptions,
+    TypeHierarchySubtypesParams,
+    TypeHierarchySupertypesParams,
+    UnregistrationParams,
+    WillSaveTextDocumentParams,
+    WorkDoneProgressCancelParams,
+    WorkDoneProgressCreateParams,
+    WorkspaceDiagnosticParams,
+    WorkspaceDiagnosticReport,
+    WorkspaceEdit,
+    WorkspaceFolder,
+    WorkspaceSymbol,
+    WorkspaceSymbolParams,
+    WorkspaceSymbolRegistrationOptions,
+)
+
+
+SMethod_CallHierarchyIncomingCalls: Request[CallHierarchyIncomingCallsParams, CallHierarchyIncomingCall[] | None] = Request(
+    "callHierarchy/incomingCalls",
+    Direction.ClientToServer,
+    CallHierarchyIncomingCallsParams,
+    type CallHierarchyIncomingCall[] | None,
+)
+SMethod_CallHierarchyOutgoingCalls: Request[CallHierarchyOutgoingCallsParams, CallHierarchyOutgoingCall[] | None] = Request(
+    "callHierarchy/outgoingCalls",
+    Direction.ClientToServer,
+    CallHierarchyOutgoingCallsParams,
+    type CallHierarchyOutgoingCall[] | None,
+)
+SMethod_ClientRegisterCapability: Request[RegistrationParams, None] = Request(
+    "client/registerCapability",
+    Direction.ServerToClient,
+    RegistrationParams,
+    None,
+)
+SMethod_ClientUnregisterCapability: Request[UnregistrationParams, None] = Request(
+    "client/unregisterCapability",
+    Direction.ServerToClient,
+    UnregistrationParams,
+    None,
+)
+SMethod_CodeActionResolve: Request[CodeAction, CodeAction] = Request(
+    "codeAction/resolve",
+    Direction.ClientToServer,
+    CodeAction,
+    CodeAction,
+)
+SMethod_CodeLensResolve: Request[CodeLens, CodeLens] = Request(
+    "codeLens/resolve",
+    Direction.ClientToServer,
+    CodeLens,
+    CodeLens,
+)
+SMethod_CompletionItemResolve: Request[CompletionItem, CompletionItem] = Request(
+    "completionItem/resolve",
+    Direction.ClientToServer,
+    CompletionItem,
+    CompletionItem,
+)
+SMethod_DocumentLinkResolve: Request[DocumentLink, DocumentLink] = Request(
+    "documentLink/resolve",
+    Direction.ClientToServer,
+    DocumentLink,
+    DocumentLink,
+)
+SMethod_Initialize: Request[InitializeParams, InitializeResult] = Request(
+    "initialize",
+    Direction.ClientToServer,
+    InitializeParams,
+    InitializeResult,
+    errorData=InitializeError,
+)
+SMethod_InlayHintResolve: Request[InlayHint, InlayHint] = Request(
+    "inlayHint/resolve",
+    Direction.ClientToServer,
+    InlayHint,
+    InlayHint,
+)
+SMethod_Shutdown: Request[None, None] = Request(
+    "shutdown",
+    Direction.ClientToServer,
+    :type None,
+    None,
+)
+SMethod_TextDocumentCodeAction: Request[CodeActionParams, (Command | CodeAction)[] | None] = Request(
+    "textDocument/codeAction",
+    Direction.ClientToServer,
+    CodeActionParams,
+    :type (Command | CodeAction)[] | None,
+    registrationOptions=CodeActionRegistrationOptions,
+)
+SMethod_TextDocumentCodeLens: Request[CodeLensParams, CodeLens[] | None] = Request(
+    "textDocument/codeLens",
+    Direction.ClientToServer,
+    CodeLensParams,
+    type CodeLens[] | None,
+    registrationOptions=CodeLensRegistrationOptions,
+)
+SMethod_TextDocumentColorPresentation: Request[ColorPresentationParams, ColorPresentation[]] = Request(
+    "textDocument/colorPresentation",
+    Direction.ClientToServer,
+    ColorPresentationParams,
+    type ColorPresentation[],
+    registrationOptions=DocumentColorRegistrationOptions,
+)
+SMethod_TextDocumentCompletion: Request[CompletionParams, CompletionItem[] | CompletionList | None] = Request(
+    "textDocument/completion",
+    Direction.ClientToServer,
+    CompletionParams,
+    type CompletionItem[] | CompletionList | None,
+    registrationOptions=CompletionRegistrationOptions,
+)
+SMethod_TextDocumentDeclaration: Request[DeclarationParams, Declaration | DeclarationLink[] | None] = Request(
+    "textDocument/declaration",
+    Direction.ClientToServer,
+    DeclarationParams,
+    type Declaration | DeclarationLink[] | None,
+    registrationOptions=DeclarationRegistrationOptions,
+)
+SMethod_TextDocumentDefinition: Request[DefinitionParams, Definition | DefinitionLink[] | None] = Request(
+    "textDocument/definition",
+    Direction.ClientToServer,
+    DefinitionParams,
+    type Definition | DefinitionLink[] | None,
+    registrationOptions=DefinitionRegistrationOptions,
+)
+SMethod_TextDocumentDiagnostic: Request[DocumentDiagnosticParams, DocumentDiagnosticReport] = Request(
+    "textDocument/diagnostic",
+    Direction.ClientToServer,
+    DocumentDiagnosticParams,
+    DocumentDiagnosticReport,
+    registrationOptions=DiagnosticRegistrationOptions,
+    errorData=DiagnosticServerCancellationData,
+)
+SMethod_TextDocumentDocumentColor: Request[DocumentColorParams, ColorInformation[]] = Request(
+    "textDocument/documentColor",
+    Direction.ClientToServer,
+    DocumentColorParams,
+    type ColorInformation[],
+    registrationOptions=DocumentColorRegistrationOptions,
+)
+SMethod_TextDocumentDocumentHighlight: Request[DocumentHighlightParams, DocumentHighlight[] | None] = Request(
+    "textDocument/documentHighlight",
+    Direction.ClientToServer,
+    DocumentHighlightParams,
+    type DocumentHighlight[] | None,
+    registrationOptions=DocumentHighlightRegistrationOptions,
+)
+SMethod_TextDocumentDocumentLink: Request[DocumentLinkParams, DocumentLink[] | None] = Request(
+    "textDocument/documentLink",
+    Direction.ClientToServer,
+    DocumentLinkParams,
+    type DocumentLink[] | None,
+    registrationOptions=DocumentLinkRegistrationOptions,
+)
+SMethod_TextDocumentDocumentSymbol: Request[DocumentSymbolParams, SymbolInformation[] | DocumentSymbol[] | None] = Request(
+    "textDocument/documentSymbol",
+    Direction.ClientToServer,
+    DocumentSymbolParams,
+    type SymbolInformation[] | DocumentSymbol[] | None,
+    registrationOptions=DocumentSymbolRegistrationOptions,
+)
+SMethod_TextDocumentFoldingRange: Request[FoldingRangeParams, FoldingRange[] | None] = Request(
+    "textDocument/foldingRange",
+    Direction.ClientToServer,
+    FoldingRangeParams,
+    type FoldingRange[] | None,
+    registrationOptions=FoldingRangeRegistrationOptions,
+)
+SMethod_TextDocumentFormatting: Request[DocumentFormattingParams, TextEdit[] | None] = Request(
+    "textDocument/formatting",
+    Direction.ClientToServer,
+    DocumentFormattingParams,
+    type TextEdit[] | None,
+    registrationOptions=DocumentFormattingRegistrationOptions,
+)
+SMethod_TextDocumentHover: Request[HoverParams, Hover | None] = Request(
+    "textDocument/hover",
+    Direction.ClientToServer,
+    HoverParams,
+    type Hover | None,
+    registrationOptions=HoverRegistrationOptions,
+)
+SMethod_TextDocumentImplementation: Request[ImplementationParams, Definition | DefinitionLink[] | None] = Request(
+    "textDocument/implementation",
+    Direction.ClientToServer,
+    ImplementationParams,
+    type Definition | DefinitionLink[] | None,
+    registrationOptions=ImplementationRegistrationOptions,
+)
+SMethod_TextDocumentInlayHint: Request[InlayHintParams, InlayHint[] | None] = Request(
+    "textDocument/inlayHint",
+    Direction.ClientToServer,
+    InlayHintParams,
+    type InlayHint[] | None,
+    registrationOptions=InlayHintRegistrationOptions,
+)
+SMethod_TextDocumentInlineCompletion: Request[InlineCompletionParams, InlineCompletionList | InlineCompletionItem[] | None] = Request(
+    "textDocument/inlineCompletion",
+    Direction.ClientToServer,
+    InlineCompletionParams,
+    type InlineCompletionList | InlineCompletionItem[] | None,
+    registrationOptions=InlineCompletionRegistrationOptions,
+)
+SMethod_TextDocumentInlineValue: Request[InlineValueParams, InlineValue[] | None] = Request(
+    "textDocument/inlineValue",
+    Direction.ClientToServer,
+    InlineValueParams,
+    type InlineValue[] | None,
+    registrationOptions=InlineValueRegistrationOptions,
+)
+SMethod_TextDocumentLinkedEditingRange: Request[LinkedEditingRangeParams, LinkedEditingRanges | None] = Request(
+    "textDocument/linkedEditingRange",
+    Direction.ClientToServer,
+    LinkedEditingRangeParams,
+    type LinkedEditingRanges | None,
+    registrationOptions=LinkedEditingRangeRegistrationOptions,
+)
+SMethod_TextDocumentMoniker: Request[MonikerParams, Moniker[] | None] = Request(
+    "textDocument/moniker",
+    Direction.ClientToServer,
+    MonikerParams,
+    type Moniker[] | None,
+    registrationOptions=MonikerRegistrationOptions,
+)
+SMethod_TextDocumentOnTypeFormatting: Request[DocumentOnTypeFormattingParams, TextEdit[] | None] = Request(
+    "textDocument/onTypeFormatting",
+    Direction.ClientToServer,
+    DocumentOnTypeFormattingParams,
+    type TextEdit[] | None,
+    registrationOptions=DocumentOnTypeFormattingRegistrationOptions,
+)
+SMethod_TextDocumentPrepareCallHierarchy: Request[CallHierarchyPrepareParams, CallHierarchyItem[] | None] = Request(
+    "textDocument/prepareCallHierarchy",
+    Direction.ClientToServer,
+    CallHierarchyPrepareParams,
+    type CallHierarchyItem[] | None,
+    registrationOptions=CallHierarchyRegistrationOptions,
+)
+SMethod_TextDocumentPrepareRename: Request[PrepareRenameParams, PrepareRenameResult | None] = Request(
+    "textDocument/prepareRename",
+    Direction.ClientToServer,
+    PrepareRenameParams,
+    type PrepareRenameResult | None,
+)
+SMethod_TextDocumentPrepareTypeHierarchy: Request[TypeHierarchyPrepareParams, TypeHierarchyItem[] | None] = Request(
+    "textDocument/prepareTypeHierarchy",
+    Direction.ClientToServer,
+    TypeHierarchyPrepareParams,
+    type TypeHierarchyItem[] | None,
+    registrationOptions=TypeHierarchyRegistrationOptions,
+)
+SMethod_TextDocumentRangeFormatting: Request[DocumentRangeFormattingParams, TextEdit[] | None] = Request(
+    "textDocument/rangeFormatting",
+    Direction.ClientToServer,
+    DocumentRangeFormattingParams,
+    type TextEdit[] | None,
+    registrationOptions=DocumentRangeFormattingRegistrationOptions,
+)
+SMethod_TextDocumentRangesFormatting: Request[DocumentRangesFormattingParams, TextEdit[] | None] = Request(
+    "textDocument/rangesFormatting",
+    Direction.ClientToServer,
+    DocumentRangesFormattingParams,
+    type TextEdit[] | None,
+    registrationOptions=DocumentRangeFormattingRegistrationOptions,
+)
+SMethod_TextDocumentReferences: Request[ReferenceParams, Location[] | None] = Request(
+    "textDocument/references",
+    Direction.ClientToServer,
+    ReferenceParams,
+    type Location[] | None,
+    registrationOptions=ReferenceRegistrationOptions,
+)
+SMethod_TextDocumentRename: Request[RenameParams, WorkspaceEdit | None] = Request(
+    "textDocument/rename",
+    Direction.ClientToServer,
+    RenameParams,
+    type WorkspaceEdit | None,
+    registrationOptions=RenameRegistrationOptions,
+)
+SMethod_TextDocumentSelectionRange: Request[SelectionRangeParams, SelectionRange[] | None] = Request(
+    "textDocument/selectionRange",
+    Direction.ClientToServer,
+    SelectionRangeParams,
+    type SelectionRange[] | None,
+    registrationOptions=SelectionRangeRegistrationOptions,
+)
+SMethod_TextDocumentSemanticTokensFull: Request[SemanticTokensParams, SemanticTokens | None] = Request(
+    "textDocument/semanticTokens/full",
+    Direction.ClientToServer,
+    SemanticTokensParams,
+    type SemanticTokens | None,
+    registrationOptions=SemanticTokensRegistrationOptions,
+    registrationMethod="textDocument/semanticTokens",
+)
+SMethod_TextDocumentSemanticTokensFullDelta: Request[SemanticTokensDeltaParams, SemanticTokens | SemanticTokensDelta | None] = Request(
+    "textDocument/semanticTokens/full/delta",
+    Direction.ClientToServer,
+    SemanticTokensDeltaParams,
+    type SemanticTokens | SemanticTokensDelta | None,
+    registrationOptions=SemanticTokensRegistrationOptions,
+    registrationMethod="textDocument/semanticTokens",
+)
+SMethod_TextDocumentSemanticTokensRange: Request[SemanticTokensRangeParams, SemanticTokens | None] = Request(
+    "textDocument/semanticTokens/range",
+    Direction.ClientToServer,
+    SemanticTokensRangeParams,
+    type SemanticTokens | None,
+    registrationMethod="textDocument/semanticTokens",
+)
+SMethod_TextDocumentSignatureHelp: Request[SignatureHelpParams, SignatureHelp | None] = Request(
+    "textDocument/signatureHelp",
+    Direction.ClientToServer,
+    SignatureHelpParams,
+    type SignatureHelp | None,
+    registrationOptions=SignatureHelpRegistrationOptions,
+)
+SMethod_TextDocumentTypeDefinition: Request[TypeDefinitionParams, Definition | DefinitionLink[] | None] = Request(
+    "textDocument/typeDefinition",
+    Direction.ClientToServer,
+    TypeDefinitionParams,
+    type Definition | DefinitionLink[] | None,
+    registrationOptions=TypeDefinitionRegistrationOptions,
+)
+SMethod_TextDocumentWillSaveWaitUntil: Request[WillSaveTextDocumentParams, TextEdit[] | None] = Request(
+    "textDocument/willSaveWaitUntil",
+    Direction.ClientToServer,
+    WillSaveTextDocumentParams,
+    type TextEdit[] | None,
+    registrationOptions=TextDocumentRegistrationOptions,
+)
+SMethod_TypeHierarchySubtypes: Request[TypeHierarchySubtypesParams, TypeHierarchyItem[] | None] = Request(
+    "typeHierarchy/subtypes",
+    Direction.ClientToServer,
+    TypeHierarchySubtypesParams,
+    type TypeHierarchyItem[] | None,
+)
+SMethod_TypeHierarchySupertypes: Request[TypeHierarchySupertypesParams, TypeHierarchyItem[] | None] = Request(
+    "typeHierarchy/supertypes",
+    Direction.ClientToServer,
+    TypeHierarchySupertypesParams,
+    type TypeHierarchyItem[] | None,
+)
+SMethod_WindowShowDocument: Request[ShowDocumentParams, ShowDocumentResult] = Request(
+    "window/showDocument",
+    Direction.ServerToClient,
+    ShowDocumentParams,
+    ShowDocumentResult,
+)
+SMethod_WindowShowMessageRequest: Request[ShowMessageRequestParams, MessageActionItem | None] = Request(
+    "window/showMessageRequest",
+    Direction.ServerToClient,
+    ShowMessageRequestParams,
+    type MessageActionItem | None,
+)
+SMethod_WindowWorkDoneProgressCreate: Request[WorkDoneProgressCreateParams, None] = Request(
+    "window/workDoneProgress/create",
+    Direction.ServerToClient,
+    WorkDoneProgressCreateParams,
+    None,
+)
+SMethod_WorkspaceApplyEdit: Request[ApplyWorkspaceEditParams, ApplyWorkspaceEditResult] = Request(
+    "workspace/applyEdit",
+    Direction.ServerToClient,
+    ApplyWorkspaceEditParams,
+    ApplyWorkspaceEditResult,
+)
+SMethod_WorkspaceCodeLensRefresh: Request[None, None] = Request(
+    "workspace/codeLens/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceConfiguration: Request[ConfigurationParams, Value[]] = Request(
+    "workspace/configuration",
+    Direction.ServerToClient,
+    ConfigurationParams,
+    type Value[],
+)
+SMethod_WorkspaceDiagnostic: Request[WorkspaceDiagnosticParams, WorkspaceDiagnosticReport] = Request(
+    "workspace/diagnostic",
+    Direction.ClientToServer,
+    WorkspaceDiagnosticParams,
+    WorkspaceDiagnosticReport,
+    errorData=DiagnosticServerCancellationData,
+)
+SMethod_WorkspaceDiagnosticRefresh: Request[None, None] = Request(
+    "workspace/diagnostic/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceExecuteCommand: Request[ExecuteCommandParams, Value | None] = Request(
+    "workspace/executeCommand",
+    Direction.ClientToServer,
+    ExecuteCommandParams,
+    type Value | None,
+    registrationOptions=ExecuteCommandRegistrationOptions,
+)
+SMethod_WorkspaceFoldingRangeRefresh: Request[None, None] = Request(
+    "workspace/foldingRange/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceInlayHintRefresh: Request[None, None] = Request(
+    "workspace/inlayHint/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceInlineValueRefresh: Request[None, None] = Request(
+    "workspace/inlineValue/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceSemanticTokensRefresh: Request[None, None] = Request(
+    "workspace/semanticTokens/refresh",
+    Direction.ServerToClient,
+    :type None,
+    None,
+)
+SMethod_WorkspaceSymbol: Request[WorkspaceSymbolParams, SymbolInformation[] | WorkspaceSymbol[] | None] = Request(
+    "workspace/symbol",
+    Direction.ClientToServer,
+    WorkspaceSymbolParams,
+    type SymbolInformation[] | WorkspaceSymbol[] | None,
+    registrationOptions=WorkspaceSymbolRegistrationOptions,
+)
+SMethod_WorkspaceWillCreateFiles: Request[CreateFilesParams, WorkspaceEdit | None] = Request(
+    "workspace/willCreateFiles",
+    Direction.ClientToServer,
+    CreateFilesParams,
+    type WorkspaceEdit | None,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+SMethod_WorkspaceWillDeleteFiles: Request[DeleteFilesParams, WorkspaceEdit | None] = Request(
+    "workspace/willDeleteFiles",
+    Direction.ClientToServer,
+    DeleteFilesParams,
+    type WorkspaceEdit | None,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+SMethod_WorkspaceWillRenameFiles: Request[RenameFilesParams, WorkspaceEdit | None] = Request(
+    "workspace/willRenameFiles",
+    Direction.ClientToServer,
+    RenameFilesParams,
+    type WorkspaceEdit | None,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+SMethod_WorkspaceWorkspaceFolders: Request[None, WorkspaceFolder[] | None] = Request(
+    "workspace/workspaceFolders",
+    Direction.ServerToClient,
+    :type None,
+    type WorkspaceFolder[] | None,
+)
+SMethod_WorkspaceSymbolResolve: Request[WorkspaceSymbol, WorkspaceSymbol] = Request(
+    "workspaceSymbol/resolve",
+    Direction.ClientToServer,
+    WorkspaceSymbol,
+    WorkspaceSymbol,
+)
+SMethod_CancelRequest: Notification[CancelParams] = Notification(
+    "$/cancelRequest",
+    Direction.Both,
+    CancelParams,
+)
+SMethod_LogTrace: Notification[LogTraceParams] = Notification(
+    "$/logTrace",
+    Direction.ServerToClient,
+    LogTraceParams,
+)
+SMethod_Progress: Notification[ProgressParams] = Notification(
+    "$/progress",
+    Direction.Both,
+    ProgressParams,
+)
+SMethod_SetTrace: Notification[SetTraceParams] = Notification(
+    "$/setTrace",
+    Direction.ClientToServer,
+    SetTraceParams,
+)
+SMethod_Exit: Notification[None] = Notification(
+    "exit",
+    Direction.ClientToServer,
+    :type None,
+)
+SMethod_Initialized: Notification[InitializedParams] = Notification(
+    "initialized",
+    Direction.ClientToServer,
+    InitializedParams,
+)
+SMethod_NotebookDocumentDidChange: Notification[DidChangeNotebookDocumentParams] = Notification(
+    "notebookDocument/didChange",
+    Direction.ClientToServer,
+    DidChangeNotebookDocumentParams,
+    registrationOptions=NotebookDocumentSyncRegistrationOptions,
+    registrationMethod="notebookDocument/sync",
+)
+SMethod_NotebookDocumentDidClose: Notification[DidCloseNotebookDocumentParams] = Notification(
+    "notebookDocument/didClose",
+    Direction.ClientToServer,
+    DidCloseNotebookDocumentParams,
+    registrationOptions=NotebookDocumentSyncRegistrationOptions,
+    registrationMethod="notebookDocument/sync",
+)
+SMethod_NotebookDocumentDidOpen: Notification[DidOpenNotebookDocumentParams] = Notification(
+    "notebookDocument/didOpen",
+    Direction.ClientToServer,
+    DidOpenNotebookDocumentParams,
+    registrationOptions=NotebookDocumentSyncRegistrationOptions,
+    registrationMethod="notebookDocument/sync",
+)
+SMethod_NotebookDocumentDidSave: Notification[DidSaveNotebookDocumentParams] = Notification(
+    "notebookDocument/didSave",
+    Direction.ClientToServer,
+    DidSaveNotebookDocumentParams,
+    registrationOptions=NotebookDocumentSyncRegistrationOptions,
+    registrationMethod="notebookDocument/sync",
+)
+SMethod_TelemetryEvent: Notification[Value] = Notification(
+    "telemetry/event",
+    Direction.ServerToClient,
+    Value,
+)
+SMethod_TextDocumentDidChange: Notification[DidChangeTextDocumentParams] = Notification(
+    "textDocument/didChange",
+    Direction.ClientToServer,
+    DidChangeTextDocumentParams,
+    registrationOptions=TextDocumentChangeRegistrationOptions,
+)
+SMethod_TextDocumentDidClose: Notification[DidCloseTextDocumentParams] = Notification(
+    "textDocument/didClose",
+    Direction.ClientToServer,
+    DidCloseTextDocumentParams,
+    registrationOptions=TextDocumentRegistrationOptions,
+)
+SMethod_TextDocumentDidOpen: Notification[DidOpenTextDocumentParams] = Notification(
+    "textDocument/didOpen",
+    Direction.ClientToServer,
+    DidOpenTextDocumentParams,
+    registrationOptions=TextDocumentRegistrationOptions,
+)
+SMethod_TextDocumentDidSave: Notification[DidSaveTextDocumentParams] = Notification(
+    "textDocument/didSave",
+    Direction.ClientToServer,
+    DidSaveTextDocumentParams,
+    registrationOptions=TextDocumentSaveRegistrationOptions,
+)
+SMethod_TextDocumentPublishDiagnostics: Notification[PublishDiagnosticsParams] = Notification(
+    "textDocument/publishDiagnostics",
+    Direction.ServerToClient,
+    PublishDiagnosticsParams,
+)
+SMethod_TextDocumentWillSave: Notification[WillSaveTextDocumentParams] = Notification(
+    "textDocument/willSave",
+    Direction.ClientToServer,
+    WillSaveTextDocumentParams,
+    registrationOptions=TextDocumentRegistrationOptions,
+)
+SMethod_WindowLogMessage: Notification[LogMessageParams] = Notification(
+    "window/logMessage",
+    Direction.ServerToClient,
+    LogMessageParams,
+)
+SMethod_WindowShowMessage: Notification[ShowMessageParams] = Notification(
+    "window/showMessage",
+    Direction.ServerToClient,
+    ShowMessageParams,
+)
+SMethod_WindowWorkDoneProgressCancel: Notification[WorkDoneProgressCancelParams] = Notification(
+    "window/workDoneProgress/cancel",
+    Direction.ClientToServer,
+    WorkDoneProgressCancelParams,
+)
+SMethod_WorkspaceDidChangeConfiguration: Notification[DidChangeConfigurationParams] = Notification(
+    "workspace/didChangeConfiguration",
+    Direction.ClientToServer,
+    DidChangeConfigurationParams,
+    registrationOptions=DidChangeConfigurationRegistrationOptions,
+)
+SMethod_WorkspaceDidChangeWatchedFiles: Notification[DidChangeWatchedFilesParams] = Notification(
+    "workspace/didChangeWatchedFiles",
+    Direction.ClientToServer,
+    DidChangeWatchedFilesParams,
+    registrationOptions=DidChangeWatchedFilesRegistrationOptions,
+)
+SMethod_WorkspaceDidChangeWorkspaceFolders: Notification[DidChangeWorkspaceFoldersParams] = Notification(
+    "workspace/didChangeWorkspaceFolders",
+    Direction.ClientToServer,
+    DidChangeWorkspaceFoldersParams,
+)
+SMethod_WorkspaceDidCreateFiles: Notification[CreateFilesParams] = Notification(
+    "workspace/didCreateFiles",
+    Direction.ClientToServer,
+    CreateFilesParams,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+SMethod_WorkspaceDidDeleteFiles: Notification[DeleteFilesParams] = Notification(
+    "workspace/didDeleteFiles",
+    Direction.ClientToServer,
+    DeleteFilesParams,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+SMethod_WorkspaceDidRenameFiles: Notification[RenameFilesParams] = Notification(
+    "workspace/didRenameFiles",
+    Direction.ClientToServer,
+    RenameFilesParams,
+    registrationOptions=FileOperationRegistrationOptions,
+)
+
+
+__all__ = [
+    "SMethod_CallHierarchyIncomingCalls",
+    "SMethod_CallHierarchyOutgoingCalls",
+    "SMethod_CancelRequest",
+    "SMethod_ClientRegisterCapability",
+    "SMethod_ClientUnregisterCapability",
+    "SMethod_CodeActionResolve",
+    "SMethod_CodeLensResolve",
+    "SMethod_CompletionItemResolve",
+    "SMethod_DocumentLinkResolve",
+    "SMethod_Exit",
+    "SMethod_Initialize",
+    "SMethod_Initialized",
+    "SMethod_InlayHintResolve",
+    "SMethod_LogTrace",
+    "SMethod_NotebookDocumentDidChange",
+    "SMethod_NotebookDocumentDidClose",
+    "SMethod_NotebookDocumentDidOpen",
+    "SMethod_NotebookDocumentDidSave",
+    "SMethod_Progress",
+    "SMethod_SetTrace",
+    "SMethod_Shutdown",
+    "SMethod_TelemetryEvent",
+    "SMethod_TextDocumentCodeAction",
+    "SMethod_TextDocumentCodeLens",
+    "SMethod_TextDocumentColorPresentation",
+    "SMethod_TextDocumentCompletion",
+    "SMethod_TextDocumentDeclaration",
+    "SMethod_TextDocumentDefinition",
+    "SMethod_TextDocumentDiagnostic",
+    "SMethod_TextDocumentDidChange",
+    "SMethod_TextDocumentDidClose",
+    "SMethod_TextDocumentDidOpen",
+    "SMethod_TextDocumentDidSave",
+    "SMethod_TextDocumentDocumentColor",
+    "SMethod_TextDocumentDocumentHighlight",
+    "SMethod_TextDocumentDocumentLink",
+    "SMethod_TextDocumentDocumentSymbol",
+    "SMethod_TextDocumentFoldingRange",
+    "SMethod_TextDocumentFormatting",
+    "SMethod_TextDocumentHover",
+    "SMethod_TextDocumentImplementation",
+    "SMethod_TextDocumentInlayHint",
+    "SMethod_TextDocumentInlineCompletion",
+    "SMethod_TextDocumentInlineValue",
+    "SMethod_TextDocumentLinkedEditingRange",
+    "SMethod_TextDocumentMoniker",
+    "SMethod_TextDocumentOnTypeFormatting",
+    "SMethod_TextDocumentPrepareCallHierarchy",
+    "SMethod_TextDocumentPrepareRename",
+    "SMethod_TextDocumentPrepareTypeHierarchy",
+    "SMethod_TextDocumentPublishDiagnostics",
+    "SMethod_TextDocumentRangeFormatting",
+    "SMethod_TextDocumentRangesFormatting",
+    "SMethod_TextDocumentReferences",
+    "SMethod_TextDocumentRename",
+    "SMethod_TextDocumentSelectionRange",
+    "SMethod_TextDocumentSemanticTokensFull",
+    "SMethod_TextDocumentSemanticTokensFullDelta",
+    "SMethod_TextDocumentSemanticTokensRange",
+    "SMethod_TextDocumentSignatureHelp",
+    "SMethod_TextDocumentTypeDefinition",
+    "SMethod_TextDocumentWillSave",
+    "SMethod_TextDocumentWillSaveWaitUntil",
+    "SMethod_TypeHierarchySubtypes",
+    "SMethod_TypeHierarchySupertypes",
+    "SMethod_WindowLogMessage",
+    "SMethod_WindowShowDocument",
+    "SMethod_WindowShowMessage",
+    "SMethod_WindowShowMessageRequest",
+    "SMethod_WindowWorkDoneProgressCancel",
+    "SMethod_WindowWorkDoneProgressCreate",
+    "SMethod_WorkspaceApplyEdit",
+    "SMethod_WorkspaceCodeLensRefresh",
+    "SMethod_WorkspaceConfiguration",
+    "SMethod_WorkspaceDiagnostic",
+    "SMethod_WorkspaceDiagnosticRefresh",
+    "SMethod_WorkspaceDidChangeConfiguration",
+    "SMethod_WorkspaceDidChangeWatchedFiles",
+    "SMethod_WorkspaceDidChangeWorkspaceFolders",
+    "SMethod_WorkspaceDidCreateFiles",
+    "SMethod_WorkspaceDidDeleteFiles",
+    "SMethod_WorkspaceDidRenameFiles",
+    "SMethod_WorkspaceExecuteCommand",
+    "SMethod_WorkspaceFoldingRangeRefresh",
+    "SMethod_WorkspaceInlayHintRefresh",
+    "SMethod_WorkspaceInlineValueRefresh",
+    "SMethod_WorkspaceSemanticTokensRefresh",
+    "SMethod_WorkspaceSymbol",
+    "SMethod_WorkspaceSymbolResolve",
+    "SMethod_WorkspaceWillCreateFiles",
+    "SMethod_WorkspaceWillDeleteFiles",
+    "SMethod_WorkspaceWillRenameFiles",
+    "SMethod_WorkspaceWorkspaceFolders",
+]

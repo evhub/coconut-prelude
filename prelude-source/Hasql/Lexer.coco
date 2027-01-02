@@ -1,0 +1,86 @@
+"""
+Hasql.Lexer: the tokens of SQL, as far as Hasql.Interpolate and Hasql.TH have
+to tell them apart.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import error
+
+
+data Token(kind: str, text: str, spaced: bool = False):
+    """
+    A piece of SQL: its kind ("word", "string", "name", which is in quotes,
+    "place", such as $1, "number", "param" or "splice", for #{…} and ^{…}, or
+    "symbol"), its text, and whether there's any space before it.
+    """
+
+
+_TOKEN = _re.compile(
+    r"""
+    (?P<space>\s+|--[^\n]*)
+    | (?P<comment>/\*)
+    | (?P<string>[eE]'(?:[^'\\]|\\.|'')*'|'(?:[^']|'')*'
+        |\$(?P<tag>(?:[^\W\d]\w*)?)\$.*?\$(?P=tag)\$)
+    | (?P<name>"(?:[^"]|"")*")
+    | \#\{(?P<param>[^}]*)\}
+    | \^\{(?P<splice>[^}]*)\}
+    | (?P<place>\$\d+)
+    | (?P<word>[^\W\d][\w$]*)
+    | (?P<number>\d[\w.]*)
+    | (?P<symbol>::|.)
+    """,
+    _re.VERBOSE | _re.DOTALL,
+)
+
+_COMMENT = _re.compile(r"/\*|\*/")
+
+
+def _comment_end(sql: str, at: int, depth: int) -> int:
+    """Where a comment ends, which can have others in it."""
+    if depth == 0:
+        return at
+    found = _COMMENT.search(sql, at)
+    if found is None:
+        return error("a comment that doesn't end")
+    return _comment_end(sql, found.end(), depth + (1 if found[0] == "/*" else -1))
+
+
+def _tokens(
+    sql: str,
+    at: int,
+    spaced: bool,
+    found: T.List[Token],
+) -> (T.List[Token]; bool):
+    if at == len(sql):
+        return (found, spaced)
+    match_ = T.cast(T.Any, _TOKEN.match(sql, at))
+    kind: str = next(
+        name
+        for name, text in match_.groupdict().items()
+        if text is not None and name != "tag"
+    )
+    if kind == "comment":
+        return _tokens(sql, _comment_end(sql, match_.end(), 1), spaced, found)
+    if kind == "space":
+        # (a comment of one line isn't a space, but the end of the line is)
+        is_space = not match_[0].startswith("--")
+        return _tokens(sql, match_.end(), spaced or is_space, found)
+    if kind == "symbol" and match_[0] in "'\"":
+        return error(f"{match_[0]} without an end: {sql[at:at + 30]!r}")
+    found.append(Token(kind, match_[kind], spaced))  # NOQA (a list of its own)
+    return _tokens(sql, match_.end(), False, found)
+
+
+def tokens(sql: str) -> (T.List[Token]; bool) =
+    """The tokens of some SQL, and whether there's space after the last one."""
+    _tokens(sql, 0, False, [])
+
+
+def rendered(parts: Token$[]) -> str =
+    """Tokens as SQL again, with no more than one space between two of them."""
+    "".join((" " if part.spaced else "") + part.text for part in parts)
+
+
+__all__ = ["Token", "tokens", "rendered"]

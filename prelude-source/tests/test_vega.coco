@@ -1,0 +1,138 @@
+"""
+Graphics.Vega.VegaLite: Haskell's visualizations, whose JSON is the same, and options
+that they don't have.
+"""
+
+import json
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.types import Just, nothing
+from prelude.Data.Aeson import encode, toJSON
+from prelude.Graphics.Vega.VegaLite import *  # NOQA (most of it is used)
+from prelude.tests.vega_examples import EXAMPLES
+
+
+def _json(x: T.Any) -> T.Any = json.loads(encode(toJSON(x)))
+
+
+def _pairs(x: T.Any) -> (str; T.Any)[] = [(name, _json(y)) for name, y in x.__pairs__()]
+
+
+@pytest.mark.parametrize("_name, plot, expected", EXAMPLES, ids=map(.[0], EXAMPLES))
+def test_examples(_name, plot, expected):
+    assert _json(plot) == expected
+
+
+def test_builders():
+    """Lists that are joined, or in Haskell's way, with the rest last."""
+    horsepower: PositionChannel[] = [PName("Horsepower"), PmType(Quantitative())]
+    origin: MarkChannel[] = [MName("Origin")]
+    joined = encoding([*position(X(), horsepower), *color(origin)])
+    assert joined == encoding(position(X(), horsepower) + color(origin))
+    assert joined == encoding(position(X(), horsepower, color(origin, [])))
+    assert _json(joined[1]) == {
+        "x": {"field": "Horsepower", "type": "quantitative"},
+        "color": {"field": "Origin"},
+    }
+    assert _json(transform([])[1]) is None
+
+
+def test_mark_options():
+    parts = [MBorders, MBox, MMedian, MOutliers, MRule, MTicks]
+    names = ["borders", "box", "median", "outliers", "rule", "ticks"]
+    assert [_pairs(part([])) for part in parts] == [[(name, True)] for name in names]
+    assert [_pairs(part([MFill("red")])) for part in parts] == [
+        [(name, {"fill": "red"})] for name in names
+    ]
+    extents: T.Any = [
+        ConfidenceInterval(), StdErr(), StdDev(), Iqr(), ExRange(), IqrScale(3)
+    ]
+    assert [_pairs(MExtent(extent)) for extent in extents] == [
+        [("extent", x)] for x in ("ci", "stderr", "stdev", "iqr", "min-max", 3)
+    ]
+    assert _pairs(MTooltip(TTNone())) == [("tooltip", None)]
+    assert _json(mark(Arc(), [MInnerRadius(20), MCursor(CZoomIn())])[1]) == {
+        "type": "arc", "innerRadius": 20, "cursor": "zoom-in"
+    }
+
+
+def test_configuration():
+    styles: T.Any = [
+        ArcStyle, AreaStyle, BarStyle, BoxplotStyle, CircleStyle, ErrorBandStyle,
+        ErrorBarStyle, GeoshapeStyle, ImageStyle, LineStyle, MarkStyle, PointStyle,
+        RectStyle, RuleStyle, SquareStyle, TextStyle, TickStyle, TrailStyle,
+    ]
+    assert [_pairs(style([MOpacity(1)])) for style in styles] == [
+        [(style.__name__.replace("Style", "").lower(), {"opacity": 1})]
+        for style in styles
+    ]
+    ends: T.Any = [Axis, AxisBottom, AxisLeft, AxisRight, AxisTop, AxisX, AxisY]
+    assert [_pairs(axis([Ticks(False)]))[0][0] for axis in ends] == [
+        "axis", "axisBottom", "axisLeft", "axisRight", "axisTop", "axisX", "axisY"
+    ]
+    kinds: T.Any = [AxisBand, AxisDiscrete, AxisPoint, AxisQuantitative, AxisTemporal]
+    assert [_pairs(axis(AxXY(), []))[0][0] for axis in kinds] == [
+        "axisBand", "axisDiscrete", "axisPoint", "axisQuantitative", "axisTemporal"
+    ]
+    assert _pairs(AxisBand(AxY(), [])) == [("axisYBand", {})]
+    headers: T.Any = [
+        HeaderStyle, HeaderColumnStyle, HeaderFacetStyle, HeaderRowStyle
+    ]
+    assert [_pairs(header([HLabelLimit(9)])) for header in headers] == [
+        [(name, {"labelLimit": 9})]
+        for name in ("header", "headerColumn", "headerFacet", "headerRow")
+    ]
+    assert _pairs(ScaleStyle([SCBandPaddingInner(0.2)])) == [
+        ("scale", {"bandPaddingInner": 0.2})
+    ]
+    assert _pairs(ViewStyle([ViewBackgroundStyle([VBFill("red")]), ViewFill("")])) == [
+        ("view", {"fill": None})
+    ]
+
+
+def test_transformations():
+    methods: T.Any = [ImMin, ImMax, ImMean, ImMedian, ImValue]
+    assert [_pairs(ImMethod(method())) for method in methods] == [
+        [("method", name)] for name in ("min", "max", "mean", "median", "value")
+    ]
+    assert _json(transform([
+        *window([([WAggregateOp(Sum()), WField("x")], "y")], [WFrame(nothing, Just(0))]),
+        *filter(FRange("x", NumberRangeLL(2))),
+        *filter(FGreaterThanEq("x", Number(3))),
+    ])[1]) == [
+        {"window": [{"as": "y", "op": "sum", "field": "x"}], "frame": [None, 0]},
+        {"filter": {"field": "x", "range": [2, None]}},
+        {"filter": {"field": "x", "gte": 3}},
+    ]
+
+
+def test_names_and_times():
+    units: T.Any = [TU(YearMonth()), TUMaxBins(3), Utc(Day())]
+    assert [_json(unit) for unit in units] == [
+        "yearmonth", {"maxbins": 3}, "utcday"
+    ]
+    assert _json(TUStep(2, Hours())) == {"step": 2, "unit": "hours"}
+    assert _json(DateTime([DTYear(2019), DTMonth(Jun()), DTDay(Mon())])) == {
+        "year": 2019, "month": "Jun", "day": "Mon"
+    }
+    assert _json([CubeHelix(0.5), HclLong()]) == [
+        {"type": "cubehelix", "gamma": 0.5}, {"type": "hcl-long"}
+    ]
+
+
+def test_pages(tmp_path):
+    plot = toVegaLite([
+        description("</script>"),
+        dataFromColumns([], dataColumn("x", Numbers([1, 2, 3]))),
+        mark(Tick()),
+        encoding(position(X(), [PName("x"), PmType(Quantitative())])),
+    ])
+    page = toHtml(plot)
+    assert "vega-embed" in page
+    assert page.count("</script>") == toHtml(toVegaLite([])).count("</script>")
+    path = tmp_path / "plot.html"
+    unIO(toHtmlFile(str(path), plot))
+    assert path.read_text(encoding="utf-8") == page

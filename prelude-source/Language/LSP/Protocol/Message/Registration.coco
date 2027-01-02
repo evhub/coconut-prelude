@@ -1,0 +1,52 @@
+"""
+Language.LSP.Protocol.Message.Registration: asking a client to send more of its
+messages.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Language.LSP.Protocol.Message.Method import Method
+from prelude.Language.LSP.Protocol.Types.Common import encoded
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    Registration,
+    Unregistration,
+)
+
+
+data TRegistration(id_: str, method: Method, registerOptions: Maybe[T.Any]):
+    """
+    data TRegistration (m :: Method ClientToServer t)
+    """
+
+
+data TUnregistration(id_: str, method: Method):
+    """
+    data TUnregistration (m :: Method ClientToServer t)
+    """
+
+
+def toUntypedRegistration(r: TRegistration) -> Registration =
+    """
+    toUntypedRegistration :: TRegistration m -> Registration
+    """
+    Registration(
+        r.id_,
+        r.method.registrationMethod ?? r.method.method,
+        r.registerOptions.__fmap__(encoded),
+    )
+
+
+def toUntypedUnregistration(r: TUnregistration) -> Unregistration =
+    """
+    toUntypedUnregistration :: TUnregistration m -> Unregistration
+    """
+    Unregistration(r.id_, r.method.registrationMethod ?? r.method.method)
+
+
+__all__ = [
+    "toUntypedRegistration",
+    "toUntypedUnregistration",
+    "TRegistration",
+    "TUnregistration",
+]

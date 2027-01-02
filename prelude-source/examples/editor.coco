@@ -1,0 +1,396 @@
+"""
+What an editor needs to know about programs in the example language
+(prelude.examples.language), as a language server (lsp): what's wrong with them,
+which names there are, where they're from, and, under the pointer, the value of
+what's on a line.
+
+    python -m prelude.examples.editor
+
+An editor starts that command for a kind of file, and talks to it through stdin
+and stdout. Every line of a file is an expression, or a definition that the lines
+below can use, such as double = \\x -> x * 2.
+"""
+
+import re
+import sys
+import typing as T
+
+from prelude.base.classes import bind, liftIO, mconcat, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+)
+from prelude.base.operators import operator *>, operator <*
+from prelude.Control.Exception import try_
+from prelude.Data.Maybe import fromJust
+from prelude.examples.language import (
+    App,
+    Env,
+    Expr,
+    Function,
+    If,
+    Lam,
+    Let,
+    Lit,
+    Op,
+    Var,
+    defined,
+    end,
+    keywords,
+    sc,
+    statement,
+)
+from prelude.Language.LSP.Diagnostics import partitionBySource
+from prelude.Language.LSP.Protocol.Message import (
+    SMethod_TextDocumentCompletion,
+    SMethod_TextDocumentDefinition,
+    SMethod_TextDocumentDidChange,
+    SMethod_TextDocumentDidClose,
+    SMethod_TextDocumentDidOpen,
+    SMethod_TextDocumentDocumentSymbol,
+    SMethod_TextDocumentHover,
+)
+from prelude.Language.LSP.Protocol.Types import (
+    CompletionItem,
+    CompletionItemKind,
+    Diagnostic,
+    DiagnosticSeverity,
+    DocumentSymbol,
+    Hover,
+    Location,
+    Position,
+    Range,
+    SymbolKind,
+    TextDocumentIdentifier,
+    TextDocumentSyncKind,
+    TextDocumentSyncOptions,
+    mkMarkdownCodeBlock,
+    toNormalizedUri,
+)
+from prelude.Language.LSP.Server import (
+    Handlers,
+    LspM,
+    ServerDefinition,
+    defaultOptions,
+    getVirtualFile,
+    notificationHandler,
+    publishDiagnostics,
+    requestHandler,
+    runServer,
+)
+from prelude.Language.LSP.VFS import (
+    CodePointPosition,
+    VirtualFile,
+    codePointPositionToPosition,
+    positionToCodePointPosition,
+)
+from prelude.System.Timeout import timeout
+from prelude.Text.Megaparsec import parse, parseErrorTextPretty
+
+# Reading a file
+
+
+data Statement(line: int, name: str, expr: Expr)
+
+data Problem(line: int, start: int, end: int, text: str)
+
+
+def statements(source: str) -> Either[Problem, Statement][] =
+    """What's on each line that isn't empty."""
+    [
+        read_line(i, line)
+        for i, line in enumerate(source.splitlines())
+        if parse(sc *> end, "", line) `isinstance` Left
+    ]
+
+
+def read_line(i: int, line: str) -> Either[Problem, Statement]:
+    match parse(sc *> statement <* end, "", line):
+        case Left(bundle):
+            err: T.Any = bundle.bundleErrors.head
+            return Left(
+                Problem(
+                    i,
+                    err.offset,
+                    max(err.offset + 1, len(line.rstrip())),
+                    parseErrorTextPretty(err).strip(),
+                )
+            )
+        case Right(found):
+            return Right(Statement(i, *found))
+
+
+def good(source: str) -> Statement[] =
+    """The lines that have nothing wrong with them."""
+    [found.x for found in statements(source) if found `isinstance` Right]
+
+
+case def free:
+    """The names that an expression needs."""
+    type(e: Expr) -> T.FrozenSet[str]
+    case(Lit(_)) = fs{}
+    case(Var(name)) = fs{name}
+    case(Lam(param, body)) = free(body) - {param}
+    case(App(f, x)) = free(f) | free(x)
+    case(Op(_, left, right)) = free(left) | free(right)
+    case(If(cond, yes, no)) = free(cond) | free(yes) | free(no)
+    case(Let(name, value, body)) = free(value) | (free(body) - {name})
+
+
+# What to say about it
+
+
+def problems(source: str) -> Problem[] =
+    """Lines that can't be read, and names that no line above defines."""
+    [
+        *(found.x for found in statements(source) if found `isinstance` Left),
+        *(
+            Problem(s.line, *place, f"no variable {name}")
+            for s in good(source)
+            for name in sorted(free(s.expr) - names_above(source, s.line))
+            for place in places(source.splitlines()[s.line], name)
+        ),
+    ]
+
+
+def names_above(source: str, line: int) -> T.FrozenSet[str] =
+    frozenset(s.name for s in good(source) if s.line < line)
+
+
+def places(line: str, name: str) -> (int; int)[] =
+    """Where a name is in a line."""
+    [
+        found.span()
+        for found in re.finditer(r"[^\W\d_]+", line)
+        if found.group() == name
+    ]
+
+
+def name_at(line: str, column: int) -> str? =
+    """The name that's at a place in a line."""
+    (
+        found.group()
+        for found in re.finditer(r"[^\W\d_]+", line)
+        if found.start() <= column <= found.end()
+    ) |> next$(?, None)
+
+
+def definition_of(source: str, line: int, name: str) -> Statement? =
+    """The last line above another that defines a name."""
+    [s for s in good(source) if s.line < line and s.name == name] |> last
+
+
+def last[A](xs: A[]) -> A? = xs[-1] if xs else None
+
+
+def value_on(source: str, line: int) -> str? =
+    """What the prompt would answer for a line, after those above it."""
+    (
+        reduce(after_line, source.splitlines()[: line + 1], (fd{}, None))[1]
+        if any(s.line == line for s in good(source))
+        else None
+    )
+
+
+type Answer = (Env; str?)
+
+
+def after_line(answer: Answer, line: str) -> Answer =
+    either(
+        message => (answer[0], message),
+        (
+            def ((name, value, _)) => (
+                {**answer[0], name: value},
+                f"{name} = {shown(value)}",
+            )
+        ),
+        defined(answer[0], line),
+    )
+
+
+def shown(value: T.Any) -> str = (
+    "a function" if value `isinstance` Function else str(value)
+)
+
+
+# The server
+
+
+def with_document(
+    doc: TextDocumentIdentifier,
+    func: VirtualFile -> T.Any,
+    respond: T.Any = pure,
+) -> LspM[Unit, T.Any] =
+    """Goes on with what's in a document that the editor has open."""
+    getVirtualFile(toNormalizedUri(doc.uri)) `bind` (
+        found => respond(Right(None)) if found `isinstance` Nothing else func(found.x)
+    )
+
+
+def position(file: VirtualFile, line: int, column: int) -> Position =
+    """A place, in the units that editors count in."""
+    fromJust(codePointPositionToPosition(file, CodePointPosition(line, column)))
+
+
+def line_range(file: VirtualFile, line: int) -> Range =
+    Range(
+        Position(line, 0),
+        position(file, line, len(file.file_text.splitlines()[line])),
+    )
+
+
+def check(note: T.Any) -> LspM[Unit, T.Any] =
+    """Tells the editor what's wrong with a document that it has opened or changed."""
+    with_document(
+        doc,
+        file => publishDiagnostics(
+            100,
+            toNormalizedUri(doc.uri),
+            Just(file.lsp_version),
+            # (also when there's nothing wrong, for what was before may be)
+            {
+                Just("language"): (),
+                **partitionBySource(
+                    [diagnostic(file, p) for p in problems(file.file_text)]
+                ),
+            },
+        ),
+    ) where:
+        doc = note.params.textDocument
+
+
+def diagnostic(file: VirtualFile, p: Problem) -> Diagnostic =
+    Diagnostic(
+        Range(
+            position(file, p.line, min(p.start, length)),
+            position(file, p.line, min(p.end, length)),
+        ),
+        p.text,
+        severity=Just(DiagnosticSeverity.Error),
+        source=Just("language"),
+    ) where:
+        length = len(file.file_text.splitlines()[p.line])
+
+
+@do
+async def hover(request: T.Any, respond: T.Any) -> LspM[Unit, T.Any]:
+    """The value of a line, if it doesn't take forever."""
+    doc, at = request.params.textDocument, request.params.position
+    file = await getVirtualFile(toNormalizedUri(doc.uri))
+    value = await liftIO(
+        in_time(IO(() => maybe(None, found => value_on(found.file_text, at.line), file)))
+    )
+    return respond(Right(_hover(value)))
+
+
+def in_time(answer: IO[str?]) -> IO[str?] =
+    """An answer, or nothing if it would take more than a second, or too much of the stack."""
+    try_(timeout(1_000_000, answer), RecursionError).__fmap__(
+        either$(const(None), maybe$(None, ident))
+    )
+
+
+def _hover(text: str?) -> Hover? =
+    None if text is None else Hover(mkMarkdownCodeBlock("haskell", text))
+
+
+def complete(request: T.Any, respond: T.Any) -> LspM[Unit, T.Any] =
+    with_document(
+        request.params.textDocument,
+        file => respond(
+            Right(
+                [
+                    CompletionItem(name, kind=Just(kind))
+                    for kind, names in [
+                        (
+                            CompletionItemKind.Variable,
+                            names_above(file.file_text, request.params.position.line),
+                        ),
+                        (CompletionItemKind.Keyword, keywords),
+                    ]
+                    for name in sorted(names)
+                ]
+            )
+        ),
+        respond,
+    )
+
+
+def go_to_definition(request: T.Any, respond: T.Any) -> LspM[Unit, T.Any] =
+    with_document(
+        request.params.textDocument,
+        file => respond(Right(_defined_at(file, request.params))),
+        respond,
+    )
+
+
+def _defined_at(file: VirtualFile, params: T.Any) -> Location?:
+    lines = file.file_text.splitlines()
+    place = positionToCodePointPosition(file, params.position)
+    if place `isinstance` Nothing or place.x.line >= len(lines):
+        return None
+    name = name_at(lines[place.x.line], place.x.character)
+    found = None if name is None else definition_of(file.file_text, place.x.line, name)
+    return None if found is None else Location(
+        params.textDocument.uri, line_range(file, found.line)
+    )
+
+
+def symbols(request: T.Any, respond: T.Any) -> LspM[Unit, T.Any] =
+    with_document(
+        request.params.textDocument,
+        file => respond(
+            Right(
+                [
+                    DocumentSymbol(
+                        s.name,
+                        SymbolKind.Function if s.expr `isinstance` Lam else SymbolKind.Variable,
+                        line_range(file, s.line),
+                        line_range(file, s.line),
+                    )
+                    for s in good(file.file_text)
+                    if s.name != "it"
+                ]
+            )
+        ),
+        respond,
+    )
+
+
+handlers: Handlers = mconcat(
+    [
+        notificationHandler(SMethod_TextDocumentDidOpen, check),
+        notificationHandler(SMethod_TextDocumentDidChange, check),
+        notificationHandler(SMethod_TextDocumentDidClose, _note => pure(())),
+        requestHandler(SMethod_TextDocumentHover, hover),
+        requestHandler(SMethod_TextDocumentCompletion, complete),
+        requestHandler(SMethod_TextDocumentDefinition, go_to_definition),
+        requestHandler(SMethod_TextDocumentDocumentSymbol, symbols),
+    ]
+)
+
+server: ServerDefinition[Unit] = ServerDefinition(
+    staticHandlers=const(handlers),
+    defaultConfig=(),
+    configSection="language",
+    parseConfig=(_old, _v) => Right(()),
+    options=defaultOptions._replace(
+        optTextDocumentSync=Just(
+            TextDocumentSyncOptions(
+                openClose=Just(True), change=Just(TextDocumentSyncKind.Incremental)
+            )
+        )
+    ),
+)
+
+
+if __name__ == "__main__":
+    sys.exit(unIO(runServer(server)))

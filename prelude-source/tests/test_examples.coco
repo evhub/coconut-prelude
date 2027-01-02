@@ -103,11 +103,12 @@ def test_language() -> None:
         "(\\x y -> x - y) 5 3",
         "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3",
         "if 1 == 2 then 3 else 4",
-        "nope", "3 4", "let in = 3 in 4", "1 +",
+        "nope", "3 4", "1 + (\\x -> x)", "let in = 3 in 4", "1 +",
     ]
     assert [language.report(source) for source in programs] == [
         "= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps",
         "no variable nope", "3 isn't a function",
+        "a function isn't a number",
         "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",
         "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n",
     ]

@@ -1,0 +1,402 @@
+"""
+Tests for Language.LSP's server and its test client, each against the other
+(most are those of Haskell's lsp-test).
+"""
+
+import socket
+import typing as T
+
+import pytest
+
+from prelude.base.classes import alt, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Right, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Exception import Handler
+from prelude.Control.Retry import constantDelay, limitRetries, recovering
+from prelude.Data.Aeson import Value, eitherDecode, encode, toJSON
+from prelude.Language.LSP.LogAction import noLogging
+from prelude.Language.LSP.Protocol.Capabilities import fullLatestClientCaps
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of parameters)
+from prelude.Language.LSP.Protocol.Types.Common import parsed
+from prelude.Language.LSP.Server import WebsocketConfig, withWebsocketRunServer
+from prelude.Language.LSP.Test import *  # NOQA (all of it is tested)
+from prelude.Network.WebSockets import receiveData, runClient, sendTextData
+from prelude.tests.helpers import raised
+from prelude.tests.lsp_helpers import DUMMY, in_session
+
+LOGGING = defaultConfig._replace(messageTimeout=20, ignoreLogNotifications=False)
+
+
+@do
+async def _wrong_message() -> Session[T.Any]:
+    await openDoc("simple.hs", LanguageKind.Haskell)
+    return anyRequest
+
+
+def test_unexpected_message():
+    exc: T.Any = raised(() => in_session(_wrong_message()))
+    assert exc `isinstance` UnexpectedMessage
+    assert exc.expected == "Any request"
+    assert T.cast(T.Any, exc.last).method == SMethod_TextDocumentPublishDiagnostics
+    assert "Here's a warning" in str(exc)
+
+
+def test_initialize_response():
+    found = in_session(initializeResponse)
+    assert found.result `isinstance` Right
+    capabilities = found.result.x.capabilities
+    assert capabilities.hoverProvider == Just(HoverOptions(Just(False)))
+    assert capabilities.executeCommandProvider == Just(
+        ExecuteCommandOptions(["doAnEdit", "doAVersionedEdit"], Just(False))
+    )
+    assert capabilities.definitionProvider == nothing
+
+
+def test_empty_session():
+    assert in_session(pure(3)) == 3
+
+
+@do
+async def _never(seconds: float) -> Session[T.Any]:
+    await openDoc("simple.hs", LanguageKind.Haskell)
+    return withTimeout(
+        seconds, skipManyTill(anyMessage, message(SMethod_WorkspaceApplyEdit))
+    )
+
+
+def test_times_out():
+    exc: T.Any = raised(() => in_session(_never(0.2), LOGGING))
+    assert exc `isinstance` Timeout
+    assert str(exc).startswith(
+        "Timed out waiting to receive a message from the server.\nLast message received:\n{"
+    )
+
+
+@do
+async def _in_time() -> Session[T.Any]:
+    doc = await openDoc("simple.hs", LanguageKind.Haskell)
+    await withTimeout(20, skipManyTill(anyMessage, publishDiagnosticsNotification))
+    await withTimeout(20, getDocumentSymbols(doc))
+    # overrides the time that there is for each message, until it's over
+    await withTimeout(20, liftIO(threadDelay(300_000)) `seqM` getDocumentSymbols(doc))
+    return message(SMethod_WorkspaceApplyEdit)
+
+
+def test_timeout_in_configuration():
+    assert raised(
+        () => in_session(_in_time(), defaultConfig._replace(messageTimeout=0.5))
+    ) `isinstance` Timeout
+
+
+@do
+async def _wrong_response() -> Session[T.Any]:
+    doc = await openDoc("simple.hs", LanguageKind.Haskell)
+    await sendRequest(SMethod_TextDocumentDocumentSymbol, DocumentSymbolParams(doc))
+    await skipMany(anyNotification)
+    return response(SMethod_TextDocumentRename)
+
+
+def test_unexpected_messages_say_what_was_expected():
+    first: T.Any = raised(() => in_session(publishDiagnosticsNotification, LOGGING))
+    assert first `isinstance` UnexpectedMessage
+    assert first.expected == "Publish diagnostics notification"
+    assert T.cast(T.Any, first.last).method == SMethod_WindowLogMessage
+    second: T.Any = raised(() => in_session(_wrong_response()))
+    assert second `isinstance` UnexpectedMessage
+    assert second.expected == "Response for: SMethod_TextDocumentRename"
+    assert T.cast(T.Any, second.last).method == SMethod_TextDocumentDocumentSymbol
+
+
+_ask_config = request(CustomMethod("getConfig"), None).__fmap__(
+    found => parsed(int, found.result.x).x
+)
+
+
+@do
+async def _reconfigured() -> Session[(int; int)]:
+    await configurationRequest
+    before = await _ask_config
+    await setConfigSection("dummy", 2)
+    await configurationRequest
+    return _ask_config.__fmap__((,)$(before))
+
+
+def test_configuration():
+    assert in_session(
+        _reconfigured(),
+        defaultConfig._replace(
+            ignoreConfigurationRequests=False, lspConfig=fd{"dummy": 1}
+        ),
+    ) == (1, 2)
+
+
+@do
+async def _edited(command: str, versioned: bool) -> Session[T.Any]:
+    doc = await openDoc("Main.hs", LanguageKind.Haskell)
+    before = await getVersionedDoc(doc)
+    await request_(
+        SMethod_WorkspaceExecuteCommand,
+        ExecuteCommandParams(
+            command, arguments=Just([toJSON(before if versioned else doc.uri)])
+        ),
+    )
+    asked = await skipManyTill(anyMessage, message(SMethod_WorkspaceApplyEdit))
+    told = await skipManyTill(
+        anyMessage, customNotification("custom/textDocument/didChange")
+    )
+    contents = await documentContents(doc)
+    after = await getVersionedDoc(doc)
+    return pure((asked.params.edit, before, parsed(
+        DidChangeTextDocumentParams, told.params
+    ).x, contents, after))
+
+
+HOWDY = TextEdit(mkRange(0, 0, 0, 5), "howdy")
+
+
+def test_versioned_edit():
+    edit, before, told, contents, after = in_session(_edited("doAVersionedEdit", True))
+    assert edit == WorkspaceEdit(
+        documentChanges=Just(
+            [
+                TextDocumentEdit(
+                    OptionalVersionedTextDocumentIdentifier(before.uri, before.version),
+                    [HOWDY],
+                )
+            ]
+        )
+    )
+    assert contents == "howdy:: IO Int\nmain = return (42)\n"
+    assert after.version == before.version + 1
+    assert told.textDocument == after
+
+
+def test_edit():
+    edit, before, told, contents, after = in_session(_edited("doAnEdit", False))
+    assert edit == WorkspaceEdit(changes=Just(fd{before.uri: [HOWDY]}))
+    assert contents == "howdy:: IO Int\nmain = return (42)\n"
+    assert told.textDocument == after
+
+
+@do
+async def _document_edit() -> Session[str]:
+    doc = await openDoc("Main.hs", LanguageKind.Haskell)
+    await request_(
+        SMethod_WorkspaceExecuteCommand,
+        ExecuteCommandParams("doAnEdit", arguments=Just([toJSON(doc.uri)])),
+    )
+    return skipManyTill(anyNotification, getDocumentEdit(doc))
+
+
+def test_get_document_edit():
+    assert in_session(_document_edit()) == "howdy:: IO Int\nmain = return (42)\n"
+
+
+@do
+async def _code_actions() -> Session[T.Any]:
+    doc = await openDoc("Main.hs", LanguageKind.Haskell)
+    found = await waitForDiagnosticsSource("dummy-server")
+    here = await getCodeActions(doc, mkRange(0, 0, 0, 2))
+    elsewhere = await getCodeActions(doc, mkRange(1, 14, 1, 18))
+    everywhere = await getAllCodeActions(doc)
+    return pure((found, here, elsewhere, everywhere))
+
+
+def test_diagnostics_and_code_actions():
+    found, here, elsewhere, everywhere = in_session(_code_actions())
+    assert [(d.severity, d.source) for d in found] == [
+        (Just(DiagnosticSeverity.Warning), Just("dummy-server"))
+    ]
+    assert [action.title for action in here] == ["Delete this"]
+    assert elsewhere == []
+    assert [action.command.x.command for action in everywhere] == ["deleteThis"]
+
+
+@do
+async def _applied(edit: TextEdit) -> Session[T.Any]:
+    doc = await openDoc("simple.hs", LanguageKind.Haskell)
+    before = await getVersionedDoc(doc)
+    after = await applyEdit(doc, edit)
+    return documentContents(doc).__fmap__(
+        contents => (before.version, after.version, contents)
+    )
+
+
+def test_apply_edit():
+    old, new, contents = in_session(_applied(TextEdit(mkRange(0, 0, 0, 2), "foo")))
+    assert new == old + 1
+    assert contents.startswith("foodule")
+
+
+@do
+async def _asked() -> Session[T.Any]:
+    doc = await openDoc("simple.hs", LanguageKind.Haskell)
+    symbols = await getDocumentSymbols(doc)
+    completions = await getCompletions(doc, Position(5, 5))
+    hover = await getHover(doc, Position(45, 9))
+    signature = await getSignatureHelp(doc, Position(22, 32))
+    tokens = await getSemanticTokens(doc)
+    hints = await getInlayHints(doc, mkRange(1, 2, 3, 4))
+    resolved = await getAndResolveInlayHints(doc, mkRange(1, 2, 3, 4))
+    return pure((symbols, completions, hover, signature, tokens, hints, resolved))
+
+
+def test_requests():
+    symbols, completions, hover, signature, tokens, hints, resolved = in_session(
+        _asked()
+    )
+    assert symbols == Right(
+        [
+            DocumentSymbol(
+                "foo", SymbolKind.Object, mkRange(0, 0, 3, 6), mkRange(0, 0, 3, 6)
+            )
+        ]
+    )
+    assert completions == [CompletionItem("foo")]
+    assert hover == Hover(mkPlainText("hello"))
+    assert signature == SignatureHelp([])
+    assert tokens.data == [0, 1, 2, 1, 0]
+    assert [hint.label for hint in hints] == [":: Text"]
+    assert [hint.tooltip for hint in resolved] == [Just("start at 1,2")]
+
+
+@do
+async def _closed() -> Session[str]:
+    doc = await openDoc("simple.hs", LanguageKind.Haskell)
+    await closeDoc(doc)
+    return documentContents(doc)
+
+
+def test_closed_document():
+    assert "isn't open" in str(raised(() => in_session(_closed())))
+
+
+def _if_diagnostics(found: T.Any) -> T.Any =
+    Just("matched") if (
+        found `isinstance` FromServerMess
+        and found.method == SMethod_TextDocumentPublishDiagnostics
+    ) else nothing
+
+
+def test_alternatives():
+    assert in_session(
+        satisfyMaybe(_if_diagnostics)
+        `alt` (message(SMethod_WindowLogMessage) `seqM` pure("no match")),
+        LOGGING,
+    ) == "no match"
+
+
+def test_ignoring_logs():
+    found = in_session(
+        openDoc("simple.hs", LanguageKind.Haskell)
+        `seqM` publishDiagnosticsNotification
+    )
+    assert [d.message for d in found.params.diagnostics] == ["Here's a warning"]
+
+
+@do
+async def _registered(suffix: str) -> Session[T.Any]:
+    await loggingNotification
+    await createDoc(f".register{suffix}", LanguageKind.Haskell, "")
+    await setIgnoringRegistrationRequests(False)
+    await message(SMethod_ClientRegisterCapability)
+    doc = await createDoc("Foo.watch", LanguageKind.Haskell, "")
+    told = await message(SMethod_WindowLogMessage)
+    registered = await getRegisteredCapabilities
+    await createDoc(f".unregister{suffix}", LanguageKind.Haskell, "")
+    await message(SMethod_ClientUnregisterCapability)
+    await createDoc("Bar.watch", LanguageKind.Haskell, "")
+    await sendRequest(SMethod_TextDocumentHover, HoverParams(doc, Position(0, 0)))
+    await anyResponse
+    left = await getRegisteredCapabilities
+    return pure((told.params.message, registered, left))
+
+
+@pytest.mark.parametrize("suffix", ["", ".abs"])
+def test_dynamic_capabilities(suffix: str):
+    told, registered, left = in_session(_registered(suffix), LOGGING)
+    assert told == "got workspace/didChangeWatchedFiles"
+    watching = [
+        r.registerOptions.x.watchers
+        for r in registered
+        if r.method == SMethod_WorkspaceDidChangeWatchedFiles
+    ]
+    assert len(watching) == 1
+    assert watching[0][0].kind == Just(WatchKind.Create)
+    assert watching[0][0].globPattern.endswith("*.watch")
+    assert [r.method for r in left] == [SMethod_WorkspaceDidChangeConfiguration]
+
+
+ITEM = CallHierarchyItem(
+    "foo", SymbolKind.Function, Uri(""), mkRange(1, 2, 3, 4), mkRange(1, 2, 3, 4)
+)
+
+
+@do
+async def _calls() -> Session[T.Any]:
+    nowhere = TextDocumentIdentifier(Uri(""))
+    here = await prepareCallHierarchy(
+        CallHierarchyPrepareParams(nowhere, Position(1, 0))
+    )
+    missing = await prepareCallHierarchy(
+        CallHierarchyPrepareParams(nowhere, Position(0, 0))
+    )
+    incoming = await incomingCalls(CallHierarchyIncomingCallsParams(ITEM))
+    outgoing = await outgoingCalls(CallHierarchyOutgoingCallsParams(ITEM))
+    return pure((here, missing, incoming, outgoing))
+
+
+def test_call_hierarchy():
+    here, missing, incoming, outgoing = in_session(_calls())
+    assert [item.range_ for item in here] == [mkRange(2, 3, 4, 5)]
+    assert missing == []
+    assert [call_.fromRanges for call_ in incoming] == [[mkRange(2, 3, 4, 5)]]
+    assert [call_.fromRanges for call_ in outgoing] == [[mkRange(4, 5, 2, 3)]]
+
+
+def _over_websocket(port: int) -> IO[T.Any] =
+    """What a server says to initialize, as a message of a WebSocket."""
+    runClient(
+        "127.0.0.1",
+        port,
+        "/",
+        conn => sendTextData(
+            conn,
+            encode(
+                TRequestMessage(
+                    1, SMethod_Initialize, InitializeParams(None, None, caps)
+                )
+            ),
+        )
+        `seqM` receiveData(str, conn),
+    ) where:
+        caps = fullLatestClientCaps
+
+
+def test_websocket():
+    with socket.create_server(("127.0.0.1", 0)) as free_port:
+        port = free_port.getsockname()[1]
+    answer = unIO(
+        withAsync(
+            withWebsocketRunServer(
+                WebsocketConfig("127.0.0.1", port),
+                run => run(DUMMY),
+                noLogging,
+                noLogging,
+            ),
+            _server => recovering(
+                constantDelay(20_000) <> limitRetries(200),
+                [const(Handler(def (_exc: ConnectionError) => pure(True)))],
+                _status => _over_websocket(port),
+            ),
+        )
+    )
+    found: T.Any = eitherDecode(Value, answer).__bind__(
+        parseResponse$(SMethod_Initialize)
+    )
+    assert found.x.result.x.capabilities.hoverProvider `isinstance` Just

@@ -1,0 +1,167 @@
+"""
+Hasql.Implicits.Encoders: the encoder that fits a type (the hasql-implicits
+package).
+
+An int is an int8 unless it's one of Data.Int's Int16 or Int32, a float is a
+float8, and a UTCTime a timestamptz. A list is an array, in as many dimensions
+as it has lists in it, and a Maybe can be NULL. A type of one's own has an
+encoder if it defines __encodeValue__:
+
+    data Color(name: str):
+        @staticmethod
+        def __encodeValue__() -> Value[T.Any] = enum(nothing, "color", .name)
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Maybe, Nothing, error
+from prelude.Data.Aeson.Types import Value as _JSON
+from prelude.Data.Int import Int16, Int32
+from prelude.Data.IP import AddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone
+from prelude.Data.UUID import UUID
+import prelude.Hasql.Encoders as _E
+from prelude.Hasql.Encoders import Value
+from prelude.Hasql.Internal import NonNullable, Nullable, NullableOrNot
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+#: the encoder of each type, of which the first one that fits is taken
+_ENCODERS: T.Tuple[(T.Any; Value[T.Any]), ...] = (
+    (bool, _E.bool),
+    (Int16, _E.int2),
+    (Int32, _E.int4),
+    (int, _E.int8),
+    (float, _E.float8),
+    (str, _E.text),
+    (bytes, _E.bytea),
+    (Scientific, _E.numeric),
+    (UTCTime, _E.timestamptz),
+    (UUID, _E.uuid),
+    (Day, _E.date),
+    (DiffTime, _E.interval),
+    (TimeOfDay, _E.time),
+    (LocalTime, _E.timestamp),
+    (AddrRange, _E.inet),
+    (_JSON, _E.jsonb),
+)
+
+_LISTS = (list, _abc.Sequence, _abc.Iterable)
+
+
+def _is_list(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool =
+    origin in _LISTS or origin is tuple and len(args) == 2 and args[1] is ...
+
+
+def defaultParam[A](tp: TypeForm[A]) -> NullableOrNot[Value[A]] =
+    """
+    defaultParam :: DefaultParamEncoder a => NullableOrNot Value a
+    """
+    _default(type_parts(tp))
+
+
+case def _default:
+    type(parts: (T.Any; T.Tuple[T.Any, ...])) -> NullableOrNot[Value[T.Any]]
+    case((==Maybe, (tp,))) = Nullable(valueEncoder(tp))
+    case((==Just, (tp,))) = Nullable(valueEncoder(tp))
+    case((origin, args)) = NonNullable(_encoder(origin, args))
+
+
+def valueEncoder(tp: T.Any) -> Value[T.Any] = _encoder(*type_parts(tp))
+
+
+case def _encoder:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Value[T.Any]
+    case(origin, _ if origin `defines` "__encodeValue__") =
+        method(origin, "__encodeValue__")()
+    case(==tuple, (==TimeOfDay, ==TimeZone)) = _E.timetz
+    case(origin, args if _is_list(origin, args)) = _E.array(_dimensions(args[0]))
+    case(origin, _) =
+        found = next(
+            (encoder for cls, encoder in _ENCODERS if _is_kind_of(origin, cls)), None
+        )
+        found ?? error(
+            f"no encoder for {getattr(origin, '__name__', origin)!r}: give it an __encodeValue__"
+        )
+
+
+def _is_kind_of(tp: T.Any, cls: T.Any) -> bool =
+    tp is cls or tp `py_isinstance` type and issubclass(tp, cls)
+
+
+def _dimensions(tp: T.Any) -> _E.Array[T.Any] =
+    """The array of a list of these."""
+    _E.dimension(
+        _dimensions(args[0]) if is_nested else _E.element(defaultParam(tp))
+    ) where:
+        origin, args = type_parts(tp)
+        is_nested = not origin `defines` "__encodeValue__" and _is_list(origin, args)
+
+
+# Types from values:
+
+
+case def _type_of:
+    """The type of a value, or None if it says too little: an empty list, or Nothing."""
+    type(x: T.Any) -> T.Any
+    case(Nothing()) = None
+    case(Just(x)) =
+        inner = _type_of(x)
+        None if inner is None else T.cast(T.Any, Maybe)[inner]
+    case(x if x `defines` "__encodeValue__") = type(x)
+    case((TimeOfDay(_, _, _), TimeZone(*_))) = T.Tuple[TimeOfDay, TimeZone]
+    case(x if x `isinstance` _JSON) = _JSON
+    case(x if x `isinstance` (str, bytes)) = type(x)
+    case(x if x `isinstance` list or type(x) is tuple) = _list_type(x)
+    case(x) = type(x)
+
+
+def _list_type(xs: T.Any[]) -> T.Any:
+    found = [tp for tp in map(_type_of, xs) if tp is not None]
+    if not found:
+        return None
+    # (one int among floats is a float, too)
+    tp = float if fs{*found} == fs{int, float} else found[0]
+    is_nullable = any(x `isinstance` (Nothing, Just) for x in xs)
+    return T.List[
+        T.cast(T.Any, Maybe)[tp] if is_nullable and T.get_origin(tp) is not Maybe else tp
+    ]
+
+
+case def _literal:
+    """What's left of a value without a type, as it's written in SQL."""
+    type(x: T.Any) -> str
+    case(Nothing()) = "NULL"
+    case(Just(x)) = _literal(x)
+    case(xs) = "{" + ",".join(map(_literal, xs)) + "}"
+
+
+def encoderOf(x: T.Any) -> NullableOrNot[Value[T.Any]]:
+    """
+    The encoder that fits a value. (Haskell knows its type; here it's found
+    out. The server works out what an empty list or a Nothing are)
+    """
+    if x is None:
+        raise TypeError(
+            "NULL is Nothing(), not None, and other values that can be NULL are Just(x)"
+        )
+    tp = _type_of(x)
+    if tp is not None:
+        return defaultParam(tp)
+    return (
+        Nullable(_E.unknown) if x `isinstance` Nothing
+        else Nullable(_untyped) if x `isinstance` Just
+        else NonNullable(_untyped)
+    )
+
+
+_untyped: Value[T.Any] = _E.unknown.__contramap__(x => _literal(x).encode())
+
+
+__all__ = ["defaultParam", "valueEncoder", "encoderOf"]

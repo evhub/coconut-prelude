@@ -73,17 +73,25 @@ def asGen[A](g: Gen[A]) -> Gen[A] =
     g `asActionOf` Gen.__pure__(None)
 
 
-def choose(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
+case def choose:
     """
     choose :: Random a => (a, a) -> Gen a
-    -- a uniformly random value in the inclusive range (ints or floats)
+    -- a uniformly random value in the inclusive range
     """
-    Gen(
-        (_, r) => r.randint(
-            lo, hi
-        ) if lo `isinstance` int and hi `isinstance` int else r.uniform(lo, hi)
-    ) where:
-        lo, hi = bounds
+    type(bounds: (T.Any; T.Any)) -> Gen[T.Any]
+    case((lo `isinstance` int, hi `isinstance` int) if not lo `isinstance` bool) =
+        Gen((_, r) => r.randint(lo, hi))
+    case((lo `isinstance` (int, float), hi `isinstance` (int, float))
+        if not lo `isinstance` bool) = Gen((_, r) => r.uniform(lo, hi))
+    case(bounds):
+        from prelude.System.Random import randomR
+        return _from_generator(randomR$(bounds))
+
+
+def _from_generator(func: T.Any -> (T.Any; T.Any)) -> Gen[T.Any]:
+    """What one of System.Random's functions makes."""
+    from prelude.System.Random import mkStdGen
+    return Gen((_, r) => func(mkStdGen(r.getrandbits(64)))[0])
 
 
 def elements[A](xs: A[]) -> Gen[A] =
@@ -1295,8 +1303,8 @@ def chooseAny[A](tp: TypeForm[A]) -> Gen[A] =
     chooseAny :: Random a => Gen a
     -- from System.Random's random, so (unlike arbitrary) whatever the size
     """
-    from prelude.System.Random import mkStdGen, random
-    Gen((_, r) => random(tp, mkStdGen(r.getrandbits(64)))[0])
+    from prelude.System.Random import random
+    _from_generator(random$(tp))
 
 
 def growingElements[A](xs: A[]) -> Gen[A] =

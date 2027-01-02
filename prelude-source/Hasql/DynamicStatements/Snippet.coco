@@ -1,0 +1,135 @@
+"""
+Hasql.DynamicStatements.Snippet: statements that are made from pieces, which
+have their parameters with them:
+
+    def substring(string: str, start: Maybe[int], size: Maybe[int]) -> Statement[Unit, str] =
+        toStatement(snippet, singleRow(column(nonNullable(text)))) where:
+            snippet = mconcat([
+                sql("select substring("),
+                param(string),
+                foldMap(x => sql(" from ") <> param(Int32(x)), start),
+                foldMap(x => sql(" for ") <> param(Int32(x)), size),
+                sql(")"),
+            ])
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Hasql import Encoders, Pipeline, Session, Statement
+from prelude.Hasql.Decoders import Result
+from prelude.Hasql.Implicits.Encoders import encoderOf
+from prelude.Hasql.Internal import NullableOrNot
+
+
+#: a parameter's encoder and value, in a tuple of pieces otherwise of SQL
+type _Param = (NullableOrNot[Encoders.Value[T.Any]]; T.Any)
+
+
+data Snippet(pieces: T.Tuple[str | _Param, ...]):
+    """
+    data Snippet
+    -- a piece of a statement, with its parameters; a Monoid. (A str isn't one
+    --  by itself, as it is in Haskell with OverloadedStrings)
+    """
+
+    def __mappend__(self, other: Snippet) -> Snippet = Snippet(
+        (*self.pieces, *other.pieces)
+    )
+
+    @staticmethod
+    def __mempty__() -> Snippet = Snippet(())
+
+
+def sql(text: str) -> Snippet =
+    """
+    sql :: Text -> Snippet
+    -- some SQL, as it is
+    """
+    Snippet((text,))
+
+
+def param(x: T.Any) -> Snippet =
+    """
+    param :: DefaultParamEncoder param => param -> Snippet
+    -- a parameter, with the encoder that fits it (see Hasql.Implicits.Encoders)
+    """
+    encoderAndParam(encoderOf(x), x)
+
+
+def encoderAndParam[A](encoder: NullableOrNot[Encoders.Value[A]], x: T.Any) -> Snippet =
+    """
+    encoderAndParam :: NullableOrNot Value param -> param -> Snippet
+    """
+    Snippet(((encoder, x),))
+
+
+def _params(snippet: Snippet) -> T.List[_Param] =
+    [T.cast(_Param, piece) for piece in snippet.pieces if not piece `isinstance` str]
+
+
+def toSql(snippet: Snippet) -> str =
+    """
+    toSql :: Snippet -> Text
+    -- its SQL, with $1, $2, … for its parameters
+    """
+    "".join(
+        piece if piece `isinstance` str else next(places) for piece in snippet.pieces
+    ) where:
+        places = (f"${i}" for i in count(1))
+
+
+def encoder_of(snippet: Snippet) -> Encoders.Params[T.Any] =
+    """What encodes a snippet's parameters, from nothing."""
+    Encoders.Params(tuple(
+        column for encoder, x in _params(snippet)
+        for column in Encoders.param(encoder).__contramap__(const(x)).columns
+    ))
+
+
+def toStatement[A](
+    snippet: Snippet,
+    decoder: Result[A],
+) -> Statement.Statement[Unit, A] =
+    """
+    toStatement :: Snippet -> Result result -> Statement () result
+    """
+    Statement.unpreparable(toSql(snippet), encoder_of(snippet), decoder)
+
+
+def toPreparableStatement[A](
+    snippet: Snippet,
+    decoder: Result[A],
+) -> Statement.Statement[Unit, A] =
+    """
+    toPreparableStatement :: Snippet -> Result result -> Statement () result
+    -- for snippets that come in few different forms, each of which is prepared
+    """
+    Statement.preparable(toSql(snippet), encoder_of(snippet), decoder)
+
+
+def toSession[A](snippet: Snippet, decoder: Result[A]) -> Session.Session[A] =
+    """
+    toSession :: Snippet -> Result result -> Session result
+    """
+    Session.statement((), toStatement(snippet, decoder))
+
+
+def toPipeline[A](snippet: Snippet, decoder: Result[A]) -> Pipeline.Pipeline[A] =
+    """
+    toPipeline :: Snippet -> Result result -> Pipeline result
+    """
+    Pipeline.statement((), toStatement(snippet, decoder))
+
+
+__all__ = [
+    "Snippet",
+    "sql",
+    "param",
+    "encoderAndParam",
+    "toSql",
+    "toStatement",
+    "toPreparableStatement",
+    "toSession",
+    "toPipeline",
+]

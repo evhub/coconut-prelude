@@ -1,0 +1,184 @@
+"""Graphics.Vega.VegaLite.Legend: the legends that explain colors, sizes, and shapes."""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, eachProperties, labelled, named, properties
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import (
+    APosition, AnySymbol, Bounds, Color, CompositionAlignment, DashOffset,
+    DashStyle, FontWeight, HAlign, Opacity, Orientation, OverlapStrategy, Side,
+    VAlign, VegaExpr, ZIndex
+)
+from prelude.Graphics.Vega.VegaLite.Time import AnyDateTime
+from prelude.Graphics.Vega.VegaLite.Scale import ScaleNice
+__all__ = []
+
+
+_LEGEND_TYPE = fd{
+    "GradientLegend": "gradient",
+    "SymbolLegend": "symbol",
+}
+
+
+union LegendType from Label:
+    """Whether a legend shows a gradient, or a symbol for each value."""
+    data GradientLegend()
+    data SymbolLegend()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _LEGEND_TYPE)
+
+
+union LegendOrientation from Label:
+    """Where a legend is."""
+    data LONone()
+    data LOLeft()
+    data LORight()
+    data LOTop()
+    data LOBottom()
+    data LOTopLeft()
+    data LOTopRight()
+    data LOBottomLeft()
+    data LOBottomRight()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "LO", "-")
+
+
+_LEGEND_LAYOUT: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Bottom": properties,
+    "BottomLeft": ("bottom-left", properties),
+    "BottomRight": ("bottom-right", properties),
+    "Left": properties,
+    "Right": properties,
+    "Top": properties,
+    "TopLeft": ("top-left", properties),
+    "TopRight": ("top-right", properties),
+}
+
+
+union LegendLayout from Property:
+    """How legends are arranged, in all places or in one."""
+    data LeLAnchor(x: APosition)
+    data LeLBottom(x: BaseLegendLayout[])
+    data LeLBottomLeft(x: BaseLegendLayout[])
+    data LeLBottomRight(x: BaseLegendLayout[])
+    data LeLBounds(x: Bounds)
+    data LeLCenter(x: bool)
+    data LeLDirection(x: Orientation)
+    data LeLLeft(x: BaseLegendLayout[])
+    data LeLMargin(x: float)
+    data LeLOffset(x: float)
+    data LeLRight(x: BaseLegendLayout[])
+    data LeLTop(x: BaseLegendLayout[])
+    data LeLTopLeft(x: BaseLegendLayout[])
+    data LeLTopRight(x: BaseLegendLayout[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "LeL", _LEGEND_LAYOUT)
+
+
+union BaseLegendLayout from Property:
+    """How legends are arranged in one place."""
+    data BLeLAnchor(x: APosition)
+    data BLeLBounds(x: Bounds)
+    data BLeLCenter(x: bool)
+    data BLeLDirection(x: Orientation)
+    data BLeLMargin(x: float)
+    data BLeLOffset(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "BLeL", COMMON)
+
+
+_LEGEND_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "eX": "legendX",
+    "eY": "legendY",
+}
+
+
+union LegendProperty from Property:
+    """What a legend looks like."""
+    data LAria(x: bool)
+    data LAriaDescription(x: str)
+    data LClipHeight(x: float)
+    data LColumnPadding(x: float)
+    data LColumns(x: int)
+    data LCornerRadius(x: float)
+    data LDirection(x: Orientation)
+    data LFillColor(x: Color)
+    data LFormat(x: str)
+    data LFormatAsNum()
+    data LFormatAsTemporal()
+    data LFormatAsCustom(x: str)
+    data LGradientLength(x: float)
+    data LGradientOpacity(x: Opacity)
+    data LGradientStrokeColor(x: Color)
+    data LGradientStrokeWidth(x: float)
+    data LGradientThickness(x: float)
+    data LGridAlign(x: CompositionAlignment)
+    data LLabelAlign(x: HAlign)
+    data LLabelBaseline(x: VAlign)
+    data LLabelColor(x: Color)
+    data LLabelExpr(x: VegaExpr)
+    data LLabelFont(x: str)
+    data LLabelFontSize(x: float)
+    data LLabelFontStyle(x: str)
+    data LLabelFontWeight(x: FontWeight)
+    data LLabelLimit(x: float)
+    data LLabelOffset(x: float)
+    data LLabelOpacity(x: Opacity)
+    data LLabelOverlap(x: OverlapStrategy)
+    data LLabelPadding(x: float)
+    data LLabelSeparation(x: float)
+    data LOffset(x: float)
+    data LOrient(x: LegendOrientation)
+    data LPadding(x: float)
+    data LRowPadding(x: float)
+    data LStrokeColor(x: Color)
+    data LSymbolDash(x: DashStyle)
+    data LSymbolDashOffset(x: DashOffset)
+    data LSymbolFillColor(x: Color)
+    data LSymbolLimit(x: int)
+    data LSymbolOffset(x: float)
+    data LSymbolOpacity(x: Opacity)
+    data LSymbolSize(x: float)
+    data LSymbolStrokeColor(x: Color)
+    data LSymbolStrokeWidth(x: float)
+    data LSymbolType(x: AnySymbol)
+    data LTickCount(x: float)
+    data LTickCountTime(x: ScaleNice)
+    data LTickMinStep(x: float)
+    data LTitle(x: str)
+    data LNoTitle()
+    data LTitleAlign(x: HAlign)
+    data LTitleAnchor(x: APosition)
+    data LTitleBaseline(x: VAlign)
+    data LTitleColor(x: Color)
+    data LTitleFont(x: str)
+    data LTitleFontSize(x: float)
+    data LTitleFontStyle(x: str)
+    data LTitleFontWeight(x: FontWeight)
+    data LTitleLimit(x: float)
+    data LTitleLineHeight(x: float)
+    data LTitleOpacity(x: Opacity)
+    data LTitleOrient(x: Side)
+    data LTitlePadding(x: float)
+    data LType(x: LegendType)
+    data LValues(x: LegendValues)
+    data LeX(x: float)
+    data LeY(x: float)
+    data LZIndex(x: ZIndex)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "L", _LEGEND_PROPERTY)
+
+
+union LegendValues:
+    """The values that a legend shows."""
+    data LDateTimes(x: AnyDateTime[][])
+    data LNumbers(x: float[])
+    data LStrings(x: str[])
+    with:
+        case def __toJSON__:
+            case(LDateTimes(times)) = toJSON(eachProperties(times))
+            case(values) = toJSON(values.x)

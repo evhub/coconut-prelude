@@ -19,7 +19,7 @@ from collections import deque as _deque
 from itertools import count as \count
 
 from prelude.base.masking import _interruptible_point
-from prelude.base.http1 import Connection as _Link, connect_tcp, _is_ready
+from prelude.base.http1 import Connection as _Link, connect_tcp, _is_ready, ready_ways
 from prelude.Database.PostgreSQL.LibPQ.Auth import (
     AuthenticationError,
     Scram,
@@ -45,7 +45,7 @@ from prelude.Database.PostgreSQL.LibPQ.Types import (
 
 _HEADER = _struct.Struct(">cI")
 _INT32 = _struct.Struct(">i")
-_COUNT = _struct.Struct(">h")
+_COUNT = _struct.Struct(">H")
 _COLUMN = _struct.Struct(">IhIhih")
 
 #: 3.0 of the protocol, and the numbers that are in its place for something else
@@ -451,6 +451,96 @@ class Connection:
         return self._results(None)
 
     def results(self) -> Result = self._results(None)
+
+    def ask_each(self, messages: bytes) -> (T.List[Result]; int):
+        """
+        Send queries together (with one sync, after the last), resulting in
+        the result of each one, up to the first that fails, and how many
+        statements were prepared.
+        """
+        self.settle()
+        self.busy = True  # NOQA (a connection's state)
+        self.error = b""  # NOQA (a connection's state)
+        self._send_while_receiving(memoryview(messages))
+        return self._each_result([], 0, None)
+
+    def _send_while_receiving(self, messages: memoryview) -> None:
+        """Send a lot, without waiting for a server that's waiting to send its answers first."""
+        if not messages:
+            return None
+        link = self._open()
+        try:
+            link.is_sent_given_up = self._took_waiting  # NOQA (a connection's state)
+            self._until_writable()
+            sent = link._send_some(messages)
+        except OSError as err:
+            raise self._lost(err) from err
+        except BaseException:
+            self.close()
+            raise
+        finally:
+            link.is_sent_given_up = () => False  # NOQA (a connection's state)
+        return self._send_while_receiving(messages[sent:])
+
+    def _until_writable(self) -> None:
+        """Take in whatever arrives until something can be sent."""
+        readable, writable = ready_ways(self._open().sock, 0.05)
+        if readable:
+            self._fill()
+        if writable:
+            return None
+        _interruptible_point()
+        return self._until_writable()
+
+    def _took_waiting(self) -> bool:
+        """
+        Take in what has arrived, also where only part of a TLS record could be
+        sent; never a reason to give up.
+        """
+        while _is_ready(self._open().sock, False, 0):
+            self._fill()
+        return False
+
+    def _each_result(
+        self,
+        results: T.List[Result],
+        prepared: int,
+        last: Result?,
+    ) -> (T.List[Result]; int):
+        """Each of the results, where last is one that isn't finished."""
+        kind, body = self.receive()
+        match kind:
+            case b"Z":
+                self._ready(body)
+                return (results, prepared)
+            case b"1":
+                return self._each_result(results, prepared + 1, None)
+            case b"T":
+                rows = [*takewhile((. is not None), map(self._row, count()))]
+                return self._each_result(results, prepared, Result(
+                    TuplesOk(), columns=_columns(body), rows=T.cast(T.List[Row], rows)
+                ))
+            case b"C":
+                done = last ?? Result(CommandOk())
+                results.append(done._replace(commandTag=body[:-1]))  # NOQA (what's arrived)
+            case b"I":
+                results.append(Result(EmptyQuery()))  # NOQA (what's arrived)
+            case b"E":
+                diagnostics = _diagnostics(body)
+                self.error = shown_error(diagnostics).encode()  # NOQA (a connection's state)
+                results.append(Result(FatalError(), diagnostics=diagnostics))  # NOQA (what's arrived)
+                if self._is_over(diagnostics):
+                    return (results, prepared)
+            case b"G":
+                # (which makes it ignore the sync that it's already been sent)
+                self.send(
+                    packet(b"f", text(b"COPY isn't supported here")) + packet(b"S", b"")
+                )
+            case _:
+                pass
+        return self._each_result(
+            results, prepared, None if kind in (b"C", b"I", b"E") else last
+        )
 
     def settle(self) -> None:
         """Finish whatever was interrupted."""

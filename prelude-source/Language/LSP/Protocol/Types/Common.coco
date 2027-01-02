@@ -1,0 +1,296 @@
+"""
+Language.LSP.Protocol.Types.Common: how the protocol's types are written as
+JSON, and read from it.
+
+A Structure's fields are found by its annotations: one that can be left out is
+a Maybe, null is None, and a field that's named like one of Python's builtins
+has a _ after its name, which its JSON doesn't. Where Haskell has a |? b, a
+field is an A | B, without constructors.
+"""
+
+import collections.abc as _abc
+import typing as T
+from enum import Enum
+from functools import lru_cache
+
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    nothing,
+)
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+    parseJSON,
+    toJSON,
+)
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts, unalias
+
+
+class Structure:
+    """What the protocol's records have in common: their JSON."""
+
+    __slots__ = ()
+    __record_syntax__ = True
+
+    def __toJSON__(self) -> Value = Object(
+        {
+            _json_name(name): encoded(value.x if value `isinstance` Just else value)
+            for name, value in T.cast(T.Any, self)._asdict().items()
+            if not value `isinstance` Nothing
+        },
+    )
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either[str, T.Any] =
+        parsed(T.cast(T.Any, cls), v)
+
+
+def _json_name(name: str) -> str = name[:-1] if name.endswith("_") else name
+
+
+case def encoded:
+    """
+    Any of the protocol's values, as JSON.
+    """
+    type(x: T.Any) -> Value
+    case(x `isinstance` Value) = x
+    case(x `isinstance` Structure) = x.__toJSON__()
+    case(x `isinstance` Enum) = encoded(x.value)
+    case(x `isinstance` str) = String(x)
+    case(x if type(x) `in` (list, tuple)) = Array(tuple(map(encoded, x)))
+    case(x `isinstance` _abc.Mapping) =
+        Object({_encoded_key(k): encoded(y) for k, y in x.items()})
+    case(x) = toJSON(x)
+
+
+def _encoded_key(k: T.Any) -> str = k if k `isinstance` str else k.__toJSONKey__()
+
+
+class _Mismatch(Exception):
+    """What was wrong with some JSON, after the keys and indices that lead to it."""
+
+
+def _expected(what: str, v: Value) -> T.NoReturn:
+    raise _Mismatch(f"expected {what}, but encountered {type(v).__name__}")
+
+
+def _at[A](path: str, decode: Value -> A, v: Value) -> A:
+    try:
+        return decode(v)
+    except _Mismatch as problem:
+        (raise)(_Mismatch(path + _after_path(str(problem))))
+
+
+def _after_path(msg: str) -> str = msg if msg.startswith((".", "[")) else ": " + msg
+
+
+def parsed[A](tp: TypeForm[A], v: Value) -> Either[str, A]:
+    """parseJSON, for any of the protocol's types."""
+    try:
+        return Right(decoder(tp)(v))
+    except _Mismatch as problem:
+        return Left(str(problem))
+
+
+@lru_cache(maxsize=None)
+def decoder(tp: T.Any) -> Value -> T.Any =
+    """
+    A function that reads JSON as a type, or raises a _Mismatch.
+    """
+    _decoder(unalias(tp), *type_parts(tp))
+
+
+case def _decoder:
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...]) -> Value -> T.Any
+    case(_, ==(T.Union), args) = _union$(tuple(map(decoder, args)))
+    case(_, ==(T.Literal), args) = _literal$(args)
+    case(tp, _, _ if tp `in` _PLAIN) = _PLAIN[tp]
+    case(_, origin, args if origin `in` _MAPPINGS) = _mapping$(*args)
+    case(_, origin, args if origin `in` _SEQUENCES) = _sequence$(decoder(args[0]))
+    case(_, ==(tuple), args) = _pieces$(tuple(map(decoder, args)))
+    case(tp `isinstance` type, _, _ if issubclass(tp, Structure)) = _structure$(tp)
+    case(tp `isinstance` type, _, _ if issubclass(tp, Enum)) =
+        _member$(tp.__name__, {member.value: member for member in tp})
+    case(tp, _, _) = _other$(tp)
+
+
+def _text(v: Value) -> str = v.text if v `isinstance` String else _expected("String", v)
+
+
+def _boolean(v: Value) -> bool = v.b if v `isinstance` Bool else _expected("Boolean", v)
+
+
+def _nothing_there(v: Value) -> None =
+    None if v `isinstance` Null else _expected("Null", v)
+
+
+def _whole(v: Value) -> int = (
+    int(v.n)
+    if v `isinstance` Number and v.n == int(v.n)
+    else _expected("a whole Number", v)
+)
+
+
+def _decimal(v: Value) -> float =
+    float(v.n) if v `isinstance` Number else _expected("Number", v)
+
+
+_PLAIN: T.Mapping[T.Any, Value -> T.Any] = fd{
+    T.Any: ident,
+    Value: ident,
+    str: _text,
+    bool: _boolean,
+    int: _whole,
+    float: _decimal,
+    None: _nothing_there,
+    type(None): _nothing_there,
+}
+_MAPPINGS = (_abc.Mapping, dict)
+_SEQUENCES = (_abc.Sequence, list)
+
+
+def _literal(values: T.Tuple[T.Any, ...], v: Value) -> T.Any = (
+    v.text
+    if v `isinstance` String and v.text in values
+    else _expected(" or ".join(map(repr, values)), v)
+)
+
+
+def _member(name: str, members: T.Mapping[T.Any, T.Any], v: Value) -> T.Any:
+    raw = v.text if v `isinstance` String else v.n if v `isinstance` Number else None
+    return members[raw] if raw in members else _expected(name, v)
+
+
+def _sequence(decode: Value -> T.Any, v: Value) -> T.List[T.Any] = (
+    [_at(f"[{i}]", decode, elem) for i, elem in enumerate(v.elems)]
+    if v `isinstance` Array
+    else _expected("Array", v)
+)
+
+
+def _pieces(decoders: (Value -> T.Any)[], v: Value) -> T.Tuple[T.Any, ...] = (
+    tuple(
+        _at(f"[{i}]", decode, elem)
+        for i, (decode, elem) in enumerate(zip(decoders, v.elems))
+    )
+    if v `isinstance` Array and len(v.elems) == len(decoders)
+    else _expected(f"an Array of {len(decoders)}", v)
+)
+
+
+def _mapping(key: T.Any, value: T.Any, v: Value) -> T.Mapping[T.Any, T.Any] = (
+    frozendict(
+        {
+            k if key is str else key(k): _at("." + k, decoder(value), item)
+            for k, item in v.items.items()
+        }
+    )
+    if v `isinstance` Object
+    else _expected("Object", v)
+)
+
+
+def _other(tp: T.Any, v: Value) -> T.Any =
+    either(msg => (raise)(_Mismatch(msg)), ident, parseJSON(tp, v))
+
+
+def _union(decoders: (Value -> T.Any)[], v: Value) -> T.Any =
+    """
+    What the JSON is of a union's types. If it's several of them, it's the
+    one that has more of its keys, or else the first.
+    """
+    (
+        _expected("one of several types", v)
+        if not found
+        else found[0]
+        if len(found) == 1
+        else reduce(_closer, found)
+    ) where:
+        found = [
+            attempt.result
+            for attempt in map(safe_call$(?, v), decoders)
+            if attempt.error is None
+        ]
+
+
+def _closer(x: T.Any, y: T.Any) -> T.Any =
+    y if _keys(x) < _keys(y) else x
+
+
+def _keys(x: T.Any) -> T.FrozenSet[str] = (
+    frozenset(
+        name
+        for name, value in T.cast(T.Any, x)._asdict().items()
+        if not value `isinstance` Nothing
+    )
+    if x `isinstance` Structure
+    else frozenset()
+)
+
+
+def _structure(cls: T.Any, v: Value) -> T.Any = (
+    cls(*[read(items) for read in _readers(cls)])
+    if v `isinstance` Object
+    else _expected(cls.__name__ + ", an Object", v)
+) where:
+    items = v.items if v `isinstance` Object else fd{}
+
+
+@lru_cache(maxsize=None)
+def _readers(cls: T.Any) -> (T.Mapping[str, Value] -> T.Any)[] =
+    """What reads each field of a structure from its JSON."""
+    [_reader(_json_name(name), *type_parts(tp)) for name, tp in field_types(cls).items()]
+
+
+case def _reader:
+    type(
+        key: str,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+    ) -> T.Mapping[str, Value] -> T.Any
+    case(key, ==(Maybe), (tp,)) = _optional$(key, decoder(tp))
+    case(key, ==(None), _) = _required$(key, decoder(None))
+    case(key, origin, ()) = _required$(key, decoder(origin))
+    case(key, origin, args) = _required$(key, decoder(origin[args]))
+
+
+def _required(key: str, decode: Value -> T.Any, items: T.Mapping[str, Value]) -> T.Any =
+    (
+        _at("." + key, decode, items[key])
+        if key in items
+        else (raise)(_Mismatch(f'key "{key}" not found'))
+    )
+
+
+case def _optional:
+    """A field that can be left out, or null, unless null is one of its values."""
+    type(
+        key: str,
+        decode: Value -> T.Any,
+        items: T.Mapping[str, Value],
+    ) -> Maybe[T.Any]
+    case(key, _, items if key `not in` items) = nothing
+    case(key, decode, items if items[key] `isinstance` Null) =
+        nothing if attempt.error is not None else Just(attempt.result) where:
+            attempt = safe_call(decode, items[key])
+    case(key, decode, items) = Just(_at("." + key, decode, items[key]))
+
+
+__all__ = [
+    "decoder",
+    "encoded",
+    "parsed",
+    "Structure",
+]

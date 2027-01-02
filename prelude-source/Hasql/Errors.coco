@@ -1,0 +1,366 @@
+"""
+Hasql.Errors: everything that can go wrong, as values. Each of them has a
+message for people, which doesn't say anything that could be a secret, and
+details, such as the statement.
+"""
+
+from prelude.base.types import Just, Maybe, nothing, maybe
+
+
+class IsError:
+    """
+    class IsError a where
+        toMessage :: a -> Text
+        toDetails :: a -> [(Text, Text)]
+        toSqlState :: a -> Maybe Text
+    """
+    __slots__ = ()
+
+    def __toMessage__(self) -> str:
+        raise NotImplementedError
+
+    def __toDetails__(self) -> (str; str)[] = ()
+
+    def __toSqlState__(self) -> Maybe[str] = nothing
+
+
+def toMessage(err: IsError) -> str =
+    """
+    toMessage :: IsError a => a -> Text
+    -- what went wrong, without any details
+    """
+    err.__toMessage__()
+
+
+def toDetails(err: IsError) -> (str; str)[] =
+    """
+    toDetails :: IsError a => a -> [(Text, Text)]
+    """
+    err.__toDetails__()
+
+
+def toSqlState(err: IsError) -> Maybe[str] =
+    """
+    toSqlState :: IsError a => a -> Maybe Text
+    -- the server's code for the error, such as 23505, if that's where it's from
+    """
+    err.__toSqlState__()
+
+
+def toDetailedText(err: IsError) -> str =
+    """
+    toDetailedText :: IsError a => a -> Text
+    -- the message, and a line for each of the details
+    """
+    "".join([toMessage(err), *(
+        f"\n  {key}:{_shown_lines(value.splitlines())}" for key, value in toDetails(err)
+    )])
+
+
+case def _shown_lines:
+    type(lines: str[]) -> str
+    case([]) = ""
+    case([line]) = f" {line}"
+    case(lines) = "".join(f"\n    {line}" for line in lines)
+
+
+data ServerError(
+    code: str,
+    message: str,
+    detail: Maybe[str] = nothing,
+    hint: Maybe[str] = nothing,
+    position: Maybe[int] = nothing,
+) from IsError:
+    """
+    data ServerError = ServerError Text Text (Maybe Text) (Maybe Text) (Maybe Int)
+    -- what the server said: the code, the message, details, a hint, and where
+    --  in the statement it is, from 1
+    """
+
+    def __toMessage__(self) -> str = "Server error"
+
+    def __toDetails__(self) -> (str; str)[] = [
+        ("code", self.code),
+        ("message", self.message),
+        *maybe([], x => [("detail", x)], self.detail),
+        *maybe([], x => [("hint", x)], self.hint),
+        *maybe([], x => [("position", str(x))], self.position),
+    ]
+
+    def __toSqlState__(self) -> Maybe[str] = Just(self.code)
+
+
+union CellError from IsError:
+    """
+    data CellError = UnexpectedNullCellError | DeserializationCellError Text
+    """
+    data UnexpectedNullCellError()
+    data DeserializationCellError(reason: str)
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(UnexpectedNullCellError()) = "Unexpected null value"
+            case(DeserializationCellError(_)) = "Failed to deserialize cell"
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(UnexpectedNullCellError()) = []
+            case(DeserializationCellError(reason)) = [("reason", reason)]
+
+
+union RowError from IsError:
+    """
+    data RowError = CellRowError Int Word32 CellError | RefinementRowError Text
+    -- a column, from 0, with its type, and what's wrong with its value; or
+    --  what refine didn't like
+    """
+    data CellRowError(column: int, oid: int, err: CellError)
+    data RefinementRowError(reason: str)
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(CellRowError(_, _, err)) = toMessage(err)
+            case(RefinementRowError(_)) = "Refinement error"
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(CellRowError(column, oid, err)) = [
+                ("columnIndex", str(column)), ("oid", str(oid)), *toDetails(err)
+            ]
+            case(RefinementRowError(reason)) = [("reason", reason)]
+
+
+union StatementError from IsError:
+    """
+    data StatementError
+        = ServerStatementError ServerError
+        | UnexpectedRowCountStatementError Int Int Int -- the least, the most, and how many there were
+        | UnexpectedColumnCountStatementError Int Int -- expected and actual
+        | UnexpectedColumnTypeStatementError Int Word32 Word32 -- which column, and its expected and actual types
+        | RowStatementError Int RowError
+        | UnexpectedResultStatementError Text
+    """
+    data ServerStatementError(err: ServerError)
+    data UnexpectedRowCountStatementError(least: int, most: int, actual: int)
+    data UnexpectedColumnCountStatementError(expected: int, actual: int)
+    data UnexpectedColumnTypeStatementError(column: int, expected: int, actual: int)
+    data RowStatementError(row: int, err: RowError)
+    data UnexpectedResultStatementError(reason: str)
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(ServerStatementError(err)) = toMessage(err)
+            case(UnexpectedRowCountStatementError(_, _, _)) = "Unexpected number of rows"
+            case(UnexpectedColumnCountStatementError(_, _)) = (
+                "Unexpected number of columns"
+            )
+            case(UnexpectedColumnTypeStatementError(_, _, _)) = "Unexpected column type"
+            case(RowStatementError(_, err)) = toMessage(err)
+            case(UnexpectedResultStatementError(_)) = "Driver error"
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(ServerStatementError(err)) = toDetails(err)
+            case(UnexpectedRowCountStatementError(least, most, actual)) = [
+                ("expectedMin", str(least)),
+                ("expectedMax", str(most)),
+                ("actual", str(actual)),
+            ]
+            case(UnexpectedColumnCountStatementError(expected, actual)) = [
+                ("expected", str(expected)), ("actual", str(actual))
+            ]
+            case(UnexpectedColumnTypeStatementError(column, expected, actual)) = [
+                ("columnIndex", str(column)),
+                ("expectedOid", str(expected)),
+                ("actualOid", str(actual)),
+            ]
+            case(RowStatementError(row, err)) = [("rowIndex", str(row)), *toDetails(err)]
+            case(UnexpectedResultStatementError(reason)) = [("reason", reason)]
+
+        case def __toSqlState__:
+            type(self) -> Maybe[str]
+            case(ServerStatementError(err)) = toSqlState(err)
+            case(_) = nothing
+
+
+union SessionError from IsError:
+    """
+    data SessionError
+        = StatementSessionError Int Int Text [Text] Bool StatementError
+        | ScriptSessionError Text ServerError
+        | MissingTypesSessionError (HashSet (Maybe Text, Text))
+    -- a statement's error says how many statements were sent together and which
+    --  of them it was, its SQL and parameters, and whether it was prepared
+    """
+
+    data StatementSessionError(
+        total: int,
+        index: int,
+        sql: str,
+        parameters: str[],
+        prepared: bool,
+        err: StatementError,
+    )
+
+    data ScriptSessionError(sql: str, err: ServerError)
+    data MissingTypesSessionError(types: frozenset[(Maybe[str]; str)])
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(StatementSessionError(_, _, _, _, _, err)) = toMessage(err)
+            case(ScriptSessionError(_, err)) = toMessage(err)
+            case(MissingTypesSessionError(_)) = "Types not found in database"
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(
+                StatementSessionError(total, index, sql, parameters, prepared, err),
+            ) = [
+                ("totalStatements", str(total)),
+                ("statementIndex", str(index)),
+                ("sql", sql),
+                ("parameters", ", ".join(parameters)),
+                ("prepared", "true" if prepared else "false"),
+                *toDetails(err),
+            ]
+            case(ScriptSessionError(sql, err)) = [("sql", sql), *toDetails(err)]
+            case(MissingTypesSessionError(types)) = [("missingTypes", ", ".join(sorted(
+                maybe("", (.+"."), schema) + name for schema, name in types
+            )))]
+
+        case def __toSqlState__:
+            type(self) -> Maybe[str]
+            case(StatementSessionError(_, _, _, _, _, err)) = toSqlState(err)
+            case(ScriptSessionError(_, err)) = toSqlState(err)
+            case(MissingTypesSessionError(_)) = nothing
+
+
+union ConnectionError_ from IsError:
+    """
+    data ConnectionError = LocalConnectionError Text | ServerConnectionError ServerError
+    -- how a connection was lost: this side noticed, or the server said so first
+    """
+    data LocalConnectionError(reason: str)
+    data ServerConnectionError(err: ServerError)
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(LocalConnectionError(_)) = "Connection error"
+            case(ServerConnectionError(err)) = toMessage(err)
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(LocalConnectionError(reason)) = [("reason", reason)]
+            case(ServerConnectionError(err)) = toDetails(err)
+
+        case def __toSqlState__:
+            type(self) -> Maybe[str]
+            case(LocalConnectionError(_)) = nothing
+            case(ServerConnectionError(err)) = toSqlState(err)
+
+
+union UseError from IsError:
+    """
+    data UseError = SessionUseError SessionError | ConnectionUseError ConnectionError
+    -- a session that failed, after which its connection can still be used, or
+    --  a connection that's gone
+    """
+    data SessionUseError(err: SessionError)
+    data ConnectionUseError(err: ConnectionError_)
+
+    with:
+        def __toMessage__(self) -> str = toMessage(self.err)
+
+        def __toDetails__(self) -> (str; str)[] = toDetails(self.err)
+
+        def __toSqlState__(self) -> Maybe[str] = toSqlState(self.err)
+
+
+union AcquireError from IsError:
+    """
+    data AcquireError
+        = ConnectionAcquireError Text
+        | ConnectionPasswordRequiredAcquireError Text
+        | VersionTooOldAcquireError Int Int Int
+        | InitializationConnectionLossAcquireError Text
+        | InitializationServerErrorAcquireError ServerError
+    """
+    data ConnectionAcquireError(reason: str)
+    data ConnectionPasswordRequiredAcquireError(reason: str)
+    data VersionTooOldAcquireError(major: int, minor: int, patch: int)
+    data InitializationConnectionLossAcquireError(reason: str)
+    data InitializationServerErrorAcquireError(err: ServerError)
+
+    with:
+        case def __toMessage__:
+            type(self) -> str
+            case(ConnectionAcquireError(_)) = (
+                "Failed to establish a connection to the database"
+            )
+            case(ConnectionPasswordRequiredAcquireError(_)) = (
+                "The server demanded a password and none was available"
+            )
+            case(VersionTooOldAcquireError(_, _, _)) = "Server version is too old"
+            case(InitializationConnectionLossAcquireError(_)) = (
+                "Connection lost while initializing the session"
+            )
+            case(InitializationServerErrorAcquireError(err)) = toMessage(err)
+
+        case def __toDetails__:
+            type(self) -> (str; str)[]
+            case(ConnectionAcquireError(reason)) = [("reason", reason)]
+            case(ConnectionPasswordRequiredAcquireError(reason)) = [("reason", reason)]
+            case(VersionTooOldAcquireError(major, minor, patch)) = [
+                ("version", f"{major}.{minor}.{patch}"), ("minimumVersion", "9.0.0")
+            ]
+            case(InitializationConnectionLossAcquireError(reason)) = [("reason", reason)]
+            case(InitializationServerErrorAcquireError(err)) = toDetails(err)
+
+        case def __toSqlState__:
+            type(self) -> Maybe[str]
+            case(InitializationServerErrorAcquireError(err)) = toSqlState(err)
+            case(_) = nothing
+
+
+__all__ = [
+    "IsError",
+    "toMessage",
+    "toDetails",
+    "toSqlState",
+    "toDetailedText",
+    "AcquireError",
+    "ConnectionAcquireError",
+    "ConnectionPasswordRequiredAcquireError",
+    "VersionTooOldAcquireError",
+    "InitializationConnectionLossAcquireError",
+    "InitializationServerErrorAcquireError",
+    "UseError",
+    "SessionUseError",
+    "ConnectionUseError",
+    "ConnectionError_",
+    "LocalConnectionError",
+    "ServerConnectionError",
+    "SessionError",
+    "StatementSessionError",
+    "ScriptSessionError",
+    "MissingTypesSessionError",
+    "StatementError",
+    "ServerStatementError",
+    "UnexpectedRowCountStatementError",
+    "UnexpectedColumnCountStatementError",
+    "UnexpectedColumnTypeStatementError",
+    "RowStatementError",
+    "UnexpectedResultStatementError",
+    "ServerError",
+    "RowError",
+    "CellRowError",
+    "RefinementRowError",
+    "CellError",
+    "UnexpectedNullCellError",
+    "DeserializationCellError",
+]

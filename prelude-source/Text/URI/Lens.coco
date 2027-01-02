@@ -1,0 +1,94 @@
+"""Text.URI.Lens: lenses for the parts of URIs."""
+
+from prelude.base.types import Just, nothing
+from prelude.Control.Lens.Getter import to
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Traversal import traversed
+from prelude.Control.Lens.Type import Getter, Lens, Prism, Traversal
+from prelude.Text.URI import Types as _Types
+from prelude.Text.URI.Types import QueryFlag, QueryKey, QueryParam, RText
+
+
+#: uriScheme :: Lens' URI (Maybe (RText 'Scheme))
+uriScheme: Lens = field("uriScheme")
+#: uriAuthority :: Lens' URI (Either Bool Authority)
+uriAuthority: Lens = field("uriAuthority")
+#: uriPath :: Lens' URI [RText 'PathPiece]
+uriPath: Lens = field("uriPath")
+#: uriQuery :: Lens' URI [QueryParam]
+uriQuery: Lens = field("uriQuery")
+#: uriFragment :: Lens' URI (Maybe (RText 'Fragment))
+uriFragment: Lens = field("uriFragment")
+#: isPathAbsolute :: Getter URI Bool
+isPathAbsolute: Getter = to(_Types.isPathAbsolute)
+
+#: authUserInfo :: Lens' Authority (Maybe UserInfo)
+authUserInfo: Lens = field("authUserInfo")
+#: authHost :: Lens' Authority (RText 'Host)
+authHost: Lens = field("authHost")
+#: authPort :: Lens' Authority (Maybe Word)
+authPort: Lens = field("authPort")
+
+#: uiUsername :: Lens' UserInfo (RText 'Username)
+uiUsername: Lens = field("uiUsername")
+#: uiPassword :: Lens' UserInfo (Maybe (RText 'Password))
+uiPassword: Lens = field("uiPassword")
+
+#: _QueryFlag :: Prism' QueryParam (RText 'QueryKey)
+_QueryFlag: Prism = prism_(
+    QueryFlag, x => Just(x.key) if x `isinstance` QueryFlag else nothing
+)
+#: _QueryParam :: Prism' QueryParam (RText 'QueryKey, RText 'QueryValue)
+_QueryParam: Prism = prism_(
+    pair => QueryParam(*pair),
+    x => Just((x.key, x.value)) if x `isinstance` QueryParam else nothing,
+)
+
+
+def queryFlag(key: RText[QueryKey]) -> Getter =
+    """
+    queryFlag :: RText 'QueryKey -> Getter [QueryParam] Bool
+    -- whether the query has a key without a value
+    """
+    to(params => QueryFlag(key) in params)
+
+
+def queryParam(key: RText[QueryKey]) -> Traversal =
+    """
+    queryParam :: RText 'QueryKey -> Traversal' [QueryParam] (RText 'QueryValue)
+    -- the values of a key
+
+        uri ^? uriQuery .. queryParam(QQ.queryKey("page")) .. unRText
+    """
+    traversed .. prism_(
+        value => QueryParam(key, value),
+        x => (
+            Just(x.value) if x `isinstance` QueryParam and x.key == key else nothing
+        ),
+    )
+
+
+#: unRText :: Getter (RText l) Text
+unRText: Getter = to(_Types.unRText)
+#: rtextSpelling :: Getter (RText l) Text
+rtextSpelling: Getter = to(_Types.rtextSpelling)
+
+
+__all__ = [
+    "authHost",
+    "authPort",
+    "authUserInfo",
+    "isPathAbsolute",
+    "queryFlag",
+    "queryParam",
+    "rtextSpelling",
+    "uiPassword",
+    "uiUsername",
+    "unRText",
+    "uriAuthority",
+    "uriFragment",
+    "uriPath",
+    "uriQuery",
+    "uriScheme",
+]

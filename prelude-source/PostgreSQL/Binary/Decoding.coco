@@ -1,0 +1,595 @@
+"""
+PostgreSQL.Binary.Decoding: values from the bytes that PostgreSQL has for
+them. A Value is a function of those, which can raise a DecodingError.
+
+    ints = array(dimensionArray(list, valueArray(int_)))
+    valueParser(ints, b"...")  # Right([1, 2, 3])
+
+Where Haskell's functions take one that runs a decoder so many times
+(replicateM), these take one that makes a container of the results: list,
+tuple, Seq, and so on.
+"""
+
+import builtins as _builtins
+import io as _io
+import struct as _struct
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.Data.Aeson import eitherDecode
+from prelude.Data.Aeson.Types import Value as _JSON
+from prelude.Data.IP import IPv4, IPv6, AddrRange, makeAddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import (
+    LocalTime, TimeOfDay, TimeZone, minutesToTimeZone, timeToTimeOfDay,
+)
+from prelude.Data.UUID import UUID
+from prelude.PostgreSQL.Binary.Encoding import _MICROS_OF_DAY, EPOCH
+from prelude.PostgreSQL.Binary.Range import (
+    AnyRange, Bound, Empty, Excl, Incl, Inf, Multirange, Range,
+)
+
+
+class DecodingError(ValueError):
+    """Bytes that aren't a value of the type that was expected."""
+
+
+data Value[A](run: bytes -> A):
+    """
+    type Value a = BinaryParser a
+    -- what makes a value from all of its bytes
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Value[B] =
+        run = self.run
+        Value(bs => func(run(bs)))
+
+
+def valueParser[A](value: Value[A], bs: bytes) -> Either[str, A]:
+    """
+    valueParser :: Value a -> ByteString -> Either Text a
+    """
+    try:
+        return Right(value.run(bs))
+    except DecodingError as err:
+        return Left(str(err))
+
+
+def _failed(problem: str) -> T.NoReturn:
+    raise DecodingError(problem)
+
+
+def fn[A](func: bytes -> Either[str, A]) -> Value[A] =
+    """
+    fn :: (ByteString -> Either Text a) -> Value a
+    """
+    Value(bs => either(_failed, ident, func(bs)))
+
+
+def refine[A, B](func: A -> Either[str, B], value: Value[A]) -> Value[B] =
+    """
+    refine :: (a -> Either Text b) -> Value a -> Value b
+    """
+    Value(bs => either(_failed, ident, func(value.run(bs))))
+
+
+def _unpacked(form: str, name: str) -> Value[T.Any]:
+    """A number of a given size."""
+    packed = _struct.Struct(form)
+
+    def run(bs: bytes) -> T.Any:
+        if len(bs) != packed.size:
+            raise DecodingError(f"{name} has {packed.size} bytes, and not {len(bs)}")
+        return packed.unpack(bs)[0]
+
+    return Value(run)
+
+
+def _int(bs: bytes) -> int = int.from_bytes(bs, "big", signed=True)
+
+
+#: int :: (Integral a, Bits a) => Value a -- of any size
+int_: Value[int] = Value(_int)
+
+#: float4 :: Value Float
+float4: Value[float] = _unpacked(">f", "float4")
+
+#: float8 :: Value Double
+float8: Value[float] = _unpacked(">d", "float8")
+
+#: bool :: Value Bool
+\bool: Value[_builtins.bool] = Value(bs => bs == b"\1")
+
+
+def _numeric(bs: bytes) -> Scientific:
+    size, point, sign, _ = _struct.unpack_from(">HhHH", bs)
+    digits = _struct.unpack_from(f">{size}H", bs, 8)
+    if sign not in (0, 0x4000):
+        raise DecodingError({0xC000: "NAN sign", 0xD000: "Infinity sign", 0xF000: "-Infinity sign"}.get(
+            sign, f"Unexpected sign code: {sign}"
+        ))
+    whole = reduce((n, digit) => n * 10000 + digit, digits, 0)
+    return Scientific(-whole if sign else whole, (point + 1 - size) * 4)
+
+
+#: numeric :: Value Scientific
+numeric: Value[Scientific] = Value(_numeric)
+
+#: uuid :: Value UUID
+uuid: Value[UUID] = Value(bs => UUID(int.from_bytes(bs, "big")))
+
+
+def _inet(bs: bytes) -> AddrRange[T.Any]:
+    family, length, _, _ = bs[:4]
+    word = int.from_bytes(bs[4:], "big")
+    if family not in (2, 3):
+        raise DecodingError(f"Unknown address family: {family}")
+    return makeAddrRange((IPv4 if family == 2 else IPv6)(word), length)
+
+
+#: inet :: Value IPRange
+inet: Value[AddrRange[T.Any]] = Value(_inet)
+
+#: macaddr :: Value (Word8, Word8, Word8, Word8, Word8, Word8)
+macaddr: Value[T.Tuple[int, ...]] = Value(tuple)
+
+
+def _text(bs: bytes) -> str:
+    try:
+        return bs.decode()
+    except UnicodeDecodeError as err:
+        raise DecodingError(
+            f"Failed to decode the following bytes in UTF-8: {bs!r}"
+        ) from err
+
+
+#: text_strict :: Value Text
+text_strict: Value[str] = Value(_text)
+
+#: text_lazy :: Value L.Text
+text_lazy = text_strict
+
+
+def _char(bs: bytes) -> str:
+    found = _text(bs)
+    if len(found) != 1:
+        raise DecodingError("Consumed too much" if found else "Empty input")
+    return found
+
+
+#: char :: Value Char
+char: Value[str] = Value(_char)
+
+#: bytea_strict :: Value ByteString
+bytea_strict: Value[bytes] = Value(ident)
+
+#: bytea_lazy :: Value L.ByteString
+bytea_lazy = bytea_strict
+
+
+# JSON:
+
+
+#: json_bytes :: (ByteString -> Either Text a) -> Value a
+json_bytes = fn
+
+
+def jsonb_bytes[A](func: bytes -> Either[str, A]) -> Value[A] =
+    """
+    jsonb_bytes :: (ByteString -> Either Text a) -> Value a
+    """
+    fn(bs => func(bs[1:]) if bs else Left("Empty input"))
+
+
+#: json_ast :: Value Aeson.Value
+json_ast: Value[_JSON] = json_bytes(eitherDecode$(_JSON))
+
+#: jsonb_ast :: Value Aeson.Value
+jsonb_ast: Value[_JSON] = jsonb_bytes(eitherDecode$(_JSON))
+
+
+# Times:
+
+
+def _seconds(bs: bytes) -> int = round(float8.run(bs) * 10**6)
+
+
+def _tod(micros: int) -> TimeOfDay = timeToTimeOfDay(DiffTime(micros * 10**6))
+
+
+def _local(micros: int) -> LocalTime =
+    LocalTime(Day(EPOCH + days), _tod(rest)) where:
+        days, rest = divmod(micros, _MICROS_OF_DAY)
+
+
+def _utc(micros: int) -> UTCTime =
+    UTCTime(Day(EPOCH + days), DiffTime(rest * 10**6)) where:
+        days, rest = divmod(micros, _MICROS_OF_DAY)
+
+
+def _zoned(micros: bytes -> int, bs: bytes) -> (TimeOfDay; TimeZone) =
+    (_tod(micros(bs[:8])), minutesToTimeZone(-(_int(bs[8:]) // 60)))
+
+
+def _interval(micros: bytes -> int, bs: bytes) -> DiffTime =
+    DiffTime(
+        (micros(bs[:8]) + _MICROS_OF_DAY * (_int(bs[8:12]) + 31 * _int(bs[12:]))) * 10**6
+    )
+
+
+#: date :: Value Day
+date: Value[Day] = Value(bs => Day(EPOCH + _int(bs)))
+
+#: time_int, time_float :: Value TimeOfDay
+time_int: Value[TimeOfDay] = Value(_int ..> _tod)
+time_float: Value[TimeOfDay] = Value(_seconds ..> _tod)
+
+#: timetz_int, timetz_float :: Value (TimeOfDay, TimeZone)
+timetz_int: Value[(TimeOfDay; TimeZone)] = Value(_zoned$(_int))
+timetz_float: Value[(TimeOfDay; TimeZone)] = Value(_zoned$(_seconds))
+
+#: timestamp_int, timestamp_float :: Value LocalTime
+timestamp_int: Value[LocalTime] = Value(_int ..> _local)
+timestamp_float: Value[LocalTime] = Value(_seconds ..> _local)
+
+#: timestamptz_int, timestamptz_float :: Value UTCTime
+timestamptz_int: Value[UTCTime] = Value(_int ..> _utc)
+timestamptz_float: Value[UTCTime] = Value(_seconds ..> _utc)
+
+#: interval_int, interval_float :: Value DiffTime -- where a month is 31 days
+interval_int: Value[DiffTime] = Value(_interval$(_int))
+interval_float: Value[DiffTime] = Value(_interval$(_seconds))
+
+
+# What holds other values:
+
+
+#: reads so many bytes
+type _Read = int -> bytes
+
+
+def _take(read: _Read, size: int) -> bytes:
+    found = read(size)
+    if len(found) != size:
+        raise DecodingError("not enough input")
+    return found
+
+
+def _next_int(read: _Read) -> int = _int(_take(read, 4))
+
+
+def _content[A](value: Value[A], read: _Read) -> Maybe[A]:
+    """What's next, which has its length first."""
+    size = _next_int(read)
+    return nothing if size < 0 else Just(value.run(_take(read, size)))
+
+
+case def _not_null[A]:
+    type(x: Maybe[A]) -> A
+    case(Just(x)) = x
+    case(Nothing()) = _failed("Unexpected NULL")
+
+
+data Array[A](run: (int[], _Read) -> A):
+    """
+    data Array a
+    -- what makes an array, or something in one, given the sizes of its dimensions
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Array[B] =
+        run = self.run
+        Array((sizes, read) => func(run(sizes, read)))
+
+
+def valueArray[A](value: Value[A]) -> Array[A] =
+    """
+    valueArray :: Value a -> Array a
+    -- an element
+    """
+    Array((_sizes, read) => _not_null(_content(value, read)))
+
+
+def nullableValueArray[A](value: Value[A]) -> Array[Maybe[A]] =
+    """
+    nullableValueArray :: Value a -> Array (Maybe a)
+    """
+    Array((_sizes, read) => _content(value, read))
+
+
+def dimensionArray[A, B](make: A$[] -> B, element: Array[A]) -> Array[B]:
+    """
+    dimensionArray :: (forall m. Monad m => Int -> m a -> m b) -> Array a -> Array b
+    """
+
+    def run(sizes: int[], read: _Read) -> B:
+        size, *others = sizes or _failed("A missing dimension length")
+        return make([element.run(others, read) for _ in range(size)])
+
+    return Array(run)
+
+
+def array[A](contents: Array[A]) -> Value[A]:
+    """
+    array :: Array a -> Value a
+    """
+
+    def run(bs: bytes) -> A:
+        read = _io.BytesIO(bs).read
+        number, _, _ = (_next_int(read) for _ in range(3))
+        sizes = [_struct.unpack(">ii", _take(read, 8))[0] for _ in range(number)]
+        return contents.run(sizes or [0], read)
+
+    return Value(run)
+
+
+def hstore[K, V, A](
+    make: (K; Maybe[V])$[] -> A,
+    key: Value[K],
+    value: Value[V],
+) -> Value[A]:
+    """
+    hstore :: (forall m. Monad m => Int -> m (k, Maybe v) -> m r) -> Value k -> Value v -> Value r
+    """
+
+    def run(bs: bytes) -> A:
+        read = _io.BytesIO(bs).read
+        return make([
+            (_not_null(_content(key, read)), _content(value, read))
+            for _ in range(_next_int(read))
+        ])
+
+    return Value(run)
+
+
+def enum[A](mapping: str -> Maybe[A]) -> Value[A] =
+    """
+    enum :: (Text -> Maybe a) -> Value a
+    """
+    Value(bs => _mapped(mapping, _text(bs)))
+
+
+def _mapped[A](mapping: str -> Maybe[A], name: str) -> A = (
+    found.x if found `isinstance` Just else _failed(f'No mapping for text "{name}"')
+) where:
+    found = mapping(name)
+
+
+data Composite[A](size: int, run: (int, _Read) -> A):
+    """
+    data Composite a
+    -- what makes something from some of a row's fields, an Applicative that
+    --  goes from one to the next
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Composite[B] =
+        run = self.run
+        Composite(self.size, (at, read) => func(run(at, read)))
+
+    @staticmethod
+    def __pure__[B](x: B) -> Composite[B] = Composite(0, (_at, _read) => x)
+
+    def __ap__(self, other: Composite[T.Any]) -> Composite[T.Any] =
+        size, run = self
+        Composite(
+            size + other.size,
+            (at, read) => T.cast(T.Any, run(at, read))(other.run(at + size, read)),
+        )
+
+
+def composite[A](fields: Composite[A]) -> Value[A]:
+    """
+    composite :: Composite a -> Value a
+    """
+
+    def run(bs: bytes) -> A:
+        read = _io.BytesIO(bs).read
+        size = _next_int(read)
+        if size != fields.size:
+            raise DecodingError(
+                f"Unexpected amount of fields available: {size}, expected {fields.size}"
+            )
+        return fields.run(0, read)
+
+    return Value(run)
+
+
+def _field[A](oid: int?, value: Value[A], also: int[] = ()) -> Composite[Maybe[A]]:
+    """A field, whose type has to be oid if that's given (or one of also)."""
+
+    def run(at: int, read: _Read) -> Maybe[A]:
+        try:
+            actual = _struct.unpack(">I", _take(read, 4))[0]
+            if oid is not None and oid != actual and actual not in also:
+                raise DecodingError(f"Unexpected OID: {actual}, expected {oid}")
+            return _content(value, read)
+        except DecodingError as err:
+            raise DecodingError(f"At field {at}: {err}") from err
+
+    return Composite(1, run)
+
+
+def _required[A](field: Composite[Maybe[A]]) -> Composite[A]:
+    def run(at: int, read: _Read) -> A:
+        found = field.run(at, read)
+        return (
+            found.x if found `isinstance` Just
+            else _failed(f"At field {at}: Unexpected NULL")
+        )
+
+    return Composite(1, run)
+
+
+def nullableValueComposite[A](value: Value[A]) -> Composite[Maybe[A]] =
+    """
+    nullableValueComposite :: Value a -> Composite (Maybe a)
+    """
+    _field(None, value)
+
+
+def valueComposite[A](value: Value[A]) -> Composite[A] =
+    """
+    valueComposite :: Value a -> Composite a
+    """
+    _required(_field(None, value))
+
+
+def typedNullableValueComposite[A](
+    oid: int,
+    value: Value[A],
+    also: int[] = (),
+) -> Composite[Maybe[A]] =
+    """
+    typedNullableValueComposite :: Word32 -> Value a -> Composite (Maybe a)
+    -- also checks the field's type, which can be one of also, too
+    """
+    _field(oid, value, also)
+
+
+def typedValueComposite[A](oid: int, value: Value[A], also: int[] = ()) -> Composite[A] =
+    """
+    typedValueComposite :: Word32 -> Value a -> Composite a
+    """
+    _required(_field(oid, value, also))
+
+
+# Ranges:
+
+
+def range_[A](value: Value[A]) -> Value[AnyRange[A]]:
+    """
+    range :: Value a -> Value (Range a)
+    """
+
+    def bound(read: _Read, is_infinite: int, is_included: int) -> Bound[A]:
+        if is_infinite:
+            return Inf()
+        found = _not_null(_content(value, read))
+        return Incl(found) if is_included else Excl(found)
+
+    def run(bs: bytes) -> AnyRange[A]:
+        read = _io.BytesIO(bs).read
+        (flags,) = _take(read, 1)
+        if flags & 1:
+            return Empty()
+        lower = bound(read, flags & 8, flags & 2)
+        return Range(lower, bound(read, flags & 16, flags & 4))
+
+    return Value(run)
+
+
+def multirange[A](value: Value[A]) -> Value[Multirange[A]]:
+    """
+    multirange :: Value a -> Value (Multirange a)
+    """
+    one = range_(value)
+
+    def run(bs: bytes) -> Multirange[A]:
+        read = _io.BytesIO(bs).read
+        return [_not_null(_content(one, read)) for _ in range(_next_int(read))]
+
+    return Value(run)
+
+
+#: int4range :: Value (Range Int32)
+int4range: Value[AnyRange[int]] = range_(int_)
+#: int8range :: Value (Range Int64)
+int8range: Value[AnyRange[int]] = range_(int_)
+#: numrange :: Value (Range Scientific)
+numrange: Value[AnyRange[Scientific]] = range_(numeric)
+#: tsrange_int :: Value (Range LocalTime)
+tsrange_int: Value[AnyRange[LocalTime]] = range_(timestamp_int)
+#: tsrange_float :: Value (Range LocalTime)
+tsrange_float: Value[AnyRange[LocalTime]] = range_(timestamp_float)
+#: tstzrange_int :: Value (Range UTCTime)
+tstzrange_int: Value[AnyRange[UTCTime]] = range_(timestamptz_int)
+#: tstzrange_float :: Value (Range UTCTime)
+tstzrange_float: Value[AnyRange[UTCTime]] = range_(timestamptz_float)
+#: daterange :: Value (Range Day)
+daterange: Value[AnyRange[Day]] = range_(date)
+
+#: int4multirange :: Value (Multirange Int32)
+int4multirange: Value[Multirange[int]] = multirange(int_)
+#: int8multirange :: Value (Multirange Int64)
+int8multirange: Value[Multirange[int]] = multirange(int_)
+#: nummultirange :: Value (Multirange Scientific)
+nummultirange: Value[Multirange[Scientific]] = multirange(numeric)
+#: tsmultirange_int :: Value (Multirange LocalTime)
+tsmultirange_int: Value[Multirange[LocalTime]] = multirange(timestamp_int)
+#: tsmultirange_float :: Value (Multirange LocalTime)
+tsmultirange_float: Value[Multirange[LocalTime]] = multirange(timestamp_float)
+#: tstzmultirange_int :: Value (Multirange UTCTime)
+tstzmultirange_int: Value[Multirange[UTCTime]] = multirange(timestamptz_int)
+#: tstzmultirange_float :: Value (Multirange UTCTime)
+tstzmultirange_float: Value[Multirange[UTCTime]] = multirange(timestamptz_float)
+#: datemultirange :: Value (Multirange Day)
+datemultirange: Value[Multirange[Day]] = multirange(date)
+
+
+__all__ = [
+    "Array",
+    "array",
+    "bool",
+    "bytea_lazy",
+    "bytea_strict",
+    "char",
+    "composite",
+    "Composite",
+    "date",
+    "datemultirange",
+    "daterange",
+    "DecodingError",
+    "dimensionArray",
+    "enum",
+    "float4",
+    "float8",
+    "fn",
+    "hstore",
+    "inet",
+    "int4multirange",
+    "int4range",
+    "int8multirange",
+    "int8range",
+    "int_",
+    "interval_float",
+    "interval_int",
+    "json_ast",
+    "json_bytes",
+    "jsonb_ast",
+    "jsonb_bytes",
+    "macaddr",
+    "multirange",
+    "nullableValueArray",
+    "nullableValueComposite",
+    "numeric",
+    "nummultirange",
+    "numrange",
+    "range_",
+    "refine",
+    "text_lazy",
+    "text_strict",
+    "time_float",
+    "time_int",
+    "timestamp_float",
+    "timestamp_int",
+    "timestamptz_float",
+    "timestamptz_int",
+    "timetz_float",
+    "timetz_int",
+    "tsmultirange_float",
+    "tsmultirange_int",
+    "tsrange_float",
+    "tsrange_int",
+    "tstzmultirange_float",
+    "tstzmultirange_int",
+    "tstzrange_float",
+    "tstzrange_int",
+    "typedNullableValueComposite",
+    "typedValueComposite",
+    "uuid",
+    "Value",
+    "valueArray",
+    "valueComposite",
+    "valueParser",
+]

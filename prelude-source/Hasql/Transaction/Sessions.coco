@@ -1,0 +1,128 @@
+"""
+Hasql.Transaction.Sessions: running transactions.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Monad.Except import catchError, throwError
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Hasql import Decoders, Encoders
+from prelude.Hasql.Errors import (
+    ScriptSessionError, ServerStatementError, SessionError, StatementSessionError,
+)
+from prelude.Hasql.Session import Session, statement
+from prelude.Hasql.Statement import Statement, preparable
+from prelude.Hasql.Transaction import Transaction
+from prelude.Hasql.Transaction.Config import (
+    IsolationLevel,
+    Mode,
+    Read_,
+    ReadCommitted,
+    RepeatableRead,
+    Serializable,
+    Write,
+)
+
+
+def _command(sql: str) -> Session[Unit] =
+    statement((), T.cast(Statement[Unit, Unit], preparable(
+        sql, Encoders.noParams, Decoders.noResult
+    )))
+
+
+_LEVELS: T.Mapping[IsolationLevel, str] = fd{
+    ReadCommitted(): "READ COMMITTED",
+    RepeatableRead(): "REPEATABLE READ",
+    Serializable(): "SERIALIZABLE",
+}
+
+_MODES: T.Mapping[Mode, str] = fd{Read_(): "READ ONLY", Write(): "READ WRITE"}
+
+#: conflicts with other transactions: serialization failures and deadlocks
+_CONFLICTS = ("40001", "40P01")
+
+
+case def _is_conflict:
+    type(err: SessionError) -> bool
+    case(StatementSessionError(_, _, _, _, _, ServerStatementError(err))) = (
+        err.code in _CONFLICTS
+    )
+    case(ScriptSessionError(_, err)) = err.code in _CONFLICTS
+    case(_) = False
+
+
+@do
+async def _attempt[A](
+    begin: str,
+    retries: bool,
+    body: Transaction[A],
+) -> Session[Maybe[A]]:
+    """The result, or Nothing if it has to be tried again."""
+    await _command(begin)
+    done: Maybe[(A; bool)] = await catchError(
+        runStateT(Transaction.resolve(body).unTransaction, True).__fmap__(Just),
+        err => _command("ABORT").__bind__(_ => _handled(err, retries)),
+    )
+    if not done `isinstance` Just:
+        return pure(nothing)
+    result, commits = done.x
+    return catchError(
+        _command("COMMIT" if commits else "ABORT").__fmap__(_ => Just(result)),
+        _handled$(?, retries),
+    )
+
+
+def _handled(err: SessionError, retries: bool) -> Session[T.Any] =
+    pure(nothing) if retries and _is_conflict(err) else throwError(err)
+
+
+def _run[A](
+    retries: bool,
+    level: IsolationLevel,
+    mode: Mode,
+    body: Transaction[A],
+) -> Session[A] =
+    _attempt(f"BEGIN ISOLATION LEVEL {_LEVELS[level]} {_MODES[mode]}", retries, body).__bind__(
+        found => pure(found.x) if found `isinstance` Just else _run(
+            retries, level, mode, body
+        )
+    )
+
+
+def transaction[A](
+    level: IsolationLevel,
+    mode: Mode,
+    body: Transaction[A],
+) -> Session[A] =
+    """
+    transaction :: IsolationLevel -> Mode -> Transaction a -> Session a
+    -- again and again, as long as it's in conflict with others
+    """
+    _run(True, level, mode, body)
+
+
+def transactionNoRetry[A](
+    level: IsolationLevel,
+    mode: Mode,
+    body: Transaction[A],
+) -> Session[A] =
+    """
+    transactionNoRetry :: IsolationLevel -> Mode -> Transaction a -> Session a
+    """
+    _run(False, level, mode, body)
+
+
+__all__ = [
+    "transaction",
+    "transactionNoRetry",
+    "Mode",
+    "Read_",
+    "Write",
+    "IsolationLevel",
+    "ReadCommitted",
+    "RepeatableRead",
+    "Serializable",
+]

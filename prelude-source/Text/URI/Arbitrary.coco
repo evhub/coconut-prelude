@@ -1,0 +1,146 @@
+"""Text.URI.Arbitrary: URIs for Test.QuickCheck."""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, error, Left, Maybe, Right
+from prelude.Test.QuickCheck import (
+    arbitrary, choose, elements, frequency, Gen, listOf, listOf1, oneof, resize,
+    suchThat, vectorOf,
+)
+from prelude.Text.URI.Types import (
+    AnyQueryParam, Authority, Fragment, Host, PathPiece, refined, RText, RTextLabel,
+    Scheme, unRText, URI, UserInfo,
+)
+
+
+case def arbitraryRText:
+    """Text that's allowed in some part of a URI."""
+    type(part: RTextLabel) -> Gen[RText[T.Any]]
+    case(Scheme()) = _scheme.__fmap__(_refine$(Scheme()))
+    case(Host()) = frequency([
+        (1, oneof([_ipv6, _ip_future]).__fmap__(address => f"[{address}]")),
+        (2, _ipv4),
+        (4, _name),
+        (1, pure("")),
+    ]).__fmap__(_refine$(Host()))
+    case(part) = arbitrary(str).__fmap__(_refine$(part))
+
+
+def _refine(part: RTextLabel, text: str) -> RText[T.Any]:
+    return match refined(part, text):
+        case Right(x) = x
+        case Left(problem) = error(str(problem))
+
+
+_letter: Gen[str] = oneof([choose(("a", "z")), choose(("A", "Z"))])
+
+
+@do
+async def _a_scheme() -> Gen[str]:
+    first = await _letter
+    rest = await listOf(frequency([
+        (3, _letter), (1, choose(("0", "9"))), (1, elements("+-."))
+    ]))
+    return pure(first + "".join(rest))
+
+
+_scheme: Gen[str] = _a_scheme()
+
+_ipv4: Gen[str] = vectorOf(4, choose((0, 255))).__fmap__(map$(str) ..> ".".join)
+
+
+@do
+async def _an_ipv6() -> Gen[str]:
+    ends = await elements([True, False])
+    size = 6 if ends else 8
+    groups = await vectorOf(size, choose((0, 0xffff)))
+    written = [f"{group:x}" for group in groups]
+    end = [(await _ipv4)] if ends else []
+    if (await elements([True, False])):
+        return pure(":".join(written + end))
+    start = await choose((0, size - 1))
+    left_out = await choose((1, size - start))
+    return pure(
+        ":".join(written[:start]) + "::" + ":".join(written[start + left_out :] + end)
+    )
+
+
+_ipv6: Gen[str] = _an_ipv6()
+
+
+@do
+async def _a_future_ip() -> Gen[str]:
+    version = await listOf1(elements("0123456789abcdef"))
+    rest = await listOf1(frequency([
+        (6, _letter), (2, choose(("0", "9"))), (2, elements("-._~!$&'()*+,;=:"))
+    ]))
+    return pure("v" + "".join(version) + "." + "".join(rest))
+
+
+_ip_future: Gen[str] = _a_future_ip()
+
+_in_name: Gen[str] = suchThat(
+    arbitrary(str).__fmap__(.[:1]), c => c and (c.isalnum() or c in "-._~" or c > "\x7f")
+)
+
+
+@do
+async def _a_label() -> Gen[str]:
+    first = await _in_name
+    middle = await listOf(
+        frequency([(6, _in_name), (2, pure("-")), (1, elements("!$&'()*+,;="))])
+    )
+    last = await _in_name
+    return pure(first + "".join(middle) + last)
+
+
+_name: Gen[str] = resize(5, listOf1(_a_label())).__fmap__(".".join)
+
+
+@do
+async def _an_authority() -> Gen[Authority]:
+    user = await arbitrary(Maybe[UserInfo])
+    host = await arbitrary(RText[Host])
+    port = await arbitrary(Maybe[int])
+    return pure(Authority(user, host, port.__fmap__(abs)))
+
+
+#: who a URI belongs to
+arbitraryAuthority: Gen[Authority] = _an_authority()
+
+
+@do
+async def _a_uri() -> Gen[URI]:
+    scheme = await arbitrary(Maybe[RText[Scheme]])
+    authority = await arbitrary(Either[bool, Authority])
+    pieces = await arbitrary(type RText[PathPiece][])
+    query = await arbitrary(type AnyQueryParam[])
+    fragment = await arbitrary(Maybe[RText[Fragment]])
+    return pure(
+        URI(scheme, authority, _path(authority, pieces), tuple(query), fragment)
+    )
+
+
+case def _path:
+    """A path that's read again as it was: without empty pieces at its start."""
+    type(
+        authority: Either[bool, Authority],
+        pieces: RText[PathPiece][],
+    ) -> RText[PathPiece][]
+    case(Right(_), pieces) = tuple(pieces)
+    case(Left(absolute), pieces) = (
+        tuple(dropwhile(unRText ..> (not), pieces))
+        or ((RText("", ""),) if absolute else ())
+    )
+
+
+#: any URI or relative reference
+arbitraryURI: Gen[URI] = _a_uri()
+
+
+__all__ = [
+    "arbitraryRText",
+    "arbitraryURI",
+]

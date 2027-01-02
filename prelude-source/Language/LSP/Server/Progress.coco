@@ -1,0 +1,277 @@
+"""
+Language.LSP.Server.Progress: telling whoever uses the client how far something
+is that takes long, which they may be able to cancel.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, either, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import (
+    cancelWith,
+    race_,
+    wait,
+    waitEither,
+    withAsync,
+)
+from prelude.Control.Concurrent.MVar import newEmptyMVar, readMVar, tryPutMVar
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar,
+    newEmptyTMVarIO,
+    newTMVarIO,
+    putTMVar,
+    readTMVar,
+    takeTMVar,
+    tryReadTMVar,
+    writeTMVar,
+)
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.STM import atomically, modifyTVar, stateTVar
+from prelude.Language.LSP.Protocol.Message.Methods import (
+    SMethod_Progress,
+    SMethod_WindowWorkDoneProgressCreate,
+)
+from prelude.Language.LSP.Protocol.Types import (
+    ClientCapabilities,
+    ProgressParams,
+    ProgressToken,
+    WorkDoneProgressBegin,
+    WorkDoneProgressCreateParams,
+    WorkDoneProgressEnd,
+    WorkDoneProgressReport,
+)
+from prelude.Language.LSP.Protocol.Types.Common import encoded
+from prelude.Language.LSP.Server.Core import (
+    LanguageContextEnv,
+    getLspEnv,
+    runLspT,
+    sendNotification,
+    sendRequest,
+)
+
+
+data ProgressAmount(percentage: Maybe[int] = nothing, message: Maybe[str] = nothing):
+    """
+    data ProgressAmount = ProgressAmount (Maybe UInt) (Maybe Text)
+    """
+
+
+class ProgressCancelledException(Exception):
+    """
+    data ProgressCancelledException = ProgressCancelledException
+    -- what's raised in an action whose progress was cancelled
+    """
+
+    def __str__(self) -> str = "ProgressCancelledException"
+
+
+union ProgressCancellable:
+    """
+    data ProgressCancellable = Cancellable | NotCancellable
+    """
+    data Cancellable()
+    data NotCancellable()
+
+
+type _Update = ProgressAmount -> T.Any
+
+
+def _with_progress(
+    first: ProgressAmount,
+    title: str,
+    clientToken: Maybe[ProgressToken],
+    cancellable: ProgressCancellable,
+    func: _Update -> T.Any,
+) -> T.Any =
+    getLspEnv `bind` (
+        env => withRunInIO(
+            run => _running(
+                env,
+                clientToken,
+                WorkDoneProgressBegin(
+                    title,
+                    cancellable=Just(cancellable `isinstance` Cancellable),
+                    message=first.message,
+                    percentage=first.percentage,
+                ),
+                func ..> run,
+            )
+        )
+    )
+
+
+@do
+async def _running(
+    env: LanguageContextEnv[T.Any],
+    clientToken: Maybe[ProgressToken],
+    begin: WorkDoneProgressBegin,
+    action: _Update -> IO[T.Any],
+) -> IO[T.Any]:
+    token: TMVar[ProgressToken] = await newEmptyTMVarIO
+    report = await newTMVarIO(ProgressAmount(begin.percentage, begin.message))
+    ended = await newEmptyMVar
+    main = withAsync(
+        action(amount => liftIO(atomically(writeTMVar(report, amount)))),
+        job => withAsync(
+            race_(
+                finally_(
+                    _get_token(
+                        env,
+                        clientToken,
+                        _register$(env, token, tryPutMVar(ended, ())),
+                    )
+                    `seqM` atomically(readTMVar(token))
+                    `bind` _sending$(env, begin, report),
+                    _unregister(env, token),
+                ),
+                readMVar(ended),
+            ),
+            reports => waitEither(job, reports) `bind` either$(
+                pure,
+                _ => cancelWith(job, ProgressCancelledException()) `seqM` wait(job),
+            ),
+        ),
+    )
+    return main
+
+
+def _register(
+    env: LanguageContextEnv[T.Any],
+    var: TMVar[ProgressToken],
+    cancel: IO[T.Any],
+    token: ProgressToken,
+) -> IO[Unit] =
+    atomically(
+        putTMVar(var, token) `seqM` modifyTVar(
+            env.resState.resProgressCancel,
+            cancels => frozendict({**cancels, token: cancel}),
+        )
+    )
+
+
+def _unregister(env: LanguageContextEnv[T.Any], var: TMVar[ProgressToken]) -> IO[Unit] =
+    atomically(
+        tryReadTMVar(var) `bind` mapM_$(
+            token => modifyTVar(
+                env.resState.resProgressCancel,
+                cancels => frozendict({t: c for t, c in cancels.items() if t != token}),
+            )
+        )
+    )
+
+
+case def _get_token:
+    """
+    The name of some progress. The client can have given one, or has to agree
+    to ours, if it can show progress that it didn't ask for.
+    """
+    type(
+        env: LanguageContextEnv[T.Any],
+        clientToken: Maybe[ProgressToken],
+        register: ProgressToken -> IO[Unit],
+    ) -> IO[T.Any]
+    case(env, Just(token), register) =
+        threadDelay(env.resProgressStartDelay) `seqM` register(token)
+    case(env, Nothing(), register) = (
+        threadDelay(env.resProgressStartDelay)
+        `seqM` atomically(stateTVar(env.resState.resProgressNextId, n => (n, n + 1)))
+        `bind` (
+            token => runLspT(
+                env,
+                sendRequest(
+                    SMethod_WindowWorkDoneProgressCreate,
+                    WorkDoneProgressCreateParams(token),
+                    either$(const(pure(())), _ => liftIO(register(token))),
+                ),
+            )
+            if _shows_progress(env.resClientCapabilities)
+            else pure(())
+        )
+    )
+
+
+def _shows_progress(caps: ClientCapabilities) -> bool =
+    caps.window.__bind__(.workDoneProgress) == Just(True)
+
+
+def _sending(
+    env: LanguageContextEnv[T.Any],
+    begin: WorkDoneProgressBegin,
+    report: TMVar[ProgressAmount],
+    token: ProgressToken,
+) -> IO[T.Any] =
+    (
+        next_amount `bind` (
+            amount => send(
+                begin._replace(percentage=amount.percentage, message=amount.message)
+            )
+        ) `seqM` finally_(
+            forever(
+                threadDelay(env.resProgressUpdateDelay)
+                `seqM` next_amount
+                `bind` (
+                    amount => send(
+                        WorkDoneProgressReport(
+                            percentage=amount.percentage, message=amount.message
+                        )
+                    )
+                )
+            ),
+            send(WorkDoneProgressEnd()),
+        )
+    ) where:
+        next_amount = atomically(takeTMVar(report))
+
+        def send(x: T.Any) -> IO[T.Any] = runLspT(
+            env,
+            sendNotification(SMethod_Progress, ProgressParams(token, encoded(x))),
+        )
+
+
+def withProgress(
+    title: str,
+    clientToken: Maybe[ProgressToken],
+    cancellable: ProgressCancellable,
+    func: (ProgressAmount -> T.Any) -> T.Any,
+) -> T.Any =
+    """
+    withProgress :: MonadLsp c m => Text -> Maybe ProgressToken -> ProgressCancellable -> ((ProgressAmount -> m ()) -> m a) -> m a
+    -- func gets a function that says how far it is
+    """
+    _with_progress(ProgressAmount(Just(0)), title, clientToken, cancellable, func)
+
+
+def withIndefiniteProgress(
+    title: str,
+    clientToken: Maybe[ProgressToken],
+    cancellable: ProgressCancellable,
+    func: (str -> T.Any) -> T.Any,
+) -> T.Any =
+    """
+    withIndefiniteProgress :: MonadLsp c m => Text -> Maybe ProgressToken -> ProgressCancellable -> ((Text -> m ()) -> m a) -> m a
+    -- without saying how much there is left to do
+    """
+    _with_progress(
+        ProgressAmount(),
+        title,
+        clientToken,
+        cancellable,
+        update => func(message => update(ProgressAmount(message=Just(message)))),
+    )
+
+
+__all__ = [
+    "Cancellable",
+    "NotCancellable",
+    "ProgressAmount",
+    "ProgressCancellable",
+    "ProgressCancelledException",
+    "withIndefiniteProgress",
+    "withProgress",
+]

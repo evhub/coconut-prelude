@@ -1,0 +1,154 @@
+"""
+Hasql.Pool.Config: how a pool should be, as a list of settings, of which
+later ones win:
+
+    settings([size(10), staticConnectionSettings(hostAndPort("db", 5432) <> user("app"))])
+
+Times are DiffTimes, or numbers of seconds, as in Haskell a DiffTime can be
+written.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Time.Clock import DiffTime
+from prelude.Hasql.Connection.Settings import Settings, connectionString
+from prelude.Hasql.Pool.Observation import Observation
+from prelude.Hasql.Session import Session
+
+
+union ReuseOrder:
+    """
+    data ReuseOrder = LIFO | FIFO
+    -- which of the connections that aren't used is next: the last one that
+    --  was, so that there are only as many as are needed, or the first
+    """
+    data LIFO()
+    data FIFO()
+
+
+def _nothing_observed(_: Observation) -> IO[Unit] = pure(())
+
+
+data Config(
+    size: int = 3,
+    acquisitionTimeout: float = 10,
+    agingTimeout: float = 60 * 60 * 24,
+    idlenessTimeout: float = 60 * 10,
+    connectionSettingsProvider: IO[Settings] = pure(
+        connectionString("postgresql://postgres:postgres@localhost:5432/postgres")
+    ),
+    observationHandler: Observation -> IO[T.Any] = _nothing_observed,
+    initSession: Session[T.Any] = Session.__pure__(()),
+    reuseOrder: ReuseOrder = FIFO(),
+):
+    """
+    data Config
+    """
+
+
+#: a change of a Config
+type Setting = Config -> Config
+
+
+def settings(changes: Setting[]) -> Config =
+    """
+    settings :: [Setting] -> Config
+    """
+    reduce((config, change) => change(config), changes, Config())
+
+
+def _seconds(time: DiffTime | float) -> float =
+    time.picoseconds / 10**12 if time `isinstance` DiffTime else T.cast(float, time)
+
+
+def size(number: int) -> Setting =
+    """
+    size :: Int -> Setting
+    -- how many connections there can be: 3, unless there's this
+    """
+    ._replace(size=number)
+
+
+def acquisitionTimeout(time: DiffTime | float) -> Setting =
+    """
+    acquisitionTimeout :: DiffTime -> Setting
+    -- how long to wait for a connection when all are used: 10 seconds
+    """
+    ._replace(acquisitionTimeout=_seconds(time))
+
+
+def agingTimeout(time: DiffTime | float) -> Setting =
+    """
+    agingTimeout :: DiffTime -> Setting
+    -- how old a connection can get, and still be used for another session: a day
+    """
+    ._replace(agingTimeout=_seconds(time))
+
+
+def idlenessTimeout(time: DiffTime | float) -> Setting =
+    """
+    idlenessTimeout :: DiffTime -> Setting
+    -- how long a connection is kept that isn't used: 10 minutes
+    """
+    ._replace(idlenessTimeout=_seconds(time))
+
+
+def staticConnectionSettings(connection: Settings) -> Setting =
+    """
+    staticConnectionSettings :: Connection.Settings -> Setting
+    """
+    ._replace(connectionSettingsProvider=pure(connection))
+
+
+def dynamicConnectionSettings(provider: IO[Settings]) -> Setting =
+    """
+    dynamicConnectionSettings :: IO Connection.Settings -> Setting
+    -- what finds out how to connect, each time, as with passwords that change
+    """
+    ._replace(connectionSettingsProvider=provider)
+
+
+def observationHandler(handler: Observation -> IO[T.Any]) -> Setting =
+    """
+    observationHandler :: (Observation -> IO ()) -> Setting
+    -- what to do with a pool's observations, which shouldn't take long. Its
+    --  exceptions are ignored
+    """
+    ._replace(observationHandler=handler)
+
+
+def initSession(session: Session[T.Any]) -> Setting =
+    """
+    initSession :: Session () -> Setting
+    -- what every new connection starts with, such as setting its search_path
+    """
+    ._replace(initSession=session)
+
+
+def reuseOrder(order: ReuseOrder) -> Setting =
+    """
+    reuseOrder :: ReuseOrder -> Setting
+    """
+    ._replace(reuseOrder=order)
+
+
+__all__ = [
+    "acquisitionTimeout",
+    "agingTimeout",
+    "Config",
+    "dynamicConnectionSettings",
+    "FIFO",
+    "idlenessTimeout",
+    "initSession",
+    "LIFO",
+    "observationHandler",
+    "ReuseOrder",
+    "reuseOrder",
+    "Setting",
+    "settings",
+    "size",
+    "staticConnectionSettings",
+]

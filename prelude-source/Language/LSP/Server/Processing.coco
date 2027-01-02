@@ -1,0 +1,725 @@
+"""
+Language.LSP.Server.Processing: what happens to each message from the client:
+what the server does by itself, such as keeping the documents up to date, and
+then the handler for it.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    either,
+    error,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent.Extra import newBarrier, signalBarrier, waitBarrierMaybe
+from prelude.Control.Exception import try_
+from prelude.Control.Monad.STM import newTVarIO, readTVarIO
+from prelude.Data.Aeson import Null, Object, Value, eitherDecode
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import fromMaybe, fromMaybeNone, isJust, listToMaybe, maybeToList
+from prelude.Language.LSP.LogAction import (
+    LogAction,
+    Severity,
+    WithSeverity,
+    mapLog,
+)
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of options)
+from prelude.Language.LSP.Server.Core import (
+    ConfigurationParseError,
+    Handlers,
+    Iso,
+    LanguageContextEnv,
+    LanguageContextState,
+    LspCoreLog,
+    NewConfig,
+    Options,
+    ServerDefinition,
+    VFSData,
+    _stating,
+    getLspEnv,
+    requestConfigUpdate,
+    runLspT,
+    sendToClient,
+    transmuteHandlers,
+    tryChangeConfig,
+    trySendRegistration,
+)
+from prelude.Language.LSP.VFS import (
+    VFS,
+    VfsLog,
+    changeFromClientVFS,
+    closeVFS,
+    openVFS,
+)
+
+
+union LspProcessingLog:
+    """
+    data LspProcessingLog = ...
+    """
+    data OfVfs(log: VfsLog)
+    data OfLspCore(log: LspCoreLog)
+    data MessageProcessingError(message: bytes, problem: str)
+    data MissingHandler(optional: bool, method: Method)
+    data ProgressCancel(token: ProgressToken)
+    data MessageDuringShutdown(method: Method)
+    data ShuttingDown()
+    data Exiting()
+
+    with:
+        case def __pretty__:
+            type(self) -> str
+            case(OfVfs(log)) = log.__pretty__()
+            case(OfLspCore(log)) = log.__pretty__()
+            case(MessageProcessingError(message, problem)) = "\n".join(
+                [
+                    "LSP: incoming message parse error:",
+                    problem,
+                    "when processing",
+                    message.decode(errors="replace"),
+                ]
+            )
+            case(MissingHandler(_, m)) = f"LSP: no handler for: {m.method}"
+            case(ProgressCancel(token)) = f"LSP: cancelling action for token: {token}"
+            case(MessageDuringShutdown(m)) =
+                f"LSP: received message during shutdown: {m.method}"
+            case(ShuttingDown()) = "LSP: received shutdown"
+            case(Exiting()) = "LSP: received exit"
+
+
+type _Logger = LogAction[LspProcessingLog]
+
+
+def processMessage(logger: _Logger, message: bytes) -> T.Any =
+    """
+    processMessage :: (m ~ LspM config) => LogAction m (WithSeverity LspProcessingLog) -> ByteString -> m ()
+    """
+    getLspEnv `bind` (
+        env => liftIO(readTVarIO(env.resState.resPendingResponses)) `bind` (
+            pending => either(
+                problem => logger(
+                    WithSeverity(
+                        MessageProcessingError(message, problem), Severity.Error
+                    )
+                ),
+                _process$(logger),
+                eitherDecode(Value, message).__bind__(
+                    parseClientMessage$(
+                        i => Just(pending[i]) if i in pending else nothing
+                    )
+                ),
+            )
+        )
+    )
+
+
+case def _process:
+    type(logger: _Logger, message: FromClientMessage[T.Any]) -> T.Any
+    case(logger, FromClientMess(m, message)) = handle(logger, m, message)
+    case(_, FromClientRsp(callback, response)) =
+        _stating(
+            .resPendingResponses,
+            pending => (
+                (),
+                frozendict({i: p for i, p in pending.items() if i != response.id_}),
+            ),
+        ) `seqM` _shutting_down `bind` (
+            stopping => pure(()) if stopping else liftIO(callback(response.result))
+        )
+
+
+_shutting_down: T.Any = getLspEnv `bind` (
+    env => liftIO(waitBarrierMaybe(env.resState.resShutdown).__fmap__(isJust))
+)
+
+
+# Starting
+
+
+def initializeRequestHandler(
+    logger: _Logger,
+    definition: ServerDefinition[T.Any],
+    vfs: VFS,
+    send: FromServerMessage[T.Any] -> IO[T.Any],
+    waitSender: IO[T.Any],
+    request: TRequestMessage[InitializeParams],
+) -> IO[Maybe[LanguageContextEnv[T.Any]]] =
+    """
+    initializeRequestHandler :: LogAction IO (WithSeverity LspProcessingLog) -> ServerDefinition config -> VFS -> (FromServerMessage -> IO ()) -> IO () -> TMessage Method_Initialize -> IO (Maybe (LanguageContextEnv config))
+    -- answers the first request. Nothing if the server can't start
+    """
+    (
+        try_(_initialize(logger, definition, vfs, send, waitSender, request))
+        .__bind__(
+            either$(
+                exc => respond(
+                    Left(
+                        TResponseError(
+                            ErrorCodes.InternalError, f"Error on initialize: {exc}"
+                        )
+                    )
+                ).__fmap__(const(nothing)),
+                either$(
+                    problem => respond(Left(problem)).__fmap__(const(nothing)),
+                    (def ((env, result)) =>
+                        respond(Right(result)).__fmap__(const(Just(env)))),
+                ),
+            )
+        )
+    ) where:
+        def respond(result: Either[T.Any, T.Any]) -> IO[T.Any] = send(
+            FromServerRsp(SMethod_Initialize, TResponseMessage(request.id_, result))
+        )
+
+
+@do
+async def _initialize(
+    logger: _Logger,
+    definition: ServerDefinition[T.Any],
+    vfs: VFS,
+    send: FromServerMessage[T.Any] -> IO[T.Any],
+    waitSender: IO[T.Any],
+    request: TRequestMessage[InitializeParams],
+) -> IO[Either[TResponseError[T.Any], (LanguageContextEnv[T.Any]; InitializeResult)]]:
+    params = request.params
+    config, logs = _first_config(definition, params)
+    await mapM_(logger, logs)
+    state: LanguageContextState[T.Any] = LanguageContextState(
+        await newTVarIO(VFSData(vfs)),
+        await newTVarIO(T.cast(T.Any, fd{})),
+        await newTVarIO(config),
+        await newTVarIO(T.cast(T.Any, fromMaybe((), params.workspaceFolders) ?? ())),
+        await newTVarIO(0),
+        await newTVarIO(T.cast(T.Any, fd{})),
+        await newTVarIO(T.cast(T.Any, fd{})),
+        await newTVarIO(T.cast(T.Any, fd{})),
+        await newTVarIO(0),
+        await newBarrier,
+        await newBarrier,
+    )
+    # The handlers are part of the environment that what runs them is made
+    # from, so that's only looked up when they're called.
+    found = await newIORef(T.cast(T.Any, None))
+
+    def interpreter() -> Iso =
+        unIO(readIORef(found))
+
+    handlers = transmuteHandlers(
+        Iso(m => interpreter().forward(m), m => interpreter().backward(m)),
+        definition.staticHandlers(params.capabilities),
+    )
+    env: LanguageContextEnv[T.Any] = LanguageContextEnv(
+        handlers,
+        definition.configSection,
+        definition.parseConfig,
+        definition.onConfigChange ..> (m => interpreter().forward(m)),
+        send,
+        state,
+        params.capabilities,
+        listToMaybe(
+            [
+                *(
+                    path
+                    for uri in ([] if params.rootUri is None else [params.rootUri])
+                    for path in maybeToList(uriToFilePath(uri))
+                ),
+                *(path for path in maybeToList(params.rootPath) if path is not None),
+            ]
+        ),
+        definition.options.optProgressStartDelay,
+        definition.options.optProgressUpdateDelay,
+        waitSender,
+    )
+    result = await definition.doInitialize(env, request)
+    await writeIORef(found, either(const(None), definition.interpretHandler, result))
+    return pure(
+        either(
+            Left,
+            _ => Right(
+                (
+                    env,
+                    InitializeResult(
+                        inferServerCapabilities(
+                            params.capabilities, definition.options, handlers
+                        ),
+                        definition.options.optServerInfo,
+                    ),
+                )
+            ),
+            result,
+        )
+    )
+
+
+def _first_config(
+    definition: ServerDefinition[T.Any],
+    params: InitializeParams,
+) -> (T.Any; WithSeverity[LspProcessingLog][]) =
+    """The settings that the client starts with, and what there is to log about them."""
+    (
+        (default, [])
+        if given `isinstance` Null
+        else either(
+            problem => (
+                default,
+                [
+                    WithSeverity(
+                        OfLspCore(ConfigurationParseError(given, problem)),
+                        Severity.Warning,
+                    )
+                ],
+            ),
+            config => (
+                config, [WithSeverity(OfLspCore(NewConfig(given)), Severity.Debug)]
+            ),
+            definition.parseConfig(default, given),
+        )
+    ) where:
+        default = definition.defaultConfig
+        given = maybe(
+            Null(),
+            lookForConfigSection$(definition.configSection),
+            params.initializationOptions,
+        )
+
+
+case def lookForConfigSection:
+    """
+    lookForConfigSection :: Text -> Value -> Value
+    -- the part of some settings that's for this server, or all of them if none is
+    """
+    type(section: str, v: Value) -> Value
+    case(section, Object(items) if section in items) = items[section]
+    case(_, v) = v
+
+
+def inferServerCapabilities(
+    _caps: ClientCapabilities,
+    options: Options,
+    handlers: Handlers,
+) -> ServerCapabilities =
+    """
+    inferServerCapabilities :: ClientCapabilities -> Options -> Handlers m -> ServerCapabilities
+    -- what the server can do, from what it has handlers for
+    """
+    ServerCapabilities(
+        positionEncoding=Just(PositionEncodingKind.UTF16),
+        textDocumentSync=options.optTextDocumentSync,
+        hoverProvider=having(SMethod_TextDocumentHover, () => HoverOptions(progress)),
+        completionProvider=having(
+            SMethod_TextDocumentCompletion,
+            () => CompletionOptions(
+                workDoneProgress=progress,
+                triggerCharacters=options.optCompletionTriggerCharacters,
+                allCommitCharacters=options.optCompletionAllCommitCharacters,
+                resolveProvider=Just(handled(SMethod_CompletionItemResolve)),
+            ),
+        ),
+        inlayHintProvider=having(
+            SMethod_TextDocumentInlayHint,
+            () => InlayHintOptions(progress, Just(handled(SMethod_InlayHintResolve))),
+        ),
+        declarationProvider=having(
+            SMethod_TextDocumentDeclaration,
+            () => DeclarationOptions(progress),
+        ),
+        signatureHelpProvider=having(
+            SMethod_TextDocumentSignatureHelp,
+            () => SignatureHelpOptions(
+                workDoneProgress=progress,
+                triggerCharacters=options.optSignatureHelpTriggerCharacters,
+                retriggerCharacters=options.optSignatureHelpRetriggerCharacters,
+            ),
+        ),
+        definitionProvider=having(
+            SMethod_TextDocumentDefinition,
+            () => DefinitionOptions(progress),
+        ),
+        typeDefinitionProvider=having(
+            SMethod_TextDocumentTypeDefinition,
+            () => TypeDefinitionOptions(progress),
+        ),
+        implementationProvider=having(
+            SMethod_TextDocumentImplementation,
+            () => ImplementationOptions(progress),
+        ),
+        referencesProvider=having(
+            SMethod_TextDocumentReferences,
+            () => ReferenceOptions(progress),
+        ),
+        documentHighlightProvider=having(
+            SMethod_TextDocumentDocumentHighlight,
+            () => DocumentHighlightOptions(progress),
+        ),
+        documentSymbolProvider=having(
+            SMethod_TextDocumentDocumentSymbol,
+            () => DocumentSymbolOptions(progress),
+        ),
+        codeActionProvider=having(
+            SMethod_TextDocumentCodeAction,
+            () => CodeActionOptions(
+                workDoneProgress=progress,
+                codeActionKinds=options.optCodeActionKinds,
+                resolveProvider=Just(handled(SMethod_CodeActionResolve)),
+            ),
+        ),
+        codeLensProvider=having(
+            SMethod_TextDocumentCodeLens,
+            () => CodeLensOptions(progress, Just(handled(SMethod_CodeLensResolve))),
+        ),
+        documentFormattingProvider=having(
+            SMethod_TextDocumentFormatting,
+            () => DocumentFormattingOptions(progress),
+        ),
+        documentRangeFormattingProvider=having(
+            SMethod_TextDocumentRangeFormatting,
+            () => DocumentRangeFormattingOptions(workDoneProgress=progress),
+        ),
+        documentOnTypeFormattingProvider=having(
+            SMethod_TextDocumentOnTypeFormatting,
+            () => _trigger_characters(
+                options.optDocumentOnTypeFormattingTriggerCharacters
+            ),
+        ),
+        renameProvider=having(
+            SMethod_TextDocumentRename,
+            () => RenameOptions(
+                progress, Just(handled(SMethod_TextDocumentPrepareRename))
+            ),
+        ),
+        documentLinkProvider=having(
+            SMethod_TextDocumentDocumentLink,
+            () => DocumentLinkOptions(
+                progress, Just(handled(SMethod_DocumentLinkResolve))
+            ),
+        ),
+        colorProvider=having(
+            SMethod_TextDocumentDocumentColor,
+            () => DocumentColorOptions(progress),
+        ),
+        foldingRangeProvider=having(
+            SMethod_TextDocumentFoldingRange,
+            () => FoldingRangeOptions(progress),
+        ),
+        executeCommandProvider=having(
+            SMethod_WorkspaceExecuteCommand,
+            () => ExecuteCommandOptions(
+                commands=fromMaybeNone(options.optExecuteCommandCommands)
+                ?? error(
+                    "optExecuteCommandCommands has to be set if there's a handler for workspace/executeCommand"
+                ),
+                workDoneProgress=progress,
+            ),
+        ),
+        selectionRangeProvider=having(
+            SMethod_TextDocumentSelectionRange,
+            () => SelectionRangeOptions(progress),
+        ),
+        callHierarchyProvider=having(
+            SMethod_TextDocumentPrepareCallHierarchy,
+            () => CallHierarchyOptions(progress),
+        ),
+        semanticTokensProvider=Just(
+            SemanticTokensOptions(
+                defaultSemanticTokensLegend,
+                progress,
+                having(SMethod_TextDocumentSemanticTokensRange, () => True),
+                having(
+                    SMethod_TextDocumentSemanticTokensFull,
+                    () => SemanticTokensFullDelta(
+                        Just(handled(SMethod_TextDocumentSemanticTokensFullDelta))
+                    ),
+                ),
+            )
+        ),
+        workspaceSymbolProvider=having(
+            SMethod_WorkspaceSymbol,
+            () => WorkspaceSymbolOptions(
+                progress, Just(handled(SMethod_WorkspaceSymbolResolve))
+            ),
+        ),
+        linkedEditingRangeProvider=having(
+            SMethod_TextDocumentLinkedEditingRange,
+            () => LinkedEditingRangeOptions(progress),
+        ),
+        monikerProvider=having(
+            SMethod_TextDocumentMoniker,
+            () => MonikerOptions(progress),
+        ),
+        typeHierarchyProvider=having(
+            SMethod_TextDocumentPrepareTypeHierarchy,
+            () => TypeHierarchyOptions(progress),
+        ),
+        inlineValueProvider=having(
+            SMethod_TextDocumentInlineValue,
+            () => InlineValueOptions(progress),
+        ),
+        diagnosticProvider=having(
+            SMethod_TextDocumentDiagnostic,
+            () => DiagnosticOptions(
+                interFileDependencies=True,
+                workspaceDiagnostics=handled(SMethod_WorkspaceDiagnostic),
+                workDoneProgress=progress,
+            ),
+        ),
+        workspace=Just(
+            WorkspaceOptions(
+                having(
+                    SMethod_WorkspaceDidChangeWorkspaceFolders,
+                    () => WorkspaceFoldersServerCapabilities(Just(True), Just(True)),
+                ),
+                Just(_file_operations(options, handled)),
+            )
+        ),
+    ) where:
+        progress = Just(options.optSupportClientInitiatedProgress)
+
+        def handled(m: Method) -> bool =
+            m.method in handlers.reqHandlers or m.method in handlers.notHandlers
+
+        def having[A](m: Method, options: () -> A) -> Maybe[A] =
+            Just(options()) if handled(m) else nothing
+
+
+case def _trigger_characters:
+    type(chars: Maybe[str[]]) -> DocumentOnTypeFormattingOptions
+    case(Just(chars) if chars) =
+        DocumentOnTypeFormattingOptions(chars[0], Just(chars[1:]))
+    case(_) = error(
+        "optDocumentOnTypeFormattingTriggerCharacters has to be set if there's a handler for textDocument/onTypeFormatting"
+    )
+
+
+def _file_operations(options: Options, handled: Method -> bool) -> FileOperationOptions =
+    FileOperationOptions(
+        didCreate=options.optWorkspaceDidCreateFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceDidCreateFiles)
+        else nothing,
+        willCreate=options.optWorkspaceWillCreateFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceWillCreateFiles)
+        else nothing,
+        didRename=options.optWorkspaceDidRenameFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceDidRenameFiles)
+        else nothing,
+        willRename=options.optWorkspaceWillRenameFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceWillRenameFiles)
+        else nothing,
+        didDelete=options.optWorkspaceDidDeleteFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceDidDeleteFiles)
+        else nothing,
+        willDelete=options.optWorkspaceWillDeleteFileOperationRegistrationOptions
+        if handled(SMethod_WorkspaceWillDeleteFiles)
+        else nothing,
+    )
+
+
+# Handling
+
+
+def handle(logger: _Logger, m: Method, message: TMessage) -> T.Any =
+    """
+    handle :: (m ~ LspM config) => LogAction m (WithSeverity LspProcessingLog) -> SClientMethod meth -> TClientMessage meth -> m ()
+    """
+    _shutting_down `bind` (
+        stopping => _refuse(logger, m, message)
+        if stopping and m != SMethod_Exit
+        else _by_itself(logger, m, message) `seqM` _call_handler(logger, m, message)
+    )
+
+
+def _by_itself(logger: _Logger, m: Method, message: TMessage) -> T.Any =
+    """What the server does about a message, before any handler."""
+    pure(()) if action is None else action(logger, message.params) where:
+        action = _ACTIONS.get(m.method)
+
+
+def _call_handler(logger: _Logger, m: Method, message: TMessage) -> T.Any =
+    getLspEnv `bind` (
+        env => liftIO(readTVarIO(env.resState.resRegistrations)) `bind` (
+            known => _call(
+                logger,
+                m,
+                message,
+                env,
+                _handlers_for(message, known[m.method]).get(m.method)
+                if m.method in known
+                else _handlers_for(message, env.resHandlers).get(m.method),
+            )
+        )
+    )
+
+
+def _handlers_for(message: TMessage, handlers: Handlers) -> T.Mapping[str, T.Any] = (
+    handlers.reqHandlers
+    if message `isinstance` TRequestMessage
+    else handlers.notHandlers
+)
+
+
+case def _call:
+    type(
+        logger: _Logger,
+        m: Method,
+        message: TMessage,
+        env: LanguageContextEnv[T.Any],
+        handler: ((...) -> T.Any)?,
+    ) -> T.Any
+    case(_, ==SMethod_Exit, _, _, None) = pure(())
+    case(logger, m, _ `isinstance` TNotificationMessage, _, None) = logger(
+        WithSeverity(
+            MissingHandler(optional, m),
+            Severity.Warning if optional else Severity.Error,
+        )
+    ) where:
+        optional = isOptionalMethod(m)
+    case(_, _, message `isinstance` TNotificationMessage, _, handler) =
+        liftIO(handler(message))
+    case(_, ==SMethod_Shutdown, request, _, None) = _respond(request, Right(None))
+    case(logger, m, request, _, None) =
+        logger(WithSeverity(MissingHandler(False, m), Severity.Error)) `seqM` _respond(
+            request,
+            Left(
+                TResponseError(ErrorCodes.MethodNotFound, f"No handler for: {m.method}")
+            ),
+        )
+    case(_, m, request, env, handler) = liftIO(
+        handler(request, _respond$(request) ..> runLspT$(env)).__bind__(
+            _ => env.resWaitSender if m == SMethod_Shutdown else IO.__pure__(())
+        )
+    )
+
+
+def _respond(request: T.Any, result: Either[TResponseError[T.Any], T.Any]) -> T.Any =
+    sendToClient(FromServerRsp(request.method, TResponseMessage(request.id_, result)))
+
+
+def _refuse(logger: _Logger, m: Method, message: TMessage) -> T.Any =
+    logger(WithSeverity(MessageDuringShutdown(m), Severity.Warning)) `seqM` (
+        _respond(
+            message,
+            Left(TResponseError(ErrorCodes.InvalidRequest, "Server is shutdown")),
+        )
+        if message `isinstance` TRequestMessage
+        else pure(())
+    )
+
+
+def _signal(
+    barrier: LanguageContextState[T.Any] -> T.Any,
+    note: LspProcessingLog,
+    logger: _Logger,
+    _params: T.Any,
+) -> T.Any =
+    logger(WithSeverity(note, Severity.Info)) `seqM` getLspEnv `bind` (
+        env => liftIO(signalBarrier(barrier(env.resState), ()))
+    )
+
+
+def _change_vfs(
+    change: (T.Any, VFS) -> (WithSeverity[VfsLog][]; VFS),
+    logger: _Logger,
+    params: T.Any,
+) -> T.Any =
+    _stating(.resVFS, _changed_vfs$(change, params)) `bind` mapM_$(mapLog(OfVfs, logger))
+
+
+def _changed_vfs(
+    change: (T.Any, VFS) -> (WithSeverity[VfsLog][]; VFS),
+    params: T.Any,
+    files: VFSData,
+) -> (WithSeverity[VfsLog][]; VFSData) =
+    (logs, files._replace(vfsData=new)) where:
+        logs, new = change(params, files.vfsData)
+
+
+def _update_folders(
+    _logger: _Logger,
+    params: DidChangeWorkspaceFoldersParams,
+) -> T.Any =
+    _stating(
+        .resWorkspaceFolders,
+        folders => (
+            (),
+            (
+                *(f for f in folders if f not in params.event.removed),
+                *params.event.added,
+            ),
+        ),
+    )
+
+
+def _cancel_progress(logger: _Logger, params: WorkDoneProgressCancelParams) -> T.Any =
+    getLspEnv `bind` (
+        env => liftIO(readTVarIO(env.resState.resProgressCancel)) `bind` (
+            cancels => logger(
+                WithSeverity(ProgressCancel(params.token), Severity.Debug)
+            ) `seqM` liftIO(cancels[params.token])
+            if params.token in cancels
+            else pure(())
+        )
+    )
+
+
+def _started(logger: _Logger, _params: T.Any) -> T.Any =
+    """Asks to be told about changes of the settings, and for what they are now."""
+    getLspEnv `bind` (
+        env => trySendRegistration(
+            mapLog(OfLspCore, logger),
+            SMethod_WorkspaceDidChangeConfiguration,
+            DidChangeConfigurationRegistrationOptions(Just(env.resConfigSection)),
+        )
+    ) `seqM` requestConfigUpdate(mapLog(OfLspCore, logger))
+
+
+def _config_changed(
+    logger: _Logger,
+    params: DidChangeConfigurationParams,
+) -> T.Any =
+    getLspEnv `bind` (
+        env => tryChangeConfig(
+            mapLog(OfLspCore, logger),
+            lookForConfigSection(env.resConfigSection, params.settings),
+        )
+    ) `seqM` requestConfigUpdate(mapLog(OfLspCore, logger))
+
+
+_ACTIONS: T.Mapping[str, (_Logger, T.Any) -> T.Any] = {
+    SMethod_WorkspaceDidChangeWorkspaceFolders.method: _update_folders,
+    SMethod_WorkspaceDidChangeConfiguration.method: _config_changed,
+    SMethod_Initialized.method: _started,
+    SMethod_Exit.method: _signal$(.resExit, Exiting()),
+    SMethod_Shutdown.method: _signal$(.resShutdown, ShuttingDown()),
+    SMethod_TextDocumentDidOpen.method: _change_vfs$(openVFS),
+    SMethod_TextDocumentDidChange.method: _change_vfs$(changeFromClientVFS),
+    SMethod_TextDocumentDidClose.method: _change_vfs$(closeVFS),
+    SMethod_WindowWorkDoneProgressCancel.method: _cancel_progress,
+}
+
+
+__all__ = [
+    "Exiting",
+    "handle",
+    "inferServerCapabilities",
+    "initializeRequestHandler",
+    "lookForConfigSection",
+    "LspProcessingLog",
+    "MessageDuringShutdown",
+    "MessageProcessingError",
+    "MissingHandler",
+    "OfLspCore",
+    "OfVfs",
+    "processMessage",
+    "ProgressCancel",
+    "ShuttingDown",
+]

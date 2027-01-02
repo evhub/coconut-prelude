@@ -1,0 +1,65 @@
+"""Graphics.Vega.VegaLite.Output: web pages with visualizations."""
+
+from prelude.base.types import Maybe, Unit, nothing
+from prelude.Data.Aeson import Value, encode
+from prelude.Graphics.Vega.VegaLite.Specification import VegaLite
+from prelude.base.io import IO, writeFile
+
+__all__ = []
+
+
+def toHtml(visualization: VegaLite) -> str =
+    """
+    toHtml :: VegaLite -> Text
+    -- a page that shows a visualization with Vega-Embed, which the browser gets
+    --  from jsDelivr
+    """
+    toHtmlWith(nothing, visualization)
+
+
+def toHtmlFile(path: str, visualization: VegaLite) -> IO[Unit] =
+    """
+    toHtmlFile :: FilePath -> VegaLite -> IO ()
+    """
+    toHtmlFileWith(nothing, path, visualization)
+
+
+def toHtmlWith(options: Maybe[Value], visualization: VegaLite) -> str =
+    """
+    toHtmlWith :: Maybe Value -> VegaLite -> Text
+    -- with options for Vega-Embed, such as toJSON({"theme": "dark"})
+    """
+    r"""<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed"></script>
+</head>
+<body>
+<div id="vis"></div>
+<script type="text/javascript">
+  var spec = %s;
+  vegaEmbed('#vis', spec%s).then(function(result) {
+  // Access the Vega view instance (https://vega.github.io/vega/docs/api/view/) as result.view
+  }).catch(console.error);
+</script>
+</body>
+</html>
+""" % (_script(visualization), "".join("," + _script(x) for x in options))
+
+
+def _script(x: Value | VegaLite) -> str =
+    # (so that text in it can't end the script)
+    encode(x).decode("utf-8").replace("</", r"<\/").replace("<!--", r"<\!--")
+
+
+def toHtmlFileWith(
+    options: Maybe[Value],
+    path: str,
+    visualization: VegaLite,
+) -> IO[Unit] =
+    """
+    toHtmlFileWith :: Maybe Value -> FilePath -> VegaLite -> IO ()
+    """
+    writeFile(path, toHtmlWith(options, visualization))

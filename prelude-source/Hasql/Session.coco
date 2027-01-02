@@ -1,0 +1,126 @@
+"""
+Hasql.Session: what's done on a connection, one thing after another, which
+Hasql.Connection's use runs.
+
+Its errors are values, which throwError and catchError work with; an error
+of the connection itself can't be caught, for there's nothing left to go on
+with. liftIO is for anything else, and its exceptions go through everything.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, pure
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Exception import mask_
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Database.PostgreSQL.LibPQ import Connection as _LibPQ
+from prelude.Hasql.Errors import SessionError, SessionUseError, UseError
+from prelude.Hasql.Pipeline import Pipeline, run as _run_pipeline, statement as _sent
+from prelude.Hasql.State import State, UseProblem, run_script, run_statements
+from prelude.Hasql.Statement import Statement
+
+
+data Session[A](unSession: ReaderT[State, IO, A]) from MonadNewtype[A]:
+    """
+    data Session a
+    -- a MonadIO, and a MonadError of SessionErrors
+    """
+
+    @staticmethod
+    def __throwError__(err: SessionError) -> Session[T.Any] =
+        _session(_state => _raise(UseProblem(SessionUseError(err))))
+
+    def __catchError__(self, handler: SessionError -> Session[T.Any]) -> Session[T.Any] =
+        Session(
+            ReaderT(state => _caught(run(self, state), err => run(handler(err), state)))
+        )
+
+
+def _raise(err: Exception) -> T.NoReturn:
+    raise err
+
+
+def run[A](session: Session[A], state: State) -> IO[A] =
+    """What a session does on a connection, which can raise a UseProblem."""
+    runReaderT(Session.resolve(session).unSession, state)
+
+
+def _caught[A](io: IO[A], handler: SessionError -> IO[A]) -> IO[A] =
+    IO(() => _attempted(io)) `bind` (
+        found => handler(found.x) if found `isinstance` Left else pure(found.x)
+    )
+
+
+def _attempted[A](io: IO[A]) -> Either[SessionError, A]:
+    try:
+        return Right(unIO(io))
+    except UseProblem as problem:
+        if not problem.err `isinstance` SessionUseError:
+            raise
+        return Left(problem.err.err)
+
+
+def _session[A](func: State -> A) -> Session[A] =
+    """A session from a function that uses the connection."""
+    Session(ReaderT(state => mask_(IO(() => func(state)))))
+
+
+def statement[P, R](params: P, stmt: Statement[P, R]) -> Session[R] =
+    """
+    statement :: params -> Statement params result -> Session result
+    """
+    _session(state => run_statements(state, [(stmt, params)])[0])
+
+
+def pipeline[A](statements: Pipeline[A]) -> Session[A] =
+    """
+    pipeline :: Pipeline result -> Session result
+    -- statements that are sent together
+    """
+    _session(
+        state => _run_pipeline(
+            T.cast(T.Any, statements) `asTypeOf` _EMPTY, run_statements$(state)
+        )
+    )
+
+
+_EMPTY: T.Any = _sent(None, T.cast(T.Any, None))
+
+
+def script(sql: str) -> Session[Unit] =
+    """
+    script :: Text -> Session ()
+    -- any number of statements, with semicolons between them
+    """
+    _session(state => run_script(state, sql) ?? ())
+
+
+def onLibpqConnection[A](
+    func: _LibPQ -> IO[(Either[UseError, A]; _LibPQ)],
+) -> Session[A] =
+    """
+    onLibpqConnection :: (LibPQ.Connection -> IO (Either UseError a, LibPQ.Connection)) -> Session a
+    -- anything that Database.PostgreSQL.LibPQ can do, which gives back the
+    --  connection, or another one to go on with
+    """
+    Session(ReaderT(state => func(state.conn) `bind` (
+        (def ((result, conn)) => _returned$(state, conn, result) |> IO)
+    )))
+
+
+def _returned[A](state: State, conn: _LibPQ, result: Either[UseError, A]) -> A:
+    state.conn = conn  # NOQA (a connection's state)
+    if result `isinstance` Left:
+        raise UseProblem(result.x)
+    return result.x
+
+
+__all__ = [
+    "Session",
+    "statement",
+    "pipeline",
+    "script",
+    "onLibpqConnection",
+]

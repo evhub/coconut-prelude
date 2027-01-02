@@ -1,0 +1,4 @@
+"""
+Graphics.Vega: visualizations in the JSON of Vega-Lite, which a browser can show
+(the hvega package).
+"""

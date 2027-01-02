@@ -1,0 +1,3356 @@
+"""
+Language.LSP.Protocol.Types.Structures: the protocol's records (made from the protocol's own description, version 3.17.0).
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Aeson import Value
+from prelude.Language.LSP.Protocol.Types.Common import Structure
+from prelude.Language.LSP.Protocol.Types.Enumerations import (
+    CodeActionKind,
+    CodeActionTriggerKind,
+    CompletionItemKind,
+    CompletionItemTag,
+    CompletionTriggerKind,
+    DiagnosticSeverity,
+    DiagnosticTag,
+    DocumentHighlightKind,
+    FailureHandlingKind,
+    FileChangeType,
+    FileOperationPatternKind,
+    FoldingRangeKind,
+    InlayHintKind,
+    InlineCompletionTriggerKind,
+    InsertTextFormat,
+    InsertTextMode,
+    LanguageKind,
+    MarkupKind,
+    MessageType,
+    MonikerKind,
+    NotebookCellKind,
+    PositionEncodingKind,
+    PrepareSupportDefaultBehavior,
+    ResourceOperationKind,
+    SignatureHelpTriggerKind,
+    SymbolKind,
+    SymbolTag,
+    TextDocumentSaveReason,
+    TextDocumentSyncKind,
+    TokenFormat,
+    TraceValue,
+    UniquenessLevel,
+    WatchKind,
+)
+from prelude.Language.LSP.Protocol.Types.Uri import Uri
+
+
+data AnnotatedTextEdit(
+    range_: Range,
+    newText: str,
+    annotationId: ChangeAnnotationIdentifier,
+) from Structure:
+    """A special text edit with an additional change annotation."""
+
+
+data ApplyWorkspaceEditParams(
+    edit: WorkspaceEdit,
+    label: Maybe[str] = nothing,
+) from Structure:
+    """The parameters passed via an apply workspace edit request."""
+
+
+data ApplyWorkspaceEditResult(
+    applied: bool,
+    failureReason: Maybe[str] = nothing,
+    failedChange: Maybe[int] = nothing,
+) from Structure:
+    """The result returned from the apply workspace edit request."""
+
+
+data BaseSymbolInformation(
+    name: str,
+    kind: SymbolKind,
+    tags: Maybe[SymbolTag[]] = nothing,
+    containerName: Maybe[str] = nothing,
+) from Structure:
+    """A base for all symbol information."""
+
+
+data CallHierarchyClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data CallHierarchyIncomingCall(
+    from_: CallHierarchyItem,
+    fromRanges: Range[],
+) from Structure:
+    """Represents an incoming call, e.g. a caller of a method or constructor."""
+
+
+data CallHierarchyIncomingCallsParams(
+    item: CallHierarchyItem,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `callHierarchy/incomingCalls` request."""
+
+
+data CallHierarchyItem(
+    name: str,
+    kind: SymbolKind,
+    uri: Uri,
+    range_: Range,
+    selectionRange: Range,
+    tags: Maybe[SymbolTag[]] = nothing,
+    detail: Maybe[str] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    Represents programming constructs like functions or constructors in the context of
+    call hierarchy.
+    """
+
+
+data CallHierarchyOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Call hierarchy options used during static registration."""
+
+
+data CallHierarchyOutgoingCall(
+    to: CallHierarchyItem,
+    fromRanges: Range[],
+) from Structure:
+    """
+    Represents an outgoing call, e.g. calling a getter from a method or a method from a
+    constructor etc.
+    """
+
+
+data CallHierarchyOutgoingCallsParams(
+    item: CallHierarchyItem,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `callHierarchy/outgoingCalls` request."""
+
+
+data CallHierarchyPrepareParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `textDocument/prepareCallHierarchy` request."""
+
+
+data CallHierarchyRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Call hierarchy options used during static or dynamic registration."""
+
+
+data CancelParams(id_: int | str) from Structure:
+    pass
+
+
+data ChangeAnnotation(
+    label: str,
+    needsConfirmation: Maybe[bool] = nothing,
+    description: Maybe[str] = nothing,
+) from Structure:
+    """Additional information that describes document changes."""
+
+
+data ChangeAnnotationsSupportOptions(
+    groupsOnLabel: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCapabilities(
+    workspace: Maybe[WorkspaceClientCapabilities] = nothing,
+    textDocument: Maybe[TextDocumentClientCapabilities] = nothing,
+    notebookDocument: Maybe[NotebookDocumentClientCapabilities] = nothing,
+    window: Maybe[WindowClientCapabilities] = nothing,
+    general: Maybe[GeneralClientCapabilities] = nothing,
+    experimental: Maybe[Value] = nothing,
+) from Structure:
+    """Defines the capabilities provided by the client."""
+
+
+data ClientCodeActionKindOptions(valueSet: (CodeActionKind | str)[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCodeActionLiteralOptions(
+    codeActionKind: ClientCodeActionKindOptions,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCodeActionResolveOptions(properties: str[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCompletionItemInsertTextModeOptions(
+    valueSet: InsertTextMode[],
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCompletionItemOptions(
+    snippetSupport: Maybe[bool] = nothing,
+    commitCharactersSupport: Maybe[bool] = nothing,
+    documentationFormat: Maybe[MarkupKind[]] = nothing,
+    deprecatedSupport: Maybe[bool] = nothing,
+    preselectSupport: Maybe[bool] = nothing,
+    tagSupport: Maybe[CompletionItemTagOptions] = nothing,
+    insertReplaceSupport: Maybe[bool] = nothing,
+    resolveSupport: Maybe[ClientCompletionItemResolveOptions] = nothing,
+    insertTextModeSupport: Maybe[ClientCompletionItemInsertTextModeOptions] = nothing,
+    labelDetailsSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCompletionItemOptionsKind(
+    valueSet: Maybe[CompletionItemKind[]] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientCompletionItemResolveOptions(properties: str[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientDiagnosticsTagOptions(valueSet: DiagnosticTag[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientFoldingRangeKindOptions(
+    valueSet: Maybe[(FoldingRangeKind | str)[]] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientFoldingRangeOptions(collapsedText: Maybe[bool] = nothing) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientInfo(name: str, version: Maybe[str] = nothing) from Structure:
+    """Information about the client."""
+
+
+data ClientInlayHintResolveOptions(properties: str[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSemanticTokensRequestFullDelta(delta: Maybe[bool] = nothing) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSemanticTokensRequestOptions(
+    range_: Maybe[bool | Value] = nothing,
+    full: Maybe[bool | ClientSemanticTokensRequestFullDelta] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientShowMessageActionItemOptions(
+    additionalPropertiesSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSignatureInformationOptions(
+    documentationFormat: Maybe[MarkupKind[]] = nothing,
+    parameterInformation: Maybe[ClientSignatureParameterInformationOptions] = nothing,
+    activeParameterSupport: Maybe[bool] = nothing,
+    noActiveParameterSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSignatureParameterInformationOptions(
+    labelOffsetSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSymbolKindOptions(valueSet: Maybe[SymbolKind[]] = nothing) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSymbolResolveOptions(properties: str[]) from Structure:
+    """@since 3.18.0."""
+
+
+data ClientSymbolTagOptions(valueSet: SymbolTag[]) from Structure:
+    """@since 3.18.0."""
+
+
+data CodeAction(
+    title: str,
+    kind: Maybe[CodeActionKind | str] = nothing,
+    diagnostics: Maybe[Diagnostic[]] = nothing,
+    isPreferred: Maybe[bool] = nothing,
+    disabled: Maybe[CodeActionDisabled] = nothing,
+    edit: Maybe[WorkspaceEdit] = nothing,
+    command: Maybe[Command] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    A code action represents a change that can be performed in code, e.g. to fix a
+    problem or to refactor code.
+    """
+
+
+data CodeActionClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    codeActionLiteralSupport: Maybe[ClientCodeActionLiteralOptions] = nothing,
+    isPreferredSupport: Maybe[bool] = nothing,
+    disabledSupport: Maybe[bool] = nothing,
+    dataSupport: Maybe[bool] = nothing,
+    resolveSupport: Maybe[ClientCodeActionResolveOptions] = nothing,
+    honorsChangeAnnotations: Maybe[bool] = nothing,
+    documentationSupport: Maybe[bool] = nothing,
+) from Structure:
+    """The Client Capabilities of a CodeActionRequest."""
+
+
+data CodeActionContext(
+    diagnostics: Diagnostic[],
+    only: Maybe[(CodeActionKind | str)[]] = nothing,
+    triggerKind: Maybe[CodeActionTriggerKind] = nothing,
+) from Structure:
+    """
+    Contains additional diagnostic information about the context in which a
+    CodeActionProvider is run.
+    """
+
+
+data CodeActionDisabled(reason: str) from Structure:
+    """Captures why the code action is currently disabled."""
+
+
+data CodeActionKindDocumentation(
+    kind: CodeActionKind | str,
+    command: Command,
+) from Structure:
+    """Documentation for a class of code actions."""
+
+
+data CodeActionOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    codeActionKinds: Maybe[(CodeActionKind | str)[]] = nothing,
+    documentation: Maybe[CodeActionKindDocumentation[]] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Provider options for a CodeActionRequest."""
+
+
+data CodeActionParams(
+    textDocument: TextDocumentIdentifier,
+    range_: Range,
+    context: CodeActionContext,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a CodeActionRequest."""
+
+
+data CodeActionRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    codeActionKinds: Maybe[(CodeActionKind | str)[]] = nothing,
+    documentation: Maybe[CodeActionKindDocumentation[]] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a CodeActionRequest."""
+
+
+data CodeDescription(href: Uri) from Structure:
+    """Structure to capture a description for an error code."""
+
+
+data CodeLens(
+    range_: Range,
+    command: Maybe[Command] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    A code lens represents a Command that should be shown along with source text, like
+    the number of references, a way to run tests, etc.
+    """
+
+
+data CodeLensClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """The client capabilities of a CodeLensRequest."""
+
+
+data CodeLensOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Code Lens provider options of a CodeLensRequest."""
+
+
+data CodeLensParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a CodeLensRequest."""
+
+
+data CodeLensRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a CodeLensRequest."""
+
+
+data CodeLensWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data Color(red: float, green: float, blue: float, alpha: float) from Structure:
+    """Represents a color in RGBA space."""
+
+
+data ColorInformation(range_: Range, color: Color) from Structure:
+    """Represents a color range from a document."""
+
+
+data ColorPresentation(
+    label: str,
+    textEdit: Maybe[TextEdit] = nothing,
+    additionalTextEdits: Maybe[TextEdit[]] = nothing,
+) from Structure:
+    pass
+
+
+data ColorPresentationParams(
+    textDocument: TextDocumentIdentifier,
+    color: Color,
+    range_: Range,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a ColorPresentationRequest."""
+
+
+data Command(
+    title: str,
+    command: str,
+    tooltip: Maybe[str] = nothing,
+    arguments: Maybe[Value[]] = nothing,
+) from Structure:
+    """
+    Represents a reference to a command. Provides a title which will be used to
+    represent a command in the UI and, optionally, an array of arguments which will be
+    passed to the command handler function when invoked.
+    """
+
+
+data CompletionClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    completionItem: Maybe[ClientCompletionItemOptions] = nothing,
+    completionItemKind: Maybe[ClientCompletionItemOptionsKind] = nothing,
+    insertTextMode: Maybe[InsertTextMode] = nothing,
+    contextSupport: Maybe[bool] = nothing,
+    completionList: Maybe[CompletionListCapabilities] = nothing,
+) from Structure:
+    """Completion client capabilities."""
+
+
+data CompletionContext(
+    triggerKind: CompletionTriggerKind,
+    triggerCharacter: Maybe[str] = nothing,
+) from Structure:
+    """
+    Contains additional information about the context in which a completion request is
+    triggered.
+    """
+
+
+data CompletionItem(
+    label: str,
+    labelDetails: Maybe[CompletionItemLabelDetails] = nothing,
+    kind: Maybe[CompletionItemKind] = nothing,
+    tags: Maybe[CompletionItemTag[]] = nothing,
+    detail: Maybe[str] = nothing,
+    documentation: Maybe[str | MarkupContent] = nothing,
+    deprecated: Maybe[bool] = nothing,
+    preselect: Maybe[bool] = nothing,
+    sortText: Maybe[str] = nothing,
+    filterText: Maybe[str] = nothing,
+    insertText: Maybe[str] = nothing,
+    insertTextFormat: Maybe[InsertTextFormat] = nothing,
+    insertTextMode: Maybe[InsertTextMode] = nothing,
+    textEdit: Maybe[TextEdit | InsertReplaceEdit] = nothing,
+    textEditText: Maybe[str] = nothing,
+    additionalTextEdits: Maybe[TextEdit[]] = nothing,
+    commitCharacters: Maybe[str[]] = nothing,
+    command: Maybe[Command] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    A completion item represents a text snippet that is proposed to complete text that
+    is being typed.
+    """
+
+
+data CompletionItemDefaults(
+    commitCharacters: Maybe[str[]] = nothing,
+    editRange: Maybe[Range | EditRangeWithInsertReplace] = nothing,
+    insertTextFormat: Maybe[InsertTextFormat] = nothing,
+    insertTextMode: Maybe[InsertTextMode] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    In many cases the items of an actual completion result share the same value for
+    properties like `commitCharacters` or the range of a text edit. A completion list
+    can therefore define item defaults which will be used if a completion item itself
+    doesn't specify the value.
+    """
+
+
+data CompletionItemLabelDetails(
+    detail: Maybe[str] = nothing,
+    description: Maybe[str] = nothing,
+) from Structure:
+    """Additional details for a completion item label."""
+
+
+data CompletionItemTagOptions(valueSet: CompletionItemTag[]) from Structure:
+    """@since 3.18.0."""
+
+
+data CompletionList(
+    isIncomplete: bool,
+    items: CompletionItem[],
+    itemDefaults: Maybe[CompletionItemDefaults] = nothing,
+) from Structure:
+    """Represents a collection of CompletionItem to be presented in the editor."""
+
+
+data CompletionListCapabilities(itemDefaults: Maybe[str[]] = nothing) from Structure:
+    """The client supports the following `CompletionList` specific capabilities."""
+
+
+data CompletionOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    triggerCharacters: Maybe[str[]] = nothing,
+    allCommitCharacters: Maybe[str[]] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+    completionItem: Maybe[ServerCompletionItemOptions] = nothing,
+) from Structure:
+    """Completion options."""
+
+
+data CompletionParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+    context: Maybe[CompletionContext] = nothing,
+) from Structure:
+    """Completion parameters."""
+
+
+data CompletionRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    triggerCharacters: Maybe[str[]] = nothing,
+    allCommitCharacters: Maybe[str[]] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+    completionItem: Maybe[ServerCompletionItemOptions] = nothing,
+) from Structure:
+    """Registration options for a CompletionRequest."""
+
+
+data ConfigurationItem(
+    scopeUri: Maybe[Uri] = nothing,
+    section: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data ConfigurationParams(items: ConfigurationItem[]) from Structure:
+    """The parameters of a configuration request."""
+
+
+data CreateFile(
+    uri: Uri,
+    kind: T.Literal["create"] = "create",
+    annotationId: Maybe[ChangeAnnotationIdentifier] = nothing,
+    options: Maybe[CreateFileOptions] = nothing,
+) from Structure:
+    """Create file operation."""
+
+
+data CreateFileOptions(
+    overwrite: Maybe[bool] = nothing,
+    ignoreIfExists: Maybe[bool] = nothing,
+) from Structure:
+    """Options to create a file."""
+
+
+data CreateFilesParams(files: FileCreate[]) from Structure:
+    """
+    The parameters sent in notifications/requests for user-initiated creation of files.
+    """
+
+
+data DeclarationClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    linkSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.14.0."""
+
+
+data DeclarationOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data DeclarationParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data DeclarationRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data DefinitionClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    linkSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client Capabilities for a DefinitionRequest."""
+
+
+data DefinitionOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Server Capabilities for a DefinitionRequest."""
+
+
+data DefinitionParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a DefinitionRequest."""
+
+
+data DefinitionRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a DefinitionRequest."""
+
+
+data DeleteFile(
+    uri: Uri,
+    kind: T.Literal["delete"] = "delete",
+    annotationId: Maybe[ChangeAnnotationIdentifier] = nothing,
+    options: Maybe[DeleteFileOptions] = nothing,
+) from Structure:
+    """Delete file operation."""
+
+
+data DeleteFileOptions(
+    recursive: Maybe[bool] = nothing,
+    ignoreIfNotExists: Maybe[bool] = nothing,
+) from Structure:
+    """Delete file options."""
+
+
+data DeleteFilesParams(files: FileDelete[]) from Structure:
+    """
+    The parameters sent in notifications/requests for user-initiated deletes of files.
+    """
+
+
+data Diagnostic(
+    range_: Range,
+    message: str,
+    severity: Maybe[DiagnosticSeverity] = nothing,
+    code: Maybe[int | str] = nothing,
+    codeDescription: Maybe[CodeDescription] = nothing,
+    source: Maybe[str] = nothing,
+    tags: Maybe[DiagnosticTag[]] = nothing,
+    relatedInformation: Maybe[DiagnosticRelatedInformation[]] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    Represents a diagnostic, such as a compiler error or warning. Diagnostic objects are
+    only valid in the scope of a resource.
+    """
+
+
+data DiagnosticClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    relatedDocumentSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities specific to diagnostic pull requests."""
+
+
+data DiagnosticOptions(
+    interFileDependencies: bool,
+    workspaceDiagnostics: bool,
+    workDoneProgress: Maybe[bool] = nothing,
+    identifier: Maybe[str] = nothing,
+) from Structure:
+    """Diagnostic options."""
+
+
+data DiagnosticRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    interFileDependencies: bool,
+    workspaceDiagnostics: bool,
+    workDoneProgress: Maybe[bool] = nothing,
+    identifier: Maybe[str] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Diagnostic registration options."""
+
+
+data DiagnosticRelatedInformation(location: Location, message: str) from Structure:
+    """
+    Represents a related message and source code location for a diagnostic. This should
+    be used to point to code locations that cause or related to a diagnostics, e.g when
+    duplicating a symbol in a scope.
+    """
+
+
+data DiagnosticServerCancellationData(retriggerRequest: bool) from Structure:
+    """Cancellation data returned from a diagnostic request."""
+
+
+data DiagnosticWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Workspace client capabilities specific to diagnostic pull requests."""
+
+
+data DidChangeConfigurationClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data DidChangeConfigurationParams(settings: Value) from Structure:
+    """The parameters of a change configuration notification."""
+
+
+data DidChangeConfigurationRegistrationOptions(
+    section: Maybe[str | str[]] = nothing,
+) from Structure:
+    pass
+
+
+data DidChangeNotebookDocumentParams(
+    notebookDocument: VersionedNotebookDocumentIdentifier,
+    change: NotebookDocumentChangeEvent,
+) from Structure:
+    """The params sent in a change notebook document notification."""
+
+
+data DidChangeTextDocumentParams(
+    textDocument: VersionedTextDocumentIdentifier,
+    contentChanges: TextDocumentContentChangeEvent[],
+) from Structure:
+    """The change text document notification's parameters."""
+
+
+data DidChangeWatchedFilesClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    relativePatternSupport: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data DidChangeWatchedFilesParams(changes: FileEvent[]) from Structure:
+    """The watched files change notification's parameters."""
+
+
+data DidChangeWatchedFilesRegistrationOptions(
+    watchers: FileSystemWatcher[],
+) from Structure:
+    """Describe options to be used when registered for text document change events."""
+
+
+data DidChangeWorkspaceFoldersParams(event: WorkspaceFoldersChangeEvent) from Structure:
+    """The parameters of a `workspace/didChangeWorkspaceFolders` notification."""
+
+
+data DidCloseNotebookDocumentParams(
+    notebookDocument: NotebookDocumentIdentifier,
+    cellTextDocuments: TextDocumentIdentifier[],
+) from Structure:
+    """The params sent in a close notebook document notification."""
+
+
+data DidCloseTextDocumentParams(textDocument: TextDocumentIdentifier) from Structure:
+    """The parameters sent in a close text document notification."""
+
+
+data DidOpenNotebookDocumentParams(
+    notebookDocument: NotebookDocument,
+    cellTextDocuments: TextDocumentItem[],
+) from Structure:
+    """The params sent in an open notebook document notification."""
+
+
+data DidOpenTextDocumentParams(textDocument: TextDocumentItem) from Structure:
+    """The parameters sent in an open text document notification."""
+
+
+data DidSaveNotebookDocumentParams(
+    notebookDocument: NotebookDocumentIdentifier,
+) from Structure:
+    """The params sent in a save notebook document notification."""
+
+
+data DidSaveTextDocumentParams(
+    textDocument: TextDocumentIdentifier,
+    text: Maybe[str] = nothing,
+) from Structure:
+    """The parameters sent in a save text document notification."""
+
+
+data DocumentColorClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data DocumentColorOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data DocumentColorParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a DocumentColorRequest."""
+
+
+data DocumentColorRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data DocumentDiagnosticParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+    identifier: Maybe[str] = nothing,
+    previousResultId: Maybe[str] = nothing,
+) from Structure:
+    """Parameters of the document diagnostic request."""
+
+
+data DocumentDiagnosticReportPartialResult(
+    relatedDocuments: T.Mapping[
+        Uri, FullDocumentDiagnosticReport | UnchangedDocumentDiagnosticReport
+    ],
+) from Structure:
+    """A partial result for a document diagnostic report."""
+
+
+data DocumentFormattingClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities of a DocumentFormattingRequest."""
+
+
+data DocumentFormattingOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Provider options for a DocumentFormattingRequest."""
+
+
+data DocumentFormattingParams(
+    textDocument: TextDocumentIdentifier,
+    options: FormattingOptions,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a DocumentFormattingRequest."""
+
+
+data DocumentFormattingRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a DocumentFormattingRequest."""
+
+
+data DocumentHighlight(
+    range_: Range,
+    kind: Maybe[DocumentHighlightKind] = nothing,
+) from Structure:
+    """
+    A document highlight is a range inside a text document which deserves special
+    attention. Usually a document highlight is visualized by changing the background
+    color of its range.
+    """
+
+
+data DocumentHighlightClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client Capabilities for a DocumentHighlightRequest."""
+
+
+data DocumentHighlightOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Provider options for a DocumentHighlightRequest."""
+
+
+data DocumentHighlightParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a DocumentHighlightRequest."""
+
+
+data DocumentHighlightRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a DocumentHighlightRequest."""
+
+
+data DocumentLink(
+    range_: Range,
+    target: Maybe[Uri] = nothing,
+    tooltip: Maybe[str] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """
+    A document link is a range in a text document that links to an internal or external
+    resource, like another text document or a web site.
+    """
+
+
+data DocumentLinkClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    tooltipSupport: Maybe[bool] = nothing,
+) from Structure:
+    """The client capabilities of a DocumentLinkRequest."""
+
+
+data DocumentLinkOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Provider options for a DocumentLinkRequest."""
+
+
+data DocumentLinkParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a DocumentLinkRequest."""
+
+
+data DocumentLinkRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a DocumentLinkRequest."""
+
+
+data DocumentOnTypeFormattingClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities of a DocumentOnTypeFormattingRequest."""
+
+
+data DocumentOnTypeFormattingOptions(
+    firstTriggerCharacter: str,
+    moreTriggerCharacter: Maybe[str[]] = nothing,
+) from Structure:
+    """Provider options for a DocumentOnTypeFormattingRequest."""
+
+
+data DocumentOnTypeFormattingParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    ch: str,
+    options: FormattingOptions,
+) from Structure:
+    """The parameters of a DocumentOnTypeFormattingRequest."""
+
+
+data DocumentOnTypeFormattingRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    firstTriggerCharacter: str,
+    moreTriggerCharacter: Maybe[str[]] = nothing,
+) from Structure:
+    """Registration options for a DocumentOnTypeFormattingRequest."""
+
+
+data DocumentRangeFormattingClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    rangesSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities of a DocumentRangeFormattingRequest."""
+
+
+data DocumentRangeFormattingOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    rangesSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Provider options for a DocumentRangeFormattingRequest."""
+
+
+data DocumentRangeFormattingParams(
+    textDocument: TextDocumentIdentifier,
+    range_: Range,
+    options: FormattingOptions,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a DocumentRangeFormattingRequest."""
+
+
+data DocumentRangeFormattingRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    rangesSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a DocumentRangeFormattingRequest."""
+
+
+data DocumentRangesFormattingParams(
+    textDocument: TextDocumentIdentifier,
+    ranges: Range[],
+    options: FormattingOptions,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a DocumentRangesFormattingRequest."""
+
+
+data DocumentSymbol(
+    name: str,
+    kind: SymbolKind,
+    range_: Range,
+    selectionRange: Range,
+    detail: Maybe[str] = nothing,
+    tags: Maybe[SymbolTag[]] = nothing,
+    deprecated: Maybe[bool] = nothing,
+    children: Maybe[DocumentSymbol[]] = nothing,
+) from Structure:
+    """
+    Represents programming constructs like variables, classes, interfaces etc. that
+    appear in a document. Document symbols can be hierarchical and they have two ranges:
+    one that encloses its definition and one that points to its most interesting range,
+    e.g. the range of an identifier.
+    """
+
+
+data DocumentSymbolClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    symbolKind: Maybe[ClientSymbolKindOptions] = nothing,
+    hierarchicalDocumentSymbolSupport: Maybe[bool] = nothing,
+    tagSupport: Maybe[ClientSymbolTagOptions] = nothing,
+    labelSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client Capabilities for a DocumentSymbolRequest."""
+
+
+data DocumentSymbolOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    label: Maybe[str] = nothing,
+) from Structure:
+    """Provider options for a DocumentSymbolRequest."""
+
+
+data DocumentSymbolParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a DocumentSymbolRequest."""
+
+
+data DocumentSymbolRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    label: Maybe[str] = nothing,
+) from Structure:
+    """Registration options for a DocumentSymbolRequest."""
+
+
+data EditRangeWithInsertReplace(insert: Range, replace: Range) from Structure:
+    """Edit range variant that includes ranges for insert and replace operations."""
+
+
+data ExecuteCommandClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """The client capabilities of a ExecuteCommandRequest."""
+
+
+data ExecuteCommandOptions(
+    commands: str[],
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """The server capabilities of a ExecuteCommandRequest."""
+
+
+data ExecuteCommandParams(
+    command: str,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    arguments: Maybe[Value[]] = nothing,
+) from Structure:
+    """The parameters of a ExecuteCommandRequest."""
+
+
+data ExecuteCommandRegistrationOptions(
+    commands: str[],
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a ExecuteCommandRequest."""
+
+
+data ExecutionSummary(
+    executionOrder: int,
+    success: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data FileCreate(uri: str) from Structure:
+    """Represents information on a file/folder create."""
+
+
+data FileDelete(uri: str) from Structure:
+    """Represents information on a file/folder delete."""
+
+
+data FileEvent(uri: Uri, type_: FileChangeType) from Structure:
+    """An event describing a file change."""
+
+
+data FileOperationClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    didCreate: Maybe[bool] = nothing,
+    willCreate: Maybe[bool] = nothing,
+    didRename: Maybe[bool] = nothing,
+    willRename: Maybe[bool] = nothing,
+    didDelete: Maybe[bool] = nothing,
+    willDelete: Maybe[bool] = nothing,
+) from Structure:
+    """
+    Capabilities relating to events from file operations by the user in the client.
+    """
+
+
+data FileOperationFilter(
+    pattern: FileOperationPattern,
+    scheme: Maybe[str] = nothing,
+) from Structure:
+    """
+    A filter to describe in which file operation requests or notifications the server is
+    interested in receiving.
+    """
+
+
+data FileOperationOptions(
+    didCreate: Maybe[FileOperationRegistrationOptions] = nothing,
+    willCreate: Maybe[FileOperationRegistrationOptions] = nothing,
+    didRename: Maybe[FileOperationRegistrationOptions] = nothing,
+    willRename: Maybe[FileOperationRegistrationOptions] = nothing,
+    didDelete: Maybe[FileOperationRegistrationOptions] = nothing,
+    willDelete: Maybe[FileOperationRegistrationOptions] = nothing,
+) from Structure:
+    """Options for notifications/requests for user operations on files."""
+
+
+data FileOperationPattern(
+    glob: str,
+    matches: Maybe[FileOperationPatternKind] = nothing,
+    options: Maybe[FileOperationPatternOptions] = nothing,
+) from Structure:
+    """
+    A pattern to describe in which file operation requests or notifications the server
+    is interested in receiving.
+    """
+
+
+data FileOperationPatternOptions(ignoreCase: Maybe[bool] = nothing) from Structure:
+    """Matching options for the file operation pattern."""
+
+
+data FileOperationRegistrationOptions(filters: FileOperationFilter[]) from Structure:
+    """The options to register for file operations."""
+
+
+data FileRename(oldUri: str, newUri: str) from Structure:
+    """Represents information on a file/folder rename."""
+
+
+data FileSystemWatcher(
+    globPattern: GlobPattern,
+    kind: Maybe[WatchKind | int] = nothing,
+) from Structure:
+    pass
+
+
+data FoldingRange(
+    startLine: int,
+    endLine: int,
+    startCharacter: Maybe[int] = nothing,
+    endCharacter: Maybe[int] = nothing,
+    kind: Maybe[FoldingRangeKind | str] = nothing,
+    collapsedText: Maybe[str] = nothing,
+) from Structure:
+    """
+    Represents a folding range. To be valid, start and end line must be bigger than zero
+    and smaller than the number of lines in the document. Clients are free to ignore
+    invalid ranges.
+    """
+
+
+data FoldingRangeClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    rangeLimit: Maybe[int] = nothing,
+    lineFoldingOnly: Maybe[bool] = nothing,
+    foldingRangeKind: Maybe[ClientFoldingRangeKindOptions] = nothing,
+    foldingRange: Maybe[ClientFoldingRangeOptions] = nothing,
+) from Structure:
+    pass
+
+
+data FoldingRangeOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data FoldingRangeParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a FoldingRangeRequest."""
+
+
+data FoldingRangeRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data FoldingRangeWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client workspace capabilities specific to folding ranges."""
+
+
+data FormattingOptions(
+    tabSize: int,
+    insertSpaces: bool,
+    trimTrailingWhitespace: Maybe[bool] = nothing,
+    insertFinalNewline: Maybe[bool] = nothing,
+    trimFinalNewlines: Maybe[bool] = nothing,
+) from Structure:
+    """Value-object describing what options formatting should use."""
+
+
+data FullDocumentDiagnosticReport(
+    items: Diagnostic[],
+    kind: T.Literal["full"] = "full",
+    resultId: Maybe[str] = nothing,
+) from Structure:
+    """A diagnostic report with a full set of problems."""
+
+
+data GeneralClientCapabilities(
+    staleRequestSupport: Maybe[StaleRequestSupportOptions] = nothing,
+    regularExpressions: Maybe[RegularExpressionsClientCapabilities] = nothing,
+    markdown: Maybe[MarkdownClientCapabilities] = nothing,
+    positionEncodings: Maybe[(PositionEncodingKind | str)[]] = nothing,
+) from Structure:
+    """General client capabilities."""
+
+
+data Hover(
+    contents: MarkupContent | MarkedString | MarkedString[],
+    range_: Maybe[Range] = nothing,
+) from Structure:
+    """The result of a hover request."""
+
+
+data HoverClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    contentFormat: Maybe[MarkupKind[]] = nothing,
+) from Structure:
+    pass
+
+
+data HoverOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Hover options."""
+
+
+data HoverParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a HoverRequest."""
+
+
+data HoverRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a HoverRequest."""
+
+
+data ImplementationClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    linkSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.6.0."""
+
+
+data ImplementationOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data ImplementationParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data ImplementationRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data InitializeError(retry: bool) from Structure:
+    """The data type of the ResponseError if the initialize request fails."""
+
+
+data InitializeParams(
+    processId: int | None,
+    rootUri: Uri | None,
+    capabilities: ClientCapabilities,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    clientInfo: Maybe[ClientInfo] = nothing,
+    locale: Maybe[str] = nothing,
+    rootPath: Maybe[str | None] = nothing,
+    initializationOptions: Maybe[Value] = nothing,
+    trace: Maybe[TraceValue] = nothing,
+    workspaceFolders: Maybe[WorkspaceFolder[] | None] = nothing,
+) from Structure:
+    pass
+
+
+data InitializeResult(
+    capabilities: ServerCapabilities,
+    serverInfo: Maybe[ServerInfo] = nothing,
+) from Structure:
+    """The result returned from an initialize request."""
+
+
+data InitializedParams() from Structure:
+    pass
+
+
+data InlayHint(
+    position: Position,
+    label: str | InlayHintLabelPart[],
+    kind: Maybe[InlayHintKind] = nothing,
+    textEdits: Maybe[TextEdit[]] = nothing,
+    tooltip: Maybe[str | MarkupContent] = nothing,
+    paddingLeft: Maybe[bool] = nothing,
+    paddingRight: Maybe[bool] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """Inlay hint information."""
+
+
+data InlayHintClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    resolveSupport: Maybe[ClientInlayHintResolveOptions] = nothing,
+) from Structure:
+    """Inlay hint client capabilities."""
+
+
+data InlayHintLabelPart(
+    value: str,
+    tooltip: Maybe[str | MarkupContent] = nothing,
+    location: Maybe[Location] = nothing,
+    command: Maybe[Command] = nothing,
+) from Structure:
+    """
+    An inlay hint label part allows for interactive and composite labels of inlay hints.
+    """
+
+
+data InlayHintOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Inlay hint options used during static registration."""
+
+
+data InlayHintParams(
+    textDocument: TextDocumentIdentifier,
+    range_: Range,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """A parameter literal used in inlay hint requests."""
+
+
+data InlayHintRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Inlay hint options used during static or dynamic registration."""
+
+
+data InlayHintWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client workspace capabilities specific to inlay hints."""
+
+
+data InlineCompletionClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities specific to inline completions."""
+
+
+data InlineCompletionContext(
+    triggerKind: InlineCompletionTriggerKind,
+    selectedCompletionInfo: Maybe[SelectedCompletionInfo] = nothing,
+) from Structure:
+    """
+    Provides information about the context in which an inline completion was requested.
+    """
+
+
+data InlineCompletionItem(
+    insertText: str | StringValue,
+    filterText: Maybe[str] = nothing,
+    range_: Maybe[Range] = nothing,
+    command: Maybe[Command] = nothing,
+) from Structure:
+    """
+    An inline completion item represents a text snippet that is proposed inline to
+    complete text that is being typed.
+    """
+
+
+data InlineCompletionList(items: InlineCompletionItem[]) from Structure:
+    """Represents a collection of InlineCompletionItem to be presented in the editor."""
+
+
+data InlineCompletionOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Inline completion options used during static registration."""
+
+
+data InlineCompletionParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    context: InlineCompletionContext,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """A parameter literal used in inline completion requests."""
+
+
+data InlineCompletionRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Inline completion options used during static or dynamic registration."""
+
+
+data InlineValueClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities specific to inline values."""
+
+
+data InlineValueContext(frameId: int, stoppedLocation: Range) from Structure:
+    """@since 3.17.0."""
+
+
+data InlineValueEvaluatableExpression(
+    range_: Range,
+    expression: Maybe[str] = nothing,
+) from Structure:
+    """
+    Provide an inline value through an expression evaluation. If only a range is
+    specified, the expression will be extracted from the underlying document. An
+    optional expression can be used to override the extracted expression.
+    """
+
+
+data InlineValueOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Inline value options used during static registration."""
+
+
+data InlineValueParams(
+    textDocument: TextDocumentIdentifier,
+    range_: Range,
+    context: InlineValueContext,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """A parameter literal used in inline value requests."""
+
+
+data InlineValueRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Inline value options used during static or dynamic registration."""
+
+
+data InlineValueText(range_: Range, text: str) from Structure:
+    """Provide inline value as text."""
+
+
+data InlineValueVariableLookup(
+    range_: Range,
+    caseSensitiveLookup: bool,
+    variableName: Maybe[str] = nothing,
+) from Structure:
+    """
+    Provide inline value through a variable lookup. If only a range is specified, the
+    variable name will be extracted from the underlying document. An optional variable
+    name can be used to override the extracted name.
+    """
+
+
+data InlineValueWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client workspace capabilities specific to inline values."""
+
+
+data InsertReplaceEdit(newText: str, insert: Range, replace: Range) from Structure:
+    """A special text edit to provide an insert and a replace operation."""
+
+
+data LinkedEditingRangeClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities for the linked editing range request."""
+
+
+data LinkedEditingRangeOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data LinkedEditingRangeParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data LinkedEditingRangeRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data LinkedEditingRanges(
+    ranges: Range[],
+    wordPattern: Maybe[str] = nothing,
+) from Structure:
+    """The result of a linked editing range request."""
+
+
+data Location(uri: Uri, range_: Range) from Structure:
+    """Represents a location inside a resource, such as a line inside a text file."""
+
+
+data LocationLink(
+    targetUri: Uri,
+    targetRange: Range,
+    targetSelectionRange: Range,
+    originSelectionRange: Maybe[Range] = nothing,
+) from Structure:
+    """
+    Represents the connection of two locations. Provides additional metadata over normal
+    Location, including an origin range.
+    """
+
+
+data LocationUriOnly(uri: Uri) from Structure:
+    """Location with only uri and does not include range."""
+
+
+data LogMessageParams(type_: MessageType, message: str) from Structure:
+    """The log message parameters."""
+
+
+data LogTraceParams(message: str, verbose: Maybe[str] = nothing) from Structure:
+    pass
+
+
+data MarkdownClientCapabilities(
+    parser: str,
+    version: Maybe[str] = nothing,
+    allowedTags: Maybe[str[]] = nothing,
+) from Structure:
+    """Client capabilities specific to the used markdown parser."""
+
+
+data MarkedStringWithLanguage(language: str, value: str) from Structure:
+    """@since 3.18.0."""
+
+
+data MarkupContent(kind: MarkupKind, value: str) from Structure:
+    """
+    A `MarkupContent` literal represents a string value which content is interpreted
+    base on its kind flag. Currently the protocol supports `plaintext` and `markdown` as
+    markup kinds.
+    """
+
+
+data MessageActionItem(title: str) from Structure:
+    pass
+
+
+data Moniker(
+    scheme: str,
+    identifier: str,
+    unique: UniquenessLevel,
+    kind: Maybe[MonikerKind] = nothing,
+) from Structure:
+    """Moniker definition to match LSIF 0.5 moniker definition."""
+
+
+data MonikerClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client capabilities specific to the moniker request."""
+
+
+data MonikerOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data MonikerParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data MonikerRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data NotebookCell(
+    kind: NotebookCellKind,
+    document: Uri,
+    metadata: Maybe[Value] = nothing,
+    executionSummary: Maybe[ExecutionSummary] = nothing,
+) from Structure:
+    """A notebook cell."""
+
+
+data NotebookCellArrayChange(
+    start: int,
+    deleteCount: int,
+    cells: Maybe[NotebookCell[]] = nothing,
+) from Structure:
+    """A change describing how to move a `NotebookCell` array from state S to S'."""
+
+
+data NotebookCellLanguage(language: str) from Structure:
+    """@since 3.18.0."""
+
+
+data NotebookCellTextDocumentFilter(
+    notebook: str | NotebookDocumentFilter,
+    language: Maybe[str] = nothing,
+) from Structure:
+    """
+    A notebook cell text document filter denotes a cell text document by different
+    properties.
+    """
+
+
+data NotebookDocument(
+    uri: Uri,
+    notebookType: str,
+    version: int,
+    cells: NotebookCell[],
+    metadata: Maybe[Value] = nothing,
+) from Structure:
+    """A notebook document."""
+
+
+data NotebookDocumentCellChangeStructure(
+    array: NotebookCellArrayChange,
+    didOpen: Maybe[TextDocumentItem[]] = nothing,
+    didClose: Maybe[TextDocumentIdentifier[]] = nothing,
+) from Structure:
+    """Structural changes to cells in a notebook document."""
+
+
+data NotebookDocumentCellChanges(
+    structure: Maybe[NotebookDocumentCellChangeStructure] = nothing,
+    data: Maybe[NotebookCell[]] = nothing,
+    textContent: Maybe[NotebookDocumentCellContentChanges[]] = nothing,
+) from Structure:
+    """Cell changes to a notebook document."""
+
+
+data NotebookDocumentCellContentChanges(
+    document: VersionedTextDocumentIdentifier,
+    changes: TextDocumentContentChangeEvent[],
+) from Structure:
+    """Content changes to a cell in a notebook document."""
+
+
+data NotebookDocumentChangeEvent(
+    metadata: Maybe[Value] = nothing,
+    cells: Maybe[NotebookDocumentCellChanges] = nothing,
+) from Structure:
+    """A change event for a notebook document."""
+
+
+data NotebookDocumentClientCapabilities(
+    synchronization: NotebookDocumentSyncClientCapabilities,
+) from Structure:
+    """Capabilities specific to the notebook document support."""
+
+
+data NotebookDocumentFilterNotebookType(
+    notebookType: str,
+    scheme: Maybe[str] = nothing,
+    pattern: Maybe[str] = nothing,
+) from Structure:
+    """A notebook document filter where `notebookType` is required field."""
+
+
+data NotebookDocumentFilterPattern(
+    pattern: str,
+    notebookType: Maybe[str] = nothing,
+    scheme: Maybe[str] = nothing,
+) from Structure:
+    """A notebook document filter where `pattern` is required field."""
+
+
+data NotebookDocumentFilterScheme(
+    scheme: str,
+    notebookType: Maybe[str] = nothing,
+    pattern: Maybe[str] = nothing,
+) from Structure:
+    """A notebook document filter where `scheme` is required field."""
+
+
+data NotebookDocumentFilterWithCells(
+    cells: NotebookCellLanguage[],
+    notebook: Maybe[str | NotebookDocumentFilter] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data NotebookDocumentFilterWithNotebook(
+    notebook: str | NotebookDocumentFilter,
+    cells: Maybe[NotebookCellLanguage[]] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data NotebookDocumentIdentifier(uri: Uri) from Structure:
+    """A literal to identify a notebook document in the client."""
+
+
+data NotebookDocumentSyncClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    executionSummarySupport: Maybe[bool] = nothing,
+) from Structure:
+    """Notebook specific client capabilities."""
+
+
+data NotebookDocumentSyncOptions(
+    notebookSelector: (
+        NotebookDocumentFilterWithNotebook | NotebookDocumentFilterWithCells
+    )[],
+    save: Maybe[bool] = nothing,
+) from Structure:
+    """Options specific to a notebook plus its cells to be synced to the server."""
+
+
+data NotebookDocumentSyncRegistrationOptions(
+    notebookSelector: (
+        NotebookDocumentFilterWithNotebook | NotebookDocumentFilterWithCells
+    )[],
+    save: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Registration options specific to a notebook."""
+
+
+data OptionalVersionedTextDocumentIdentifier(
+    uri: Uri,
+    version: int | None,
+) from Structure:
+    """
+    A text document identifier to optionally denote a specific version of a text
+    document.
+    """
+
+
+data ParameterInformation(
+    label: str | (int; int),
+    documentation: Maybe[str | MarkupContent] = nothing,
+) from Structure:
+    """
+    Represents a parameter of a callable-signature. A parameter can have a label and a
+    doc-comment.
+    """
+
+
+data PartialResultParams(
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+@deriving(Ord)
+data Position(line: int, character: int) from Structure:
+    """
+    Position in a text document expressed as zero-based line and character offset. Prior
+    to 3.17 the offsets were always based on a UTF-16 string representation. So a string
+    of the form `a𐐀b` the character offset of the character `a` is 0, the character
+    offset of `𐐀` is 1 and the character offset of b is 3 since `𐐀` is represented using
+    two code units in UTF-16. Since 3.17 clients and servers can agree on a different
+    string encoding representation (e.g. UTF-8). The client announces it's supported
+    encoding via the client capability
+    [`general.positionEncodings`](https://microsoft.github.io/language-server-protocol/specifications/specification-current/#clientCapabilities).
+    The value is an array of position encodings the client supports, with decreasing
+    preference (e.g. the encoding at index `0` is the most preferred one). To stay
+    backwards compatible the only mandatory encoding is UTF-16 represented via the
+    string `utf-16`. The server can pick one of the encodings offered by the client and
+    signals that encoding back to the client via the initialize result's property
+    [`capabilities.positionEncoding`](https://microsoft.github.io/language-server-protocol/specifications/specification-current/#serverCapabilities).
+    If the string value `utf-16` is missing from the client's capability
+    `general.positionEncodings` servers can safely assume that the client supports
+    UTF-16. If the server omits the position encoding in its initialize result the
+    encoding defaults to the string value `utf-16`. Implementation considerations: since
+    the conversion from one encoding into another requires the content of the file /
+    line the conversion is best done where the file is read which is usually on the
+    server side.
+    """
+
+
+data PrepareRenameDefaultBehavior(defaultBehavior: bool) from Structure:
+    """@since 3.18.0."""
+
+
+data PrepareRenameParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data PrepareRenamePlaceholder(range_: Range, placeholder: str) from Structure:
+    """@since 3.18.0."""
+
+
+data PreviousResultId(uri: Uri, value: str) from Structure:
+    """A previous result id in a workspace pull request."""
+
+
+data ProgressParams(token: ProgressToken, value: Value) from Structure:
+    pass
+
+
+data PublishDiagnosticsClientCapabilities(
+    relatedInformation: Maybe[bool] = nothing,
+    tagSupport: Maybe[ClientDiagnosticsTagOptions] = nothing,
+    versionSupport: Maybe[bool] = nothing,
+    codeDescriptionSupport: Maybe[bool] = nothing,
+    dataSupport: Maybe[bool] = nothing,
+) from Structure:
+    """The publish diagnostic client capabilities."""
+
+
+data PublishDiagnosticsParams(
+    uri: Uri,
+    diagnostics: Diagnostic[],
+    version: Maybe[int] = nothing,
+) from Structure:
+    """The publish diagnostic notification's parameters."""
+
+
+@deriving(Ord)
+data Range(start: Position, end: Position) from Structure:
+    """A range in a text document expressed as (zero-based) start and end positions."""
+
+
+data ReferenceClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """Client Capabilities for a ReferencesRequest."""
+
+
+data ReferenceContext(includeDeclaration: bool) from Structure:
+    """Value-object that contains additional information when requesting references."""
+
+
+data ReferenceOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Reference options."""
+
+
+data ReferenceParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    context: ReferenceContext,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """Parameters for a ReferencesRequest."""
+
+
+data ReferenceRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a ReferencesRequest."""
+
+
+data Registration(
+    id_: str,
+    method: str,
+    registerOptions: Maybe[Value] = nothing,
+) from Structure:
+    """General parameters to register for a notification or to register a provider."""
+
+
+data RegistrationParams(registrations: Registration[]) from Structure:
+    pass
+
+
+data RegularExpressionsClientCapabilities(
+    engine: RegularExpressionEngineKind,
+    version: Maybe[str] = nothing,
+) from Structure:
+    """Client capabilities specific to regular expressions."""
+
+
+data RelatedFullDocumentDiagnosticReport(
+    items: Diagnostic[],
+    kind: T.Literal["full"] = "full",
+    resultId: Maybe[str] = nothing,
+    relatedDocuments: Maybe[
+        T.Mapping[Uri, FullDocumentDiagnosticReport | UnchangedDocumentDiagnosticReport]
+    ] = nothing,
+) from Structure:
+    """A full diagnostic report with a set of related documents."""
+
+
+data RelatedUnchangedDocumentDiagnosticReport(
+    resultId: str,
+    kind: T.Literal["unchanged"] = "unchanged",
+    relatedDocuments: Maybe[
+        T.Mapping[Uri, FullDocumentDiagnosticReport | UnchangedDocumentDiagnosticReport]
+    ] = nothing,
+) from Structure:
+    """An unchanged diagnostic report with a set of related documents."""
+
+
+data RelativePattern(baseUri: WorkspaceFolder | Uri, pattern: Pattern) from Structure:
+    """
+    A relative pattern is a helper to construct glob patterns that are matched
+    relatively to a base URI. The common value for a `baseUri` is a workspace folder
+    root, but it can be another absolute URI as well.
+    """
+
+
+data RenameClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    prepareSupport: Maybe[bool] = nothing,
+    prepareSupportDefaultBehavior: Maybe[PrepareSupportDefaultBehavior] = nothing,
+    honorsChangeAnnotations: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data RenameFile(
+    oldUri: Uri,
+    newUri: Uri,
+    kind: T.Literal["rename"] = "rename",
+    annotationId: Maybe[ChangeAnnotationIdentifier] = nothing,
+    options: Maybe[RenameFileOptions] = nothing,
+) from Structure:
+    """Rename file operation."""
+
+
+data RenameFileOptions(
+    overwrite: Maybe[bool] = nothing,
+    ignoreIfExists: Maybe[bool] = nothing,
+) from Structure:
+    """Rename file options."""
+
+
+data RenameFilesParams(files: FileRename[]) from Structure:
+    """
+    The parameters sent in notifications/requests for user-initiated renames of files.
+    """
+
+
+data RenameOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    prepareProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Provider options for a RenameRequest."""
+
+
+data RenameParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    newName: str,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a RenameRequest."""
+
+
+data RenameRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    prepareProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a RenameRequest."""
+
+
+data ResourceOperation(
+    kind: str,
+    annotationId: Maybe[ChangeAnnotationIdentifier] = nothing,
+) from Structure:
+    """A generic resource operation."""
+
+
+data SaveOptions(includeText: Maybe[bool] = nothing) from Structure:
+    """Save options."""
+
+
+data SelectedCompletionInfo(range_: Range, text: str) from Structure:
+    """Describes the currently selected completion item."""
+
+
+data SelectionRange(
+    range_: Range,
+    parent: Maybe[SelectionRange] = nothing,
+) from Structure:
+    """
+    A selection range represents a part of a selection hierarchy. A selection range may
+    have a parent selection range that contains it.
+    """
+
+
+data SelectionRangeClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data SelectionRangeOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data SelectionRangeParams(
+    textDocument: TextDocumentIdentifier,
+    positions: Position[],
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """A parameter literal used in selection range requests."""
+
+
+data SelectionRangeRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data SemanticTokens(data: int[], resultId: Maybe[str] = nothing) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensClientCapabilities(
+    requests: ClientSemanticTokensRequestOptions,
+    tokenTypes: str[],
+    tokenModifiers: str[],
+    formats: TokenFormat[],
+    dynamicRegistration: Maybe[bool] = nothing,
+    overlappingTokenSupport: Maybe[bool] = nothing,
+    multilineTokenSupport: Maybe[bool] = nothing,
+    serverCancelSupport: Maybe[bool] = nothing,
+    augmentsSyntaxTokens: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensDelta(
+    edits: SemanticTokensEdit[],
+    resultId: Maybe[str] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensDeltaParams(
+    textDocument: TextDocumentIdentifier,
+    previousResultId: str,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensDeltaPartialResult(edits: SemanticTokensEdit[]) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensEdit(
+    start: int,
+    deleteCount: int,
+    data: Maybe[int[]] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensFullDelta(delta: Maybe[bool] = nothing) from Structure:
+    """Semantic tokens options to support deltas for full documents."""
+
+
+data SemanticTokensLegend(tokenTypes: str[], tokenModifiers: str[]) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensOptions(
+    legend: SemanticTokensLegend,
+    workDoneProgress: Maybe[bool] = nothing,
+    range_: Maybe[bool | Value] = nothing,
+    full: Maybe[bool | SemanticTokensFullDelta] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensParams(
+    textDocument: TextDocumentIdentifier,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensPartialResult(data: int[]) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensRangeParams(
+    textDocument: TextDocumentIdentifier,
+    range_: Range,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    legend: SemanticTokensLegend,
+    workDoneProgress: Maybe[bool] = nothing,
+    range_: Maybe[bool | Value] = nothing,
+    full: Maybe[bool | SemanticTokensFullDelta] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data SemanticTokensWorkspaceClientCapabilities(
+    refreshSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.16.0."""
+
+
+data ServerCapabilities(
+    positionEncoding: Maybe[PositionEncodingKind | str] = nothing,
+    textDocumentSync: Maybe[TextDocumentSyncOptions | TextDocumentSyncKind] = nothing,
+    notebookDocumentSync: Maybe[
+        NotebookDocumentSyncOptions | NotebookDocumentSyncRegistrationOptions
+    ] = nothing,
+    completionProvider: Maybe[CompletionOptions] = nothing,
+    hoverProvider: Maybe[bool | HoverOptions] = nothing,
+    signatureHelpProvider: Maybe[SignatureHelpOptions] = nothing,
+    declarationProvider: Maybe[
+        bool | DeclarationOptions | DeclarationRegistrationOptions
+    ] = nothing,
+    definitionProvider: Maybe[bool | DefinitionOptions] = nothing,
+    typeDefinitionProvider: Maybe[
+        bool | TypeDefinitionOptions | TypeDefinitionRegistrationOptions
+    ] = nothing,
+    implementationProvider: Maybe[
+        bool | ImplementationOptions | ImplementationRegistrationOptions
+    ] = nothing,
+    referencesProvider: Maybe[bool | ReferenceOptions] = nothing,
+    documentHighlightProvider: Maybe[bool | DocumentHighlightOptions] = nothing,
+    documentSymbolProvider: Maybe[bool | DocumentSymbolOptions] = nothing,
+    codeActionProvider: Maybe[bool | CodeActionOptions] = nothing,
+    codeLensProvider: Maybe[CodeLensOptions] = nothing,
+    documentLinkProvider: Maybe[DocumentLinkOptions] = nothing,
+    colorProvider: Maybe[
+        bool | DocumentColorOptions | DocumentColorRegistrationOptions
+    ] = nothing,
+    workspaceSymbolProvider: Maybe[bool | WorkspaceSymbolOptions] = nothing,
+    documentFormattingProvider: Maybe[bool | DocumentFormattingOptions] = nothing,
+    documentRangeFormattingProvider: Maybe[
+        bool | DocumentRangeFormattingOptions
+    ] = nothing,
+    documentOnTypeFormattingProvider: Maybe[DocumentOnTypeFormattingOptions] = nothing,
+    renameProvider: Maybe[bool | RenameOptions] = nothing,
+    foldingRangeProvider: Maybe[
+        bool | FoldingRangeOptions | FoldingRangeRegistrationOptions
+    ] = nothing,
+    selectionRangeProvider: Maybe[
+        bool | SelectionRangeOptions | SelectionRangeRegistrationOptions
+    ] = nothing,
+    executeCommandProvider: Maybe[ExecuteCommandOptions] = nothing,
+    callHierarchyProvider: Maybe[
+        bool | CallHierarchyOptions | CallHierarchyRegistrationOptions
+    ] = nothing,
+    linkedEditingRangeProvider: Maybe[
+        bool | LinkedEditingRangeOptions | LinkedEditingRangeRegistrationOptions
+    ] = nothing,
+    semanticTokensProvider: Maybe[
+        SemanticTokensOptions | SemanticTokensRegistrationOptions
+    ] = nothing,
+    monikerProvider: Maybe[bool | MonikerOptions | MonikerRegistrationOptions] = nothing,
+    typeHierarchyProvider: Maybe[
+        bool | TypeHierarchyOptions | TypeHierarchyRegistrationOptions
+    ] = nothing,
+    inlineValueProvider: Maybe[
+        bool | InlineValueOptions | InlineValueRegistrationOptions
+    ] = nothing,
+    inlayHintProvider: Maybe[
+        bool | InlayHintOptions | InlayHintRegistrationOptions
+    ] = nothing,
+    diagnosticProvider: Maybe[
+        DiagnosticOptions | DiagnosticRegistrationOptions
+    ] = nothing,
+    inlineCompletionProvider: Maybe[bool | InlineCompletionOptions] = nothing,
+    workspace: Maybe[WorkspaceOptions] = nothing,
+    experimental: Maybe[Value] = nothing,
+) from Structure:
+    """Defines the capabilities provided by a language server."""
+
+
+data ServerCompletionItemOptions(
+    labelDetailsSupport: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data ServerInfo(name: str, version: Maybe[str] = nothing) from Structure:
+    """Information about the server."""
+
+
+data SetTraceParams(value: TraceValue) from Structure:
+    pass
+
+
+data ShowDocumentClientCapabilities(support: bool) from Structure:
+    """Client capabilities for the showDocument request."""
+
+
+data ShowDocumentParams(
+    uri: Uri,
+    external: Maybe[bool] = nothing,
+    takeFocus: Maybe[bool] = nothing,
+    selection: Maybe[Range] = nothing,
+) from Structure:
+    """Params to show a resource in the UI."""
+
+
+data ShowDocumentResult(success: bool) from Structure:
+    """The result of a showDocument request."""
+
+
+data ShowMessageParams(type_: MessageType, message: str) from Structure:
+    """The parameters of a notification message."""
+
+
+data ShowMessageRequestClientCapabilities(
+    messageActionItem: Maybe[ClientShowMessageActionItemOptions] = nothing,
+) from Structure:
+    """Show message request client capabilities."""
+
+
+data ShowMessageRequestParams(
+    type_: MessageType,
+    message: str,
+    actions: Maybe[MessageActionItem[]] = nothing,
+) from Structure:
+    pass
+
+
+data SignatureHelp(
+    signatures: SignatureInformation[],
+    activeSignature: Maybe[int] = nothing,
+    activeParameter: Maybe[int | None] = nothing,
+) from Structure:
+    """
+    Signature help represents the signature of something callable. There can be multiple
+    signature but only one active and only one active parameter.
+    """
+
+
+data SignatureHelpClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    signatureInformation: Maybe[ClientSignatureInformationOptions] = nothing,
+    contextSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Client Capabilities for a SignatureHelpRequest."""
+
+
+data SignatureHelpContext(
+    triggerKind: SignatureHelpTriggerKind,
+    isRetrigger: bool,
+    triggerCharacter: Maybe[str] = nothing,
+    activeSignatureHelp: Maybe[SignatureHelp] = nothing,
+) from Structure:
+    """
+    Additional information about the context in which a signature help request was
+    triggered.
+    """
+
+
+data SignatureHelpOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    triggerCharacters: Maybe[str[]] = nothing,
+    retriggerCharacters: Maybe[str[]] = nothing,
+) from Structure:
+    """Server Capabilities for a SignatureHelpRequest."""
+
+
+data SignatureHelpParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    context: Maybe[SignatureHelpContext] = nothing,
+) from Structure:
+    """Parameters for a SignatureHelpRequest."""
+
+
+data SignatureHelpRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    triggerCharacters: Maybe[str[]] = nothing,
+    retriggerCharacters: Maybe[str[]] = nothing,
+) from Structure:
+    """Registration options for a SignatureHelpRequest."""
+
+
+data SignatureInformation(
+    label: str,
+    documentation: Maybe[str | MarkupContent] = nothing,
+    parameters: Maybe[ParameterInformation[]] = nothing,
+    activeParameter: Maybe[int | None] = nothing,
+) from Structure:
+    """
+    Represents the signature of something callable. A signature can have a label, like a
+    function-name, a doc-comment, and a set of parameters.
+    """
+
+
+data StaleRequestSupportOptions(
+    cancel: bool,
+    retryOnContentModified: str[],
+) from Structure:
+    """@since 3.18.0."""
+
+
+data StaticRegistrationOptions(id_: Maybe[str] = nothing) from Structure:
+    """Static registration options to be returned in the initialize request."""
+
+
+data StringValue(value: str, kind: T.Literal["snippet"] = "snippet") from Structure:
+    """
+    A string value used as a snippet is a template which allows to insert text and to
+    control the editor cursor when insertion happens.
+    """
+
+
+data SymbolInformation(
+    name: str,
+    kind: SymbolKind,
+    location: Location,
+    tags: Maybe[SymbolTag[]] = nothing,
+    containerName: Maybe[str] = nothing,
+    deprecated: Maybe[bool] = nothing,
+) from Structure:
+    """
+    Represents information about programming constructs like variables, classes,
+    interfaces etc.
+    """
+
+
+data TextDocumentChangeRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    syncKind: TextDocumentSyncKind,
+) from Structure:
+    """Describe options to be used when registered for text document change events."""
+
+
+data TextDocumentClientCapabilities(
+    synchronization: Maybe[TextDocumentSyncClientCapabilities] = nothing,
+    completion: Maybe[CompletionClientCapabilities] = nothing,
+    hover: Maybe[HoverClientCapabilities] = nothing,
+    signatureHelp: Maybe[SignatureHelpClientCapabilities] = nothing,
+    declaration: Maybe[DeclarationClientCapabilities] = nothing,
+    definition: Maybe[DefinitionClientCapabilities] = nothing,
+    typeDefinition: Maybe[TypeDefinitionClientCapabilities] = nothing,
+    implementation: Maybe[ImplementationClientCapabilities] = nothing,
+    references: Maybe[ReferenceClientCapabilities] = nothing,
+    documentHighlight: Maybe[DocumentHighlightClientCapabilities] = nothing,
+    documentSymbol: Maybe[DocumentSymbolClientCapabilities] = nothing,
+    codeAction: Maybe[CodeActionClientCapabilities] = nothing,
+    codeLens: Maybe[CodeLensClientCapabilities] = nothing,
+    documentLink: Maybe[DocumentLinkClientCapabilities] = nothing,
+    colorProvider: Maybe[DocumentColorClientCapabilities] = nothing,
+    formatting: Maybe[DocumentFormattingClientCapabilities] = nothing,
+    rangeFormatting: Maybe[DocumentRangeFormattingClientCapabilities] = nothing,
+    onTypeFormatting: Maybe[DocumentOnTypeFormattingClientCapabilities] = nothing,
+    rename: Maybe[RenameClientCapabilities] = nothing,
+    foldingRange: Maybe[FoldingRangeClientCapabilities] = nothing,
+    selectionRange: Maybe[SelectionRangeClientCapabilities] = nothing,
+    publishDiagnostics: Maybe[PublishDiagnosticsClientCapabilities] = nothing,
+    callHierarchy: Maybe[CallHierarchyClientCapabilities] = nothing,
+    semanticTokens: Maybe[SemanticTokensClientCapabilities] = nothing,
+    linkedEditingRange: Maybe[LinkedEditingRangeClientCapabilities] = nothing,
+    moniker: Maybe[MonikerClientCapabilities] = nothing,
+    typeHierarchy: Maybe[TypeHierarchyClientCapabilities] = nothing,
+    inlineValue: Maybe[InlineValueClientCapabilities] = nothing,
+    inlayHint: Maybe[InlayHintClientCapabilities] = nothing,
+    diagnostic: Maybe[DiagnosticClientCapabilities] = nothing,
+    inlineCompletion: Maybe[InlineCompletionClientCapabilities] = nothing,
+) from Structure:
+    """Text document specific client capabilities."""
+
+
+data TextDocumentContentChangePartial(
+    range_: Range,
+    text: str,
+    rangeLength: Maybe[int] = nothing,
+) from Structure:
+    """@since 3.18.0."""
+
+
+data TextDocumentContentChangeWholeDocument(text: str) from Structure:
+    """@since 3.18.0."""
+
+
+data TextDocumentEdit(
+    textDocument: OptionalVersionedTextDocumentIdentifier,
+    edits: (TextEdit | AnnotatedTextEdit)[],
+) from Structure:
+    """
+    Describes textual changes on a text document. A TextDocumentEdit describes all
+    changes on a document version Si and after they are applied move the document to
+    version Si+1. So the creator of a TextDocumentEdit doesn't need to sort the array of
+    edits or do any kind of ordering. However the edits must be non overlapping.
+    """
+
+
+data TextDocumentFilterLanguage(
+    language: str,
+    scheme: Maybe[str] = nothing,
+    pattern: Maybe[str] = nothing,
+) from Structure:
+    """A document filter where `language` is required field."""
+
+
+data TextDocumentFilterPattern(
+    pattern: str,
+    language: Maybe[str] = nothing,
+    scheme: Maybe[str] = nothing,
+) from Structure:
+    """A document filter where `pattern` is required field."""
+
+
+data TextDocumentFilterScheme(
+    scheme: str,
+    language: Maybe[str] = nothing,
+    pattern: Maybe[str] = nothing,
+) from Structure:
+    """A document filter where `scheme` is required field."""
+
+
+data TextDocumentIdentifier(uri: Uri) from Structure:
+    """A literal to identify a text document in the client."""
+
+
+data TextDocumentItem(
+    uri: Uri,
+    languageId: LanguageKind | str,
+    version: int,
+    text: str,
+) from Structure:
+    """An item to transfer a text document from the client to the server."""
+
+
+data TextDocumentPositionParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+) from Structure:
+    """
+    A parameter literal used in requests to pass a text document and a position inside
+    that document.
+    """
+
+
+data TextDocumentRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+) from Structure:
+    """General text document registration options."""
+
+
+data TextDocumentSaveRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    includeText: Maybe[bool] = nothing,
+) from Structure:
+    """Save registration options."""
+
+
+data TextDocumentSyncClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    willSave: Maybe[bool] = nothing,
+    willSaveWaitUntil: Maybe[bool] = nothing,
+    didSave: Maybe[bool] = nothing,
+) from Structure:
+    pass
+
+
+data TextDocumentSyncOptions(
+    openClose: Maybe[bool] = nothing,
+    change: Maybe[TextDocumentSyncKind] = nothing,
+    willSave: Maybe[bool] = nothing,
+    willSaveWaitUntil: Maybe[bool] = nothing,
+    save: Maybe[bool | SaveOptions] = nothing,
+) from Structure:
+    pass
+
+
+data TextEdit(range_: Range, newText: str) from Structure:
+    """A text edit applicable to a text document."""
+
+
+data TypeDefinitionClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    linkSupport: Maybe[bool] = nothing,
+) from Structure:
+    """Since 3.6.0."""
+
+
+data TypeDefinitionOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data TypeDefinitionParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data TypeDefinitionRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data TypeHierarchyClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+) from Structure:
+    """@since 3.17.0."""
+
+
+data TypeHierarchyItem(
+    name: str,
+    kind: SymbolKind,
+    uri: Uri,
+    range_: Range,
+    selectionRange: Range,
+    tags: Maybe[SymbolTag[]] = nothing,
+    detail: Maybe[str] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """@since 3.17.0."""
+
+
+data TypeHierarchyOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    """Type hierarchy options used during static registration."""
+
+
+data TypeHierarchyPrepareParams(
+    textDocument: TextDocumentIdentifier,
+    position: Position,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `textDocument/prepareTypeHierarchy` request."""
+
+
+data TypeHierarchyRegistrationOptions(
+    documentSelector: DocumentSelector | None,
+    workDoneProgress: Maybe[bool] = nothing,
+    id_: Maybe[str] = nothing,
+) from Structure:
+    """Type hierarchy options used during static or dynamic registration."""
+
+
+data TypeHierarchySubtypesParams(
+    item: TypeHierarchyItem,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `typeHierarchy/subtypes` request."""
+
+
+data TypeHierarchySupertypesParams(
+    item: TypeHierarchyItem,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameter of a `typeHierarchy/supertypes` request."""
+
+
+data UnchangedDocumentDiagnosticReport(
+    resultId: str,
+    kind: T.Literal["unchanged"] = "unchanged",
+) from Structure:
+    """
+    A diagnostic report indicating that the last returned report is still accurate.
+    """
+
+
+data Unregistration(id_: str, method: str) from Structure:
+    """General parameters to unregister a request or notification."""
+
+
+data UnregistrationParams(unregisterations: Unregistration[]) from Structure:
+    pass
+
+
+data VersionedNotebookDocumentIdentifier(version: int, uri: Uri) from Structure:
+    """A versioned notebook document identifier."""
+
+
+data VersionedTextDocumentIdentifier(uri: Uri, version: int) from Structure:
+    """A text document identifier to denote a specific version of a text document."""
+
+
+data WillSaveTextDocumentParams(
+    textDocument: TextDocumentIdentifier,
+    reason: TextDocumentSaveReason,
+) from Structure:
+    """The parameters sent in a will save text document notification."""
+
+
+data WindowClientCapabilities(
+    workDoneProgress: Maybe[bool] = nothing,
+    showMessage: Maybe[ShowMessageRequestClientCapabilities] = nothing,
+    showDocument: Maybe[ShowDocumentClientCapabilities] = nothing,
+) from Structure:
+    pass
+
+
+data WorkDoneProgressBegin(
+    title: str,
+    kind: T.Literal["begin"] = "begin",
+    cancellable: Maybe[bool] = nothing,
+    message: Maybe[str] = nothing,
+    percentage: Maybe[int] = nothing,
+) from Structure:
+    pass
+
+
+data WorkDoneProgressCancelParams(token: ProgressToken) from Structure:
+    pass
+
+
+data WorkDoneProgressCreateParams(token: ProgressToken) from Structure:
+    pass
+
+
+data WorkDoneProgressEnd(
+    kind: T.Literal["end"] = "end",
+    message: Maybe[str] = nothing,
+) from Structure:
+    pass
+
+
+data WorkDoneProgressOptions(workDoneProgress: Maybe[bool] = nothing) from Structure:
+    pass
+
+
+data WorkDoneProgressParams(
+    workDoneToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    pass
+
+
+data WorkDoneProgressReport(
+    kind: T.Literal["report"] = "report",
+    cancellable: Maybe[bool] = nothing,
+    message: Maybe[str] = nothing,
+    percentage: Maybe[int] = nothing,
+) from Structure:
+    pass
+
+
+data WorkspaceClientCapabilities(
+    applyEdit: Maybe[bool] = nothing,
+    workspaceEdit: Maybe[WorkspaceEditClientCapabilities] = nothing,
+    didChangeConfiguration: Maybe[DidChangeConfigurationClientCapabilities] = nothing,
+    didChangeWatchedFiles: Maybe[DidChangeWatchedFilesClientCapabilities] = nothing,
+    symbol: Maybe[WorkspaceSymbolClientCapabilities] = nothing,
+    executeCommand: Maybe[ExecuteCommandClientCapabilities] = nothing,
+    workspaceFolders: Maybe[bool] = nothing,
+    configuration: Maybe[bool] = nothing,
+    semanticTokens: Maybe[SemanticTokensWorkspaceClientCapabilities] = nothing,
+    codeLens: Maybe[CodeLensWorkspaceClientCapabilities] = nothing,
+    fileOperations: Maybe[FileOperationClientCapabilities] = nothing,
+    inlineValue: Maybe[InlineValueWorkspaceClientCapabilities] = nothing,
+    inlayHint: Maybe[InlayHintWorkspaceClientCapabilities] = nothing,
+    diagnostics: Maybe[DiagnosticWorkspaceClientCapabilities] = nothing,
+    foldingRange: Maybe[FoldingRangeWorkspaceClientCapabilities] = nothing,
+) from Structure:
+    """Workspace specific client capabilities."""
+
+
+data WorkspaceDiagnosticParams(
+    previousResultIds: PreviousResultId[],
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+    identifier: Maybe[str] = nothing,
+) from Structure:
+    """Parameters of the workspace diagnostic request."""
+
+
+data WorkspaceDiagnosticReport(
+    items: WorkspaceDocumentDiagnosticReport[],
+) from Structure:
+    """A workspace diagnostic report."""
+
+
+data WorkspaceDiagnosticReportPartialResult(
+    items: WorkspaceDocumentDiagnosticReport[],
+) from Structure:
+    """A partial result for a workspace diagnostic report."""
+
+
+data WorkspaceEdit(
+    changes: Maybe[T.Mapping[Uri, TextEdit[]]] = nothing,
+    documentChanges: Maybe[
+        (TextDocumentEdit | CreateFile | RenameFile | DeleteFile)[]
+    ] = nothing,
+    changeAnnotations: Maybe[
+        T.Mapping[ChangeAnnotationIdentifier, ChangeAnnotation]
+    ] = nothing,
+) from Structure:
+    """
+    A workspace edit represents changes to many resources managed in the workspace. The
+    edit should either provide `changes` or `documentChanges`. If documentChanges are
+    present they are preferred over `changes` if the client can handle versioned
+    document edits.
+    """
+
+
+data WorkspaceEditClientCapabilities(
+    documentChanges: Maybe[bool] = nothing,
+    resourceOperations: Maybe[ResourceOperationKind[]] = nothing,
+    failureHandling: Maybe[FailureHandlingKind] = nothing,
+    normalizesLineEndings: Maybe[bool] = nothing,
+    changeAnnotationSupport: Maybe[ChangeAnnotationsSupportOptions] = nothing,
+) from Structure:
+    pass
+
+
+data WorkspaceFolder(uri: Uri, name: str) from Structure:
+    """A workspace folder inside a client."""
+
+
+data WorkspaceFoldersChangeEvent(
+    added: WorkspaceFolder[],
+    removed: WorkspaceFolder[],
+) from Structure:
+    """The workspace folder change event."""
+
+
+data WorkspaceFoldersInitializeParams(
+    workspaceFolders: Maybe[WorkspaceFolder[] | None] = nothing,
+) from Structure:
+    pass
+
+
+data WorkspaceFoldersServerCapabilities(
+    supported: Maybe[bool] = nothing,
+    changeNotifications: Maybe[str | bool] = nothing,
+) from Structure:
+    pass
+
+
+data WorkspaceFullDocumentDiagnosticReport(
+    items: Diagnostic[],
+    uri: Uri,
+    version: int | None,
+    kind: T.Literal["full"] = "full",
+    resultId: Maybe[str] = nothing,
+) from Structure:
+    """A full document diagnostic report for a workspace diagnostic result."""
+
+
+data WorkspaceOptions(
+    workspaceFolders: Maybe[WorkspaceFoldersServerCapabilities] = nothing,
+    fileOperations: Maybe[FileOperationOptions] = nothing,
+) from Structure:
+    """Defines workspace specific capabilities of the server."""
+
+
+data WorkspaceSymbol(
+    name: str,
+    kind: SymbolKind,
+    location: Location | LocationUriOnly,
+    tags: Maybe[SymbolTag[]] = nothing,
+    containerName: Maybe[str] = nothing,
+    data: Maybe[Value] = nothing,
+) from Structure:
+    """A special workspace symbol that supports locations without a range."""
+
+
+data WorkspaceSymbolClientCapabilities(
+    dynamicRegistration: Maybe[bool] = nothing,
+    symbolKind: Maybe[ClientSymbolKindOptions] = nothing,
+    tagSupport: Maybe[ClientSymbolTagOptions] = nothing,
+    resolveSupport: Maybe[ClientSymbolResolveOptions] = nothing,
+) from Structure:
+    """Client capabilities for a WorkspaceSymbolRequest."""
+
+
+data WorkspaceSymbolOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Server capabilities for a WorkspaceSymbolRequest."""
+
+
+data WorkspaceSymbolParams(
+    query: str,
+    workDoneToken: Maybe[ProgressToken] = nothing,
+    partialResultToken: Maybe[ProgressToken] = nothing,
+) from Structure:
+    """The parameters of a WorkspaceSymbolRequest."""
+
+
+data WorkspaceSymbolRegistrationOptions(
+    workDoneProgress: Maybe[bool] = nothing,
+    resolveProvider: Maybe[bool] = nothing,
+) from Structure:
+    """Registration options for a WorkspaceSymbolRequest."""
+
+
+data WorkspaceUnchangedDocumentDiagnosticReport(
+    resultId: str,
+    uri: Uri,
+    version: int | None,
+    kind: T.Literal["unchanged"] = "unchanged",
+) from Structure:
+    """An unchanged document diagnostic report for a workspace diagnostic result."""
+
+
+type ChangeAnnotationIdentifier = str
+type Declaration = Location | Location[]
+type DeclarationLink = LocationLink
+type Definition = Location | Location[]
+type DefinitionLink = LocationLink
+type DocumentDiagnosticReport = (
+    RelatedFullDocumentDiagnosticReport | RelatedUnchangedDocumentDiagnosticReport
+)
+type DocumentFilter = TextDocumentFilter | NotebookCellTextDocumentFilter
+type DocumentSelector = DocumentFilter[]
+type GlobPattern = Pattern | RelativePattern
+type InlineValue = (
+    InlineValueText | InlineValueVariableLookup | InlineValueEvaluatableExpression
+)
+type MarkedString = str | MarkedStringWithLanguage
+type NotebookDocumentFilter = (
+    NotebookDocumentFilterNotebookType
+    | NotebookDocumentFilterScheme
+    | NotebookDocumentFilterPattern
+)
+type Pattern = str
+type PrepareRenameResult = (
+    Range | PrepareRenamePlaceholder | PrepareRenameDefaultBehavior
+)
+type ProgressToken = int | str
+type RegularExpressionEngineKind = str
+type TextDocumentContentChangeEvent = (
+    TextDocumentContentChangePartial | TextDocumentContentChangeWholeDocument
+)
+type TextDocumentFilter = (
+    TextDocumentFilterLanguage | TextDocumentFilterScheme | TextDocumentFilterPattern
+)
+type WorkspaceDocumentDiagnosticReport = (
+    WorkspaceFullDocumentDiagnosticReport | WorkspaceUnchangedDocumentDiagnosticReport
+)
+
+
+__all__ = [
+    "AnnotatedTextEdit",
+    "ApplyWorkspaceEditParams",
+    "ApplyWorkspaceEditResult",
+    "BaseSymbolInformation",
+    "CallHierarchyClientCapabilities",
+    "CallHierarchyIncomingCall",
+    "CallHierarchyIncomingCallsParams",
+    "CallHierarchyItem",
+    "CallHierarchyOptions",
+    "CallHierarchyOutgoingCall",
+    "CallHierarchyOutgoingCallsParams",
+    "CallHierarchyPrepareParams",
+    "CallHierarchyRegistrationOptions",
+    "CancelParams",
+    "ChangeAnnotation",
+    "ChangeAnnotationIdentifier",
+    "ChangeAnnotationsSupportOptions",
+    "ClientCapabilities",
+    "ClientCodeActionKindOptions",
+    "ClientCodeActionLiteralOptions",
+    "ClientCodeActionResolveOptions",
+    "ClientCompletionItemInsertTextModeOptions",
+    "ClientCompletionItemOptions",
+    "ClientCompletionItemOptionsKind",
+    "ClientCompletionItemResolveOptions",
+    "ClientDiagnosticsTagOptions",
+    "ClientFoldingRangeKindOptions",
+    "ClientFoldingRangeOptions",
+    "ClientInfo",
+    "ClientInlayHintResolveOptions",
+    "ClientSemanticTokensRequestFullDelta",
+    "ClientSemanticTokensRequestOptions",
+    "ClientShowMessageActionItemOptions",
+    "ClientSignatureInformationOptions",
+    "ClientSignatureParameterInformationOptions",
+    "ClientSymbolKindOptions",
+    "ClientSymbolResolveOptions",
+    "ClientSymbolTagOptions",
+    "CodeAction",
+    "CodeActionClientCapabilities",
+    "CodeActionContext",
+    "CodeActionDisabled",
+    "CodeActionKindDocumentation",
+    "CodeActionOptions",
+    "CodeActionParams",
+    "CodeActionRegistrationOptions",
+    "CodeDescription",
+    "CodeLens",
+    "CodeLensClientCapabilities",
+    "CodeLensOptions",
+    "CodeLensParams",
+    "CodeLensRegistrationOptions",
+    "CodeLensWorkspaceClientCapabilities",
+    "Color",
+    "ColorInformation",
+    "ColorPresentation",
+    "ColorPresentationParams",
+    "Command",
+    "CompletionClientCapabilities",
+    "CompletionContext",
+    "CompletionItem",
+    "CompletionItemDefaults",
+    "CompletionItemLabelDetails",
+    "CompletionItemTagOptions",
+    "CompletionList",
+    "CompletionListCapabilities",
+    "CompletionOptions",
+    "CompletionParams",
+    "CompletionRegistrationOptions",
+    "ConfigurationItem",
+    "ConfigurationParams",
+    "CreateFile",
+    "CreateFileOptions",
+    "CreateFilesParams",
+    "Declaration",
+    "DeclarationClientCapabilities",
+    "DeclarationLink",
+    "DeclarationOptions",
+    "DeclarationParams",
+    "DeclarationRegistrationOptions",
+    "Definition",
+    "DefinitionClientCapabilities",
+    "DefinitionLink",
+    "DefinitionOptions",
+    "DefinitionParams",
+    "DefinitionRegistrationOptions",
+    "DeleteFile",
+    "DeleteFileOptions",
+    "DeleteFilesParams",
+    "Diagnostic",
+    "DiagnosticClientCapabilities",
+    "DiagnosticOptions",
+    "DiagnosticRegistrationOptions",
+    "DiagnosticRelatedInformation",
+    "DiagnosticServerCancellationData",
+    "DiagnosticWorkspaceClientCapabilities",
+    "DidChangeConfigurationClientCapabilities",
+    "DidChangeConfigurationParams",
+    "DidChangeConfigurationRegistrationOptions",
+    "DidChangeNotebookDocumentParams",
+    "DidChangeTextDocumentParams",
+    "DidChangeWatchedFilesClientCapabilities",
+    "DidChangeWatchedFilesParams",
+    "DidChangeWatchedFilesRegistrationOptions",
+    "DidChangeWorkspaceFoldersParams",
+    "DidCloseNotebookDocumentParams",
+    "DidCloseTextDocumentParams",
+    "DidOpenNotebookDocumentParams",
+    "DidOpenTextDocumentParams",
+    "DidSaveNotebookDocumentParams",
+    "DidSaveTextDocumentParams",
+    "DocumentColorClientCapabilities",
+    "DocumentColorOptions",
+    "DocumentColorParams",
+    "DocumentColorRegistrationOptions",
+    "DocumentDiagnosticParams",
+    "DocumentDiagnosticReport",
+    "DocumentDiagnosticReportPartialResult",
+    "DocumentFilter",
+    "DocumentFormattingClientCapabilities",
+    "DocumentFormattingOptions",
+    "DocumentFormattingParams",
+    "DocumentFormattingRegistrationOptions",
+    "DocumentHighlight",
+    "DocumentHighlightClientCapabilities",
+    "DocumentHighlightOptions",
+    "DocumentHighlightParams",
+    "DocumentHighlightRegistrationOptions",
+    "DocumentLink",
+    "DocumentLinkClientCapabilities",
+    "DocumentLinkOptions",
+    "DocumentLinkParams",
+    "DocumentLinkRegistrationOptions",
+    "DocumentOnTypeFormattingClientCapabilities",
+    "DocumentOnTypeFormattingOptions",
+    "DocumentOnTypeFormattingParams",
+    "DocumentOnTypeFormattingRegistrationOptions",
+    "DocumentRangeFormattingClientCapabilities",
+    "DocumentRangeFormattingOptions",
+    "DocumentRangeFormattingParams",
+    "DocumentRangeFormattingRegistrationOptions",
+    "DocumentRangesFormattingParams",
+    "DocumentSelector",
+    "DocumentSymbol",
+    "DocumentSymbolClientCapabilities",
+    "DocumentSymbolOptions",
+    "DocumentSymbolParams",
+    "DocumentSymbolRegistrationOptions",
+    "EditRangeWithInsertReplace",
+    "ExecuteCommandClientCapabilities",
+    "ExecuteCommandOptions",
+    "ExecuteCommandParams",
+    "ExecuteCommandRegistrationOptions",
+    "ExecutionSummary",
+    "FileCreate",
+    "FileDelete",
+    "FileEvent",
+    "FileOperationClientCapabilities",
+    "FileOperationFilter",
+    "FileOperationOptions",
+    "FileOperationPattern",
+    "FileOperationPatternOptions",
+    "FileOperationRegistrationOptions",
+    "FileRename",
+    "FileSystemWatcher",
+    "FoldingRange",
+    "FoldingRangeClientCapabilities",
+    "FoldingRangeOptions",
+    "FoldingRangeParams",
+    "FoldingRangeRegistrationOptions",
+    "FoldingRangeWorkspaceClientCapabilities",
+    "FormattingOptions",
+    "FullDocumentDiagnosticReport",
+    "GeneralClientCapabilities",
+    "GlobPattern",
+    "Hover",
+    "HoverClientCapabilities",
+    "HoverOptions",
+    "HoverParams",
+    "HoverRegistrationOptions",
+    "ImplementationClientCapabilities",
+    "ImplementationOptions",
+    "ImplementationParams",
+    "ImplementationRegistrationOptions",
+    "InitializedParams",
+    "InitializeError",
+    "InitializeParams",
+    "InitializeResult",
+    "InlayHint",
+    "InlayHintClientCapabilities",
+    "InlayHintLabelPart",
+    "InlayHintOptions",
+    "InlayHintParams",
+    "InlayHintRegistrationOptions",
+    "InlayHintWorkspaceClientCapabilities",
+    "InlineCompletionClientCapabilities",
+    "InlineCompletionContext",
+    "InlineCompletionItem",
+    "InlineCompletionList",
+    "InlineCompletionOptions",
+    "InlineCompletionParams",
+    "InlineCompletionRegistrationOptions",
+    "InlineValue",
+    "InlineValueClientCapabilities",
+    "InlineValueContext",
+    "InlineValueEvaluatableExpression",
+    "InlineValueOptions",
+    "InlineValueParams",
+    "InlineValueRegistrationOptions",
+    "InlineValueText",
+    "InlineValueVariableLookup",
+    "InlineValueWorkspaceClientCapabilities",
+    "InsertReplaceEdit",
+    "LinkedEditingRangeClientCapabilities",
+    "LinkedEditingRangeOptions",
+    "LinkedEditingRangeParams",
+    "LinkedEditingRangeRegistrationOptions",
+    "LinkedEditingRanges",
+    "Location",
+    "LocationLink",
+    "LocationUriOnly",
+    "LogMessageParams",
+    "LogTraceParams",
+    "MarkdownClientCapabilities",
+    "MarkedString",
+    "MarkedStringWithLanguage",
+    "MarkupContent",
+    "MessageActionItem",
+    "Moniker",
+    "MonikerClientCapabilities",
+    "MonikerOptions",
+    "MonikerParams",
+    "MonikerRegistrationOptions",
+    "NotebookCell",
+    "NotebookCellArrayChange",
+    "NotebookCellLanguage",
+    "NotebookCellTextDocumentFilter",
+    "NotebookDocument",
+    "NotebookDocumentCellChanges",
+    "NotebookDocumentCellChangeStructure",
+    "NotebookDocumentCellContentChanges",
+    "NotebookDocumentChangeEvent",
+    "NotebookDocumentClientCapabilities",
+    "NotebookDocumentFilter",
+    "NotebookDocumentFilterNotebookType",
+    "NotebookDocumentFilterPattern",
+    "NotebookDocumentFilterScheme",
+    "NotebookDocumentFilterWithCells",
+    "NotebookDocumentFilterWithNotebook",
+    "NotebookDocumentIdentifier",
+    "NotebookDocumentSyncClientCapabilities",
+    "NotebookDocumentSyncOptions",
+    "NotebookDocumentSyncRegistrationOptions",
+    "OptionalVersionedTextDocumentIdentifier",
+    "ParameterInformation",
+    "PartialResultParams",
+    "Pattern",
+    "Position",
+    "PrepareRenameDefaultBehavior",
+    "PrepareRenameParams",
+    "PrepareRenamePlaceholder",
+    "PrepareRenameResult",
+    "PreviousResultId",
+    "ProgressParams",
+    "ProgressToken",
+    "PublishDiagnosticsClientCapabilities",
+    "PublishDiagnosticsParams",
+    "Range",
+    "ReferenceClientCapabilities",
+    "ReferenceContext",
+    "ReferenceOptions",
+    "ReferenceParams",
+    "ReferenceRegistrationOptions",
+    "Registration",
+    "RegistrationParams",
+    "RegularExpressionEngineKind",
+    "RegularExpressionsClientCapabilities",
+    "RelatedFullDocumentDiagnosticReport",
+    "RelatedUnchangedDocumentDiagnosticReport",
+    "RelativePattern",
+    "RenameClientCapabilities",
+    "RenameFile",
+    "RenameFileOptions",
+    "RenameFilesParams",
+    "RenameOptions",
+    "RenameParams",
+    "RenameRegistrationOptions",
+    "ResourceOperation",
+    "SaveOptions",
+    "SelectedCompletionInfo",
+    "SelectionRange",
+    "SelectionRangeClientCapabilities",
+    "SelectionRangeOptions",
+    "SelectionRangeParams",
+    "SelectionRangeRegistrationOptions",
+    "SemanticTokens",
+    "SemanticTokensClientCapabilities",
+    "SemanticTokensDelta",
+    "SemanticTokensDeltaParams",
+    "SemanticTokensDeltaPartialResult",
+    "SemanticTokensEdit",
+    "SemanticTokensFullDelta",
+    "SemanticTokensLegend",
+    "SemanticTokensOptions",
+    "SemanticTokensParams",
+    "SemanticTokensPartialResult",
+    "SemanticTokensRangeParams",
+    "SemanticTokensRegistrationOptions",
+    "SemanticTokensWorkspaceClientCapabilities",
+    "ServerCapabilities",
+    "ServerCompletionItemOptions",
+    "ServerInfo",
+    "SetTraceParams",
+    "ShowDocumentClientCapabilities",
+    "ShowDocumentParams",
+    "ShowDocumentResult",
+    "ShowMessageParams",
+    "ShowMessageRequestClientCapabilities",
+    "ShowMessageRequestParams",
+    "SignatureHelp",
+    "SignatureHelpClientCapabilities",
+    "SignatureHelpContext",
+    "SignatureHelpOptions",
+    "SignatureHelpParams",
+    "SignatureHelpRegistrationOptions",
+    "SignatureInformation",
+    "StaleRequestSupportOptions",
+    "StaticRegistrationOptions",
+    "StringValue",
+    "SymbolInformation",
+    "TextDocumentChangeRegistrationOptions",
+    "TextDocumentClientCapabilities",
+    "TextDocumentContentChangeEvent",
+    "TextDocumentContentChangePartial",
+    "TextDocumentContentChangeWholeDocument",
+    "TextDocumentEdit",
+    "TextDocumentFilter",
+    "TextDocumentFilterLanguage",
+    "TextDocumentFilterPattern",
+    "TextDocumentFilterScheme",
+    "TextDocumentIdentifier",
+    "TextDocumentItem",
+    "TextDocumentPositionParams",
+    "TextDocumentRegistrationOptions",
+    "TextDocumentSaveRegistrationOptions",
+    "TextDocumentSyncClientCapabilities",
+    "TextDocumentSyncOptions",
+    "TextEdit",
+    "TypeDefinitionClientCapabilities",
+    "TypeDefinitionOptions",
+    "TypeDefinitionParams",
+    "TypeDefinitionRegistrationOptions",
+    "TypeHierarchyClientCapabilities",
+    "TypeHierarchyItem",
+    "TypeHierarchyOptions",
+    "TypeHierarchyPrepareParams",
+    "TypeHierarchyRegistrationOptions",
+    "TypeHierarchySubtypesParams",
+    "TypeHierarchySupertypesParams",
+    "UnchangedDocumentDiagnosticReport",
+    "Unregistration",
+    "UnregistrationParams",
+    "VersionedNotebookDocumentIdentifier",
+    "VersionedTextDocumentIdentifier",
+    "WillSaveTextDocumentParams",
+    "WindowClientCapabilities",
+    "WorkDoneProgressBegin",
+    "WorkDoneProgressCancelParams",
+    "WorkDoneProgressCreateParams",
+    "WorkDoneProgressEnd",
+    "WorkDoneProgressOptions",
+    "WorkDoneProgressParams",
+    "WorkDoneProgressReport",
+    "WorkspaceClientCapabilities",
+    "WorkspaceDiagnosticParams",
+    "WorkspaceDiagnosticReport",
+    "WorkspaceDiagnosticReportPartialResult",
+    "WorkspaceDocumentDiagnosticReport",
+    "WorkspaceEdit",
+    "WorkspaceEditClientCapabilities",
+    "WorkspaceFolder",
+    "WorkspaceFoldersChangeEvent",
+    "WorkspaceFoldersInitializeParams",
+    "WorkspaceFoldersServerCapabilities",
+    "WorkspaceFullDocumentDiagnosticReport",
+    "WorkspaceOptions",
+    "WorkspaceSymbol",
+    "WorkspaceSymbolClientCapabilities",
+    "WorkspaceSymbolOptions",
+    "WorkspaceSymbolParams",
+    "WorkspaceSymbolRegistrationOptions",
+    "WorkspaceUnchangedDocumentDiagnosticReport",
+]

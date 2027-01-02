@@ -1,0 +1,178 @@
+"""
+Hasql.Connection: connections to a server, on each of which one session at a
+time runs.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent.MVar import MVar, newMVar, putMVar, takeMVar
+from prelude.Control.Exception import mask, mask_, onException, try_
+from prelude.Database.PostgreSQL.LibPQ import (
+    connectdb, exec_, finish, serverVersion,
+)
+from prelude.Database.PostgreSQL.LibPQ.Connection import (
+    AuthenticationError, Connection as _LibPQ, LibPQError,
+)
+from prelude.Hasql.Connection.Settings import Settings as _Settings, _conninfo, _prepares
+from prelude.Hasql.Decoders import serverError
+from prelude.Hasql.Errors import (
+    AcquireError,
+    ConnectionAcquireError,
+    ConnectionPasswordRequiredAcquireError,
+    ConnectionUseError,
+    InitializationConnectionLossAcquireError,
+    InitializationServerErrorAcquireError,
+    LocalConnectionError,
+    UseError,
+    VersionTooOldAcquireError,
+)
+from prelude.Hasql.Session import Session, run as _run
+from prelude.Hasql.State import State, UseProblem
+
+
+data Connection(state: MVar[Maybe[State]]):
+    """
+    data Connection
+    -- a connection that threads can share: a session waits until the one
+    --  before it is done
+    """
+
+
+_START = b"SET client_encoding = 'UTF8';\nSET client_min_messages TO WARNING;"
+
+
+def acquire(settings: _Settings) -> IO[Either[AcquireError, Connection]] =
+    """
+    acquire :: Settings -> IO (Either AcquireError Connection)
+    -- connects, which release undoes. (Haskell's has an adapter before that,
+    --  for what it's made from; here that's always Database.PostgreSQL.LibPQ)
+    """
+    mask(restore => try_(
+        restore(connectdb(_conninfo(settings))),
+        _ConnectionProblem,
+    ) `bind` (
+        found => (
+            pure(Left(_connection_problem(found.x))) if found `isinstance` Left
+            else _started(settings, found.x) `onException` finish(found.x)
+        )
+    ))
+
+
+type _ConnectionProblem = OSError | AuthenticationError | ValueError
+
+
+def _connection_problem(err: Exception) -> AcquireError =
+    (
+        ConnectionPasswordRequiredAcquireError if "there's none" in str(err)
+        else ConnectionAcquireError
+    )(str(err))
+
+
+@do
+async def _started(
+    settings: _Settings,
+    conn: _LibPQ,
+) -> IO[Either[AcquireError, Connection]]:
+    """A connection, once it has been set up, or what's wrong with it."""
+    version = await serverVersion(conn)
+    problem = (
+        Just(
+            VersionTooOldAcquireError(
+                version // 10000, version // 100 % 100, version % 100
+            )
+        )
+        if version < 90000 else await _set_up(conn)
+    )
+    if problem `isinstance` Just:
+        await finish(conn)
+        return pure(Left(problem.x))
+    state = State(conn, _prepares(settings))
+    return newMVar(Just(state)) `bind` (var => pure(Right(Connection(var))))
+
+
+@do
+async def _set_up(conn: _LibPQ) -> IO[Maybe[AcquireError]]:
+    found = await try_(exec_(conn, _START), LibPQError)
+    match found:
+        case Left(err):
+            return pure(Just(InitializationConnectionLossAcquireError(str(err))))
+        case Right(result):
+            return pure(
+                Just(
+                    InitializationServerErrorAcquireError(
+                        serverError(result.diagnostics)
+                    )
+                )
+                if result.failed else nothing
+            )
+
+
+def release(connection: Connection) -> IO[Unit] =
+    """
+    release :: Connection -> IO ()
+    -- closes it, once the session that's using it is done. Sessions after that
+    --  get a ConnectionUseError
+    """
+    mask_(
+        takeMVar(connection.state) `bind` (
+            state => putMVar(connection.state, nothing) `bind` (
+                _ => maybe(pure(()), .conn ..> finish, state)
+            )
+        )
+    )
+
+
+def use[A](connection: Connection, session: Session[A]) -> IO[Either[UseError, A]] =
+    """
+    use :: Connection -> Session a -> IO (Either UseError a)
+    -- runs a session. After an exception, or an error of the connection, it's
+    --  closed; after an error of the session, it can go on being used
+    """
+    mask(restore => _use(connection, session, restore))
+
+
+@do
+async def _use[A](
+    connection: Connection,
+    session: Session[A],
+    restore: T.Any,
+) -> IO[Either[UseError, A]]:
+    var = connection.state
+    held = await takeMVar(var)
+    match held:
+        case Nothing():
+            await putMVar(var, nothing)
+            return pure(Left(ConnectionUseError(
+                LocalConnectionError("The connection is no longer available")
+            )))
+        case Just(state):
+            result = await (
+                try_(restore(_run(session, state)), UseProblem)
+                `onException` (putMVar(var, nothing) `bind` (_ => finish(state.conn)))
+            )
+            match result:
+                case Right(x):
+                    await putMVar(var, held)
+                    return pure(Right(x))
+                case Left(problem):
+                    is_gone = problem.err `isinstance` ConnectionUseError
+                    await putMVar(var, nothing if is_gone else held)
+                    await (finish(state.conn) if is_gone else pure(()))
+                    return pure(Left(problem.err))
+
+
+__all__ = ["Connection", "acquire", "release", "use"]

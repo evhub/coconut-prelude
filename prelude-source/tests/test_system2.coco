@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 import pytest
 
 from prelude import Just, nothing, unIO, IO
+from prelude.base.classes import seqM
+from prelude.Data.Maybe import fromJust
 from prelude.System.Directory import (
     XdgCache,
     XdgConfig,
@@ -81,6 +83,8 @@ from prelude.System.Process import (
     shell,
     showCommandForUser,
     waitForProcess,
+    withCreateProcess,
+    CreatePipe,
 )
 from prelude.tests.helpers import raised
 
@@ -307,3 +311,14 @@ def test_process_groups_and_quoting() -> None:
         )
         == "it's $HOME"
     )
+
+
+def test_process_that_does_not_read():
+    assert unIO(
+        withCreateProcess(
+            proc(sys.executable, ["-c", "pass"])._replace(std_in=CreatePipe()),
+            (stdin_, _out, _err, process) => waitForProcess(process)
+            `seqM` IO(() => fromJust(stdin_).write("never read"))
+            `seqM` IO.__pure__("done"),
+        )
+    ) == "done"

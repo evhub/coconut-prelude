@@ -78,6 +78,18 @@ def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
     )
 
 
+def ready_ways(sock: T.Any, seconds: float) -> (bool; bool):
+    """Whether sock can be read from, and whether it can be written to, once either is so."""
+    if _select `hasattr` "poll":
+        poll = _select.poll()
+        poll.register(sock, _select.POLLIN | _select.POLLOUT)
+        ways = reduce((|), (way for _, way in poll.poll(seconds * 1000)), 0)
+        # (an error is found out by trying)
+        return (bool(ways & ~_select.POLLOUT), bool(ways & _select.POLLOUT))
+    reading, writing, failed = _select.select([sock], [sock], [sock], seconds)
+    return (bool(reading), bool(writing or failed))
+
+
 def _never() -> bool = False
 
 

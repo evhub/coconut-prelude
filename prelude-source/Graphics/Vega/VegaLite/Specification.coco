@@ -1,0 +1,313 @@
+"""
+Graphics.Vega.VegaLite.Specification: what every part of a visualization is made
+with. Each option is a variant of a union, whose JSON follows from its name:
+MStrokeWidth(2) is "strokeWidth": 2. A table for each union has the exceptions.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Aeson import Value, toJSON
+import re as _re
+
+
+__all__ = []
+
+type Pair = (str; T.Any)
+
+type PropertySpec = (VLProperty; Value)
+
+type SelectionLabel = str
+
+
+class Label:
+    """Options that are only names."""
+
+    def __toJSON__(self) -> Value:
+        raise NotImplementedError(type(self).__name__)
+
+
+class Property:
+    """Options with names and values."""
+
+    def __pairs__(self) -> Pair[]:
+        raise NotImplementedError(type(self).__name__)
+
+
+data Whole(func: (...) -> Pair[]):
+    """An entry of a table for an option that isn't one name and one value."""
+
+
+def _kebab(name: str, sep: str) -> str = _re.sub(r"(?<!^)(?=[A-Z])", sep, name).lower()
+
+
+def camel(name: str) -> str =
+    """A name with a small letter first."""
+    name[:1].lower() + name[1:]
+
+
+def labelled(
+    option: T.Any,
+    prefix: str,
+    sep: str? = "",
+    others: T.Mapping[str, T.Any] = fd{},
+) -> Value:
+    """
+    The JSON of an option that's only a name: the words of its constructor's name
+    without the prefix, joined by sep (None joins them like thisOne). The others
+    have what's different: a value, or a function of the constructor's fields.
+    """
+    name = type(option).__name__
+    if name in others:
+        other = others[name]
+        return toJSON(other(*option) if callable(other) else other)
+    words = _without(prefix, name)
+    return toJSON(camel(words) if sep is None else _kebab(words, sep))
+
+
+def _without(prefix: str, name: str) -> str =
+    name[len(prefix) :] if name.startswith(prefix) else name
+
+
+def named(
+    option: T.Any,
+    prefix: str,
+    others: T.Mapping[str, T.Any] = fd{},
+) -> Pair[]:
+    """
+    The JSON of an option with a value: its constructor's name without the prefix,
+    and its field. An entry of the others is another name, a function that makes
+    the value from the fields, a pair of a name and a value or function, or a Whole.
+    """
+    words = _without(prefix, type(option).__name__)
+    default = (fromColor if words.endswith("Color") else ident)
+    return _pairs_by(others.get(words, default), camel(words), default, tuple(option))
+
+
+case def _pairs_by:
+    type(entry: T.Any, name: str, default: T.Any, fields: T.Any[]) -> Pair[]
+    case(Whole(func), _, _, fields) = func(*fields)
+    case(entry `isinstance` str, _, default, fields) = [(entry, default(*fields))]
+    case((name, func `callable`), _, _, fields) = [(name, func(*fields))]
+    case((name, value), _, _, _) = [(name, value)]
+    case(func, name, _, fields) = [(name, func(*fields))]
+
+
+def pairs(options: Property$[]) -> Pair[] =
+    """All of the names and values of some options."""
+    [pair for option in options for pair in option.__pairs__()]
+
+
+def properties(options: T.Any$[]) -> T.Any =
+    """An object with some options."""
+    frozendict(pairs(options))
+
+
+def inline(option: Property) -> Pair[] =
+    """The names and values of an option that's inside another."""
+    option.__pairs__()
+
+
+def eachProperties(lists: T.Any$[]) -> T.Any[] =
+    """An object for each list of options."""
+    [*map(properties, lists)]
+
+
+def orNull(options: T.Any[]) -> T.Any =
+    """An object, or null without any options."""
+    properties(options) if options else None
+
+
+def orTrue(options: T.Any[]) -> T.Any =
+    """An object, or true without any options."""
+    properties(options) if options else True
+
+
+def several(*xs: T.Any) -> T.Any[] =
+    """An option with several fields, as a list."""
+    list(xs)
+
+
+def oneOrMore(xs: T.Any[]) -> T.Any =
+    """A list, or what's in it if there's only one thing."""
+    xs[0] if len(xs) == 1 else xs
+
+
+def fromColor(color: str) -> T.Any =
+    """A color, where an empty one is null."""
+    color.strip() or None
+
+
+def splitOnNewline(text: str) -> T.Any =
+    """Text, or a list of its lines if it has several."""
+    oneOrMore(text.split("\n"))
+
+
+# names that mean the same in every union
+COMMON: T.Mapping[str, T.Any] = fd{
+    "AriaDescription": "description",
+    "As": several,
+    "Extent": several,
+    "Fill": fromColor,
+    "FormatAsNum": ("formatType", "number"),
+    "FormatAsTemporal": ("formatType", "time"),
+    "FormatAsCustom": "formatType",
+    "GroupBy": "groupby",
+    "NoTitle": ("title", None),
+    "Stroke": fromColor,
+    "Style": oneOrMore,
+    "Subtitle": splitOnNewline,
+    "TickCountTime": "tickCount",
+    "Title": splitOnNewline,
+    "ZIndex": "zindex",
+    "dX": "dx",
+    "dY": "dy",
+}
+
+
+_V_L_PROPERTY = fd{
+    "VLSpecification": "spec",
+    "VLUserMetadata": "usermeta",
+    "VLViewBackground": "view",
+}
+
+
+union VLProperty from Label:
+    """
+    The parts of a visualization, for those that the functions don't have:
+    toVegaLite([(VLWidth(), toJSON("container")), …]).
+    """
+    data VLAlign()
+    data VLAutosize()
+    data VLBackground()
+    data VLBounds()
+    data VLCenter()
+    data VLColumns()
+    data VLConcat()
+    data VLConfig()
+    data VLData()
+    data VLDatasets()
+    data VLDescription()
+    data VLEncoding()
+    data VLFacet()
+    data VLHConcat()
+    data VLHeight()
+    data VLLayer()
+    data VLMark()
+    data VLName()
+    data VLPadding()
+    data VLProjection()
+    data VLRepeat()
+    data VLResolve()
+    data VLSelection()
+    data VLSpacing()
+    data VLSpecification()
+    data VLTitle()
+    data VLTransform()
+    data VLUserMetadata()
+    data VLVConcat()
+    data VLViewBackground()
+    data VLWidth()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "VL", "", _V_L_PROPERTY)
+
+
+data VegaLite(schema: str, parts: PropertySpec[]):
+    """A visualization."""
+
+    def __toJSON__(self) -> Value = fromVL(self)
+
+
+data EncodingSpec(name: str, spec: T.Any):
+    """What one channel of the marks (their position, color, …) shows."""
+
+
+data TransformSpec(spec: T.Any):
+    """Something that's done to the data before it's shown."""
+
+
+data ResolveSpec(name: str, spec: T.Any):
+    """Whether views that are put together share their scales, axes, or legends."""
+
+
+data SelectSpec(name: str, spec: T.Any):
+    """A selection, with its name."""
+
+
+data ConfigureSpec(name: str, spec: T.Any):
+    """A setting for the whole visualization."""
+
+
+def vlSchema(
+    major: int,
+    minor: Maybe[int] = nothing,
+    micro: Maybe[int] = nothing,
+    extra: Maybe[str] = nothing,
+) -> str:
+    """
+    vlSchema :: Natural -> Maybe Natural -> Maybe Natural -> Maybe Text -> Text
+    -- the address of a version of Vega-Lite's schema
+
+        vlSchema(4, Just(17))  # "https://vega.github.io/schema/vega-lite/v4.17.json"
+    """
+    version = ".".join(str(n) for n in (major, *minor, *micro))
+    return f"https://vega.github.io/schema/vega-lite/v{version}{''.join(extra)}.json"
+
+
+vlSchema2: str = vlSchema(2)
+
+vlSchema3: str = vlSchema(3)
+
+vlSchema4: str = vlSchema(4)
+
+
+def toVegaLite(parts: PropertySpec[]) -> VegaLite =
+    """
+    toVegaLite :: [PropertySpec] -> VegaLite
+    """
+    toVegaLiteSchema(vlSchema4, parts)
+
+
+def toVegaLiteSchema(schema: str, parts: PropertySpec[]) -> VegaLite =
+    """
+    toVegaLiteSchema :: Text -> [PropertySpec] -> VegaLite
+    """
+    VegaLite(schema, parts)
+
+
+def fromVL(visualization: VegaLite) -> Value =
+    """
+    fromVL :: VegaLite -> VLSpec
+    -- its JSON, which anything that shows Vega-Lite takes
+    """
+    toJSON(
+        frozendict([("$schema", visualization.schema), *_by_label(visualization.parts)])
+    )
+
+
+def _by_label(parts: PropertySpec[]) -> Pair[] =
+    [(T.cast(T.Any, toJSON(part)).text, spec) for part, spec in parts]
+
+
+def asSpec(parts: PropertySpec[]) -> Value =
+    """
+    asSpec :: [PropertySpec] -> VLSpec
+    -- one of several views, for layer, vConcat, and so on
+    """
+    toJSON(frozendict(_by_label(parts)))
+
+
+def specification(spec: Value) -> PropertySpec =
+    """
+    specification :: VLSpec -> PropertySpec
+    -- the view that's repeated, by facet or repeat
+    """
+    (VLSpecification(), spec)
+
+
+def newer[A](x: A, rest: A$[]) -> T.List[A] =
+    """
+    Something before the rest of a list. Every function that makes a spec takes the
+    rest last, as Haskell's do, or can be put into a list with others.
+    """
+    [x, *rest]

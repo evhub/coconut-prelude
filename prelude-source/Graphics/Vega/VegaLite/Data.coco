@@ -1,0 +1,32 @@
+"""Graphics.Vega.VegaLite.Data: values, and lists of them, of any of Vega-Lite's types."""
+
+from prelude.Data.Aeson import toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import properties
+from prelude.Graphics.Vega.VegaLite.Time import AnyDateTime
+__all__ = []
+
+
+union DataValue:
+    """One value."""
+    data Boolean(x: bool)
+    data DateTime(x: AnyDateTime[])
+    data Number(x: float)
+    data Str(x: str)
+    data NullValue()
+    with:
+        case def __toJSON__:
+            case(DateTime(time)) = toJSON(properties(time))
+            case(NullValue()) = toJSON(None)
+            case(value) = toJSON(value.x)
+
+
+union DataValues:
+    """Several values of one type."""
+    data Booleans(x: bool[])
+    data DateTimes(x: AnyDateTime[][])
+    data Numbers(x: float[])
+    data Strings(x: str[])
+    with:
+        case def __toJSON__:
+            case(DateTimes(times)) = toJSON([*map(properties, times)])
+            case(values) = toJSON(values.x)

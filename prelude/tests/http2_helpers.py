@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x40fc658b
+# __coconut_hash__ = 0x5668083d
 
 # Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/http2_helpers.coco by the Coconut compiler; edit that file rather than this one.
@@ -668,7 +668,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(connected)  #288 (line in Cocon
 
 
 @_coconut_tco  #296 (line in Coconut source)
-def _exactly(sock: _socket.socket, n: int, got: bytes=b"") -> _coconut.typing.Optional[bytes]:  #296 (line in Coconut source)
+def exactly(sock: _socket.socket, n: int, got: bytes=b"") -> _coconut.typing.Optional[bytes]:  #296 (line in Coconut source)
     while True:  #296 (line in Coconut source)
         if len(got) == n:  #297 (line in Coconut source)
             return got  #298 (line in Coconut source)
@@ -678,21 +678,21 @@ def _exactly(sock: _socket.socket, n: int, got: bytes=b"") -> _coconut.typing.Op
             return None  #302 (line in Coconut source)
         if more:  #303 (line in Coconut source)
             try:  #303 (line in Coconut source)
-                _coconut_tre_check_0 = _exactly is _coconut_recursive_func_1  #303 (line in Coconut source)
+                _coconut_tre_check_0 = exactly is _coconut_recursive_func_1  #303 (line in Coconut source)
             except _coconut.NameError:  #303 (line in Coconut source)
                 _coconut_tre_check_0 = False  #303 (line in Coconut source)
             if not TYPE_CHECKING and _coconut_tre_check_0:  #303 (line in Coconut source)
                 (sock, n, got,) = (sock, n, got + more,)  #303 (line in Coconut source)
                 continue  #303 (line in Coconut source)
             else:  #303 (line in Coconut source)
-                return _coconut_tail_call_of(_exactly)(sock, n, got + more)  #303 (line in Coconut source)
+                return _coconut_tail_call_of(exactly)(sock, n, got + more)  #303 (line in Coconut source)
         return None  #303 (line in Coconut source)
         return None  #296 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _exactly  #296 (line in Coconut source)
+_coconut_recursive_func_1 = exactly  #296 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exactly)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exactly)  #296 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #306 (line in Coconut source)
@@ -704,11 +704,11 @@ else:  #306 (line in Coconut source)
 
 def next_frame(sock: _socket.socket) -> _coconut.typing.Optional[Received]:  #309 (line in Coconut source)
     """The next frame, or None at the end, or after the socket's timeout."""  #310 (line in Coconut source)
-    head = _exactly(sock, 9)  #311 (line in Coconut source)
+    head = exactly(sock, 9)  #311 (line in Coconut source)
     if head is None:  #312 (line in Coconut source)
         return None  #313 (line in Coconut source)
     kind, header = decodeFrameHeader(head)  #314 (line in Coconut source)
-    body = _exactly(sock, header.payloadLength)  #315 (line in Coconut source)
+    body = exactly(sock, header.payloadLength)  #315 (line in Coconut source)
     return None if body is None else (kind, header, framePayloadOf(kind, header, body))  #316 (line in Coconut source)
 
 

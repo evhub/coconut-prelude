@@ -1,0 +1,160 @@
+"""Graphics.Vega.VegaLite.Transform: what can be done to data before it's shown."""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, Label, Pair, Property, SelectionLabel, labelled, named, several
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import FieldName, SortField
+from prelude.Graphics.Vega.VegaLite.Data import DataValue, DataValues
+__all__ = []
+
+
+union Operation:
+    """
+    A way to put values together. ArgMax and ArgMin find the row where another field
+    is greatest or least.
+    """
+    data ArgMax(x: Maybe[FieldName])
+    data ArgMin(x: Maybe[FieldName])
+    data CI0()
+    data CI1()
+    data Count()
+    data Distinct()
+    data Max()
+    data Mean()
+    data Median()
+    data Min()
+    data Missing()
+    data Product()
+    data Q1()
+    data Q3()
+    data Stderr()
+    data Stdev()
+    data StdevP()
+    data Sum()
+    data Valid()
+    data Variance()
+    data VarianceP()
+    with:
+        case def __toJSON__:
+            case(ArgMax(Just(field))) = toJSON(fd{"argmax": field})
+            case(ArgMin(Just(field))) = toJSON(fd{"argmin": field})
+            case(op) = labelled(op, "")
+
+
+_WINDOW: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "AggregateOp": "op",
+}
+
+
+union Window from Property:
+    """What to calculate from a window of rows around each."""
+    data WAggregateOp(x: Operation)
+    data WOp(x: WOperation)
+    data WParam(x: int)
+    data WField(x: FieldName)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "W", _WINDOW)
+
+
+union WOperation from Label:
+    """A calculation that depends on the order of rows."""
+    data RowNumber()
+    data Rank()
+    data DenseRank()
+    data PercentRank()
+    data CumeDist()
+    data Ntile()
+    data Lag()
+    data Lead()
+    data FirstValue()
+    data LastValue()
+    data NthValue()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "_")
+
+
+_BIN_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "AlreadyBinned": "binned",
+    "BinAnchor": "anchor",
+    "MaxBins": "maxbins",
+    "MinStep": "minstep",
+    "SelectionExtent": ("extent", name => fd{"selection": name}),
+}
+
+
+union BinProperty from Property:
+    """How values are put into bins."""
+    data AlreadyBinned(x: bool)
+    data BinAnchor(x: float)
+    data Base(x: float)
+    data Divide(x: float[])
+    data Extent(low: float, high: float)
+    data MaxBins(x: int)
+    data MinStep(x: float)
+    data Nice(x: bool)
+    data SelectionExtent(x: SelectionLabel)
+    data Step(x: float)
+    data Steps(x: float[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _BIN_PROPERTY)
+
+
+_WINDOW_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Frame": several,
+}
+
+
+union WindowProperty from Property:
+    """
+    The window of rows that something is calculated from: WFrame(Just(-5), Just(5))
+    has five on each side, and nothing in place of a number means all of them.
+    """
+    data WFrame(before: Maybe[int], after: Maybe[int])
+    data WIgnorePeers(x: bool)
+    data WGroupBy(x: FieldName[])
+    data WSort(x: SortField[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "W", _WINDOW_PROPERTY)
+
+
+def _sequence(start: float, stop: float, step: float) -> T.Any =
+    fd{"start": start, "stop": stop, "step": step}
+
+
+_IMPUTE_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Frame": several,
+    "KeyVals": "keyvals",
+    "KeyValSequence": ("keyvals", _sequence),
+    "NewValue": "value",
+}
+
+
+union ImputeProperty from Property:
+    """How missing values are filled in."""
+    data ImFrame(before: Maybe[int], after: Maybe[int])
+    data ImKeyVals(x: DataValues)
+    data ImKeyValSequence(start: float, stop: float, step: float)
+    data ImMethod(x: AnyImMethod)
+    data ImGroupBy(x: FieldName[])
+    data ImNewValue(x: DataValue)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Im", _IMPUTE_PROPERTY)
+
+
+union AnyImMethod from Label:
+    """What a missing value becomes."""
+    data ImMin()
+    data ImMax()
+    data ImMean()
+    data ImMedian()
+    data ImValue()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Im")

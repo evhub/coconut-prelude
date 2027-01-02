@@ -1,0 +1,1557 @@
+"""
+Graphics.Vega.VegaLite.Core: marks, and the channels that show data with them;
+filters and other transformations; and views that are put together.
+"""
+
+import typing as T
+
+from prelude.Data.Aeson import Object, Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, ConfigureSpec, EncodingSpec, Label, Pair, Property, PropertySpec,
+    ResolveSpec, SelectionLabel, TransformSpec, VLAlign, VLAutosize, VLBackground,
+    VLBounds, VLCenter, VLColumns, VLConcat, VLConfig, VLDescription, VLEncoding,
+    VLFacet, VLHConcat, VLHeight, VLLayer, VLMark, VLName, VLPadding, VLRepeat,
+    VLResolve, VLSpacing, VLTransform, VLUserMetadata, VLVConcat, VLViewBackground,
+    VLWidth, Whole, eachProperties, fromColor, inline, labelled, named, newer,
+    oneOrMore, orNull, orTrue, pairs, properties
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import (
+    APosition, Angle, AnyAutosize, AnyPadding, AnyScale, AnySymbol, Arrangement,
+    BandAlign, Bounds, CInterpolate, Channel, Color, CompositionAlignment,
+    DashOffset, DashStyle, FieldName, FontWeight, HAlign, HeaderProperty,
+    Measurement, Opacity, OverlapStrategy, Position, RepeatFields, Resolve, Side,
+    StackOffset, StackProperty, StrokeCap, StyleLabel, VAlign, VegaExpr,
+    ViewBackground, ZIndex, resolveProperty, text_of
+)
+from prelude.Graphics.Vega.VegaLite.Time import AnyDateTime, TimeUnit
+from prelude.Graphics.Vega.VegaLite.Data import DataValue, DataValues
+from prelude.Graphics.Vega.VegaLite.Input import Data
+from prelude.Graphics.Vega.VegaLite.Mark import AnyMark, MarkProperty
+from prelude.Graphics.Vega.VegaLite.Scale import (
+    DNumbers, DStrings, DomainLimits, RStrings, ScaleDomain, ScaleNice, ScaleRange
+)
+from prelude.Graphics.Vega.VegaLite.Legend import LegendProperty
+from prelude.Graphics.Vega.VegaLite.Transform import (
+    BinProperty, Count, ImputeProperty, Operation, Window, WindowProperty
+)
+__all__ = []
+
+
+# Marks and their channels:
+
+
+def mark(kind: AnyMark, options: MarkProperty[] = ()) -> PropertySpec =
+    """
+    mark :: Mark -> [MarkProperty] -> PropertySpec
+    -- what shows the data, as in mark(Circle(), [MOpacity(0.5)])
+    """
+    (VLMark(), toJSON(
+        frozendict([("type", kind), *pairs(options)]) if options else kind
+    ))
+
+
+def repeated(which: Arrangement) -> T.Any =
+    """A field that's different in each of the repeated views."""
+    fd{"repeat": which}
+
+
+def _tested(test: BooleanOp) -> Pair:
+    """A condition's test, where a selection isn't one among others."""
+    match test:
+        case Selection(name):
+            return ("selection", name)
+        case _:
+            return ("test", test)
+
+
+def selectionCondition(test: BooleanOp, matching: T.Any[], others: T.Any[]) -> Pair[] =
+    """What marks look like that are selected, and that aren't."""
+    [("condition", frozendict([("selection", test), *pairs(matching)])), *pairs(others)]
+
+
+def dataCondition(tests: (BooleanOp; T.Any[])[], others: T.Any[]) -> Pair[] =
+    """What marks look like that pass the first test, the second, …, and none."""
+    [
+        ("condition", oneOrMore([
+            frozendict([_tested(test), *pairs(matching)]) for test, matching in tests
+        ])),
+        *pairs(others),
+    ]
+
+
+# what all channels have
+_CHANNEL: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Bin": orTrue,
+    "Binned": ("bin", "binned"),
+    "Boolean": "value",
+    "DataCondition": Whole(dataCondition),
+    "Name": "field",
+    "Number": "value",
+    "Repeat": ("field", repeated),
+    "RepeatDatum": ("datum", repeated),
+    "Scale": orNull,
+    "SelectionCondition": Whole(selectionCondition),
+    "Sort": (options => sortPropertySpec(options)),
+    "String": "value",
+    "Strings": "value",
+    "mType": "type",
+}
+
+
+def _impute(options: ImputeProperty[]) -> T.Any =
+    # (Vega-Lite groups by the other channels here)
+    frozendict([(name, None if name == "groupby" else x) for name, x in pairs(options)])
+
+
+_POSITION_CHANNEL: T.Mapping[str, T.Any] = fd{
+    **_CHANNEL,
+    "Height": ("value", "height"),
+    "Width": ("value", "width"),
+    "Scale": orNull,
+    "Axis": orNull,
+    "Impute": _impute,
+}
+
+
+union PositionChannel from Property:
+    """What decides where marks are."""
+    data PName(x: FieldName)
+    data PHeight()
+    data PWidth()
+    data PDatum(x: DataValue)
+    data PNumber(x: float)
+    data PRepeat(x: Arrangement)
+    data PRepeatDatum(x: Arrangement)
+    data PmType(x: Measurement)
+    data PBin(x: BinProperty[])
+    data PBinned()
+    data PTimeUnit(x: TimeUnit)
+    data PTitle(x: str)
+    data PNoTitle()
+    data PAggregate(x: Operation)
+    data PScale(x: ScaleProperty[])
+    data PAxis(x: AxisProperty[])
+    data PSort(x: SortProperty[])
+    data PStack(x: StackOffset)
+    data PImpute(x: ImputeProperty[])
+    data PBand(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "P", _POSITION_CHANNEL)
+
+
+_MARK_CHANNEL: T.Mapping[str, T.Any] = fd{
+    **_CHANNEL,
+    "Scale": orNull,
+    "Legend": orNull,
+    "Path": "value",
+    "Boolean": "value",
+    "NullValue": ("value", None),
+    "Symbol": "value",
+}
+
+
+union MarkChannel from Property:
+    """What decides a mark's color, size, shape, and so on."""
+    data MName(x: FieldName)
+    data MRepeat(x: Arrangement)
+    data MRepeatDatum(x: Arrangement)
+    data MmType(x: Measurement)
+    data MScale(x: ScaleProperty[])
+    data MBin(x: BinProperty[])
+    data MBinned()
+    data MSort(x: SortProperty[])
+    data MTimeUnit(x: TimeUnit)
+    data MTitle(x: str)
+    data MNoTitle()
+    data MAggregate(x: Operation)
+    data MLegend(x: LegendProperty[])
+
+    data MSelectionCondition(
+        test: BooleanOp,
+        matching: MarkChannel[],
+        others: MarkChannel[],
+    )
+
+    data MDataCondition(tests: (BooleanOp; MarkChannel[])[], others: MarkChannel[])
+    data MPath(x: str)
+    data MDatum(x: DataValue)
+    data MNumber(x: float)
+    data MString(x: str)
+    data MBoolean(x: bool)
+    data MNullValue()
+    data MSymbol(x: AnySymbol)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "M", _MARK_CHANNEL)
+
+
+union TextChannel from Property:
+    """What a text mark, or a tooltip, says."""
+    data TName(x: FieldName)
+    data TRepeat(x: Arrangement)
+    data TRepeatDatum(x: Arrangement)
+    data TmType(x: Measurement)
+    data TAggregate(x: Operation)
+    data TBand(x: float)
+    data TBin(x: BinProperty[])
+    data TBinned()
+    data TDataCondition(tests: (BooleanOp; TextChannel[])[], others: TextChannel[])
+
+    data TSelectionCondition(
+        test: BooleanOp,
+        matching: TextChannel[],
+        others: TextChannel[],
+    )
+
+    data TDatum(x: DataValue)
+    data TFormat(x: str)
+    data TFormatAsNum()
+    data TFormatAsTemporal()
+    data TFormatAsCustom(x: str)
+    data TLabelExpr(x: VegaExpr)
+    data TString(x: str)
+    data TStrings(x: str[])
+    data TTimeUnit(x: TimeUnit)
+    data TTitle(x: str)
+    data TNoTitle()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "T", _CHANNEL)
+
+
+union HyperlinkChannel from Property:
+    """Where a mark's link goes."""
+    data HName(x: FieldName)
+    data HRepeat(x: Arrangement)
+    data HmType(x: Measurement)
+    data HAggregate(x: Operation)
+    data HyBand(x: float)
+    data HBin(x: BinProperty[])
+    data HBinned()
+
+    data HSelectionCondition(
+        test: BooleanOp,
+        matching: HyperlinkChannel[],
+        others: HyperlinkChannel[],
+    )
+
+    data HDataCondition(
+        tests: (BooleanOp; HyperlinkChannel[])[],
+        others: HyperlinkChannel[],
+    )
+
+    data HyFormat(x: str)
+    data HyFormatAsNum()
+    data HyFormatAsTemporal()
+    data HyFormatAsCustom(x: str)
+    data HyLabelExpr(x: VegaExpr)
+    data HString(x: str)
+    data HTimeUnit(x: TimeUnit)
+    data HyTitle(x: str)
+    data HyNoTitle()
+    with:
+        def __pairs__(self) -> Pair[] =
+            named(self, "Hy" if type(self).__name__.startswith("Hy") else "H", _CHANNEL)
+
+
+union AriaDescriptionChannel from Property:
+    """How marks are described to those who can't see them."""
+    data ADName(x: FieldName)
+    data ADRepeat(x: Arrangement)
+    data ADmType(x: Measurement)
+    data ADAggregate(x: Operation)
+    data ADBand(x: float)
+    data ADBin(x: BinProperty[])
+    data ADBinned()
+
+    data ADSelectionCondition(
+        test: BooleanOp,
+        matching: AriaDescriptionChannel[],
+        others: AriaDescriptionChannel[],
+    )
+
+    data ADDataCondition(
+        tests: (BooleanOp; AriaDescriptionChannel[])[],
+        others: AriaDescriptionChannel[],
+    )
+
+    data ADFormat(x: str)
+    data ADFormatAsNum()
+    data ADFormatAsTemporal()
+    data ADFormatAsCustom(x: str)
+    data ADLabelExpr(x: VegaExpr)
+    data ADString(x: str)
+    data ADTimeUnit(x: TimeUnit)
+    data ADTitle(x: str)
+    data ADNoTitle()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "AD", _CHANNEL)
+
+
+union OrderChannel from Property:
+    """In which order marks are drawn, stacked, or joined."""
+    data OName(x: FieldName)
+    data ORepeat(x: Arrangement)
+    data OAggregate(x: Operation)
+    data OBand(x: float)
+    data OBin(x: BinProperty[])
+    data OSort(x: SortProperty[])
+    data OTimeUnit(x: TimeUnit)
+    data OTitle(x: str)
+    data ONoTitle()
+    data OmType(x: Measurement)
+    data ODataCondition(tests: (BooleanOp; OrderChannel[])[], others: OrderChannel[])
+
+    data OSelectionCondition(
+        test: BooleanOp,
+        matching: OrderChannel[],
+        others: OrderChannel[],
+    )
+
+    data ONumber(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "O", _CHANNEL)
+
+
+union DetailChannel from Property:
+    """
+    Fields that make groups of marks (such as the points of one line) without changing
+    what they look like.
+    """
+    data DName(x: FieldName)
+    data DmType(x: Measurement)
+    data DBin(x: BinProperty[])
+    data DTimeUnit(x: TimeUnit)
+    data DAggregate(x: Operation)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "D", _CHANNEL)
+
+
+_FACET_CHANNEL: T.Mapping[str, T.Any] = fd{
+    **_CHANNEL,
+    "Header": properties,
+}
+
+
+union FacetChannel from Property:
+    """What decides which of several views something is in."""
+    data FName(x: FieldName)
+    data FmType(x: Measurement)
+    data FAggregate(x: Operation)
+    data FAlign(x: CompositionAlignment)
+    data FBin(x: BinProperty[])
+    data FCenter(x: bool)
+    data FHeader(x: HeaderProperty[])
+    data FSort(x: SortProperty[])
+    data FSpacing(x: float)
+    data FTimeUnit(x: TimeUnit)
+    data FTitle(x: str)
+    data FNoTitle()
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "F", _FACET_CHANNEL)
+
+
+_FACET_MAPPING: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "ColumnBy": ("column", properties),
+    "RowBy": ("row", properties),
+}
+
+
+union FacetMapping from Property:
+    """Views in columns or rows, or both."""
+    data ColumnBy(x: FacetChannel[])
+    data RowBy(x: FacetChannel[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _FACET_MAPPING)
+
+
+def schemeProperty(name: str, extent: float[]) -> Pair[] =
+    """
+    A scheme of colors, which can have a number of colors, the part of it that's
+    used (from 0 to 1), or both.
+    """
+    [("scheme", _scheme(name, *extent))]
+
+
+_SCALE_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Align": ("align", x => min(1, max(0, x))),
+    "DomainOpt": Whole(inline),
+    "Range": Whole(inline),
+    "Scheme": Whole(schemeProperty),
+}
+
+
+union ScaleProperty from Property:
+    """How a field's values become positions, sizes, or colors."""
+    data SType(x: AnyScale)
+    data SAlign(x: float)
+    data SBase(x: float)
+    data SBins(x: float[])
+    data SClamp(x: bool)
+    data SConstant(x: float)
+    data SDomain(x: DomainLimits)
+    data SDomainMid(x: float)
+    data SDomainOpt(x: ScaleDomain)
+    data SExponent(x: float)
+    data SInterpolate(x: CInterpolate)
+    data SNice(x: ScaleNice)
+    data SPadding(x: float)
+    data SPaddingInner(x: float)
+    data SPaddingOuter(x: float)
+    data SRange(x: ScaleRange)
+    data SReverse(x: bool)
+    data SRound(x: bool)
+    data SScheme(name: str, extent: float[])
+    data SZero(x: bool)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "S", _SCALE_PROPERTY)
+
+
+case def _scheme:
+    type(name: str, *extent: float) -> T.Any
+    case(name, n) = fd{"name": name, "count": n}
+    case(name, low, high) = fd{"name": name, "extent": [low, high]}
+    case(name, n, low, high) = fd{"name": name, "count": n, "extent": [low, high]}
+    case(name, *_) = name
+
+
+def categoricalDomainMap(colors: (str; Color)[]) -> ScaleProperty[] =
+    """
+    categoricalDomainMap :: [(Text, Color)] -> [ScaleProperty]
+    -- a scale that gives each name its color
+    """
+    [
+        SDomain(DStrings([name for name, _ in colors])),
+        SRange(RStrings([color for _, color in colors])),
+    ]
+
+
+def domainRangeMap(low: (float; Color), high: (float; Color)) -> ScaleProperty[] =
+    """
+    domainRangeMap :: (Double, Color) -> (Double, Color) -> [ScaleProperty]
+    -- a scale from one color to another
+    """
+    [SDomain(DNumbers([low[0], high[0]])), SRange(RStrings([low[1], high[1]]))]
+
+
+union SortProperty from Property:
+    """What order things are in."""
+    data Ascending()
+    data Descending()
+    data CustomSort(x: DataValues)
+    data ByRepeatOp(arrangement: Arrangement, op: Operation)
+    data ByFieldOp(field: FieldName, op: Operation)
+    data ByChannel(x: Channel)
+    with:
+        case def __pairs__:
+            case(Ascending()) = [("order", "ascending")]
+            case(Descending()) = [("order", "descending")]
+            case(ByChannel(channel)) = [("encoding", channel)]
+            case(ByFieldOp(field, op)) = [("field", field), ("op", op)]
+            case(ByRepeatOp(which, op)) = [("field", repeated(which)), ("op", op)]
+            case(CustomSort(_)) = []
+
+
+case def sortPropertySpec:
+    """The JSON of an order."""
+    type(options: SortProperty[]) -> T.Any
+    case(()) = None
+    case([Ascending()]) = "ascending"
+    case([Descending()]) = "descending"
+    case([CustomSort(values)]) = values
+    case(options) = properties(options)
+
+
+def _conditional(test: BooleanOp, axis: ConditionalAxisProperty) -> Pair[]:
+    """An option of an axis that's different for some of its ticks."""
+    option = globals()[type(axis).__name__[1:]]
+    [(name, matching)], [(_, other)] = [option(x).__pairs__() for x in axis]
+    return [(name, fd{"condition": fd{"test": test, "value": matching}, "value": other})]
+
+
+_AXIS_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "DataCondition": Whole(_conditional),
+    "LabelNoBound": ("labelBound", False),
+    "LabelBound": ("labelBound", True),
+    "LabelBoundValue": "labelBound",
+    "LabelNoFlush": ("labelFlush", False),
+    "LabelFlush": ("labelFlush", True),
+    "LabelFlushValue": "labelFlush",
+    "TranslateOffset": "translate",
+    "Dates": ("values", eachProperties),
+}
+
+
+union AxisProperty from Property:
+    """What an axis looks like."""
+    data AxAria(x: bool)
+    data AxAriaDescription(x: str)
+    data AxBandPosition(x: float)
+    data AxDataCondition(test: BooleanOp, axis: ConditionalAxisProperty)
+    data AxDomain(x: bool)
+    data AxDomainCap(x: StrokeCap)
+    data AxDomainColor(x: Color)
+    data AxDomainDash(x: DashStyle)
+    data AxDomainDashOffset(x: DashOffset)
+    data AxDomainOpacity(x: Opacity)
+    data AxDomainWidth(x: float)
+    data AxFormat(x: str)
+    data AxFormatAsNum()
+    data AxFormatAsTemporal()
+    data AxFormatAsCustom(x: str)
+    data AxGrid(x: bool)
+    data AxGridCap(x: StrokeCap)
+    data AxGridColor(x: Color)
+    data AxGridDash(x: DashStyle)
+    data AxGridDashOffset(x: DashOffset)
+    data AxGridOpacity(x: Opacity)
+    data AxGridWidth(x: float)
+    data AxLabels(x: bool)
+    data AxLabelAlign(x: HAlign)
+    data AxLabelAngle(x: Angle)
+    data AxLabelBaseline(x: VAlign)
+    data AxLabelNoBound()
+    data AxLabelBound()
+    data AxLabelBoundValue(x: float)
+    data AxLabelColor(x: Color)
+    data AxLabelExpr(x: VegaExpr)
+    data AxLabelNoFlush()
+    data AxLabelFlush()
+    data AxLabelFlushValue(x: float)
+    data AxLabelFlushOffset(x: float)
+    data AxLabelFont(x: str)
+    data AxLabelFontSize(x: float)
+    data AxLabelFontStyle(x: str)
+    data AxLabelFontWeight(x: FontWeight)
+    data AxLabelLimit(x: float)
+    data AxLabelLineHeight(x: float)
+    data AxLabelOffset(x: float)
+    data AxLabelOpacity(x: Opacity)
+    data AxLabelOverlap(x: OverlapStrategy)
+    data AxLabelPadding(x: float)
+    data AxLabelSeparation(x: float)
+    data AxMaxExtent(x: float)
+    data AxMinExtent(x: float)
+    data AxOffset(x: float)
+    data AxOrient(x: Side)
+    data AxPosition(x: float)
+    data AxStyle(x: StyleLabel[])
+    data AxTicks(x: bool)
+    data AxTickBand(x: BandAlign)
+    data AxTickCap(x: StrokeCap)
+    data AxTickColor(x: Color)
+    data AxTickCount(x: int)
+    data AxTickCountTime(x: ScaleNice)
+    data AxTickDash(x: DashStyle)
+    data AxTickDashOffset(x: DashOffset)
+    data AxTickExtra(x: bool)
+    data AxTickMinStep(x: float)
+    data AxTickOffset(x: float)
+    data AxTickOpacity(x: Opacity)
+    data AxTickRound(x: bool)
+    data AxTickSize(x: float)
+    data AxTickWidth(x: float)
+    data AxTitle(x: str)
+    data AxNoTitle()
+    data AxTitleAlign(x: HAlign)
+    data AxTitleAnchor(x: APosition)
+    data AxTitleAngle(x: Angle)
+    data AxTitleBaseline(x: VAlign)
+    data AxTitleColor(x: Color)
+    data AxTitleFont(x: str)
+    data AxTitleFontSize(x: float)
+    data AxTitleFontStyle(x: str)
+    data AxTitleFontWeight(x: FontWeight)
+    data AxTitleLimit(x: float)
+    data AxTitleLineHeight(x: float)
+    data AxTitleOpacity(x: Opacity)
+    data AxTitlePadding(x: float)
+    data AxTitleX(x: float)
+    data AxTitleY(x: float)
+    data AxTranslateOffset(x: float)
+    data AxValues(x: DataValues)
+    data AxDates(x: AnyDateTime[][])
+    data AxZIndex(x: ZIndex)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Ax", _AXIS_PROPERTY)
+
+
+union ConditionalAxisProperty:
+    """An option of an axis where a test succeeds, and where it doesn't."""
+    data CAxGridColor(x: Color, otherwise: Color)
+    data CAxGridDash(x: DashStyle, otherwise: DashStyle)
+    data CAxGridDashOffset(x: DashOffset, otherwise: DashOffset)
+    data CAxGridOpacity(x: Opacity, otherwise: Opacity)
+    data CAxGridWidth(x: float, otherwise: float)
+    data CAxLabelAlign(x: HAlign, otherwise: HAlign)
+    data CAxLabelBaseline(x: VAlign, otherwise: VAlign)
+    data CAxLabelColor(x: Color, otherwise: Color)
+    data CAxLabelFont(x: str, otherwise: str)
+    data CAxLabelFontSize(x: float, otherwise: float)
+    data CAxLabelFontStyle(x: str, otherwise: str)
+    data CAxLabelFontWeight(x: FontWeight, otherwise: FontWeight)
+    data CAxLabelOffset(x: float, otherwise: float)
+    data CAxLabelOpacity(x: Opacity, otherwise: Opacity)
+    data CAxLabelPadding(x: float, otherwise: float)
+    data CAxTickColor(x: str, otherwise: str)
+    data CAxTickDash(x: DashStyle, otherwise: DashStyle)
+    data CAxTickDashOffset(x: DashOffset, otherwise: DashOffset)
+    data CAxTickOpacity(x: Opacity, otherwise: Opacity)
+    data CAxTickSize(x: float, otherwise: float)
+    data CAxTickWidth(x: float, otherwise: float)
+
+
+# Conditions and filters:
+
+
+union BooleanOp:
+    """A condition."""
+    data Expr(x: VegaExpr)
+    data FilterOp(x: Filter)
+    data FilterOpTrans(channel: MarkChannel, filter: Filter)
+    data Selection(x: SelectionLabel)
+    data SelectionName(x: SelectionLabel)
+    data And(x: BooleanOp, y: BooleanOp)
+    data Or(x: BooleanOp, y: BooleanOp)
+    data Not(x: BooleanOp)
+    with:
+        case def __toJSON__:
+            case(Expr(expression)) = toJSON(expression)
+            case(FilterOp(wanted)) = toJSON(wanted)
+            case(FilterOpTrans(channel, wanted)) = _filtered(wanted, pairs([channel]))
+            case(SelectionName(name)) = toJSON(name)
+            case(Selection(name)) = toJSON(fd{"selection": name})
+            case(And(x, y)) = toJSON(fd{"and": [x, y]})
+            case(Or(x, y)) = toJSON(fd{"or": [x, y]})
+            case(Not(x)) = toJSON(fd{"not": x})
+
+
+union Filter:
+    """Which rows of the data are wanted."""
+    data FEqual(field: FieldName, x: DataValue)
+    data FLessThan(field: FieldName, x: DataValue)
+    data FLessThanEq(field: FieldName, x: DataValue)
+    data FGreaterThan(field: FieldName, x: DataValue)
+    data FGreaterThanEq(field: FieldName, x: DataValue)
+    data FExpr(x: VegaExpr)
+    data FCompose(x: BooleanOp)
+    data FSelection(x: SelectionLabel)
+    data FOneOf(field: FieldName, x: DataValues)
+    data FRange(field: FieldName, x: FilterRange)
+    data FValid(x: FieldName)
+    with:
+        def __toJSON__(self) -> Value = _filtered(self, [])
+
+
+case def _filtered:
+    """A filter, with what's done to its field first, such as rounding times."""
+    type(wanted: Filter, changes: Pair[]) -> Value
+    case(FExpr(expression), _) = toJSON(expression)
+    case(FCompose(condition), _) = toJSON(condition)
+    case(FSelection(name), changes) = toJSON(frozendict([*changes, ("selection", name)]))
+    case(FValid(field), changes) =
+        toJSON(frozendict([*changes, ("field", field), ("valid", True)]))
+    case(comparison, changes) = toJSON(frozendict([
+        *changes,
+        ("field", comparison.field),
+        (_COMPARISONS[type(comparison).__name__], comparison.x),
+    ]))
+
+
+_COMPARISONS: T.Mapping[str, str] = fd{
+    "FEqual": "equal",
+    "FLessThan": "lt",
+    "FLessThanEq": "lte",
+    "FGreaterThan": "gt",
+    "FGreaterThanEq": "gte",
+    "FOneOf": "oneOf",
+    "FRange": "range",
+}
+
+
+union FilterRange:
+    """
+    From where to where something has to be. An empty date is for an end that doesn't
+    matter.
+    """
+    data NumberRange(low: float, high: float)
+    data NumberRangeLL(x: float)
+    data NumberRangeUL(x: float)
+    data DateRange(low: AnyDateTime[], high: AnyDateTime[])
+    with:
+        case def __toJSON__:
+            case(NumberRange(low, high)) = toJSON([low, high])
+            case(NumberRangeLL(low)) = toJSON([low, None])
+            case(NumberRangeUL(high)) = toJSON([None, high])
+            case(DateRange(low, high)) = toJSON([orNull(low), orNull(high)])
+
+
+# Everything about the whole view:
+
+
+def encoding(channels: EncodingSpec[]) -> PropertySpec =
+    """
+    encoding :: [EncodingSpec] -> PropertySpec
+    -- what shows which field:
+
+        encoding([
+            *position(X(), [PName("Horsepower"), PmType(Quantitative())]),
+            *position(Y(), [PName("Miles_per_Gallon"), PmType(Quantitative())]),
+            *color([MName("Origin")]),
+        ])
+    """
+    (
+        VLEncoding(),
+        toJSON(frozendict([(channel.name, channel.spec) for channel in channels])),
+    )
+
+
+def transform(steps: TransformSpec[]) -> PropertySpec =
+    """
+    transform :: [TransformSpec] -> PropertySpec
+    -- what's done to the data first, one step after another
+    """
+    (VLTransform(), toJSON([step.spec for step in steps] or None))
+
+
+def configure(settings: ConfigureSpec[]) -> PropertySpec =
+    """
+    configure :: [ConfigureSpec] -> PropertySpec
+    """
+    (
+        VLConfig(),
+        toJSON(frozendict([(setting.name, setting.spec) for setting in settings])),
+    )
+
+
+def resolve(rules: ResolveSpec[]) -> PropertySpec =
+    """
+    resolve :: [ResolveSpec] -> PropertySpec
+    """
+    (VLResolve(), toJSON(frozendict([(rule.name, rule.spec) for rule in rules])))
+
+
+def resolution(rules: Resolve, rest: ResolveSpec[] = ()) -> T.List[ResolveSpec] =
+    """
+    resolution :: Resolve -> BuildResolveSpecs
+
+        resolve(resolution(RScale([(ChY(), Independent())])))
+    """
+    newer(resolveProperty(rules), rest)
+
+
+def autosize(options: AnyAutosize[]) -> PropertySpec =
+    """
+    autosize :: [Autosize] -> PropertySpec
+    """
+    (VLAutosize(), toJSON(properties(options)))
+
+
+def background(color: Color) -> PropertySpec =
+    """
+    background :: Color -> PropertySpec
+    """
+    (VLBackground(), toJSON(fromColor(color)))
+
+
+def viewBackground(options: ViewBackground[]) -> PropertySpec =
+    """
+    viewBackground :: [ViewBackground] -> PropertySpec
+    """
+    (VLViewBackground(), toJSON(properties(options)))
+
+
+def padding(x: AnyPadding) -> PropertySpec =
+    """
+    padding :: Padding -> PropertySpec
+    """
+    (VLPadding(), toJSON(x))
+
+
+def name(text: str) -> PropertySpec =
+    """
+    name :: Text -> PropertySpec
+    """
+    (VLName(), toJSON(text))
+
+
+def description(text: str) -> PropertySpec =
+    """
+    description :: Text -> PropertySpec
+    """
+    (VLDescription(), toJSON(text))
+
+
+def usermetadata(data: T.Mapping[str, T.Any] | Object) -> PropertySpec =
+    """
+    usermetadata :: Object -> PropertySpec
+    -- anything else about the visualization, which Vega-Lite leaves alone
+    """
+    (VLUserMetadata(), toJSON(data))
+
+
+def height(x: float) -> PropertySpec =
+    """
+    height :: Double -> PropertySpec
+    """
+    (VLHeight(), toJSON(x))
+
+
+heightOfContainer: PropertySpec = (VLHeight(), toJSON("container"))
+"""As high as what the visualization is in."""
+
+
+def heightStep(x: float) -> PropertySpec =
+    """
+    heightStep :: Double -> PropertySpec
+    -- the height of each of the y axis' values
+    """
+    (VLHeight(), toJSON(fd{"step": x}))
+
+
+def width(x: float) -> PropertySpec =
+    """
+    width :: Double -> PropertySpec
+    """
+    (VLWidth(), toJSON(x))
+
+
+widthOfContainer: PropertySpec = (VLWidth(), toJSON("container"))
+"""As wide as what the visualization is in."""
+
+
+def widthStep(x: float) -> PropertySpec =
+    """
+    widthStep :: Double -> PropertySpec
+    -- the width of each of the x axis' values
+    """
+    (VLWidth(), toJSON(fd{"step": x}))
+
+
+# Views that are put together:
+
+
+def layer(views: Value[]) -> PropertySpec =
+    """
+    layer :: [VLSpec] -> PropertySpec
+    -- views on top of each other
+    """
+    (VLLayer(), toJSON(views))
+
+
+def hConcat(views: Value[]) -> PropertySpec =
+    """
+    hConcat :: [VLSpec] -> PropertySpec
+    -- views next to each other
+    """
+    (VLHConcat(), toJSON(views))
+
+
+def vConcat(views: Value[]) -> PropertySpec =
+    """
+    vConcat :: [VLSpec] -> PropertySpec
+    -- views below each other
+    """
+    (VLVConcat(), toJSON(views))
+
+
+def vlConcat(views: Value[]) -> PropertySpec =
+    """
+    vlConcat :: [VLSpec] -> PropertySpec
+    -- views in rows of as many columns as columns says
+    """
+    (VLConcat(), toJSON(views))
+
+
+def facet(mappings: FacetMapping[]) -> PropertySpec =
+    """
+    facet :: [FacetMapping] -> PropertySpec
+    -- a view for each value of a field, in rows or columns
+    """
+    (VLFacet(), toJSON(properties(mappings)))
+
+
+def facetFlow(options: FacetChannel[]) -> PropertySpec =
+    """
+    facetFlow :: [FacetChannel] -> PropertySpec
+    -- a view for each value of a field, in as many columns as columns says
+    """
+    (VLFacet(), toJSON(properties(options)))
+
+
+def \repeat(fields: RepeatFields[]) -> PropertySpec =
+    """
+    repeat :: [RepeatFields] -> PropertySpec
+    -- a view for each of some fields, which MRepeat and others refer to
+    """
+    (VLRepeat(), toJSON(properties(fields)))
+
+
+def repeatFlow(fields: FieldName[]) -> PropertySpec =
+    """
+    repeatFlow :: [FieldName] -> PropertySpec
+    """
+    (VLRepeat(), toJSON(fields))
+
+
+def columns(n: int) -> PropertySpec =
+    """
+    columns :: Natural -> PropertySpec
+    """
+    (VLColumns(), toJSON(n))
+
+
+def align(how: CompositionAlignment) -> PropertySpec =
+    """
+    align :: CompositionAlignment -> PropertySpec
+    """
+    (VLAlign(), toJSON(how))
+
+
+def alignRC(rows: CompositionAlignment, columns: CompositionAlignment) -> PropertySpec =
+    """
+    alignRC :: CompositionAlignment -> CompositionAlignment -> PropertySpec
+    """
+    (VLAlign(), toJSON(fd{"row": rows, "column": columns}))
+
+
+def spacing(x: float) -> PropertySpec =
+    """
+    spacing :: Double -> PropertySpec
+    -- how many pixels are between views
+    """
+    (VLSpacing(), toJSON(x))
+
+
+def spacingRC(rows: float, columns: float) -> PropertySpec =
+    """
+    spacingRC :: Double -> Double -> PropertySpec
+    """
+    (VLSpacing(), toJSON(fd{"row": rows, "column": columns}))
+
+
+def center(centered: bool) -> PropertySpec =
+    """
+    center :: Bool -> PropertySpec
+    """
+    (VLCenter(), toJSON(centered))
+
+
+def centerRC(rows: bool, columns: bool) -> PropertySpec =
+    """
+    centerRC :: Bool -> Bool -> PropertySpec
+    """
+    (VLCenter(), toJSON(fd{"row": rows, "column": columns}))
+
+
+def bounds(how: Bounds) -> PropertySpec =
+    """
+    bounds :: Bounds -> PropertySpec
+    """
+    (VLBounds(), toJSON(how))
+
+
+# Channels, for encoding:
+
+
+def _channel(
+    name: str,
+    options: Property[],
+    rest: EncodingSpec[],
+) -> T.List[EncodingSpec] =
+    newer(EncodingSpec(name, properties(options)), rest)
+
+
+def position(
+    where: Position,
+    options: PositionChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    position :: Position -> [PositionChannel] -> BuildEncodingSpecs
+    """
+    _channel(text_of(where), options, rest)
+
+
+def angle(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    angle :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("angle", options, rest)
+
+
+def color(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    color :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("color", options, rest)
+
+
+def fill(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    fill :: [MarkChannel] -> BuildEncodingSpecs
+    -- what's inside of a mark
+    """
+    _channel("fill", options, rest)
+
+
+def fillOpacity(
+    options: MarkChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    fillOpacity :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("fillOpacity", options, rest)
+
+
+def opacity(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    opacity :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("opacity", options, rest)
+
+
+def shape(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    shape :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("shape", options, rest)
+
+
+def size(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    size :: [MarkChannel] -> BuildEncodingSpecs
+    -- a mark's area, a line's width, or a text's size
+    """
+    _channel("size", options, rest)
+
+
+def stroke(options: MarkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    stroke :: [MarkChannel] -> BuildEncodingSpecs
+    -- the line around a mark
+    """
+    _channel("stroke", options, rest)
+
+
+def strokeDash(
+    options: MarkChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    strokeDash :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("strokeDash", options, rest)
+
+
+def strokeOpacity(
+    options: MarkChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    strokeOpacity :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("strokeOpacity", options, rest)
+
+
+def strokeWidth(
+    options: MarkChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    strokeWidth :: [MarkChannel] -> BuildEncodingSpecs
+    """
+    _channel("strokeWidth", options, rest)
+
+
+def text(options: TextChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    text :: [TextChannel] -> BuildEncodingSpecs
+    -- what text marks say
+    """
+    _channel("text", options, rest)
+
+
+def hyperlink(
+    options: HyperlinkChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    hyperlink :: [HyperlinkChannel] -> BuildEncodingSpecs
+    -- where a click on a mark goes
+    """
+    _channel("href", options, rest)
+
+
+def url(options: HyperlinkChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    url :: [HyperlinkChannel] -> BuildEncodingSpecs
+    -- where an image is
+    """
+    _channel("url", options, rest)
+
+
+def ariaDescription(
+    options: AriaDescriptionChannel[],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    ariaDescription :: [AriaDescriptionChannel] -> BuildEncodingSpecs
+    """
+    _channel("description", options, rest)
+
+
+def order(options: OrderChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    order :: [OrderChannel] -> BuildEncodingSpecs
+    """
+    _channel("order", options, rest)
+
+
+def detail(options: DetailChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    detail :: [DetailChannel] -> BuildEncodingSpecs
+    -- groups marks without changing what they look like
+    """
+    _channel("detail", options, rest)
+
+
+def row(options: FacetChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    row :: [FacetChannel] -> BuildEncodingSpecs
+    -- a row of views for each value
+    """
+    _channel("row", options, rest)
+
+
+def column(options: FacetChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    column :: [FacetChannel] -> BuildEncodingSpecs
+    -- a column of views for each value
+    """
+    _channel("column", options, rest)
+
+
+def tooltip(options: TextChannel[], rest: EncodingSpec[] = ()) -> T.List[EncodingSpec] =
+    """
+    tooltip :: [TextChannel] -> BuildEncodingSpecs
+    -- what's shown when the pointer is at a mark (nothing, for an empty list)
+    """
+    newer(EncodingSpec("tooltip", orNull(options)), rest)
+
+
+def tooltips(
+    fields: TextChannel[][],
+    rest: EncodingSpec[] = (),
+) -> T.List[EncodingSpec] =
+    """
+    tooltips :: [[TextChannel]] -> BuildEncodingSpecs
+    -- a tooltip with several fields
+    """
+    newer(EncodingSpec("tooltip", eachProperties(fields)), rest)
+
+
+# Transformations, for transform:
+
+
+def _step(rest: TransformSpec[], *fields: Pair) -> T.List[TransformSpec] =
+    newer(TransformSpec(frozendict(fields)), rest)
+
+
+def \filter(which: Filter, rest: TransformSpec[] = ()) -> T.List[TransformSpec] =
+    """
+    filter :: Filter -> BuildTransformSpecs
+    -- only the rows that are wanted
+    """
+    _step(rest, ("filter", which))
+
+
+def calculateAs(
+    expression: VegaExpr,
+    name: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    calculateAs :: VegaExpr -> FieldName -> BuildTransformSpecs
+    -- a new field, as in calculateAs("datum.sex == 2 ? 'F' : 'M'", "gender")
+    """
+    _step(rest, ("calculate", expression), ("as", name))
+
+
+case def opAs:
+    """
+    opAs :: Operation -> FieldName -> FieldName -> VLSpec
+    -- for aggregate: an operation, the field it's for, and what to call the result
+    """
+    type(op: Operation, field: FieldName, name: FieldName) -> Value
+    case(Count(), _, name) = toJSON(fd{"op": Count(), "as": name})
+    case(op, field, name) = toJSON(fd{"op": op, "field": field, "as": name})
+
+
+def aggregate(
+    ops: Value[],
+    groups: FieldName[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    aggregate :: [VLSpec] -> [FieldName] -> BuildTransformSpecs
+    -- one row for each group
+
+        aggregate([opAs(Sum(), "people", "sum")], ["age"])
+    """
+    _step(rest, ("aggregate", ops), ("groupby", groups))
+
+
+def joinAggregate(
+    ops: Value[],
+    options: WindowProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    joinAggregate :: [VLSpec] -> [WindowProperty] -> BuildTransformSpecs
+    -- like aggregate, but with the results in new fields of every row
+    """
+    _step(rest, ("joinaggregate", ops), *pairs(options))
+
+
+def window(
+    fields: (Window[]; FieldName)[],
+    options: WindowProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    window :: [([Window], FieldName)] -> [WindowProperty] -> BuildTransformSpecs
+    -- new fields that are calculated from the rows before and after each
+
+        window([([WAggregateOp(Sum()), WField("cost")], "total")], [WFrame(nothing, Just(0))])
+    """
+    _step(
+        rest,
+        ("window", [frozendict([("as", name), *pairs(what)]) for what, name in fields]),
+        *pairs(options),
+    )
+
+
+def stack(
+    field: FieldName,
+    groups: FieldName[],
+    start: FieldName,
+    end: FieldName,
+    options: StackProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    stack :: FieldName -> [FieldName] -> FieldName -> FieldName -> [StackProperty] -> BuildTransformSpecs
+    -- where each row starts and ends if a field's values are put on top of each other
+    """
+    _step(
+        rest,
+        ("stack", field),
+        ("groupby", groups),
+        ("as", [start, end]),
+        *pairs(options),
+    )
+
+
+def sample(n: int, rest: TransformSpec[] = ()) -> T.List[TransformSpec] =
+    """
+    sample :: Int -> BuildTransformSpecs
+    -- no more than that many rows, chosen by chance
+    """
+    _step(rest, ("sample", n))
+
+
+_DENSITY_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "MaxSteps": "maxsteps",
+    "MinSteps": "minsteps",
+}
+
+
+union DensityProperty from Property:
+    """How a density is estimated."""
+    data DnAs(x: FieldName, y: FieldName)
+    data DnBandwidth(x: float)
+    data DnCounts(x: bool)
+    data DnCumulative(x: bool)
+    data DnExtent(low: float, high: float)
+    data DnGroupBy(x: FieldName[])
+    data DnMaxSteps(x: int)
+    data DnMinSteps(x: int)
+    data DnSteps(x: int)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Dn", _DENSITY_PROPERTY)
+
+
+def density(
+    field: FieldName,
+    options: DensityProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    density :: FieldName -> [DensityProperty] -> BuildTransformSpecs
+    -- how likely values are, by a kernel density estimate
+    """
+    _step(rest, ("density", field), *pairs(options))
+
+
+union LoessProperty from Property:
+    """How points are smoothed."""
+    data LsAs(x: FieldName, y: FieldName)
+    data LsBandwidth(x: float)
+    data LsGroupBy(x: FieldName[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Ls", COMMON)
+
+
+def loess(
+    field: FieldName,
+    on: FieldName,
+    options: LoessProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    loess :: FieldName -> FieldName -> [LoessProperty] -> BuildTransformSpecs
+    -- a smooth curve through points, by a locally estimated regression
+    """
+    _step(rest, ("loess", field), ("on", on), *pairs(options))
+
+
+union RegressionMethod from Label:
+    """The kind of curve that's fit to points."""
+    data RgLinear()
+    data RgLog()
+    data RgExp()
+    data RgPow()
+    data RgQuad()
+    data RgPoly()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Rg")
+
+
+union RegressionProperty from Property:
+    """How a curve is fit to points."""
+    data RgAs(x: FieldName, y: FieldName)
+    data RgExtent(low: float, high: float)
+    data RgGroupBy(x: FieldName[])
+    data RgMethod(x: RegressionMethod)
+    data RgOrder(x: int)
+    data RgParams(x: bool)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Rg", COMMON)
+
+
+def regression(
+    field: FieldName,
+    on: FieldName,
+    options: RegressionProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    regression :: FieldName -> FieldName -> [RegressionProperty] -> BuildTransformSpecs
+    -- a curve that fits points
+    """
+    _step(rest, ("regression", field), ("on", on), *pairs(options))
+
+
+union QuantileProperty from Property:
+    """Which quantiles are wanted."""
+    data QtAs(x: FieldName, y: FieldName)
+    data QtGroupBy(x: FieldName[])
+    data QtProbs(x: float[])
+    data QtStep(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Qt", COMMON)
+
+
+def quantile(
+    field: FieldName,
+    options: QuantileProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    quantile :: FieldName -> [QuantileProperty] -> BuildTransformSpecs
+    """
+    _step(rest, ("quantile", field), *pairs(options))
+
+
+def binAs(
+    options: BinProperty[],
+    field: FieldName,
+    name: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    binAs :: [BinProperty] -> FieldName -> FieldName -> BuildTransformSpecs
+    """
+    _step(rest, ("bin", orTrue(options)), ("field", field), ("as", name))
+
+
+def timeUnitAs(
+    unit: TimeUnit,
+    field: FieldName,
+    name: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    timeUnitAs :: TimeUnit -> FieldName -> FieldName -> BuildTransformSpecs
+    -- a new field with a time that's rounded, as in timeUnitAs(TU(Year()), "date", "year")
+    """
+    _step(rest, ("timeUnit", unit), ("field", field), ("as", name))
+
+
+def \flatten(fields: FieldName[], rest: TransformSpec[] = ()) -> T.List[TransformSpec] =
+    """
+    flatten :: [FieldName] -> BuildTransformSpecs
+    -- a row for each element of fields that hold lists
+    """
+    _step(rest, ("flatten", fields))
+
+
+def flattenAs(
+    fields: FieldName[],
+    names: FieldName[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    flattenAs :: [FieldName] -> [FieldName] -> BuildTransformSpecs
+    """
+    _step(rest, ("flatten", fields), ("as", names))
+
+
+def fold(fields: FieldName[], rest: TransformSpec[] = ()) -> T.List[TransformSpec] =
+    """
+    fold :: [FieldName] -> BuildTransformSpecs
+    -- a row for each of several fields, with its name in "key" and its value in "value"
+    """
+    _step(rest, ("fold", fields))
+
+
+def foldAs(
+    fields: FieldName[],
+    key: FieldName,
+    value: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    foldAs :: [FieldName] -> FieldName -> FieldName -> BuildTransformSpecs
+    """
+    _step(rest, ("fold", fields), ("as", [key, value]))
+
+
+union PivotProperty from Property:
+    """How rows become fields."""
+    data PiGroupBy(x: FieldName[])
+    data PiLimit(x: int)
+    data PiOp(x: Operation)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Pi", COMMON)
+
+
+def pivot(
+    field: FieldName,
+    value: FieldName,
+    options: PivotProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    pivot :: FieldName -> FieldName -> [PivotProperty] -> BuildTransformSpecs
+    -- the opposite of fold: a field for each value of a field
+    """
+    _step(rest, ("pivot", field), ("value", value), *pairs(options))
+
+
+def impute(
+    field: FieldName,
+    key: FieldName,
+    options: ImputeProperty[],
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    impute :: FieldName -> FieldName -> [ImputeProperty] -> BuildTransformSpecs
+    -- fills in missing values of a field, of which there should be one for each key
+    """
+    _step(rest, ("impute", field), ("key", key), *pairs(options))
+
+
+union LookupFields:
+    """
+    Which fields are taken from other data: some of them, with other names if they're
+    in pairs, or LuAs, all of them as one object. Those with a default have it where
+    there's nothing to find.
+    """
+    data LuFields(x: FieldName[])
+    data LuFieldAs(x: (FieldName; FieldName)[])
+    data LuAs(x: FieldName)
+    data LuFieldsWithDefault(fields: FieldName[], default: str)
+    data LuFieldsAsWithDefault(fields: (FieldName; FieldName)[], default: str)
+    data LuAsWithDefault(name: FieldName, default: str)
+
+
+case def _looked_up:
+    """The fields to take, what to call them, and their default."""
+    type(fields: LookupFields) -> (T.Any; T.Any; T.Any)
+    case(LuFields(names)) = (names, None, None)
+    case(LuFieldAs(names)) = ([x for x, _ in names], [y for _, y in names], None)
+    case(LuAs(name)) = (None, name, None)
+    case(LuFieldsWithDefault(names, default)) = (names, None, default)
+    case(LuFieldsAsWithDefault(names, default)) = (
+        [x for x, _ in names], [y for _, y in names], default
+    )
+    case(LuAsWithDefault(name, default)) = (None, name, default)
+
+
+def lookup(
+    key: FieldName,
+    data: Data,
+    other: FieldName,
+    fields: LookupFields,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec]:
+    """
+    lookup :: FieldName -> Data -> FieldName -> LookupFields -> BuildTransformSpecs
+    -- adds fields of other data, from the row whose other field is the same as
+    --  the key
+    """
+    names, called, default = _looked_up(fields)
+    return _step(
+        rest,
+        ("lookup", key),
+        ("from", frozendict([
+            ("data", data[1]), ("key", other), *_given("fields", names)
+        ])),
+        *_given("as", called),
+        *_given("default", default),
+    )
+
+
+def _given(name: str, x: T.Any) -> Pair[] = [] if x is None else [(name, x)]
+
+
+def lookupAs(
+    key: FieldName,
+    data: Data,
+    other: FieldName,
+    name: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    lookupAs :: FieldName -> Data -> FieldName -> FieldName -> BuildTransformSpecs
+    """
+    lookup(key, data, other, LuAs(name), rest)
+
+
+def lookupSelection(
+    key: FieldName,
+    selection: SelectionLabel,
+    other: FieldName,
+    rest: TransformSpec[] = (),
+) -> T.List[TransformSpec] =
+    """
+    lookupSelection :: FieldName -> SelectionLabel -> FieldName -> BuildTransformSpecs
+    -- the same, with the row that's selected
+    """
+    _step(rest, ("lookup", key), ("from", fd{"selection": selection, "key": other}))

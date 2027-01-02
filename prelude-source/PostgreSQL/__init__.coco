@@ -1,0 +1,4 @@
+"""
+PostgreSQL: the binary format of PostgreSQL's values (the postgresql-binary
+package), which Hasql is made from. Database.PostgreSQL has clients.
+"""

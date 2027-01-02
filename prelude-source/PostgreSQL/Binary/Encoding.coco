@@ -1,0 +1,598 @@
+"""
+PostgreSQL.Binary.Encoding: values as the bytes that PostgreSQL has for them.
+An Encoding is its bytes.
+
+    array(23, dimensionArray(int4_int32 ..> encodingArray, [1, 2, 3]))
+
+Times are in microseconds since 2000, as every server has them nowadays; the
+functions that end in _float are for ones that were built without integers
+for times, before PostgreSQL 10.
+"""
+
+import builtins as _builtins
+import struct as _struct
+import typing as T
+
+from prelude.Data.Aeson.Types import Value
+from prelude.Data.Aeson import encode as \encode
+from prelude.Data.IP import IPv4, AddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone, timeOfDayToTime
+from prelude.Data.UUID import UUID, toByteString
+from prelude.base.foldable import toList
+from prelude.base.types import Maybe, maybe
+from prelude.PostgreSQL.Binary.Range import (
+    AnyRange,
+    Bound,
+    Empty,
+    Excl,
+    Incl,
+    Inf,
+    Multirange,
+    Range,
+)
+
+
+type Encoding = bytes
+
+_INT2 = _struct.Struct(">h")
+_WORD2 = _struct.Struct(">H")
+_INT4 = _struct.Struct(">i")
+_WORD4 = _struct.Struct(">I")
+_INT8 = _struct.Struct(">q")
+_WORD8 = _struct.Struct(">Q")
+_FLOAT4 = _struct.Struct(">f")
+_FLOAT8 = _struct.Struct(">d")
+
+#: 2000-01-01, which PostgreSQL counts from, as a modified Julian day
+EPOCH = 51544
+_MICROS_OF_DAY = 86400 * 10**6
+
+
+def encodingBytes(encoding: Encoding) -> bytes =
+    """
+    encodingBytes :: Encoding -> ByteString
+    """
+    encoding
+
+
+def _packed(form: _struct.Struct, name: str) -> T.Any -> Encoding:
+    """What packs numbers of one size, saying which don't fit."""
+
+    def pack(n: T.Any) -> Encoding:
+        try:
+            return form.pack(n)
+        except _struct.error as err:
+            raise OverflowError(f"{n!r} isn't an {name}") from err
+
+    return pack
+
+
+#: int2_int16 :: Int16 -> Encoding
+int2_int16: int -> Encoding = _packed(_INT2, "int2")
+#: int2_word16 :: Word16 -> Encoding
+int2_word16: int -> Encoding = _packed(_WORD2, "int2")
+#: int4_int32 :: Int32 -> Encoding
+int4_int32: int -> Encoding = _packed(_INT4, "int4")
+#: int4_word32 :: Word32 -> Encoding
+int4_word32: int -> Encoding = _packed(_WORD4, "int4")
+#: int8_int64 :: Int64 -> Encoding
+int8_int64: int -> Encoding = _packed(_INT8, "int8")
+#: int8_word64 :: Word64 -> Encoding
+int8_word64: int -> Encoding = _packed(_WORD8, "int8")
+#: float4 :: Float -> Encoding
+float4: float -> Encoding = _FLOAT4.pack
+#: float8 :: Double -> Encoding
+float8: float -> Encoding = _FLOAT8.pack
+
+
+def \bool(x: _builtins.bool) -> Encoding =
+    """
+    bool :: Bool -> Encoding
+    """
+    b"\1" if x else b"\0"
+
+
+def numeric(x: Scientific) -> Encoding =
+    """
+    numeric :: Scientific -> Encoding
+    -- digits of 10000, and how many of them are before the point
+    """
+    _struct.pack(
+        f">HhHH{len(digits)}H",
+        len(digits),
+        len(digits) + power // 4 - 1,
+        0x4000 if x.coefficient < 0 else 0,
+        max(0, -power),
+        *digits,
+    ) where:
+        extra = x.base10Exponent % 4
+        power = x.base10Exponent - extra
+        digits = [*unfold(
+            n => (n % 10000, n // 10000) if n else None, abs(x.coefficient) * 10**extra
+        )][::-1]
+
+
+def uuid(x: UUID) -> Encoding =
+    """
+    uuid :: UUID -> Encoding
+    """
+    toByteString(x)
+
+
+def inet(x: AddrRange[T.Any]) -> Encoding =
+    """
+    inet :: IPRange -> Encoding
+    """
+    bytes([2 if is_v4 else 3, x.mlen, 0, size]) + x.addr.word.to_bytes(
+        size, "big"
+    ) where:
+        is_v4 = x.addr `isinstance` IPv4
+        size = 4 if is_v4 else 16
+
+
+def macaddr(x: int[]) -> Encoding =
+    """
+    macaddr :: (Word8, Word8, Word8, Word8, Word8, Word8) -> Encoding
+    """
+    bytes(x)
+
+
+def char_utf8(x: str) -> Encoding =
+    """
+    char_utf8 :: Char -> Encoding
+    """
+    x.encode()
+
+
+def text_strict(x: str) -> Encoding =
+    """
+    text_strict :: Text -> Encoding
+    """
+    x.encode()
+
+
+#: text_lazy :: L.Text -> Encoding
+text_lazy = text_strict
+
+
+def bytea_strict(x: bytes) -> Encoding =
+    """
+    bytea_strict :: ByteString -> Encoding
+    """
+    bytes(x)
+
+
+#: bytea_lazy :: L.ByteString -> Encoding
+bytea_lazy = bytea_strict
+
+
+# Times:
+
+
+def date(x: Day) -> Encoding =
+    """
+    date :: Day -> Encoding
+    """
+    int4_int32(x.toModifiedJulianDay - EPOCH)
+
+
+def _tod_micros(x: TimeOfDay) -> int = timeOfDayToTime(x).picoseconds // 10**6
+
+
+def _local_micros(x: LocalTime) -> int = (
+    (x.localDay.toModifiedJulianDay - EPOCH) * _MICROS_OF_DAY
+    + _tod_micros(x.localTimeOfDay)
+)
+
+
+def _utc_micros(x: UTCTime) -> int = (
+    (x.utctDay.toModifiedJulianDay - EPOCH) * _MICROS_OF_DAY
+    + x.utctDayTime.picoseconds // 10**6
+)
+
+
+def _interval_rest(x: DiffTime) -> (int; bytes) =
+    """An interval's microseconds that don't make a day, and its days and months, which have 31."""
+    (micros, int4_int32(days % 31) + int4_int32(days // 31)) where:
+        days, micros = divmod(x.picoseconds // 10**6, _MICROS_OF_DAY)
+
+
+def _zone(zone: TimeZone) -> Encoding = int4_int32(-60 * zone.timeZoneMinutes)
+
+
+def _seconds(micros: int) -> Encoding = float8(micros / 10**6)
+
+
+def time_int(x: TimeOfDay) -> Encoding =
+    """
+    time_int :: TimeOfDay -> Encoding
+    """
+    int8_int64(_tod_micros(x))
+
+
+def time_float(x: TimeOfDay) -> Encoding =
+    """
+    time_float :: TimeOfDay -> Encoding
+    """
+    _seconds(_tod_micros(x))
+
+
+def timetz_int(x: (TimeOfDay; TimeZone)) -> Encoding =
+    """
+    timetz_int :: (TimeOfDay, TimeZone) -> Encoding
+    """
+    time_int(x[0]) + _zone(x[1])
+
+
+def timetz_float(x: (TimeOfDay; TimeZone)) -> Encoding =
+    """
+    timetz_float :: (TimeOfDay, TimeZone) -> Encoding
+    """
+    time_float(x[0]) + _zone(x[1])
+
+
+def timestamp_int(x: LocalTime) -> Encoding =
+    """
+    timestamp_int :: LocalTime -> Encoding
+    """
+    int8_int64(_local_micros(x))
+
+
+def timestamp_float(x: LocalTime) -> Encoding =
+    """
+    timestamp_float :: LocalTime -> Encoding
+    """
+    _seconds(_local_micros(x))
+
+
+def timestamptz_int(x: UTCTime) -> Encoding =
+    """
+    timestamptz_int :: UTCTime -> Encoding
+    """
+    int8_int64(_utc_micros(x))
+
+
+def timestamptz_float(x: UTCTime) -> Encoding =
+    """
+    timestamptz_float :: UTCTime -> Encoding
+    """
+    _seconds(_utc_micros(x))
+
+
+def interval_int(x: DiffTime) -> Encoding =
+    """
+    interval_int :: DiffTime -> Encoding
+    """
+    int8_int64(micros) + rest where:
+        micros, rest = _interval_rest(x)
+
+
+def interval_float(x: DiffTime) -> Encoding =
+    """
+    interval_float :: DiffTime -> Encoding
+    """
+    _seconds(micros) + rest where:
+        micros, rest = _interval_rest(x)
+
+
+# JSON:
+
+
+def json_bytes(x: bytes) -> Encoding =
+    """
+    json_bytes :: ByteString -> Encoding
+    """
+    bytes(x)
+
+
+def json_ast(x: Value) -> Encoding =
+    """
+    json_ast :: Value -> Encoding
+    """
+    encode(x)
+
+
+def jsonb_bytes(x: bytes) -> Encoding =
+    """
+    jsonb_bytes :: ByteString -> Encoding
+    """
+    b"\1" + x
+
+
+def jsonb_ast(x: Value) -> Encoding =
+    """
+    jsonb_ast :: Value -> Encoding
+    """
+    jsonb_bytes(encode(x))
+
+
+#: json_bytes_lazy, jsonb_bytes_lazy :: L.ByteString -> Encoding
+json_bytes_lazy = json_bytes
+jsonb_bytes_lazy = jsonb_bytes
+
+
+# What holds other values:
+
+
+def sized(x: bytes?) -> bytes =
+    """A value with its length first, or NULL."""
+    b"\xff\xff\xff\xff" if x is None else _INT4.pack(len(x)) + x
+
+
+data Array(dimensions: T.Tuple[int, ...], hasNull: _builtins.bool, elements: bytes):
+    """
+    data Array
+    -- an array, or something in one, without the type of its elements
+    """
+
+
+#: nullArray :: Array
+nullArray: Array = Array((), True, sized(None))
+
+
+def encodingArray(x: Encoding) -> Array =
+    """
+    encodingArray :: Encoding -> Array
+    """
+    Array((), False, sized(x))
+
+
+def dimensionArray[A](func: A -> Array, xs: A$[]) -> Array:
+    """
+    dimensionArray :: (forall b. (b -> a -> b) -> b -> c -> b) -> (a -> Array) -> c -> Array
+    -- an array of what func makes, which can be arrays too, if each has the
+    --  same size. Anything Foldable will do, without saying how to fold it
+    """
+    inner = [func(x) for x in toList(xs)]
+    if len(fs{x.dimensions for x in inner}) > 1:
+        raise ValueError("an array's rows have to have the same length")
+    return Array(
+        (len(inner), *(inner[0].dimensions if inner else ())),
+        any(x.hasNull for x in inner),
+        b"".join(x.elements for x in inner),
+    )
+
+
+def array(oid: int, x: Array) -> Encoding =
+    """
+    array :: Word32 -> Array -> Encoding
+    -- oid is the type of the elements
+    """
+    b"".join([
+        _struct.pack(">iiI", len(x.dimensions), x.hasNull, oid),
+        *(_struct.pack(">ii", size, 1) for size in x.dimensions),
+        x.elements,
+    ])
+
+
+def array_foldable[A](oid: int, func: A -> Encoding?, xs: A$[]) -> Encoding =
+    """
+    array_foldable :: Foldable foldable => Word32 -> (element -> Maybe Encoding) -> foldable element -> Encoding
+    -- an element is NULL where func gives None
+    """
+    array(oid, dimensionArray(x => _element(func(x)), xs))
+
+
+def _element(x: Encoding?) -> Array = nullArray if x is None else encodingArray(x)
+
+
+def array_vector[A](oid: int, func: A -> Encoding, xs: A$[]) -> Encoding =
+    """
+    array_vector :: Word32 -> (element -> Encoding) -> Vector element -> Encoding
+    """
+    array_foldable(oid, func, xs)
+
+
+def nullableArray_vector[A](oid: int, func: A -> Encoding, xs: Maybe[A]$[]) -> Encoding =
+    """
+    nullableArray_vector :: Word32 -> (element -> Encoding) -> Vector (Maybe element) -> Encoding
+    """
+    array_foldable(oid, x => maybe(None, func, x), xs)
+
+
+def hStore_foldable(pairs: (str; Maybe[str])$[]) -> Encoding =
+    """
+    hStore_foldable :: Foldable foldable => foldable (Text, Maybe Text) -> Encoding
+    """
+    b"".join([
+        int4_int32(len(items)),
+        *(
+            sized(key.encode()) + sized(maybe(None, .encode(), value))
+            for key, value in items
+        ),
+    ]) where:
+        items = [*pairs]
+
+
+def hStore_map(pairs: T.Mapping[str, Maybe[str]]) -> Encoding =
+    """
+    hStore_map :: Map Text (Maybe Text) -> Encoding
+    """
+    hStore_foldable(pairs.items())
+
+
+#: hStore_hashMap :: HashMap Text (Maybe Text) -> Encoding
+hStore_hashMap = hStore_map
+
+
+data Composite(size: int, fields: bytes):
+    """
+    data Composite
+    -- a row's fields, which <> puts together
+    """
+
+    def __mappend__(self, other: Composite) -> Composite =
+        Composite(self.size + other.size, self.fields + other.fields)
+
+    @staticmethod
+    def __mempty__() -> Composite = Composite(0, b"")
+
+
+def field(oid: int, x: Encoding) -> Composite =
+    """
+    field :: Word32 -> Encoding -> Composite
+    """
+    Composite(1, _WORD4.pack(oid) + sized(x))
+
+
+def nullField(oid: int) -> Composite =
+    """
+    nullField :: Word32 -> Composite
+    """
+    Composite(1, _WORD4.pack(oid) + sized(None))
+
+
+def composite(x: Composite) -> Encoding =
+    """
+    composite :: Composite -> Encoding
+    """
+    int4_int32(x.size) + x.fields
+
+
+# Ranges:
+
+
+case def _bound[A]:
+    """A bound, and its flags, of those for a value that's in the range, and for no end."""
+    type(
+        func: A -> Encoding,
+        bound: Bound[A],
+        included: int,
+        infinite: int,
+    ) -> (int; bytes)
+    case(_, Inf(), _, infinite) = (infinite, b"")
+    case(func, Incl(x), included, _) = (included, sized(func(x)))
+    case(func, Excl(x), _, _) = (0, sized(func(x)))
+
+
+case def range_[A]:
+    """
+    range :: (a -> Encoding) -> Range a -> Encoding
+    """
+    type(func: A -> Encoding, x: AnyRange[A]) -> Encoding
+    case(_, Empty()) = b"\1"
+    case(func, Range(lower, upper)) =
+        flags, left = _bound(func, lower, 2, 8)
+        more_flags, right = _bound(func, upper, 4, 16)
+        bytes([flags | more_flags]) + left + right
+
+
+def multirange[A](func: A -> Encoding, xs: Multirange[A]) -> Encoding =
+    """
+    multirange :: (a -> Encoding) -> Multirange a -> Encoding
+    """
+    int4_int32(len(xs)) + b"".join(sized(range_(func, x)) for x in xs)
+
+
+#: int4range :: Range Int32 -> Encoding
+int4range: AnyRange[int] -> Encoding = range_$(int4_int32)
+#: int8range :: Range Int64 -> Encoding
+int8range: AnyRange[int] -> Encoding = range_$(int8_int64)
+#: numrange :: Range Scientific -> Encoding
+numrange: AnyRange[Scientific] -> Encoding = range_$(numeric)
+#: tsrange_int :: Range LocalTime -> Encoding
+tsrange_int: AnyRange[LocalTime] -> Encoding = range_$(timestamp_int)
+#: tsrange_float :: Range LocalTime -> Encoding
+tsrange_float: AnyRange[LocalTime] -> Encoding = range_$(timestamp_float)
+#: tstzrange_int :: Range UTCTime -> Encoding
+tstzrange_int: AnyRange[UTCTime] -> Encoding = range_$(timestamptz_int)
+#: tstzrange_float :: Range UTCTime -> Encoding
+tstzrange_float: AnyRange[UTCTime] -> Encoding = range_$(timestamptz_float)
+#: daterange :: Range Day -> Encoding
+daterange: AnyRange[Day] -> Encoding = range_$(date)
+
+#: int4multirange :: Multirange Int32 -> Encoding
+int4multirange: Multirange[int] -> Encoding = multirange$(int4_int32)
+#: int8multirange :: Multirange Int64 -> Encoding
+int8multirange: Multirange[int] -> Encoding = multirange$(int8_int64)
+#: nummultirange :: Multirange Scientific -> Encoding
+nummultirange: Multirange[Scientific] -> Encoding = multirange$(numeric)
+#: tsmultirange_int :: Multirange LocalTime -> Encoding
+tsmultirange_int: Multirange[LocalTime] -> Encoding = multirange$(timestamp_int)
+#: tsmultirange_float :: Multirange LocalTime -> Encoding
+tsmultirange_float: Multirange[LocalTime] -> Encoding = multirange$(timestamp_float)
+#: tstzmultirange_int :: Multirange UTCTime -> Encoding
+tstzmultirange_int: Multirange[UTCTime] -> Encoding = multirange$(timestamptz_int)
+#: tstzmultirange_float :: Multirange UTCTime -> Encoding
+tstzmultirange_float: Multirange[UTCTime] -> Encoding = multirange$(timestamptz_float)
+#: datemultirange :: Multirange Day -> Encoding
+datemultirange: Multirange[Day] -> Encoding = multirange$(date)
+
+
+__all__ = [
+    "Array",
+    "array",
+    "array_foldable",
+    "array_vector",
+    "bool",
+    "bytea_lazy",
+    "bytea_strict",
+    "char_utf8",
+    "composite",
+    "Composite",
+    "date",
+    "datemultirange",
+    "daterange",
+    "dimensionArray",
+    "Encoding",
+    "encodingArray",
+    "encodingBytes",
+    "EPOCH",
+    "field",
+    "float4",
+    "float8",
+    "hStore_foldable",
+    "hStore_hashMap",
+    "hStore_map",
+    "inet",
+    "int2_int16",
+    "int2_word16",
+    "int4_int32",
+    "int4_word32",
+    "int4multirange",
+    "int4range",
+    "int8_int64",
+    "int8_word64",
+    "int8multirange",
+    "int8range",
+    "interval_float",
+    "interval_int",
+    "json_ast",
+    "json_bytes",
+    "json_bytes_lazy",
+    "jsonb_ast",
+    "jsonb_bytes",
+    "jsonb_bytes_lazy",
+    "macaddr",
+    "multirange",
+    "nullableArray_vector",
+    "nullArray",
+    "nullField",
+    "numeric",
+    "nummultirange",
+    "numrange",
+    "range_",
+    "sized",
+    "text_lazy",
+    "text_strict",
+    "time_float",
+    "time_int",
+    "timestamp_float",
+    "timestamp_int",
+    "timestamptz_float",
+    "timestamptz_int",
+    "timetz_float",
+    "timetz_int",
+    "tsmultirange_float",
+    "tsmultirange_int",
+    "tsrange_float",
+    "tsrange_int",
+    "tstzmultirange_float",
+    "tstzmultirange_int",
+    "tstzrange_float",
+    "tstzrange_int",
+    "uuid",
+]

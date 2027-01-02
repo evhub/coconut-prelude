@@ -1,0 +1,89 @@
+"""
+Hasql.Pool.Observation: what a pool tells of its connections, for logs and
+metrics.
+"""
+
+from prelude.Data.UUID import UUID
+from prelude.Hasql.Errors import AcquireError, ConnectionError_, SessionError
+
+
+union ConnectionReadyForUseReason:
+    """
+    data ConnectionReadyForUseReason
+        = EstablishedConnectionReadyForUseReason -- it's new
+        | SessionFailedConnectionReadyForUseReason SessionError -- which did no harm to it
+        | SessionSucceededConnectionReadyForUseReason
+    """
+    data EstablishedConnectionReadyForUseReason()
+    data SessionFailedConnectionReadyForUseReason(err: SessionError)
+    data SessionSucceededConnectionReadyForUseReason()
+
+
+union ConnectionTerminationReason:
+    """
+    data ConnectionTerminationReason
+        = AgingConnectionTerminationReason
+        | IdlenessConnectionTerminationReason
+        | NetworkErrorConnectionTerminationReason ConnectionError
+        | AcquireErrorConnectionTerminationReason AcquireError
+        | SessionErrorConnectionTerminationReason SessionError -- after which it's better to start again
+        | ExceptionConnectionTerminationReason Text
+        | ReleaseConnectionTerminationReason
+        | InitializationErrorTerminationReason SessionError
+    """
+    data AgingConnectionTerminationReason()
+    data IdlenessConnectionTerminationReason()
+    data NetworkErrorConnectionTerminationReason(err: ConnectionError_)
+    data AcquireErrorConnectionTerminationReason(err: AcquireError)
+    data SessionErrorConnectionTerminationReason(err: SessionError)
+    data ExceptionConnectionTerminationReason(reason: str)
+    data ReleaseConnectionTerminationReason()
+    data InitializationErrorTerminationReason(err: SessionError)
+
+
+union ConnectionStatus:
+    """
+    data ConnectionStatus
+        = ConnectingConnectionStatus
+        | ReadyForUseConnectionStatus ConnectionReadyForUseReason
+        | InUseConnectionStatus
+        | TerminatedConnectionStatus ConnectionTerminationReason
+    """
+    data ConnectingConnectionStatus()
+    data ReadyForUseConnectionStatus(reason: ConnectionReadyForUseReason)
+    data InUseConnectionStatus()
+    data TerminatedConnectionStatus(reason: ConnectionTerminationReason)
+
+
+data Observation(connection: UUID, status: ConnectionStatus):
+    """
+    data Observation = ConnectionObservation UUID ConnectionStatus
+    -- what one of the connections, which each have a UUID, is doing from now on
+    """
+
+
+ConnectionObservation = Observation
+
+
+__all__ = [
+    "AcquireErrorConnectionTerminationReason",
+    "AgingConnectionTerminationReason",
+    "ConnectingConnectionStatus",
+    "ConnectionObservation",
+    "ConnectionReadyForUseReason",
+    "ConnectionStatus",
+    "ConnectionTerminationReason",
+    "EstablishedConnectionReadyForUseReason",
+    "ExceptionConnectionTerminationReason",
+    "IdlenessConnectionTerminationReason",
+    "InitializationErrorTerminationReason",
+    "InUseConnectionStatus",
+    "NetworkErrorConnectionTerminationReason",
+    "Observation",
+    "ReadyForUseConnectionStatus",
+    "ReleaseConnectionTerminationReason",
+    "SessionErrorConnectionTerminationReason",
+    "SessionFailedConnectionReadyForUseReason",
+    "SessionSucceededConnectionReadyForUseReason",
+    "TerminatedConnectionStatus",
+]

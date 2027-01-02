@@ -1,0 +1,545 @@
+"""
+Language.LSP.Protocol.Capabilities: what a client or server can do, and where
+it says so for each method.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import field, lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.Language.LSP.Protocol.Message.Method import CustomMethod, Method
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (the types of every capability)
+
+
+@deriving(Ord)
+data LSPVersion(major: int, minor: int):
+    """
+    data LSPVersion = LSPVersion Int Int
+    """
+
+
+# the capabilities of clients, by section and field
+_CLIENT: T.Mapping[str, (str; str)] = {
+    **{
+        "textDocument/" + method: ("textDocument", name)
+        for name, methods in {
+            "declaration": "declaration",
+            "implementation": "implementation",
+            "typeDefinition": "typeDefinition",
+            "hover": "hover",
+            "signatureHelp": "signatureHelp",
+            "definition": "definition",
+            "references": "references",
+            "documentHighlight": "documentHighlight",
+            "documentSymbol": "documentSymbol",
+            "foldingRange": "foldingRange",
+            "selectionRange": "selectionRange",
+            "moniker": "moniker",
+            "completion": "completion",
+            "codeAction": "codeAction",
+            "codeLens": "codeLens",
+            "documentLink": "documentLink",
+            "colorProvider": "documentColor colorPresentation",
+            "formatting": "formatting",
+            "rangeFormatting": "rangeFormatting rangesFormatting",
+            "onTypeFormatting": "onTypeFormatting",
+            "rename": "rename prepareRename",
+            "callHierarchy": "prepareCallHierarchy",
+            "linkedEditingRange": "linkedEditingRange",
+            "semanticTokens": "semanticTokens/full semanticTokens/full/delta semanticTokens/range",
+            "typeHierarchy": "prepareTypeHierarchy",
+            "inlineValue": "inlineValue",
+            "inlayHint": "inlayHint",
+            "inlineCompletion": "inlineCompletion",
+            "diagnostic": "diagnostic",
+            "synchronization": "didOpen didChange didClose didSave willSave willSaveWaitUntil",
+            "publishDiagnostics": "publishDiagnostics",
+        }.items()
+        for method in methods.split()
+    },
+    "completionItem/resolve": ("textDocument", "completion"),
+    "codeAction/resolve": ("textDocument", "codeAction"),
+    "codeLens/resolve": ("textDocument", "codeLens"),
+    "documentLink/resolve": ("textDocument", "documentLink"),
+    "inlayHint/resolve": ("textDocument", "inlayHint"),
+    "callHierarchy/incomingCalls": ("textDocument", "callHierarchy"),
+    "callHierarchy/outgoingCalls": ("textDocument", "callHierarchy"),
+    "typeHierarchy/subtypes": ("textDocument", "typeHierarchy"),
+    "typeHierarchy/supertypes": ("textDocument", "typeHierarchy"),
+    "workspace/executeCommand": ("workspace", "executeCommand"),
+    "workspace/codeLens/refresh": ("workspace", "codeLens"),
+    "workspace/symbol": ("workspace", "symbol"),
+    "workspaceSymbol/resolve": ("workspace", "symbol"),
+    "workspace/semanticTokens/refresh": ("workspace", "semanticTokens"),
+    "workspace/inlineValue/refresh": ("workspace", "inlineValue"),
+    "workspace/inlayHint/refresh": ("workspace", "inlayHint"),
+    "workspace/foldingRange/refresh": ("workspace", "foldingRange"),
+    "workspace/diagnostic": ("workspace", "diagnostics"),
+    "workspace/diagnostic/refresh": ("workspace", "diagnostics"),
+    "workspace/workspaceFolders": ("workspace", "workspaceFolders"),
+    "workspace/willCreateFiles": ("workspace", "fileOperations"),
+    "workspace/willRenameFiles": ("workspace", "fileOperations"),
+    "workspace/willDeleteFiles": ("workspace", "fileOperations"),
+    "workspace/didCreateFiles": ("workspace", "fileOperations"),
+    "workspace/didRenameFiles": ("workspace", "fileOperations"),
+    "workspace/didDeleteFiles": ("workspace", "fileOperations"),
+    "workspace/didChangeConfiguration": ("workspace", "didChangeConfiguration"),
+    "workspace/didChangeWatchedFiles": ("workspace", "didChangeWatchedFiles"),
+    "workspace/configuration": ("workspace", "configuration"),
+    "workspace/applyEdit": ("workspace", "applyEdit"),
+    "window/workDoneProgress/create": ("window", "workDoneProgress"),
+    "window/workDoneProgress/cancel": ("window", "workDoneProgress"),
+    "window/showDocument": ("window", "showDocument"),
+    "window/showMessageRequest": ("window", "showMessage"),
+    "window/showMessage": ("window", "showMessage"),
+    "notebookDocument/didOpen": ("notebookDocument", "synchronization"),
+    "notebookDocument/didChange": ("notebookDocument", "synchronization"),
+    "notebookDocument/didSave": ("notebookDocument", "synchronization"),
+    "notebookDocument/didClose": ("notebookDocument", "synchronization"),
+}
+
+# and those of servers
+_SERVER: T.Mapping[str, str] = {
+    "textDocument/rangesFormatting": "documentRangeFormattingProvider",
+    "textDocument/documentColor": "colorProvider",
+    "textDocument/colorPresentation": "colorProvider",
+    "textDocument/formatting": "documentFormattingProvider",
+    "textDocument/rangeFormatting": "documentRangeFormattingProvider",
+    "textDocument/onTypeFormatting": "documentOnTypeFormattingProvider",
+    "textDocument/prepareRename": "renameProvider",
+    "textDocument/prepareCallHierarchy": "callHierarchyProvider",
+    "textDocument/prepareTypeHierarchy": "typeHierarchyProvider",
+    "textDocument/semanticTokens/full": "semanticTokensProvider",
+    "textDocument/semanticTokens/full/delta": "semanticTokensProvider",
+    "textDocument/semanticTokens/range": "semanticTokensProvider",
+    "textDocument/didOpen": "textDocumentSync",
+    "textDocument/didChange": "textDocumentSync",
+    "textDocument/didClose": "textDocumentSync",
+    "textDocument/didSave": "textDocumentSync",
+    "textDocument/willSave": "textDocumentSync",
+    "textDocument/willSaveWaitUntil": "textDocumentSync",
+    "notebookDocument/didOpen": "notebookDocumentSync",
+    "notebookDocument/didChange": "notebookDocumentSync",
+    "notebookDocument/didSave": "notebookDocumentSync",
+    "notebookDocument/didClose": "notebookDocumentSync",
+    "workspace/executeCommand": "executeCommandProvider",
+    "workspace/symbol": "workspaceSymbolProvider",
+    "workspaceSymbol/resolve": "workspaceSymbolProvider",
+    "workspace/diagnostic": "diagnosticProvider",
+    "workspace/diagnostic/refresh": "diagnosticProvider",
+    "workspace/codeLens/refresh": "codeLensProvider",
+    "workspace/semanticTokens/refresh": "semanticTokensProvider",
+    "workspace/inlineValue/refresh": "inlineValueProvider",
+    "workspace/inlayHint/refresh": "inlayHintProvider",
+    "workspace/foldingRange/refresh": "foldingRangeProvider",
+    "callHierarchy/incomingCalls": "callHierarchyProvider",
+    "callHierarchy/outgoingCalls": "callHierarchyProvider",
+    "typeHierarchy/subtypes": "typeHierarchyProvider",
+    "typeHierarchy/supertypes": "typeHierarchyProvider",
+    "completionItem/resolve": "completionProvider",
+}
+
+
+_EMPTY: T.Mapping[str, T.Any] = {
+    "textDocument": TextDocumentClientCapabilities(),
+    "workspace": WorkspaceClientCapabilities(),
+    "window": WindowClientCapabilities(),
+}
+
+
+def clientCapability(m: Method) -> Lens =
+    """
+    clientCapability :: SMethod m -> Lens' ClientCapabilities (Maybe (ClientCapability m))
+    -- always Nothing for a method that needs no capability
+    """
+    _in_section(*found) if found is not None else _no_capability where:
+        found = _CLIENT.get(m.method)
+
+
+_no_capability = lens(const(nothing), (x, _new) => x)
+
+
+case def _in_section:
+    type(section: str, name: str) -> Lens
+    case(==("notebookDocument"), _) = lens(
+        .notebookDocument.__fmap__(.synchronization),
+        (caps, new) => caps._replace(
+            notebookDocument=new.__fmap__(NotebookDocumentClientCapabilities)
+        ),
+    )
+    case(section, name) = lens(
+        caps => getattr(caps, section).__bind__(getattr$(?, name)),
+        (caps, new) => caps._replace(
+            **{
+                section: Just(
+                    fromMaybe(_EMPTY[section], getattr(caps, section))
+                    ._replace(**{name: new})
+                )
+            }
+        ),
+    )
+
+
+def dynamicRegistrationSupported(m: Method, caps: ClientCapabilities) -> bool =
+    """
+    dynamicRegistrationSupported :: SMethod m -> ClientCapabilities -> Bool
+    -- whether registerCapability can be used for a method with this client
+    """
+    (
+        not m `isinstance` CustomMethod
+        and m.registrationOptions is not None
+        and _is_dynamic(view(clientCapability(m), caps))
+    )
+
+
+case def _is_dynamic:
+    type(capability: Maybe[T.Any]) -> bool
+    case(Just(capability)) =
+        getattr(capability, "dynamicRegistration", nothing) == Just(True)
+    case(Nothing()) = False
+
+
+def serverCapability(m: Method) -> Lens =
+    """
+    serverCapability :: SMethod m -> Lens' ServerCapabilities (Maybe (ServerCapability m))
+    """
+    _server_lens(m.method)
+
+
+case def _server_lens:
+    type(method: str) -> Lens
+    case(method if method `in` _SERVER) = field(_SERVER[method])
+    case(==("workspace/workspaceFolders")) = _workspace_option("workspaceFolders")
+    case("workspace/" + operation if operation.endswith("Files")) =
+        _workspace_option("fileOperations") if (
+            operation != "didChangeWatchedFiles"
+        ) else _no_capability
+    case(method) = _provider(*method.split("/"))
+
+
+case def _provider:
+    """The field that's named after a method, if there is one."""
+    type(*parts: str) -> Lens
+    case(part, ==("resolve")) = _provider("textDocument", part)
+    case(==("textDocument"), part if part + "Provider" `in` ServerCapabilities._fields) =
+        field(part + "Provider")
+    case(*_parts) = _no_capability
+
+
+def _workspace_option(name: str) -> Lens = lens(
+    .workspace.__bind__(getattr$(?, name)),
+    (caps, new) => caps._replace(
+        workspace=Just(
+            fromMaybe(WorkspaceOptions(), caps.workspace)._replace(**{name: new})
+        )
+    ),
+)
+
+
+def fullClientCapsForVersionAndMethod(
+    version: LSPVersion,
+    m: Method,
+) -> Maybe[T.Any] =
+    """
+    fullClientCapsForVersionAndMethod :: LSPVersion -> SMethod m -> Maybe (ClientCapability m)
+    """
+    view(clientCapability(m), fullClientCapsForVersion(version))
+
+
+def fullClientCapsForVersion(version: LSPVersion) -> ClientCapabilities =
+    """
+    fullClientCapsForVersion :: LSPVersion -> ClientCapabilities
+    -- the capabilities of a client that can do everything in a version of the protocol
+    """
+    ClientCapabilities(
+        workspace=Just(_workspace_caps(_since$(version), dynamic)),
+        textDocument=Just(_text_document_caps(_since$(version), dynamic)),
+        window=Just(
+            WindowClientCapabilities(
+                workDoneProgress=_since(version, 3, 15, True),
+                showMessage=_since(
+                    version, 3, 16, ShowMessageRequestClientCapabilities()
+                ),
+                showDocument=_since(
+                    version, 3, 16, ShowDocumentClientCapabilities(True)
+                ),
+            )
+        ),
+        general=_since(
+            version,
+            3,
+            16,
+            GeneralClientCapabilities(
+                staleRequestSupport=Just(StaleRequestSupportOptions(True, [])),
+                regularExpressions=Just(RegularExpressionsClientCapabilities("")),
+                markdown=Just(MarkdownClientCapabilities("", allowedTags=Just([]))),
+                positionEncodings=_since(version, 3, 17, [PositionEncodingKind.UTF16]),
+            ),
+        ),
+        notebookDocument=_since(
+            version,
+            3,
+            17,
+            NotebookDocumentClientCapabilities(
+                NotebookDocumentSyncClientCapabilities(dynamic, Just(True))
+            ),
+        ),
+    ) where:
+        dynamic = _since(version, 3, 0, True)
+
+
+def _since[A](version: LSPVersion, major: int, minor: int, x: A) -> Maybe[A] =
+    """Just of something that a version of the protocol already has."""
+    Just(x) if version.major >= major and version.minor >= minor else nothing
+
+
+def _symbol_kinds(since: T.Any) -> SymbolKind[] =
+    list(SymbolKind)[: 26 if isJust(since(3, 4, ())) else 18]
+
+
+def _workspace_caps(
+    since: T.Any,
+    dynamic: Maybe[bool],
+) -> WorkspaceClientCapabilities =
+    WorkspaceClientCapabilities(
+        applyEdit=Just(True),
+        workspaceEdit=Just(
+            WorkspaceEditClientCapabilities(
+                documentChanges=Just(True),
+                resourceOperations=since(
+                    3,
+                    13,
+                    [
+                        ResourceOperationKind.Create,
+                        ResourceOperationKind.Delete,
+                        ResourceOperationKind.Rename,
+                    ],
+                ),
+                normalizesLineEndings=since(3, 16, True),
+                changeAnnotationSupport=since(
+                    3, 16, ChangeAnnotationsSupportOptions(Just(True))
+                ),
+            )
+        ),
+        didChangeConfiguration=Just(DidChangeConfigurationClientCapabilities(dynamic)),
+        didChangeWatchedFiles=Just(
+            DidChangeWatchedFilesClientCapabilities(dynamic, Just(True))
+        ),
+        symbol=Just(
+            WorkspaceSymbolClientCapabilities(
+                dynamicRegistration=dynamic,
+                symbolKind=since(
+                    3, 4, ClientSymbolKindOptions(Just(_symbol_kinds(since)))
+                ),
+                tagSupport=since(3, 16, ClientSymbolTagOptions([SymbolTag.Deprecated])),
+                resolveSupport=since(3, 17, ClientSymbolResolveOptions([])),
+            )
+        ),
+        executeCommand=Just(ExecuteCommandClientCapabilities(dynamic)),
+        codeLens=Just(CodeLensWorkspaceClientCapabilities(Just(True))),
+        workspaceFolders=since(3, 6, True),
+        configuration=since(3, 6, True),
+        semanticTokens=since(
+            3, 16, SemanticTokensWorkspaceClientCapabilities(Just(True))
+        ),
+        inlayHint=since(3, 17, InlayHintWorkspaceClientCapabilities(Just(True))),
+        fileOperations=since(
+            3, 16, FileOperationClientCapabilities(dynamic, *([Just(True)] * 6))
+        ),
+        inlineValue=since(3, 17, InlineValueWorkspaceClientCapabilities(Just(True))),
+        diagnostics=since(3, 17, DiagnosticWorkspaceClientCapabilities(Just(True))),
+    )
+
+
+def _text_document_caps(
+    since: T.Any,
+    dynamic: Maybe[bool],
+) -> TextDocumentClientCapabilities =
+    TextDocumentClientCapabilities(
+        synchronization=Just(
+            TextDocumentSyncClientCapabilities(
+                dynamicRegistration=dynamic,
+                willSave=Just(True),
+                willSaveWaitUntil=Just(True),
+                didSave=Just(True),
+            )
+        ),
+        completion=Just(
+            CompletionClientCapabilities(
+                dynamicRegistration=dynamic,
+                completionItem=Just(
+                    ClientCompletionItemOptions(
+                        snippetSupport=Just(True),
+                        commitCharactersSupport=Just(True),
+                        documentationFormat=since(3, 3, markups),
+                        deprecatedSupport=Just(True),
+                        preselectSupport=since(3, 9, True),
+                        tagSupport=since(3, 15, CompletionItemTagOptions([])),
+                        insertReplaceSupport=since(3, 16, True),
+                        resolveSupport=since(
+                            3,
+                            16,
+                            ClientCompletionItemResolveOptions(
+                                ["documentation", "details"]
+                            ),
+                        ),
+                        insertTextModeSupport=since(
+                            3, 16, ClientCompletionItemInsertTextModeOptions([])
+                        ),
+                        labelDetailsSupport=since(3, 17, True),
+                    )
+                ),
+                completionItemKind=since(
+                    3,
+                    4,
+                    ClientCompletionItemOptionsKind(Just(list(CompletionItemKind))),
+                ),
+                insertTextMode=since(3, 17, InsertTextMode.AsIs),
+                contextSupport=since(3, 3, True),
+                completionList=since(3, 17, CompletionListCapabilities(Just([]))),
+            )
+        ),
+        hover=Just(HoverClientCapabilities(dynamic, since(3, 3, markups))),
+        signatureHelp=Just(
+            SignatureHelpClientCapabilities(
+                dynamicRegistration=dynamic,
+                signatureInformation=Just(
+                    ClientSignatureInformationOptions(
+                        documentationFormat=Just(markups),
+                        parameterInformation=Just(
+                            ClientSignatureParameterInformationOptions(Just(True))
+                        ),
+                        activeParameterSupport=Just(True),
+                    )
+                ),
+                contextSupport=since(3, 16, True),
+            )
+        ),
+        references=Just(ReferenceClientCapabilities(dynamic)),
+        documentHighlight=Just(DocumentHighlightClientCapabilities(dynamic)),
+        documentSymbol=Just(
+            DocumentSymbolClientCapabilities(
+                dynamicRegistration=dynamic,
+                symbolKind=Just(ClientSymbolKindOptions(Just(_symbol_kinds(since)))),
+                hierarchicalDocumentSymbolSupport=since(3, 10, True),
+                tagSupport=since(3, 16, ClientSymbolTagOptions([SymbolTag.Deprecated])),
+                labelSupport=since(3, 16, True),
+            )
+        ),
+        formatting=Just(DocumentFormattingClientCapabilities(dynamic)),
+        rangeFormatting=Just(DocumentRangeFormattingClientCapabilities(dynamic)),
+        onTypeFormatting=Just(DocumentOnTypeFormattingClientCapabilities(dynamic)),
+        declaration=since(3, 14, DeclarationClientCapabilities(dynamic, Just(True))),
+        definition=Just(DefinitionClientCapabilities(dynamic, since(3, 14, True))),
+        typeDefinition=since(
+            3, 6, TypeDefinitionClientCapabilities(dynamic, since(3, 14, True))
+        ),
+        implementation=since(
+            3, 6, ImplementationClientCapabilities(dynamic, since(3, 14, True))
+        ),
+        codeAction=Just(
+            CodeActionClientCapabilities(
+                dynamicRegistration=dynamic,
+                codeActionLiteralSupport=since(
+                    3,
+                    8,
+                    ClientCodeActionLiteralOptions(
+                        ClientCodeActionKindOptions(list(CodeActionKind))
+                    ),
+                ),
+                isPreferredSupport=since(3, 15, True),
+                disabledSupport=since(3, 16, True),
+                dataSupport=since(3, 16, True),
+                resolveSupport=since(3, 16, ClientCodeActionResolveOptions([])),
+                honorsChangeAnnotations=since(3, 16, True),
+            )
+        ),
+        codeLens=Just(CodeLensClientCapabilities(dynamic)),
+        documentLink=Just(DocumentLinkClientCapabilities(dynamic, since(3, 15, True))),
+        colorProvider=since(3, 6, DocumentColorClientCapabilities(dynamic)),
+        rename=Just(
+            RenameClientCapabilities(
+                dynamicRegistration=dynamic,
+                prepareSupport=since(3, 12, True),
+                prepareSupportDefaultBehavior=since(
+                    3, 16, PrepareSupportDefaultBehavior.Identifier
+                ),
+                honorsChangeAnnotations=since(3, 16, True),
+            )
+        ),
+        publishDiagnostics=Just(
+            PublishDiagnosticsClientCapabilities(
+                relatedInformation=since(3, 7, True),
+                tagSupport=since(
+                    3,
+                    15,
+                    ClientDiagnosticsTagOptions(
+                        [DiagnosticTag.Unnecessary, DiagnosticTag.Deprecated]
+                    ),
+                ),
+                versionSupport=since(3, 15, True),
+                codeDescriptionSupport=since(3, 16, True),
+                dataSupport=since(3, 16, True),
+            )
+        ),
+        foldingRange=since(
+            3,
+            10,
+            FoldingRangeClientCapabilities(
+                dynamicRegistration=dynamic,
+                foldingRangeKind=since(3, 17, ClientFoldingRangeKindOptions(Just([]))),
+                foldingRange=since(3, 16, ClientFoldingRangeOptions(Just(True))),
+            ),
+        ),
+        selectionRange=since(3, 5, SelectionRangeClientCapabilities(dynamic)),
+        callHierarchy=since(3, 16, CallHierarchyClientCapabilities(dynamic)),
+        semanticTokens=since(
+            3,
+            16,
+            SemanticTokensClientCapabilities(
+                dynamicRegistration=Just(True),
+                requests=ClientSemanticTokensRequestOptions(
+                    range_=Just(True),
+                    full=Just(ClientSemanticTokensRequestFullDelta(Just(True))),
+                ),
+                tokenTypes=[kind.value for kind in SemanticTokenTypes],
+                tokenModifiers=[modifier.value for modifier in SemanticTokenModifiers],
+                formats=[TokenFormat.Relative],
+                overlappingTokenSupport=Just(True),
+                multilineTokenSupport=Just(True),
+                serverCancelSupport=Just(True),
+                augmentsSyntaxTokens=Just(True),
+            ),
+        ),
+        linkedEditingRange=since(3, 16, LinkedEditingRangeClientCapabilities(dynamic)),
+        moniker=since(3, 16, MonikerClientCapabilities(dynamic)),
+        inlayHint=since(
+            3,
+            17,
+            InlayHintClientCapabilities(
+                dynamic, Just(ClientInlayHintResolveOptions([]))
+            ),
+        ),
+        typeHierarchy=since(3, 17, TypeHierarchyClientCapabilities(dynamic)),
+        inlineValue=since(3, 17, InlineValueClientCapabilities(dynamic)),
+        diagnostic=since(3, 17, DiagnosticClientCapabilities(dynamic, Just(True))),
+    ) where:
+        markups = [MarkupKind.PlainText, MarkupKind.Markdown]
+
+
+fullLatestClientCaps = fullClientCapsForVersion(LSPVersion(3, 17))
+
+
+__all__ = [
+    "clientCapability",
+    "dynamicRegistrationSupported",
+    "fullClientCapsForVersion",
+    "fullClientCapsForVersionAndMethod",
+    "fullLatestClientCaps",
+    "LSPVersion",
+    "serverCapability",
+]

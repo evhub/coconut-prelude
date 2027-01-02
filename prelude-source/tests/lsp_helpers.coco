@@ -1,0 +1,375 @@
+"""
+A language server that answers everything with the same few things, for the
+tests of Language.LSP (the DummyServer of Haskell's lsp-test).
+"""
+
+import os
+import typing as T
+from tempfile import TemporaryDirectory
+
+from prelude.base.classes import asActionOf, bind, liftIO, mconcat, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, either, error, nothing
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, tryReadMVar
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.Reader import ReaderT, ask, runReaderT
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Data.Maybe import fromJust
+from prelude.Language.LSP.LogAction import noLogging
+from prelude.Language.LSP.Protocol.Capabilities import fullLatestClientCaps
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (every kind of result)
+from prelude.Language.LSP.Protocol.Types.Common import parsed
+from prelude.Language.LSP.Server import (
+    Handlers,
+    Iso,
+    RegistrationToken,
+    ServerDefinition,
+    defaultOptions,
+    getConfig,
+    notificationHandler,
+    registerCapability,
+    requestHandler,
+    runLspT,
+    runServerWithHandles,
+    sendNotification,
+    sendRequest,
+    unregisterCapability,
+)
+from prelude.typevars import TypeForm
+from prelude.Language.LSP.Test import (
+    SessionConfig,
+    defaultConfig,
+    runSessionWithHandles,
+)
+
+SIMPLE = "module Main where\n\nmain :: IO ()\nmain = putStrLn \"hi\"\n"
+MAIN = "main :: IO Int\nmain = return (42)\n"
+
+type _Tokens = MVar[RegistrationToken]
+
+
+def known[A](tp: TypeForm[A], v: Value) -> A =
+    """What's in some JSON that is surely right."""
+    either(error, ident, parsed(tp, v))
+
+
+def _answering(result: T.Any) -> (T.Any, T.Any) -> T.Any =
+    """A handler that always answers with the same."""
+    (_request, respond) => respond(Right(result))
+
+
+def _log(message: str) -> T.Any =
+    sendNotification(
+        SMethod_WindowLogMessage, LogMessageParams(MessageType.Log, message)
+    )
+
+
+def _warn_later(uri: Uri) -> T.Any =
+    """Finds a problem in a document, after a little while."""
+    withRunInIO(
+        run => forkIO(
+            threadDelay(30_000)
+            `seqM` run(
+                sendNotification(
+                    SMethod_TextDocumentPublishDiagnostics,
+                    PublishDiagnosticsParams(
+                        uri,
+                        [
+                            Diagnostic(
+                                mkRange(0, 0, 0, 1),
+                                "Here's a warning",
+                                severity=Just(DiagnosticSeverity.Warning),
+                                code=Just(42),
+                                source=Just("dummy-server"),
+                            )
+                        ],
+                    ),
+                )
+            )
+        )
+    )
+
+
+def _watch(pattern: str, token: _Tokens) -> T.Any =
+    registerCapability(
+        noLogging,
+        SMethod_WorkspaceDidChangeWatchedFiles,
+        DidChangeWatchedFilesRegistrationOptions(
+            [FileSystemWatcher(pattern, Just(WatchKind.Create))]
+        ),
+        _note => _log("got workspace/didChangeWatchedFiles"),
+    ) `bind` (found => liftIO(putMVar(token, found.x)))
+
+
+def _unwatch(token: _Tokens) -> T.Any =
+    liftIO(tryReadMVar(token)) `bind` (found => unregisterCapability(found.x))
+
+
+def _opened(note: TNotificationMessage[DidOpenTextDocumentParams]) -> T.Any =
+    ask `bind` (
+        tokens => mapM_(
+            ident,
+            [
+                *([_warn_later(uri)] if path.endswith(".hs") else []),
+                *(
+                    [_watch("*.watch", tokens[0])]
+                    if path.endswith(".register")
+                    else []
+                ),
+                *(
+                    [_watch(os.path.join(os.path.dirname(path), "*.watch"), tokens[1])]
+                    if path.endswith(".register.abs")
+                    else []
+                ),
+                *([_unwatch(tokens[0])] if path.endswith(".unregister") else []),
+                *([_unwatch(tokens[1])] if path.endswith(".unregister.abs") else []),
+            ],
+        )
+    ) where:
+        uri = note.params.textDocument.uri
+        path = fromJust(uriToFilePath(uri))
+
+
+def _execute(request: TRequestMessage[ExecuteCommandParams], respond: T.Any) -> T.Any =
+    respond(Right(None)) `seqM` sendRequest(
+        SMethod_WorkspaceApplyEdit,
+        ApplyWorkspaceEditParams(
+            _EDITS[request.params.command](fromJust(request.params.arguments)[0]),
+            Just("Howdy edit"),
+        ),
+        _result => pure(()),
+    )
+
+
+_HOWDY = TextEdit(mkRange(0, 0, 0, 5), "howdy")
+_EDITS: T.Dict[str, T.Any -> WorkspaceEdit] = {
+    "doAnEdit": doc => WorkspaceEdit(
+        changes=Just(frozendict({known(Uri, doc): [_HOWDY]}))
+    ),
+    "doAVersionedEdit": doc => WorkspaceEdit(
+        documentChanges=Just(
+            [
+                TextDocumentEdit(
+                    known(OptionalVersionedTextDocumentIdentifier, doc), [_HOWDY]
+                )
+            ]
+        )
+    ),
+}
+
+
+def _actions(request: TRequestMessage[CodeActionParams], respond: T.Any) -> T.Any =
+    respond(
+        Right(
+            [
+                CodeAction(
+                    "Delete this",
+                    diagnostics=Just([d]),
+                    command=Just(Command("", "deleteThis")),
+                )
+                for d in request.params.context.diagnostics
+            ]
+        )
+    )
+
+
+def _prepared(
+    request: TRequestMessage[CallHierarchyPrepareParams],
+    respond: T.Any,
+) -> T.Any =
+    respond(
+        Right(
+            None
+            if request.params.position == Position(0, 0)
+            else [
+                CallHierarchyItem(
+                    "foo",
+                    SymbolKind.Method,
+                    Uri(""),
+                    mkRange(2, 3, 4, 5),
+                    mkRange(2, 3, 4, 5),
+                )
+            ]
+        )
+    )
+
+
+def _tokens(_request: T.Any, respond: T.Any) -> T.Any =
+    respond(
+        either(
+            problem => Left(TResponseError(ErrorCodes.InternalError, problem)),
+            Right,
+            makeSemanticTokens(
+                defaultSemanticTokensLegend,
+                [SemanticTokenAbsolute(0, 1, 2, SemanticTokenTypes.Type, [])],
+            ),
+        )
+    )
+
+
+def _hints(request: TRequestMessage[InlayHintParams], respond: T.Any) -> T.Any =
+    respond(
+        Right(
+            [
+                InlayHint(
+                    request.params.range_.end,
+                    ":: Text",
+                    data=Just(toJSON(request.params.range_.start)),
+                )
+            ]
+        )
+    )
+
+
+def _resolved(request: TRequestMessage[InlayHint], respond: T.Any) -> T.Any =
+    respond(
+        Right(
+            request.params._replace(
+                data=nothing, tooltip=Just(f"start at {start.line},{start.character}")
+            )
+        )
+    ) where:
+        start = known(Position, fromJust(request.params.data))
+
+
+HANDLERS: Handlers = mconcat(
+    [
+        notificationHandler(SMethod_Initialized, _note => _log("initialized")),
+        requestHandler(
+            SMethod_CustomMethod("getConfig"),
+            (_request, respond) => getConfig `bind` (c => respond(Right(toJSON(c)))),
+        ),
+        requestHandler(
+            SMethod_TextDocumentHover, _answering(Hover(mkPlainText("hello")))
+        ),
+        requestHandler(SMethod_TextDocumentSignatureHelp, _answering(SignatureHelp([]))),
+        requestHandler(
+            SMethod_TextDocumentDocumentSymbol,
+            _answering(
+                [
+                    DocumentSymbol(
+                        "foo",
+                        SymbolKind.Object,
+                        mkRange(0, 0, 3, 6),
+                        mkRange(0, 0, 3, 6),
+                    )
+                ]
+            ),
+        ),
+        notificationHandler(SMethod_TextDocumentDidOpen, _opened),
+        notificationHandler(
+            SMethod_TextDocumentDidChange,
+            note => sendNotification(
+                SMethod_CustomMethod("custom/textDocument/didChange"),
+                toJSON(note.params),
+            ),
+        ),
+        requestHandler(SMethod_WorkspaceExecuteCommand, _execute),
+        requestHandler(SMethod_TextDocumentCodeAction, _actions),
+        requestHandler(
+            SMethod_TextDocumentCompletion,
+            _answering(CompletionList(True, [CompletionItem("foo")])),
+        ),
+        requestHandler(SMethod_TextDocumentPrepareCallHierarchy, _prepared),
+        requestHandler(
+            SMethod_CallHierarchyIncomingCalls,
+            (request, respond) => respond(
+                Right(
+                    [
+                        CallHierarchyIncomingCall(
+                            request.params.item, [mkRange(2, 3, 4, 5)]
+                        )
+                    ]
+                )
+            ),
+        ),
+        requestHandler(
+            SMethod_CallHierarchyOutgoingCalls,
+            (request, respond) => respond(
+                Right(
+                    [
+                        CallHierarchyOutgoingCall(
+                            request.params.item, [mkRange(4, 5, 2, 3)]
+                        )
+                    ]
+                )
+            ),
+        ),
+        requestHandler(SMethod_TextDocumentSemanticTokensFull, _tokens),
+        requestHandler(SMethod_TextDocumentInlayHint, _hints),
+        requestHandler(SMethod_InlayHintResolve, _resolved),
+    ]
+)
+
+
+def _interpreted(found: T.Any) -> Iso =
+    """Handlers can also be in a monad over LspM."""
+    Iso(m => runLspT(env, runReaderT(m `asActionOf` _READER, tokens)), liftIO) where:
+        env, tokens = found
+
+
+_READER = ReaderT.__pure__(None)
+
+
+@do
+async def _starting(env: T.Any, _request: T.Any) -> IO[T.Any]:
+    return pure(Right((env, (await newEmptyMVar, await newEmptyMVar))))
+
+
+DUMMY: ServerDefinition[int] = ServerDefinition(
+    staticHandlers=const(HANDLERS),
+    defaultConfig=1,
+    configSection="dummy",
+    parseConfig=(_old, v) => parsed(int, v),
+    doInitialize=_starting,
+    interpretHandler=_interpreted,
+    options=defaultOptions._replace(
+        optExecuteCommandCommands=Just(["doAnEdit", "doAVersionedEdit"])
+    ),
+)
+
+
+def serving[A](
+    definition: ServerDefinition[T.Any],
+    client: (T.Any, T.Any) -> IO[A],
+) -> A:
+    """Runs a client, given the input and output of a server in this process."""
+    to_read, to_write = os.pipe()
+    from_read, from_write = os.pipe()
+    with open(to_read, "rb") as hin, open(to_write, "wb") as server_in:
+        with open(from_read, "rb") as server_out, open(from_write, "wb") as hout:
+            unIO(
+                forkIO(
+                    runServerWithHandles(noLogging, noLogging, hin, hout, definition)
+                )
+            )
+            return unIO(client(server_in, server_out))
+
+
+def in_session(
+    session: T.Any,
+    config: SessionConfig = defaultConfig._replace(messageTimeout=20),
+    definition: ServerDefinition[T.Any] = DUMMY,
+    caps: ClientCapabilities = fullLatestClientCaps,
+) -> T.Any:
+    """Runs a session with the dummy server, in a directory with a few files."""
+    with TemporaryDirectory() as root:
+        consume(
+            _write(os.path.join(root, name), text)
+            for name, text in {"simple.hs": SIMPLE, "Main.hs": MAIN}.items()
+        )
+        return serving(
+            definition,
+            (server_in, server_out) => runSessionWithHandles(
+                server_in, server_out, config, caps, root, session
+            ),
+        )
+
+
+def _write(path: str, text: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as file:
+        file.write(text)

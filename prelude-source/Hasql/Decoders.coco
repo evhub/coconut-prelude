@@ -1,0 +1,773 @@
+"""
+Hasql.Decoders: how a statement's results are read.
+
+A Result is made from a Row, by how many of them there should be, and a Row
+from columns, in the order that the statement has them:
+
+    data Person(name: str, age: Maybe[int])
+
+    person: Row[Person] = liftA2(
+        Person, column(nonNullable(text)), column(nullable(int4))
+    )
+
+    people: Result[Person[]] = rowList(person)
+
+Their types have to be exactly those that the server says the columns have,
+so that what's wrong shows at the first run, not at the first odd value.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Data.Aeson.Types import Value as _JSON
+from prelude.Data.IP import AddrRange
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone
+from prelude.Data.UUID import UUID
+from prelude.Database.PostgreSQL.LibPQ import (
+    CommandOk, Diagnostics, EmptyQuery, Result as _Answer, TuplesOk,
+)
+from prelude.Hasql.Errors import (
+    CellError,
+    CellRowError,
+    DeserializationCellError,
+    RefinementRowError,
+    RowError,
+    RowStatementError,
+    ServerError,
+    ServerStatementError,
+    StatementError,
+    UnexpectedColumnCountStatementError,
+    UnexpectedColumnTypeStatementError,
+    UnexpectedNullCellError,
+    UnexpectedResultStatementError,
+    UnexpectedRowCountStatementError,
+)
+from prelude.Hasql.Internal import (
+    NonNullable, Nullable, NullableOrNot, Resolver, TYPES, Typed, TypeInfo, TypeName,
+)
+from prelude.PostgreSQL.Binary import Decoding as _Binary
+from prelude.PostgreSQL.Binary.Range import AnyRange, Multirange
+
+
+type _Names = T.Tuple[TypeName, ...]
+
+
+data Value[A](
+    tp: Typed,
+    needs: _Names,
+    decoder: Resolver -> _Binary.Value[A],
+    also: T.Tuple[int, ...] = (),
+):
+    """
+    data Value a
+    -- how values of one type are read
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Value[B] =
+        tp, needs, decoder, also = self
+        Value(tp, needs, resolve => decoder(resolve).__fmap__(func), also)
+
+
+def _primitive(name: str, value: _Binary.Value[T.Any]) -> Value[T.Any] =
+    Value(Typed.known(name), (), const(value))
+
+
+#: nonNullable :: decoder a -> NullableOrNot decoder a
+nonNullable = NonNullable
+
+#: nullable :: decoder a -> NullableOrNot decoder (Maybe a)
+nullable = Nullable
+
+
+# What goes wrong, which only leaves this module and Session as a value:
+
+
+class StatementProblem(Exception):
+    """A statement's result isn't what its decoder expects."""
+
+    def __init__(self, err: StatementError) -> None:
+        super().__init__(err)
+        self.err = err  # NOQA (an exception's fields)
+
+
+class RowProblem(Exception):
+    """A row isn't what its decoder expects."""
+
+    def __init__(self, err: RowError) -> None:
+        super().__init__(err)
+        self.err = err  # NOQA (an exception's fields)
+
+
+def _wrong(err: StatementError) -> T.NoReturn:
+    raise StatementProblem(err)
+
+
+# Rows:
+
+
+data _Cell(
+    tp: Typed,
+    needs: _Names,
+    decoder: Resolver -> _Binary.Value[T.Any],
+    also: int[],
+):
+    """One column."""
+
+
+#: what reads a row's columns from one on: a function of the values, as they
+#: were sent, and where to start
+type _Reader[A] = (bytes?[], int) -> A
+
+
+data Row[A](cells: T.Tuple[_Cell, ...], reader: (Resolver, int[]) -> _Reader[A]):
+    """
+    data Row a
+    -- how a row is read, an Applicative
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Row[B] =
+        cells, reader = self
+        Row(cells, (resolve, oids) => reader(resolve, oids) ..> func)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Row[B] = Row((), (_resolve, _oids) => (_values, _at) => x)
+
+    def __ap__(self, other: Row[T.Any]) -> Row[T.Any] =
+        cells, reader = self
+        Row(
+            (*cells, *other.cells),
+            (resolve, oids) => _applied$(
+                reader(resolve, oids), other.reader(resolve, oids), len(cells)
+            ),
+        )
+
+    def __mapMaybe__[B](self, func: A -> Maybe[B]) -> Row[B] =
+        cells, reader = self
+        Row(cells, (resolve, oids) => reader(resolve, oids) ..> func ..> _filtered)
+
+
+def _applied(
+    func: _Reader[T.Any],
+    arg: _Reader[T.Any],
+    size: int,
+    values: bytes?[],
+    at: int,
+) -> T.Any =
+    func(values, at)(arg(values, at + size))
+
+
+case def _filtered[A]:
+    type(found: Maybe[A]) -> A
+    case(Just(x)) = x
+    case(Nothing()):
+        raise RowProblem(RefinementRowError("Filtration failed"))
+
+
+def _cell_problem(oids: int[], at: int, err: CellError) -> RowProblem =
+    RowProblem(CellRowError(at, oids[at], err))
+
+
+case def column[A]:
+    """
+    column :: NullableOrNot Value a -> Row a
+    """
+    type(value: NonNullable[Value[A]]) -> Row[A]
+    type(value: Nullable[Value[A]]) -> Row[Maybe[A]]
+    case(NonNullable(Value(_, _, _, _) as value)) = Row(
+        (_Cell(*value),), _required$(value)
+    )
+    case(Nullable(Value(_, _, _, _) as value)) = Row((_Cell(*value),), _optional$(value))
+
+
+def _read[A](run: bytes -> A, oids: int[], at: int, bs: bytes) -> A:
+    try:
+        return run(bs)
+    except _Binary.DecodingError as err:
+        raise _cell_problem(oids, at, DeserializationCellError(str(err))) from err
+
+
+def _required[A](value: Value[A], resolve: Resolver, oids: int[]) -> _Reader[A]:
+    run = value.decoder(resolve).run
+
+    def read(values: bytes?[], at: int) -> A:
+        bs = values[at]
+        if bs is None:
+            raise _cell_problem(oids, at, UnexpectedNullCellError())
+        return _read(run, oids, at, bs)
+
+    return read
+
+
+def _optional[A](value: Value[A], resolve: Resolver, oids: int[]) -> _Reader[Maybe[A]]:
+    run = value.decoder(resolve).run
+
+    def read(values: bytes?[], at: int) -> Maybe[A]:
+        bs = values[at]
+        return nothing if bs is None else Just(_read(run, oids, at, bs))
+
+    return read
+
+
+# Results:
+
+
+data Result[A](needs: _Names, run: (Resolver, _Answer) -> A):
+    """
+    data Result a
+    -- how all of a statement's result is read
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Result[B] = Result(
+        self.needs, self.run ..> func
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> Result[B] = Result((), (_resolve, _answer) => x)
+
+    def __ap__(self, other: Result[T.Any]) -> Result[T.Any] =
+        needs, run = self
+        Result(
+            (*needs, *other.needs),
+            (resolve, answer) => (
+                T.cast(T.Any, run(resolve, answer))(other.run(resolve, answer))
+            ),
+        )
+
+    def __mapMaybe__[B](self, func: A -> Maybe[B]) -> Result[B] =
+        refineResult(x => _or_filtered(func(x)), self)
+
+
+case def _or_filtered[A]:
+    type(found: Maybe[A]) -> Either[str, A]
+    case(Just(x)) = Right(x)
+    case(Nothing()) = Left("Filtration failed")
+
+
+def serverError(diagnostics: Diagnostics) -> ServerError =
+    """What the server said about an error."""
+    ServerError(
+        part(b"C"),
+        part(b"M"),
+        optional(b"D"),
+        optional(b"H"),
+        fmap(int, optional(b"P")),
+    ) where:
+        part = code => diagnostics.get(code, b"").decode("utf-8", "replace")
+        optional = code => Just(part(code)) if code in diagnostics else nothing
+
+
+def _check_status(answer: _Answer, *expected: T.Any) -> None:
+    """Fails unless the status is one of those expected, or there was nothing to do."""
+    if answer.failed:
+        _wrong(ServerStatementError(serverError(answer.diagnostics)))
+    if answer.status not in (*expected, EmptyQuery()):
+        _wrong(UnexpectedResultStatementError(
+            f"Unexpected result status: {answer.status!r}. "
+            + f"Expecting one of the following: {[*expected]!r}"
+        ))
+
+
+def _nothing(_resolve: Resolver, answer: _Answer) -> Unit:
+    _check_status(answer, CommandOk(), TuplesOk())
+    return ()
+
+
+#: noResult :: Result ()
+noResult: Result[Unit] = Result((), _nothing)
+
+
+def _affected(_resolve: Resolver, answer: _Answer) -> int:
+    _check_status(answer, CommandOk())
+    *_, size = answer.commandTag.split(b" ")
+    return int(size) if size.isdigit() else _wrong(
+        UnexpectedResultStatementError("Empty bytes")
+    )
+
+
+#: rowsAffected :: Result Int64
+rowsAffected: Result[int] = Result((), _affected)
+
+
+def _rows[A](row: Row[A], resolve: Resolver, answer: _Answer) -> A$[]:
+    """The rows, after checking their types."""
+    _check_status(answer, TuplesOk())
+    oids = [column.typeOid for column in answer.columns]
+    if len(oids) != len(row.cells):
+        _wrong(UnexpectedColumnCountStatementError(len(row.cells), len(oids)))
+    consume(starmap(
+        _check_type$(resolve), zip(count(), row.cells, oids)
+    ))
+    read = row.reader(resolve, oids)
+    return starmap(_read_row$(read), enumerate(answer.rows))
+
+
+def _check_type(resolve: Resolver, at: int, cell: _Cell, actual: int) -> None:
+    expected = cell.tp.oid(resolve)
+    if actual != expected and actual not in cell.also:
+        _wrong(UnexpectedColumnTypeStatementError(at, expected, actual))
+
+
+def _read_row[A](read: _Reader[A], index: int, values: bytes?[]) -> A:
+    try:
+        return read(values, 0)
+    except RowProblem as problem:
+        raise StatementProblem(RowStatementError(index, problem.err)) from problem
+
+
+def _result[A, B](row: Row[A], func: (int, A$[]) -> B) -> Result[B] =
+    """A result from how many rows there are, and the rows."""
+    Result(
+        (name for cell in row.cells for name in cell.needs) |> tuple,
+        # (the types are checked before there's a complaint about how many rows there are)
+        (def (resolve, answer) =>
+            rows = _rows(row, resolve, answer); func(len(answer.rows), rows)),
+    )
+
+
+def singleRow[A](row: Row[A]) -> Result[A] =
+    """
+    singleRow :: Row a -> Result a
+    -- exactly one row
+    """
+    _result(row, (size, rows) => _only(size, 1, rows)[0])
+
+
+def rowMaybe[A](row: Row[A]) -> Result[Maybe[A]] =
+    """
+    rowMaybe :: Row a -> Result (Maybe a)
+    -- one row, or none
+    """
+    _result(row, (size, rows) => [*map(Just, _only(size, 0, rows)), nothing][0])
+
+
+def _only[A](size: int, least: int, rows: A$[]) -> T.List[A] =
+    [*rows] if least <= size <= 1 else (
+        _wrong(UnexpectedRowCountStatementError(1, 1, size))
+    )
+
+
+def rowList[A](row: Row[A]) -> Result[A[]] =
+    """
+    rowList :: Row a -> Result [a]
+    """
+    _result(row, (_size, rows) => list(rows))
+
+
+def rowVector[A](row: Row[A]) -> Result[T.Tuple[A, ...]] =
+    """
+    rowVector :: Row a -> Result (Vector a)
+    """
+    _result(row, (_size, rows) => tuple(rows))
+
+
+def foldlRows[A, B](func: (A, B) -> A, init: A, row: Row[B]) -> Result[A] =
+    """
+    foldlRows :: (a -> b -> a) -> a -> Row b -> Result a
+    """
+    _result(row, (_size, rows) => reduce(func, rows, init))
+
+
+def foldrRows[A, B](func: (B, A) -> A, init: A, row: Row[B]) -> Result[A] =
+    """
+    foldrRows :: (b -> a -> a) -> a -> Row b -> Result a
+    """
+    _result(row, (_size, rows) => reduce(flip(func), reversed([*rows]), init))
+
+
+def refineResult[A, B](func: A -> Either[str, B], result: Result[A]) -> Result[B] =
+    """
+    refineResult :: (a -> Either Text b) -> Result a -> Result b
+    """
+    Result(
+        result.needs,
+        (resolve, answer) => either(
+            problem => _wrong(RowStatementError(0, RefinementRowError(problem))),
+            ident,
+            func(result.run(resolve, answer)),
+        ),
+    )
+
+
+# Types:
+
+
+#: bool :: Value Bool
+\bool: Value[_builtins.bool] = _primitive("bool", _Binary.bool)
+#: int2 :: Value Int16
+int2: Value[int] = _primitive("int2", _Binary.int_)
+#: int4 :: Value Int32
+int4: Value[int] = _primitive("int4", _Binary.int_)
+#: int8 :: Value Int64
+int8: Value[int] = _primitive("int8", _Binary.int_)
+#: float4 :: Value Float
+float4: Value[float] = _primitive("float4", _Binary.float4)
+#: float8 :: Value Double
+float8: Value[float] = _primitive("float8", _Binary.float8)
+#: numeric :: Value Scientific
+numeric: Value[Scientific] = _primitive("numeric", _Binary.numeric)
+#: char :: Value Char -- PostgreSQL's type "char", of one byte
+char: Value[str] = _primitive("char", _Binary.char)
+#: text :: Value Text
+text: Value[str] = _primitive("text", _Binary.text_strict)
+#: varchar :: Value Text
+varchar: Value[str] = _primitive("varchar", _Binary.text_strict)
+#: bpchar :: Value Text -- what SQL calls char(n)
+bpchar: Value[str] = _primitive("bpchar", _Binary.text_strict)
+#: bytea :: Value ByteString
+bytea: Value[bytes] = _primitive("bytea", _Binary.bytea_strict)
+#: date :: Value Day
+date: Value[Day] = _primitive("date", _Binary.date)
+#: timestamp :: Value LocalTime
+timestamp: Value[LocalTime] = _primitive("timestamp", _Binary.timestamp_int)
+#: timestamptz :: Value UTCTime
+timestamptz: Value[UTCTime] = _primitive("timestamptz", _Binary.timestamptz_int)
+#: time :: Value TimeOfDay
+time: Value[TimeOfDay] = _primitive("time", _Binary.time_int)
+#: timetz :: Value (TimeOfDay, TimeZone)
+timetz: Value[(TimeOfDay; TimeZone)] = _primitive("timetz", _Binary.timetz_int)
+#: interval :: Value DiffTime
+interval: Value[DiffTime] = _primitive("interval", _Binary.interval_int)
+#: uuid :: Value UUID
+uuid: Value[UUID] = _primitive("uuid", _Binary.uuid)
+#: inet :: Value IPRange
+inet: Value[AddrRange[T.Any]] = _primitive("inet", _Binary.inet)
+#: macaddr :: Value (Word8, Word8, Word8, Word8, Word8, Word8)
+macaddr: Value[T.Tuple[int, ...]] = _primitive("macaddr", _Binary.macaddr)
+#: json :: Value Aeson.Value
+json: Value[_JSON] = _primitive("json", _Binary.json_ast)
+#: jsonb :: Value Aeson.Value
+jsonb: Value[_JSON] = _primitive("jsonb", _Binary.jsonb_ast)
+
+#: int4range :: Value (Range Int32)
+int4range: Value[AnyRange[int]] = _primitive("int4range", _Binary.int4range)
+#: int8range :: Value (Range Int64)
+int8range: Value[AnyRange[int]] = _primitive("int8range", _Binary.int8range)
+#: numrange :: Value (Range Scientific)
+numrange: Value[AnyRange[Scientific]] = _primitive("numrange", _Binary.numrange)
+#: tsrange :: Value (Range LocalTime)
+tsrange: Value[AnyRange[LocalTime]] = _primitive("tsrange", _Binary.tsrange_int)
+#: tstzrange :: Value (Range UTCTime)
+tstzrange: Value[AnyRange[UTCTime]] = _primitive("tstzrange", _Binary.tstzrange_int)
+#: daterange :: Value (Range Day)
+daterange: Value[AnyRange[Day]] = _primitive("daterange", _Binary.daterange)
+#: int4multirange :: Value (Multirange Int32)
+int4multirange: Value[Multirange[int]] = _primitive(
+    "int4multirange", _Binary.int4multirange
+)
+#: int8multirange :: Value (Multirange Int64)
+int8multirange: Value[Multirange[int]] = _primitive(
+    "int8multirange", _Binary.int8multirange
+)
+#: nummultirange :: Value (Multirange Scientific)
+nummultirange: Value[Multirange[Scientific]] = _primitive(
+    "nummultirange", _Binary.nummultirange
+)
+#: tsmultirange :: Value (Multirange LocalTime)
+tsmultirange: Value[Multirange[LocalTime]] = _primitive(
+    "tsmultirange", _Binary.tsmultirange_int
+)
+#: tstzmultirange :: Value (Multirange UTCTime)
+tstzmultirange: Value[Multirange[UTCTime]] = _primitive(
+    "tstzmultirange", _Binary.tstzmultirange_int
+)
+#: datemultirange :: Value (Multirange Day)
+datemultirange: Value[Multirange[Day]] = _primitive(
+    "datemultirange", _Binary.datemultirange
+)
+
+
+def jsonBytes[A](func: bytes -> Either[str, A]) -> Value[A] =
+    """
+    jsonBytes :: (ByteString -> Either Text a) -> Value a
+    -- a JSON value, as its text, for a parser of your own
+    """
+    _primitive("json", _Binary.json_bytes(func))
+
+
+def jsonbBytes[A](func: bytes -> Either[str, A]) -> Value[A] =
+    """
+    jsonbBytes :: (ByteString -> Either Text a) -> Value a
+    """
+    _primitive("jsonb", _Binary.jsonb_bytes(func))
+
+
+def _named[A](schema: Maybe[str], name: str, value: _Binary.Value[A]) -> Value[A] =
+    Value(tp, tp.needs, const(value)) where:
+        tp = Typed(schema, name, None)
+
+
+#: citext :: Value Text -- text without regard to case, of that extension
+citext: Value[str] = _named(nothing, "citext", _Binary.text_strict)
+
+
+def enum[A](schema: Maybe[str], name: str, mapping: str -> Maybe[A]) -> Value[A] =
+    """
+    enum :: Maybe Text -> Text -> (Text -> Maybe a) -> Value a
+    -- a type made with "create type ... as enum", by its schema (Nothing for
+    --  the usual ones) and name, from its labels
+    """
+    _named(schema, name, _Binary.enum(mapping))
+
+
+def hstore[A](make: (str; Maybe[str])$[] -> A) -> Value[A] =
+    """
+    hstore :: (forall m. Monad m => Int -> m (Text, Maybe Text) -> m a) -> Value a
+    -- make is what to make of the pairs: hstore(frozendict)
+    """
+    _named(
+        nothing, "hstore", _Binary.hstore(make, _Binary.text_strict, _Binary.text_strict)
+    )
+
+
+def custom[A](
+    schema: Maybe[str],
+    name: str,
+    oids: Maybe[TypeInfo],
+    required: TypeName[],
+    decode: (Resolver, bytes) -> Either[str, A],
+) -> Value[A] =
+    """
+    custom :: Maybe Text -> Text -> Maybe (Word32, Word32) -> [(Maybe Text, Text)]
+        -> (((Maybe Text, Text) -> (Word32, Word32)) -> ByteString -> Either Text a) -> Value a
+    -- a type by its name, its numbers if they're known (its own, and that of
+    --  arrays of it), and the names of other types whose numbers decode asks for
+    """
+    Value(tp, (*required, *tp.needs), resolve => _Binary.fn(decode$(resolve))) where:
+        tp = Typed(schema, name, maybe(None, ident, oids))
+
+
+def refine[A, B](func: A -> Either[str, B], value: Value[A]) -> Value[B] =
+    """
+    refine :: (a -> Either Text b) -> Value a -> Value b
+    """
+    tp, needs, decoder, also = value
+    Value(tp, needs, resolve => _Binary.refine(func, decoder(resolve)), also)
+
+
+# Arrays:
+
+
+data Array[A](
+    tp: Typed,
+    needs: _Names,
+    decoder: Resolver -> _Binary.Array[A],
+    also: T.Tuple[int, ...] = (),
+):
+    """
+    data Array a
+    -- how an array is read, made from an element by adding dimensions
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Array[B] =
+        tp, needs, decoder, also = self
+        Array(tp, needs, resolve => decoder(resolve).__fmap__(func), also)
+
+
+case def element[A]:
+    """
+    element :: NullableOrNot Value a -> Array a
+    """
+    type(value: NonNullable[Value[A]]) -> Array[A]
+    type(value: Nullable[Value[A]]) -> Array[Maybe[A]]
+    case(NonNullable(Value(tp, needs, decoder, also))) = Array(
+        tp, needs, decoder ..> _Binary.valueArray, _arrays_of(also)
+    )
+    case(Nullable(Value(tp, needs, decoder, also))) = Array(
+        tp, needs, decoder ..> _Binary.nullableValueArray, _arrays_of(also)
+    )
+
+
+def _arrays_of(oids: int[]) -> T.Tuple[int, ...] =
+    """The types of arrays of these."""
+    tuple(array_oid for oid, array_oid in TYPES.values() if oid in oids)
+
+
+def dimension[A, B](make: A$[] -> B, inner: Array[A]) -> Array[B] =
+    """
+    dimension :: (forall m. Monad m => Int -> m a -> m b) -> Array a -> Array b
+    -- an array of those, which make makes a container of
+
+        array(dimension(tuple, dimension(tuple, element(nonNullable(float8)))))
+    """
+    tp, needs, decoder, also = inner
+    Array(
+        tp._replace(dimensions=tp.dimensions + 1),
+        needs,
+        decoder ..> _Binary.dimensionArray$(make),
+        also,
+    )
+
+
+def array[A](contents: Array[A]) -> Value[A] =
+    """
+    array :: Array a -> Value a
+    """
+    tp, needs, decoder, also = contents
+    Value(tp, needs, decoder ..> _Binary.array, also)
+
+
+def listArray(value: NullableOrNot[Value[T.Any]]) -> Value[T.Any[]] =
+    """
+    listArray :: NullableOrNot Value element -> Value [element]
+    -- an array of one dimension
+    """
+    array(dimension(list, element(value)))
+
+
+def vectorArray(value: NullableOrNot[Value[T.Any]]) -> Value[T.Any[]] =
+    """
+    vectorArray :: NullableOrNot Value element -> Value (Vector element)
+    """
+    array(dimension(tuple, element(value)))
+
+
+# Composite types:
+
+
+data Composite[A](needs: _Names, decoder: Resolver -> _Binary.Composite[A]):
+    """
+    data Composite a
+    -- how the fields of a composite type are read, an Applicative
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Composite[B] =
+        needs, decoder = self
+        Composite(needs, resolve => decoder(resolve).__fmap__(func))
+
+    @staticmethod
+    def __pure__[B](x: B) -> Composite[B] = Composite(
+        (), const(_Binary.Composite.__pure__(x))
+    )
+
+    def __ap__(self, other: Composite[T.Any]) -> Composite[T.Any] =
+        needs, decoder = self
+        Composite(
+            (*needs, *other.needs),
+            resolve => decoder(resolve).__ap__(other.decoder(resolve)),
+        )
+
+
+case def field[A]:
+    """
+    field :: NullableOrNot Value a -> Composite a
+    """
+    type(value: NonNullable[Value[A]]) -> Composite[A]
+    type(value: Nullable[Value[A]]) -> Composite[Maybe[A]]
+    case(NonNullable(Value(tp, needs, decoder, also))) = Composite(
+        needs,
+        resolve => (
+            _Binary.typedValueComposite(tp.oid(resolve), decoder(resolve), also)
+        ),
+    )
+    case(Nullable(Value(tp, needs, decoder, also))) = Composite(
+        needs,
+        resolve => (
+            _Binary.typedNullableValueComposite(tp.oid(resolve), decoder(resolve), also)
+        ),
+    )
+
+
+def composite[A](schema: Maybe[str], name: str, fields: Composite[A]) -> Value[A] =
+    """
+    composite :: Maybe Text -> Text -> Composite a -> Value a
+    -- a type made with "create type ... as (...)", or a table's rows
+    """
+    Value(tp, (*fields.needs, *tp.needs), fields.decoder ..> _Binary.composite) where:
+        tp = Typed(schema, name, None)
+
+
+def record[A](fields: Composite[A]) -> Value[A] =
+    """
+    record :: Composite a -> Value a
+    -- a row that has no type of its own, such as row(1, 'a')
+    """
+    Value(Typed.known("record"), fields.needs, fields.decoder ..> _Binary.composite)
+
+
+__all__ = [
+    "array",
+    "Array",
+    "bool",
+    "bpchar",
+    "bytea",
+    "char",
+    "citext",
+    "column",
+    "Composite",
+    "composite",
+    "custom",
+    "date",
+    "datemultirange",
+    "daterange",
+    "dimension",
+    "element",
+    "enum",
+    "field",
+    "float4",
+    "float8",
+    "foldlRows",
+    "foldrRows",
+    "hstore",
+    "inet",
+    "int2",
+    "int4",
+    "int4multirange",
+    "int4range",
+    "int8",
+    "int8multirange",
+    "int8range",
+    "interval",
+    "json",
+    "jsonb",
+    "jsonbBytes",
+    "jsonBytes",
+    "listArray",
+    "macaddr",
+    "nonNullable",
+    "noResult",
+    "nullable",
+    "numeric",
+    "nummultirange",
+    "numrange",
+    "record",
+    "refine",
+    "refineResult",
+    "Result",
+    "Row",
+    "rowList",
+    "rowMaybe",
+    "RowProblem",
+    "rowsAffected",
+    "rowVector",
+    "serverError",
+    "singleRow",
+    "StatementProblem",
+    "text",
+    "time",
+    "timestamp",
+    "timestamptz",
+    "timetz",
+    "tsmultirange",
+    "tsrange",
+    "tstzmultirange",
+    "tstzrange",
+    "uuid",
+    "Value",
+    "varchar",
+    "vectorArray",
+]

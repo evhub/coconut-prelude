@@ -1,0 +1,523 @@
+"""Graphics.Vega.VegaLite.Configuration: settings for a whole visualization."""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Graphics.Vega.VegaLite.Specification import (
+    COMMON, ConfigureSpec, Label, Pair, Property, PropertySpec, VLTitle, Whole,
+    labelled, named, newer, oneOrMore, orTrue, pairs, properties, splitOnNewline
+)
+from prelude.Graphics.Vega.VegaLite.Foundation import (
+    APosition, Angle, AnyAutosize, AnyPadding, AnySymbol, BandAlign, Color,
+    CompositionAlignment, Cursor, DashOffset, DashStyle, FontWeight, HAlign,
+    HeaderProperty, Opacity, Orientation, OverlapStrategy, Side, StrokeCap,
+    StrokeJoin, StyleLabel, VAlign, ViewBackground, ZIndex, text_of
+)
+from prelude.Graphics.Vega.VegaLite.Mark import MarkProperty
+from prelude.Graphics.Vega.VegaLite.Geometry import ProjectionProperty
+from prelude.Graphics.Vega.VegaLite.Scale import ScaleNice
+from prelude.Graphics.Vega.VegaLite.Legend import LegendLayout, LegendOrientation
+from prelude.Graphics.Vega.VegaLite.Selection import AnySelection, SelectionProperty
+from prelude.Graphics.Vega.VegaLite.Core import AxisProperty
+__all__ = []
+
+
+def _chosen_axis(kind: str, which: AxisChoice, options: AxisConfig[]) -> Pair[] =
+    [(f"axis{type(which).__name__[2:].replace('XY', '')}{kind}", properties(options))]
+
+
+def _named(func: T.Any, styles: (StyleLabel; T.Any)[]) -> T.Any =
+    frozendict([(name, func(options)) for name, options in styles])
+
+
+def _selections(kinds: (AnySelection; SelectionProperty[])[]) -> T.Any =
+    frozendict([(text_of(kind), properties(options)) for kind, options in kinds])
+
+
+_CONFIGURATION_PROPERTY: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "ArcStyle": ("arc", orTrue),
+    "AreaStyle": ("area", orTrue),
+    "AriaStyle": "aria",
+    "AutosizeStyle": ("autosize", properties),
+    "Axis": properties,
+    "AxisBand": Whole(_chosen_axis$("Band")),
+    "AxisBottom": properties,
+    "AxisDiscrete": Whole(_chosen_axis$("Discrete")),
+    "AxisLeft": properties,
+    "AxisPoint": Whole(_chosen_axis$("Point")),
+    "AxisQuantitative": Whole(_chosen_axis$("Quantitative")),
+    "AxisRight": properties,
+    "AxisTemporal": Whole(_chosen_axis$("Temporal")),
+    "AxisTop": properties,
+    "AxisX": properties,
+    "AxisY": properties,
+    "AxisNamedStyles": ("style", _named$(properties)),
+    "BackgroundStyle": "background",
+    "BarStyle": ("bar", orTrue),
+    "BoxplotStyle": ("boxplot", orTrue),
+    "CircleStyle": ("circle", orTrue),
+    "ConcatStyle": ("concat", properties),
+    "CountTitleStyle": "countTitle",
+    "CustomFormatStyle": "customFormatTypes",
+    "ErrorBandStyle": ("errorband", orTrue),
+    "ErrorBarStyle": ("errorbar", orTrue),
+    "FacetStyle": ("facet", properties),
+    "FieldTitleStyle": "fieldTitle",
+    "FontStyle": "font",
+    "GeoshapeStyle": ("geoshape", orTrue),
+    "HeaderStyle": ("header", properties),
+    "HeaderColumnStyle": ("headerColumn", properties),
+    "HeaderFacetStyle": ("headerFacet", properties),
+    "HeaderRowStyle": ("headerRow", properties),
+    "ImageStyle": ("image", orTrue),
+    "LegendStyle": ("legend", properties),
+    "LineStyle": ("line", orTrue),
+    "LineBreakStyle": "lineBreak",
+    "MarkStyle": ("mark", orTrue),
+    "MarkNamedStyles": ("style", _named$(orTrue)),
+    "NumberFormatStyle": "numberFormat",
+    "PaddingStyle": "padding",
+    "PointStyle": ("point", orTrue),
+    "ProjectionStyle": ("projection", properties),
+    "RangeStyle": ("range", properties),
+    "RectStyle": ("rect", orTrue),
+    "RepeatStyle": ("repeat", properties),
+    "RuleStyle": ("rule", orTrue),
+    "ScaleStyle": ("scale", properties),
+    "SelectionStyle": ("selection", _selections),
+    "SquareStyle": ("square", orTrue),
+    "TextStyle": ("text", orTrue),
+    "TickStyle": ("tick", orTrue),
+    "TimeFormatStyle": "timeFormat",
+    "TitleStyle": ("title", properties),
+    "TrailStyle": ("trail", orTrue),
+    "ViewStyle": ("view", properties),
+}
+
+
+union ConfigurationProperty from Property:
+    """
+    A setting. (Those that Haskell's package has called deprecated for years, which
+    are the same as others, aren't here.)
+    """
+    data ArcStyle(x: MarkProperty[])
+    data AreaStyle(x: MarkProperty[])
+    data AriaStyle(x: bool)
+    data AutosizeStyle(x: AnyAutosize[])
+    data Axis(x: AxisConfig[])
+    data AxisBand(which: AxisChoice, options: AxisConfig[])
+    data AxisBottom(x: AxisConfig[])
+    data AxisDiscrete(which: AxisChoice, options: AxisConfig[])
+    data AxisLeft(x: AxisConfig[])
+    data AxisPoint(which: AxisChoice, options: AxisConfig[])
+    data AxisQuantitative(which: AxisChoice, options: AxisConfig[])
+    data AxisRight(x: AxisConfig[])
+    data AxisTemporal(which: AxisChoice, options: AxisConfig[])
+    data AxisTop(x: AxisConfig[])
+    data AxisX(x: AxisConfig[])
+    data AxisY(x: AxisConfig[])
+    data AxisNamedStyles(x: (StyleLabel; AxisProperty[])[])
+    data BackgroundStyle(x: Color)
+    data BarStyle(x: MarkProperty[])
+    data BoxplotStyle(x: MarkProperty[])
+    data CircleStyle(x: MarkProperty[])
+    data ConcatStyle(x: CompositionConfig[])
+    data CountTitleStyle(x: str)
+    data CustomFormatStyle(x: bool)
+    data ErrorBandStyle(x: MarkProperty[])
+    data ErrorBarStyle(x: MarkProperty[])
+    data FacetStyle(x: CompositionConfig[])
+    data FieldTitleStyle(x: FieldTitleProperty)
+    data FontStyle(x: str)
+    data GeoshapeStyle(x: MarkProperty[])
+    data HeaderStyle(x: HeaderProperty[])
+    data HeaderColumnStyle(x: HeaderProperty[])
+    data HeaderFacetStyle(x: HeaderProperty[])
+    data HeaderRowStyle(x: HeaderProperty[])
+    data ImageStyle(x: MarkProperty[])
+    data LegendStyle(x: LegendConfig[])
+    data LineStyle(x: MarkProperty[])
+    data LineBreakStyle(x: str)
+    data MarkStyle(x: MarkProperty[])
+    data MarkNamedStyles(x: (StyleLabel; MarkProperty[])[])
+    data NumberFormatStyle(x: str)
+    data PaddingStyle(x: AnyPadding)
+    data PointStyle(x: MarkProperty[])
+    data ProjectionStyle(x: ProjectionProperty[])
+    data RangeStyle(x: RangeConfig[])
+    data RectStyle(x: MarkProperty[])
+    data RepeatStyle(x: CompositionConfig[])
+    data RuleStyle(x: MarkProperty[])
+    data ScaleStyle(x: ScaleConfig[])
+    data SelectionStyle(x: (AnySelection; SelectionProperty[])[])
+    data SquareStyle(x: MarkProperty[])
+    data TextStyle(x: MarkProperty[])
+    data TickStyle(x: MarkProperty[])
+    data TimeFormatStyle(x: str)
+    data TitleStyle(x: TitleConfig[])
+    data TrailStyle(x: MarkProperty[])
+    data ViewStyle(x: ViewConfig[])
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _CONFIGURATION_PROPERTY)
+
+
+union AxisChoice:
+    """The axes that a setting is for: both, or one."""
+    data AxXY()
+    data AxX()
+    data AxY()
+
+
+union ScaleConfig from Property:
+    """Settings for all scales."""
+    data SCBandPaddingInner(x: float)
+    data SCBandPaddingOuter(x: float)
+    data SCBarBandPaddingInner(x: float)
+    data SCBarBandPaddingOuter(x: float)
+    data SCRectBandPaddingInner(x: float)
+    data SCRectBandPaddingOuter(x: float)
+    data SCClamp(x: bool)
+    data SCMaxBandSize(x: float)
+    data SCMinBandSize(x: float)
+    data SCMaxFontSize(x: float)
+    data SCMinFontSize(x: float)
+    data SCMaxOpacity(x: Opacity)
+    data SCMinOpacity(x: Opacity)
+    data SCMaxSize(x: float)
+    data SCMinSize(x: float)
+    data SCMaxStrokeWidth(x: float)
+    data SCMinStrokeWidth(x: float)
+    data SCPointPadding(x: float)
+    data SCRound(x: bool)
+    data SCUseUnaggregatedDomain(x: bool)
+    data SCXReverse(x: bool)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "SC", COMMON)
+
+
+_FIELD_TITLE_PROPERTY = fd{
+    "Function": "functional",
+}
+
+
+union FieldTitleProperty from Label:
+    """How a field that's been put into bins, or added up, is called."""
+    data Verbal()
+    data Function()
+    data Plain()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "", "", _FIELD_TITLE_PROPERTY)
+
+
+_LEGEND_CONFIG: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "Aria": "aria",
+    "Layout": properties,
+    "LeX": "legendX",
+    "LeY": "legendY",
+}
+
+
+union LegendConfig from Property:
+    """Settings for all legends."""
+    data LeAria(x: bool)
+    data LeAriaDescription(x: str)
+    data LeClipHeight(x: float)
+    data LeColumnPadding(x: float)
+    data LeColumns(x: int)
+    data LeCornerRadius(x: float)
+    data LeDirection(x: Orientation)
+    data LeDisable(x: bool)
+    data LeFillColor(x: Color)
+    data LeGradientDirection(x: Orientation)
+    data LeGradientHorizontalMaxLength(x: float)
+    data LeGradientHorizontalMinLength(x: float)
+    data LeGradientLabelLimit(x: float)
+    data LeGradientLabelOffset(x: float)
+    data LeGradientLength(x: float)
+    data LeGradientOpacity(x: Opacity)
+    data LeGradientStrokeColor(x: Color)
+    data LeGradientStrokeWidth(x: float)
+    data LeGradientThickness(x: float)
+    data LeGradientVerticalMaxLength(x: float)
+    data LeGradientVerticalMinLength(x: float)
+    data LeGridAlign(x: CompositionAlignment)
+    data LeLabelAlign(x: HAlign)
+    data LeLabelBaseline(x: VAlign)
+    data LeLabelColor(x: Color)
+    data LeLabelFont(x: str)
+    data LeLabelFontSize(x: float)
+    data LeLabelFontStyle(x: str)
+    data LeLabelFontWeight(x: FontWeight)
+    data LeLabelLimit(x: float)
+    data LeLabelOffset(x: float)
+    data LeLabelOpacity(x: Opacity)
+    data LeLabelOverlap(x: OverlapStrategy)
+    data LeLabelPadding(x: float)
+    data LeLabelSeparation(x: float)
+    data LeLayout(x: LegendLayout[])
+    data LeLeX(x: float)
+    data LeLeY(x: float)
+    data LeOffset(x: float)
+    data LeOrient(x: LegendOrientation)
+    data LePadding(x: float)
+    data LeRowPadding(x: float)
+    data LeStrokeColor(x: Color)
+    data LeStrokeDash(x: DashStyle)
+    data LeStrokeWidth(x: float)
+    data LeSymbolBaseFillColor(x: Color)
+    data LeSymbolBaseStrokeColor(x: Color)
+    data LeSymbolDash(x: DashStyle)
+    data LeSymbolDashOffset(x: DashOffset)
+    data LeSymbolDirection(x: Orientation)
+    data LeSymbolFillColor(x: Color)
+    data LeSymbolLimit(x: int)
+    data LeSymbolOffset(x: float)
+    data LeSymbolOpacity(x: Opacity)
+    data LeSymbolSize(x: float)
+    data LeSymbolStrokeColor(x: Color)
+    data LeSymbolStrokeWidth(x: float)
+    data LeSymbolType(x: AnySymbol)
+    data LeTickCount(x: int)
+    data LeTickCountTime(x: ScaleNice)
+    data LeNoTitle()
+    data LeTitleAlign(x: HAlign)
+    data LeTitleAnchor(x: APosition)
+    data LeTitleBaseline(x: VAlign)
+    data LeTitleColor(x: Color)
+    data LeTitleFont(x: str)
+    data LeTitleFontSize(x: float)
+    data LeTitleFontStyle(x: str)
+    data LeTitleFontWeight(x: FontWeight)
+    data LeTitleLimit(x: float)
+    data LeTitleLineHeight(x: float)
+    data LeTitleOpacity(x: Opacity)
+    data LeTitleOrient(x: Side)
+    data LeTitlePadding(x: float)
+    data LeUnselectedOpacity(x: Opacity)
+    data LeZIndex(x: ZIndex)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Le", _LEGEND_CONFIG)
+
+
+union RangeConfig from Property:
+    """The colors (by the name of a scheme) that are used when none are chosen."""
+    data RCategory(x: str)
+    data RDiverging(x: str)
+    data RHeatmap(x: str)
+    data ROrdinal(x: str)
+    data RRamp(x: str)
+    data RSymbol(x: str)
+    with:
+        def __pairs__(self) -> Pair[] =
+            [(type(self).__name__[1:].lower(), fd{"scheme": self.x})]
+
+
+_VIEW_CONFIG: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "BackgroundStyle": Whole(pairs),
+    "NoFill": ("fill", None),
+    "NoStroke": ("stroke", None),
+}
+
+
+union ViewConfig from Property:
+    """Settings for all views."""
+    data ViewBackgroundStyle(x: ViewBackground[])
+    data ViewClip(x: bool)
+    data ViewContinuousWidth(x: float)
+    data ViewContinuousHeight(x: float)
+    data ViewCornerRadius(x: float)
+    data ViewCursor(x: Cursor)
+    data ViewDiscreteWidth(x: float)
+    data ViewDiscreteHeight(x: float)
+    data ViewFill(x: Color)
+    data ViewNoFill()
+    data ViewFillOpacity(x: Opacity)
+    data ViewOpacity(x: Opacity)
+    data ViewStep(x: float)
+    data ViewStroke(x: Color)
+    data ViewNoStroke()
+    data ViewStrokeCap(x: StrokeCap)
+    data ViewStrokeDash(x: DashStyle)
+    data ViewStrokeDashOffset(x: DashOffset)
+    data ViewStrokeJoin(x: StrokeJoin)
+    data ViewStrokeMiterLimit(x: float)
+    data ViewStrokeOpacity(x: Opacity)
+    data ViewStrokeWidth(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "View", _VIEW_CONFIG)
+
+
+_AXIS_CONFIG: T.Mapping[str, T.Any] = fd{
+    **COMMON,
+    "AStyle": ("style", oneOrMore),
+    "LabelNoBound": ("labelBound", False),
+    "LabelBound": ("labelBound", True),
+    "LabelBoundValue": "labelBound",
+    "LabelNoFlush": ("labelFlush", False),
+    "LabelFlush": ("labelFlush", True),
+    "LabelFlushValue": "labelFlush",
+    "TranslateOffset": "translate",
+}
+
+
+union AxisConfig from Property:
+    """Settings for axes."""
+    data Aria(x: bool)
+    data AriaDescription(x: str)
+    data AStyle(x: StyleLabel[])
+    data BandPosition(x: float)
+    data Disable(x: bool)
+    data Domain(x: bool)
+    data DomainCap(x: StrokeCap)
+    data DomainColor(x: Color)
+    data DomainDash(x: DashStyle)
+    data DomainDashOffset(x: DashOffset)
+    data DomainOpacity(x: Opacity)
+    data DomainWidth(x: float)
+    data Format(x: str)
+    data FormatAsNum()
+    data FormatAsTemporal()
+    data FormatAsCustom(x: str)
+    data Grid(x: bool)
+    data GridCap(x: StrokeCap)
+    data GridColor(x: Color)
+    data GridDash(x: DashStyle)
+    data GridDashOffset(x: DashOffset)
+    data GridOpacity(x: Opacity)
+    data GridWidth(x: float)
+    data Labels(x: bool)
+    data LabelAlign(x: HAlign)
+    data LabelAngle(x: Angle)
+    data LabelBaseline(x: VAlign)
+    data LabelNoBound()
+    data LabelBound()
+    data LabelBoundValue(x: float)
+    data LabelColor(x: Color)
+    data LabelNoFlush()
+    data LabelFlush()
+    data LabelFlushValue(x: float)
+    data LabelFlushOffset(x: float)
+    data LabelFont(x: str)
+    data LabelFontSize(x: float)
+    data LabelFontStyle(x: str)
+    data LabelFontWeight(x: FontWeight)
+    data LabelLimit(x: float)
+    data LabelLineHeight(x: float)
+    data LabelOffset(x: float)
+    data LabelOpacity(x: Opacity)
+    data LabelOverlap(x: OverlapStrategy)
+    data LabelPadding(x: float)
+    data LabelSeparation(x: float)
+    data MaxExtent(x: float)
+    data MinExtent(x: float)
+    data NoTitle()
+    data Orient(x: Side)
+    data Ticks(x: bool)
+    data TickBand(x: BandAlign)
+    data TickCap(x: StrokeCap)
+    data TickColor(x: Color)
+    data TickCount(x: int)
+    data TickCountTime(x: ScaleNice)
+    data TickDash(x: DashStyle)
+    data TickDashOffset(x: DashOffset)
+    data TickExtra(x: bool)
+    data TickOffset(x: float)
+    data TickOpacity(x: Opacity)
+    data TickRound(x: bool)
+    data TickSize(x: float)
+    data TickWidth(x: float)
+    data TitleAlign(x: HAlign)
+    data TitleAnchor(x: APosition)
+    data TitleAngle(x: Angle)
+    data TitleBaseline(x: VAlign)
+    data TitleColor(x: Color)
+    data TitleFont(x: str)
+    data TitleFontSize(x: float)
+    data TitleFontStyle(x: str)
+    data TitleFontWeight(x: FontWeight)
+    data TitleLimit(x: float)
+    data TitleLineHeight(x: float)
+    data TitleOpacity(x: Opacity)
+    data TitlePadding(x: float)
+    data TitleX(x: float)
+    data TitleY(x: float)
+    data TranslateOffset(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "", _AXIS_CONFIG)
+
+
+union TitleFrame from Label:
+    """
+    Whether a title is centered over the whole view, or only what's between its axes.
+    """
+    data FrBounds()
+    data FrGroup()
+    with:
+        def __toJSON__(self) -> Value = labelled(self, "Fr")
+
+
+union TitleConfig from Property:
+    """What a title looks like."""
+    data TAlign(x: HAlign)
+    data TAnchor(x: APosition)
+    data TAngle(x: Angle)
+    data TAria(x: bool)
+    data TBaseline(x: VAlign)
+    data TColor(x: Color)
+    data TdX(x: float)
+    data TdY(x: float)
+    data TFont(x: str)
+    data TFontSize(x: float)
+    data TFontStyle(x: str)
+    data TFontWeight(x: FontWeight)
+    data TFrame(x: TitleFrame)
+    data TLimit(x: float)
+    data TLineHeight(x: float)
+    data TOffset(x: float)
+    data TOrient(x: Side)
+    data TStyle(x: StyleLabel[])
+    data TSubtitle(x: str)
+    data TSubtitleColor(x: Color)
+    data TSubtitleFont(x: str)
+    data TSubtitleFontSize(x: float)
+    data TSubtitleFontStyle(x: str)
+    data TSubtitleFontWeight(x: FontWeight)
+    data TSubtitleLineHeight(x: float)
+    data TSubtitlePadding(x: float)
+    data TZIndex(x: ZIndex)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "T", COMMON)
+
+
+union CompositionConfig from Property:
+    """How views that are put together are arranged."""
+    data CompColumns(x: int)
+    data CompSpacing(x: float)
+    with:
+        def __pairs__(self) -> Pair[] = named(self, "Comp", COMMON)
+
+
+def configuration(
+    setting: ConfigurationProperty,
+    rest: ConfigureSpec[] = (),
+) -> T.List[ConfigureSpec] =
+    """
+    configuration :: ConfigurationProperty -> BuildConfigureSpecs
+    -- a setting, for configure
+    """
+    newer(ConfigureSpec(*setting.__pairs__()[0]), rest)
+
+
+def title(text: str, options: TitleConfig[] = ()) -> PropertySpec =
+    """
+    title :: Text -> [TitleConfig] -> PropertySpec
+    -- a title, which can have several lines
+    """
+    (VLTitle(), toJSON(
+        frozendict([("text", splitOnNewline(text)), *pairs(options)])
+        if options
+        else splitOnNewline(text)
+    ))

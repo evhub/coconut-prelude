@@ -295,3 +295,11 @@ def test_placeholders_are_generators() -> None:
     ]
     assert [run_gen(gen) for gen in gens] == [1, 1, 1, 1]
     assert Q.isSuccess(check(Q.forAll(pure(1), (==)$(1))))
+
+
+def test_choose_any_random_type() -> None:
+    assert Q.assertProperty(Q.forAll(Q.choose(("a", "f")), c => "a" <= c <= "f")) == ()
+    assert (
+        Q.assertProperty(Q.forAll(Q.choose((False, True)), (. `isinstance` bool))) == ()
+    )
+    assert Q.assertProperty(Q.forAll(Q.choose((1, 1.5)), x => 1 <= x <= 1.5)) == ()

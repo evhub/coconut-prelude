@@ -1,0 +1,131 @@
+"""
+Language.LSP.Diagnostics: the problems that a server has found in each
+document, by their source, such as the program that found them. Clients are
+always sent all of a document's at once.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    Diagnostic,
+    PublishDiagnosticsParams,
+)
+from prelude.Language.LSP.Protocol.Types.Uri import NormalizedUri, fromNormalizedUri
+
+type DiagnosticsBySource = T.Mapping[Maybe[str], Diagnostic[]]
+
+
+data StoreItem(documentVersion: Maybe[int], diagnostics: DiagnosticsBySource):
+    """
+    data StoreItem = StoreItem { documentVersion :: Maybe Int32, diagnostics :: DiagnosticsBySource }
+    """
+
+
+type DiagnosticStore = T.Mapping[NormalizedUri, StoreItem]
+
+
+def _sorted(diagnostics: Diagnostic$[]) -> T.Tuple[Diagnostic, ...] =
+    """By where they are, then the worst ones first."""
+    tuple(sorted(diagnostics, key=_place))
+
+
+def _place(d: Diagnostic) -> T.Any =
+    """What sorts a diagnostic: numbers go before other codes, and nothing before anything."""
+    (
+        d.range_,
+        maybe(0, int, d.severity),
+        maybe((0, 0), code => (2, code) if code `isinstance` str else (1, code), d.code),
+        fromMaybe("", d.source),
+        d.message,
+    )
+
+
+def partitionBySource(diagnostics: Diagnostic$[]) -> DiagnosticsBySource =
+    """
+    partitionBySource :: [Diagnostic] -> DiagnosticsBySource
+    """
+    frozendict(
+        {
+            source: _sorted(found)
+            for source, found in collectby(.source, diagnostics).items()
+        }
+    )
+
+
+def flushBySource(store: DiagnosticStore, source: Maybe[str]) -> DiagnosticStore =
+    """
+    flushBySource :: DiagnosticStore -> Maybe Text -> DiagnosticStore
+    -- without what came from a source, in any document
+    """
+    store if source `isinstance` Nothing else frozendict(
+        {uri: _without(source, item) for uri, item in store.items()}
+    )
+
+
+def _without(source: Maybe[str], item: StoreItem) -> StoreItem =
+    item._replace(
+        diagnostics=frozendict(
+            {key: found for key, found in item.diagnostics.items() if key != source}
+        )
+    )
+
+
+def flushBySourceAndUri(
+    store: DiagnosticStore,
+    source: Maybe[str],
+    uri: NormalizedUri,
+) -> DiagnosticStore =
+    """
+    flushBySourceAndUri :: DiagnosticStore -> Maybe Text -> NormalizedUri -> DiagnosticStore
+    """
+    frozendict({**store, uri: _without(source, store[uri])}) if uri in store else store
+
+
+def updateDiagnostics(
+    store: DiagnosticStore,
+    uri: NormalizedUri,
+    version: Maybe[int],
+    found: DiagnosticsBySource,
+) -> DiagnosticStore =
+    """
+    updateDiagnostics :: DiagnosticStore -> NormalizedUri -> Maybe Int32 -> DiagnosticsBySource -> DiagnosticStore
+    -- replaces what the same sources found before, and everything that was found in another version
+    """
+    frozendict({**store, uri: StoreItem(version, frozendict({**kept, **found}))}) where:
+        old = store.get(uri)
+        kept = (
+            old.diagnostics
+            if old is not None and old.documentVersion == version
+            else fd{}
+        )
+
+
+def getDiagnosticParamsFor(
+    most: int,
+    store: DiagnosticStore,
+    uri: NormalizedUri,
+) -> Maybe[PublishDiagnosticsParams] =
+    """
+    getDiagnosticParamsFor :: Int -> DiagnosticStore -> NormalizedUri -> Maybe PublishDiagnosticsParams
+    """
+    Just(
+        PublishDiagnosticsParams(
+            fromNormalizedUri(uri),
+            _sorted(flatten(store[uri].diagnostics.values()))[:most],
+            store[uri].documentVersion,
+        )
+    ) if uri in store else nothing
+
+
+__all__ = [
+    "DiagnosticsBySource",
+    "DiagnosticStore",
+    "flushBySource",
+    "flushBySourceAndUri",
+    "getDiagnosticParamsFor",
+    "partitionBySource",
+    "StoreItem",
+    "updateDiagnostics",
+]

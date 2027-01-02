@@ -1,0 +1,171 @@
+"""
+Language.LSP.Protocol.Message.Parsing: reading the messages that servers and
+clients get. A response doesn't say what it's a response to, so that has to be
+looked up by its id.
+"""
+
+import typing as T
+
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Data.Aeson import Object, Value
+from prelude.Language.LSP.Protocol.Message import Methods as _Methods
+from prelude.Language.LSP.Protocol.Message.Method import (
+    CustomMethod,
+    Direction,
+    Method,
+    Request,
+)
+from prelude.Language.LSP.Protocol.Message.Types import (
+    LspId,
+    TMessage,
+    TResponseMessage,
+    parseMessage,
+    parseResponse,
+)
+from prelude.Language.LSP.Protocol.Message.Registration import TRegistration
+from prelude.Language.LSP.Protocol.Types.Structures import Registration
+from prelude.Language.LSP.Protocol.Types.Common import encoded, parsed
+
+_METHODS: T.Mapping[str, Method] = {
+    m.method: m for m in map(getattr$(_Methods), _Methods.__all__)
+}
+
+
+def methodNamed(name: str) -> Method =
+    """
+    methodStringToSomeMethod :: String -> SomeMethod
+    """
+    _METHODS.get(name) ?? CustomMethod(name)
+
+
+def toSomeRegistration(r: Registration) -> Maybe[TRegistration] =
+    """
+    toSomeRegistration :: Registration -> Maybe SomeRegistration
+    -- with options of the method's own type. Nothing if they aren't what they should be
+    """
+    either(
+        const(nothing),
+        options => Just(TRegistration(r.id_, method, options)),
+        maybe(
+            Right(nothing),
+            options => parsed(
+                T.cast(T.Any, method).registrationOptions ?? Value, options
+            ).__fmap__(Just),
+            r.registerOptions,
+        ),
+    ) where:
+        method = methodNamed(r.method)
+
+
+union FromServerMessage[A]:
+    """
+    data FromServerMessage' a = FromServerMess (SMethod m) (TMessage m) | FromServerRsp (a m) (TResponseMessage m)
+    """
+    data FromServerMess(method: Method, message: TMessage)
+    data FromServerRsp(method: A, response: TResponseMessage[T.Any])
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(FromServerMess(_, message)) = encoded(message)
+            case(FromServerRsp(_, response)) = encoded(response)
+
+
+union FromClientMessage[A]:
+    """
+    data FromClientMessage' a = FromClientMess (SMethod m) (TMessage m) | FromClientRsp (a m) (TResponseMessage m)
+    """
+    data FromClientMess(method: Method, message: TMessage)
+    data FromClientRsp(method: A, response: TResponseMessage[T.Any])
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(FromClientMess(_, message)) = encoded(message)
+            case(FromClientRsp(_, response)) = encoded(response)
+
+
+type LookupFunc[A] = LspId -> Maybe[(Request[T.Any, T.Any] | CustomMethod; A)]
+
+
+def parseServerMessage[A](
+    lookupId: LookupFunc[A],
+    v: Value,
+) -> Either[str, FromServerMessage[A]] =
+    """
+    parseServerMessage :: LookupFunc ClientToServer a -> Value -> Parser (FromServerMessage' a)
+    """
+    _parse(Direction.ClientToServer, FromServerMess, FromServerRsp, lookupId, v)
+
+
+def parseClientMessage[A](
+    lookupId: LookupFunc[A],
+    v: Value,
+) -> Either[str, FromClientMessage[A]] =
+    """
+    parseClientMessage :: LookupFunc ServerToClient a -> Value -> Parser (FromClientMessage' a)
+    """
+    _parse(Direction.ServerToClient, FromClientMess, FromClientRsp, lookupId, v)
+
+
+case def _parse:
+    """A message, given the direction in which it can't go."""
+    type(
+        wrong: Direction,
+        mess: T.Any,
+        rsp: T.Any,
+        lookupId: LookupFunc[T.Any],
+        v: Value,
+    ) -> Either[str, T.Any]
+    case(wrong, mess, _, _, Object(items) as v if "method" in items) =
+        parsed(str, items["method"]).__bind__(
+            name => _parse_message(wrong, mess, methodNamed(name), v)
+        )
+    case(_, _, rsp, lookupId, Object(items) as v if "id" in items) =
+        parsed(type int | str, items["id"]).__bind__(
+            i => _parse_response(rsp, lookupId(i), v)
+        )
+    case(_, _, _, _, Object(_)) = Left("Got unexpected message without method or id")
+    case(_, _, _, _, v) = Left(f"expected a message, which is an Object, got: {v}")
+
+
+def _parse_message(
+    wrong: Direction,
+    mess: T.Any,
+    method: Method,
+    v: Value,
+) -> Either[str, T.Any] =
+    Left(f"{method.method} is a method for the other direction") if (
+        method.direction is wrong
+    ) else parseMessage(method, v).__fmap__(mess$(method))
+
+
+case def _parse_response:
+    type(rsp: T.Any, found: Maybe[(T.Any; T.Any)], v: Value) -> Either[str, T.Any]
+    case(rsp, Just((method, x)), v) = parseResponse(method, v).__fmap__(rsp$(x))
+    case(_, Nothing(), v) = Left(f"Failed in looking up response type of {v}")
+
+
+__all__ = [
+    "FromClientMess",
+    "FromClientMessage",
+    "FromClientRsp",
+    "FromServerMess",
+    "FromServerMessage",
+    "FromServerRsp",
+    "LookupFunc",
+    "methodNamed",
+    "parseClientMessage",
+    "parseServerMessage",
+    "toSomeRegistration",
+]

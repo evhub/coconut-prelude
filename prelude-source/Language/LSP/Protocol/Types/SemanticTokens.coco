@@ -1,0 +1,221 @@
+"""
+Language.LSP.Protocol.Types.SemanticTokens: what the words of a program are,
+for editors to color, which are sent as five numbers each.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Just, Left, Right
+from prelude.Data.Algorithm.Diff import Both, First, Second, getGroupedDiff
+from prelude.Language.LSP.Protocol.Types.Enumerations import (
+    SemanticTokenModifiers,
+    SemanticTokenTypes,
+)
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    SemanticTokens,
+    SemanticTokensDelta,
+    SemanticTokensEdit,
+    SemanticTokensLegend,
+)
+
+defaultSemanticTokensLegend = SemanticTokensLegend(
+    [kind.value for kind in SemanticTokenTypes],
+    [modifier.value for modifier in SemanticTokenModifiers],
+)
+
+type _Type = SemanticTokenTypes | str
+type _Modifier = SemanticTokenModifiers | str
+
+
+@deriving(Ord)
+data SemanticTokenAbsolute(
+    line: int,
+    startChar: int,
+    length: int,
+    tokenType: _Type,
+    tokenModifiers: _Modifier[] = (),
+):
+    """
+    data SemanticTokenAbsolute
+    -- a token, by where it is
+    """
+
+
+@deriving(Ord)
+data SemanticTokenRelative(
+    deltaLine: int,
+    deltaStartChar: int,
+    length: int,
+    tokenType: _Type,
+    tokenModifiers: _Modifier[] = (),
+):
+    """
+    data SemanticTokenRelative
+    -- a token, by how far it is from the one before: of its line, or else of its
+    --  start
+    """
+
+
+def relativizeTokens(
+    tokens: SemanticTokenAbsolute[],
+) -> T.List[SemanticTokenRelative] =
+    """
+    relativizeTokens :: [SemanticTokenAbsolute] -> [SemanticTokenRelative]
+    """
+    [
+        SemanticTokenRelative(
+            line - lastLine,
+            char - (lastChar if line == lastLine else 0),
+            length,
+            kind,
+            modifiers,
+        )
+        for (lastLine, lastChar), (line, char, length, kind, modifiers) in zip(
+            ((0, 0), *((token.line, token.startChar) for token in tokens)), tokens
+        )
+    ]
+
+
+def absolutizeTokens(
+    tokens: SemanticTokenRelative[],
+) -> T.List[SemanticTokenAbsolute] =
+    """
+    absolutizeTokens :: [SemanticTokenRelative] -> [SemanticTokenAbsolute]
+    """
+    [
+        SemanticTokenAbsolute(
+            line, char, token.length, token.tokenType, token.tokenModifiers
+        )
+        for (line, char), token in zip(
+            scan(_moved, tokens, (0, 0))$[1:],
+            tokens,
+        )
+    ]
+
+
+def _moved(at: (int; int), token: SemanticTokenRelative) -> (int; int) = (
+    at[0] + token.deltaLine,
+    token.deltaStartChar + (at[1] if token.deltaLine == 0 else 0),
+)
+
+
+def encodeTokens(
+    legend: SemanticTokensLegend,
+    tokens: SemanticTokenRelative[],
+) -> Either[str, T.List[int]] =
+    """
+    encodeTokens :: SemanticTokensLegend -> [SemanticTokenRelative] -> Either Text [UInt]
+    -- Left if the legend hasn't got one of the types or modifiers
+    """
+    (
+        Left(f"Semantic token {unknown[0]} {unknown[1]} did not appear in the legend")
+        if unknown is not None
+        else Right(
+            [
+                n
+                for token in tokens
+                for n in (
+                    *token[:3],
+                    types[token.tokenType],
+                    reduce((|), map(bits[], token.tokenModifiers), 0),
+                )
+            ]
+        )
+    ) where:
+        types = {name: n for n, name in reversed(list(enumerate(legend.tokenTypes)))}
+        bits = {name: 1 << n for n, name in enumerate(legend.tokenModifiers)}
+        unknown = next(
+            (
+                (what, str.__str__(name))
+                for token in tokens
+                for what, known, names in (
+                    ("type", types, (token.tokenType,)),
+                    ("modifier", bits, token.tokenModifiers),
+                )
+                for name in names
+                if name not in known
+            ),
+            None,
+        )
+
+
+@deriving(Ord)
+data Edit[A](editStart: int, editDeleteCount: int, editInsertions: A[]):
+    """
+    data Edit a = Edit {editStart :: UInt, editDeleteCount :: UInt, editInsertions :: [a]}
+    """
+
+
+def computeEdits[A](old: A[], new: A[]) -> T.List[Edit[A]] =
+    """
+    computeEdits :: Eq a => [a] -> [a] -> [Edit a]
+    -- computeEdits([1, 2, 3], [1, 4, 5, 3]) == [Edit(1, 1, [4, 5])]
+    """
+    _edits(0, None, tuple(getGroupedDiff(old, new)), ())
+
+
+case def _edits:
+    """The edits from a place in the old list on, the first of which has started."""
+    type(
+        at: int,
+        edit: Edit[T.Any]?,
+        diffs: T.Any[],
+        done: Edit[T.Any][],
+    ) -> T.List[Edit[T.Any]]
+    case(_, edit, ==(()), done) = list(done) + ([] if edit is None else [edit])
+    case(at, edit, (First(gone),) + rest, done) = _edits(
+        at + len(gone),
+        started._replace(editDeleteCount=started.editDeleteCount + len(gone)),
+        rest,
+        done,
+    ) where:
+        started = edit ?? Edit(at, 0, [])
+    case(at, edit, (Second(added),) + rest, done) = _edits(
+        at,
+        started._replace(editInsertions=[*started.editInsertions, *added]),
+        rest,
+        done,
+    ) where:
+        started = edit ?? Edit(at, 0, [])
+    case(at, edit, (Both(same, _),) + rest, done) =
+        _edits(at + len(same), None, rest, done if edit is None else (*done, edit))
+
+
+def makeSemanticTokens(
+    legend: SemanticTokensLegend,
+    tokens: SemanticTokenAbsolute[],
+) -> Either[str, SemanticTokens] =
+    """
+    makeSemanticTokens :: SemanticTokensLegend -> [SemanticTokenAbsolute] -> Either Text SemanticTokens
+    """
+    encodeTokens(legend, relativizeTokens(tokens)).__fmap__(SemanticTokens)
+
+
+def makeSemanticTokensDelta(
+    previous: SemanticTokens,
+    current: SemanticTokens,
+) -> SemanticTokensDelta =
+    """
+    makeSemanticTokensDelta :: SemanticTokens -> SemanticTokens -> SemanticTokensDelta
+    """
+    SemanticTokensDelta(
+        [
+            SemanticTokensEdit(start, deleted, Just(added))
+            for start, deleted, added in computeEdits(previous.data, current.data)
+        ]
+    )
+
+
+__all__ = [
+    "absolutizeTokens",
+    "computeEdits",
+    "defaultSemanticTokensLegend",
+    "Edit",
+    "encodeTokens",
+    "makeSemanticTokens",
+    "makeSemanticTokensDelta",
+    "relativizeTokens",
+    "SemanticTokenAbsolute",
+    "SemanticTokenRelative",
+]

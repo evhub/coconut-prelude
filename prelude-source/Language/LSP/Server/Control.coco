@@ -1,0 +1,468 @@
+"""
+Language.LSP.Server.Control: running a server on the standard input and output,
+which is how editors usually start one, on any other pair of handles or
+functions, or on WebSockets.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, either, maybe, nothing
+from prelude.Control.Concurrent.Async import link, race_, wait, withAsync
+from prelude.Control.Concurrent.Chan import newChan, readChan, writeChan
+from prelude.Control.Concurrent.STM.TChan import TChan, newTChan, readTChan, writeTChan
+from prelude.Control.Exception import finally_, onException
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.STM import atomically
+from prelude.Data.Aeson import Value, eitherDecode, encode
+from prelude.Data.Attoparsec.ByteString import (
+    Done,
+    Fail,
+    IResult,
+    Parser,
+    Partial,
+    parse,
+    string,
+    take,
+    takeByteString,
+    takeWhile,
+)
+from prelude.Data.Attoparsec.ByteString.Char8 import decimal
+from prelude.Data.Attoparsec.Combinator import option
+from prelude.Data.ByteString import hGetSome, hPut
+from prelude.Language.LSP.Logging import (
+    LogAction,
+    Severity,
+    WithSeverity,
+    andLog,
+    mapLog,
+    stderrLogger,
+)
+from prelude.Language.LSP.Protocol.Message import (
+    FromServerMessage,
+    FromServerRsp,
+    SMethod_Initialize,
+    SMethod_Shutdown,
+    parseMessage,
+)
+from prelude.Language.LSP.Server.ClientLogger import defaultClientLogger
+from prelude.Language.LSP.Server.Core import (
+    LanguageContextEnv,
+    ServerDefinition,
+    isExiting,
+    runLspT,
+)
+from prelude.Language.LSP.Server.Processing import (
+    LspProcessingLog,
+    initializeRequestHandler,
+    processMessage,
+)
+from prelude.Language.LSP.VFS import emptyVFS
+from prelude.Network import WebSockets as _WS
+from prelude.System.IO import Handle, hFlush, stdin, stdout
+
+
+union WebsocketLog:
+    """
+    data WebsocketLog = ...
+    """
+    data WebsocketShutDown()
+    data WebsocketNewConnection()
+    data WebsocketConnectionClosed()
+    data WebsocketPing()
+    data WebsocketStarted()
+    data WebsocketIncomingRequest()
+    data WebsocketOutgoingResponse()
+
+    with:
+        case def __pretty__:
+            type(self) -> str
+            case(WebsocketPing()) = "Ping"
+            case(WebsocketStarted()) = "Started Server, waiting for connections"
+            case(WebsocketShutDown()) = "Shut down server"
+            case(WebsocketNewConnection()) = "New connection established"
+            case(WebsocketIncomingRequest()) = "Received request"
+            case(WebsocketConnectionClosed()) = "Closed connection to client"
+            case(WebsocketOutgoingResponse()) = "Sent response"
+
+
+union LspServerLog:
+    """
+    data LspServerLog = ...
+    """
+    data OfProcessing(log: LspProcessingLog)
+    data DecodeInitializeError(problem: str)
+    data HeaderParseFail(contexts: str[], problem: str)
+    data EOF()
+    data BrokenPipeWhileSending(message: str)
+    data Starting()
+    data ServerStopped()
+    data ParsedMsg(message: str)
+    data SendMsg(message: str)
+    data OfWebsocket(log: WebsocketLog)
+
+    with:
+        case def __pretty__:
+            type(self) -> str
+            case(OfProcessing(log)) = log.__pretty__()
+            case(DecodeInitializeError(problem)) =
+                f"Got error while decoding initialize:\n{problem}"
+            case(HeaderParseFail(contexts, problem)) =
+                f"Failed to parse message header:\n{' > '.join(contexts)}: {problem}"
+            case(EOF()) = "Got EOF"
+            case(BrokenPipeWhileSending(message)) =
+                f"Broken pipe while sending (client likely closed output handle):\n  {message}"
+            case(Starting()) = "Server starting"
+            case(ServerStopped()) = "Server stopped"
+            case(ParsedMsg(message)) = f"---> {message}"
+            case(SendMsg(message)) = f"<--2-- {message}"
+            case(OfWebsocket(log)) = f"Websocket: {log.__pretty__()}"
+
+
+type _Logger = LogAction[LspServerLog]
+
+defaultIOLogger: _Logger = mapLog(.__pretty__(), stderrLogger)
+defaultLspLogger: _Logger = andLog(
+    mapLog(.__pretty__(), defaultClientLogger), defaultIOLogger
+)
+
+
+def runServer(definition: ServerDefinition[T.Any]) -> IO[int] =
+    """
+    runServer :: ServerDefinition config -> IO Int
+    -- talks to a client by the standard input and output, and gives the exit
+    --  code: nothing else may write to stdout
+    """
+    runServerWithHandles(
+        defaultIOLogger, defaultLspLogger, stdin, stdout, definition
+    )
+
+
+def runServerWithHandles(
+    ioLogger: _Logger,
+    lspLogger: _Logger,
+    hin: Handle,
+    hout: Handle,
+    definition: ServerDefinition[T.Any],
+) -> IO[int] =
+    """
+    runServerWithHandles :: LogAction IO (WithSeverity LspServerLog) -> LogAction (LspM config) (WithSeverity LspServerLog) -> Handle -> Handle -> ServerDefinition config -> IO Int
+    """
+    runServerWith(
+        ioLogger,
+        lspLogger,
+        hGetSome(hin, 2**15),
+        out => (hPut(hout, out) `seqM` hFlush(hout)) `onException` ioLogger(
+            WithSeverity(
+                BrokenPipeWhileSending(out[:400].decode(errors="replace")),
+                Severity.Error,
+            )
+        ),
+        definition,
+    )
+
+
+def runServerWith(
+    ioLogger: _Logger,
+    lspLogger: _Logger,
+    inwards: IO[bytes],
+    outwards: bytes -> IO[T.Any],
+    definition: ServerDefinition[T.Any],
+) -> IO[int] =
+    """
+    runServerWith :: LogAction IO (WithSeverity LspServerLog) -> LogAction (LspM config) (WithSeverity LspServerLog) -> IO ByteString -> (ByteString -> IO ()) -> ServerDefinition config -> IO Int
+    """
+    runServerWithConfig(
+        ServerConfig(
+            ioLogger, lspLogger, inwards, outwards, prependHeader, parseHeaders
+        ),
+        definition,
+    )
+
+
+data ServerConfig(
+    ioLogger: _Logger,
+    lspLogger: _Logger,
+    inwards: IO[bytes],
+    outwards: bytes -> IO[T.Any],
+    prepareOutwards: bytes -> bytes,
+    parseInwards: Parser[bytes],
+):
+    """
+    data ServerConfig config = ServerConfig
+      { ioLogger :: LogAction IO (WithSeverity LspServerLog), lspLogger :: LogAction (LspM config) (WithSeverity LspServerLog)
+      , inwards :: IO ByteString, outwards :: ByteString -> IO ()
+      , prepareOutwards :: ByteString -> ByteString, parseInwards :: Parser ByteString }
+    -- inwards gives the next bytes that are there, or none at the end
+    """
+
+
+@do
+async def runServerWithConfig(
+    config: ServerConfig,
+    definition: ServerDefinition[T.Any],
+) -> IO[int]:
+    """
+    runServerWithConfig :: ServerConfig config -> ServerDefinition config -> IO Int
+    """
+    await config.ioLogger(WithSeverity(Starting(), Severity.Info))
+    messages: TChan[FromServerMessage[T.Any]] = await atomically(newTChan)
+    code = await withAsync(
+        _sender(config, messages),
+        sender => _start_loop(
+            config,
+            definition,
+            message => atomically(writeTChan(messages, message)),
+            wait(sender),
+        ),
+    )
+    await config.ioLogger(WithSeverity(ServerStopped(), Severity.Info))
+    return pure(code)
+
+
+def _sender(
+    config: ServerConfig,
+    messages: TChan[FromServerMessage[T.Any]],
+) -> IO[T.Any] =
+    """Sends what's in a channel, until the answer to the request to shut down."""
+    atomically(readTChan(messages)) `bind` (
+        message => config.outwards(config.prepareOutwards(encode(message))) `bind` (
+            _ => pure(())
+            if message `isinstance` FromServerRsp
+            and message.method == SMethod_Shutdown
+            else _sender(config, messages)
+        )
+    )
+
+
+@do
+async def _start_loop(
+    config: ServerConfig,
+    definition: ServerDefinition[T.Any],
+    send: FromServerMessage[T.Any] -> IO[T.Any],
+    waitSender: IO[T.Any],
+) -> IO[int]:
+    first = await _parse_one(config, config.ioLogger, parse(config.parseInwards, b""))
+    return _initialized(config, definition, send, waitSender, first)
+
+
+case def _initialized:
+    type(
+        config: ServerConfig,
+        definition: ServerDefinition[T.Any],
+        send: FromServerMessage[T.Any] -> IO[T.Any],
+        waitSender: IO[T.Any],
+        first: Maybe[(bytes; bytes)],
+    ) -> IO[int]
+    case(_, _, _, _, Nothing()) = pure(1)
+    case(config, definition, send, waitSender, Just((message, rest))) = either(
+        problem => config.ioLogger(
+            WithSeverity(DecodeInitializeError(problem), Severity.Error)
+        ) `seqM` pure(1),
+        request => initializeRequestHandler(
+            mapLog(OfProcessing, config.ioLogger),
+            definition,
+            emptyVFS,
+            send,
+            waitSender,
+            request,
+        ) `bind` maybe$(pure(1), env => _loop(config, env, rest)),
+        eitherDecode(Value, message)
+        .__bind__(parseMessage$(SMethod_Initialize))
+        .__fmap__(T.cast$(T.Any)),
+    )
+
+
+def _loop(config: ServerConfig, env: LanguageContextEnv[T.Any], rest: bytes) -> IO[int] =
+    runLspT(env, isExiting) `bind` (
+        exiting => pure(0) if exiting else (
+            _parse_one(
+                config,
+                config.lspLogger ..> runLspT$(env),
+                parse(config.parseInwards, rest),
+            )
+            `bind` _next$(config, env)
+        )
+    )
+
+
+case def _next:
+    type(
+        config: ServerConfig,
+        env: LanguageContextEnv[T.Any],
+        found: Maybe[(bytes; bytes)],
+    ) -> IO[int]
+    case(_, _, Nothing()) = pure(1)
+    case(config, env, Just((message, rest))) = (
+        runLspT(env, processMessage(mapLog(OfProcessing, config.lspLogger), message))
+        `bind` (_ => _loop(config, env, rest))
+    )
+
+
+case def _parse_one:
+    """The next message, and what came after it."""
+    type(
+        config: ServerConfig,
+        logger: _Logger,
+        result: IResult,
+    ) -> IO[Maybe[(bytes; bytes)]]
+    case(config, logger, Partial(resume)) =
+        config.inwards `bind` (more => _parse_one(config, logger, resume(more)))
+    case(_, _, Done(rest, message)) = pure(Just((message, rest)))
+    case(_, logger, Fail(_, contexts, problem)) = (
+        logger(WithSeverity(HeaderParseFail(contexts, problem), Severity.Error))
+        `seqM` pure(nothing)
+    )
+
+
+def prependHeader(message: bytes) -> bytes =
+    """
+    prependHeader :: ByteString -> ByteString
+    """
+    b"Content-Length: %d\r\n\r\n%s" % (len(message), message)
+
+
+@do
+async def _headers() -> Parser[bytes]:
+    await _content_type
+    await string(b"Content-Length: ")
+    size = await decimal
+    await string(b"\r\n")
+    await _content_type
+    await string(b"\r\n")
+    return take(size)
+
+
+_content_type: Parser[T.Any] = option(
+    None,
+    string(b"Content-Type: ")
+    `seqM` takeWhile(byte => byte != 13)
+    `seqM` string(b"\r\n"),
+)
+
+#: parseHeaders :: Parser ByteString
+#: -- a message, after headers that say how long it is
+parseHeaders: Parser[bytes] = _headers()
+
+
+# WebSockets
+
+
+data WebsocketConfig(host: str, port: int):
+    """
+    data WebsocketConfig = WebsocketConfig { host :: String, port :: Int }
+    """
+
+
+def withWebsocket(
+    logger: _Logger,
+    config: WebsocketConfig,
+    startServer: (IO[bytes], bytes -> IO[T.Any]) -> IO[T.Any],
+) -> IO[T.Any] =
+    """
+    withWebsocket :: LogAction IO (WithSeverity LspServerLog) -> WebsocketConfig -> (IO ByteString -> (ByteString -> IO ()) -> IO r) -> IO ()
+    -- starts a server for each connection
+    """
+    _WS.runServer(config.host, config.port, _connected$(logger, startServer))
+
+
+@do
+async def _connected(
+    logger: _Logger,
+    startServer: (IO[bytes], bytes -> IO[T.Any]) -> IO[T.Any],
+    pending: T.Any,
+) -> IO[T.Any]:
+    def note(log: WebsocketLog) -> IO[T.Any] =
+        logger(WithSeverity(OfWebsocket(log), Severity.Debug))
+
+    conn = await _WS.acceptRequest(pending)
+    await note(WebsocketNewConnection())
+    inwards = await newChan
+    outwards = await newChan
+    return _WS.withPingThread(
+        conn,
+        30,
+        note(WebsocketPing()),
+        withAsync(
+            startServer(readChan(inwards), writeChan$(outwards)),
+            server => finally_(
+                link(server) `seqM` race_(
+                    forever(
+                        readChan(outwards) `bind` (
+                            message => note(WebsocketOutgoingResponse())
+                            `seqM` _WS.sendTextData(conn, message)
+                        )
+                    ),
+                    forever(
+                        _WS.receiveData(bytes, conn) `bind` (
+                            # (the empty one says that the message is over)
+                            message => note(WebsocketIncomingRequest())
+                            `seqM` writeChan(inwards, message)
+                            `seqM` writeChan(inwards, b"")
+                        )
+                    ),
+                ),
+                note(WebsocketConnectionClosed()),
+            ),
+        ),
+    )
+
+
+def withWebsocketRunServer(
+    config: WebsocketConfig,
+    withDefinition: (ServerDefinition[T.Any] -> IO[int]) -> IO[int],
+    ioLogger: _Logger,
+    lspLogger: _Logger,
+) -> IO[T.Any] =
+    """
+    withWebsocketRunServer :: WebsocketConfig -> ((ServerDefinition config -> IO Int) -> IO Int) -> LogAction IO (WithSeverity LspServerLog) -> LogAction (LspM config) (WithSeverity LspServerLog) -> IO ()
+    -- withDefinition is called for each connection, with what runs a server on it
+    """
+    withWebsocket(
+        ioLogger,
+        config,
+        (inwards, outwards) => withDefinition(
+            runServerWithConfig$(
+                ServerConfig(
+                    ioLogger, lspLogger, inwards, outwards, ident, takeByteString
+                )
+            )
+        ),
+    )
+
+
+__all__ = [
+    "BrokenPipeWhileSending",
+    "DecodeInitializeError",
+    "defaultIOLogger",
+    "defaultLspLogger",
+    "EOF",
+    "HeaderParseFail",
+    "LspServerLog",
+    "OfProcessing",
+    "OfWebsocket",
+    "ParsedMsg",
+    "parseHeaders",
+    "prependHeader",
+    "runServer",
+    "runServerWith",
+    "runServerWithConfig",
+    "runServerWithHandles",
+    "SendMsg",
+    "ServerConfig",
+    "ServerStopped",
+    "Starting",
+    "WebsocketConfig",
+    "WebsocketConnectionClosed",
+    "WebsocketIncomingRequest",
+    "WebsocketLog",
+    "WebsocketNewConnection",
+    "WebsocketOutgoingResponse",
+    "WebsocketPing",
+    "WebsocketShutDown",
+    "WebsocketStarted",
+    "withWebsocket",
+    "withWebsocketRunServer",
+]

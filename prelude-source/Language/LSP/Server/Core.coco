@@ -1,0 +1,866 @@
+"""
+Language.LSP.Server.Core: what a server is made of (handlers for the client's
+messages, and options), and what the handlers can do, in LspM or any monad
+over it: send messages, and ask for documents, settings, and the client's
+capabilities.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, bind, liftIO, noInstance, pure, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent.Extra import Barrier, waitBarrier, waitBarrierMaybe
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Reader import ReaderT, asks, runReaderT
+from prelude.Control.Monad.STM import (
+    TVar,
+    atomically,
+    readTVarIO,
+    stateTVar,
+)
+from prelude.Data.Aeson import Value, encode
+from prelude.Data.Maybe import catMaybes, isJust, maybeToList
+from prelude.Control.Lens.Getter import view
+from prelude.Language.LSP.Diagnostics import (
+    DiagnosticsBySource,
+    DiagnosticStore,
+    flushBySource,
+    flushBySourceAndUri,
+    getDiagnosticParamsFor,
+    updateDiagnostics,
+)
+from prelude.Language.LSP.LogAction import LogAction, Severity, WithSeverity
+from prelude.Language.LSP.Protocol.Capabilities import (
+    clientCapability,
+    dynamicRegistrationSupported,
+)
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import (
+    ClientCapabilities,
+    CodeActionKind,
+    ConfigurationItem,
+    ConfigurationParams,
+    FileOperationRegistrationOptions,
+    InitializeParams,
+    NormalizedUri,
+    PublishDiagnosticsParams,
+    RegistrationParams,
+    ServerInfo,
+    TextDocumentEdit,
+    TextDocumentIdentifier,
+    TextDocumentSyncOptions,
+    UnregistrationParams,
+    VersionedTextDocumentIdentifier,
+    WorkspaceEdit,
+    WorkspaceFolder,
+    fromNormalizedUri,
+    toNormalizedUri,
+    uriToFilePath,
+)
+from prelude.Language.LSP.VFS import VFS, VirtualFile, VfsLog, persistFileVFS
+
+
+union LspCoreLog:
+    """
+    data LspCoreLog = ...
+    """
+    data NewConfig(config: Value)
+    data ConfigurationParseError(config: Value, problem: str)
+    data ConfigurationNotSupported()
+    data BadConfigurationResponse(problem: TResponseError[T.Any])
+    data WrongConfigSections(sections: Value[])
+    data CantRegister(method: Method)
+
+    with:
+        case def __pretty__:
+            type(self) -> str
+            case(NewConfig(config)) = f"LSP: set new config: {encode(config).decode()}"
+            case(ConfigurationParseError(config, problem)) =
+                f"LSP: configuration parse error: {problem} when parsing {encode(config).decode()}"
+            case(ConfigurationNotSupported()) =
+                "LSP: not requesting configuration since the client does not support workspace/configuration"
+            case(BadConfigurationResponse(problem)) =
+                f"LSP: error when requesting configuration: {problem.message}"
+            case(WrongConfigSections(sections)) =
+                f"LSP: expected only one configuration section, got: {encode(sections).decode()}"
+            case(CantRegister(m)) = f"LSP: can't register dynamically for: {m.method}"
+
+
+# Handlers
+
+type Responder[R] = Either[TResponseError[T.Any], R] -> T.Any
+type RequestHandler[P, R] = (TRequestMessage[P], Responder[R]) -> T.Any
+type NotificationHandler[P] = TNotificationMessage[P] -> T.Any
+
+
+data Handlers(
+    reqHandlers: T.Mapping[str, RequestHandler[T.Any, T.Any]] = fd{},
+    notHandlers: T.Mapping[str, NotificationHandler[T.Any]] = fd{},
+):
+    """
+    data Handlers m = Handlers { reqHandlers :: ..., notHandlers :: ... }
+    -- what to do with each method, joined by <>, where the first one for a method wins
+    """
+
+    @staticmethod
+    def __mempty__() -> Handlers = Handlers()
+
+    def __mappend__(self, other: Handlers) -> Handlers = Handlers(
+        frozendict({**other.reqHandlers, **self.reqHandlers}),
+        frozendict({**other.notHandlers, **self.notHandlers}),
+    )
+
+
+def requestHandler[P, R](
+    m: Request[P, R] | CustomMethod,
+    handler: RequestHandler[P, R],
+) -> Handlers =
+    """
+    requestHandler :: SMethod m -> Handler f m -> Handlers f
+    -- a handler gets a request, and a function that answers it, now or later,
+    --  with Right(result) or Left(error)
+    """
+    Handlers(reqHandlers=fd{m.method: handler})
+
+
+def notificationHandler[P](
+    m: Notification[P] | CustomMethod,
+    handler: NotificationHandler[P],
+) -> Handlers =
+    """
+    notificationHandler :: SMethod m -> Handler f m -> Handlers f
+    """
+    Handlers(notHandlers=fd{m.method: handler})
+
+
+data Iso(forward: T.Any -> T.Any, backward: T.Any -> T.Any):
+    """
+    data m <~> n = Iso { forward :: forall a. m a -> n a, backward :: forall a. n a -> m a }
+    """
+
+
+def mapHandlers(
+    mapReq: RequestHandler[T.Any, T.Any] -> RequestHandler[T.Any, T.Any],
+    mapNot: NotificationHandler[T.Any] -> NotificationHandler[T.Any],
+    handlers: Handlers,
+) -> Handlers =
+    """
+    mapHandlers :: (forall a. Handler m a -> Handler n a) -> (forall a. Handler m a -> Handler n a) -> Handlers m -> Handlers n
+    """
+    Handlers(
+        frozendict({name: mapReq(h) for name, h in handlers.reqHandlers.items()}),
+        frozendict({name: mapNot(h) for name, h in handlers.notHandlers.items()}),
+    )
+
+
+def transmuteHandlers(nat: Iso, handlers: Handlers) -> Handlers =
+    """
+    transmuteHandlers :: (m <~> n) -> Handlers m -> Handlers n
+    """
+    mapHandlers(
+        handler => (msg, respond) => nat.forward(handler(msg, respond ..> nat.backward)),
+        handler => handler ..> nat.forward,
+        handlers,
+    )
+
+
+# The environment
+
+
+data VFSData(vfsData: VFS, reverseMap: T.Mapping[str, str] = fd{}):
+    """
+    data VFSData = VFSData { vfsData :: VFS, reverseMap :: Map FilePath FilePath }
+    """
+
+
+data RegistrationToken(method: Method, registrationId: str):
+    """
+    data RegistrationToken m = RegistrationToken (SMethod m) (RegistrationId m)
+    """
+
+
+type _Pending = (Request[T.Any, T.Any] | CustomMethod; Responder[T.Any])
+
+
+data LanguageContextState[Config](
+    resVFS: TVar[VFSData],
+    resDiagnostics: TVar[DiagnosticStore],
+    resConfig: TVar[Config],
+    resWorkspaceFolders: TVar[WorkspaceFolder[]],
+    resProgressNextId: TVar[int],
+    resProgressCancel: TVar[T.Mapping[int | str, IO[T.Any]]],
+    resPendingResponses: TVar[T.Mapping[LspId, _Pending]],
+    resRegistrations: TVar[T.Mapping[str, Handlers]],
+    resLspId: TVar[int],
+    resShutdown: Barrier[Unit],
+    resExit: Barrier[Unit],
+):
+    """
+    data LanguageContextState config = LanguageContextState { ... }
+    """
+
+
+data LanguageContextEnv[Config](
+    resHandlers: Handlers,
+    resConfigSection: str,
+    resParseConfig: (Config, Value) -> Either[str, Config],
+    resOnConfigChange: Config -> IO[T.Any],
+    resSendMessage: FromServerMessage[T.Any] -> IO[T.Any],
+    resState: LanguageContextState[Config],
+    resClientCapabilities: ClientCapabilities,
+    resRootPath: Maybe[str],
+    resProgressStartDelay: int = 0,
+    resProgressUpdateDelay: int = 0,
+    resWaitSender: IO[T.Any] = IO.__pure__(()),
+):
+    """
+    data LanguageContextEnv config = LanguageContextEnv { ... }
+    -- what a server that's running knows, and how it sends messages
+    """
+
+
+data LspT[Config, M, A](
+    unLspT: ReaderT[LanguageContextEnv[Config], M, A],
+) from TransNewtype[A]:
+    """
+    newtype LspT config m a = LspT { unLspT :: ReaderT (LanguageContextEnv config) m a }
+    """
+
+    @staticmethod
+    def __getLspEnv__() -> LspT = LspT(T.cast(T.Any, asks(ident)))
+
+
+type LspM[Config, A] = LspT[Config, IO, A]
+
+
+def runLspT(env: LanguageContextEnv[T.Any], m: T.Any) -> T.Any =
+    """
+    runLspT :: LanguageContextEnv config -> LspT config m a -> m a
+    """
+    runReaderT(LspT.resolve(m).unLspT, env)
+
+
+class MonadLsp(T.Protocol):
+    """
+    class MonadUnliftIO m => MonadLsp config m | m -> config where
+        getLspEnv :: m (LanguageContextEnv config)
+    -- a transformer without the method uses its inner monad's
+    """
+
+    @staticmethod
+    def __getLspEnv__() -> T.Any: ...
+
+
+case def _env_at:
+    type(example: T.Any) -> T.Any
+    case(example if example `defines` "__getLspEnv__") =
+        method(example, "__getLspEnv__")()
+    case(example if example `defines` "__lift__") = (
+        method(example, "__lift__")(getLspEnv)
+    )
+    case(example) = noInstance("MonadLsp", example)
+
+
+#: getLspEnv :: MonadLsp config m => m (LanguageContextEnv config)
+getLspEnv: T.Any = ByType("getLspEnv", _env_at)
+
+
+def _with_env(func: LanguageContextEnv[T.Any] -> IO[T.Any]) -> T.Any =
+    getLspEnv `bind` (env => liftIO(func(env)))
+
+
+def _with_state(func: LanguageContextState[T.Any] -> IO[T.Any]) -> T.Any =
+    _with_env(.resState ..> func)
+
+
+def _stating[S](
+    var: LanguageContextState[T.Any] -> TVar[S],
+    func: S -> (T.Any; S),
+) -> T.Any =
+    """Changes a part of the state, and gives the first thing that the function does."""
+    _with_state(state => atomically(stateTVar(var(state), func)))
+
+
+# Options
+
+
+data Options(
+    optTextDocumentSync: Maybe[TextDocumentSyncOptions] = nothing,
+    optCompletionTriggerCharacters: Maybe[str[]] = nothing,
+    optCompletionAllCommitCharacters: Maybe[str[]] = nothing,
+    optSignatureHelpTriggerCharacters: Maybe[str[]] = nothing,
+    optSignatureHelpRetriggerCharacters: Maybe[str[]] = nothing,
+    optCodeActionKinds: Maybe[(CodeActionKind | str)[]] = nothing,
+    optDocumentOnTypeFormattingTriggerCharacters: Maybe[str[]] = nothing,
+    optExecuteCommandCommands: Maybe[str[]] = nothing,
+    optServerInfo: Maybe[ServerInfo] = nothing,
+    optSupportClientInitiatedProgress: bool = False,
+    optProgressStartDelay: int = 0,
+    optProgressUpdateDelay: int = 0,
+    optWorkspaceDidCreateFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+    optWorkspaceWillCreateFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+    optWorkspaceDidRenameFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+    optWorkspaceWillRenameFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+    optWorkspaceDidDeleteFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+    optWorkspaceWillDeleteFileOperationRegistrationOptions: Maybe[
+        FileOperationRegistrationOptions
+    ] = nothing,
+):
+    """
+    data Options = Options { ... }
+    -- what a server tells its client besides which methods it handles.
+    --  Progress is shown after optProgressStartDelay microseconds, and every
+    --  optProgressUpdateDelay
+    """
+
+    @staticmethod
+    def __def__() -> Options = Options()
+
+
+defaultOptions = Options()
+
+
+def _no_handlers(_caps: ClientCapabilities) -> Handlers = Handlers()
+
+
+def _env_as_result(
+    env: LanguageContextEnv[T.Any],
+    _request: TRequestMessage[InitializeParams],
+) -> IO[Either[TResponseError[T.Any], T.Any]] =
+    IO.__pure__(Right(env))
+
+
+def _run_with(env: LanguageContextEnv[T.Any]) -> Iso = Iso(runLspT$(env), liftIO)
+
+
+def _same_config[Config](old: Config, _v: Value) -> Either[str, Config] = Right(old)
+
+
+data ServerDefinition[Config](
+    staticHandlers: ClientCapabilities -> Handlers = _no_handlers,
+    defaultConfig: Config = None,
+    configSection: str = "",
+    parseConfig: (Config, Value) -> Either[str, Config] = _same_config,
+    onConfigChange: Config -> T.Any = const(pure(())),
+    doInitialize: (
+        LanguageContextEnv[Config], TRequestMessage[InitializeParams]
+    ) -> IO[Either[TResponseError[T.Any], T.Any]] = _env_as_result,
+    interpretHandler: T.Any -> Iso = _run_with,
+    options: Options = defaultOptions,
+):
+    """
+    data ServerDefinition config = forall m a. ServerDefinition
+      { defaultConfig :: config, configSection :: Text, parseConfig :: config -> Value -> Either Text config
+      , onConfigChange :: config -> m (), doInitialize :: LanguageContextEnv config -> TMessage Method_Initialize -> IO (Either (TResponseError Method_Initialize) a)
+      , staticHandlers :: ClientCapabilities -> Handlers m, interpretHandler :: a -> (m <~> IO), options :: Options }
+    -- by default, handlers are actions in LspM
+    """
+
+
+# Sending
+
+
+def sendToClient(message: FromServerMessage[T.Any]) -> T.Any =
+    """
+    sendToClient :: MonadLsp config m => FromServerMessage -> m ()
+    """
+    _with_env(.resSendMessage(message))
+
+
+def sendNotification[P](m: Notification[P] | CustomMethod, params: P) -> T.Any =
+    """
+    sendNotification :: MonadLsp config f => SServerMethod m -> MessageParams m -> f ()
+    """
+    sendToClient(FromServerMess(m, TNotificationMessage(m, params)))
+
+
+def sendRequest[P, R](
+    m: Request[P, R] | CustomMethod,
+    params: P,
+    handler: Either[TResponseError[T.Any], R] -> T.Any,
+) -> T.Any =
+    """
+    sendRequest :: MonadLsp config f => SServerMethod m -> MessageParams m -> (Either (TResponseError m) (MessageResult m) -> f ()) -> f (LspId m)
+    -- the handler runs when the client has answered
+    """
+    withRunInIO(run => pure(handler ..> run)) `bind` (
+        callback => freshLspId `bind` (
+            i => _stating(
+                .resPendingResponses,
+                pending => ((), frozendict({**pending, i: (m, callback)})),
+            )
+            `seqM` sendToClient(FromServerMess(m, TRequestMessage(i, m, params)))
+            `seqM` pure(i)
+        )
+    )
+
+
+#: freshLspId :: MonadLsp config m => m Int32
+freshLspId: T.Any = _stating(.resLspId, n => (n, n + 1))
+
+
+# Documents
+
+
+#: getVirtualFiles :: MonadLsp config m => m VFS
+getVirtualFiles: T.Any = _with_state(
+    state => readTVarIO(state.resVFS).__fmap__(.vfsData)
+)
+
+
+def getVirtualFile(uri: NormalizedUri) -> T.Any =
+    """
+    getVirtualFile :: MonadLsp config m => NormalizedUri -> m (Maybe VirtualFile)
+    -- a document that's open
+    """
+    getVirtualFiles `bind` (vfs => pure(_open_file(vfs, uri)))
+
+
+def _open_file(vfs: VFS, uri: NormalizedUri) -> Maybe[VirtualFile] =
+    Just(file) if file `isinstance` VirtualFile else nothing where:
+        file = vfs.vfsMap.get(uri)
+
+
+def getVersionedTextDoc(doc: TextDocumentIdentifier) -> T.Any =
+    """
+    getVersionedTextDoc :: MonadLsp config m => TextDocumentIdentifier -> m VersionedTextDocumentIdentifier
+    """
+    getVirtualFile(toNormalizedUri(doc.uri)) `bind` (
+        file => pure(
+            VersionedTextDocumentIdentifier(doc.uri, maybe(0, .lsp_version, file))
+        )
+    )
+
+
+def persistVirtualFile(
+    logger: LogAction[VfsLog],
+    directory: str,
+    uri: NormalizedUri,
+) -> T.Any =
+    """
+    persistVirtualFile :: MonadLsp config m => LogAction m (WithSeverity VfsLog) -> FilePath -> NormalizedUri -> m (Maybe FilePath)
+    -- writes an open document to a file of its own, for programs that only read files
+    """
+    _stating(.resVFS, _persisted$(directory, uri)) `bind` _write_persisted$(logger)
+
+
+case def _write_persisted:
+    type(logger: LogAction[VfsLog], found: Maybe[(str; IO[T.Any])]) -> T.Any
+    case(_, Nothing()) = pure(nothing)
+    case(logger, Just((name, write))) =
+        liftIO(write) `bind` mapM_$(logger) `seqM` pure(Just(name))
+
+
+def _persisted(
+    directory: str,
+    uri: NormalizedUri,
+    files: VFSData,
+) -> (Maybe[(str; IO[T.Any])]; VFSData) =
+    (
+        found,
+        files._replace(
+            reverseMap=frozendict(
+                {
+                    **files.reverseMap,
+                    **{
+                        name: path
+                        for name, _ in maybeToList(found)
+                        for path in maybeToList(uriToFilePath(fromNormalizedUri(uri)))
+                    },
+                }
+            )
+        ),
+    ) where:
+        found = persistFileVFS(directory, files.vfsData, uri)
+
+
+#: reverseFileMap :: MonadLsp config m => m (FilePath -> FilePath)
+#: -- the file that a document is of, from the one that persistVirtualFile made
+reverseFileMap: T.Any = _with_state(
+    state => readTVarIO(state.resVFS).__fmap__(
+        files => path => files.reverseMap.get(path, path)
+    )
+)
+
+
+# What the client said
+
+
+#: getConfig :: MonadLsp config m => m config
+getConfig: T.Any = _with_state(.resConfig ..> readTVarIO)
+
+
+def setConfig(config: T.Any) -> T.Any =
+    """
+    setConfig :: MonadLsp config m => config -> m ()
+    """
+    _stating(.resConfig, _old => ((), config))
+
+
+#: getClientCapabilities :: MonadLsp config m => m ClientCapabilities
+getClientCapabilities: T.Any = _with_env(.resClientCapabilities ..> IO.__pure__)
+
+#: getRootPath :: MonadLsp config m => m (Maybe FilePath)
+getRootPath: T.Any = _with_env(.resRootPath ..> IO.__pure__)
+
+
+def _supports(m: Method, caps: ClientCapabilities) -> bool =
+    """Whether a capability that's a boolean is there."""
+    view(clientCapability(m), caps) == Just(True)
+
+
+#: getWorkspaceFolders :: MonadLsp config m => m (Maybe [WorkspaceFolder])
+#: -- Nothing if the client doesn't have any such thing
+getWorkspaceFolders: T.Any = _with_env(
+    env => readTVarIO(env.resState.resWorkspaceFolders).__fmap__(
+        folders => Just(folders)
+        if _supports(SMethod_WorkspaceWorkspaceFolders, env.resClientCapabilities)
+        else nothing
+    )
+)
+
+
+# Capabilities
+
+
+def registerCapability(
+    logger: LogAction[LspCoreLog],
+    m: Request[T.Any, T.Any] | Notification[T.Any],
+    options: T.Any,
+    handler: (...) -> T.Any,
+) -> T.Any =
+    """
+    registerCapability :: MonadLsp config f => LogAction f (WithSeverity LspCoreLog) -> SClientMethod m -> RegistrationOptions m -> Handler f m -> f (Maybe (RegistrationToken m))
+    -- starts handling a method, or gives Nothing if it has a handler already, or
+    --  the client can't be told
+    """
+    getLspEnv `bind` (
+        env => pure(nothing)
+        if m.method in env.resHandlers.reqHandlers
+        or m.method in env.resHandlers.notHandlers
+        else trySendRegistration(logger, m, options) `bind` _remember$(m, handler)
+    )
+
+
+case def _remember:
+    """Adds the handler of a method that the client knows of now."""
+    type(
+        m: Request[T.Any, T.Any] | Notification[T.Any],
+        handler: (...) -> T.Any,
+        token: Maybe[RegistrationToken],
+    ) -> T.Any
+    case(_, _, Nothing()) = pure(nothing)
+    case(m, handler, Just(_) as token) =
+        withRunInIO(run => pure(Iso(run, liftIO))) `bind` (
+            nat => _stating(
+                .resRegistrations,
+                known => (
+                    token,
+                    frozendict(
+                        {
+                            **known,
+                            m.method: transmuteHandlers(
+                                nat,
+                                requestHandler(m, handler)
+                                if m `isinstance` Request
+                                else notificationHandler(m, handler),
+                            ),
+                        }
+                    ),
+                ),
+            )
+        )
+
+
+def trySendRegistration(
+    logger: LogAction[LspCoreLog],
+    m: Request[T.Any, T.Any] | Notification[T.Any],
+    options: T.Any,
+) -> T.Any =
+    """
+    trySendRegistration :: MonadLsp config f => LogAction f (WithSeverity LspCoreLog) -> SClientMethod m -> RegistrationOptions m -> f (Maybe (RegistrationToken m))
+    """
+    getClientCapabilities `bind` (
+        caps => freshLspId `bind` (str ..> _register$(m, options))
+        if dynamicRegistrationSupported(m, caps)
+        else logger(WithSeverity(CantRegister(m), Severity.Warning)) `seqM` pure(nothing)
+    )
+
+
+def _register(
+    m: Request[T.Any, T.Any] | Notification[T.Any],
+    options: T.Any,
+    i: str,
+) -> T.Any =
+    sendRequest(
+        SMethod_ClientRegisterCapability,
+        RegistrationParams(
+            [toUntypedRegistration(TRegistration(i, m, Just(options)))]
+        ),
+        _result => pure(()),
+    ) `seqM` pure(Just(RegistrationToken(m, i)))
+
+
+def unregisterCapability(token: RegistrationToken) -> T.Any =
+    """
+    unregisterCapability :: MonadLsp config f => RegistrationToken m -> f ()
+    """
+    _stating(
+        .resRegistrations,
+        known => (
+            (),
+            frozendict(
+                {
+                    name: handlers
+                    for name, handlers in known.items()
+                    if name != token.method.method
+                }
+            ),
+        ),
+    ) `seqM` sendRequest(
+        SMethod_ClientUnregisterCapability,
+        UnregistrationParams(
+            [
+                toUntypedUnregistration(
+                    TUnregistration(token.registrationId, token.method)
+                )
+            ]
+        ),
+        _result => pure(()),
+    ) `seqM` pure(())
+
+
+# Diagnostics
+
+
+def _publish(params: Maybe[PublishDiagnosticsParams]$[]) -> T.Any =
+    mapM_(sendNotification$(SMethod_TextDocumentPublishDiagnostics), catMaybes(params))
+
+
+def publishDiagnostics(
+    most: int,
+    uri: NormalizedUri,
+    version: Maybe[int],
+    found: DiagnosticsBySource,
+) -> T.Any =
+    """
+    publishDiagnostics :: MonadLsp config m => Int -> NormalizedUri -> Maybe Int32 -> DiagnosticsBySource -> m ()
+    -- sends the client at most so many problems of a document, along with those
+    --  that other sources found in the same version of it
+    """
+    _updating(
+        store => updateDiagnostics(store, uri, version, found),
+        store => [getDiagnosticParamsFor(most, store, uri)],
+    )
+
+
+def _updating(
+    change: DiagnosticStore -> DiagnosticStore,
+    report: DiagnosticStore -> Maybe[PublishDiagnosticsParams]$[],
+) -> T.Any =
+    _stating(.resDiagnostics, change ..> (new => (new, new))) `bind` (
+        report ..> _publish
+    )
+
+
+def _reports(
+    most: int,
+    store: DiagnosticStore,
+) -> T.List[Maybe[PublishDiagnosticsParams]] =
+    [getDiagnosticParamsFor(most, store, uri) for uri in store]
+
+
+def flushDiagnosticsBySource(most: int, source: Maybe[str]) -> T.Any =
+    """
+    flushDiagnosticsBySource :: MonadLsp config m => Int -> Maybe Text -> m ()
+    -- takes back everything that a source found
+    """
+    _updating(flushBySource$(?, source), _reports$(most))
+
+
+def flushDiagnosticsBySourceAndUri(
+    most: int,
+    source: Maybe[str],
+    uri: NormalizedUri,
+) -> T.Any =
+    """
+    flushDiagnosticsBySourceAndUri :: MonadLsp config m => Int -> Maybe Text -> NormalizedUri -> m ()
+    """
+    _updating(flushBySourceAndUri$(?, source, uri), _reports$(most))
+
+
+def reverseSortEdit(edit: WorkspaceEdit) -> WorkspaceEdit =
+    """
+    reverseSortEdit :: WorkspaceEdit -> WorkspaceEdit
+    -- with the last changes of each document first, so that none of them moves another
+    """
+    edit._replace(
+        changes=edit.changes.__fmap__(fmap$(_last_first)),
+        documentChanges=edit.documentChanges.__fmap__(
+            changes => [
+                change._replace(edits=_last_first(change.edits))
+                if change `isinstance` TextDocumentEdit
+                else change
+                for change in changes
+            ]
+        ),
+    )
+
+
+def _last_first[E](edits: E[]) -> T.List[E] =
+    sorted(edits, key=edit => T.cast(T.Any, edit).range_, reverse=True)
+
+
+# Settings
+
+
+def tryChangeConfig(logger: LogAction[LspCoreLog], config: Value) -> T.Any =
+    """
+    tryChangeConfig :: (m ~ LspM config) => LogAction m (WithSeverity LspCoreLog) -> Value -> m ()
+    """
+    getLspEnv `bind` (
+        env => _stating(.resConfig, _parsed_config$(env.resParseConfig, config)) `bind` either$(
+            problem => logger(
+                WithSeverity(ConfigurationParseError(config, problem), Severity.Warning)
+            ),
+            new => logger(WithSeverity(NewConfig(config), Severity.Debug))
+            `seqM` liftIO(env.resOnConfigChange(new)),
+        )
+    )
+
+
+def _parsed_config(
+    parse: (T.Any, Value) -> Either[str, T.Any],
+    config: Value,
+    old: T.Any,
+) -> (Either[str, T.Any]; T.Any) =
+    (result, either(const(old), ident, result)) where:
+        result = parse(old, config)
+
+
+def requestConfigUpdate(logger: LogAction[LspCoreLog]) -> T.Any =
+    """
+    requestConfigUpdate :: (m ~ LspM config) => LogAction m (WithSeverity LspCoreLog) -> m ()
+    -- asks the client for its settings
+    """
+    getLspEnv `bind` (
+        env => sendRequest(
+            SMethod_WorkspaceConfiguration,
+            ConfigurationParams([ConfigurationItem(section=Just(env.resConfigSection))]),
+            _new_config$(logger),
+        ) `seqM` pure(())
+        if _supports(SMethod_WorkspaceConfiguration, env.resClientCapabilities)
+        else logger(WithSeverity(ConfigurationNotSupported(), Severity.Debug))
+    )
+
+
+case def _new_config:
+    type(
+        logger: LogAction[LspCoreLog],
+        answer: Either[TResponseError[T.Any], Value[]],
+    ) -> T.Any
+    case(logger, Left(problem)) =
+        logger(WithSeverity(BadConfigurationResponse(problem), Severity.Error))
+    case(logger, Right([config])) = tryChangeConfig(logger, config)
+    case(logger, Right(sections)) =
+        logger(WithSeverity(WrongConfigSections(sections), Severity.Error))
+
+
+# Shutting down
+
+
+#: isShuttingDown :: (m ~ LspM config) => m Bool
+isShuttingDown: T.Any = _with_state(
+    state => waitBarrierMaybe(state.resShutdown).__fmap__(isJust)
+)
+
+#: isExiting :: (m ~ LspM config) => m Bool
+isExiting: T.Any = _with_state(
+    state => waitBarrierMaybe(state.resExit).__fmap__(isJust)
+)
+
+#: waitShuttingDown :: (m ~ LspM config) => m ()
+waitShuttingDown: T.Any = _with_state(.resShutdown ..> waitBarrier)
+
+
+__all__ = [
+    "BadConfigurationResponse",
+    "CantRegister",
+    "ConfigurationNotSupported",
+    "ConfigurationParseError",
+    "defaultOptions",
+    "flushDiagnosticsBySource",
+    "flushDiagnosticsBySourceAndUri",
+    "freshLspId",
+    "getClientCapabilities",
+    "getConfig",
+    "getLspEnv",
+    "getRootPath",
+    "getVersionedTextDoc",
+    "getVirtualFile",
+    "getVirtualFiles",
+    "getWorkspaceFolders",
+    "Handlers",
+    "isExiting",
+    "Iso",
+    "isShuttingDown",
+    "LanguageContextEnv",
+    "LanguageContextState",
+    "LspCoreLog",
+    "LspM",
+    "LspT",
+    "mapHandlers",
+    "MonadLsp",
+    "NewConfig",
+    "notificationHandler",
+    "NotificationHandler",
+    "Options",
+    "persistVirtualFile",
+    "publishDiagnostics",
+    "registerCapability",
+    "RegistrationToken",
+    "requestConfigUpdate",
+    "RequestHandler",
+    "requestHandler",
+    "Responder",
+    "reverseFileMap",
+    "reverseSortEdit",
+    "runLspT",
+    "sendNotification",
+    "sendRequest",
+    "sendToClient",
+    "ServerDefinition",
+    "setConfig",
+    "transmuteHandlers",
+    "tryChangeConfig",
+    "trySendRegistration",
+    "unregisterCapability",
+    "VFSData",
+    "waitShuttingDown",
+    "WrongConfigSections",
+]

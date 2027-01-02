@@ -1,0 +1,604 @@
+"""
+Tests for Language.LSP's types, virtual files, and diagnostics (most are those
+of Haskell's lsp-types and lsp).
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Data.Aeson import Null, Value, eitherDecode, encode, toJSON
+from prelude.Data.Maybe import fromJust
+from prelude.Language.LSP.Diagnostics import (
+    StoreItem,
+    flushBySource,
+    getDiagnosticParamsFor,
+    partitionBySource,
+    updateDiagnostics,
+)
+from prelude.Language.LSP.Protocol.Capabilities import (
+    LSPVersion,
+    dynamicRegistrationSupported,
+    fullClientCapsForVersion,
+    fullLatestClientCaps,
+)
+from prelude.Language.LSP.Protocol.Message import *  # NOQA (every kind of message)
+from prelude.Language.LSP.Protocol.Types import *  # NOQA (all of it is tested)
+from prelude.Language.LSP.Protocol.Types.Common import parsed
+from prelude.Language.LSP.VFS import (
+    CodePointPosition,
+    VirtualFile,
+    applyChange,
+    applyChanges,
+    codePointPositionToPosition,
+    positionToCodePointPosition,
+)
+from prelude.Network.URI import URI, URIAuth, parseURI
+from prelude.Test.QuickCheck import (
+    Gen,
+    assertProperty,
+    arbitraryUnicodeChar,
+    elements,
+    forAll,
+    listOf1,
+    stdArgs,
+    suchThat,
+)
+from prelude.tests.helpers import native
+
+WINDOWS = "mingw32"
+
+
+def read(tp: T.Any, json: str) -> T.Any = eitherDecode(Value, json).__bind__(parsed$(tp))
+
+
+# JSON
+
+FILTERS = [TextDocumentFilterLanguage("haskell")]
+
+
+@pytest.mark.parametrize(
+    "x",
+    [
+        mkMarkdown("# hi"),
+        TextDocumentContentChangePartial(mkRange(1, 2, 3, 4), "new"),
+        TextDocumentContentChangeWholeDocument("new"),
+        DidChangeWatchedFilesRegistrationOptions(
+            [
+                FileSystemWatcher("**/*.hs", Just(WatchKind.Change)),
+                FileSystemWatcher(RelativePattern(Uri("file:///a"), "*.hs")),
+            ]
+        ),
+        Registration("1", "textDocument/hover", Just(toJSON([1, 2]))),
+        Hover(mkPlainText("hi"), Just(mkRange(0, 0, 0, 1))),
+        WorkspaceEdit(Just(fd{Uri("file:///a"): [TextEdit(mkRange(0, 0, 0, 1), "x")]})),
+        CompletionItem("x", kind=Just(CompletionItemKind.Method), data=Just(toJSON(3))),
+        fullLatestClientCaps,
+        fullClientCapsForVersion(LSPVersion(3, 9)),
+    ],
+)
+def test_json_round_trip(x: T.Any):
+    assert parsed(type(x), toJSON(x)) == Right(x)
+
+
+def test_null_is_kept_where_anything_goes():
+    assert read(
+        CompletionList,
+        '{"isIncomplete": true, "itemDefaults": {"data": null}, "items": []}',
+    ) == Right(CompletionList(True, [], Just(CompletionItemDefaults(data=Just(Null())))))
+
+
+def test_folding_range_options():
+    options = FoldingRangeRegistrationOptions
+    assert read(options, '{"id": "abc123", "documentSelector": null}') == Right(
+        options(None, id_=Just("abc123"))
+    )
+    assert read(
+        options, '{"id": "foo", "documentSelector": [{"language": "haskell"}]}'
+    ) == Right(options(FILTERS, id_=Just("foo")))
+    assert encode(toJSON(options(None, id_=Just("foo")))) == (
+        b'{"documentSelector":null,"id":"foo"}'
+    )
+
+
+def test_server_capabilities():
+    found = read(
+        ServerCapabilities,
+        '{"hoverProvider": true, "colorProvider":'
+        + ' {"id": "abc123", "documentSelector": [{"language": "haskell"}]}}',
+    ).x
+    assert found.hoverProvider == Just(True)
+    assert found.colorProvider == Just(
+        DocumentColorRegistrationOptions(FILTERS, id_=Just("abc123"))
+    )
+
+
+def test_registration_with_empty_options():
+    found = read(
+        RegistrationParams,
+        '{"registrations": [{"registerOptions": {}, "id": "4a",'
+        + ' "method": "workspace/didChangeConfiguration"}]}',
+    ).x
+    assert found.registrations == [
+        toUntypedRegistration(
+            TRegistration(
+                "4a",
+                SMethod_WorkspaceDidChangeConfiguration,
+                Just(DidChangeConfigurationRegistrationOptions()),
+            )
+        )
+    ]
+    assert toSomeRegistration(found.registrations[0]) == Just(
+        TRegistration(
+            "4a",
+            SMethod_WorkspaceDidChangeConfiguration,
+            Just(DidChangeConfigurationRegistrationOptions()),
+        )
+    )
+
+
+# Messages
+
+
+def _message(m: T.Any, json: str) -> T.Any =
+    eitherDecode(Value, json).__bind__(parseMessage$(m))
+
+
+def _response(m: T.Any, json: str) -> T.Any =
+    eitherDecode(Value, json).__bind__(parseResponse$(m))
+
+
+def test_messages_without_parameters():
+    shutdown = Right(TRequestMessage(15, SMethod_Shutdown, None))
+    assert _message(
+        SMethod_Shutdown, '{"jsonrpc": "2.0", "id": 15, "method": "shutdown"}'
+    ) == shutdown
+    assert _message(
+        SMethod_Shutdown,
+        '{"jsonrpc": "2.0", "id": 15, "method": "shutdown", "params": null}',
+    ) == shutdown
+    assert _message(
+        SMethod_Exit, '{"jsonrpc": "2.0", "method": "exit"}'
+    ) == Right(TNotificationMessage(SMethod_Exit, None))
+
+
+def test_responses():
+    assert _response(
+        SMethod_TextDocumentCompletion,
+        '{"jsonrpc":"2.0","result":[{"label":"raisebox"}],"id":1}',
+    ).x.result == Right([CompletionItem("raisebox")])
+    assert _response(
+        CustomMethod("hello"),
+        '{"id": 123, "error": {"code": -32700, "message": "oh no", "data": null}}',
+    ).x.result == Left(TResponseError(ErrorCodes.ParseError, "oh no", Just(Null())))
+    assert _response(
+        SMethod_WorkspaceExecuteCommand, '{"id": 123, "result": null}'
+    ).x.result == Right(Null())
+
+
+def test_responses_have_a_result_or_an_error():
+    assert _response(SMethod_Initialize, '{"jsonrpc":"2.0","id":1}') == Left(
+        "both error and result cannot be Nothing"
+    )
+    assert "both error and result cannot be present" in _response(
+        SMethod_Initialize,
+        '{"id": 1, "result": {"capabilities": {}},'
+        + ' "error": {"code": -32700, "message": "", "data": {"retry": false}}}',
+    ).x
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "initialize",
+        "exit",
+        "$/cancelRequest",
+        "workspace/didChangeConfiguration",
+        "textDocument/willSaveWaitUntil",
+        "completionItem/resolve",
+        "callHierarchy/incomingCalls",
+        "textDocument/semanticTokens/full/delta",
+        "window/showMessage",
+        "telemetry/event",
+        "workspace/applyEdit",
+    ],
+)
+def test_method_names(name: str):
+    method = methodNamed(name)
+    assert not method `isinstance` CustomMethod
+    assert method.method == name
+
+
+def test_custom_methods():
+    assert methodNamed("my/method") == CustomMethod("my/method")
+    assert repr(SMethod_TextDocumentHover) == "SMethod_TextDocumentHover"
+
+
+# Places
+
+
+def test_is_subrange_of():
+    assert isSubrangeOf(mkRange(1, 2, 1, 5), mkRange(1, 1, 1, 6))
+    assert isSubrangeOf(mkRange(1, 2, 1, 5), mkRange(1, 2, 1, 5))
+    assert not isSubrangeOf(mkRange(1, 1, 1, 5), mkRange(1, 2, 1, 5))
+
+
+@pytest.mark.parametrize(
+    "line, char, within, expected",
+    [
+        (1, 10, mkRange(1, 1, 1, 3), False),
+        (1, 0, mkRange(1, 1, 1, 6), False),
+        (1, 5, mkRange(1, 1, 1, 6), True),
+        (1, 5, mkRange(1, 1, 1, 5), False),
+        (3, 5, mkRange(1, 1, 5, 6), True),
+        (3, 5, mkRange(3, 6, 4, 10), False),
+        (4, 10, mkRange(3, 6, 4, 10), False),
+    ],
+)
+def test_position_in_range(line: int, char: int, within: Range, expected: bool):
+    assert positionInRange(Position(line, char), within) == expected
+
+
+@pytest.mark.parametrize(
+    "where_, new, expected",
+    [
+        (mkRange(1, 2, 1, 2), "foo", "lorem\nipfoosum\ndolor"),
+        (mkRange(0, 2, 1, 2), "", "losum\ndolor"),
+        (mkRange(1, 0, 2, 0), "slorem", "lorem\nsloremdolor"),
+        (mkRange(3, 2, 3, 2), "foo", "lorem\nipsum\ndolorfoo"),
+    ],
+)
+def test_apply_text_edit(where_: Range, new: str, expected: str):
+    assert applyTextEdit(TextEdit(where_, new), "lorem\nipsum\ndolor") == expected
+
+
+def test_edit_text_edit():
+    assert editTextEdit(
+        TextEdit(mkRange(1, 1, 2, 2), "hello\nworld"),
+        TextEdit(mkRange(0, 3, 1, 3), "ios\ngo"),
+    ) == TextEdit(mkRange(1, 1, 2, 2), "helios\ngold")
+
+
+def test_markup_content():
+    code = mkMarkdownCodeBlock("haskell", "foo :: Int")
+    assert mkPlainText("string1\n") <> mkPlainText("string2\n") == mkPlainText(
+        "string1\nstring2\n"
+    )
+    assert code <> mkPlainText("string2\nstring3\n") == mkMarkdown(
+        "\n```haskell\nfoo :: Int\n```\nstring2  \nstring3  \n"
+    )
+    assert mkPlainText("string2\n") <> code == mkMarkdown(
+        "string2  \n\n```haskell\nfoo :: Int\n```\n"
+    )
+
+
+# Semantic tokens
+
+KINDS = SemanticTokenTypes
+MODIFIERS = [SemanticTokenModifiers.Abstract, SemanticTokenModifiers.Static]
+LEGEND = SemanticTokensLegend(
+    [KINDS.Property, KINDS.Type, KINDS.Class], MODIFIERS
+)
+
+
+def _example(first: int, second: int) -> SemanticTokenAbsolute[] = [
+    SemanticTokenAbsolute(first, 5, 3, KINDS.Property, MODIFIERS),
+    SemanticTokenAbsolute(first, 10, 4, KINDS.Type, []),
+    SemanticTokenAbsolute(second, 2, 7, KINDS.Class, []),
+]
+
+
+@pytest.mark.parametrize(
+    "tokens, encoded_",
+    [
+        (_example(2, 5), [2, 5, 3, 0, 3, 0, 5, 4, 1, 0, 3, 2, 7, 2, 0]),
+        (_example(3, 6), [3, 5, 3, 0, 3, 0, 5, 4, 1, 0, 3, 2, 7, 2, 0]),
+    ],
+)
+def test_semantic_tokens(tokens: SemanticTokenAbsolute[], encoded_: int[]):
+    relative = relativizeTokens(tokens)
+    assert absolutizeTokens(relative) == tokens
+    assert encodeTokens(LEGEND, relative) == Right(encoded_)
+
+
+def test_many_semantic_tokens():
+    tokens = [
+        SemanticTokenAbsolute(i, 1, 1, KINDS.Type, MODIFIERS) for i in range(20_000)
+    ]
+    relative = relativizeTokens(tokens)
+    assert {token.deltaLine for token in relative[1:]} == {1}
+    assert len(encodeTokens(LEGEND, relative).x) == 100_000
+
+
+@pytest.mark.parametrize(
+    "old, new, edits",
+    [
+        ([1, 2, 3], [1, 4, 5, 3], [Edit(1, 1, [4, 5])]),
+        ([1, 2, 3], [1, 2, 4, 5], [Edit(2, 1, [4, 5])]),
+        ([1, 2, 3], [4, 5, 2, 3], [Edit(0, 1, [4, 5])]),
+        ([1, 2, 3], [1, 3, 4, 3], [Edit(1, 1, []), Edit(3, 0, [4, 3])]),
+        ([1, 2, 3, 4, 5], [1, 7, 7, 7, 7, 7, 5], [Edit(1, 3, [7, 7, 7, 7, 7])]),
+        ([1, 2, 3, 4, 5], [1, 6, 3, 7, 7, 5], [Edit(1, 1, [6]), Edit(3, 1, [7, 7])]),
+    ],
+)
+def test_compute_edits(old: int[], new: int[], edits: Edit[int][]):
+    assert computeEdits(old, new) == edits
+
+
+# URIs and paths
+
+
+@pytest.mark.parametrize(
+    "system, path, uri",
+    [
+        ("posix", "/home/myself/example.hs", "file:///home/myself/example.hs"),
+        ("posix", "myself/example.hs", "file://myself/example.hs"),
+        ("posix", "./Functional.hs", "file://./Functional.hs"),
+        (
+            WINDOWS,
+            "c:\\Users\\myself\\example.hs",
+            "file:///c:/Users/myself/example.hs",
+        ),
+    ],
+)
+def test_paths_and_uris(system: str, path: str, uri: str):
+    assert platformAwareFilePathToUri(system, path) == Uri(uri)
+    assert platformAwareUriToFilePath(system, Uri(uri)) == Just(path)
+
+
+def test_windows_paths_with_slashes():
+    assert platformAwareFilePathToUri(WINDOWS, "./Functional.hs") == Uri(
+        "file:///./Functional.hs"
+    )
+    assert platformAwareFilePathToUri(WINDOWS, "c:/Functional.hs") == Uri(
+        "file:///c:/Functional.hs"
+    )
+
+
+def test_relative_path_as_uri():
+    assert parseURI("file://./Functional.hs") == Just(
+        URI("file:", Just(URIAuth("", ".", "")), "/Functional.hs", "", "")
+    )
+
+
+def _segment(without: str) -> Gen[str] =
+    listOf1(
+        arbitraryUnicodeChar
+        `suchThat` (c => c not in without and c not in "\ufffe\uffff")
+    ).__fmap__("".join)
+
+
+POSIX_PATHS = listOf1(_segment("/")).__fmap__(parts => "/" + "/".join(parts))
+WINDOWS_PATHS = listOf1(_segment("/\\:.")).__bind__(
+    parts => elements(["/", "\\"]).__fmap__(sep => sep.join(["C:", *parts]))
+)
+SOME = stdArgs._replace(chatty=False)
+
+
+def test_any_posix_path():
+    assertProperty(
+        forAll(
+            POSIX_PATHS,
+            path => platformAwareUriToFilePath(
+                "posix", platformAwareFilePathToUri("posix", path)
+            )
+            == Just(path),
+        ),
+        args=SOME,
+    )
+
+
+def test_any_windows_path():
+    assertProperty(
+        forAll(
+            WINDOWS_PATHS,
+            path => platformAwareUriToFilePath(
+                WINDOWS, platformAwareFilePathToUri(WINDOWS, path)
+            )
+            == Just(path.replace("/", "\\")),
+        ),
+        args=SOME,
+    )
+
+
+def test_normalized_uris():
+    assert toNormalizedUri(
+        Uri("http://server/path%C3%B1?param=%C3%B1")
+    ) == toNormalizedUri(Uri("http://server/path%c3%b1?param=%c3%b1"))
+    assert toNormalizedUri(Uri("file:///path%2A")) == toNormalizedUri(
+        Uri("file:///path%2a")
+    )
+
+
+@pytest.mark.parametrize("name", ["path;part#fragmen?param=val", "ca%C3%B1a"])
+def test_normalized_paths(name: str):
+    path = native("/" + name)
+    uri = toNormalizedUri(filePathToUri(path))
+    assert uriToFilePath(fromNormalizedUri(uri)) == Just(path)
+    normalized = toNormalizedFilePath(path)
+    assert normalizedFilePathToUri(normalized) == uri
+    assert uriToNormalizedFilePath(uri).__fmap__(fromNormalizedFilePath) == Just(path)
+
+
+# Virtual files
+
+
+def _change(where_: Range, new: str) -> TextDocumentContentChangePartial =
+    TextDocumentContentChangePartial(where_, new)
+
+
+def test_changes_go_in_order():
+    _, undone = applyChanges(
+        "abc", [_change(mkRange(0, i, 0, i + 1), "") for i in (2, 1, 0)]
+    )
+    assert undone == ""
+    _, redone = applyChanges(
+        "", [_change(mkRange(0, i, 0, i), c) for i, c in zip((1, 2, 3), "abc")]
+    )
+    assert redone == "abc"
+
+
+SOURCE = "abcdg\nmodule Foo where\n-- fooo\nfoo :: Int\n"
+
+
+@pytest.mark.parametrize(
+    "text, where_, new, lines",
+    [
+        (
+            SOURCE,
+            mkRange(2, 1, 2, 5),
+            "",
+            ["abcdg", "module Foo where", "-oo", "foo :: Int"],
+        ),
+        (SOURCE, mkRange(2, 0, 3, 0), "", ["abcdg", "module Foo where", "foo :: Int"]),
+        (SOURCE, mkRange(1, 0, 3, 0), "", ["abcdg", "foo :: Int"]),
+        (
+            SOURCE,
+            mkRange(1, 16, 1, 16),
+            "\n-- new",
+            ["abcdg", "module Foo where", "-- new", "-- fooo", "foo :: Int"],
+        ),
+        # past the end of its line
+        (
+            "module Foo where\nfoo = bb\n",
+            mkRange(1, 8, 1, 8),
+            "\n-- fooo\nfoo :: Int",
+            ["module Foo where", "foo = bb", "-- fooo", "foo :: Int"],
+        ),
+        # in UTF-16's units
+        ("a𐐀b\na𐐀b\n", mkRange(1, 0, 1, 3), "𐐀𐐀", ["a𐐀b", "𐐀𐐀b"]),
+    ],
+)
+def test_changes(text: str, where_: Range, new: str, lines: str[]):
+    _, changed = applyChange(text, _change(where_, new))
+    assert changed.splitlines() == lines
+
+
+CODE_POINTS = [(0, 0), (1, 1), (2, None), (3, 2), (4, 3), (5, 4), (6, None)]
+
+
+@pytest.mark.parametrize("units, points", CODE_POINTS)
+def test_code_points(units: int, points: int?):
+    file = VirtualFile(0, 0, "a𐐀b\na𐐀b\n", Just(LanguageKind.Haskell))
+    found = positionToCodePointPosition(file, Position(1, units))
+    if points is None:
+        assert found == nothing
+    else:
+        assert found == Just(CodePointPosition(1, points))
+        assert codePointPositionToPosition(
+            file, CodePointPosition(1, points)
+        ) == Just(Position(1, units))
+
+
+def test_code_points_outside():
+    file = VirtualFile(0, 0, "a𐐀b\na𐐀b\n", Just(LanguageKind.Haskell))
+    assert [
+        positionToCodePointPosition(file, Position(*p)) for p in [(2, 1), (3, 0)]
+    ] == [nothing, nothing]
+    assert [
+        codePointPositionToPosition(file, CodePointPosition(*p))
+        for p in [(1, 5), (2, 1), (3, 0)]
+    ] == [nothing, nothing, nothing]
+
+
+# Diagnostics
+
+URI_ = toNormalizedUri(Uri("uri"))
+
+
+def _diagnostic(
+    source: str,
+    text: str,
+    within: Range = mkRange(0, 1, 3, 0),
+) -> Diagnostic =
+    Diagnostic(
+        within,
+        text,
+        source=Just(source),
+        relatedInformation=Just(
+            [DiagnosticRelatedInformation(Location(Uri("file"), within), text)]
+        ),
+    )
+
+
+def _stored(version: int?, *diagnostics: Diagnostic) -> T.Any =
+    {
+        URI_: StoreItem(
+            nothing if version is None else Just(version),
+            partitionBySource(diagnostics),
+        )
+    }
+
+
+def _updated(store: T.Any, version: int?, *diagnostics: Diagnostic) -> T.Any =
+    updateDiagnostics(
+        store,
+        URI_,
+        nothing if version is None else Just(version),
+        partitionBySource(diagnostics),
+    )
+
+
+A1, B1, A2 = (
+    _diagnostic("hlint", "a1"),
+    _diagnostic("ghcmod", "b1"),
+    _diagnostic("hlint", "a2"),
+)
+
+
+def test_updating_diagnostics():
+    before = _updated(fd{}, None, A1, B1)
+    assert before == _stored(None, A1, B1)
+    # the same version: the other source's stay
+    assert _updated(before, None, A2) == _stored(None, A2, B1)
+    # a new one: they don't
+    assert _updated(_updated(fd{}, 1, A1, B1), 2, A2) == _stored(2, A2)
+
+
+def test_a_source_without_diagnostics():
+    after = updateDiagnostics(
+        _stored(None, A1, B1), URI_, nothing, fd{Just("ghcmod"): ()}
+    )
+    assert after[URI_].diagnostics == {Just("hlint"): (A1,), Just("ghcmod"): ()}
+
+
+def test_getting_diagnostics():
+    later = mkRange(4, 1, 5, 0)
+    a, b, c, d = (
+        _diagnostic("hlint", "a", later),
+        _diagnostic("ghcmod", "b", later),
+        _diagnostic("hlint", "c"),
+        _diagnostic("ghcmod", "d"),
+    )
+    store = _stored(1, a, b, c, d)
+
+    def found(most: int, among: T.Any) -> T.Any =
+        getDiagnosticParamsFor(most, among, URI_).__fmap__(p => list(p.diagnostics))
+
+    assert found(100, store) == Just([d, c, b, a])
+    assert found(2, store) == Just([d, c])
+    assert found(1, store) == Just([d])
+    assert found(100, flushBySource(store, Just("hlint"))) == Just([d, b])
+    assert fromJust(getDiagnosticParamsFor(1, store, URI_)).version == Just(1)
+
+
+# Capabilities
+
+
+def test_capabilities_by_version():
+    old = fullClientCapsForVersion(LSPVersion(3, 9))
+    assert fromJust(old.textDocument).foldingRange == nothing
+    assert fromJust(fullLatestClientCaps.textDocument).foldingRange != nothing
+    assert dynamicRegistrationSupported(SMethod_TextDocumentHover, old)
+    assert not dynamicRegistrationSupported(SMethod_TextDocumentFoldingRange, old)
+    assert dynamicRegistrationSupported(
+        SMethod_TextDocumentFoldingRange, fullLatestClientCaps
+    )
+
+
+def test_watch_kinds():
+    both = combineWatchKinds([WatchKind.Create, WatchKind.Delete])
+    assert int(both) == 5
+    assert parsed(type WatchKind | int, toJSON(both)) == Right(both)

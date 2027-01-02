@@ -1,0 +1,1047 @@
+"""
+Tests of Hasql: those of hasql, hasql-interpolate, hasql-pool, and
+hasql-transaction, and more, on a PostgreSQL server that's started for them
+(without one, only those that don't need any are run).
+"""
+
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude import (
+    IO,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    do,
+    liftA2,
+    mapM_,
+    mconcat,
+    nothing,
+    pure,
+    show,
+)
+from prelude import operator <>
+from prelude.base.io import unIO
+from prelude.base.foldable import traverse
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently
+from prelude.Control.Exception import throwIO
+from prelude.Control.Foldl import Fold
+from prelude.Control.Monad.Except import catchError
+from prelude.Data.Aeson import String, toJSON
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Int import Int16, Int32
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time import fromGregorian
+from prelude.Hasql import (
+    Connection,
+    Decoders as D,
+    Encoders as E,
+    Errors,
+    Notifications,
+    Pipeline,
+    Pool,
+    Session,
+    Statement,
+    TH,
+    Transaction,
+)
+from prelude.Hasql.Connection import Settings
+from prelude.Hasql.DynamicStatements import Snippet
+from prelude.Hasql.Errors import (
+    CellRowError,
+    ConnectionUseError,
+    DeserializationCellError,
+    LocalConnectionError,
+    MissingTypesSessionError,
+    RefinementRowError,
+    RowStatementError,
+    ScriptSessionError,
+    ServerConnectionError,
+    ServerError,
+    ServerStatementError,
+    SessionUseError,
+    StatementSessionError,
+    UnexpectedColumnCountStatementError,
+    UnexpectedColumnTypeStatementError,
+    UnexpectedNullCellError,
+    UnexpectedRowCountStatementError,
+    VersionTooOldAcquireError,
+    toDetailedText,
+    toDetails,
+    toMessage,
+    toSqlState,
+)
+from prelude.Hasql.Interpolate import (
+    AsJsonb,
+    CompositeValue,
+    Json,
+    OneColumn,
+    OneRow,
+    RowsAffected,
+    decodeComposite,
+    interp,
+    interpFoldl,
+    sql,
+    toTable,
+)
+from prelude.Hasql.Pool import Config
+from prelude.Hasql.Transaction.Sessions import (
+    Read_,
+    ReadCommitted,
+    RepeatableRead,
+    Serializable,
+    Write,
+    transaction,
+    transactionNoRetry,
+)
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+from prelude.tests.postgres_server import PostgresServer, needs_postgres
+
+
+# Errors:
+
+
+_SERVER = ServerError("42P01", "relation does not exist", nothing, nothing, nothing)
+
+_NO_ROW = UnexpectedRowCountStatementError(1, 1, 0)
+
+
+def test_errors():
+    full = ServerError(
+        "42P01",
+        'relation "users" does not exist',
+        Just("The relation users does not exist."),
+        Just("Check your table name."),
+        Just(15),
+    )
+    failed = StatementSessionError(
+        3, 1, "SELECT $1, $2", ["42", "x"], True, ServerStatementError(_SERVER)
+    )
+    cell = CellRowError(3, 1043, DeserializationCellError("invalid format"))
+    cases: T.List[T.Any] = [
+        (
+            Errors.ConnectionAcquireError("timeout"),
+            "Failed to establish a connection to the database",
+            [("reason", "timeout")],
+        ),
+        (
+            Errors.ConnectionPasswordRequiredAcquireError("none"),
+            "The server demanded a password and none was available",
+            [("reason", "none")],
+        ),
+        (
+            VersionTooOldAcquireError(8, 1, 5),
+            "Server version is too old",
+            [("version", "8.1.5"), ("minimumVersion", "9.0.0")],
+        ),
+        (full, "Server error", [
+            ("code", "42P01"),
+            ("message", 'relation "users" does not exist'),
+            ("detail", "The relation users does not exist."),
+            ("hint", "Check your table name."),
+            ("position", "15"),
+        ]),
+        (UnexpectedNullCellError(), "Unexpected null value", []),
+        (
+            cell,
+            "Failed to deserialize cell",
+            [("columnIndex", "3"), ("oid", "1043"), ("reason", "invalid format")],
+        ),
+        (
+            RefinementRowError("age must be positive"),
+            "Refinement error",
+            [("reason", "age must be positive")],
+        ),
+        (
+            _NO_ROW,
+            "Unexpected number of rows",
+            [("expectedMin", "1"), ("expectedMax", "1"), ("actual", "0")],
+        ),
+        (UnexpectedColumnTypeStatementError(2, 23, 1043), "Unexpected column type", [
+            ("columnIndex", "2"), ("expectedOid", "23"), ("actualOid", "1043")
+        ]),
+        (failed, "Server error", [
+            ("totalStatements", "3"),
+            ("statementIndex", "1"),
+            ("sql", "SELECT $1, $2"),
+            ("parameters", "42, x"),
+            ("prepared", "true"),
+            ("code", "42P01"),
+            ("message", "relation does not exist"),
+        ]),
+        (LocalConnectionError("lost"), "Connection error", [("reason", "lost")]),
+        (
+            ConnectionUseError(ServerConnectionError(_SERVER)),
+            "Server error",
+            [("code", "42P01"), ("message", "relation does not exist")],
+        ),
+    ]
+    assert [(toMessage(err), list(toDetails(err))) for err, _, _ in cases] == [
+        (message, details) for _, message, details in cases
+    ]
+    assert (
+        toMessage(MissingTypesSessionError(fs{(Just("public"), "a"), (nothing, "b")}))
+        == "Types not found in database"
+    )
+
+
+def test_error_codes():
+    with_code: T.List[T.Any] = [
+        _SERVER,
+        ServerStatementError(_SERVER),
+        ScriptSessionError("drop table users", _SERVER),
+        SessionUseError(ScriptSessionError("drop table users", _SERVER)),
+        ConnectionUseError(ServerConnectionError(_SERVER)),
+        Errors.InitializationServerErrorAcquireError(_SERVER),
+    ]
+    without: T.List[T.Any] = [
+        _NO_ROW,
+        StatementSessionError(1, 0, "SELECT 1", [], True, _NO_ROW),
+        RowStatementError(3, CellRowError(1, 23, UnexpectedNullCellError())),
+        ConnectionUseError(LocalConnectionError("lost")),
+        MissingTypesSessionError(fs{(nothing, "b")}),
+    ]
+    assert [*map(toSqlState, with_code)] == [Just("42P01") for _ in with_code]
+    assert [*map(toSqlState, without)] == [nothing for _ in without]
+
+
+def test_detailed_text():
+    assert toDetailedText(StatementSessionError(1, 0, "SELECT * FROM users", [], True, _NO_ROW)) == (
+        "Unexpected number of rows\n"
+        + "  totalStatements: 1\n"
+        + "  statementIndex: 0\n"
+        + "  sql: SELECT * FROM users\n"
+        + "  parameters:\n"
+        + "  prepared: true\n"
+        + "  expectedMin: 1\n"
+        + "  expectedMax: 1\n"
+        + "  actual: 0"
+    )
+    assert toDetailedText(
+        ServerError(
+            "42601",
+            "syntax error",
+            Just("Line 1: syntax error\nLine 2: near x"),
+            nothing,
+            nothing,
+        )
+    ) == (
+        "Server error\n  code: 42601\n  message: syntax error\n  detail:\n"
+        + "    Line 1: syntax error\n    Line 2: near x"
+    )
+
+
+# Without a server:
+
+
+def test_settings():
+    settings = (
+        Settings.connectionString("postgresql://me:secret@one:1/app?sslmode=disable")
+        <> Settings.hostAndPort("two", 2)
+        <> Settings.dbname("it's")
+        <> Settings.noPreparedStatements(True)
+    )
+    assert settings == Settings.Settings(
+        (("one", "1"), ("two", "2")),
+        fd{
+            "user": "me", "password": "secret", "sslmode": "disable", "dbname": "it's",
+            "no_prepared_statements": "true",
+        },
+    )
+    assert Settings._conninfo(settings) == (
+        r"user='me' password='secret' dbname='it\'s' sslmode='disable' host='one,two' port='1,2'"
+    )
+    assert not Settings._prepares(settings)
+    assert Settings._prepares(Settings.host("a"))
+    assert Settings.connectionString("nonsense") == Settings.Settings()
+
+
+def test_snippets():
+    def substring(text: str, start: Maybe[int], size: Maybe[int]) -> Snippet.Snippet =
+        mconcat([
+            Snippet.sql("select substring("),
+            Snippet.param(text),
+            *(Snippet.sql(" from ") <> Snippet.param(Int32(x)) for x in start),
+            *(Snippet.sql(" for ") <> Snippet.param(Int32(x)) for x in size),
+            Snippet.sql(")"),
+        ])
+
+    assert [
+        Snippet.toSql(substring("x", start, size)) for start, size in [
+            (Just(1), Just(2)), (nothing, Just(2)), (nothing, nothing)
+        ]
+    ] == [
+        "select substring($1 from $2 for $3)",
+        "select substring($1 for $2)",
+        "select substring($1)",
+    ]
+
+
+def test_interpolated_sql():
+    cases = [
+        ("""
+      content -- trailing comment
+      hello /* / comment * */ world
+      /* comment
+      blerg /* nested comment */
+      */ end
+    """, " content hello world end "),
+        ("select 1 \n -- comment\n\n\n", "select 1 "),
+        ("\n      select 1\n      /* comment\n      blerg\n      */\n\n    ", " select 1 "),
+        ("select 1   ", "select 1 "),
+        ("   select  1", " select 1"),
+        ("'#{bonk}' '^{z''onk}' \"#{k\"\"onk}\" $tag$#{k}  $tag$ E'a  \\' -- '", None),
+        ("$$ ' $$ a$1", None),
+        ("#{x} + #{2}::int8[] >= #{x}", "$1 + $2::int8[] >= $3"),
+        ("x ^{piece} ^{piece} #{x}", "x a = $1 a = $2 $3"),
+    ]
+    piece = sql("a = #{y}", y="why")
+    assert [Snippet.toSql(sql(text, x=5, piece=piece)) for text, _ in cases] == [
+        expected ?? text for text, expected in cases
+    ]
+    assert Snippet.toSql(sql("  select  ") <> sql("  1  ")) == " select  1 "
+    assert "in scope" in str(raised(() => sql("#{nothing_like_it}")))
+    assert "end" in str(raised(() => sql("/* /* */")))
+
+
+# With one:
+
+
+@pytest.fixture(scope="module")
+def server() -> T.Any:
+    with PostgresServer() as running:
+        yield running
+
+
+def _settings(server: T.Any) -> Settings.Settings = Settings.connectionString(
+    server.connstr
+)
+
+
+@pytest.fixture
+def conn(server: T.Any) -> T.Any:
+    connection = unIO(Connection.acquire(_settings(server)))
+    assert connection `isinstance` Right, connection
+    yield connection.x
+    unIO(Connection.release(connection.x))
+
+
+@pytest.fixture
+def unprepared(server: T.Any) -> T.Any:
+    """A connection that prepares nothing."""
+    connection = unIO(
+        Connection.acquire(_settings(server) <> Settings.noPreparedStatements(True))
+    )
+    yield T.cast(T.Any, connection).x
+    unIO(Connection.release(T.cast(T.Any, connection).x))
+
+
+def _use(conn: T.Any, session: T.Any) -> T.Any = unIO(Connection.use(conn, session))
+
+
+def _required(value: T.Any) -> T.Any = D.column(D.nonNullable(value))
+
+
+def _one(value: T.Any) -> T.Any = D.singleRow(_required(value))
+
+
+def _param(value: T.Any) -> T.Any = E.param(E.nonNullable(value))
+
+
+_add = Statement.preparable(
+    "select $1 + $2",
+    contramap(.[0], _param(E.int8)) <> contramap(.[1], _param(E.int8)),
+    _one(D.int8),
+)
+
+_series = Statement.preparable(
+    "select generate_series($1, $2)",
+    contramap(.[0], _param(E.int8)) <> contramap(.[1], _param(E.int8)),
+    D.rowList(_required(D.int8)),
+)
+
+_broken = Statement.preparable("selec $1", _param(E.int8), D.noResult)
+
+_wrong_decoder = Statement.preparable("select $1", _param(E.int8), _one(D.uuid))
+
+_one_int = Statement.preparable("select 1 :: int8", E.noParams, _one(D.int8))
+
+
+def _with_sql(statement: T.Any, text: str) -> T.Any = statement._replace(sql=text)
+
+
+def _statement_problem(result: T.Any) -> T.Any =
+    """What went wrong with a statement."""
+    result.x.err.err
+
+
+@needs_postgres
+def test_statements(conn: T.Any):
+    assert _use(conn, Session.statement((1, 2), _add)) == Right(3)
+    assert _use(conn, Session.statement((0, 2), _series)) == Right([0, 1, 2])
+    fold = D.foldlRows((-), 10, _required(D.int8))
+    right = D.foldrRows((-), 10, _required(D.int8))
+    assert (
+        _use(conn, Session.statement((1, 3), _series._replace(decoder=fold))) == Right(4)
+    )
+    assert (
+        _use(conn, Session.statement((1, 3), _series._replace(decoder=right)))
+        == Right(1 - (2 - (3 - 10)))
+    )
+    assert (
+        _use(
+            conn,
+            Session.statement(
+                (1, 0), _series._replace(decoder=D.rowMaybe(_required(D.int8)))
+            ),
+        )
+        == Right(nothing)
+    )
+    assert _use(conn, Session.statement((), Statement.preparable(
+        "create table affected as select * from generate_series(1, 7)",
+        E.noParams,
+        D.rowsAffected,
+    ))) == Right(7)
+
+
+@needs_postgres
+def test_errors_of_statements(conn: T.Any, unprepared: T.Any):
+    both = liftA2((,), _required(D.int8), _required(D.int8))
+    cases: T.List[T.Any] = [
+        ("select 1, 2", _one(D.int8), UnexpectedColumnCountStatementError(1, 2)),
+        ("select 1", D.singleRow(both), UnexpectedColumnCountStatementError(2, 1)),
+        (
+            "select 1::int8, 'text'::text",
+            D.singleRow(both),
+            UnexpectedColumnTypeStatementError(1, 20, 25),
+        ),
+        (
+            "select 1::int8, 'text'::text",
+            D.rowMaybe(both),
+            UnexpectedColumnTypeStatementError(1, 20, 25),
+        ),
+        (
+            "select int8 '1', text 'text'",
+            D.rowVector(both),
+            UnexpectedColumnTypeStatementError(1, 20, 25),
+        ),
+        (
+            "select 1::int8",
+            _one(D.vectorArray(D.nonNullable(D.int8))),
+            UnexpectedColumnTypeStatementError(0, 1016, 20),
+        ),
+        (
+            "select array[1::int8]",
+            _one(D.int8),
+            UnexpectedColumnTypeStatementError(0, 20, 1016),
+        ),
+        (
+            "select null::int8",
+            _one(D.int8),
+            RowStatementError(0, CellRowError(0, 20, UnexpectedNullCellError())),
+        ),
+        (
+            "select 1::int8 where false",
+            _one(D.int8),
+            UnexpectedRowCountStatementError(1, 1, 0),
+        ),
+        (
+            "select generate_series(1, 3)::int8",
+            D.rowMaybe(_required(D.int8)),
+            UnexpectedRowCountStatementError(1, 1, 3),
+        ),
+        ("select 1::int8", _one(D.refine(_ => Left("no"), D.int8)), RowStatementError(
+            0, CellRowError(0, 20, DeserializationCellError("no"))
+        )),
+        ("-", D.noResult, ServerStatementError(
+            ServerError(
+                "42601", 'syntax error at or near "-"', nothing, nothing, Just(1)
+            )
+        )),
+    ]
+
+    def check(connection: T.Any, prepared: bool, run: T.Any) -> None:
+        results = [
+            _use(connection, run(Statement.Statement(text, E.noParams, decoder, True)))
+            for text, decoder, _ in cases
+        ]
+        assert results == [
+            Left(SessionUseError(StatementSessionError(1, 0, text, [], prepared, err)))
+            for text, _, err in cases
+        ]
+
+    check(conn, True, Session.statement$(()))
+    check(conn, True, Pipeline.statement$(()) ..> Session.pipeline)
+    check(unprepared, False, Session.statement$(()))
+    # the connection still works
+    assert _use(conn, Session.statement((1, 2), _add)) == Right(3)
+
+
+@needs_postgres
+def test_catching(conn: T.Any):
+    def then_one(session: T.Any) -> T.Any =
+        catchError(session, _ => pure(nothing)).__bind__(
+            _ => Session.statement((), _one_int)
+        )
+
+    assert _use(conn, then_one(Session.statement(0, _broken))) == Right(1)
+    assert _use(conn, then_one(Session.script("select 1/0"))) == Right(1)
+    assert (
+        _use(
+            conn,
+            then_one(Session.Session.__throwError__(ScriptSessionError("", _SERVER))),
+        )
+        == Right(1)
+    )
+    assert (
+        _use(
+            conn, catchError(Session.script("select 1/0"), err => pure(toSqlState(err)))
+        )
+        == Right(Just("22012"))
+    )
+    # …but not an error of the connection
+    too_many = Statement.unpreparable(
+        "select 1",
+        mconcat([contramap(const(0), _param(E.int8)) for _ in range(65536)]),
+        D.noResult,
+    )
+    assert (
+        _use(conn, then_one(Session.statement((), too_many))).x
+        `isinstance` ConnectionUseError
+    )
+    assert _use(conn, Session.script("select 1")).x `isinstance` ConnectionUseError
+
+
+def _pipeline_of(*parts: T.Any) -> T.Any =
+    Session.pipeline(traverse(
+        (def ((params, statement)) => Pipeline.statement(params, statement)), list(parts)
+    ))
+
+
+@needs_postgres
+def test_pipelines(conn: T.Any, unprepared: T.Any):
+    series = ((0, 2), _series)
+    setting = Statement.preparable(
+        "select set_config('hasql.test', $1, false)",
+        _param(E.text),
+        D.singleRow(_required(D.text)),
+    )
+    current = Statement.preparable(
+        "select current_setting('hasql.test', true)",
+        E.noParams,
+        D.singleRow(D.column(D.nullable(D.text))),
+    )
+
+    def check(connection: T.Any) -> None:
+        assert _use(connection, _pipeline_of(series, series)) == Right(
+            [[0, 1, 2], [0, 1, 2]]
+        )
+        failed = _use(
+            connection,
+            _pipeline_of(("before", setting), (0, _broken), ("after", setting)),
+        )
+        assert failed.x.err[:2] == (3, 1)
+        assert _statement_problem(failed) `isinstance` ServerStatementError
+        # (the server takes back what was before it)
+        assert _use(connection, Session.statement((), current)).x in (nothing, Just(""))
+        misread = _use(
+            connection,
+            _pipeline_of(("before", setting), (0, _wrong_decoder), ("after", setting)),
+        )
+        assert _statement_problem(misread) == UnexpectedColumnTypeStatementError(
+            0, 2950, 20
+        )
+        assert _use(connection, Session.statement((), current)) == Right(Just("after"))
+
+    check(conn)
+    check(unprepared)
+    assert _use(conn, Session.pipeline(pure(5))) == Right(5)
+
+
+@needs_postgres
+def test_long_pipelines(conn: T.Any):
+    assert _use(conn, _pipeline_of(*(((n, n), _add) for n in range(2000)))) == Right(
+        [2 * n for n in range(2000)]
+    )
+    # more in both directions than any buffer has room for
+    echo = Statement.preparable("select $1", _param(E.text), _one(D.text))
+    texts = [str(n) * 50000 for n in range(200)]
+    assert _use(conn, _pipeline_of(*((text, echo) for text in texts))) == Right(texts)
+
+
+@needs_postgres
+def test_prepared_statements(conn: T.Any, unprepared: T.Any):
+    names = Statement.unpreparable(
+        "select name from pg_prepared_statements where statement like '%+%' and not statement like '%name%'",
+        E.noParams,
+        D.rowList(_required(D._named(nothing, "name", D._Binary.text_strict))),
+    )
+
+    def session() -> T.Any = mapM_(_ => Session.statement((1, 2), _add), range(3)).__bind__(
+        _ => Session.statement((), names._replace(
+            decoder=D.rowList(_required(D.text)),
+            sql=names.sql.replace("select name", "select name::text"),
+        ))
+    )
+
+    prepared = _use(conn, session()).x
+    assert len(prepared) == 1
+    assert prepared[0].startswith("hasql_")
+    assert _use(unprepared, session()) == Right([])
+
+
+@needs_postgres
+def test_using_connections(server: T.Any):
+    conn = T.cast(T.Any, unIO(Connection.acquire(_settings(server)))).x
+    assert raised(() => _use(conn, Session.script("select 1").__bind__(
+        _ => Session.Session.__liftIO__(throwIO(ValueError("mine")))
+    ))) `isinstance` ValueError
+    gone = Left(
+        ConnectionUseError(LocalConnectionError("The connection is no longer available"))
+    )
+    assert [_use(conn, Session.script("select 1")) for _ in range(3)] == [
+        gone,
+        gone,
+        gone,
+    ]
+    unIO(Connection.release(conn))
+    unIO(Connection.release(conn))
+    # a session that takes too long
+    slow = T.cast(T.Any, unIO(Connection.acquire(_settings(server)))).x
+    sleep = Statement.preparable("select pg_sleep($1)", _param(E.float8), D.noResult)
+    assert (
+        unIO(timeout(50_000, Connection.use(slow, Session.statement(20, sleep))))
+        == nothing
+    )
+    assert _use(slow, Session.script("select 1")) == gone
+    nobody = unIO(
+        Connection.acquire(
+            Settings.hostAndPort("127.0.0.1", server.port) <> Settings.user("scram")
+        )
+    )
+    assert nobody.x `isinstance` Errors.ConnectionPasswordRequiredAcquireError
+    nowhere = unIO(Connection.acquire(Settings.hostAndPort("127.0.0.1", 1)))
+    assert nowhere.x `isinstance` Errors.ConnectionAcquireError
+
+
+@needs_postgres
+def test_lost_connections(conn: T.Any):
+    lost = _use(conn, Session.script("select pg_terminate_backend(pg_backend_pid())"))
+    assert toSqlState(lost.x) == Just("57P01")
+    assert lost.x `isinstance` ConnectionUseError
+
+
+@needs_postgres
+def test_custom_types(conn: T.Any):
+    _use(conn, Session.script("""
+        create extension if not exists citext;
+        create extension if not exists hstore;
+        create schema if not exists other;
+        create type mood as enum ('sad', 'ok');
+        create type other.mood as enum ('fine');
+        create type point3 as (x int4, y int4, mood mood);
+        create domain positive as int4 check (value > 0);
+    """))
+
+    def check(encoder: T.Any, decoder: T.Any, text: str, x: T.Any) -> None:
+        assert _use(conn, Session.statement(x, Statement.preparable(
+            f"select $1, {text}, $1 = {text}", _param(encoder),
+            D.singleRow(
+                liftA2(
+                    (,),
+                    liftA2((,), _required(decoder), _required(decoder)),
+                    _required(D.bool),
+                )
+            ),
+        ))) == Right(((x, x), True))
+
+    mood = (E.enum(nothing, "mood", str), D.enum(nothing, "mood", Just))
+    check(*mood, "'ok'::mood", "ok")
+    check(
+        E.enum(Just("other"), "mood", str),
+        D.enum(Just("other"), "mood", Just),
+        "'fine'::other.mood",
+        "fine",
+    )
+    check(
+        E.foldableArray(E.nonNullable(mood[0])),
+        D.listArray(D.nonNullable(mood[1])),
+        "'{ok,sad}'::mood[]",
+        ["ok", "sad"],
+    )
+    check(E.citext, D.citext, "'aBc'::citext", "aBc")
+    check(
+        E.hstore,
+        D.hstore(dict),
+        "'a=>1,b=>NULL'::hstore",
+        {"a": Just("1"), "b": nothing},
+    )
+    fields = (
+        contramap(.[0][0], E.field(E.nonNullable(E.int4)))
+        <> contramap(.[0][1], E.field(E.nullable(E.int4)))
+        <> contramap(.[1], E.field(E.nonNullable(mood[0])))
+    )
+    reading = liftA2(
+        (,),
+        liftA2((,), D.field(D.nonNullable(D.int4)), D.field(D.nullable(D.int4))),
+        D.field(D.nonNullable(mood[1])),
+    )
+    check(
+        E.composite(nothing, "point3", fields),
+        D.composite(nothing, "point3", reading),
+        "row(1, null, 'ok')::point3",
+        ((1, nothing), "ok"),
+    )
+    missing = _use(conn, Session.statement("x", Statement.preparable(
+        "select $1", _param(E.enum(nothing, "nope", str)), D.noResult
+    )))
+    assert missing == Left(
+        SessionUseError(MissingTypesSessionError(fs{(nothing, "nope")}))
+    )
+    unread = _use(conn, Session.statement((), Statement.preparable(
+        "select 'sad'::mood", E.noParams, _one(D.enum(nothing, "mood", x => nothing))
+    )))
+    assert unread `isinstance` Left
+    assert _use(conn, Session.statement((), Statement.preparable(
+        "select row(1, 'a'::text)", E.noParams,
+        _one(
+            D.record(
+                liftA2(
+                    (,), D.field(D.nonNullable(D.int4)), D.field(D.nonNullable(D.text))
+                )
+            )
+        ),
+    ))) == Right((1, "a"))
+
+
+@needs_postgres
+def test_values(conn: T.Any):
+    def back(x: T.Any, tp: T.Any) -> T.Any =
+        _use(
+            conn,
+            Session.statement(
+                (), interp(False, sql("select #{x}", x=x), T.cast(T.Any, OneRow)[tp])
+            ),
+        )
+
+    cases: T.List[T.Any] = [
+        (5, type int),
+        (Int16(5), type Int16),
+        (1.5, type float),
+        ("héllo", type str),
+        (b"\0\1", type bytes),
+        (True, type bool),
+        (Scientific(-12345, -3), type Scientific),
+        (fromGregorian(2024, 2, 29), T.cast(T.Any, type(fromGregorian(2024, 2, 29)))),
+        (Just("x"), type Maybe[str]),
+        ([1, 2, 3], type int[]),
+        ([[1, 2], [3, 4]], type int[][]),
+        ([Just("a"), nothing], type Maybe[str][]),
+        (toJSON({"a": [1, None]}), T.cast(T.Any, toJSON(1).__class__.__mro__[1])),
+        (Json(String("x")), type Json),
+        (AsJsonb([1, 2]), type AsJsonb[int[]]),
+    ]
+    assert [back(x, tp) for x, tp in cases] == [Right(OneRow(x)) for x, _ in cases]
+    # (values that don't say what they are)
+    assert _use(conn, Session.statement((), interp(
+        True,
+        sql(
+            "select #{x}::int8, #{y}::int8[], #{z}::text[]", x=nothing, y=[], z=[nothing]
+        ),
+        type OneRow[(Maybe[int]; int[]; Maybe[str][])],
+    ))) == Right(OneRow((nothing, [], [nothing])))
+
+
+# hasql-interpolate:
+
+
+data Point(x: int, y: int):
+    @staticmethod
+    def __decodeValue__() -> D.Value[T.Any] = decodeComposite(
+        T.Tuple[int, int]
+    ).__fmap__(xs => Point(*xs))
+
+
+data Three(number: int, flag: bool, text: Maybe[str])
+
+
+@needs_postgres
+def test_interpolate(conn: T.Any):
+    def run(prepared: bool, query: T.Any, tp: T.Any) -> T.Any =
+        _use(conn, Session.statement((), interp(prepared, query, tp)))
+
+    relation = [(0, True, 5), (1, True, 6), (2, False, 7)]
+    assert (
+        run(False, sql("create table interpolated(x int8, y boolean, z int8)"), type (;))
+        == Right(())
+    )
+    assert run(False, sql(
+        "insert into interpolated (x,y,z) select * from ^{rows}", rows=toTable(relation)
+    ), RowsAffected) == Right(RowsAffected(3))
+    assert run(False, sql(
+        "insert into interpolated select * from ^{rows}",
+        rows=toTable([], type (int; bool; int)),
+    ), RowsAffected) == Right(RowsAffected(0))
+    chosen = sql(
+        "select x, y, z from interpolated where x > #{least} order by x", least=0
+    )
+    assert run(True, chosen, type (int; bool; int)[]) == Right(relation[1:])
+    assert run(True, chosen, type T.Tuple[(int; bool; int), ...]) == Right(
+        tuple(relation[1:])
+    )
+    assert (
+        run(True, sql("select x from interpolated where x = #{x}", x=2), type Maybe[int])
+        == Right(Just(2))
+    )
+    assert (
+        run(True, sql("select x from interpolated where x = #{x}", x=7), type Maybe[int])
+        == Right(nothing)
+    )
+    assert run(False, sql("select * from (values (row(0,0)), (row(1,1))) as t"), type OneColumn[Point][]) == Right(
+        [OneColumn(Point(0, 0)), OneColumn(Point(1, 1))]
+    )
+    assert run(False, sql("select row(1, 'a'::text)"), type OneRow[CompositeValue[(int; str)]]) == Right(
+        OneRow(CompositeValue((1, "a")))
+    )
+    assert run(False, sql(
+        "select * from (values (0,true,'foo'), (1,false,null)) as t"
+    ), type Three[]) == Right([Three(0, True, Just("foo")), Three(1, False, nothing)])
+    places = toTable([Three(0, True, Just("foo")), Three(1, False, nothing)])
+    assert run(False, sql("select * from ^{places}", places=places), type Three[]) == Right(
+        [Three(0, True, Just("foo")), Three(1, False, nothing)]
+    )
+    assert _use(conn, Session.statement((), interpFoldl(
+        True, (+), 0, sql("select x from interpolated"), int
+    ))) == Right(3)
+    assert "no decoder" in str(raised(() => interp(True, sql("select 1"), type set[])))
+
+
+# hasql-th:
+
+
+@needs_postgres
+def test_typed_statements(conn: T.Any):
+    def run(params: T.Any, statement: T.Any) -> T.Any = _use(
+        conn, Session.statement(params, statement)
+    )
+
+    assert run((), TH.singletonStatement("select 1 :: int2")) == Right(1)
+    assert run((), TH.maybeStatement("select 1 :: int2 where false")) == Right(nothing)
+    assert run((2, "b"), TH.vectorStatement("""
+        select (x + $1 :: int4) :: int4 as x, cast($2 as text), null :: text?, 'a::b' :: varchar,
+            array[1, null] :: int4?[], null :: int8[]?
+        from generate_series(1, 2) as x -- a comment, $3
+        order by x
+    """)) == Right(tuple(
+        (x + 2, "b", nothing, "a::b", (Just(1), nothing), nothing) for x in (1, 2)
+    ))
+    assert run(4, TH.foldStatement("select x :: int8 from generate_series(1, $1 :: int4) as x")(
+        Fold((+), 0, x => x * 10)
+    )) == Right(100)
+    assert (
+        run((), TH.resultlessStatement("create table typed (name text, email text)"))
+        == Right(())
+    )
+    assert run(("a", Just("b")), TH.singletonStatement("""
+        insert into typed (name, email) values ($1 :: text, $2 :: text?)
+        returning name :: text, email :: text?
+    """)) == Right(("a", Just("b")))
+    assert (
+        run((), TH.rowsAffectedStatement("delete from typed where email is not null"))
+        == Right(1)
+    )
+
+
+def test_typed_sql():
+    cases = [
+        ("select distinct on (a) a :: timestamp(3) with time zone, (b) :: numeric(10, 2) b from t",
+            "select distinct on (a) a :: timestamp(3) with time zone, (b) :: numeric(10, 2) b from t"),
+        (
+            "with x as (select 1 :: nothing) select y :: int4?[][]? from x",
+            "with x as (select 1 :: nothing) select y :: int4[][] from x",
+        ),
+        ("select (a ::jsonb ? 'key') :: bool", "select (a ::jsonb ? 'key') :: bool"),
+        (
+            "(select cast(a as double precision) as z)",
+            "(select cast(a as double precision) as z)",
+        ),
+        ("values (1 :: int4, 'a' :: text)", "values (1 :: int4, 'a' :: text)"),
+    ]
+    assert [Statement.toSql(TH.vectorStatement(text)) for text, _ in cases] == [
+        expected for _, expected in cases
+    ]
+    problems = [
+        ("select a from t", "needs its type"),
+        ("select a :: int4 + 1 from t", "needs its type"),
+        ("select a :: nonsense from t", "No codec exists for type: nonsense"),
+        ("select 1 :: int4 where $1 = 2", "$1 needs its type"),
+        ("select $2 :: int4", "$1 is missing"),
+        ("select $1 :: int4, $1 :: text", "$1 has different types"),
+        ("elect 1", "not a statement"),
+    ]
+    assert [
+        part in str(raised(() => TH.vectorStatement(text))) for text, part in problems
+    ] == [True for _ in problems]
+
+
+# hasql-transaction:
+
+
+_get = Statement.preparable("select n from counter", E.noParams, _one(D.int8))
+
+_set = Statement.preparable("update counter set n = $1", _param(E.int8), D.noResult)
+
+
+@do
+async def _bump() -> Transaction.Transaction[int]:
+    n = await Transaction.statement((), _get)
+    await Transaction.statement(n + 1, _set)
+    return pure(n + 1)
+
+
+@pytest.fixture
+def pool(server: T.Any) -> T.Any:
+    made = unIO(Pool.acquire(Config.settings([
+        Config.size(4), Config.staticConnectionSettings(_settings(server))
+    ])))
+    assert unIO(Pool.use(made, Session.script(
+        "drop table if exists counter; create table counter (n int8); insert into counter values (0)"
+    ))) == Right(())
+    yield made
+    unIO(Pool.release(made))
+
+
+def _pooled(pool: T.Any, session: T.Any) -> T.Any = unIO(Pool.use(pool, session))
+
+
+@needs_postgres
+def test_transactions(pool: T.Any):
+    results = unIO(mapConcurrently(
+        _ => Pool.use(pool, transaction(Serializable(), Write(), _bump())),
+        list(range(20)),
+    ))
+    assert sorted(result.x for result in results) == list(range(1, 21))
+    condemned = transaction(ReadCommitted(), Write(), _bump().__bind__(
+        n => Transaction.condemn.__fmap__(const(n))
+    ))
+    assert _pooled(pool, condemned) == Right(21)
+    assert _pooled(pool, Session.statement((), _get)) == Right(20)
+    refused = _pooled(pool, transaction(RepeatableRead(), Read_(), _bump()))
+    assert toSqlState(refused.x.err) == Just("25006")
+    failed = transactionNoRetry(ReadCommitted(), Write(), _bump().__bind__(
+        _ => Transaction.sql("select 1/0")
+    ))
+    assert toSqlState(_pooled(pool, failed).x.err) == Just("22012")
+    assert _pooled(pool, Session.statement((), _get)) == Right(20)
+    assert "IO" in str(raised(() => Transaction.Transaction.__liftIO__(pure(()))))
+
+
+def test_kinds_of_transactions():
+    assert ReadCommitted() <> Serializable() <> RepeatableRead() == Serializable()
+    assert Read_() <> Write() == Write()
+
+
+# hasql-pool:
+
+
+@needs_postgres
+def test_pool(server: T.Any):
+    seen: T.List[str] = []
+
+    def made(*settings: T.Any) -> T.Any = unIO(Pool.acquire(Config.settings([
+        Config.staticConnectionSettings(_settings(server)),
+        Config.observationHandler(
+            o => IO(() => seen.append(show(o.status).replace("ConnectionStatus", "")))
+        ),
+        *settings,
+    ])))
+
+    small = made(
+        Config.size(1),
+        Config.acquisitionTimeout(0.05),
+        Config.initSession(Session.script("set search_path to nowhere")),
+    )
+    sleep = Session.script("select pg_sleep(0.4)")
+    path = Statement.preparable(
+        "select current_setting('search_path')", E.noParams, _one(D.text)
+    )
+    assert _pooled(small, Session.statement((), path)) == Right("nowhere")
+    thread = threading.Thread(target=() => _pooled(small, sleep))
+    thread.start()
+    time.sleep(0.1)
+    assert _pooled(small, sleep) == Left(Pool.AcquisitionTimeoutUsageError())
+    thread.join()
+    assert _pooled(small, Session.statement((), path)) == Right("nowhere")
+    unIO(Pool.release(small))
+    assert seen[:4] == [
+        "Connecting",
+        "ReadyForUse EstablishedConnectionReadyForUseReason",
+        "InUse",
+        "ReadyForUse SessionSucceededConnectionReadyForUseReason",
+    ]
+    assert seen[-1] == "Terminated ReleaseConnectionTerminationReason"
+    assert seen.count("Connecting") == 1
+    # a pool goes on after a connection is lost, or after it's released
+    lost = _pooled(
+        small, Session.script("select pg_terminate_backend(pg_backend_pid())")
+    )
+    assert lost.x.err `isinstance` ConnectionUseError
+    assert _pooled(small, Session.statement((), _one_int)) == Right(1)
+    unIO(Pool.release(small))
+    assert (
+        raised(() => _pooled(small, Session.Session.__liftIO__(throwIO(ValueError()))))
+        `isinstance` ValueError
+    )
+    assert _pooled(small, Session.statement((), _one_int)) == Right(1)
+    unIO(Pool.release(small))
+    nowhere = made(Config.staticConnectionSettings(Settings.hostAndPort("127.0.0.1", 1)))
+    assert all(
+        _pooled(nowhere, sleep).x `isinstance` Pool.ConnectionUsageError
+        for _ in range(5)
+    )
+
+
+@needs_postgres
+def test_idle_connections(server: T.Any):
+    pool = unIO(Pool.acquire(Config.settings([
+        Config.staticConnectionSettings(_settings(server)), Config.idlenessTimeout(0.2)
+    ])))
+    backend = Statement.preparable("select pg_backend_pid()", E.noParams, _one(D.int4))
+    first = _pooled(pool, Session.statement((), backend))
+    assert _pooled(pool, Session.statement((), backend)) == first
+    time.sleep(1)
+    assert _pooled(pool, Session.statement((), backend)) != first
+    unIO(Pool.release(pool))
+
+
+# hasql-notifications:
+
+
+@needs_postgres
+def test_notifications(conn: T.Any, pool: T.Any):
+    channel = Notifications.toPgIdentifier('the "news"')
+    assert Notifications.fromPgIdentifier(channel) == '"the ""news"""'
+    got: T.List[T.Any] = []
+    unIO(Notifications.listen(conn, channel))
+    unIO(forkIO(
+        threadDelay(100_000)
+        .__bind__(_ => Notifications.notifyPool(pool, 'the "news"', "it's"))
+        .__bind__(_ => Notifications.notifyPool(pool, "another", "nobody"))
+        .__bind__(_ => Notifications.notifyPool(pool, 'the "news"', "done"))
+    ))
+
+    def handler(name: str, text: str) -> IO[Unit]:
+        got.append((name, text))  # NOQA (what the handler got)
+        return throwIO(KeyError("enough")) if text == "done" else pure(())
+
+    assert raised(() => unIO(timeout(
+        10_000_000, Notifications.waitForNotifications(handler, conn)
+    ))) `isinstance` KeyError
+    assert got == [('the "news"', "it's"), ('the "news"', "done")]

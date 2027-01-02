@@ -319,7 +319,7 @@ def _parse(
     types: Oid[],
 ) -> bytes = packet(b"P", b"".join([
     _text(name, _query_text(query)),
-    _COUNT.pack(len(types)),
+    _params_count(types),
     *(_INT32.pack(tp.unwrap()) for tp in types),
 ]))
 
@@ -328,20 +328,27 @@ def _bind_and_run(
     name: bytes,
     params: Param[],
     result_format: Format,
+    after: bytes = packet(b"S", b""),
 ) -> bytes = b"".join([
     packet(b"B", b"".join([
         _text(b"", name),
-        _COUNT.pack(len(params)),
+        _params_count(params),
         _codes(maybe(Text(), .[2], param) for param in params),
-        _COUNT.pack(len(params)),
+        _params_count(params),
         *map(_value, params),
         _COUNT.pack(1),
         _codes([result_format]),
     ])),
     packet(b"D", b"P" + _text(b"")),
     packet(b"E", _text(b"") + _INT32.pack(0)),
-    packet(b"S", b""),
+    after,
 ])
+
+
+def _params_count(params: T.Any[]) -> bytes:
+    if len(params) > 0xFFFF:
+        raise LibPQError("number of parameters must be between 0 and 65535")
+    return _COUNT.pack(len(params))
 
 
 def execParams(

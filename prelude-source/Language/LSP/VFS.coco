@@ -1,0 +1,494 @@
+"""
+Language.LSP.VFS: the documents that a client has opened, as they are in its
+editor, which may not be what's in their files.
+
+Each change is a function from a VFS to what there is to log about it, and
+the VFS after it. Positions count UTF-16's units, as the protocol does;
+CodePointPositions count characters.
+"""
+
+import hashlib
+import os
+import typing as T
+from pathlib import PurePath
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import fromMaybe, fromMaybeNone
+from prelude.Language.LSP.LogAction import Severity, WithSeverity
+from prelude.Language.LSP.Protocol.Types.Edit import DocumentChange
+from prelude.Language.LSP.Protocol.Types.Enumerations import LanguageKind
+from prelude.Language.LSP.Protocol.Types.Location import (
+    lineOffset,
+    positionOffset,
+    utf16Column,
+    utf16Length,
+)
+from prelude.Language.LSP.Protocol.Types.Structures import (
+    ApplyWorkspaceEditParams,
+    CreateFile,
+    DeleteFile,
+    DidChangeTextDocumentParams,
+    DidCloseTextDocumentParams,
+    DidOpenTextDocumentParams,
+    OptionalVersionedTextDocumentIdentifier,
+    Position,
+    Range,
+    RenameFile,
+    TextDocumentContentChangeEvent,
+    TextDocumentContentChangePartial,
+    TextDocumentEdit,
+    VersionedTextDocumentIdentifier,
+    WorkspaceEdit,
+)
+from prelude.Language.LSP.Protocol.Types.Uri import (
+    NormalizedUri,
+    fromNormalizedUri,
+    toNormalizedUri,
+    uriToFilePath,
+)
+
+
+data VirtualFile(
+    lsp_version: int,
+    file_version: int,
+    file_text: str,
+    language_id: Maybe[LanguageKind | str] = nothing,
+):
+    """
+    data VirtualFile = VirtualFile
+      { _lsp_version :: Int32, _file_version :: Int, _file_text :: Rope, _language_id :: Maybe LanguageKind }
+    -- an open document: the version that the client gave it, how often it was
+    --  changed since, its text, and its language
+    """
+
+
+data ClosedVirtualFile(language_id: Maybe[LanguageKind | str] = nothing):
+    """
+    data ClosedVirtualFile = ClosedVirtualFile { _language_id :: Maybe LanguageKind }
+    """
+
+
+type VirtualFileEntry = VirtualFile | ClosedVirtualFile
+
+
+data VFS(vfsMap: T.Mapping[NormalizedUri, VirtualFileEntry] = fd{}):
+    """
+    data VFS = VFS { _vfsMap :: Map NormalizedUri VirtualFileEntry }
+    """
+
+
+emptyVFS = VFS()
+
+
+union VfsLog:
+    """
+    data VfsLog = ...
+    -- what can be worth knowing about a change of the VFS
+    """
+    data SplitInsideCodePoint(position: Position, text: str)
+    data ApplyChangeToClosedFile(uri: NormalizedUri)
+    data URINotFound(uri: NormalizedUri)
+    data Opening(uri: NormalizedUri)
+    data Closing(uri: NormalizedUri)
+    data PersistingFile(uri: NormalizedUri, path: str)
+    data CantRecursiveDelete(uri: NormalizedUri)
+    data DeleteNonExistent(uri: NormalizedUri)
+
+    with:
+        case def __pretty__:
+            type(self) -> str
+            case(SplitInsideCodePoint(p, text)) =
+                f"VFS: asked to make change inside code point. Position {p} in {text!r}"
+            case(ApplyChangeToClosedFile(uri)) =
+                f"VFS: trying to apply a change to a closed file {_name(uri)}"
+            case(URINotFound(uri)) = f"VFS: don't know about URI {_name(uri)}"
+            case(Opening(uri)) = f"VFS: opening {_name(uri)}"
+            case(Closing(uri)) = f"VFS: closing {_name(uri)}"
+            case(PersistingFile(uri, path)) =
+                f"VFS: Writing virtual file for {_name(uri)} to {path}"
+            case(CantRecursiveDelete(uri)) =
+                f"VFS: can't recursively delete {_name(uri)} because we don't track directory status"
+            case(DeleteNonExistent(uri)) =
+                f"VFS: asked to delete non-existent file {_name(uri)}"
+
+
+_name = .getNormalizedUri
+
+type Logs = WithSeverity[VfsLog][]
+type Changed[A] = (Logs; A)
+
+
+def _set(vfs: VFS, uri: NormalizedUri, entry: VirtualFileEntry) -> VFS =
+    VFS(frozendict({**vfs.vfsMap, uri: entry}))
+
+
+def _unset(vfs: VFS, uri: NormalizedUri) -> VFS =
+    VFS(frozendict({key: entry for key, entry in vfs.vfsMap.items() if key != uri}))
+
+
+def _noting(severity: Severity, *notes: VfsLog) -> Logs =
+    [WithSeverity(note, severity) for note in notes]
+
+
+_debug = _noting$(Severity.Debug)
+_warning = _noting$(Severity.Warning)
+
+
+def openVFS(params: DidOpenTextDocumentParams, vfs: VFS) -> Changed[VFS] =
+    """
+    openVFS :: MonadState VFS m => LogAction m (WithSeverity VfsLog) -> TMessage Method_TextDocumentDidOpen -> m ()
+    """
+    (
+        _debug(Opening(uri)),
+        _set(vfs, uri, VirtualFile(doc.version, 0, doc.text, Just(doc.languageId))),
+    ) where:
+        doc = params.textDocument
+        uri = toNormalizedUri(doc.uri)
+
+
+def closeVFS(params: DidCloseTextDocumentParams, vfs: VFS) -> Changed[VFS] =
+    """
+    closeVFS :: MonadState VFS m => LogAction m (WithSeverity VfsLog) -> TMessage Method_TextDocumentDidClose -> m ()
+    """
+    (
+        _debug(Closing(uri)),
+        vfs if entry is None else _set(vfs, uri, ClosedVirtualFile(entry.language_id)),
+    ) where:
+        uri = toNormalizedUri(params.textDocument.uri)
+        entry = vfs.vfsMap.get(uri)
+
+
+def changeFromClientVFS(
+    params: DidChangeTextDocumentParams,
+    vfs: VFS,
+) -> Changed[VFS] =
+    """
+    changeFromClientVFS :: MonadState VFS m => LogAction m (WithSeverity VfsLog) -> TMessage Method_TextDocumentDidChange -> m ()
+    """
+    _change(uri, params.textDocument.version, params.contentChanges, vfs, entry) where:
+        uri = toNormalizedUri(params.textDocument.uri)
+        entry = vfs.vfsMap.get(uri)
+
+
+case def _change:
+    type(
+        uri: NormalizedUri,
+        version: int,
+        changes: TextDocumentContentChangeEvent[],
+        vfs: VFS,
+        entry: VirtualFileEntry?,
+    ) -> Changed[VFS]
+    case(uri, _, _, vfs, None) = (_warning(URINotFound(uri)), vfs)
+    case(uri, _, _, vfs, class ClosedVirtualFile()) =
+        (_warning(ApplyChangeToClosedFile(uri)), vfs)
+    case(uri, version, changes, vfs, VirtualFile(_, file_version, text, language)) = (
+        logs,
+        _set(vfs, uri, VirtualFile(version, file_version + 1, changed, language)),
+    ) where:
+        logs, changed = applyChanges(text, changes)
+
+
+def _all_of[A, C](apply: (C, A) -> Changed[A], changes: C$[], x: A) -> Changed[A] =
+    """Every change, one after another, with what there is to log about them."""
+    reduce(_then$(apply), changes, ((), x))
+
+
+def _then[A, C](
+    apply: (C, A) -> Changed[A],
+    so_far: Changed[A],
+    change: C,
+) -> Changed[A] =
+    ((*logs, *more), y) where:
+        logs, x = so_far
+        more, y = apply(change, x)
+
+
+def applyChanges(
+    text: str,
+    changes: TextDocumentContentChangeEvent$[],
+) -> Changed[str] =
+    """
+    applyChanges :: Monad m => LogAction m (WithSeverity VfsLog) -> Rope -> [TextDocumentContentChangeEvent] -> m Rope
+    """
+    _all_of((change, old) => applyChange(old, change), changes, text)
+
+
+case def applyChange:
+    """
+    applyChange :: Monad m => LogAction m (WithSeverity VfsLog) -> Rope -> TextDocumentContentChangeEvent -> m Rope
+    """
+    type(text: str, change: TextDocumentContentChangeEvent) -> Changed[str]
+    case(text, TextDocumentContentChangePartial(Range(start, end), new, _)) =
+        changeChars(text, start, end, new)
+    case(_, change) = ((), change.text)
+
+
+def changeChars(text: str, start: Position, end: Position, new: str) -> Changed[str] =
+    """
+    changeChars :: Monad m => LogAction m (WithSeverity VfsLog) -> Rope -> Position -> Position -> Text -> m Rope
+    -- replaces what's between two positions, unless one of them is inside of a character
+    """
+    _replaced(text, new, _offset_or_log(text, start), _offset_or_log(text, end))
+
+
+def _offset_or_log(text: str, p: Position) -> int | VfsLog =
+    fromMaybeNone(positionOffset(text, p)) ?? SplitInsideCodePoint(p, text)
+
+
+case def _replaced:
+    type(text: str, new: str, start: int | VfsLog, end: int | VfsLog) -> Changed[str]
+    case(text, _, _, end `isinstance` VfsLog) = (_warning(end), text)
+    case(text, _, start `isinstance` VfsLog, _) = (_warning(start), text)
+    case(text, new, start, end) = ((), text[: min(start, end)] + new + text[end:])
+
+
+def changeFromServerVFS(
+    params: ApplyWorkspaceEditParams,
+    vfs: VFS,
+) -> Changed[VFS] =
+    """
+    changeFromServerVFS :: MonadState VFS m => LogAction m (WithSeverity VfsLog) -> TMessage Method_WorkspaceApplyEdit -> m ()
+    -- what a client does when a server asks it to change something
+    """
+    _all_of(
+        _document_change,
+        sorted(documentChangesOf(params.edit), key=_version_of),
+        vfs,
+    )
+
+
+def documentChangesOf(edit: WorkspaceEdit) -> DocumentChange[] =
+    """An edit's changes of documents, which can be written in two ways."""
+    fromMaybeNone(edit.documentChanges) ?? [
+        TextDocumentEdit(OptionalVersionedTextDocumentIdentifier(uri, 0), edits)
+        for uri, edits in fromMaybe(fd{}, edit.changes).items()
+    ]
+
+
+def _version_of(change: DocumentChange) -> int =
+    """Changes are made in the order of their versions, after those without one."""
+    change.textDocument.version ?? -1 if change `isinstance` TextDocumentEdit else -1
+
+
+case def _document_change:
+    type(change: DocumentChange, vfs: VFS) -> Changed[VFS]
+    case(TextDocumentEdit(doc, edits), vfs) = changeFromClientVFS(
+        DidChangeTextDocumentParams(
+            VersionedTextDocumentIdentifier(doc.uri, doc.version ?? 0),
+            [
+                TextDocumentContentChangePartial(edit.range_, edit.newText)
+                for edit in sorted(edits, key=.range_, reverse=True)
+            ],
+        ),
+        vfs,
+    )
+    case(change `isinstance` CreateFile, vfs) = (
+        (),
+        vfs
+        if uri in vfs.vfsMap and not _overwrites(change.options)
+        else _set(vfs, uri, VirtualFile(0, 0, "")),
+    ) where:
+        uri = toNormalizedUri(change.uri)
+    case(change `isinstance` RenameFile, vfs) = (
+        (),
+        vfs
+        if entry is None
+        or new in vfs.vfsMap and not _overwrites(change.options)
+        else _set(_unset(vfs, old), new, entry),
+    ) where:
+        old, new = toNormalizedUri(change.oldUri), toNormalizedUri(change.newUri)
+        entry = vfs.vfsMap.get(old)
+    case(change `isinstance` DeleteFile, vfs) = (
+        (
+            *_warning(*([CantRecursiveDelete(uri)] if option("recursive") else [])),
+            *_warning(
+                *(
+                    []
+                    if uri in vfs.vfsMap or option("ignoreIfNotExists")
+                    else [DeleteNonExistent(uri)]
+                )
+            ),
+        ),
+        _unset(vfs, uri),
+    ) where:
+        uri = toNormalizedUri(change.uri)
+        option = _option$(change.options)
+
+
+def _option(options: Maybe[T.Any], name: str) -> bool =
+    options.__bind__(getattr$(?, name)) == Just(True)
+
+
+def _overwrites(options: Maybe[T.Any]) -> bool =
+    """Whether a file that's there already is replaced. overwrite wins over ignoreIfExists."""
+    maybe(
+        False,
+        found => fromMaybe(found.ignoreIfExists == Just(False), found.overwrite),
+        options,
+    )
+
+
+def virtualFileName(directory: str, uri: NormalizedUri, file: VirtualFile) -> str =
+    """A name for a copy of a document, which is another one for each version of it."""
+    str(
+        PurePath(directory)
+        / f"{path.name}-{file.file_version:05}-{_fingerprint(uri)}{path.suffix}"
+    ) where:
+        path = PurePath(fromMaybe("", uriToFilePath(fromNormalizedUri(uri))))
+
+
+def _fingerprint(uri: NormalizedUri) -> str =
+    hashlib.sha256(uri.getNormalizedUri.encode()).hexdigest()[:16]
+
+
+def persistFileVFS(
+    directory: str,
+    vfs: VFS,
+    uri: NormalizedUri,
+) -> Maybe[(str; IO[Logs])] =
+    """
+    persistFileVFS :: MonadIO m => LogAction m (WithSeverity VfsLog) -> FilePath -> VFS -> NormalizedUri -> Maybe (FilePath, m ())
+    -- the name of a file for an open document, and an action that writes it if it isn't there
+    """
+    (
+        Just((name, IO(_write_new$(uri, name, file.file_text))))
+        if file `isinstance` VirtualFile
+        else nothing
+    ) where:
+        file = vfs.vfsMap.get(uri)
+        name = (
+            virtualFileName(directory, uri, file)
+            if file `isinstance` VirtualFile
+            else ""
+        )
+
+
+def _write_new(uri: NormalizedUri, name: str, text: str) -> Logs:
+    if os.path.exists(name):
+        return ()
+    with open(name, "w", encoding="utf-8", newline="") as file:
+        file.write(text)
+    return _debug(PersistingFile(uri, name))
+
+
+@deriving(Ord)
+data CodePointPosition(line: int, character: int):
+    """
+    data CodePointPosition = CodePointPosition { _line :: UInt, _character :: UInt }
+    """
+
+
+@deriving(Ord)
+data CodePointRange(start: CodePointPosition, end: CodePointPosition):
+    """
+    data CodePointRange = CodePointRange { _start :: CodePointPosition, _end :: CodePointPosition }
+    """
+
+
+def _line_of(file: VirtualFile, line: int) -> Maybe[str] =
+    """A line of a document, with its newline."""
+    (
+        nothing if start is None else Just(
+            file.file_text[start : end + 1 if end >= 0 else None]
+        )
+    ) where:
+        start = lineOffset(file.file_text, line)
+        end = file.file_text.find("\n", start ?? 0)
+
+
+def codePointPositionToPosition(
+    file: VirtualFile,
+    p: CodePointPosition,
+) -> Maybe[Position] =
+    """
+    codePointPositionToPosition :: VirtualFile -> CodePointPosition -> Maybe Position
+    -- Nothing if the document doesn't have it
+    """
+    _line_of(file, p.line).__bind__(
+        line => Just(Position(p.line, utf16Length(line[: p.character])))
+        if p.character <= len(line)
+        else nothing
+    )
+
+
+def positionToCodePointPosition(
+    file: VirtualFile,
+    p: Position,
+) -> Maybe[CodePointPosition] =
+    """
+    positionToCodePointPosition :: VirtualFile -> Position -> Maybe CodePointPosition
+    -- also Nothing if it's inside of a character
+    """
+    _line_of(file, p.line).__bind__(
+        line => utf16Column(line, p.character).__fmap__(CodePointPosition$(p.line))
+        if p.character <= utf16Length(line)
+        else nothing
+    )
+
+
+def codePointRangeToRange(file: VirtualFile, r: CodePointRange) -> Maybe[Range] =
+    """
+    codePointRangeToRange :: VirtualFile -> CodePointRange -> Maybe Range
+    """
+    codePointPositionToPosition(file, r.start).__bind__(
+        start => codePointPositionToPosition(file, r.end).__fmap__(Range$(start))
+    )
+
+
+def rangeToCodePointRange(file: VirtualFile, r: Range) -> Maybe[CodePointRange] =
+    """
+    rangeToCodePointRange :: VirtualFile -> Range -> Maybe CodePointRange
+    """
+    positionToCodePointPosition(file, r.start).__bind__(
+        start => positionToCodePointPosition(file, r.end).__fmap__(
+            CodePointRange$(start)
+        )
+    )
+
+
+def rangeLinesFromVfs(file: VirtualFile, r: Range) -> str =
+    """
+    rangeLinesFromVfs :: VirtualFile -> Range -> Text
+    -- the whole lines of a range, without the one that it ends in
+    """
+    file.file_text[_start(r.start.line) : _start(r.end.line)] where:
+        def _start(line: int) -> int? = lineOffset(file.file_text, line)
+
+
+__all__ = [
+    "applyChange",
+    "applyChanges",
+    "ApplyChangeToClosedFile",
+    "CantRecursiveDelete",
+    "changeChars",
+    "Changed",
+    "changeFromClientVFS",
+    "changeFromServerVFS",
+    "ClosedVirtualFile",
+    "closeVFS",
+    "Closing",
+    "CodePointPosition",
+    "codePointPositionToPosition",
+    "CodePointRange",
+    "codePointRangeToRange",
+    "DeleteNonExistent",
+    "documentChangesOf",
+    "emptyVFS",
+    "Logs",
+    "Opening",
+    "openVFS",
+    "persistFileVFS",
+    "PersistingFile",
+    "positionToCodePointPosition",
+    "rangeLinesFromVfs",
+    "rangeToCodePointRange",
+    "SplitInsideCodePoint",
+    "URINotFound",
+    "VFS",
+    "VfsLog",
+    "VirtualFile",
+    "VirtualFileEntry",
+    "virtualFileName",
+]

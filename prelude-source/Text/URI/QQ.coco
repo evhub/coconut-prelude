@@ -1,0 +1,68 @@
+"""
+Text.URI.QQ: URIs, and parts of them, that are written in a program. Haskell checks them
+when it compiles a program. These functions do when they're called, as a module is
+imported, and raise an exception if something's wrong:
+
+    from prelude.Text.URI import QQ
+
+    HOME = QQ.uri("https://example.com/")
+
+Import this module qualified. In a pattern, compare with such a value: case(==HOME).
+"""
+
+import typing as T
+
+from prelude.base.types import either, Either
+from prelude.Text.URI import Types as _Types
+from prelude.Text.URI.Parser import parseURI
+from prelude.Text.URI.Types import (
+    Fragment, Host, Password, PathPiece, QueryKey, QueryValue, refined, RText, Scheme,
+    URI, Username,
+)
+
+
+def _checked(result: Either[Exception, T.Any]) -> T.Any = either(_raise, ident, result)
+
+
+def _raise(problem: Exception) -> T.Any:
+    raise problem
+
+
+def uri(text: str) -> URI = _checked(parseURI(text))
+
+
+def scheme(text: str) -> RText[Scheme] = _checked(refined(Scheme(), text))
+
+
+def host(text: str) -> RText[Host] = _checked(refined(Host(), text))
+
+
+def username(text: str) -> RText[Username] = _Types.mkUsername(text)
+
+
+def password(text: str) -> RText[Password] = _Types.mkPassword(text)
+
+
+def pathPiece(text: str) -> RText[PathPiece] = _Types.mkPathPiece(text)
+
+
+def queryKey(text: str) -> RText[QueryKey] = _Types.mkQueryKey(text)
+
+
+def queryValue(text: str) -> RText[QueryValue] = _Types.mkQueryValue(text)
+
+
+def fragment(text: str) -> RText[Fragment] = _Types.mkFragment(text)
+
+
+__all__ = [
+    "fragment",
+    "host",
+    "password",
+    "pathPiece",
+    "queryKey",
+    "queryValue",
+    "scheme",
+    "uri",
+    "username",
+]
