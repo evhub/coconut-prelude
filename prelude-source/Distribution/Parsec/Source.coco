@@ -1,0 +1,82 @@
+"""
+Distribution.Parsec.Source: what a warning or an error is about.
+"""
+
+from prelude.base.deriving import Ord, deriving
+
+
+@deriving(Ord)
+union PSource[A]:
+    """
+    data PSource src = PKnownSource src | PUnknownSource
+        deriving (Eq, Ord, Show, Functor)
+    """
+
+    data PKnownSource(source: A)
+    data PUnknownSource
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> PSource[B]
+            case(PKnownSource(source), func) = PKnownSource(func(source))
+            case(PUnknownSource(), _) = PUnknownSource()
+
+
+data CabalFileSource(path: str, contents: bytes):
+    """
+    newtype CabalFileSource = PCabalFile (FilePath, ByteString)
+    -- a .cabal file; two are equal if their paths are
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` CabalFileSource and self.path == other.path
+
+    def __hash__(self) -> int = hash(self.path)
+
+
+data InstalledPackageInfoSource:
+    """
+    data InstalledPackageInfoSource = PInstalledPackageInfo
+    """
+
+
+#: PInstalledPackageInfo :: InstalledPackageInfoSource
+PInstalledPackageInfo = InstalledPackageInfoSource()
+
+
+def renderCabalFileSource(source: CabalFileSource) -> str =
+    """
+    renderCabalFileSource :: CabalFileSource -> String
+    """
+    source.path
+
+
+def renderInstalledPackageInfoSource(_source: InstalledPackageInfoSource) -> str =
+    """
+    renderInstalledPackageInfoSource :: InstalledPackageInfoSource -> String
+    """
+    ""
+
+
+case def showPSourceAsFilePath:
+    """
+    showPSourceAsFilePath :: PSource String -> String
+    """
+
+    type(source: PSource[str]) -> str
+
+    case(PKnownSource(path)) = path
+    case(PUnknownSource()) = "???"
+
+
+__all__ = [
+    "CabalFileSource",
+    "InstalledPackageInfoSource",
+    "PInstalledPackageInfo",
+    "PKnownSource",
+    "PSource",
+    "PUnknownSource",
+    "renderCabalFileSource",
+    "renderInstalledPackageInfoSource",
+    "showPSourceAsFilePath",
+]

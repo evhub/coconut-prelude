@@ -1,0 +1,37 @@
+"""
+Distribution.Types.BenchmarkInterface: what a benchmark's code is.
+"""
+
+from prelude.Distribution.Types.BenchmarkType import BenchmarkType, BenchmarkTypeUnknown
+from prelude.Distribution.Types.Version import Version, nullVersion
+from prelude.Distribution.Utils.Path import RelativePath
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+union BenchmarkInterface:
+    """
+    data BenchmarkInterface = BenchmarkExeV10 Version (RelativePath Source File)
+        | BenchmarkUnsupported BenchmarkType
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data BenchmarkExeV10(version: Version, path: RelativePath)
+    data BenchmarkUnsupported(benchmarkType: BenchmarkType)
+
+    with:
+        case def __mappend__:
+            type(self, other: BenchmarkInterface) -> BenchmarkInterface
+            case(self, BenchmarkUnsupported(_)) = self
+            case(_, other) = other
+
+        @staticmethod
+        def __mempty__() -> BenchmarkInterface =
+            BenchmarkUnsupported(BenchmarkTypeUnknown("", nullVersion))
+
+
+__all__ = [
+    "BenchmarkExeV10",
+    "BenchmarkInterface",
+    "BenchmarkUnsupported",
+]

@@ -1,0 +1,146 @@
+"""
+Distribution.Version: versions of packages, and ranges of them.
+
+    range = fromJust(simpleParsec(VersionRange, ">=1.2 && <2 || ==3.*"))
+    withinRange(mkVersion([1, 5]), range)  # True
+    withinRange(mkVersion([2, 0]), range)  # False
+"""
+
+from prelude.Distribution.Types import Version as _V
+from prelude.Distribution.Types import VersionInterval as _I
+from prelude.Distribution.Types import VersionRange as _R
+from prelude.Distribution.Types.Version import *  # NOQA (re-exported)
+from prelude.Distribution.Types.VersionInterval import *  # NOQA (re-exported)
+from prelude.Distribution.Types.VersionRange import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Version import Version
+from prelude.Distribution.Types.VersionInterval import (
+    InclusiveBound,
+    LowerBound,
+    UpperBound,
+    VersionInterval,
+    asVersionIntervals,
+    fromVersionIntervals,
+    normaliseVersionRange2,
+    relaxHeadInterval,
+    relaxLastInterval,
+    toVersionIntervals,
+)
+from prelude.Distribution.Types.VersionRange import (
+    EarlierVersion,
+    MajorBoundVersion,
+    OrLaterVersion,
+    VersionRange,
+    anyVersion,
+    intersectVersionRanges,
+    majorUpperBound,
+    mapVersionRange,
+)
+from prelude.base.types import Just, Maybe, nothing
+
+
+def isAnyVersion(vr: VersionRange) -> bool =
+    """
+    isAnyVersion :: VersionRange -> Bool
+    -- whether every version is in it
+    """
+    list(asVersionIntervals(vr)) == list(asVersionIntervals(anyVersion))
+
+
+def isNoVersion(vr: VersionRange) -> bool =
+    """
+    isNoVersion :: VersionRange -> Bool
+    -- whether no version is in it
+    """
+    not asVersionIntervals(vr)
+
+
+case def _single:
+    type(intervals: VersionInterval[]) -> Maybe[Version]
+    case([VersionInterval(LowerBound(v, InclusiveBound()), UpperBound(u, InclusiveBound()))] if (
+        u == v
+    )) = Just(v)
+    case(_) = nothing
+
+
+def isSpecificVersion(vr: VersionRange) -> Maybe[Version] =
+    """
+    isSpecificVersion :: VersionRange -> Maybe Version
+    -- the version, if only one is in it
+    """
+    _single(asVersionIntervals(vr))
+
+
+def simplifyVersionRange(vr: VersionRange) -> VersionRange =
+    """
+    simplifyVersionRange :: VersionRange -> VersionRange
+    -- an equal one without anything unneeded, except that empty ones stay as
+    --  they are
+    """
+    vr if isNoVersion(vr) else normaliseVersionRange2(vr)
+
+
+def removeUpperBound(vr: VersionRange) -> VersionRange =
+    """
+    removeUpperBound :: VersionRange -> VersionRange
+    """
+    fromVersionIntervals(relaxLastInterval(toVersionIntervals(vr)))
+
+
+def removeLowerBound(vr: VersionRange) -> VersionRange =
+    """
+    removeLowerBound :: VersionRange -> VersionRange
+    """
+    fromVersionIntervals(relaxHeadInterval(toVersionIntervals(vr)))
+
+
+case def _caret:
+    type(func: Version -> VersionRange, vr: VersionRange) -> VersionRange
+    case(func, MajorBoundVersion(v)) = func(v)
+    case(_, vr) = vr
+
+
+def transformCaret(vr: VersionRange) -> VersionRange =
+    """
+    transformCaret :: VersionRange -> VersionRange
+    -- with >=v && <u for each ^>=v
+    """
+    mapVersionRange(
+        _caret$(
+            v => intersectVersionRanges(
+                OrLaterVersion(v), EarlierVersion(majorUpperBound(v))
+            )
+        ),
+        vr,
+    )
+
+
+def transformCaretUpper(vr: VersionRange) -> VersionRange =
+    """
+    transformCaretUpper :: VersionRange -> VersionRange
+    -- with >=v for each ^>=v
+    """
+    mapVersionRange(_caret$(OrLaterVersion), vr)
+
+
+def transformCaretLower(vr: VersionRange) -> VersionRange =
+    """
+    transformCaretLower :: VersionRange -> VersionRange
+    -- with the upper bound of each ^>=v alone
+    """
+    mapVersionRange(_caret$(majorUpperBound ..> EarlierVersion), vr)
+
+
+__all__ = [
+    "isAnyVersion",
+    "isNoVersion",
+    "isSpecificVersion",
+    "simplifyVersionRange",
+    "removeUpperBound",
+    "removeLowerBound",
+    "transformCaret",
+    "transformCaretUpper",
+    "transformCaretLower",
+]
+__all__.extend(_V.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_R.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_I.__all__)  # NOQA (re-exported; pyright reads this form)

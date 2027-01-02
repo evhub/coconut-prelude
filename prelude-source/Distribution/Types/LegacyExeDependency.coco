@@ -1,0 +1,53 @@
+"""
+Distribution.Types.LegacyExeDependency: a program that building needs, as the
+old field build-tools has them.
+"""
+
+from prelude.Data.Char import isAlphaNum, isDigit
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    bind,
+    munch1,
+    parsec,
+    parsecMaybeQuoted,
+)
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.VersionRange import VersionRange, anyVersion
+from prelude.Text.Parsec import char, option, sepBy1, spaces, unexpected
+from prelude.Text.PrettyPrint import Doc, operator <+>, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <*
+
+
+@deriving(Ord, Read)
+data LegacyExeDependency(name: str, range: VersionRange):
+    """
+    data LegacyExeDependency = LegacyExeDependency String VersionRange
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.name) <+> pretty(self.range)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[LegacyExeDependency] =
+        (parsecMaybeQuoted(_name) <* spaces) `bind` (
+            name => option(anyVersion, parsecMaybeQuoted(parsec(VersionRange))).__fmap__(
+                LegacyExeDependency$(name)
+            )
+        )
+
+
+_name: ParsecParser[str] = sepBy1(
+    munch1(c => isAlphaNum(c) or c in "+_") `bind` (
+        part => unexpected("invalid component") if all(map(isDigit, part)) else pure(
+            part
+        )
+    ),
+    char("-"),
+).__fmap__("-".join)
+
+
+__all__ = [
+    "LegacyExeDependency",
+]

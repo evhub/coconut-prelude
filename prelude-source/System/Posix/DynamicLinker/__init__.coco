@@ -1,0 +1,129 @@
+"""
+System.Posix.DynamicLinker: C's libraries, whose functions are ctypes' here:
+    from prelude.System.Posix.DynamicLinker import RTLD_NOW, dlsym, withDL
+    withDL("libm.so.6", [RTLD_NOW()], lib => dlsym(lib, "abs"))
+Set a function's argtypes and restype if they aren't ints.
+"""
+
+import ctypes as _ctypes
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.ioerror import (
+    OtherError,
+    ioeSetErrorString,
+    mkIOError,
+)
+from prelude.base.types import Just, Unit, nothing
+from prelude.Control.Exception import bracket
+from prelude.System.Posix.DynamicLinker.Prim import (
+    DL,
+    DLHandle,
+    Default,
+    Next,
+    Null,
+    RTLD_GLOBAL,
+    RTLD_LAZY,
+    RTLD_LOCAL,
+    RTLD_NOW,
+    RTLDFlags,
+    packRTLDFlags,
+)
+
+#: what dlerror says
+_last_error: T.List[str] = [""]
+
+
+def _noted(location: str, name: str, func: () -> T.Any) -> T.Any:
+    """Calls func, and notes what goes wrong for dlerror."""
+    try:
+        return func()
+    except (OSError, AttributeError) as e:
+        _last_error[0] = str(e)  # NOQA (as C's library does)
+        raise ioeSetErrorString(
+            mkIOError(OtherError(), location, nothing, Just(name)), str(e)
+        ) from e
+
+
+def dlopen(path: str, flags: RTLDFlags$[]) -> IO[DL] =
+    """
+    dlopen :: FilePath -> [RTLDFlags] -> IO DL
+    -- "" is the program itself
+    """
+    IO(() => _noted(
+        "dlopen",
+        path,
+        () => DLHandle(_ctypes.CDLL(path or None, mode=packRTLDFlags(flags))),
+    ))
+
+
+case def _library:
+    type(dl: DL) -> T.Any
+    case(DLHandle(library)) = library
+    case(Next()):
+        raise AttributeError("RTLD_NEXT is only for libraries")
+    case(_) = _ctypes.CDLL(None)
+
+
+def dlsym(dl: DL, name: str) -> IO[T.Any] =
+    """
+    dlsym :: DL -> String -> IO (FunPtr a)
+    """
+    IO(() => _noted("dlsym", name, () => _library(dl)[name]))
+
+
+def dlclose(_dl: DL) -> IO[Unit] =
+    """
+    dlclose :: DL -> IO ()
+    -- does nothing: functions of the library may still be around, so Python
+    --  never closes one
+    """
+    IO.__pure__(())
+
+
+#: dlerror :: IO String
+#: -- what went wrong last
+dlerror: IO[str] = IO(() => _last_error[0])
+
+
+def withDL[A](path: str, flags: RTLDFlags$[], func: DL -> IO[A]) -> IO[A] =
+    """
+    withDL :: FilePath -> [RTLDFlags] -> (DL -> IO a) -> IO a
+    """
+    bracket(dlopen(path, flags), dlclose, func)
+
+
+def withDL_(path: str, flags: RTLDFlags$[], func: DL -> IO[T.Any]) -> IO[Unit] =
+    """
+    withDL_ :: FilePath -> [RTLDFlags] -> (DL -> IO a) -> IO ()
+    """
+    withDL(path, flags, func).__fmap__(const(()))
+
+
+def undl(dl: DL) -> int? =
+    """
+    undl :: DL -> Ptr ()
+    -- the library's address
+    """
+    dl.library._handle if dl `isinstance` DLHandle else None
+
+
+__all__ = [
+    "DL",
+    "DLHandle",
+    "Default",
+    "Next",
+    "Null",
+    "RTLD_GLOBAL",
+    "RTLD_LAZY",
+    "RTLD_LOCAL",
+    "RTLD_NOW",
+    "RTLDFlags",
+    "dlerror",
+    "dlopen",
+    "dlsym",
+    "dlclose",
+    "withDL",
+    "withDL_",
+    "undl",
+]

@@ -10,6 +10,7 @@ from inspect import ismodule
 from pathlib import Path
 from pkgutil import walk_packages
 from textwrap import dedent
+from types import ModuleType
 
 import pytest
 
@@ -50,7 +51,8 @@ def test_all_names_exist() -> None:
         f"{m.__name__}.{x}"
         for m in modules
         for x in getattr(m, "__all__", ())
-        if ismodule(getattr(m, x))
+        for y in [getattr(m, x)]
+        if y `isinstance` ModuleType and y.__name__.startswith("prelude.")
     ]
     assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]
 
@@ -76,6 +78,7 @@ def test_submodules_hide_nothing() -> None:
         f"{package.__name__}.{name}"
         for package, module, alias in imported
         for name in [alias.asname or alias.name]
+        if not name.startswith("_")  # no submodule is called that
         if ismodule(getattr(package, name, None))
         and not ismodule(getattr(import_module(module), alias.name))
     }

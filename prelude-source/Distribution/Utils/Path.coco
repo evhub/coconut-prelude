@@ -1,0 +1,96 @@
+"""
+Distribution.Utils.Path: paths of a package's files. Haskell's types say what
+each path is relative to; here they're all strs, and the names of their types
+are only there to be read.
+"""
+
+from prelude.Data.List import stripPrefix
+from prelude.Distribution.ModuleName import ModuleName, toFilePath
+from prelude.System.FilePath import (
+    dropTrailingPathSeparator,
+    joinPath,
+    normalise,
+    splitDirectories,
+)
+from prelude.base.operators import operator <$>
+from prelude.base.types import Just, Maybe, error, maybe, nothing
+
+#: a path relative to one of the package's directories
+type RelativePath = str
+
+#: a path relative to one of the package's directories, or an absolute one
+type SymbolicPath = str
+
+#: sameDirectory :: SymbolicPath from (Dir to)
+sameDirectory: SymbolicPath = "."
+
+
+def isAbsoluteOnAnyPlatform(path: str) -> bool =
+    """
+    isAbsoluteOnAnyPlatform :: FilePath -> Bool
+    -- whether it's absolute on Unix or on Windows
+    """
+    (
+        path[:1] == "/"
+        or path[:2] == "\\\\"
+        or (path[:1].isascii() and path[:1].isalpha() and path[1:3] in (":\\", ":/"))
+    )
+
+
+def makeRelativePathEx(path: str) -> RelativePath =
+    """
+    makeRelativePathEx :: FilePath -> RelativePath from to
+    -- an error, if it's absolute
+    """
+    (
+        error(f"makeRelativePathEx: absolute path {path}")
+        if isAbsoluteOnAnyPlatform(path)
+        else path
+    )
+
+
+def symbolicPathRelative_maybe(path: SymbolicPath) -> Maybe[RelativePath] =
+    """
+    symbolicPathRelative_maybe :: SymbolicPath from to -> Maybe (RelativePath from to)
+    """
+    nothing if isAbsoluteOnAnyPlatform(path) else Just(path)
+
+
+def relativePathMaybe(base: SymbolicPath, path: SymbolicPath) -> Maybe[RelativePath] =
+    """
+    relativePathMaybe :: SymbolicPath from (Dir dir) -> SymbolicPath from to
+        -> Maybe (RelativePath dir to)
+    -- path as it's seen from base, if it's inside it
+    """
+    joinPath <$> stripPrefix(
+        splitDirectories(dropTrailingPathSeparator(normalise(base))),
+        splitDirectories(normalise(path)),
+    )
+
+
+def interpretSymbolicPath(directory: Maybe[SymbolicPath], path: SymbolicPath) -> str =
+    """
+    interpretSymbolicPath :: Maybe (SymbolicPath CWD (Dir from)) -> SymbolicPath from to
+        -> FilePath
+    """
+    maybe(path, base => joinPath([base, path]), directory)
+
+
+def moduleNameSymbolicPath(name: ModuleName) -> SymbolicPath =
+    """
+    moduleNameSymbolicPath :: ModuleName -> SymbolicPath Source File
+    """
+    toFilePath(name)
+
+
+__all__ = [
+    "interpretSymbolicPath",
+    "isAbsoluteOnAnyPlatform",
+    "makeRelativePathEx",
+    "moduleNameSymbolicPath",
+    "RelativePath",
+    "relativePathMaybe",
+    "sameDirectory",
+    "SymbolicPath",
+    "symbolicPathRelative_maybe",
+]

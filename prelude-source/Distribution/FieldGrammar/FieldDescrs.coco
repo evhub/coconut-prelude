@@ -1,0 +1,154 @@
+"""
+Distribution.FieldGrammar.FieldDescrs: a grammar's fields one at a time, by
+their names.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import cabalSpecLatest
+from prelude.Distribution.FieldGrammar.Class import (
+    FieldGrammar,
+    _Boolean,
+    _Constant,
+    _FreeText,
+    _FreeTextDef,
+    _Hidden,
+    _Known,
+    _Monoidal,
+    _Optional,
+    _OptionalDef,
+    _Prefixed,
+    _Record,
+    _Unique,
+)
+from prelude.Distribution.Parsec import ParsecParser, parsec
+from prelude.Distribution.Pretty import showFreeText
+from prelude.Text.Parsec import anyChar, many, spaces
+from prelude.Text.PrettyPrint import Doc, empty, text
+from prelude.base.classes import mappend
+from prelude.base.operators import operator *>
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, maybe, nothing
+
+
+data _Descr(
+    printer: T.Any -> Doc,
+    parser: T.Any -> ParsecParser[T.Any],
+):
+    """
+    How to show a field of a record, and how to read a record with a new one.
+    """
+
+
+data FieldDescrs[A](fields: T.Mapping[str, _Descr]):
+    """
+    newtype FieldDescrs s a
+    """
+
+
+def fieldDescrs[A](grammar: FieldGrammar[A]) -> FieldDescrs[A] =
+    """
+    The fields of a grammar. (In Haskell, a grammar can just be used as this.)
+    """
+    FieldDescrs(frozendict(_described(grammar)))
+
+
+def _reading(parser: ParsecParser[T.Any]) -> T.Any = _old => parser
+
+
+_free_text: ParsecParser[str] = spaces *> many(anyChar).__fmap__(
+    chars => _without_dots("".join(chars))
+)
+
+
+def _without_dots(s: str) -> str =
+    s if s == "." else "\n".join(
+        "" if line.rstrip(" \t") == "." else line.strip() for line in s.splitlines()
+    )
+
+
+def _inside(name: str, descr: _Descr) -> _Descr =
+    _Descr(
+        x => descr.printer(getattr(x, name)),
+        x => descr.parser(getattr(x, name)).__fmap__(new => x._replace(**{name: new})),
+    )
+
+
+case def _described:
+    type(grammar: FieldGrammar[T.Any]) -> T.Dict[str, _Descr]
+    case(_Record(_, _, parts)) = {
+        name: _inside(part_name, descr)
+        for part_name, part in parts
+        for name, descr in _described(part).items()
+    }
+    case(_Boolean(name, _)) = {
+        name: _Descr(x => text(show(x)), _reading(parsec(bool)))
+    }
+    case(_Unique(name, codec)) = {
+        name: _Descr(codec.printer$(cabalSpecLatest), _reading(codec.parser))
+    }
+    case(_OptionalDef(name, codec, _)) = {
+        name: _Descr(codec.printer$(cabalSpecLatest), _reading(codec.parser))
+    }
+    case(_Optional(name, codec)) = {
+        name: _Descr(
+            maybe$(empty, codec.printer$(cabalSpecLatest)),
+            _reading(codec.parser.__fmap__(Just)),
+        )
+    }
+    case(_Monoidal(name, codec)) = {
+        name: _Descr(
+            codec.printer$(cabalSpecLatest),
+            old => codec.parser.__fmap__(new => mappend(old, new)),
+        )
+    }
+    case(_FreeText(name)) = {
+        name: _Descr(maybe$(empty, showFreeText), _reading(_free_text.__fmap__(Just)))
+    }
+    case(_FreeTextDef(name, _)) = {name: _Descr(showFreeText, _reading(_free_text))}
+    case(_Prefixed(_)) = {}
+    case(_Known(_)) = {}
+    case(_Hidden(_)) = {}
+    case(_Constant(_)) = {}
+    case(grammar) = _described(T.cast(T.Any, grammar).grammar)
+
+
+def fieldDescrPretty[A](
+    descrs: FieldDescrs[A],
+    name: str,
+) -> Maybe[A -> Doc] =
+    """
+    fieldDescrPretty :: FieldDescrs s a -> FieldName -> Maybe (s -> Doc)
+    """
+    Just(descrs.fields[name].printer) if name in descrs.fields else nothing
+
+
+def fieldDescrParse[A](
+    descrs: FieldDescrs[A],
+    name: str,
+) -> Maybe[A -> ParsecParser[A]] =
+    """
+    fieldDescrParse :: CabalParsing m => FieldDescrs s a -> FieldName -> Maybe (s -> m s)
+    """
+    Just(descrs.fields[name].parser) if name in descrs.fields else nothing
+
+
+def fieldDescrsToList[A](
+    descrs: FieldDescrs[A],
+) -> (str; A -> Doc; A -> ParsecParser[A])[] =
+    """
+    fieldDescrsToList :: CabalParsing m => FieldDescrs s a -> [(FieldName, s -> Doc, s -> m s)]
+    """
+    [
+        (name, descr.printer, descr.parser)
+        for name, descr in sorted(descrs.fields.items(), key=.[0])
+    ]
+
+
+__all__ = [
+    "fieldDescrParse",
+    "fieldDescrPretty",
+    "FieldDescrs",
+    "fieldDescrs",
+    "fieldDescrsToList",
+]

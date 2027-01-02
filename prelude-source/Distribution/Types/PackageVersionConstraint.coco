@@ -1,0 +1,68 @@
+"""
+Distribution.Types.PackageVersionConstraint: which versions of a package are
+wanted.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, bind, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.Version import nullVersion
+from prelude.Distribution.Types.VersionRange import (
+    VersionRange,
+    anyVersion,
+    thisVersion,
+)
+from prelude.Distribution.Version import simplifyVersionRange
+from prelude.Text.Parsec import option, spaces
+from prelude.Text.PrettyPrint import Doc, operator <+>
+from prelude.base.classes import pure
+from prelude.base.deriving import Read, deriving
+from prelude.base.operators import operator *>, operator <*
+
+
+@deriving(Read)
+data PackageVersionConstraint(package: PackageName, range: VersionRange):
+    """
+    data PackageVersionConstraint = PackageVersionConstraint PackageName VersionRange
+        deriving (Eq, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = pretty(self.package) <+> pretty(self.range)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PackageVersionConstraint] =
+        parsec(PackageIdentifier) `bind` (
+            package => (
+                spaces *> option(anyVersion, parsec(VersionRange)).__fmap__(
+                    PackageVersionConstraint$(package.pkgName)
+                ) <* spaces
+                if package.pkgVersion == nullVersion
+                else pure(thisPackageVersionConstraint(package))
+            )
+        )
+
+
+def thisPackageVersionConstraint(
+    package: PackageIdentifier,
+) -> PackageVersionConstraint =
+    """
+    thisPackageVersionConstraint :: PackageIdentifier -> PackageVersionConstraint
+    """
+    PackageVersionConstraint(package.pkgName, thisVersion(package.pkgVersion))
+
+
+def simplifyPackageVersionConstraint(
+    constraint: PackageVersionConstraint,
+) -> PackageVersionConstraint =
+    """
+    simplifyPackageVersionConstraint :: PackageVersionConstraint -> PackageVersionConstraint
+    """
+    constraint._replace(range=simplifyVersionRange(constraint.range))
+
+
+__all__ = [
+    "PackageVersionConstraint",
+    "simplifyPackageVersionConstraint",
+    "thisPackageVersionConstraint",
+]

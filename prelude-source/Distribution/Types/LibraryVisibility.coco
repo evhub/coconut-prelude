@@ -1,0 +1,53 @@
+"""
+Distribution.Types.LibraryVisibility: whether other packages can use a
+library.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlpha
+from prelude.Distribution.Parsec import ParsecParser, bind, munch1
+from prelude.Text.Parsec import unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+union LibraryVisibility:
+    """
+    data LibraryVisibility = LibraryVisibilityPublic | LibraryVisibilityPrivate
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data LibraryVisibilityPublic
+    data LibraryVisibilityPrivate
+
+    with:
+        def __pretty__(self) -> Doc =
+            text("public" if self == LibraryVisibilityPublic() else "private")
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[LibraryVisibility] = (
+            munch1(isAlpha) `bind` _named
+        )
+
+        def __mappend__(self, other: LibraryVisibility) -> LibraryVisibility =
+            min(T.cast(T.Any, self), other)
+
+        @staticmethod
+        def __mempty__() -> LibraryVisibility = LibraryVisibilityPrivate()
+
+
+case def _named:
+    type(name: str) -> ParsecParser[LibraryVisibility]
+    case("public") = pure(LibraryVisibilityPublic())
+    case("private") = pure(LibraryVisibilityPrivate())
+    case(name) = unexpected(f"Unknown visibility: {name}")
+
+
+__all__ = [
+    "LibraryVisibility",
+    "LibraryVisibilityPrivate",
+    "LibraryVisibilityPublic",
+]

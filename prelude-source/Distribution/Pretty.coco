@@ -1,0 +1,138 @@
+"""
+Distribution.Pretty: values as they're written in .cabal files.
+
+    prettyShow(mkVersion([1, 2, 3]))  # "1.2.3"
+
+A type says how it's written with a method __pretty__, which returns a
+Text.PrettyPrint Doc, or __prettyVersioned__, which takes the version of the
+format first.
+"""
+
+from prelude.Data.Char import isSpace
+from prelude.Distribution.CabalSpecVersion import CabalSpecVersion, cabalSpecLatest
+from prelude.Text.PrettyPrint import (
+    Doc,
+    LeftMode,
+    PageMode,
+    Style,
+    comma,
+    empty,
+    hcat,
+    hsep,
+    punctuate,
+    renderStyle,
+    text,
+    vcat,
+)
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+
+
+case def prettyVersioned:
+    """
+    prettyVersioned :: Pretty a => CabalSpecVersion -> a -> Doc
+    """
+
+    type(version: CabalSpecVersion, x: object) -> Doc
+
+    case(_, x `isinstance` Doc) = x
+    case(_, x `isinstance` (bool, int)) = text(show(x))
+    case(version, x if x `defines` "__prettyVersioned__") = (
+        method(x, "__prettyVersioned__")(version)
+    )
+    case(_, x) = method(x, "__pretty__")()
+
+
+def pretty(x: object) -> Doc =
+    """
+    pretty :: Pretty a => a -> Doc
+    """
+    prettyVersioned(cabalSpecLatest, x)
+
+
+#: defaultStyle :: Style
+defaultStyle = Style(PageMode(), 79, 1.0)
+
+#: flatStyle :: Style
+#: -- a line for each line, without any indentation
+flatStyle = Style(LeftMode(), 0, 1.0)
+
+
+def prettyShow(x: object) -> str =
+    """
+    prettyShow :: Pretty a => a -> String
+    """
+    renderStyle(defaultStyle, pretty(x))
+
+
+def showTokenStr(s: str) -> str =
+    """
+    showTokenStr :: String -> String
+    -- with quotes, if it needs them
+    """
+    (
+        show(s)
+        if (
+            not s
+            or s.startswith("--")
+            or s.endswith(":")
+            or any(c == "," or isSpace(c) for c in s)
+        )
+        else s
+    )
+
+
+def showToken(s: str) -> Doc =
+    """
+    showToken :: String -> Doc
+    """
+    text(showTokenStr(s))
+
+
+#: showFilePath :: FilePath -> Doc
+showFilePath = showToken
+
+
+def showFreeText(s: str) -> Doc =
+    """
+    showFreeText :: String -> Doc
+    -- with a dot for each empty line, as formats before 3.0 need
+    """
+    vcat([text(line or ".") for line in s.split("\n")]) if s else empty
+
+
+def showFreeTextV3(s: str) -> Doc =
+    """
+    showFreeTextV3 :: String -> Doc
+    """
+    vcat(map(text, s.split("\n"))) if s else empty
+
+
+def commaSpaceSep(xs: object$[]) -> Doc =
+    """
+    commaSpaceSep :: Pretty a => [a] -> Doc
+    """
+    hsep(punctuate(comma, list(map(pretty, xs))))
+
+
+def commaSep(xs: object$[]) -> Doc =
+    """
+    commaSep :: Pretty a => [a] -> Doc
+    """
+    hcat(punctuate(comma, list(map(pretty, xs))))
+
+
+__all__ = [
+    "commaSep",
+    "commaSpaceSep",
+    "defaultStyle",
+    "flatStyle",
+    "pretty",
+    "prettyShow",
+    "prettyVersioned",
+    "showFilePath",
+    "showFreeText",
+    "showFreeTextV3",
+    "showToken",
+    "showTokenStr",
+]

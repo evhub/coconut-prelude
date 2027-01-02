@@ -1,0 +1,743 @@
+"""
+Language.Python.Common.ParserUtils: what the parsers of Python 2 and 3 share:
+most of their grammars' rules, for Text.Happy, and what makes trees from the
+parts of a rule. A rule's action is given tokens whole, since they know where
+they are, except for those in quotes.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Language.Python.Common.AST import *  # NOQA (most of it is used)
+from prelude.Language.Python.Common.LexerUtils import Lexer, lexemes
+from prelude.Language.Python.Common.ParseError import (
+    ParseError,
+    StrError,
+    UnexpectedToken,
+)
+from prelude.Language.Python.Common.Pretty import prettyText
+from prelude.Language.Python.Common.SrcLocation import (
+    SpanEmpty,
+    SrcSpan,
+    getSpan,
+    spanning,
+)
+from prelude.Language.Python.Common.Token import *  # NOQA (all of them are used)
+from prelude.Text.Happy import Parser, Rules, happy
+
+
+class _Problem(Exception):
+    """Ends the parser, when something is wrong."""
+    problem: ParseError
+
+
+def _raise(problem: ParseError) -> T.Any:
+    raise _Problem(problem)
+
+
+def spanError(x: T.Any, message: str) -> T.Any =
+    """
+    spanError :: Span a => a -> String -> P b
+    """
+    _raise(StrError(f"{prettyText(getSpan(x))} {message}"))
+
+
+#: What each token is called in the grammars: keywords as they are, and the
+#: rest as in Python's own token module.
+_NAMES: T.Mapping[type, str] = {
+    NewlineToken: "NEWLINE", IndentToken: "INDENT", DedentToken: "DEDENT",
+    IdentifierToken: "NAME", IntegerToken: "INTEGER", LongIntegerToken: "LONGINTEGER",
+    FloatToken: "FLOAT", ImaginaryToken: "IMAGINARY", StringToken: "STRING",
+    ByteStringToken: "BYTESTRING", UnicodeStringToken: "UNICODESTRING",
+    AndToken: "and", AsToken: "as", AssertToken: "assert", AsyncToken: "async",
+    AwaitToken: "await", BreakToken: "break", ClassToken: "class",
+    ContinueToken: "continue", DefToken: "def", DeleteToken: "del", ElifToken: "elif",
+    ElseToken: "else", ExceptToken: "except", ExecToken: "exec", FalseToken: "False",
+    FinallyToken: "finally", ForToken: "for", FromToken: "from", GlobalToken: "global",
+    IfToken: "if", ImportToken: "import", InToken: "in", IsToken: "is",
+    LambdaToken: "lambda", NoneToken: "None", NonLocalToken: "nonlocal", NotToken: "not",
+    OrToken: "or", PassToken: "pass", PrintToken: "print", RaiseToken: "raise",
+    ReturnToken: "return", TrueToken: "True", TryToken: "try", WhileToken: "while",
+    WithToken: "with", YieldToken: "yield",
+    LeftRoundBracketToken: "LPAR", RightRoundBracketToken: "RPAR",
+    LeftSquareBracketToken: "LSQB", RightSquareBracketToken: "RSQB",
+    LeftBraceToken: "LBRACE", RightBraceToken: "RBRACE", ColonToken: "COLON",
+    CommaToken: "COMMA",
+    SemiColonToken: "SEMI",
+    DotToken: "DOT",
+    EllipsisToken: "ELLIPSIS",
+    RightArrowToken: "RARROW", AtToken: "AT", AssignToken: "EQUAL", PlusToken: "PLUS",
+    MinusToken: "MINUS",
+    MultToken: "STAR",
+    DivToken: "SLASH",
+    FloorDivToken: "DOUBLESLASH",
+    ModuloToken: "PERCENT", ExponentToken: "DOUBLESTAR", BinaryOrToken: "VBAR",
+    BinaryAndToken: "AMPER", XorToken: "CIRCUMFLEX", TildeToken: "TILDE",
+    ShiftLeftToken: "LEFTSHIFT", ShiftRightToken: "RIGHTSHIFT", LessThanToken: "LESS",
+    GreaterThanToken: "GREATER", EqualityToken: "EQEQUAL", NotEqualsToken: "NOTEQUAL",
+    NotEqualsV2Token: "NOTEQUALV2", LessThanEqualsToken: "LESSEQUAL",
+    GreaterThanEqualsToken: "GREATEREQUAL", BackQuoteToken: "BACKQUOTE",
+    PlusAssignToken: "PLUSEQUAL",
+    MinusAssignToken: "MINEQUAL",
+    MultAssignToken: "STAREQUAL",
+    DivAssignToken: "SLASHEQUAL", ModAssignToken: "PERCENTEQUAL",
+    PowAssignToken: "DOUBLESTAREQUAL", BinAndAssignToken: "AMPEREQUAL",
+    BinOrAssignToken: "VBAREQUAL", BinXorAssignToken: "CIRCUMFLEXEQUAL",
+    LeftShiftAssignToken: "LEFTSHIFTEQUAL", RightShiftAssignToken: "RIGHTSHIFTEQUAL",
+    FloorDivAssignToken: "DOUBLESLASHEQUAL",
+    MatrixMultAssignToken: "ATEQUAL",
+    WalrusToken: "COLONEQUAL",
+}
+
+
+def makeParser(rules: Rules) -> Parser[T.Any] =
+    """A parser of files, statements, and expressions, from a version's rules."""
+    happy(
+        [*_NAMES.values(), "WRONG"],
+        rules,
+        start=["file_input", "single_input", "eval_input"],
+        onError=_unexpected,
+        kinds=(t => (_NAMES.get(type(t), "WRONG"), t)),
+    )
+
+
+case def _unexpected:
+    """What's wrong when a token can't be where it is, unless it isn't a token."""
+    type(rest: (Token | ParseError)[], expected: str[]) -> T.Any
+    case([problem `isinstance` ParseError] + _, _) = _raise(problem)
+    case([token] + _, _) = _raise(UnexpectedToken(T.cast(Token, token)))
+    case(_, _) = _raise(UnexpectedToken(EOFToken(SpanEmpty())))
+
+
+def parseWith(
+    lexer: Lexer,
+    parser: Parser[T.Any],
+    start: str,
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (T.Any; Token[])]:
+    """Parses a source, which can start with any of a parser's rules, and gives its comments too."""
+    found = lexemes(lexer, source, srcName)
+    try:
+        tree = parser.starting(start)(
+            [t for t in found if not (t `isinstance` (CommentToken, LineJoinToken))]
+        )
+    except _Problem as e:
+        return Left(e.args[0])
+    return Right((tree, [t for t in found if t `isinstance` CommentToken]))
+
+
+# What's between two things:
+
+
+def spans(*xs: T.Any) -> SrcSpan =
+    """From the start of the first thing that's anywhere to the end of the last."""
+    reduce(spanning, xs, SpanEmpty())
+
+
+# Making trees:
+
+
+type E = Expr[SrcSpan]
+
+
+def makeConditionalExpr(e: E, rest: Maybe[(E; E)]) -> E =
+    maybe(e, (r => CondExpr(e, r[0], r[1], spanning(e, r))), rest)
+
+
+def makeBinOp(e: E, rest: (Op[SrcSpan]; E)[]) -> E =
+    """a - b - c from its first part, and each operator with what's after it."""
+    reduce(_bin_op, rest, e)
+
+
+def _bin_op(x: E, item: (Op[SrcSpan]; E)) -> E = BinaryOp(
+    item[0], x, item[1], spanning(x, item[1])
+)
+
+
+def addTrailer(e: E, trailers: (E -> E)[]) -> E =
+    """An expression with calls, subscripts, and attributes after it, each of them a function."""
+    reduce((x, f) => f(x), trailers, e)
+
+
+def trailerCall(args: (Argument[SrcSpan][]; SrcSpan)) -> E -> E =
+    e => Call(e, args[0], spanning(e, args[1]))
+
+
+def trailerDot(_dot: Token, name: Ident[SrcSpan]) -> E -> E = e => Dot(
+    e, name, spanning(e, name)
+)
+
+
+def trailerSubscript(
+    opening: Token,
+    subscripts: (Slice[SrcSpan][]; Token?),
+    closing: Token,
+) -> E -> E =
+    """Slices, or an index, which is a tuple if there are many, or a comma after one."""
+    e => _subscript(e, *subscripts, spanning(e, closing))
+
+
+case def _subscript:
+    type(e: E, subs: Slice[SrcSpan][], comma: Token?, span: SrcSpan) -> E
+    case(
+        e,
+        subs,
+        comma,
+        span,
+        if all(s `isinstance` SliceExpr for s in subs)
+    ) = Subscript(
+        e, makeTupleOrExpr([T.cast(T.Any, s).slice_expr for s in subs], comma), span
+    )
+    case(e, subs, _, span) = SlicedExpr(e, subs, span)
+
+
+case def makeTupleOrExpr:
+    """One expression, or a tuple of them if there are many, or a comma after them."""
+    type(es: E[], comma: Token?) -> E
+    case([e], None) = e
+    case(es, None) = Tuple(es, getSpan(es))
+    case(es, comma) = Tuple(es, spanning(es, comma))
+
+
+case def makeNormalAssignment:
+    """x = y = z, or only an expression."""
+    type(e: E, es: E[]) -> Statement[SrcSpan]
+    case(e, []) = StmtExpr(e, getSpan(e))
+    case(e, es) = Assign([e, *es[:-1]], es[-1], spanning(e, es))
+
+
+def makeAugAssignment(e1: E, item: (AssignOp[SrcSpan]; E)) -> Statement[SrcSpan] =
+    AugmentedAssign(e1, item[0], item[1], spanning(e1, item[1]))
+
+
+def makeAnnAssignment(target: E, item: (E; Maybe[E])) -> Statement[SrcSpan] =
+    AnnotatedAssign(item[0], target, item[1], spans(target, item[0], item[1]))
+
+
+def makeParam(
+    name: (Ident[SrcSpan]; Maybe[E]),
+    default: Maybe[E],
+) -> Parameter[SrcSpan] =
+    Param(name[0], name[1], default, spans(name[0], name[1], default))
+
+
+case def makeStarParam:
+    type(star: Token, name: Maybe[(Ident[SrcSpan]; Maybe[E])]) -> Parameter[SrcSpan]
+    case(star, Nothing()) = EndPositional(getSpan(star))
+    case(star, Just((name, annotation))) = VarArgsPos(
+        name, annotation, spans(star, name, annotation)
+    )
+
+
+def makeStarStarParam(
+    stars: Token,
+    item: (Ident[SrcSpan]; Maybe[E]),
+) -> Parameter[SrcSpan] =
+    VarArgsKeyword(item[0], item[1], spans(stars, *item))
+
+
+case def makeTupleParam:
+    """Python 2's parameters, which can be tuples of names."""
+    type(names: AnyParamTuple[SrcSpan], default: Maybe[E]) -> Parameter[SrcSpan]
+    case(ParamTupleName(name, _), default) = Param(
+        name, nothing, default, spanning(name, default)
+    )
+    case(names, default) = UnPackTuple(names, default, spanning(names, default))
+
+
+def makeComprehension(e: E, clause: CompFor[SrcSpan]) -> Comprehension[SrcSpan] =
+    Comprehension(ComprehensionExpr(e), clause, spanning(e, clause))
+
+
+case def makeParenOrGenerator:
+    type(opening: Token, x: E | Comprehension[SrcSpan], closing: Token) -> E
+    case(opening, x `isinstance` Comprehension, closing) = Generator(
+        x, spanning(opening, closing)
+    )
+    case(opening, x, closing) = Paren(T.cast(E, x), spanning(opening, closing))
+
+
+case def makeListForm:
+    type(opening: Token, x: E | Comprehension[SrcSpan], closing: Token) -> E
+    case(opening, x `isinstance` Comprehension, closing) = ListComp(
+        x, spanning(opening, closing)
+    )
+    case(opening, Tuple(es, _), closing) = List(es, spanning(opening, closing))
+    case(opening, x, closing) = List([T.cast(E, x)], spanning(opening, closing))
+
+
+type _Entry = DictKeyDatumList[SrcSpan]
+
+
+case def makeDictionary:
+    """A dict from its first part, and a clause of a comprehension or its other parts."""
+    type(first: _Entry, rest: CompFor[SrcSpan] | _Entry[]) -> SrcSpan -> T.Any
+    case(first, rest `isinstance` CompFor) = DictComp$(
+        Comprehension(ComprehensionDict(first), rest, spanning(first, rest))
+    )
+    case(first, rest) = Dictionary$([first, *T.cast(T.Any, rest)])
+
+
+case def makeSet:
+    type(e: E, rest: CompFor[SrcSpan] | E[]) -> SrcSpan -> T.Any
+    case(e, rest `isinstance` CompFor) = SetComp$(makeComprehension(e, rest))
+    case(e, rest) = Set$([e, *T.cast(T.Any, rest)])
+
+
+def makeRelative(
+    dots: Token[],
+    name: Maybe[DottedName[SrcSpan]],
+) -> ImportRelative[SrcSpan] =
+    """A module to import from, where ... is a token of its own."""
+    ImportRelative(
+        sum(3 if t `isinstance` EllipsisToken else 1 for t in dots),
+        name,
+        spanning(dots, name),
+    )
+
+
+def makeCall(
+    opening: Token,
+    args: Argument[SrcSpan][],
+    closing: Token,
+) -> (Argument[SrcSpan][]; SrcSpan) =
+    (args, spanning(opening, closing))
+
+
+case def checkArguments:
+    """
+    checkArguments :: [ArgumentSpan] -> P [ArgumentSpan]
+    -- are a call's arguments in an order that they can be in?
+    """
+    type(args: Argument[SrcSpan][], modern: bool) -> Argument[SrcSpan][]
+    case(args, modern) = _checked_arguments(args, modern, args, 1)
+
+
+case def _checked_arguments:
+    """
+    The state is what was there before: 1 is nothing but positional arguments, 2
+    is arguments with names, 3 is a * argument, 4 is both of those, and 5 is a **
+    argument. Since Python 3.5, more of them can come after a * or ** argument.
+    """
+    type(
+        args: Argument[SrcSpan][],
+        modern: bool,
+        rest: Argument[SrcSpan][],
+        state: int,
+    ) -> Argument[SrcSpan][]
+    case(args, _, [], _) = args
+    case(args, modern, [ArgKeyword(_, _, _) as arg] + rest, state) = (
+        _after_double_star(arg) if state == 5 and not modern
+        else _checked_arguments(
+            args, modern, rest, 2 if state == 1 else 4 if state == 3 else state
+        )
+    )
+    case(args, modern, [ArgVarArgsKeyword(_, _) as arg] + rest, state) = (
+        _after_double_star(arg) if state == 5 and not modern
+        else _checked_arguments(args, modern, rest, 5)
+    )
+    case(_, _, [arg] + _, 5) = _after_double_star(arg)
+    case(args, modern, [ArgVarArgsPos(_, _) as arg] + rest, state) = (
+        spanError(arg, "there must not be two *arguments in an argument list")
+        if state in (3, 4) and not modern
+        else _checked_arguments(
+            args, modern, rest, 3 if state == 1 else state if modern else 3
+        )
+    )
+    case(args, modern, [arg] + rest, state) = (
+        _checked_arguments(args, modern, rest, state) if state == 1 or state == 3 and modern
+        else spanError(
+            arg,
+            "a positional argument must not follow a "
+            + ("keyword argument" if state == 2 or modern else "*argument"),
+        )
+    )
+
+
+def _after_double_star(arg: Argument[SrcSpan]) -> T.Any =
+    spanError(arg, "an **argument must not be followed by any other arguments")
+
+
+def checkParameters(params: Parameter[SrcSpan][]) -> Parameter[SrcSpan][] =
+    """
+    checkParameters :: [ParameterSpan] -> P [ParameterSpan]
+    -- are a function's parameters in an order that they can be in?
+    """
+    _checked_parameters(params, _after_slash(params), False)
+
+
+def _after_slash(params: Parameter[SrcSpan][]) -> Parameter[SrcSpan][] =
+    """The parameters after a /, which can only come after others that have no *."""
+    params if not slashes else params[slashes[0] + 1 :] if (
+        len(slashes) == 1
+        and slashes[0] > 0
+        and all(p `isinstance` Param for p in params[: slashes[0]])
+    ) else spanError(params[slashes[-1]], "a / must not be first, or follow another / or a *parameter") where:
+        slashes = [i for i, p in enumerate(params) if p `isinstance` EndPositionalOnly]
+
+
+case def _checked_parameters:
+    """Whether there was a * before is the last argument."""
+    type(
+        params: Parameter[SrcSpan][],
+        rest: Parameter[SrcSpan][],
+        star: bool,
+    ) -> Parameter[SrcSpan][]
+    case(params, [] | [VarArgsKeyword(_, _, _)], _) = params
+    case(_, [VarArgsKeyword(_, _, _), param] + _, _) = spanError(
+        param, "a **parameter must not be followed by any other parameters"
+    )
+    case(params, [(EndPositional(_) | VarArgsPos(_, _, _)) as param] + rest, star) = (
+        spanError(param, "there must not be two *parameters in a parameter list") if star
+        else _checked_parameters(params, rest, True)
+    )
+    case(params, [_] + rest, star) = _checked_parameters(params, rest, star)
+
+
+# Rules:
+
+
+def _first(x: T.Any, *_rest: T.Any) -> T.Any = x
+
+
+def _second(_first_one: T.Any, x: T.Any, *_rest: T.Any) -> T.Any = x
+
+
+def _append(xs: T.Any[], *rest: T.Any) -> T.List[T.Any] = [*xs, rest[-1]]
+
+
+def _single(x: T.Any) -> T.List[T.Any] = [x]
+
+
+def _nothing_there() -> T.List[T.Any] = []
+
+
+def _operator(make: SrcSpan -> T.Any) -> (...) -> T.Any = (*tokens) => make(
+    getSpan(tokens)
+)
+
+
+def operators(names: T.Mapping[str, SrcSpan -> T.Any]) -> T.List[(str; (...) -> T.Any)] =
+    """The cases of a rule that are operators, which only hold where they are."""
+    [(name, _operator(make)) for name, make in names.items()]
+
+
+#: Rules with parameters, and those that Python 2 and 3 share.
+commonRules: Rules = {
+    "opt(p)": [("", () => nothing), ("p", Just)],
+    "many1(p)": [("p", _single), ("many1(p) p", _append)],
+    "many0(p)": [("", _nothing_there), ("many1(p)", ident)],
+    "sepBy(p, sep)": [("p", _single), ("sepBy(p, sep) sep p", _append)],
+    "sepOptEndBy(p, sep)": [("sepBy(p, sep)", ident), ("sepBy(p, sep) sep", _first)],
+    "more(p)": [("", _nothing_there), ("more(p) COMMA p", _append)],
+    "after(p, q)": [("p q", _second)],
+    "pair(p, q)": [("p q", (,))],
+    "one_of(p, q)": [("p", ident), ("q", ident)],
+    "opt_comma": [("", () => None), ("COMMA", ident)],
+    "name": [("NAME", t => Ident(t.token_literal, getSpan(t)))],
+    "dotted_name": [("sepBy(name, DOT)", ident)],
+    # Files:
+    "single_input": [
+        ("", _nothing_there),
+        ("'NEWLINE'", _nothing_there),
+        ("simple_stmt", ident),
+        ("compound_stmt", _single),
+    ],
+    "file_input": [("many0(line)", lines => Module([*flatten(lines)]))],
+    "line": [("'NEWLINE'", _nothing_there), ("stmt", ident)],
+    "eval_input": [("testlist many0(NEWLINE)", _first)],
+    # Statements:
+    "stmt": [("simple_stmt", ident), ("compound_stmt", _single)],
+    "simple_stmt": [("sepBy(small_stmt, SEMI) opt(SEMI) 'NEWLINE'", _first)],
+    "suite": [
+        ("simple_stmt", ident),
+        ("'INDENT' many1(stmt) 'DEDENT'", stmts => [*flatten(stmts)]),
+    ],
+    "opt_paren_arg_list": [("", _nothing_there), ("paren_arg_list", .[0])],
+    "paren_arg_list": [("LPAR optional_arg_list RPAR", makeCall)],
+    "decorator": [
+        (
+            "AT dotted_name opt(paren_arg_list) 'NEWLINE'",
+            (at_sign, name, args) => Decorator(
+                name, args.__fmap__(.[0]), spans(at_sign, name, args.__fmap__(.[1]))
+            ),
+        ),
+    ],
+    "decorated": [
+        ("many1(decorator) definition", (ds, x) => Decorated(ds, x, spanning(ds, x))),
+    ],
+    "expr_stmt": [
+        ("assigned many0(after(EQUAL, value))", makeNormalAssignment),
+        ("assigned pair(augassign, yield_or_test_list)", makeAugAssignment),
+    ],
+    "yield_or_test_list": [("yield_expr", ident), ("testlist", ident)],
+    "del_stmt": [("del exprlist", (t, xs) => Delete(xs, spanning(t, xs)))],
+    "pass_stmt": [("pass", t => Pass(getSpan(t)))],
+    "flow_stmt": [
+        ("break", t => Break(getSpan(t))),
+        ("continue", t => Continue(getSpan(t))),
+        ("return_stmt", ident),
+        ("raise_stmt", ident),
+        ("yield_expr", e => StmtExpr(e, getSpan(e))),
+    ],
+    "import_stmt": [
+        ("import sepBy(dotted_as_name, COMMA)", (t, xs) => Import(xs, spanning(t, xs))),
+        (
+            "from import_module 'import' star_or_as_names",
+            (t, source, xs) => FromImport(source, xs, spanning(t, xs)),
+        ),
+    ],
+    "import_module": [
+        ("dotted_name", name => makeRelative([], Just(name))),
+        ("many1(dots)", ts => makeRelative(ts, nothing)),
+        ("many1(dots) dotted_name", (ts, name) => makeRelative(ts, Just(name))),
+    ],
+    "star_or_as_names": [
+        ("STAR", t => ImportEverything(getSpan(t))),
+        ("LPAR import_as_names RPAR", (_open, xs, _close) => xs),
+        ("import_as_names", ident),
+    ],
+    "import_as_name": [("name opt_as_name", (x, y) => FromItem(x, y, spanning(x, y)))],
+    "dotted_as_name": [
+        ("dotted_name opt_as_name", (x, y) => ImportItem(x, y, spanning(x, y)))
+    ],
+    "opt_as_name": [("opt(after(as, name))", ident)],
+    "import_as_names": [
+        ("sepOptEndBy(import_as_name, COMMA)", xs => FromItems(xs, getSpan(xs))),
+    ],
+    "global_stmt": [
+        ("global sepBy(name, COMMA)", (t, xs) => Global(xs, spanning(t, xs)))
+    ],
+    "assert_stmt": [
+        ("assert sepBy(test, COMMA)", (t, xs) => Assert(xs, spanning(t, xs)))
+    ],
+    "if_stmt": [
+        (
+            "if cond 'COLON' suite many0(elif_clause) optional_else",
+            (t, e, body, guards, otherwise) => Conditional(
+                [(e, body), *guards], otherwise, spans(t, body, guards, otherwise)
+            ),
+        ),
+    ],
+    "elif_clause": [("'elif' cond 'COLON' suite", (,))],
+    "optional_else": [("", _nothing_there), ("'else' 'COLON' suite", ident)],
+    "while_stmt": [
+        (
+            "while cond 'COLON' suite optional_else",
+            (t, e, body, otherwise) => While(
+                e, body, otherwise, spans(t, body, otherwise)
+            ),
+        ),
+    ],
+    "for_stmt": [
+        (
+            "for exprlist 'in' iterated 'COLON' suite optional_else",
+            (t, xs, e, body, otherwise) => For(
+                xs, e, body, otherwise, spans(t, body, otherwise)
+            ),
+        ),
+    ],
+    "try_stmt": [
+        (
+            "try 'COLON' suite many1(handler) optional_else optional_finally",
+            (t, body, handlers, otherwise, final) => Try(
+                body, handlers, otherwise, final, spans(t, handlers, otherwise, final)
+            ),
+        ),
+        (
+            "try 'COLON' suite 'finally' 'COLON' suite",
+            (t, body, final) => Try(body, [], [], final, spanning(t, final)),
+        ),
+    ],
+    "optional_finally": [("", _nothing_there), ("'finally' 'COLON' suite", ident)],
+    "handler": [
+        ("except_clause 'COLON' suite", (x, body) => Handler(x, body, spanning(x, body)))
+    ],
+    "with_stmt": [
+        (
+            "with sepOptEndBy(with_item, COMMA) 'COLON' suite",
+            (t, items, body) => With(items, body, spanning(t, body)),
+        ),
+    ],
+    "with_item": [("pair(test, opt(after(as, expr)))", ident)],
+    "classdef": [
+        (
+            "class name class_arguments 'COLON' suite",
+            (t, name, args, body) => Class(name, args, body, spanning(t, body)),
+        ),
+    ],
+    # Expressions:
+    "test": [("or_test opt(test_if_cond)", makeConditionalExpr), ("lambdef", ident)],
+    "test_if_cond": [("'if' or_test 'else' test", (,))],
+    "lambdef": [
+        (
+            "lambda opt_varargslist 'COLON' test",
+            (t, params, e) => Lambda(params, e, spanning(t, e)),
+        ),
+    ],
+    "opt_varargslist": [("", _nothing_there), ("varargslist", ident)],
+    "varargslist": [("sepOptEndBy(varargs_param, COMMA)", checkParameters)],
+    "optional_default": [("opt(after(EQUAL, test))", ident)],
+    "or_test": [("and_test many0(pair(or_op, and_test))", makeBinOp)],
+    "or_op": operators({"or": Or}),
+    "and_test": [("not_test many0(pair(and_op, not_test))", makeBinOp)],
+    "and_op": operators({"and": And}),
+    "not_test": [
+        ("not not_test", (t, e) => UnaryOp(Not(getSpan(t)), e, spanning(t, e))),
+        ("comparison", ident),
+    ],
+    "comparison": [("expr many0(pair(comp_op, expr))", makeBinOp)],
+    "expr": [("xor_expr many0(pair(bar_op, xor_expr))", makeBinOp)],
+    "bar_op": operators({"VBAR": BinaryOr}),
+    "xor_expr": [("and_expr many0(pair(hat_op, and_expr))", makeBinOp)],
+    "hat_op": operators({"CIRCUMFLEX": Xor}),
+    "and_expr": [("shift_expr many0(pair(ampersand, shift_expr))", makeBinOp)],
+    "ampersand": operators({"AMPER": BinaryAnd}),
+    "shift_expr": [("arith_expr many0(pair(shift_op, arith_expr))", makeBinOp)],
+    "shift_op": operators({"LEFTSHIFT": ShiftLeft, "RIGHTSHIFT": ShiftRight}),
+    "arith_expr": [("term many0(pair(arith_op, term))", makeBinOp)],
+    "arith_op": operators({"PLUS": Plus, "MINUS": Minus}),
+    "term": [("factor many0(pair(mult_div_mod_op, factor))", makeBinOp)],
+    "factor": [
+        (
+            "one_of(arith_op, tilde_op) factor",
+            (op, e) => UnaryOp(op, e, spanning(op, e)),
+        ),
+        ("power", ident),
+    ],
+    "tilde_op": operators({"TILDE": Invert}),
+    "power": [
+        ("primary", ident),
+        ("primary pair(exponent_op, factor)", (e, x) => makeBinOp(e, [x])),
+    ],
+    "exponent_op": operators({"DOUBLESTAR": Exponent}),
+    "atom": [
+        ("LPAR RPAR", (t1, t2) => Tuple([], spanning(t1, t2))),
+        ("LPAR yield_expr RPAR", makeParenOrGenerator),
+        ("LPAR testlist_comp RPAR", makeParenOrGenerator),
+        ("LSQB RSQB", (t1, t2) => List([], spanning(t1, t2))),
+        ("LSQB list_contents RSQB", makeListForm),
+        ("LBRACE RBRACE", (t1, t2) => Dictionary([], spanning(t1, t2))),
+        ("LBRACE dictorsetmaker RBRACE", (t1, make, t2) => make(spanning(t1, t2))),
+        ("name", x => Var(x, getSpan(x))),
+        ("INTEGER", t => Int(t.token_integer, t.token_literal, getSpan(t))),
+        ("FLOAT", t => Float(t.token_double, t.token_literal, getSpan(t))),
+        ("IMAGINARY", t => Imaginary(t.token_double, t.token_literal, getSpan(t))),
+        ("many1(STRING)", ts => Strings([t.token_literal for t in ts], getSpan(ts))),
+        (
+            "many1(BYTESTRING)",
+            ts => ByteStrings([t.token_literal for t in ts], getSpan(ts)),
+        ),
+        (
+            "many1(UNICODESTRING)",
+            ts => UnicodeStrings([t.token_literal for t in ts], getSpan(ts)),
+        ),
+    ],
+    "trailer": [
+        ("paren_arg_list", trailerCall),
+        ("LSQB subscriptlist RSQB", trailerSubscript),
+        ("DOT name", trailerDot),
+    ],
+    "subscriptlist": [("sepBy(subscript, COMMA) opt_comma", (,))],
+    "slice": [
+        (
+            "opt(test) COLON opt(test) opt(sliceop)",
+            (x, t, y, z) => SliceProper(x, y, z, spans(x, t, y, z)),
+        ),
+    ],
+    "sliceop": [("'COLON' opt(test)", ident)],
+    "testlist": [("sepBy(test, COMMA) opt_comma", makeTupleOrExpr)],
+    "dict_mapping": [("test 'COLON' test", DictMappingPair)],
+    "optional_arg_list": [("", _nothing_there), ("arglist", ident)],
+    "argument": [
+        ("name 'EQUAL' test", (x, e) => ArgKeyword(x, e, spanning(x, e))),
+        ("named_test", e => ArgExpr(e, getSpan(e))),
+        (
+            "named_test comp_for",
+            (e, c) => ArgExpr(
+                Generator(makeComprehension(e, c), spanning(e, c)), spanning(e, c)
+            ),
+        ),
+        ("STAR test", (t, e) => ArgVarArgsPos(e, spanning(t, e))),
+        ("DOUBLESTAR test", (t, e) => ArgVarArgsKeyword(e, spanning(t, e))),
+    ],
+    "comp_iter": [
+        ("comp_for", x => IterFor(x, getSpan(x))),
+        ("comp_if", x => IterIf(x, getSpan(x))),
+    ],
+    "comp_if": [
+        ("if test_no_cond opt(comp_iter)", (t, e, x) => CompIf(e, x, spans(t, e, x))),
+    ],
+    "yield_expr": [("yield opt(yieldarg)", (t, x) => Yield(x, spanning(t, x)))],
+}
+
+#: The operators that both have.
+commonComparisons: T.Mapping[str, SrcSpan -> Op[SrcSpan]] = {
+    "LESS": LessThan, "GREATER": GreaterThan, "EQEQUAL": Equality,
+    "GREATEREQUAL": GreaterThanEquals,
+    "LESSEQUAL": LessThanEquals,
+    "NOTEQUAL": NotEquals,
+    "in": In, "not in": NotIn, "is": Is, "is not": IsNot,
+}
+commonProducts: T.Mapping[str, SrcSpan -> Op[SrcSpan]] = {
+    "STAR": Multiply, "SLASH": Divide, "PERCENT": Modulo, "DOUBLESLASH": FloorDivide,
+}
+commonAssignments: T.Mapping[str, SrcSpan -> AssignOp[SrcSpan]] = {
+    "PLUSEQUAL": PlusAssign, "MINEQUAL": MinusAssign, "STAREQUAL": MultAssign,
+    "SLASHEQUAL": DivAssign, "PERCENTEQUAL": ModAssign, "DOUBLESTAREQUAL": PowAssign,
+    "AMPEREQUAL": BinAndAssign,
+    "VBAREQUAL": BinOrAssign,
+    "CIRCUMFLEXEQUAL": BinXorAssign,
+    "LEFTSHIFTEQUAL": LeftShiftAssign, "RIGHTSHIFTEQUAL": RightShiftAssign,
+    "DOUBLESLASHEQUAL": FloorDivAssign,
+}
+
+
+def alternatives(*names: str) -> T.List[(str; T.Any -> T.Any)] =
+    """The cases of a rule that's one of some others."""
+    [(name, ident) for name in names]
+
+
+def makeExprList(es: E[], comma: Token?) -> E[] =
+    """What's after for or del, which is a tuple if there's a comma after the only one."""
+    [makeTupleOrExpr(es, comma)] if len(es) == 1 else es
+
+
+__all__ = [
+    "addTrailer",
+    "alternatives",
+    "checkArguments",
+    "checkParameters",
+    "commonAssignments",
+    "commonComparisons",
+    "commonProducts",
+    "commonRules",
+    "E",
+    "makeAnnAssignment",
+    "makeAugAssignment",
+    "makeBinOp",
+    "makeCall",
+    "makeComprehension",
+    "makeConditionalExpr",
+    "makeDictionary",
+    "makeExprList",
+    "makeListForm",
+    "makeNormalAssignment",
+    "makeParam",
+    "makeParenOrGenerator",
+    "makeParser",
+    "makeRelative",
+    "makeSet",
+    "makeStarParam",
+    "makeStarStarParam",
+    "makeTupleOrExpr",
+    "makeTupleParam",
+    "operators",
+    "parseWith",
+    "spanError",
+    "spans",
+    "trailerCall",
+    "trailerDot",
+    "trailerSubscript",
+]

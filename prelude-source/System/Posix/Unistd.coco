@@ -1,0 +1,126 @@
+"""
+System.Posix.Unistd: the system's name and limits, sleeping, and making sure
+that files are on the disk.
+"""
+
+import os as _os
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.System.Posix.Internal import system_call, system_call_
+
+
+@deriving(Ord, Read)
+data SystemID(
+    systemName: str,
+    nodeName: str,
+    release: str,
+    version: str,
+    machine: str,
+):
+    """
+    data SystemID = SystemID { systemName, nodeName, release, version, machine :: String }
+    -- what uname says
+    """
+    __record_syntax__ = True
+
+
+#: getSystemID :: IO SystemID
+getSystemID: IO[SystemID] = system_call("getSystemID", () => SystemID(*_os.uname()))
+
+
+def sleep(seconds: int) -> IO[int] =
+    """
+    sleep :: Int -> IO Int
+    -- the seconds that were left, which is always 0 here, since Python goes on
+    --  sleeping after a signal; as in GHC, threadDelay is a better choice
+    """
+    threadDelay(seconds * 1_000_000).__fmap__(const(0))
+
+
+def usleep(microseconds: int) -> IO[Unit] =
+    """
+    usleep :: Int -> IO ()
+    """
+    threadDelay(microseconds)
+
+
+def nanosleep(nanoseconds: int) -> IO[Unit] =
+    """
+    nanosleep :: Integer -> IO ()
+    -- at least that long, in whole microseconds
+    """
+    threadDelay(-(-nanoseconds // 1000))
+
+
+union SysVar:
+    """
+    data SysVar = ArgumentLimit | ChildLimit | ClockTick | GroupLimit | OpenFileLimit
+                | PosixVersion | HasSavedIDs | HasJobControl
+    """
+    data ArgumentLimit()
+    data ChildLimit()
+    data ClockTick()
+    data GroupLimit()
+    data OpenFileLimit()
+    data PosixVersion()
+    data HasSavedIDs()
+    data HasJobControl()
+
+
+case def _sysconf_name:
+    type(var: SysVar) -> str
+    case(ArgumentLimit()) = "SC_ARG_MAX"
+    case(ChildLimit()) = "SC_CHILD_MAX"
+    case(ClockTick()) = "SC_CLK_TCK"
+    case(GroupLimit()) = "SC_NGROUPS_MAX"
+    case(OpenFileLimit()) = "SC_OPEN_MAX"
+    case(PosixVersion()) = "SC_VERSION"
+    case(HasSavedIDs()) = "SC_SAVED_IDS"
+    case(HasJobControl()) = "SC_JOB_CONTROL"
+
+
+def getSysVar(var: SysVar) -> IO[int] =
+    """
+    getSysVar :: SysVar -> IO Integer
+    """
+    system_call("getSysVar", () => _os.sysconf(_sysconf_name(var)))
+
+
+def fileSynchronise(fd: int) -> IO[Unit] =
+    """
+    fileSynchronise :: Fd -> IO ()
+    -- waits until everything that was written is on the disk (fsync)
+    """
+    system_call_("fileSynchronise", () => _os.fsync(fd))
+
+
+def fileSynchroniseDataOnly(fd: int) -> IO[Unit] =
+    """
+    fileSynchroniseDataOnly :: Fd -> IO ()
+    -- fileSynchronise without what isn't needed for reading the file, such as times
+    """
+    system_call_("fileSynchroniseDataOnly", () => _os.fdatasync(fd))
+
+
+__all__ = [
+    "ArgumentLimit",
+    "ChildLimit",
+    "ClockTick",
+    "fileSynchronise",
+    "fileSynchroniseDataOnly",
+    "getSystemID",
+    "getSysVar",
+    "GroupLimit",
+    "HasJobControl",
+    "HasSavedIDs",
+    "nanosleep",
+    "OpenFileLimit",
+    "PosixVersion",
+    "sleep",
+    "SystemID",
+    "SysVar",
+    "usleep",
+]

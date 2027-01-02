@@ -1,0 +1,390 @@
+"""
+Distribution.Types.PackageDescription: everything that a .cabal file says
+about a package, once its conditions have been decided.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import listToMaybe
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV1_0,
+    CabalSpecV2_2,
+    CabalSpecVersion,
+)
+from prelude.Distribution.Compiler import CompilerFlavor
+from prelude.Distribution.License import License, UnspecifiedLicense, licenseToSPDX
+from prelude.Distribution.SPDX.License import AnyLicense
+from prelude.Distribution.Types.Benchmark import Benchmark
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.BuildType import BuildType, Custom, Simple
+from prelude.Distribution.Types.Component import (
+    CBench,
+    CExe,
+    CFLib,
+    CLib,
+    CTest,
+    Component,
+    componentBuildInfo,
+    componentBuildable,
+    componentName,
+)
+from prelude.Distribution.Types.ComponentName import ComponentName
+from prelude.Distribution.Types.ComponentRequestedSpec import (
+    AnyComponentRequestedSpec,
+    componentEnabled,
+)
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.Distribution.Types.Executable import Executable
+from prelude.Distribution.Types.ForeignLib import ForeignLib
+from prelude.Distribution.Types.HookedBuildInfo import HookedBuildInfo
+from prelude.Distribution.Types.Library import Library
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.SetupBuildInfo import SetupBuildInfo
+from prelude.Distribution.Types.SourceRepo import SourceRepo
+from prelude.Distribution.Types.TestSuite import TestSuite
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Distribution.Types.Version import nullVersion
+from prelude.Distribution.Types.VersionRange import VersionRange
+from prelude.Distribution.Utils.Path import RelativePath, SymbolicPath, sameDirectory
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    Just,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    error,
+    maybe,
+    nothing,
+)
+
+_NONE: T.Any = []
+_UNKNOWN = PackageIdentifier(PackageName(""), nullVersion)
+
+
+@deriving(Ord, Read)
+data PackageDescription(
+    specVersion: CabalSpecVersion = CabalSpecV1_0(),
+    package: PackageIdentifier = _UNKNOWN,
+    licenseRaw: Either[AnyLicense, License] = Right(UnspecifiedLicense()),
+    licenseFiles: RelativePath[] = _NONE,
+    copyright: str = "",
+    maintainer: str = "",
+    author: str = "",
+    stability: str = "",
+    testedWith: (CompilerFlavor; VersionRange)[] = _NONE,
+    homepage: str = "",
+    pkgUrl: str = "",
+    bugReports: str = "",
+    sourceRepos: SourceRepo[] = _NONE,
+    synopsis: str = "",
+    description: str = "",
+    category: str = "",
+    customFieldsPD: (str; str)[] = _NONE,
+    buildTypeRaw: Maybe[BuildType] = nothing,
+    setupBuildInfo: Maybe[SetupBuildInfo] = nothing,
+    library: Maybe[Library] = nothing,
+    subLibraries: Library[] = _NONE,
+    executables: Executable[] = _NONE,
+    foreignLibs: ForeignLib[] = _NONE,
+    testSuites: TestSuite[] = _NONE,
+    benchmarks: Benchmark[] = _NONE,
+    dataFiles: RelativePath[] = _NONE,
+    dataDir: SymbolicPath = sameDirectory,
+    extraSrcFiles: RelativePath[] = _NONE,
+    extraTmpFiles: RelativePath[] = _NONE,
+    extraDocFiles: RelativePath[] = _NONE,
+    extraFiles: RelativePath[] = _NONE,
+):
+    """
+    data PackageDescription = PackageDescription
+        { specVersion :: CabalSpecVersion, package :: PackageIdentifier
+        , licenseRaw :: Either SPDX.License License, ... }
+        deriving (Eq, Ord, Show, Read)
+    -- one field for each that a .cabal file has, and the package's components
+    """
+
+    __record_syntax__ = True
+
+
+#: emptyPackageDescription :: PackageDescription
+emptyPackageDescription = PackageDescription()
+
+
+def license_(pkg: PackageDescription) -> AnyLicense =
+    """
+    license :: PackageDescription -> SPDX.License
+    """
+    either(x => x, licenseToSPDX, pkg.licenseRaw)
+
+
+def buildType(pkg: PackageDescription) -> BuildType =
+    """
+    buildType :: PackageDescription -> BuildType
+    -- or what it is if it isn't given
+    """
+    maybe(
+        Simple()
+        if pkg.specVersion >= CabalSpecV2_2() and pkg.setupBuildInfo == nothing
+        else Custom(),
+        x => x,
+        pkg.buildTypeRaw,
+    )
+
+
+def _with[A](
+    parts: A[],
+    info: A -> BuildInfo,
+    action: A -> IO[Unit],
+) -> IO[Unit] =
+    mapM_(action, [part for part in parts if info(part).buildable])
+
+
+def hasPublicLib(pkg: PackageDescription) -> bool =
+    """
+    hasPublicLib :: PackageDescription -> Bool
+    -- whether it has a main library, which can be built
+    """
+    maybe(False, .libBuildInfo.buildable, pkg.library)
+
+
+def hasLibs(pkg: PackageDescription) -> bool =
+    """
+    hasLibs :: PackageDescription -> Bool
+    -- whether any can be built, as for the other functions like it
+    """
+    any(library.libBuildInfo.buildable for library in allLibraries(pkg))
+
+
+def allLibraries(pkg: PackageDescription) -> Library[] =
+    """
+    allLibraries :: PackageDescription -> [Library]
+    """
+    [*pkg.library, *pkg.subLibraries]
+
+
+def withLib(pkg: PackageDescription, action: Library -> IO[Unit]) -> IO[Unit] =
+    """
+    withLib :: PackageDescription -> (Library -> IO ()) -> IO ()
+    """
+    _with(allLibraries(pkg), .libBuildInfo, action)
+
+
+def hasExes(pkg: PackageDescription) -> bool =
+    """
+    hasExes :: PackageDescription -> Bool
+    """
+    any(exe.buildInfo.buildable for exe in pkg.executables)
+
+
+def withExe(pkg: PackageDescription, action: Executable -> IO[Unit]) -> IO[Unit] =
+    """
+    withExe :: PackageDescription -> (Executable -> IO ()) -> IO ()
+    """
+    _with(pkg.executables, .buildInfo, action)
+
+
+def hasTests(pkg: PackageDescription) -> bool =
+    """
+    hasTests :: PackageDescription -> Bool
+    """
+    any(test.testBuildInfo.buildable for test in pkg.testSuites)
+
+
+def withTest(pkg: PackageDescription, action: TestSuite -> IO[Unit]) -> IO[Unit] =
+    """
+    withTest :: PackageDescription -> (TestSuite -> IO ()) -> IO ()
+    """
+    _with(pkg.testSuites, .testBuildInfo, action)
+
+
+def hasBenchmarks(pkg: PackageDescription) -> bool =
+    """
+    hasBenchmarks :: PackageDescription -> Bool
+    """
+    any(bench.benchmarkBuildInfo.buildable for bench in pkg.benchmarks)
+
+
+def withBenchmark(pkg: PackageDescription, action: Benchmark -> IO[Unit]) -> IO[Unit] =
+    """
+    withBenchmark :: PackageDescription -> (Benchmark -> IO ()) -> IO ()
+    """
+    _with(pkg.benchmarks, .benchmarkBuildInfo, action)
+
+
+def hasForeignLibs(pkg: PackageDescription) -> bool =
+    """
+    hasForeignLibs :: PackageDescription -> Bool
+    """
+    any(library.foreignLibBuildInfo.buildable for library in pkg.foreignLibs)
+
+
+def withForeignLib(pkg: PackageDescription, action: ForeignLib -> IO[Unit]) -> IO[Unit] =
+    """
+    withForeignLib :: PackageDescription -> (ForeignLib -> IO ()) -> IO ()
+    """
+    _with(pkg.foreignLibs, .foreignLibBuildInfo, action)
+
+
+def pkgComponents(pkg: PackageDescription) -> Component[] =
+    """
+    pkgComponents :: PackageDescription -> [Component]
+    """
+    [
+        *map(CLib, allLibraries(pkg)),
+        *map(CFLib, pkg.foreignLibs),
+        *map(CExe, pkg.executables),
+        *map(CTest, pkg.testSuites),
+        *map(CBench, pkg.benchmarks),
+    ]
+
+
+def pkgBuildableComponents(pkg: PackageDescription) -> Component[] =
+    """
+    pkgBuildableComponents :: PackageDescription -> [Component]
+    """
+    [component for component in pkgComponents(pkg) if componentBuildable(component)]
+
+
+def enabledComponents(
+    pkg: PackageDescription,
+    requested: AnyComponentRequestedSpec,
+) -> Component[] =
+    """
+    enabledComponents :: PackageDescription -> ComponentRequestedSpec -> [Component]
+    """
+    [
+        component
+        for component in pkgBuildableComponents(pkg)
+        if componentEnabled(requested, component)
+    ]
+
+
+def allBuildInfo(pkg: PackageDescription) -> BuildInfo[] =
+    """
+    allBuildInfo :: PackageDescription -> [BuildInfo]
+    """
+    [componentBuildInfo(component) for component in pkgComponents(pkg)]
+
+
+def enabledBuildInfos(
+    pkg: PackageDescription,
+    requested: AnyComponentRequestedSpec,
+) -> BuildInfo[] =
+    """
+    enabledBuildInfos :: PackageDescription -> ComponentRequestedSpec -> [BuildInfo]
+    """
+    [componentBuildInfo(component) for component in enabledComponents(pkg, requested)]
+
+
+def allBuildDepends(pkg: PackageDescription) -> Dependency[] =
+    """
+    allBuildDepends :: PackageDescription -> [Dependency]
+    """
+    [dependency for info in allBuildInfo(pkg) for dependency in info.targetBuildDepends]
+
+
+def enabledBuildDepends(
+    pkg: PackageDescription,
+    requested: AnyComponentRequestedSpec,
+) -> Dependency[] =
+    """
+    enabledBuildDepends :: PackageDescription -> ComponentRequestedSpec -> [Dependency]
+    """
+    [
+        dependency
+        for info in enabledBuildInfos(pkg, requested)
+        for dependency in info.targetBuildDepends
+    ]
+
+
+case def _with_info:
+    type(info: Maybe[BuildInfo], library: Maybe[Library]) -> Maybe[Library]
+    case(Nothing(), library) = library
+    case(_, Nothing()) = nothing
+    case(Just(info), Just(library)) = (
+        Just(library._replace(libBuildInfo=mappend(info, library.libBuildInfo)))
+    )
+
+
+def _update_first(
+    executables: Executable[],
+    item: (UnqualComponentName; BuildInfo),
+) -> Executable[] =
+    [
+        exe._replace(buildInfo=mappend(info, exe.buildInfo)) if i == place else exe
+        for i, exe in enumerate(executables)
+    ] where:
+        name, info = item
+        place = next(
+            (i for i, exe in enumerate(executables) if exe.exeName == name), None
+        )
+
+
+def updatePackageDescription(
+    hooked: HookedBuildInfo,
+    pkg: PackageDescription,
+) -> PackageDescription =
+    """
+    updatePackageDescription :: HookedBuildInfo -> PackageDescription -> PackageDescription
+    """
+    pkg._replace(
+        library=_with_info(hooked[0], pkg.library),
+        executables=reduce(_update_first, reversed(hooked[1]), pkg.executables),
+    )
+
+
+def lookupComponent(pkg: PackageDescription, name: ComponentName) -> Maybe[Component] =
+    """
+    lookupComponent :: PackageDescription -> ComponentName -> Maybe Component
+    """
+    listToMaybe([found for found in pkgComponents(pkg) if componentName(found) == name])
+
+
+def getComponent(pkg: PackageDescription, name: ComponentName) -> Component =
+    """
+    getComponent :: PackageDescription -> ComponentName -> Component
+    """
+    match lookupComponent(pkg, name):
+        case Just(component) = component
+        case Nothing() = error(
+            "internal error: the package description contains no "
+            + f"component corresponding to {show(name)}"
+        )
+
+
+__all__ = [
+    "allBuildDepends",
+    "allBuildInfo",
+    "allLibraries",
+    "buildType",
+    "emptyPackageDescription",
+    "enabledBuildDepends",
+    "enabledBuildInfos",
+    "enabledComponents",
+    "getComponent",
+    "hasBenchmarks",
+    "hasExes",
+    "hasForeignLibs",
+    "hasLibs",
+    "hasPublicLib",
+    "hasTests",
+    "license_",
+    "lookupComponent",
+    "PackageDescription",
+    "pkgBuildableComponents",
+    "pkgComponents",
+    "updatePackageDescription",
+    "withBenchmark",
+    "withExe",
+    "withForeignLib",
+    "withLib",
+    "withTest",
+]

@@ -1,0 +1,253 @@
+"""
+Distribution.Fields.Pretty: writes fields and sections as .cabal files have
+them.
+"""
+
+import typing as T
+
+from prelude.Distribution.Fields.Field import (
+    AnyField,
+    Field,
+    FieldLine,
+    Name,
+    SecArgOther,
+    Section,
+    SectionArg,
+)
+from prelude.Distribution.Pretty import showToken
+from prelude.Text.PrettyPrint import Doc, hsep, render, renderStyle, style, text, vcat
+from prelude.base.deriving import Foldable, Functor, Traversable, deriving
+from prelude.base.foldable import traverse
+
+
+union CommentPosition:
+    """
+    data CommentPosition = CommentBefore [String] | CommentAfter [String] | NoComment
+    -- lines to write before or after something
+    """
+
+    data CommentBefore(lines: str[])
+    data CommentAfter(lines: str[])
+    data NoComment
+
+
+@deriving(Functor, Foldable, Traversable)
+union AnyPrettyField[A]:
+    """
+    data PrettyField ann = PrettyField ann FieldName Doc
+        | PrettySection ann FieldName [Doc] [PrettyField ann] | PrettyEmpty
+        deriving (Functor, Foldable, Traversable)
+    """
+
+    data PrettyField(ann: A, name: str, doc: Doc)
+    data PrettySection(ann: A, name: str, args: Doc[], fields: AnyPrettyField[A][])
+    data PrettyEmpty
+
+
+data _Block(before: bool, after: bool, lines: str[]):
+    """
+    Lines, and whether they need an empty one before or after them.
+    """
+
+
+def showFields[A](
+    comments: A -> CommentPosition,
+    fields: AnyPrettyField[A][],
+) -> str =
+    """
+    showFields :: (ann -> CommentPosition) -> [PrettyField ann] -> String
+    """
+    showFields_(comments, (_ann, lines) => lines, 4, fields)
+
+
+def showFields_[A](
+    comments: A -> CommentPosition,
+    post: (A, str[]) -> str[],
+    indent: int,
+    fields: AnyPrettyField[A][],
+) -> str =
+    """
+    showFields' :: (ann -> CommentPosition) -> (ann -> [String] -> [String]) -> Int
+        -> [PrettyField ann] -> String
+    -- post can change the lines of each field or section's header; indent is how
+    --  far to indent what's in them
+    """
+    "".join(
+        f"{line}\n" for line in _rendered(comments, post, " " * max(indent, 1), fields)
+    )
+
+
+def _rendered(
+    comments: T.Any,
+    post: T.Any,
+    indent: str,
+    fields: AnyPrettyField[T.Any][],
+) -> str[] =
+    [
+        line
+        for before, block in zip([None, *blocks], blocks)
+        for line in [
+            *([""] if before is not None and (before.after or block.before) else []),
+            *block.lines,
+        ]
+    ] where:
+        width = max(
+            (len(f.name) for f in fields if f `isinstance` PrettyField), default=0
+        )
+        blocks = [
+            block
+            for field in fields
+            for block in [_block(comments, post, indent, width, field)]
+            if block.lines
+        ]
+
+
+def _indented(indent: str, lines: str$[]) -> str[] =
+    [indent + line if line else "" for line in lines]
+
+
+case def _commented:
+    type(position: CommentPosition, lines: str[]) -> str[]
+    case(CommentBefore(comments), lines) = [*comments, *lines]
+    case(CommentAfter(comments), lines) = [*lines, *comments]
+    case(NoComment(), lines) = lines
+
+
+case def _has_comment:
+    type(position: CommentPosition) -> bool
+    case(NoComment()) = False
+    case(CommentBefore(lines)) = bool(lines)
+    case(CommentAfter(lines)) = bool(lines)
+
+
+def _lines(s: str) -> str[] = s.removesuffix("\n").split("\n") if s else []
+
+
+def _field_lines(
+    indent: str,
+    width: int,
+    name: str,
+    doc: Doc,
+) -> (str[]; bool):
+    """
+    A field's lines, and whether it needs an empty one after it.
+    """
+    narrow = _lines(
+        renderStyle(style._replace(lineLength=style.lineLength - width), doc)
+    )
+    if not narrow:
+        return ([f"{name}:"], False)
+    if len(narrow) == 1 and len(narrow[0]) < 60:
+        return ([f"{name}:".ljust(width + 2) + narrow[0]], False)
+    return ([f"{name}:", *_indented(indent, _lines(render(doc)))], True)
+
+
+case def _block:
+    type(
+        comments: T.Any,
+        post: T.Any,
+        indent: str,
+        width: int,
+        field: AnyPrettyField[T.Any],
+    ) -> _Block
+    case(comments, post, indent, width, PrettyField(ann, name, doc)):
+        lines, after = _field_lines(indent, width, name, doc)
+        return _Block(
+            _has_comment(comments(ann)),
+            after,
+            _commented(comments(ann), post(ann, lines)),
+        )
+    case(comments, post, indent, _, PrettySection(ann, name, args, fields)):
+        header = render(hsep([text(name), *args]))
+        return _Block(
+            True,
+            True,
+            [
+                *_commented(comments(ann), post(ann, [header])),
+                *_indented(indent, _rendered(comments, post, indent, fields)),
+            ],
+        )
+    case(_, _, _, _, PrettyEmpty()) = _Block(False, False, [])
+
+
+case def _from_parsec:
+    type(
+        on_field: (str, FieldLine[T.Any][]) -> T.Any,
+        on_args: (str, SectionArg[T.Any][]) -> T.Any,
+        field: AnyField[T.Any],
+    ) -> T.Any
+    case(on_field, _, Field(Name(ann, name), lines)) = (
+        on_field(name, lines) |> fmap$(PrettyField$(ann, name))
+    )
+    case(on_field, on_args, Section(Name(ann, name), args, fields)) = (
+        traverse(
+            call,
+            [
+                () => on_args(name, args),
+                () => genericFromParsecFields(on_field, on_args, fields),
+            ],
+        )
+        |> fmap$(parts => PrettySection(ann, name, parts[0], parts[1]))
+    )
+
+
+def genericFromParsecFields(
+    on_field: (str, FieldLine[T.Any][]) -> T.Any,
+    on_args: (str, SectionArg[T.Any][]) -> T.Any,
+    fields: AnyField[T.Any][],
+) -> T.Any =
+    """
+    genericFromParsecFields :: Applicative f => (FieldName -> [FieldLine ann] -> f Doc)
+        -> (FieldName -> [SectionArg ann] -> f [Doc]) -> [Field ann] -> f [PrettyField ann]
+    """
+    traverse(_from_parsec$(on_field, on_args), fields)
+
+
+def prettyFieldLines(_name: str, lines: FieldLine[T.Any][]) -> Doc =
+    """
+    prettyFieldLines :: FieldName -> [FieldLine ann] -> Doc
+    """
+    vcat([text(line.line) for line in lines])
+
+
+def prettySectionArgs(_name: str, args: SectionArg[T.Any][]) -> Doc[] =
+    """
+    prettySectionArgs :: FieldName -> [SectionArg ann] -> [Doc]
+    """
+    [text(a.arg) if a `isinstance` SecArgOther else showToken(a.arg) for a in args]
+
+
+case def _plain[A]:
+    type(field: AnyField[A]) -> AnyPrettyField[A]
+    case(Field(Name(ann, name), lines)) = (
+        PrettyField(ann, name, prettyFieldLines(name, lines))
+    )
+    case(Section(Name(ann, name), args, fields)) = (
+        PrettySection(ann, name, prettySectionArgs(name, args), fromParsecFields(fields))
+    )
+
+
+def fromParsecFields[A](fields: AnyField[A][]) -> AnyPrettyField[A][] =
+    """
+    fromParsecFields :: [Field ann] -> [PrettyField ann]
+    -- as they were read
+    """
+    [_plain(field) for field in fields]
+
+
+__all__ = [
+    "AnyPrettyField",
+    "CommentAfter",
+    "CommentBefore",
+    "CommentPosition",
+    "fromParsecFields",
+    "genericFromParsecFields",
+    "NoComment",
+    "PrettyEmpty",
+    "PrettyField",
+    "prettyFieldLines",
+    "PrettySection",
+    "prettySectionArgs",
+    "showFields",
+    "showFields_",
+]

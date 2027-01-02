@@ -1,0 +1,104 @@
+"""
+System.Posix.IO.ByteString: System.Posix.IO, reading and writing bytes.
+"""
+
+import os as _os
+
+from prelude.base.io import IO
+from prelude.System.Posix.IO import (
+    AppendOnWrite,
+    closeFd,
+    CloseOnExec,
+    createFile,
+    createFileAt,
+    createPipe,
+    defaultFileFlags,
+    dup,
+    dupTo,
+    FdOption,
+    fdSeek,
+    fdToHandle,
+    FileLock,
+    getLock,
+    handleToFd,
+    LockRequest,
+    NonBlockingRead,
+    openFd,
+    openFdAt,
+    OpenFileFlags,
+    OpenMode,
+    queryFdOption,
+    ReadLock,
+    ReadOnly,
+    ReadWrite,
+    setFdOption,
+    setLock,
+    stdError,
+    stdInput,
+    stdOutput,
+    SynchronousWrites,
+    Unlock,
+    waitToSetLock,
+    WriteLock,
+    WriteOnly,
+)
+from prelude.System.Posix.IO import _read
+from prelude.System.Posix.Internal import system_call
+
+
+def \fdRead(fd: int, size: int) -> IO[bytes] =
+    """
+    fdRead :: Fd -> ByteCount -> IO ByteString
+    -- some of what there is, up to size bytes; raises an IOError that
+    --  isEOFError at the end
+    """
+    system_call("fdRead", () => _read(fd, size))
+
+
+def \fdWrite(fd: int, data: bytes) -> IO[int] =
+    """
+    fdWrite :: Fd -> ByteString -> IO ByteCount
+    -- writes some of the bytes, and returns how many
+    """
+    system_call("fdWrite", () => _os.write(fd, data))
+
+
+__all__ = [
+    "fdRead",
+    "fdWrite",
+    "AppendOnWrite",
+    "closeFd",
+    "CloseOnExec",
+    "createFile",
+    "createFileAt",
+    "createPipe",
+    "defaultFileFlags",
+    "dup",
+    "dupTo",
+    "FdOption",
+    "fdSeek",
+    "fdToHandle",
+    "FileLock",
+    "getLock",
+    "handleToFd",
+    "LockRequest",
+    "NonBlockingRead",
+    "openFd",
+    "openFdAt",
+    "OpenFileFlags",
+    "OpenMode",
+    "queryFdOption",
+    "ReadLock",
+    "ReadOnly",
+    "ReadWrite",
+    "setFdOption",
+    "setLock",
+    "stdError",
+    "stdInput",
+    "stdOutput",
+    "SynchronousWrites",
+    "Unlock",
+    "waitToSetLock",
+    "WriteLock",
+    "WriteOnly",
+]

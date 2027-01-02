@@ -1,0 +1,54 @@
+"""
+Distribution.Types.BenchmarkType: how a benchmark is run.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsecStandard
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.Version import Version, mkVersion
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <>
+
+
+@deriving(Ord, Read)
+union BenchmarkType:
+    """
+    data BenchmarkType = BenchmarkTypeExe Version | BenchmarkTypeUnknown String Version
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data BenchmarkTypeExe(version: Version)  # exitcode-stdio-x.y
+    data BenchmarkTypeUnknown(name: str, version: Version)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(BenchmarkTypeExe(version)) = text("exitcode-stdio-") <> pretty(version)
+            case(BenchmarkTypeUnknown(name, version)) = (
+                text(f"{name}-") <> pretty(version)
+            )
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[BenchmarkType] = parsecStandard(Version, _named)
+
+
+case def _named:
+    type(version: Version, name: str) -> BenchmarkType
+    case(version, "exitcode-stdio") = BenchmarkTypeExe(version)
+    case(version, name) = BenchmarkTypeUnknown(name, version)
+
+
+#: benchmarkTypeExe :: BenchmarkType
+benchmarkTypeExe: BenchmarkType = BenchmarkTypeExe(mkVersion([1, 0]))
+
+#: knownBenchmarkTypes :: [BenchmarkType]
+knownBenchmarkTypes: BenchmarkType[] = [benchmarkTypeExe]
+
+
+__all__ = [
+    "BenchmarkType",
+    "BenchmarkTypeExe",
+    "benchmarkTypeExe",
+    "BenchmarkTypeUnknown",
+    "knownBenchmarkTypes",
+]

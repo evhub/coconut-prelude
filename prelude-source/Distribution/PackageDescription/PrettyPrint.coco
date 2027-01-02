@@ -1,0 +1,370 @@
+"""
+Distribution.PackageDescription.PrettyPrint: writes .cabal files.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV3_0,
+    CabalSpecV3_4,
+    CabalSpecVersion,
+    cabalSpecLatest,
+)
+from prelude.Distribution.FieldGrammar import FieldGrammar, prettyFieldGrammar
+from prelude.Distribution.Fields.Pretty import (
+    AnyPrettyField,
+    NoComment,
+    PrettySection,
+    showFields,
+)
+from prelude.Distribution.PackageDescription.Configuration import transformAllBuildInfos
+from prelude.Distribution.PackageDescription.FieldGrammar import (
+    benchmarkFieldGrammar,
+    buildInfoFieldGrammar,
+    executableFieldGrammar,
+    flagFieldGrammar,
+    foreignLibFieldGrammar,
+    libraryFieldGrammar,
+    packageDescriptionFieldGrammar,
+    setupBInfoFieldGrammar,
+    sourceRepoFieldGrammar,
+    testSuiteFieldGrammar,
+    unvalidateBenchmark,
+    unvalidateTestSuite,
+)
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.CondTree import CondBranch, CondTree
+from prelude.Distribution.Types.Condition import CAnd, CNot, COr, Condition, Lit, Var
+from prelude.Distribution.Types.ConfVar import Arch_, ConfVar, Impl, OS_, PackageFlag_
+from prelude.Distribution.Types.Dependency import Dependency, mainLibSet
+from prelude.Distribution.Types.GenericPackageDescription import (
+    GenericPackageDescription,
+)
+from prelude.Distribution.Types.HookedBuildInfo import HookedBuildInfo
+from prelude.Distribution.Types.LibraryName import (
+    LMainLibName,
+    LSubLibName,
+    libraryNameString,
+)
+from prelude.Distribution.Types.Mixin import Mixin, mkMixin
+from prelude.Distribution.Types.PackageDescription import PackageDescription
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.UnqualComponentName import (
+    UnqualComponentName,
+    unqualComponentNameToPackageName,
+)
+from prelude.Text.PrettyPrint import (
+    Doc,
+    hsep,
+    operator <+>,
+    parens,
+    text,
+)
+from prelude.base.io import IO, writeFile
+from prelude.base.operators import operator <>
+from prelude.base.show import show
+from prelude.base.types import Unit
+
+type _Fields = AnyPrettyField[Unit][]
+
+
+def writeGenericPackageDescription(
+    path: str,
+    generic: GenericPackageDescription,
+) -> IO[Unit] =
+    """
+    writeGenericPackageDescription :: FilePath -> GenericPackageDescription -> IO ()
+    """
+    writeFile(path, showGenericPackageDescription(generic))
+
+
+def showGenericPackageDescription(generic: GenericPackageDescription) -> str =
+    """
+    showGenericPackageDescription :: GenericPackageDescription -> String
+    -- as a .cabal file
+    """
+    _shown(
+        ppGenericPackageDescription(generic.packageDescription.specVersion, generic)
+    )
+
+
+def _shown(fields: _Fields) -> str = showFields(const(NoComment()), fields)
+
+
+def _section(name: str, args: Doc[], fields: _Fields) -> AnyPrettyField[Unit] =
+    PrettySection((), name, args, fields)
+
+
+def ppGenericPackageDescription(
+    version: CabalSpecVersion,
+    written: GenericPackageDescription,
+) -> _Fields:
+    """
+    ppGenericPackageDescription :: CabalSpecVersion -> GenericPackageDescription -> [PrettyField ()]
+    """
+    generic = _as_packages(written.packageDescription.specVersion, written)
+    package = generic.packageDescription
+    return [
+        *prettyFieldGrammar(version, packageDescriptionFieldGrammar, package),
+        *(
+            _section(
+                "source-repository",
+                [pretty(repo.repoKind)],
+                prettyFieldGrammar(version, sourceRepoFieldGrammar(repo.repoKind), repo),
+            )
+            for repo in package.sourceRepos
+        ),
+        *(
+            _section(
+                "custom-setup",
+                [],
+                prettyFieldGrammar(version, setupBInfoFieldGrammar(False), setup),
+            )
+            for setup in package.setupBuildInfo
+            if not setup.defaultSetupDepends
+        ),
+        *(
+            _section(
+                "flag",
+                [text(flag.flagName.unFlagName)],
+                prettyFieldGrammar(version, flagFieldGrammar(flag.flagName), flag),
+            )
+            for flag in generic.genPackageFlags
+        ),
+        *(
+            _section(
+                "library",
+                [],
+                _tree(version, libraryFieldGrammar(LMainLibName()), tree),
+            )
+            for tree in generic.condLibrary
+        ),
+        *_components(
+            version,
+            "library",
+            name => libraryFieldGrammar(LSubLibName(name)),
+            generic.condSubLibraries,
+        ),
+        *_components(
+            version, "foreign-library", foreignLibFieldGrammar, generic.condForeignLibs
+        ),
+        *_components(
+            version, "executable", executableFieldGrammar, generic.condExecutables
+        ),
+        *_components(
+            version,
+            "test-suite",
+            const(testSuiteFieldGrammar),
+            [
+                (name, tree.__fmap__(unvalidateTestSuite))
+                for name, tree in generic.condTestSuites
+            ],
+        ),
+        *_components(
+            version,
+            "benchmark",
+            const(benchmarkFieldGrammar),
+            [
+                (name, tree.__fmap__(unvalidateBenchmark))
+                for name, tree in generic.condBenchmarks
+            ],
+        ),
+    ]
+
+
+def _components(
+    version: CabalSpecVersion,
+    section: str,
+    grammar: UnqualComponentName -> FieldGrammar[T.Any],
+    trees: (UnqualComponentName; CondTree[ConfVar, T.Any])[],
+) -> _Fields =
+    [
+        _section(section, [pretty(name)], _tree(version, grammar(name), tree))
+        for name, tree in trees
+    ]
+
+
+def _tree[A](
+    version: CabalSpecVersion,
+    grammar: FieldGrammar[A],
+    tree: CondTree[ConfVar, A],
+) -> _Fields =
+    [
+        *prettyFieldGrammar(version, grammar, tree.condTreeData),
+        *(
+            field
+            for branch in tree.condTreeComponents
+            for field in _branch(version, grammar, branch)
+        ),
+    ]
+
+
+def _branch[A](
+    version: CabalSpecVersion,
+    grammar: FieldGrammar[A],
+    branch: CondBranch[ConfVar, A],
+) -> _Fields =
+    [
+        _section(
+            "if",
+            [_condition(branch.condBranchCondition)],
+            _tree(version, grammar, branch.condBranchIfTrue),
+        ),
+        *(
+            _section("else", [], _tree(version, grammar, other))
+            for other in branch.condBranchIfFalse
+        ),
+    ]
+
+
+case def _condition:
+    type(condition: Condition[ConfVar]) -> Doc
+    case(Var(variable)) = _variable(variable)
+    case(Lit(value)) = text(show(value))
+    case(CNot(condition)) = text("!") <> _condition(condition)
+    case(COr(a, b)) = parens(hsep([_condition(a), text("||"), _condition(b)]))
+    case(CAnd(a, b)) = parens(hsep([_condition(a), text("&&"), _condition(b)]))
+
+
+case def _variable:
+    type(variable: ConfVar) -> Doc
+    case(OS_(x)) = text("os") <> parens(pretty(x))
+    case(Arch_(x)) = text("arch") <> parens(pretty(x))
+    case(PackageFlag_(name)) = text("flag") <> parens(text(name.unFlagName))
+    case(Impl(compiler, versions)) = (
+        text("impl") <> parens(pretty(compiler) <+> pretty(versions))
+    )
+
+
+def writePackageDescription(path: str, package: PackageDescription) -> IO[Unit] =
+    """
+    writePackageDescription :: FilePath -> PackageDescription -> IO ()
+    """
+    writeFile(path, showPackageDescription(package))
+
+
+def showPackageDescription(package: PackageDescription) -> str =
+    """
+    showPackageDescription :: PackageDescription -> String
+    """
+    showGenericPackageDescription(_generic(package))
+
+
+def _generic(package: PackageDescription) -> GenericPackageDescription =
+    GenericPackageDescription(
+        package,
+        condLibrary=package.library.__fmap__(CondTree),
+        condSubLibraries=[
+            (
+                fromMaybe(UnqualComponentName(""), libraryNameString(library.libName)),
+                CondTree(library),
+            )
+            for library in package.subLibraries
+        ],
+        condForeignLibs=[(x.foreignLibName, CondTree(x)) for x in package.foreignLibs],
+        condExecutables=[(x.exeName, CondTree(x)) for x in package.executables],
+        condTestSuites=[(x.testName, CondTree(x)) for x in package.testSuites],
+        condBenchmarks=[(x.benchmarkName, CondTree(x)) for x in package.benchmarks],
+    )
+
+
+def _plain_dependencies(
+    version: CabalSpecVersion,
+    this: PackageName,
+    dependency: Dependency,
+) -> Dependency[] =
+    (
+        [
+            *(
+                [Dependency(this, dependency.depVerRange, mainLibSet)]
+                if LMainLibName() in dependency.depLibraries
+                else []
+            ),
+            *(
+                Dependency(
+                    unqualComponentNameToPackageName(library.name),
+                    dependency.depVerRange,
+                    mainLibSet,
+                )
+                for library in sorted(dependency.depLibraries)
+                if library `isinstance` LSubLibName
+            ),
+        ]
+        if dependency.depPkgName == this and version < CabalSpecV3_0()
+        else [dependency]
+    )
+
+
+def _plain_mixin(this: PackageName, mixin: Mixin) -> Mixin = (
+    mkMixin(
+        unqualComponentNameToPackageName(library.name),
+        LMainLibName(),
+        mixin.mixinIncludeRenaming,
+    )
+    if mixin.mixinPackageName == this and library `isinstance` LSubLibName
+    else mixin
+) where:
+    library = mixin.mixinLibraryName
+
+
+def _as_packages(
+    version: CabalSpecVersion,
+    generic: GenericPackageDescription,
+) -> GenericPackageDescription:
+    """
+    Before 3.4, the package's own libraries are written as packages.
+    """
+    if version >= CabalSpecV3_4():
+        return generic
+    this = generic.packageDescription.package.pkgName
+    plain: T.Any = dependencies => [
+        new for old in dependencies for new in _plain_dependencies(version, this, old)
+    ]
+    return transformAllBuildInfos(
+        info => info._replace(
+            targetBuildDepends=plain(info.targetBuildDepends),
+            mixins=[_plain_mixin(this, mixin) for mixin in info.mixins],
+        ),
+        setup => setup._replace(setupDepends=plain(setup.setupDepends)),
+        generic,
+    )
+
+
+def writeHookedBuildInfo(path: str, hooked: HookedBuildInfo) -> IO[Unit] =
+    """
+    writeHookedBuildInfo :: FilePath -> HookedBuildInfo -> IO ()
+    """
+    writeFile(path, showHookedBuildInfo(hooked))
+
+
+def showHookedBuildInfo(hooked: HookedBuildInfo) -> str =
+    """
+    showHookedBuildInfo :: HookedBuildInfo -> String
+    """
+    _shown([
+        *(
+            field
+            for info in hooked[0]
+            for field in prettyFieldGrammar(cabalSpecLatest, buildInfoFieldGrammar, info)
+        ),
+        *(
+            _section(
+                "executable:",
+                [pretty(name)],
+                prettyFieldGrammar(cabalSpecLatest, buildInfoFieldGrammar, info),
+            )
+            for name, info in hooked[1]
+        ),
+    ])
+
+
+__all__ = [
+    "ppGenericPackageDescription",
+    "showGenericPackageDescription",
+    "showHookedBuildInfo",
+    "showPackageDescription",
+    "writeGenericPackageDescription",
+    "writeHookedBuildInfo",
+    "writePackageDescription",
+]

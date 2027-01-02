@@ -1,0 +1,25 @@
+"""
+Distribution.Types.PackageName: names of packages.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsecUnqualComponentName
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data PackageName(unPackageName: str):
+    """
+    newtype PackageName deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unPackageName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PackageName] =
+        parsecUnqualComponentName.__fmap__(PackageName)
+
+
+__all__ = [
+    "PackageName",
+]

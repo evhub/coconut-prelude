@@ -1,0 +1,230 @@
+"""
+Language.Python.Version2.Parser: a parser of Python 2.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, nothing
+from prelude.Language.Python.Common.AST import *  # NOQA (most of it is used)
+from prelude.Language.Python.Common.ParseError import ParseError
+from prelude.Language.Python.Common.ParserUtils import (
+    addTrailer, alternatives, checkArguments, commonAssignments, commonComparisons,
+    commonProducts, commonRules, makeComprehension, makeDictionary, makeExprList,
+    makeParser, makeSet, makeStarParam, makeStarStarParam, makeTupleOrExpr,
+    makeTupleParam, operators, parseWith, spans,
+)
+from prelude.Language.Python.Common.SrcLocation import SrcSpan, getSpan, spanning
+from prelude.Language.Python.Common.Token import Token
+from prelude.Language.Python.Version2.Lexer import version2
+from prelude.Text.Happy import Parser, Rules
+
+
+def _makePrint(
+    chevron: bool,
+    t: Token,
+    es: T.Any[],
+    comma: Token?,
+) -> Statement[SrcSpan] =
+    Print(
+        chevron, es, comma is not None, spans(t, es, *([] if comma is None else [comma]))
+    )
+
+
+def _for(t: Token, xs: Expr[SrcSpan][], e: Expr[SrcSpan], x: T.Any) -> CompFor[SrcSpan] =
+    CompFor(False, xs, e, x, spans(t, e, x))
+
+
+case def _tuple_param:
+    """(a, b) as a parameter, or only a name that's in parentheses."""
+    type(
+        opening: Token,
+        xs: AnyParamTuple[SrcSpan][],
+        comma: Token?,
+        closing: Token,
+    ) -> AnyParamTuple[SrcSpan]
+    case(_, [x], None, _) = x
+    case(opening, xs, _, closing) = ParamTuple(xs, spanning(opening, closing))
+
+
+_RULES: Rules = {
+    **commonRules,
+    "small_stmt": alternatives(
+        "expr_stmt", "print_stmt", "del_stmt", "pass_stmt", "flow_stmt", "import_stmt",
+        "global_stmt", "exec_stmt", "assert_stmt",
+    ),
+    "compound_stmt": alternatives(
+        "if_stmt",
+        "while_stmt",
+        "for_stmt",
+        "try_stmt",
+        "with_stmt",
+        "definition",
+        "decorated",
+    ),
+    "definition": alternatives("classdef", "funcdef"),
+    "funcdef": [
+        (
+            "def name 'LPAR' opt_varargslist 'RPAR' 'COLON' suite",
+            (t, name, params, body) => Fun(
+                name, params, nothing, body, spanning(t, body)
+            ),
+        ),
+    ],
+    "varargs_param": [
+        ("STAR name", (t, x) => makeStarParam(t, Just((x, nothing)))),
+        ("DOUBLESTAR name", (t, x) => makeStarStarParam(t, (x, nothing))),
+        ("tuple_param optional_default", makeTupleParam),
+    ],
+    "tuple_param": [
+        ("name", x => ParamTupleName(x, getSpan(x))),
+        ("LPAR sepBy(tuple_param, COMMA) opt_comma RPAR", _tuple_param),
+    ],
+    "assigned": alternatives("testlist"),
+    "value": alternatives("yield_or_test_list"),
+    "augassign": operators(commonAssignments),
+    "print_stmt": [
+        ("print", t => _makePrint(False, t, [], None)),
+        ("print sepBy(test, COMMA) opt_comma", _makePrint$(False)),
+        ("print 'RIGHTSHIFT' sepBy(test, COMMA) opt_comma", _makePrint$(True)),
+    ],
+    "return_stmt": [("return opt(testlist)", (t, e) => Return(e, spanning(t, e)))],
+    "raise_stmt": [
+        (
+            "raise opt(pair(test, opt(pair(after(COMMA, test), opt(after(COMMA, test))))))",
+            (t, e) => Raise(RaiseV2(e), spanning(t, e)),
+        ),
+    ],
+    "dots": alternatives("DOT"),
+    "exec_stmt": [
+        (
+            "exec expr opt(after(in, pair(test, opt(after(COMMA, test)))))",
+            (t, e, scopes) => Exec(e, scopes, spans(t, e, scopes)),
+        ),
+    ],
+    "cond": alternatives("test"),
+    "named_test": alternatives("test"),
+    "iterated": alternatives("testlist"),
+    "except_clause": [
+        (
+            "except opt(pair(test, opt(after(one_of(as, COMMA), test))))",
+            (t, e) => ExceptClause(e, spanning(t, e)),
+        ),
+    ],
+    "class_arguments": [
+        ("", () => []),
+        ("'LPAR' 'RPAR'", () => []),
+        (
+            "'LPAR' sepOptEndBy(test, COMMA) 'RPAR'",
+            es => [ArgExpr(e, getSpan(e)) for e in es],
+        ),
+    ],
+    "test_no_cond": alternatives("or_test", "old_lambdef"),
+    "old_lambdef": [
+        (
+            "lambda opt_varargslist 'COLON' test_no_cond",
+            (t, params, e) => Lambda(params, e, spanning(t, e)),
+        ),
+    ],
+    # What a list comprehension goes through can be a few things with commas
+    # between them, but not only one with a comma after it:
+    "testlist_safe": [
+        ("test_no_cond", ident),
+        (
+            "test_no_cond 'COMMA' test_no_cond more(test_no_cond) opt_comma",
+            (e1, e2, es, comma) => makeTupleOrExpr([e1, e2, *es], comma),
+        ),
+    ],
+    "comp_op": operators({**commonComparisons, "NOTEQUALV2": NotEqualsV2}),
+    "mult_div_mod_op": operators(commonProducts),
+    "primary": [("atom many0(trailer)", addTrailer)],
+    "atom": [
+        *commonRules["atom"],
+        ("LONGINTEGER", t => LongInt(t.token_integer, t.token_literal, getSpan(t))),
+        (
+            "BACKQUOTE sepBy(test, COMMA) BACKQUOTE",
+            (t1, es, t2) => StringConversion(
+                makeTupleOrExpr(es, None), spanning(t1, t2)
+            ),
+        ),
+    ],
+    "list_contents": [("testlist", ident), ("test list_for", makeComprehension)],
+    "testlist_comp": [("testlist", ident), ("test comp_for", makeComprehension)],
+    "subscript": [
+        ("ELLIPSIS", t => SliceEllipsis(getSpan(t))),
+        ("test", e => SliceExpr(e, getSpan(e))),
+        ("slice", ident),
+    ],
+    "exprlist": [("sepBy(expr, COMMA) opt_comma", makeExprList)],
+    "dictorsetmaker": [
+        ("dict_mapping dict_rest", makeDictionary),
+        ("test set_rest", makeSet),
+    ],
+    "dict_rest": [
+        ("comp_for", ident),
+        ("more(dict_mapping) opt_comma", (xs, _) => xs),
+    ],
+    "set_rest": [
+        ("comp_for", ident),
+        ("more(test) opt_comma", (xs, _) => xs),
+    ],
+    "arglist": [("sepOptEndBy(argument, COMMA)", checkArguments$(?, False))],
+    "comp_for": [("for exprlist 'in' or_test opt(comp_iter)", _for)],
+    "list_for": [("for exprlist 'in' testlist_safe opt(list_iter)", _for)],
+    "list_iter": [
+        ("list_for", x => IterFor(x, getSpan(x))),
+        ("list_if", x => IterIf(x, getSpan(x))),
+    ],
+    "list_if": [
+        ("if test_no_cond opt(list_iter)", (t, e, x) => CompIf(e, x, spans(t, e, x))),
+    ],
+    "yieldarg": [("testlist", YieldExpr)],
+}
+
+
+@memoize()
+def _parser() -> Parser[T.Any] =
+    """The parser, which takes a moment to make, so only when it's needed."""
+    makeParser(_RULES)
+
+
+def _parse(
+    start: str,
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (T.Any; Token[])] =
+    parseWith(version2, _parser(), start, source, srcName)
+
+
+def parseModule(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Module[SrcSpan]; Token[])] =
+    """
+    parseModule :: String -> String -> Either ParseError (ModuleSpan, [Token])
+    -- a whole file, from its source and what it's called, with its comments
+    """
+    _parse("file_input", source, srcName)
+
+
+def parseStmt(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Statement[SrcSpan][]; Token[])] =
+    """
+    parseStmt :: String -> String -> Either ParseError ([StatementSpan], [Token])
+    -- a line of statements, or one with others in it
+    """
+    _parse("single_input", source, srcName)
+
+
+def parseExpr(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Expr[SrcSpan]; Token[])] =
+    """
+    parseExpr :: String -> String -> Either ParseError (ExprSpan, [Token])
+    """
+    _parse("eval_input", source, srcName)
+
+
+__all__ = ["parseExpr", "parseModule", "parseStmt"]

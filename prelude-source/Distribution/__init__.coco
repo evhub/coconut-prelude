@@ -1,0 +1,6 @@
+"""
+Distribution: what .cabal files say about Haskell's packages (the Cabal-syntax
+package). Distribution.PackageDescription has the types,
+Distribution.PackageDescription.Parsec reads files, and
+Distribution.PackageDescription.PrettyPrint writes them.
+"""

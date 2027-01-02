@@ -1,0 +1,55 @@
+"""
+Distribution.SPDX.LicenseListVersion: the versions of SPDX's list of licenses
+that the versions of the format of .cabal files use.
+"""
+
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV2_4,
+    CabalSpecV3_0,
+    CabalSpecV3_4,
+    CabalSpecV3_6,
+    CabalSpecV3_8,
+    CabalSpecV3_12,
+    CabalSpecV3_14,
+    CabalSpecV3_16,
+    CabalSpecV3_18,
+    CabalSpecVersion,
+)
+from prelude.base.deriving import Ord, deriving
+
+
+@deriving(Ord)
+data LicenseListVersion(major: int, minor: int):
+    """
+    data LicenseListVersion = LicenseListVersion_3_0 | LicenseListVersion_3_2 | ...
+        deriving (Eq, Ord, Show)
+    """
+
+
+#: from the newest: the first version of the format with each list
+_LISTS: (CabalSpecVersion; int)[] = [
+    (CabalSpecV3_18(), 28),
+    (CabalSpecV3_16(), 26),
+    (CabalSpecV3_14(), 25),
+    (CabalSpecV3_12(), 23),
+    (CabalSpecV3_8(), 16),
+    (CabalSpecV3_6(), 10),
+    (CabalSpecV3_4(), 9),
+    (CabalSpecV3_0(), 6),
+    (CabalSpecV2_4(), 2),
+]
+
+
+def cabalSpecVersionToSPDXListVersion(version: CabalSpecVersion) -> LicenseListVersion =
+    """
+    cabalSpecVersionToSPDXListVersion :: CabalSpecVersion -> LicenseListVersion
+    """
+    LicenseListVersion(
+        3, next((minor for since, minor in _LISTS if version >= since), 0)
+    )
+
+
+__all__ = [
+    "cabalSpecVersionToSPDXListVersion",
+    "LicenseListVersion",
+]

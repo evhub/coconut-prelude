@@ -1,0 +1,94 @@
+"""
+System.Posix.Env: environment variables. System.Environment has them too, for
+every system.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.System.Posix.Internal import system_call_
+
+
+def getEnv(name: str) -> IO[Maybe[str]] =
+    """
+    getEnv :: String -> IO (Maybe String)
+    """
+    IO(() => Just(_os.environ[name]) if name in _os.environ else nothing)
+
+
+def getEnvDefault(name: str, default: str) -> IO[str] =
+    """
+    getEnvDefault :: String -> String -> IO String
+    """
+    IO(() => _os.environ.get(name, default))
+
+
+#: getEnvironment :: IO [(String, String)]
+getEnvironment: IO[(str; str)[]] = IO(() => list(_os.environ.items()))
+
+#: getEnvironmentPrim :: IO [String]
+#: -- as "NAME=value"
+getEnvironmentPrim: IO[str[]] = getEnvironment.__fmap__(
+    pairs => [f"{name}={value}" for name, value in pairs]
+)
+
+
+def _replace_all(pairs: T.Any) -> None:
+    _os.environ.clear()  # NOQA (the process's environment)
+    _os.environ.update(pairs)  # NOQA (the process's environment)
+
+
+def setEnvironment(pairs: (str; str)$[]) -> IO[Unit] =
+    """
+    setEnvironment :: [(String, String)] -> IO ()
+    -- these are all that's there from now on
+    """
+    system_call_("setEnvironment", () => _replace_all(dict(pairs)))
+
+
+def unsetEnv(name: str) -> IO[Unit] =
+    """
+    unsetEnv :: String -> IO ()
+    """
+    system_call_("unsetEnv", () => _os.environ.pop(name, None))  # NOQA (the process's environment)
+
+
+def _set(name: str, value: str, overwrite: bool) -> None:
+    if overwrite or name not in _os.environ:
+        _os.environ[name] = value  # NOQA (the process's environment)
+
+
+def setEnv(name: str, value: str, overwrite: bool) -> IO[Unit] =
+    """
+    setEnv :: String -> String -> Bool -> IO ()
+    -- leaves a variable that's there as it is, unless overwrite is True
+    """
+    system_call_("setEnv", () => _set(name, value, overwrite))
+
+
+def putEnv(definition: str) -> IO[Unit] =
+    """
+    putEnv :: String -> IO ()
+    -- sets a variable, as "NAME=value"
+    """
+    (setEnv(name, value, True) if equals else unsetEnv(name)) where:
+        name, equals, value = definition.partition("=")
+
+
+#: clearEnv :: IO ()
+clearEnv: IO[Unit] = system_call_("clearEnv", () => _replace_all({}))
+
+
+__all__ = [
+    "clearEnv",
+    "getEnv",
+    "getEnvDefault",
+    "getEnvironment",
+    "getEnvironmentPrim",
+    "putEnv",
+    "setEnv",
+    "setEnvironment",
+    "unsetEnv",
+]

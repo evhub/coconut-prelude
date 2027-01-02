@@ -1,0 +1,67 @@
+"""
+Distribution.Types.UnqualComponentName: names of executables, test suites, and
+other parts of a package, without the package.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsecUnqualComponentName
+from prelude.Distribution.Pretty import showToken
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Text.PrettyPrint import Doc
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.show import show
+from prelude.base.types import error
+
+
+@deriving(Ord, Read)
+data UnqualComponentName(unUnqualComponentName: str):
+    """
+    newtype UnqualComponentName deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = showToken(self.unUnqualComponentName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[UnqualComponentName] =
+        parsecUnqualComponentName.__fmap__(UnqualComponentName)
+
+    def __mappend__(self, other: UnqualComponentName) -> UnqualComponentName =
+        UnqualComponentName(self.unUnqualComponentName + other.unUnqualComponentName)
+
+    @staticmethod
+    def __mempty__() -> UnqualComponentName = UnqualComponentName("")
+
+
+def packageNameToUnqualComponentName(name: PackageName) -> UnqualComponentName =
+    """
+    packageNameToUnqualComponentName :: PackageName -> UnqualComponentName
+    """
+    UnqualComponentName(name.unPackageName)
+
+
+def unqualComponentNameToPackageName(name: UnqualComponentName) -> PackageName =
+    """
+    unqualComponentNameToPackageName :: UnqualComponentName -> PackageName
+    """
+    PackageName(name.unUnqualComponentName)
+
+
+def combineNames[A](a: A, b: A, empty: A, kind: str) -> A =
+    """
+    combineNames :: (Monoid b, Eq b, Show b) => a -> a -> (a -> b) -> String -> b
+    -- the name that one of two parts of a component has, if they don't disagree
+    """
+    (
+        a
+        if b == empty or a == b
+        else b
+        if a == empty
+        else error(f"Ambiguous values for {kind} field: '{show(a)}' and '{show(b)}'")
+    )
+
+
+__all__ = [
+    "combineNames",
+    "packageNameToUnqualComponentName",
+    "UnqualComponentName",
+    "unqualComponentNameToPackageName",
+]

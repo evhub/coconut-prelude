@@ -1,0 +1,59 @@
+"""
+Distribution.Types.MungedPackageId: a library with its package's version,
+under a name that a package could have.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.LibraryName import LibraryName
+from prelude.Distribution.Types.MungedPackageName import (
+    MungedPackageName,
+    decodeCompatPackageName,
+    encodeCompatPackageName,
+)
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Distribution.Types.Version import Version
+from prelude.Text.PrettyPrint import Doc
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data MungedPackageId(mungedName: MungedPackageName, mungedVersion: Version):
+    """
+    data MungedPackageId = MungedPackageId
+        {mungedName :: MungedPackageName, mungedVersion :: Version}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc =
+        pretty(
+            PackageIdentifier(
+                encodeCompatPackageName(self.mungedName), self.mungedVersion
+            )
+        )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[MungedPackageId] =
+        parsec(PackageIdentifier).__fmap__(
+            package => MungedPackageId(
+                decodeCompatPackageName(package.pkgName), package.pkgVersion
+            )
+        )
+
+
+def computeCompatPackageId(
+    package: PackageIdentifier,
+    library: LibraryName,
+) -> MungedPackageId =
+    """
+    computeCompatPackageId :: PackageId -> LibraryName -> MungedPackageId
+    """
+    MungedPackageId(MungedPackageName(package.pkgName, library), package.pkgVersion)
+
+
+__all__ = [
+    "computeCompatPackageId",
+    "MungedPackageId",
+]

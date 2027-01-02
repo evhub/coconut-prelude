@@ -1,0 +1,105 @@
+"""
+Language.Python.Common.Pretty: turns syntax into text, with Text.PrettyPrint's
+documents, which this module has too.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Text import PrettyPrint as _PrettyPrint
+from prelude.Text.PrettyPrint import *  # NOQA (re-exported)
+from prelude.Text.PrettyPrint import (
+    Doc, double, empty, equals, comma, hsep, integer, parens, punctuate, render,
+    space, text, operator <+>,
+)
+from prelude.base.operators import operator <>
+
+
+class Pretty:
+    """
+    class Pretty a where
+        pretty :: a -> Doc
+    """
+
+    def __pretty__(self) -> Doc:
+        raise NotImplementedError(f"{type(self).__name__} doesn't define __pretty__")
+
+
+case def pretty:
+    """
+    pretty :: Pretty a => a -> Doc
+    -- nothing for Nothing, and the value of a Just
+    """
+    type(x: T.Any) -> Doc
+    case(x `defines` "__pretty__") = method(x, "__pretty__")()
+    case(Just(x)) = pretty(x)
+    case(Nothing()) = empty
+    case(x `isinstance` str) = text(x)
+    case(x `isinstance` bool) = text(str(x))
+    case(x `isinstance` int) = integer(x)
+    case(x `isinstance` float) = double(x)
+
+
+def prettyText(x: T.Any) -> str =
+    """
+    prettyText :: Pretty a => a -> String
+    """
+    render(pretty(x))
+
+
+def prettyPrefix(maxLen: int, x: T.Any) -> Doc =
+    """
+    prettyPrefix :: Pretty a => Int -> a -> Doc
+    -- only the start of it, if it's longer than that
+    """
+    text(full) if len(full) <= maxLen else text(full[:maxLen]) <+> text("...") where:
+        full = prettyText(x)
+
+
+def parensIf[A](test: A -> bool, x: A) -> Doc =
+    """
+    parensIf :: Pretty a => (a -> Bool) -> a -> Doc
+    """
+    parens(pretty(x)) if test(x) else pretty(x)
+
+
+case def perhaps:
+    """
+    perhaps :: Pretty a => Maybe a -> Doc -> Doc
+    -- the document, if there's something
+    """
+    type(x: Maybe[T.Any], doc: Doc) -> Doc
+    case(Nothing(), _) = empty
+    case(Just(_), doc) = doc
+
+
+def commaList(xs: T.Any$[]) -> Doc =
+    """
+    commaList :: Pretty a => [a] -> Doc
+    """
+    (
+        xs
+        |> map$(pretty)
+        |> punctuate$(comma)
+        |> hsep
+    )
+
+
+def equalsList(xs: T.Any$[]) -> Doc =
+    """
+    equalsList :: Pretty a => [a] -> Doc
+    """
+    (
+        xs
+        |> map$(pretty)
+        |> punctuate$(space <> equals)
+        |> hsep
+    )
+
+
+__all__ = [
+    "Pretty", "commaList", "equalsList", "parensIf", "perhaps", "pretty", "prettyPrefix",
+    "prettyText",
+]
+__all__.extend(_PrettyPrint.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,89 @@
+"""
+Distribution.Types.Benchmark: a benchmark of a package.
+"""
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.BenchmarkInterface import (
+    BenchmarkExeV10,
+    BenchmarkInterface,
+    BenchmarkUnsupported,
+)
+from prelude.Distribution.Types.BenchmarkType import (
+    BenchmarkType,
+    BenchmarkTypeExe,
+    BenchmarkTypeUnknown,
+)
+from prelude.Distribution.Types.BuildInfo import BuildInfo, emptyBuildInfo
+from prelude.Distribution.Types.UnqualComponentName import (
+    UnqualComponentName,
+    combineNames,
+)
+from prelude.Distribution.Types.Version import nullVersion
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+
+_UNNAMED = UnqualComponentName("")
+
+
+@deriving(Ord, Read)
+data Benchmark(
+    benchmarkName: UnqualComponentName = _UNNAMED,
+    benchmarkInterface: BenchmarkInterface = BenchmarkUnsupported(
+        BenchmarkTypeUnknown("", nullVersion)
+    ),
+    benchmarkBuildInfo: BuildInfo = emptyBuildInfo,
+):
+    """
+    data Benchmark = Benchmark
+        { benchmarkName :: UnqualComponentName
+        , benchmarkInterface :: BenchmarkInterface, benchmarkBuildInfo :: BuildInfo }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Benchmark) -> Benchmark =
+        Benchmark(
+            combineNames(self.benchmarkName, other.benchmarkName, _UNNAMED, "benchmark"),
+            mappend(self.benchmarkInterface, other.benchmarkInterface),
+            mappend(self.benchmarkBuildInfo, other.benchmarkBuildInfo),
+        )
+
+    @staticmethod
+    def __mempty__() -> Benchmark = Benchmark()
+
+
+#: emptyBenchmark :: Benchmark
+emptyBenchmark = Benchmark()
+
+
+def benchmarkType(benchmark: Benchmark) -> BenchmarkType =
+    """
+    benchmarkType :: Benchmark -> BenchmarkType
+    """
+    match benchmark.benchmarkInterface:
+        case BenchmarkExeV10(version, _) = BenchmarkTypeExe(version)
+        case BenchmarkUnsupported(kind) = kind
+
+
+def benchmarkModules(benchmark: Benchmark) -> ModuleName[] =
+    """
+    benchmarkModules :: Benchmark -> [ModuleName]
+    """
+    benchmark.benchmarkBuildInfo.otherModules
+
+
+def benchmarkModulesAutogen(benchmark: Benchmark) -> ModuleName[] =
+    """
+    benchmarkModulesAutogen :: Benchmark -> [ModuleName]
+    """
+    benchmark.benchmarkBuildInfo.autogenModules
+
+
+__all__ = [
+    "Benchmark",
+    "benchmarkModules",
+    "benchmarkModulesAutogen",
+    "benchmarkType",
+    "emptyBenchmark",
+]

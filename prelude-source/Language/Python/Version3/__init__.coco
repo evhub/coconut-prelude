@@ -1,0 +1,9 @@
+"""
+Language.Python.Version3: a parser and lexer of Python 3. What they give is in
+Language.Python.Common.
+"""
+
+from prelude.Language.Python.Version3.Lexer import lex, lexOneToken
+from prelude.Language.Python.Version3.Parser import parseExpr, parseModule, parseStmt
+
+__all__ = ["lex", "lexOneToken", "parseExpr", "parseModule", "parseStmt"]

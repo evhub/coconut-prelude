@@ -1,0 +1,566 @@
+"""
+Language.JavaScript.Parser.Token: JavaScript's tokens. Each has its place, and
+the space and comments before it.
+"""
+
+from prelude.Language.JavaScript.Parser.SrcLocation import TokenPosn
+
+
+union CommentAnnotation:
+    """What's before a token."""
+    data CommentA(position: TokenPosn, text: str)
+    data WhiteSpace(position: TokenPosn, text: str)
+    data NoComment
+
+
+union Token:
+    """Tokens, with their text if they don't always have the same."""
+
+    data CommentToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data WsToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data IdentifierToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data DecimalToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data HexIntegerToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data OctalToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data StringToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data RegExToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data AsyncToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data AwaitToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data BreakToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data CaseToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data CatchToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ClassToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ConstToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data LetToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ContinueToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data DebuggerToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data DefaultToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data DeleteToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data DoToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ElseToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data EnumToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ExtendsToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data FalseToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data FinallyToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ForToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data FunctionToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data FromToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data IfToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data InToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data InstanceofToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data NewToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data NullToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data OfToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ReturnToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data StaticToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data SuperToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data SwitchToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ThisToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ThrowToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TrueToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TryToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TypeofToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data VarToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data VoidToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data WhileToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data YieldToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ImportToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data WithToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data ExportToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data FutureToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data GetToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data SetToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data AutoSemiToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data SemiColonToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data CommaToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data HookToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data ColonToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data OrToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data AndToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data BitwiseOrToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data BitwiseXorToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data BitwiseAndToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data StrictEqToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data EqToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data TimesAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data DivideAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data ModAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data PlusAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data MinusAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LshAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data RshAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data UrshAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data AndAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data XorAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data OrAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data SimpleAssignToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data StrictNeToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data NeToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LshToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LeToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LtToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data UrshToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data RshToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data GeToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data GtToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data IncrementToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data DecrementToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data PlusToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data MinusToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data MulToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data DivToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data ModToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data NotToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data BitwiseNotToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data ArrowToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data SpreadToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data DotToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LeftBracketToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data RightBracketToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LeftCurlyToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data RightCurlyToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data LeftParenToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data RightParenToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data CondcommentEndToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+
+    data NoSubstitutionTemplateToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TemplateHeadToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TemplateMiddleToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TemplateTailToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data AsToken(
+        tokenSpan: TokenPosn,
+        tokenLiteral: str,
+        tokenComment: CommentAnnotation[],
+    )
+
+    data TailToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+    data EOFToken(tokenSpan: TokenPosn, tokenComment: CommentAnnotation[])
+
+    with:
+        __record_syntax__ = True
+
+
+def debugTokenString(token: Token) -> str =
+    """
+    debugTokenString :: Token -> String
+    -- what kind of token it is
+    """
+    type(token).__name__
+
+
+__all__ = [
+    "AndAssignToken",
+    "AndToken",
+    "ArrowToken",
+    "AsToken",
+    "AsyncToken",
+    "AutoSemiToken",
+    "AwaitToken",
+    "BitwiseAndToken",
+    "BitwiseNotToken",
+    "BitwiseOrToken",
+    "BitwiseXorToken",
+    "BreakToken",
+    "CaseToken",
+    "CatchToken",
+    "ClassToken",
+    "ColonToken",
+    "CommaToken",
+    "CommentA",
+    "CommentAnnotation",
+    "CommentToken",
+    "CondcommentEndToken",
+    "ConstToken",
+    "ContinueToken",
+    "DebuggerToken",
+    "debugTokenString",
+    "DecimalToken",
+    "DecrementToken",
+    "DefaultToken",
+    "DeleteToken",
+    "DivideAssignToken",
+    "DivToken",
+    "DoToken",
+    "DotToken",
+    "ElseToken",
+    "EnumToken",
+    "EOFToken",
+    "EqToken",
+    "ExportToken",
+    "ExtendsToken",
+    "FalseToken",
+    "FinallyToken",
+    "ForToken",
+    "FromToken",
+    "FunctionToken",
+    "FutureToken",
+    "GeToken",
+    "GetToken",
+    "GtToken",
+    "HexIntegerToken",
+    "HookToken",
+    "IdentifierToken",
+    "IfToken",
+    "ImportToken",
+    "IncrementToken",
+    "InstanceofToken",
+    "InToken",
+    "LeftBracketToken",
+    "LeftCurlyToken",
+    "LeftParenToken",
+    "LeToken",
+    "LetToken",
+    "LshAssignToken",
+    "LshToken",
+    "LtToken",
+    "MinusAssignToken",
+    "MinusToken",
+    "ModAssignToken",
+    "ModToken",
+    "MulToken",
+    "NeToken",
+    "NewToken",
+    "NoComment",
+    "NoSubstitutionTemplateToken",
+    "NotToken",
+    "NullToken",
+    "OctalToken",
+    "OfToken",
+    "OrAssignToken",
+    "OrToken",
+    "PlusAssignToken",
+    "PlusToken",
+    "RegExToken",
+    "ReturnToken",
+    "RightBracketToken",
+    "RightCurlyToken",
+    "RightParenToken",
+    "RshAssignToken",
+    "RshToken",
+    "SemiColonToken",
+    "SetToken",
+    "SimpleAssignToken",
+    "SpreadToken",
+    "StaticToken",
+    "StrictEqToken",
+    "StrictNeToken",
+    "StringToken",
+    "SuperToken",
+    "SwitchToken",
+    "TailToken",
+    "TemplateHeadToken",
+    "TemplateMiddleToken",
+    "TemplateTailToken",
+    "ThisToken",
+    "ThrowToken",
+    "TimesAssignToken",
+    "Token",
+    "TrueToken",
+    "TryToken",
+    "TypeofToken",
+    "UrshAssignToken",
+    "UrshToken",
+    "VarToken",
+    "VoidToken",
+    "WhileToken",
+    "WhiteSpace",
+    "WithToken",
+    "WsToken",
+    "XorAssignToken",
+    "YieldToken",
+]

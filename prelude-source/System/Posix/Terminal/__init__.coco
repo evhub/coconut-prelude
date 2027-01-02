@@ -1,0 +1,720 @@
+"""
+System.Posix.Terminal: terminals' settings, and pairs of them that programs
+can talk through (pseudoterminals).
+    from prelude.System.Posix.Terminal import EnableEcho, Immediately
+    from prelude.System.Posix.Terminal import getTerminalAttributes, setTerminalAttributes, withoutMode
+    getTerminalAttributes(0) `bind` (
+        attributes => setTerminalAttributes(
+            0, attributes `withoutMode` EnableEcho(), Immediately()
+        )
+    )
+"""
+
+import ctypes as _ctypes
+import os as _os
+import sys as _sys
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, error, nothing
+from prelude.System.Posix.Internal import (
+    _unsupported,
+    system_call,
+    system_call_,
+    termios,
+)
+
+
+# Settings:
+
+
+data TerminalAttributes(
+    iflag: int,
+    oflag: int,
+    cflag: int,
+    lflag: int,
+    ispeed: int,
+    ospeed: int,
+    cc: int[],
+):
+    """
+    data TerminalAttributes
+    -- C's struct termios, which the functions below look into and change
+    """
+
+
+def _attributes(fd: int) -> TerminalAttributes = (
+    TerminalAttributes(
+        iflag,
+        oflag,
+        cflag,
+        lflag,
+        ispeed,
+        ospeed,
+        tuple(c if c `isinstance` int else ord(c) for c in cc),
+    )
+) where:
+    iflag, oflag, cflag, lflag, ispeed, ospeed, cc = termios.tcgetattr(fd)
+
+
+def getTerminalAttributes(fd: int) -> IO[TerminalAttributes] =
+    """
+    getTerminalAttributes :: Fd -> IO TerminalAttributes
+    """
+    _terminal_call("getTerminalAttributes", () => _attributes(fd))
+
+
+def _as_ioerror(func: () -> T.Any) -> T.Any:
+    """Calls one of termios' functions, whose errors aren't OSErrors."""
+    try:
+        return func()
+    except BaseException as e:
+        if termios is not None and e `isinstance` termios.error:
+            raise OSError(*e.args) from e
+        raise
+
+
+def _terminal_call(location: str, func: () -> T.Any) -> IO[T.Any] =
+    system_call(location, () => _as_ioerror(func))
+
+
+def _terminal_call_(location: str, func: () -> T.Any) -> IO[Unit] =
+    system_call_(location, () => _as_ioerror(func))
+
+
+union TerminalState:
+    """
+    data TerminalState = Immediately | WhenDrained | WhenFlushed
+    -- when settings change: now, when all output is written, or then, and
+    --  without the input that hasn't been read yet
+    """
+    data Immediately()
+    data WhenDrained()
+    data WhenFlushed()
+
+
+case def _when:
+    type(state: TerminalState) -> int
+    case(Immediately()) = termios.TCSANOW
+    case(WhenDrained()) = termios.TCSADRAIN
+    case(WhenFlushed()) = termios.TCSAFLUSH
+
+
+def setTerminalAttributes(
+    fd: int,
+    attributes: TerminalAttributes,
+    state: TerminalState,
+) -> IO[Unit] =
+    """
+    setTerminalAttributes :: Fd -> TerminalAttributes -> TerminalState -> IO ()
+    """
+    _terminal_call_(
+        "setTerminalAttributes",
+        () => termios.tcsetattr(
+            fd, _when(state), [*tuple(attributes)[:6], list(attributes.cc)]
+        ),
+    )
+
+
+union TerminalMode:
+    """
+    data TerminalMode = InterruptOnBreak | MapCRtoLF | IgnoreBreak | ...
+    """
+    data InterruptOnBreak()
+    data MapCRtoLF()
+    data IgnoreBreak()
+    data IgnoreCR()
+    data IgnoreParityErrors()
+    data MapLFtoCR()
+    data CheckParity()
+    data StripHighBit()
+    data RestartOnAny()
+    data StartStopInput()
+    data StartStopOutput()
+    data MarkParityErrors()
+    data ProcessOutput()
+    data MapLFtoCRLF()
+    data OutputMapCRtoLF()
+    data NoCRAtColumnZero()
+    data ReturnMeansLF()
+    data TabDelayMask0()
+    data TabDelayMask3()
+    data LocalMode()
+    data ReadEnable()
+    data TwoStopBits()
+    data HangupOnClose()
+    data EnableParity()
+    data OddParity()
+    data EnableEcho()
+    data EchoErase()
+    data EchoKill()
+    data EchoLF()
+    data ProcessInput()
+    data ExtendedFunctions()
+    data KeyboardInterrupts()
+    data NoFlushOnInterrupt()
+    data BackgroundWriteInterrupt()
+
+
+case def _flag:
+    """Which of the attributes a mode is in, and what C calls it."""
+    type(mode: TerminalMode) -> (str; str)
+    case(InterruptOnBreak()) = ("iflag", "BRKINT")
+    case(MapCRtoLF()) = ("iflag", "ICRNL")
+    case(IgnoreBreak()) = ("iflag", "IGNBRK")
+    case(IgnoreCR()) = ("iflag", "IGNCR")
+    case(IgnoreParityErrors()) = ("iflag", "IGNPAR")
+    case(MapLFtoCR()) = ("iflag", "INLCR")
+    case(CheckParity()) = ("iflag", "INPCK")
+    case(StripHighBit()) = ("iflag", "ISTRIP")
+    case(RestartOnAny()) = ("iflag", "IXANY")
+    case(StartStopInput()) = ("iflag", "IXOFF")
+    case(StartStopOutput()) = ("iflag", "IXON")
+    case(MarkParityErrors()) = ("iflag", "PARMRK")
+    case(ProcessOutput()) = ("oflag", "OPOST")
+    case(MapLFtoCRLF()) = ("oflag", "ONLCR")
+    case(OutputMapCRtoLF()) = ("oflag", "OCRNL")
+    case(NoCRAtColumnZero()) = ("oflag", "ONOCR")
+    case(ReturnMeansLF()) = ("oflag", "ONLRET")
+    case(TabDelayMask0()) = ("oflag", "TAB0")
+    case(TabDelayMask3()) = ("oflag", "TAB3")
+    case(LocalMode()) = ("cflag", "CLOCAL")
+    case(ReadEnable()) = ("cflag", "CREAD")
+    case(TwoStopBits()) = ("cflag", "CSTOPB")
+    case(HangupOnClose()) = ("cflag", "HUPCL")
+    case(EnableParity()) = ("cflag", "PARENB")
+    case(OddParity()) = ("cflag", "PARODD")
+    case(EnableEcho()) = ("lflag", "ECHO")
+    case(EchoErase()) = ("lflag", "ECHOE")
+    case(EchoKill()) = ("lflag", "ECHOK")
+    case(EchoLF()) = ("lflag", "ECHONL")
+    case(ProcessInput()) = ("lflag", "ICANON")
+    case(ExtendedFunctions()) = ("lflag", "IEXTEN")
+    case(KeyboardInterrupts()) = ("lflag", "ISIG")
+    case(NoFlushOnInterrupt()) = ("lflag", "NOFLSH")
+    case(BackgroundWriteInterrupt()) = ("lflag", "TOSTOP")
+
+
+def _bits(name: str) -> int =
+    """A flag, or 0 where there isn't one."""
+    getattr(termios, name, 0)
+
+
+def withMode(attributes: TerminalAttributes, mode: TerminalMode) -> TerminalAttributes =
+    """
+    withMode :: TerminalAttributes -> TerminalMode -> TerminalAttributes
+    """
+    (attributes._replace(**{field: getattr(attributes, field) | _bits(name)})) where:
+        field, name = _flag(mode)
+
+
+def withoutMode(
+    attributes: TerminalAttributes,
+    mode: TerminalMode,
+) -> TerminalAttributes =
+    """
+    withoutMode :: TerminalAttributes -> TerminalMode -> TerminalAttributes
+    """
+    (attributes._replace(**{field: getattr(attributes, field) & ~_bits(name)})) where:
+        field, name = _flag(mode)
+
+
+def terminalMode(mode: TerminalMode, attributes: TerminalAttributes) -> bool =
+    """
+    terminalMode :: TerminalMode -> TerminalAttributes -> Bool
+    """
+    (getattr(attributes, field) & _bits(name) != 0) where:
+        field, name = _flag(mode)
+
+
+case def _size_flag:
+    type(bits: int) -> int
+    case(5) = termios.CS5
+    case(6) = termios.CS6
+    case(7) = termios.CS7
+    case(8) = termios.CS8
+    case(_) = error("withBits: bits must be from 5 to 8")
+
+
+def bitsPerByte(attributes: TerminalAttributes) -> int =
+    """
+    bitsPerByte :: TerminalAttributes -> Int
+    """
+    [
+        bits
+        for bits in (5, 6, 7, 8)
+        if attributes.cflag & termios.CSIZE == _size_flag(bits)
+    ][0]
+
+
+def withBits(attributes: TerminalAttributes, bits: int) -> TerminalAttributes =
+    """
+    withBits :: TerminalAttributes -> Int -> TerminalAttributes
+    -- from 5 to 8
+    """
+    attributes._replace(cflag=attributes.cflag & ~termios.CSIZE | _size_flag(bits))
+
+
+# Characters that do something:
+
+
+@deriving(Ord, Read)
+union ControlCharacter:
+    """
+    data ControlCharacter = EndOfFile | EndOfLine | Erase | Interrupt | Kill | Quit
+                          | Start | Stop | Suspend
+    """
+    data EndOfFile()
+    data EndOfLine()
+    data Erase()
+    data Interrupt()
+    data Kill()
+    data Quit()
+    data Start()
+    data Stop()
+    data Suspend()
+
+
+case def _position:
+    """Where a control character is among the attributes'."""
+    type(character: ControlCharacter) -> int
+    case(EndOfFile()) = termios.VEOF
+    case(EndOfLine()) = termios.VEOL
+    case(Erase()) = termios.VERASE
+    case(Interrupt()) = termios.VINTR
+    case(Kill()) = termios.VKILL
+    case(Quit()) = termios.VQUIT
+    case(Start()) = termios.VSTART
+    case(Stop()) = termios.VSTOP
+    case(Suspend()) = termios.VSUSP
+
+
+#: what's there instead of a character that's turned off
+_DISABLED = 0 if _sys.platform.startswith("linux") else 0xFF
+
+
+def _with_cc(attributes: TerminalAttributes, i: int, value: int) -> TerminalAttributes =
+    attributes._replace(cc=(*attributes.cc[:i], value, *attributes.cc[i + 1 :]))
+
+
+def controlChar(
+    attributes: TerminalAttributes,
+    character: ControlCharacter,
+) -> Maybe[str] =
+    """
+    controlChar :: TerminalAttributes -> ControlCharacter -> Maybe Char
+    -- what does it, if anything
+    """
+    (nothing if value == _DISABLED else Just(chr(value))) where:
+        value = attributes.cc[_position(character)]
+
+
+def withCC(
+    attributes: TerminalAttributes,
+    pair: (ControlCharacter; str),
+) -> TerminalAttributes =
+    """
+    withCC :: TerminalAttributes -> (ControlCharacter, Char) -> TerminalAttributes
+    """
+    _with_cc(attributes, _position(pair[0]), ord(pair[1]))
+
+
+def withoutCC(
+    attributes: TerminalAttributes,
+    character: ControlCharacter,
+) -> TerminalAttributes =
+    """
+    withoutCC :: TerminalAttributes -> ControlCharacter -> TerminalAttributes
+    """
+    _with_cc(attributes, _position(character), _DISABLED)
+
+
+def inputTime(attributes: TerminalAttributes) -> int =
+    """
+    inputTime :: TerminalAttributes -> Int
+    -- how long reading waits without ProcessInput, in tenths of a second
+    """
+    attributes.cc[termios.VTIME]
+
+
+def withTime(attributes: TerminalAttributes, time: int) -> TerminalAttributes =
+    """
+    withTime :: TerminalAttributes -> Int -> TerminalAttributes
+    """
+    _with_cc(attributes, termios.VTIME, time)
+
+
+def minInput(attributes: TerminalAttributes) -> int =
+    """
+    minInput :: TerminalAttributes -> Int
+    -- how many characters reading waits for, without ProcessInput
+    """
+    attributes.cc[termios.VMIN]
+
+
+def withMinInput(attributes: TerminalAttributes, size: int) -> TerminalAttributes =
+    """
+    withMinInput :: TerminalAttributes -> Int -> TerminalAttributes
+    """
+    _with_cc(attributes, termios.VMIN, size)
+
+
+# Speeds:
+
+
+@deriving(Ord, Read)
+data BaudRate(speed: int):
+    """
+    newtype BaudRate = BaudRate CSpeed
+    -- the system's number for a speed
+    """
+
+
+def _rate(name: str) -> BaudRate =
+    """A speed, which is -1 where there isn't one."""
+    BaudRate(getattr(termios, name, -1))
+
+
+B0: BaudRate = _rate("B0")
+B50: BaudRate = _rate("B50")
+B75: BaudRate = _rate("B75")
+B110: BaudRate = _rate("B110")
+B134: BaudRate = _rate("B134")
+B150: BaudRate = _rate("B150")
+B200: BaudRate = _rate("B200")
+B300: BaudRate = _rate("B300")
+B600: BaudRate = _rate("B600")
+B1200: BaudRate = _rate("B1200")
+B1800: BaudRate = _rate("B1800")
+B2400: BaudRate = _rate("B2400")
+B4800: BaudRate = _rate("B4800")
+B9600: BaudRate = _rate("B9600")
+B19200: BaudRate = _rate("B19200")
+B38400: BaudRate = _rate("B38400")
+B7200: BaudRate = _rate("B7200")
+B14400: BaudRate = _rate("B14400")
+B28800: BaudRate = _rate("B28800")
+B57600: BaudRate = _rate("B57600")
+B76800: BaudRate = _rate("B76800")
+B115200: BaudRate = _rate("B115200")
+B230400: BaudRate = _rate("B230400")
+B460800: BaudRate = _rate("B460800")
+B500000: BaudRate = _rate("B500000")
+B576000: BaudRate = _rate("B576000")
+B921600: BaudRate = _rate("B921600")
+B1000000: BaudRate = _rate("B1000000")
+B1152000: BaudRate = _rate("B1152000")
+B1500000: BaudRate = _rate("B1500000")
+B2000000: BaudRate = _rate("B2000000")
+B2500000: BaudRate = _rate("B2500000")
+B3000000: BaudRate = _rate("B3000000")
+B3500000: BaudRate = _rate("B3500000")
+B4000000: BaudRate = _rate("B4000000")
+
+
+def inputSpeed(attributes: TerminalAttributes) -> BaudRate =
+    """
+    inputSpeed :: TerminalAttributes -> BaudRate
+    """
+    BaudRate(attributes.ispeed)
+
+
+def withInputSpeed(
+    attributes: TerminalAttributes,
+    rate: BaudRate,
+) -> TerminalAttributes =
+    """
+    withInputSpeed :: TerminalAttributes -> BaudRate -> TerminalAttributes
+    -- Linux has only one speed for both, which is then the output's
+    """
+    attributes._replace(ispeed=rate.speed)
+
+
+def outputSpeed(attributes: TerminalAttributes) -> BaudRate =
+    """
+    outputSpeed :: TerminalAttributes -> BaudRate
+    """
+    BaudRate(attributes.ospeed)
+
+
+def withOutputSpeed(
+    attributes: TerminalAttributes,
+    rate: BaudRate,
+) -> TerminalAttributes =
+    """
+    withOutputSpeed :: TerminalAttributes -> BaudRate -> TerminalAttributes
+    """
+    attributes._replace(ospeed=rate.speed)
+
+
+# Doing something with the line:
+
+
+def sendBreak(fd: int, duration: int) -> IO[Unit] =
+    """
+    sendBreak :: Fd -> Int -> IO ()
+    """
+    _terminal_call_("sendBreak", () => termios.tcsendbreak(fd, duration))
+
+
+def drainOutput(fd: int) -> IO[Unit] =
+    """
+    drainOutput :: Fd -> IO ()
+    -- waits until everything is written
+    """
+    _terminal_call_("drainOutput", () => termios.tcdrain(fd))
+
+
+union QueueSelector:
+    """
+    data QueueSelector = InputQueue | OutputQueue | BothQueues
+    """
+    data InputQueue()
+    data OutputQueue()
+    data BothQueues()
+
+
+case def _queue:
+    type(selector: QueueSelector) -> int
+    case(InputQueue()) = termios.TCIFLUSH
+    case(OutputQueue()) = termios.TCOFLUSH
+    case(BothQueues()) = termios.TCIOFLUSH
+
+
+def discardData(fd: int, selector: QueueSelector) -> IO[Unit] =
+    """
+    discardData :: Fd -> QueueSelector -> IO ()
+    -- throws away what hasn't been read, or what hasn't been sent
+    """
+    _terminal_call_("discardData", () => termios.tcflush(fd, _queue(selector)))
+
+
+union FlowAction:
+    """
+    data FlowAction = SuspendOutput | RestartOutput | TransmitStop | TransmitStart
+    """
+    data SuspendOutput()
+    data RestartOutput()
+    data TransmitStop()
+    data TransmitStart()
+
+
+case def _flow:
+    type(action: FlowAction) -> int
+    case(SuspendOutput()) = termios.TCOOFF
+    case(RestartOutput()) = termios.TCOON
+    case(TransmitStop()) = termios.TCIOFF
+    case(TransmitStart()) = termios.TCION
+
+
+def controlFlow(fd: int, action: FlowAction) -> IO[Unit] =
+    """
+    controlFlow :: Fd -> FlowAction -> IO ()
+    """
+    _terminal_call_("controlFlow", () => termios.tcflow(fd, _flow(action)))
+
+
+# Which terminal it is, and whose:
+
+
+def getTerminalProcessGroupID(fd: int) -> IO[int] =
+    """
+    getTerminalProcessGroupID :: Fd -> IO ProcessGroupID
+    -- the group in the foreground
+    """
+    system_call("getTerminalProcessGroupID", () => _os.tcgetpgrp(fd))
+
+
+def setTerminalProcessGroupID(fd: int, pgid: int) -> IO[Unit] =
+    """
+    setTerminalProcessGroupID :: Fd -> ProcessGroupID -> IO ()
+    """
+    system_call_("setTerminalProcessGroupID", () => _os.tcsetpgrp(fd, pgid))
+
+
+def queryTerminal(fd: int) -> IO[bool] =
+    """
+    queryTerminal :: Fd -> IO Bool
+    -- whether it's a terminal
+    """
+    system_call("queryTerminal", () => _os.isatty(fd))
+
+
+def getTerminalName(fd: int) -> IO[str] =
+    """
+    getTerminalName :: Fd -> IO FilePath
+    """
+    system_call("getTerminalName", () => _os.ttyname(fd))
+
+
+#: getControllingTerminalName :: IO FilePath
+getControllingTerminalName: IO[str] = system_call(
+    "getControllingTerminalName", () => _os.ctermid()
+)
+
+
+def _slave_name(fd: int) -> str:
+    ptsname: T.Any = _ctypes.CDLL(None, use_errno=True).ptsname  # (Python's own is new in 3.13)
+    ptsname.restype = _ctypes.c_char_p  # NOQA (saying what it returns)
+    name = ptsname(fd)
+    if name is None:
+        code = _ctypes.get_errno()
+        raise OSError(code, _os.strerror(code))
+    return _os.fsdecode(name)
+
+
+def getSlaveTerminalName(fd: int) -> IO[str] =
+    """
+    getSlaveTerminalName :: Fd -> IO FilePath
+    -- the other end of a pseudoterminal
+    """
+    system_call("getSlaveTerminalName", () => _slave_name(fd))
+
+
+#: openPseudoTerminal :: IO (Fd, Fd)
+#: -- the one that controls it, and the one that's a terminal to programs
+openPseudoTerminal: IO[(int; int)] = system_call(
+    "openPseudoTerminal", () => _os.openpty()
+)
+
+
+def _push(name: str) -> T.Any:
+    raise _unsupported(name)
+
+
+def pushModule(_fd: int, _name: str) -> IO[Unit] =
+    """
+    pushModule :: Fd -> String -> IO ()
+    -- only Solaris has modules, so this always raises an IOError
+    """
+    IO(() => _push("pushModule"))
+
+
+__all__ = [
+    "B0",
+    "B1000000",
+    "B110",
+    "B115200",
+    "B1152000",
+    "B1200",
+    "B134",
+    "B14400",
+    "B150",
+    "B1500000",
+    "B1800",
+    "B19200",
+    "B200",
+    "B2000000",
+    "B230400",
+    "B2400",
+    "B2500000",
+    "B28800",
+    "B300",
+    "B3000000",
+    "B3500000",
+    "B38400",
+    "B4000000",
+    "B460800",
+    "B4800",
+    "B50",
+    "B500000",
+    "B57600",
+    "B576000",
+    "B600",
+    "B7200",
+    "B75",
+    "B76800",
+    "B921600",
+    "B9600",
+    "BackgroundWriteInterrupt",
+    "BaudRate",
+    "bitsPerByte",
+    "BothQueues",
+    "CheckParity",
+    "controlChar",
+    "ControlCharacter",
+    "controlFlow",
+    "discardData",
+    "drainOutput",
+    "EchoErase",
+    "EchoKill",
+    "EchoLF",
+    "EnableEcho",
+    "EnableParity",
+    "EndOfFile",
+    "EndOfLine",
+    "Erase",
+    "ExtendedFunctions",
+    "FlowAction",
+    "getControllingTerminalName",
+    "getSlaveTerminalName",
+    "getTerminalAttributes",
+    "getTerminalName",
+    "getTerminalProcessGroupID",
+    "HangupOnClose",
+    "IgnoreBreak",
+    "IgnoreCR",
+    "IgnoreParityErrors",
+    "Immediately",
+    "InputQueue",
+    "inputSpeed",
+    "inputTime",
+    "Interrupt",
+    "InterruptOnBreak",
+    "KeyboardInterrupts",
+    "Kill",
+    "LocalMode",
+    "MapCRtoLF",
+    "MapLFtoCR",
+    "MapLFtoCRLF",
+    "MarkParityErrors",
+    "minInput",
+    "NoCRAtColumnZero",
+    "NoFlushOnInterrupt",
+    "OddParity",
+    "openPseudoTerminal",
+    "OutputMapCRtoLF",
+    "OutputQueue",
+    "outputSpeed",
+    "ProcessInput",
+    "ProcessOutput",
+    "pushModule",
+    "queryTerminal",
+    "QueueSelector",
+    "Quit",
+    "ReadEnable",
+    "RestartOnAny",
+    "RestartOutput",
+    "ReturnMeansLF",
+    "sendBreak",
+    "setTerminalAttributes",
+    "setTerminalProcessGroupID",
+    "Start",
+    "StartStopInput",
+    "StartStopOutput",
+    "Stop",
+    "StripHighBit",
+    "Suspend",
+    "SuspendOutput",
+    "TabDelayMask0",
+    "TabDelayMask3",
+    "TerminalAttributes",
+    "terminalMode",
+    "TerminalMode",
+    "TerminalState",
+    "TransmitStart",
+    "TransmitStop",
+    "TwoStopBits",
+    "WhenDrained",
+    "WhenFlushed",
+    "withBits",
+    "withCC",
+    "withInputSpeed",
+    "withMinInput",
+    "withMode",
+    "withoutCC",
+    "withoutMode",
+    "withOutputSpeed",
+    "withTime",
+]

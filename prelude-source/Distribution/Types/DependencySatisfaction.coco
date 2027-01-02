@@ -1,0 +1,21 @@
+"""
+Distribution.Types.DependencySatisfaction: whether a dependency is there.
+"""
+
+from prelude.Distribution.Types.MissingDependencyReason import MissingDependencyReason
+
+
+union DependencySatisfaction:
+    """
+    data DependencySatisfaction = Satisfied | Unsatisfied MissingDependencyReason
+    """
+
+    data Satisfied
+    data Unsatisfied(reason: MissingDependencyReason)
+
+
+__all__ = [
+    "DependencySatisfaction",
+    "Satisfied",
+    "Unsatisfied",
+]

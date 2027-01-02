@@ -1,0 +1,61 @@
+"""
+Distribution.Types.TestType: how a test suite is run.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsecStandard
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.Version import Version, mkVersion
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <>
+
+
+@deriving(Ord, Read)
+union TestType:
+    """
+    data TestType = TestTypeExe Version | TestTypeLib Version
+        | TestTypeUnknown String Version
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data TestTypeExe(version: Version)  # exitcode-stdio-x.y
+    data TestTypeLib(version: Version)  # detailed-x.y
+    data TestTypeUnknown(name: str, version: Version)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(TestTypeExe(version)) = text("exitcode-stdio-") <> pretty(version)
+            case(TestTypeLib(version)) = text("detailed-") <> pretty(version)
+            case(TestTypeUnknown(name, version)) = text(f"{name}-") <> pretty(version)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[TestType] = parsecStandard(Version, _named)
+
+
+case def _named:
+    type(version: Version, name: str) -> TestType
+    case(version, "exitcode-stdio") = TestTypeExe(version)
+    case(version, "detailed") = TestTypeLib(version)
+    case(version, name) = TestTypeUnknown(name, version)
+
+
+#: testTypeExe :: TestType
+testTypeExe: TestType = TestTypeExe(mkVersion([1, 0]))
+
+#: testTypeLib :: TestType
+testTypeLib: TestType = TestTypeLib(mkVersion([0, 9]))
+
+#: knownTestTypes :: [TestType]
+knownTestTypes: TestType[] = [testTypeExe, testTypeLib]
+
+
+__all__ = [
+    "knownTestTypes",
+    "TestType",
+    "TestTypeExe",
+    "testTypeExe",
+    "TestTypeLib",
+    "testTypeLib",
+    "TestTypeUnknown",
+]

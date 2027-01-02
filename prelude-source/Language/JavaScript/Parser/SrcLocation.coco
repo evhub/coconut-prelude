@@ -1,0 +1,43 @@
+"""
+Language.JavaScript.Parser.SrcLocation: where something is in a source.
+"""
+
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data TokenPn(offset: int, line: int, column: int):
+    """
+    A place in a source: how many characters there are before it, and its line
+    and column, which both start at 1.
+    """
+
+
+#: A place that's nowhere.
+tokenPosnEmpty: TokenPosn = TokenPn(0, 0, 0)
+
+type TokenPosn = TokenPn
+
+
+def moved(place: (int; int), text: str) -> (int; int) =
+    """-- the line and column after some text that starts at one"""
+    (
+        line + text.count("\n"),
+        _after_tabs(column if "\n" not in text else 1, text.rpartition("\n")[2]),
+    ) where:
+        line, column = place
+
+
+def _after_tabs(column: int, text: str) -> int =
+    """The column after text in one line, where tabs go to the next multiple of 8."""
+    column + len(text) if "\t" not in text else reduce(
+        (at, c) => (at + 7) // 8 * 8 + 1 if c == "\t" else at + 1, text, column
+    )
+
+
+__all__ = [
+    "moved",
+    "TokenPn",
+    "TokenPosn",
+    "tokenPosnEmpty",
+]

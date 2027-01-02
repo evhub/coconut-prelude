@@ -1,0 +1,30 @@
+"""
+Distribution.Types.ConfVar: what the conditions in .cabal files can be about.
+"""
+
+from prelude.Distribution.Compiler import CompilerFlavor
+from prelude.Distribution.System import Arch, OS
+from prelude.Distribution.Types.Flag import FlagName
+from prelude.Distribution.Types.VersionRange import VersionRange
+
+
+union ConfVar:
+    """
+    data ConfVar = OS OS | Arch Arch | PackageFlag FlagName
+        | Impl CompilerFlavor VersionRange
+        deriving (Eq, Show)
+    """
+
+    data OS_(system: OS)
+    data Arch_(arch: Arch)
+    data PackageFlag_(flag: FlagName)
+    data Impl(compiler: CompilerFlavor, versions: VersionRange)
+
+
+__all__ = [
+    "Arch_",
+    "ConfVar",
+    "Impl",
+    "OS_",
+    "PackageFlag_",
+]

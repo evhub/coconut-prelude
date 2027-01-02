@@ -1,0 +1,291 @@
+"""
+Distribution.FieldGrammar.Class: descriptions of fields, which both reading
+them and writing them go by.
+
+    data Person(name: str, mail: Maybe[str], friends: str[])
+
+    person: FieldGrammar[Person] = record(
+        Person,
+        name=uniqueField("name", Token),
+        mail=optionalField("e-mail", Token),
+        friends=monoidalField("friends", alaList(CommaFSep, Token)),
+    )
+
+In Haskell, a grammar is an applicative functor, whose every field has a lens
+that finds it in the record. Here, record puts each part's value in the field
+that it's named for, and finds it there again when it's written.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecVersion
+from prelude.Distribution.FieldGrammar.Newtypes import Codec, codecOf
+from prelude.base.types import Maybe
+
+
+union FieldGrammar[A]:
+    """
+    class FieldGrammar c g | g -> c
+    -- (Haskell's g s a; what it's written from is the value itself here)
+    """
+
+    data _Unique(name: str, codec: Codec[T.Any])
+    data _Boolean(name: str, default: bool)
+    data _Optional(name: str, codec: Codec[T.Any])
+    data _OptionalDef(name: str, codec: Codec[T.Any], default: T.Any)
+    data _FreeText(name: str)
+    data _FreeTextDef(name: str, whole: bool)
+    data _Monoidal(name: str, codec: Codec[T.Any])
+    data _Prefixed(prefix: str)
+    data _Known(name: str)
+    data _Hidden(grammar: FieldGrammar[T.Any])
+
+    data _Available(
+        version: CabalSpecVersion,
+        default: T.Any,
+        ignored: bool,
+        grammar: FieldGrammar[T.Any],
+    )
+
+    data _Deprecated(
+        version: CabalSpecVersion,
+        message: str,
+        grammar: FieldGrammar[T.Any],
+    )
+
+    data _Removed(version: CabalSpecVersion, message: str, grammar: FieldGrammar[T.Any])
+
+    data _Record(
+        build: T.Any,
+        known: FieldGrammar[T.Any][],
+        parts: (str; FieldGrammar[T.Any])[],
+    )
+
+    data _Joined(grammar: FieldGrammar[T.Any], others: FieldGrammar[T.Any][])
+    data _Mapped(func: T.Any, grammar: FieldGrammar[T.Any])
+    data _Constant(value: T.Any)
+
+    with:
+        def __fmap__[B](self, func: A -> B) -> FieldGrammar[B] =
+            """
+            Changes a value that's read, which has to be written as it is.
+            """
+            _Mapped(func, self)
+
+
+def record[A](
+    build: (...) -> A,
+    *known: FieldGrammar[T.Any],
+    **parts: FieldGrammar[T.Any],
+) -> FieldGrammar[A] =
+    """
+    (<$>), (<*>), and blurFieldGrammar :: ALens' a b -> g b d -> g a d
+    -- what build returns for the values of parts by name, which are found again
+    --  by the same names. The values of known aren't used for anything
+    """
+    _Record(build, known, tuple(parts.items()))
+
+
+def constant[A](value: A) -> FieldGrammar[A] =
+    """
+    pure :: a -> g s a
+    -- a value that isn't in the file
+    """
+    _Constant(value)
+
+
+def uniqueField(name: str, codec: T.Any) -> FieldGrammar[T.Any] =
+    """
+    uniqueField :: FieldName -> ALens' s a -> g s a
+    uniqueFieldAla :: FieldName -> (a -> b) -> ALens' s a -> g s a
+    -- which has to be there. The codec is a Codec, or just a type, as in all of
+    --  these
+    """
+    _Unique(name, codecOf(codec))
+
+
+def booleanFieldDef(name: str, default: bool) -> FieldGrammar[bool] =
+    """
+    booleanFieldDef :: FieldName -> ALens' s Bool -> Bool -> g s Bool
+    """
+    _Boolean(name, default)
+
+
+def optionalField(name: str, codec: T.Any) -> FieldGrammar[Maybe[T.Any]] =
+    """
+    optionalField :: FieldName -> ALens' s (Maybe a) -> g s (Maybe a)
+    optionalFieldAla :: FieldName -> (a -> b) -> ALens' s (Maybe a) -> g s (Maybe a)
+    """
+    _Optional(name, codecOf(codec))
+
+
+def optionalFieldDef(name: str, codec: T.Any, default: T.Any) -> FieldGrammar[T.Any] =
+    """
+    optionalFieldDef :: Eq a => FieldName -> ALens' s a -> a -> g s a
+    optionalFieldDefAla :: Eq a => FieldName -> (a -> b) -> ALens' s a -> a -> g s a
+    -- which isn't written if it's the default
+    """
+    _OptionalDef(name, codecOf(codec), default)
+
+
+def freeTextField(name: str) -> FieldGrammar[Maybe[str]] =
+    """
+    freeTextField :: FieldName -> ALens' s (Maybe String) -> g s (Maybe String)
+    """
+    _FreeText(name)
+
+
+def freeTextFieldDef(name: str) -> FieldGrammar[str] =
+    """
+    freeTextFieldDef :: FieldName -> ALens' s String -> g s String
+    """
+    _FreeTextDef(name, False)
+
+
+def freeTextFieldDefST(name: str) -> FieldGrammar[str] =
+    """
+    freeTextFieldDefST :: FieldName -> ALens' s ShortText -> g s ShortText
+    -- a single line isn't looked at any further, so a dot is a dot
+    """
+    _FreeTextDef(name, True)
+
+
+def monoidalField(name: str, codec: T.Any) -> FieldGrammar[T.Any] =
+    """
+    monoidalField :: Monoid a => FieldName -> ALens' s a -> g s a
+    monoidalFieldAla :: Monoid a => FieldName -> (a -> b) -> ALens' s a -> g s a
+    -- which can be there several times
+    """
+    _Monoidal(name, codecOf(codec))
+
+
+def prefixedFields(prefix: str) -> FieldGrammar[(str; str)[]] =
+    """
+    prefixedFields :: FieldName -> ALens' s [(String, String)] -> g s [(String, String)]
+    -- the names and text of all fields whose names start like this
+    """
+    _Prefixed(prefix)
+
+
+def knownField(name: str) -> FieldGrammar[T.Any] =
+    """
+    knownField :: FieldName -> g s ()
+    -- one that's ignored without a warning
+    """
+    _Known(name)
+
+
+def hiddenField[A](grammar: FieldGrammar[A]) -> FieldGrammar[A] =
+    """
+    hiddenField :: g s a -> g s a
+    -- is only read
+    """
+    _Hidden(grammar)
+
+
+def alsoFrom[A](
+    grammar: FieldGrammar[A],
+    *others: FieldGrammar[A],
+) -> FieldGrammar[A] =
+    """
+    What's in some fields together. It's written as the first of them.
+    """
+    _Joined(grammar, others)
+
+
+def deprecatedSince[A](
+    version: CabalSpecVersion,
+    message: str,
+    grammar: FieldGrammar[A],
+) -> FieldGrammar[A] =
+    """
+    deprecatedSince :: CabalSpecVersion -> String -> g s a -> g s a
+    -- the message is what to use instead
+    """
+    _Deprecated(version, message, grammar)
+
+
+def removedIn[A](
+    version: CabalSpecVersion,
+    message: str,
+    grammar: FieldGrammar[A],
+) -> FieldGrammar[A] =
+    """
+    removedIn :: CabalSpecVersion -> String -> g s a -> g s a
+    """
+    _Removed(version, message, grammar)
+
+
+def availableSince[A](
+    version: CabalSpecVersion,
+    default: A,
+    grammar: FieldGrammar[A],
+) -> FieldGrammar[A] =
+    """
+    availableSince :: CabalSpecVersion -> a -> g s a -> g s a
+    -- before that, there's a warning, and it's the default
+    """
+    _Available(version, default, True, grammar)
+
+
+def availableSinceWarn[A](
+    version: CabalSpecVersion,
+    grammar: FieldGrammar[A],
+) -> FieldGrammar[A] =
+    """
+    availableSinceWarn :: CabalSpecVersion -> g s a -> g s a
+    -- before that, there's only a warning
+    """
+    _Available(version, None, False, grammar)
+
+
+case def _names:
+    """
+    The names of the grammar's fields, and the prefixes of names.
+    """
+
+    type(grammar: FieldGrammar[T.Any]) -> (T.List[str]; T.List[str])
+
+    case(_Record(_, known, parts)) = (
+        [name for names, _ in found for name in names],
+        [prefix for _, prefixes in found for prefix in prefixes],
+    ) where:
+        found = [_names(g) for g in [*known, *(part for _, part in parts)]]
+    case(_Joined(grammar, others)) = (
+        _names(_Record(None, [grammar, *others], ()))
+    )
+    case(_Prefixed(prefix)) = ([], [prefix])
+    case(_Constant(_)) = ([], [])
+    case(grammar if hasattr(grammar, "grammar")) = _names(T.cast(T.Any, grammar).grammar)
+    case(grammar) = ([T.cast(T.Any, grammar).name], [])
+
+
+def fieldGrammarKnownFieldList(grammar: FieldGrammar[T.Any]) -> str[] =
+    """
+    fieldGrammarKnownFieldList :: ParsecFieldGrammar s a -> [FieldName]
+    """
+    sorted(frozenset(_names(grammar)[0]))
+
+
+__all__ = [
+    "alsoFrom",
+    "availableSince",
+    "availableSinceWarn",
+    "booleanFieldDef",
+    "constant",
+    "deprecatedSince",
+    "FieldGrammar",
+    "fieldGrammarKnownFieldList",
+    "freeTextField",
+    "freeTextFieldDef",
+    "freeTextFieldDefST",
+    "hiddenField",
+    "knownField",
+    "monoidalField",
+    "optionalField",
+    "optionalFieldDef",
+    "prefixedFields",
+    "record",
+    "removedIn",
+    "uniqueField",
+]

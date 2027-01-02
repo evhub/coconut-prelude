@@ -1,0 +1,62 @@
+"""
+Distribution.Types.GenericPackageDescription: everything that a .cabal file
+says, with its conditions.
+"""
+
+import typing as T
+
+from prelude.Distribution.Types.Benchmark import Benchmark
+from prelude.Distribution.Types.CondTree import CondTree
+from prelude.Distribution.Types.ConfVar import ConfVar
+from prelude.Distribution.Types.Executable import Executable
+from prelude.Distribution.Types.Flag import PackageFlag
+from prelude.Distribution.Types.ForeignLib import ForeignLib
+from prelude.Distribution.Types.Library import Library
+from prelude.Distribution.Types.PackageDescription import (
+    PackageDescription,
+    emptyPackageDescription,
+)
+from prelude.Distribution.Types.TestSuite import TestSuite
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Distribution.Types.Version import Version
+from prelude.base.types import Maybe, nothing
+
+_NONE: T.Any = []
+
+
+data GenericPackageDescription(
+    packageDescription: PackageDescription = emptyPackageDescription,
+    gpdScannedVersion: Maybe[Version] = nothing,
+    genPackageFlags: PackageFlag[] = _NONE,
+    condLibrary: Maybe[CondTree[ConfVar, Library]] = nothing,
+    condSubLibraries: (UnqualComponentName; CondTree[ConfVar, Library])[] = _NONE,
+    condForeignLibs: (UnqualComponentName; CondTree[ConfVar, ForeignLib])[] = _NONE,
+    condExecutables: (UnqualComponentName; CondTree[ConfVar, Executable])[] = _NONE,
+    condTestSuites: (UnqualComponentName; CondTree[ConfVar, TestSuite])[] = _NONE,
+    condBenchmarks: (UnqualComponentName; CondTree[ConfVar, Benchmark])[] = _NONE,
+):
+    """
+    data GenericPackageDescription = GenericPackageDescription
+        { packageDescription :: PackageDescription
+        , gpdScannedVersion :: Maybe Version
+        , genPackageFlags :: [PackageFlag]
+        , condLibrary :: Maybe (CondTree ConfVar Library)
+        , condSubLibraries :: [(UnqualComponentName, CondTree ConfVar Library)]
+        , condForeignLibs :: [(UnqualComponentName, CondTree ConfVar ForeignLib)]
+        , condExecutables :: [(UnqualComponentName, CondTree ConfVar Executable)]
+        , condTestSuites :: [(UnqualComponentName, CondTree ConfVar TestSuite)]
+        , condBenchmarks :: [(UnqualComponentName, CondTree ConfVar Benchmark)] }
+        deriving (Eq, Show)
+    """
+
+    __record_syntax__ = True
+
+
+#: emptyGenericPackageDescription :: GenericPackageDescription
+emptyGenericPackageDescription = GenericPackageDescription()
+
+
+__all__ = [
+    "emptyGenericPackageDescription",
+    "GenericPackageDescription",
+]

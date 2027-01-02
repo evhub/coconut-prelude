@@ -1,0 +1,579 @@
+"""
+Distribution.Types.VersionRange: ranges of versions, such as >=1.2 && <2.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV1_6,
+    CabalSpecV1_8,
+    CabalSpecV1_22,
+    CabalSpecV2_0,
+    CabalSpecV3_0,
+    CabalSpecV3_4,
+    CabalSpecVersion,
+)
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    munch1,
+    parsecWarning,
+)
+from prelude.Distribution.Parsec.Warning import PWTVersionOperator, PWTVersionWildcard
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.Version import (
+    Version,
+    alterVersion,
+    mkVersion,
+    version0,
+    versionDigitParser,
+    versionNumbers,
+    _tags,
+)
+from prelude.Text.Parsec import (
+    between,
+    char,
+    label,
+    lazy,
+    sepBy1,
+    spaces,
+    string,
+    unexpected,
+)
+from prelude.Text.PrettyPrint import Doc, operator <+>, parens, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*, operator <>, operator <|>
+from prelude.base.show import show
+from prelude.base.types import Unit
+
+
+@deriving(Ord, Read)
+union VersionRange:
+    """
+    data VersionRange = ThisVersion Version | LaterVersion Version
+        | OrLaterVersion Version | EarlierVersion Version
+        | OrEarlierVersion Version | MajorBoundVersion Version
+        | UnionVersionRanges VersionRange VersionRange
+        | IntersectVersionRanges VersionRange VersionRange
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ThisVersion(version: Version)
+    data LaterVersion(version: Version)
+    data OrLaterVersion(version: Version)
+    data EarlierVersion(version: Version)
+    data OrEarlierVersion(version: Version)
+    data MajorBoundVersion(version: Version)
+    data UnionVersionRanges(left: VersionRange, right: VersionRange)
+    data IntersectVersionRanges(left: VersionRange, right: VersionRange)
+
+    with:
+        case def __prettyVersioned__:
+            type(self, csv: CabalSpecVersion) -> Doc
+            # formats up to 1.6 only have && in wildcards
+            case(
+                IntersectVersionRanges(OrLaterVersion(v), EarlierVersion(u)),
+                csv,
+                if csv <= CabalSpecV1_6() and u == wildcardUpperBound(v)
+            ) = text(f"=={prettyShow(v)}.*")
+            case(vr, _) = _pretty(vr, 0)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[VersionRange] =
+            askCabalSpecVersion `bind` versionRangeParser$(versionDigitParser)
+
+
+_OPERATORS = {
+    ThisVersion: "==",
+    LaterVersion: ">",
+    OrLaterVersion: ">=",
+    EarlierVersion: "<",
+    OrEarlierVersion: "<=",
+    MajorBoundVersion: "^>=",
+}
+
+
+case def _pretty:
+    type(vr: VersionRange, d: int) -> Doc
+    case(UnionVersionRanges(a, b), d) = parens(doc) if d > 0 else doc where:
+        doc = _pretty(a, 1) <+> text("||") <+> _pretty(b, 0)
+    case(IntersectVersionRanges(a, b), d) = parens(doc) if d > 1 else doc where:
+        doc = _pretty(a, 2) <+> text("&&") <+> _pretty(b, 1)
+    case(vr, _) = text(_OPERATORS[type(vr)]) <> pretty(T.cast(T.Any, vr).version)
+
+
+# Making ranges:
+
+#: anyVersion :: VersionRange
+anyVersion: VersionRange = OrLaterVersion(version0)
+
+#: noVersion :: VersionRange
+noVersion: VersionRange = EarlierVersion(version0)
+
+
+def thisVersion(v: Version) -> VersionRange =
+    """
+    thisVersion :: Version -> VersionRange
+    """
+    ThisVersion(v)
+
+
+def notThisVersion(v: Version) -> VersionRange =
+    """
+    notThisVersion :: Version -> VersionRange
+    """
+    UnionVersionRanges(EarlierVersion(v), LaterVersion(v))
+
+
+def laterVersion(v: Version) -> VersionRange =
+    """
+    laterVersion :: Version -> VersionRange
+    """
+    LaterVersion(v)
+
+
+def orLaterVersion(v: Version) -> VersionRange =
+    """
+    orLaterVersion :: Version -> VersionRange
+    """
+    OrLaterVersion(v)
+
+
+def earlierVersion(v: Version) -> VersionRange =
+    """
+    earlierVersion :: Version -> VersionRange
+    """
+    EarlierVersion(v)
+
+
+def orEarlierVersion(v: Version) -> VersionRange =
+    """
+    orEarlierVersion :: Version -> VersionRange
+    """
+    OrEarlierVersion(v)
+
+
+def unionVersionRanges(a: VersionRange, b: VersionRange) -> VersionRange =
+    """
+    unionVersionRanges :: VersionRange -> VersionRange -> VersionRange
+    """
+    UnionVersionRanges(a, b)
+
+
+def intersectVersionRanges(a: VersionRange, b: VersionRange) -> VersionRange =
+    """
+    intersectVersionRanges :: VersionRange -> VersionRange -> VersionRange
+    """
+    IntersectVersionRanges(a, b)
+
+
+def withinVersion(v: Version) -> VersionRange =
+    """
+    withinVersion :: Version -> VersionRange
+    -- ==1.2.*, for 1.2
+    """
+    intersectVersionRanges(OrLaterVersion(v), EarlierVersion(wildcardUpperBound(v)))
+
+
+def majorBoundVersion(v: Version) -> VersionRange =
+    """
+    majorBoundVersion :: Version -> VersionRange
+    -- ^>=1.2.3, which is >=1.2.3 && <1.3
+    """
+    MajorBoundVersion(v)
+
+
+case def _majorBound:
+    type(numbers: int[]) -> int[]
+    case([]) = [0, 1]
+    case([m]) = [m, 1]
+    case([m1, m2] + _) = [m1, m2 + 1]
+
+
+#: majorUpperBound :: Version -> Version
+#: -- the next major version (1.3, for 1.2.3)
+majorUpperBound: Version -> Version = alterVersion$(_majorBound)
+
+#: wildcardUpperBound :: Version -> Version
+#: -- with one more in the last place
+wildcardUpperBound: Version -> Version = alterVersion$(
+    ns => [*ns[:-1], ns[-1] + 1] if ns else []
+)
+
+
+def isWildcardRange(v1: Version, v2: Version) -> bool =
+    """
+    isWildcardRange :: Version -> Version -> Bool
+    -- whether v2 is v1 with one more in the last place
+    """
+    v1 != mkVersion([]) and wildcardUpperBound(v1) == v2
+
+
+# Going through ranges:
+
+
+case def _children[A]:
+    type(vr: VersionRange, func: VersionRange -> A) -> T.List[A]
+    case(UnionVersionRanges(a, b) or IntersectVersionRanges(a, b), func) = [
+        func(a),
+        func(b),
+    ]
+    case(_, _) = []
+
+
+case def mapVersionRange:
+    """
+    hyloVersionRange :: (VersionRangeF VersionRange -> VersionRange)
+        -> (VersionRange -> VersionRangeF VersionRange) -> VersionRange -> VersionRange
+    -- (the only thing it's good for) applies func everywhere, to what a
+    --  range is made of before the range itself
+    """
+
+    type(func: VersionRange -> VersionRange, vr: VersionRange) -> VersionRange
+
+    case(func, UnionVersionRanges(a, b)) = func(
+        UnionVersionRanges(mapVersionRange(func, a), mapVersionRange(func, b))
+    )
+    case(func, IntersectVersionRanges(a, b)) = func(
+        IntersectVersionRanges(mapVersionRange(func, a), mapVersionRange(func, b))
+    )
+    case(func, vr) = func(vr)
+
+
+def foldVersionRange[A](
+    anyv: A,
+    this: Version -> A,
+    later: Version -> A,
+    earlier: Version -> A,
+    \union: (A, A) -> A,
+    intersect: (A, A) -> A,
+    vr: VersionRange,
+) -> A =
+    """
+    foldVersionRange :: a -> (Version -> a) -> (Version -> a) -> (Version -> a)
+        -> (a -> a -> a) -> (a -> a -> a) -> VersionRange -> a
+    """
+    fold(vr) where:
+        case def fold:
+            type(vr: VersionRange) -> A
+            case(ThisVersion(v)) = this(v)
+            case(LaterVersion(v)) = later(v)
+            case(OrLaterVersion(v)) = union(this(v), later(v))
+            case(EarlierVersion(v)) = earlier(v)
+            case(OrEarlierVersion(v)) = union(this(v), earlier(v))
+            case(MajorBoundVersion(v)) = intersect(
+                union(this(v), later(v)), earlier(majorUpperBound(v))
+            )
+            case(UnionVersionRanges(a, b)) = union(fold(a), fold(b))
+            case(IntersectVersionRanges(a, b)) = intersect(fold(a), fold(b))
+
+
+case def withinRange:
+    """
+    withinRange :: Version -> VersionRange -> Bool
+    """
+
+    type(v: Version, vr: VersionRange) -> bool
+
+    case(v, ThisVersion(u)) = v == u
+    case(v, LaterVersion(u)) = v > u
+    case(v, OrLaterVersion(u)) = v >= u
+    case(v, EarlierVersion(u)) = v < u
+    case(v, OrEarlierVersion(u)) = v <= u
+    case(v, MajorBoundVersion(u)) = u <= v < majorUpperBound(u)
+    case(v, UnionVersionRanges(a, b)) = withinRange(v, a) or withinRange(v, b)
+    case(v, IntersectVersionRanges(a, b)) = withinRange(v, a) and withinRange(v, b)
+
+
+case def _joined:
+    type(vr: VersionRange) -> VersionRange
+    case(
+        UnionVersionRanges(ThisVersion(v), LaterVersion(u))
+        or UnionVersionRanges(LaterVersion(v), ThisVersion(u)),
+        if v == u
+    ) = OrLaterVersion(v)
+    case(
+        UnionVersionRanges(ThisVersion(v), EarlierVersion(u))
+        or UnionVersionRanges(EarlierVersion(v), ThisVersion(u)),
+        if v == u
+    ) = OrEarlierVersion(v)
+    case(vr) = vr
+
+
+def normaliseVersionRange(vr: VersionRange) -> VersionRange =
+    """
+    normaliseVersionRange :: VersionRange -> VersionRange
+    -- with >=v for ==v || >v, and so on
+    """
+    mapVersionRange(_joined, vr)
+
+
+def isAnyVersionLight(vr: VersionRange) -> bool =
+    """
+    isAnyVersionLight :: VersionRange -> Bool
+    -- whether it's >=0 as it's written
+    """
+    vr == anyVersion
+
+
+case def hasUpperBound:
+    """
+    hasUpperBound :: VersionRange -> Bool
+    """
+
+    type(vr: VersionRange) -> bool
+
+    case(LaterVersion(_) or OrLaterVersion(_)) = False
+    case(UnionVersionRanges(a, b)) = hasUpperBound(a) and hasUpperBound(b)
+    case(IntersectVersionRanges(a, b)) = hasUpperBound(a) or hasUpperBound(b)
+    case(_) = True
+
+
+case def hasLowerBound:
+    """
+    hasLowerBound :: VersionRange -> Bool
+    """
+
+    type(vr: VersionRange) -> bool
+
+    case(EarlierVersion(_) or OrEarlierVersion(_)) = False
+    case(UnionVersionRanges(a, b)) = hasLowerBound(a) and hasLowerBound(b)
+    case(IntersectVersionRanges(a, b)) = hasLowerBound(a) or hasLowerBound(b)
+    case(_) = True
+
+
+def _anywhere(pred: VersionRange -> bool, vr: VersionRange) -> bool =
+    pred(vr) or any(_children(vr, _anywhere$(pred)))
+
+
+def hasLEUpperBound(vr: VersionRange) -> bool =
+    """
+    hasLEUpperBound :: VersionRange -> Bool
+    -- whether there's a <= in it
+    """
+    _anywhere((. `isinstance` OrEarlierVersion), vr)
+
+
+def hasGTLowerBound(vr: VersionRange) -> bool =
+    """
+    hasGTLowerBound :: VersionRange -> Bool
+    -- whether there's a > in it
+    """
+    _anywhere((. `isinstance` LaterVersion), vr)
+
+
+case def _trailingZero:
+    type(vr: VersionRange) -> bool
+    case(EarlierVersion(v) or OrEarlierVersion(v)) = (
+        v != version0 and versionNumbers(v)[-1:] == [0]
+    )
+    case(_) = False
+
+
+def hasTrailingZeroUpperBound(vr: VersionRange) -> bool =
+    """
+    hasTrailingZeroUpperBound :: VersionRange -> Bool
+    -- whether there's something like <1.2.0 in it
+    """
+    _anywhere(_trailingZero, vr)
+
+
+# Parsing ranges:
+
+
+def versionRangeParser(
+    digitParser: ParsecParser[int],
+    csv: CabalSpecVersion,
+) -> ParsecParser[VersionRange]:
+    """
+    versionRangeParser :: CabalParsing m => m Int -> CabalSpecVersion -> m VersionRange
+    """
+    plain = sepBy1(digitParser, char(".")).__fmap__(mkVersion)
+
+    def wild_or_more(acc: int[]) -> ParsecParser[(bool; Version)] = (
+        char(".") *> (
+            (digitParser `bind` (n => ver_loop([*acc, n])))
+            <|> char("*").__fmap__(const((True, mkVersion(acc))))
+        )
+    )
+
+    def ver_loop(acc: int[]) -> ParsecParser[(bool; Version)] = (
+        wild_or_more(acc) <|> _tags.__fmap__(const((False, mkVersion(acc))))
+    )
+
+    ver_or_wild = digitParser `bind` (n => ver_loop([n]))
+    version_set = (
+        char("{") *> spaces *> sepBy1(plain <* spaces, char(",") *> spaces) <* char("}")
+    )
+
+    def checked(ok: bool, warning: ParsecParser[Unit]) -> ParsecParser[Unit] = (
+        pure(()) if ok else warning
+    )
+
+    check_op = checked(
+        csv >= CabalSpecV1_8(),
+        parsecWarning(
+            PWTVersionOperator(),
+            "version operators used. To use version operators the package needs to "
+            + "specify at least 'cabal-version: >= 1.8'.",
+        ),
+    )
+
+    def equal_to((wild, v)) = (
+        checked(
+            csv >= CabalSpecV1_6(),
+            parsecWarning(
+                PWTVersionWildcard(),
+                "Wildcard syntax used. To use version wildcards the package needs to "
+                + "specify at least 'cabal-version: >= 1.6'.",
+            ),
+        )
+        *> pure(withinVersion(v))
+        if wild
+        else pure(thisVersion(v))
+    )
+
+    case def major_bound:
+        type(found: (bool; Version)) -> ParsecParser[VersionRange]
+        case((==True, _)) = unexpected("wild-card version after ^>= operator")
+        case((_, v) if csv >= CabalSpecV2_0()) = pure(majorBoundVersion(v))
+        case((_, v)) = unexpected(
+            "major bounded version syntax (caret, ^>=) used. "
+            + "To use this syntax the package need to specify at least 'cabal-version: 2.0'. "
+            + "Alternatively, if broader compatibility is important then use: "
+            + prettyShow(
+                intersectVersionRanges(
+                    OrLaterVersion(v), EarlierVersion(majorUpperBound(v))
+                )
+            )
+        )
+
+    def one_of(
+        make: Version -> VersionRange,
+        vs: Version[],
+    ) -> ParsecParser[VersionRange]:
+        joined = (
+            vs
+            |> reversed
+            |> map$(make)
+            |> reduce$((acc, vr) => unionVersionRanges(vr, acc))
+        )
+        return (
+            pure(joined)
+            if csv >= CabalSpecV3_0()
+            else unexpected(
+                "version set syntax used. "
+                + "To use this syntax the package needs to specify at least 'cabal-version: 3.0'. "
+                + "Alternatively, if broader compatibility is important then use "
+                + "a series of single version constraints joined with the || operator: "
+                + prettyShow(joined)
+            )
+        )
+
+    case def other:
+        type(op: str, found: (bool; Version)) -> ParsecParser[VersionRange]
+        case(op, (==True, _)) = (
+            unexpected(f"wild-card version after non-== operator: {show(op)}")
+        )
+        case(">=", (_, v)) = pure(orLaterVersion(v))
+        case("<", (_, v)) = pure(earlierVersion(v))
+        case("<=", (_, v)) = pure(orEarlierVersion(v))
+        case(">", (_, v)) = pure(laterVersion(v))
+        case(op, _) = unexpected(f"Unknown version operator {show(op)}")
+
+    case def after:
+        type(op: str) -> ParsecParser[VersionRange]
+        case("-") = (
+            string("any").__fmap__(const(anyVersion))
+            <|> (string("none") *> none)
+        )
+        case("==") = spaces *> (
+            (ver_or_wild `bind` equal_to)
+            <|> (version_set `bind` one_of$(thisVersion))
+        )
+        case("^>=") = spaces *> (
+            (ver_or_wild `bind` major_bound)
+            <|> (version_set `bind` one_of$(majorBoundVersion))
+        )
+        case(op) = spaces *> (ver_or_wild `bind` other$(op))
+
+    none: ParsecParser[VersionRange] = (
+        pure(noVersion)
+        if csv >= CabalSpecV1_22()
+        else unexpected(
+            "-none version range used. To use this syntax the package needs to specify "
+            + "at least 'cabal-version: 1.22'. Alternatively, if broader compatibility "
+            + "is important then use <0 or other empty range."
+        )
+    )
+    op_chars = "<=>^" if csv >= CabalSpecV3_4() else "<=>^-"
+    prim = label(munch1((. in op_chars)), "operator") `bind` after
+    factor = (
+        between(
+            label(char("("), "opening paren") *> spaces,
+            char(")") *> spaces,
+            lazy(() => expr) <* spaces,
+        )
+        <|> prim
+    )
+
+    def joined_by(
+        op: str,
+        first: ParsecParser[VersionRange],
+        rest: ParsecParser[VersionRange],
+        join: (VersionRange, VersionRange) -> VersionRange,
+    ) -> ParsecParser[VersionRange] = (
+        (first <* spaces) `bind` (
+            a => (string(op) *> check_op *> spaces *> rest).__fmap__(b => join(a, b))
+            <|> pure(a)
+        )
+    )
+
+    term: ParsecParser[VersionRange] = joined_by(
+        "&&", factor, lazy(() => term), intersectVersionRanges
+    )
+    expr: ParsecParser[VersionRange] = (
+        spaces *> joined_by("||", term, lazy(() => expr), unionVersionRanges)
+    )
+    return expr
+
+
+__all__ = [
+    "anyVersion",
+    "EarlierVersion",
+    "earlierVersion",
+    "foldVersionRange",
+    "hasGTLowerBound",
+    "hasLEUpperBound",
+    "hasLowerBound",
+    "hasTrailingZeroUpperBound",
+    "hasUpperBound",
+    "IntersectVersionRanges",
+    "intersectVersionRanges",
+    "isAnyVersionLight",
+    "isWildcardRange",
+    "laterVersion",
+    "LaterVersion",
+    "MajorBoundVersion",
+    "majorBoundVersion",
+    "majorUpperBound",
+    "mapVersionRange",
+    "normaliseVersionRange",
+    "notThisVersion",
+    "noVersion",
+    "OrEarlierVersion",
+    "orEarlierVersion",
+    "orLaterVersion",
+    "OrLaterVersion",
+    "thisVersion",
+    "ThisVersion",
+    "UnionVersionRanges",
+    "unionVersionRanges",
+    "VersionRange",
+    "versionRangeParser",
+    "wildcardUpperBound",
+    "withinRange",
+    "withinVersion",
+]

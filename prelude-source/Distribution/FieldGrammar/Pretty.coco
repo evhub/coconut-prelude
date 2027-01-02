@@ -1,0 +1,93 @@
+"""
+Distribution.FieldGrammar.Pretty: writes a value as the fields that a grammar
+describes.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecV3_0, CabalSpecVersion
+from prelude.Distribution.FieldGrammar.Class import (
+    FieldGrammar,
+    _Boolean,
+    _Constant,
+    _FreeText,
+    _FreeTextDef,
+    _Hidden,
+    _Known,
+    _Monoidal,
+    _Optional,
+    _OptionalDef,
+    _Prefixed,
+    _Record,
+    _Unique,
+)
+from prelude.Distribution.Fields.Pretty import AnyPrettyField, PrettyField
+from prelude.Distribution.Pretty import showFreeText, showFreeTextV3
+from prelude.Text.PrettyPrint import Doc, isEmpty, text, vcat
+from prelude.base.show import show
+from prelude.base.types import Unit, maybe
+
+
+def prettyFieldGrammar[A](
+    version: CabalSpecVersion,
+    grammar: FieldGrammar[A],
+    value: A,
+) -> AnyPrettyField[Unit][] =
+    """
+    prettyFieldGrammar :: CabalSpecVersion -> PrettyFieldGrammar s a -> s -> [PrettyField ()]
+    """
+    _pretty(version, grammar, value)
+
+
+def _field(name: str, doc: Doc) -> AnyPrettyField[Unit][] =
+    [] if isEmpty(doc) else [PrettyField((), name, doc)]
+
+
+def _free(version: CabalSpecVersion, s: str) -> Doc =
+    showFreeTextV3(s) if version >= CabalSpecV3_0() else showFreeText(s)
+
+
+case def _pretty:
+    type(
+        version: CabalSpecVersion,
+        grammar: FieldGrammar[T.Any],
+        value: T.Any,
+    ) -> AnyPrettyField[Unit][]
+    case(version, _Record(_, _, parts), value) = [
+        field
+        for name, part in parts
+        for field in _pretty(version, part, getattr(value, name))
+    ]
+    case(version, _Monoidal(name, codec), value) = (
+        _field(name, codec.printer(version, value))
+    )
+    case(version, _Unique(name, codec), value) = (
+        _field(name, codec.printer(version, value))
+    )
+    case(_, _Boolean(name, default), value) = (
+        [] if value == default else _field(name, text(show(value)))
+    )
+    case(version, _Optional(name, codec), value) = (
+        maybe([], x => _field(name, codec.printer(version, x)), value)
+    )
+    case(version, _OptionalDef(name, codec, default), value) = (
+        [] if value == default else _field(name, codec.printer(version, value))
+    )
+    case(version, _FreeText(name), value) = (
+        maybe([], s => _field(name, _free(version, s)), value)
+    )
+    case(version, _FreeTextDef(name, _), value) = _field(name, _free(version, value))
+    case(_, _Prefixed(_), value) = [
+        PrettyField((), name, vcat(map(text, s.split("\n")))) for name, s in value
+    ]
+    case(_, _Known(_), _) = []
+    case(_, _Hidden(_), _) = []
+    case(_, _Constant(_), _) = []
+    case(version, grammar, value) = (
+        _pretty(version, T.cast(T.Any, grammar).grammar, value)
+    )
+
+
+__all__ = [
+    "prettyFieldGrammar",
+]

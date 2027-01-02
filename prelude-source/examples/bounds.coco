@@ -1,0 +1,151 @@
+"""
+Finds the dependencies of a Haskell package that don't allow the newest version,
+from its .cabal file and a list of what's newest, such as text-2.1.2, on lines of
+their own:
+
+    python -m prelude.examples.bounds mine.cabal newest.txt
+    python -m prelude.examples.bounds mine.cabal newest.txt --allow  # the file, with new bounds
+
+It keeps what's in the .cabal file, but not its comments and how it's laid out.
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.do_notation import \do
+from prelude.Control.Lens import over, toListOf
+from prelude.Data.Maybe import catMaybes
+from prelude.Distribution.Fields import runParseResult, showPError
+from prelude.Distribution.PackageDescription import (
+    Dependency,
+    GenericPackageDescription,
+    PackageIdentifier,
+    PackageName,
+)
+from prelude.Distribution.PackageDescription.Parsec import parseGenericPackageDescription
+from prelude.Distribution.PackageDescription.PrettyPrint import (
+    showGenericPackageDescription,
+)
+from prelude.Distribution.Parsec import simpleParsec
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Distribution.Types.Lens import targetBuildDepends, traverseBuildInfos
+from prelude.Distribution.Version import (
+    Version,
+    VersionRange,
+    alterVersion,
+    majorBoundVersion,
+    unionVersionRanges,
+    withinRange,
+)
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+from prelude.Text.Layout.Table import defColSpec, gridString
+
+type Newest = T.Mapping[PackageName, Version]
+
+
+def newestOf(listing: str) -> Newest =
+    """The newest version of each package, from a list with a package on each line."""
+    {
+        found.pkgName: found.pkgVersion
+        for found in catMaybes(
+            [simpleParsec(PackageIdentifier, line) for line in listing.splitlines()]
+        )
+    }
+
+
+def isBehind(newest: Newest, dependency: Dependency) -> bool =
+    """Whether the dependency's bounds rule out the newest version."""
+    name in newest and not withinRange(newest[name], dependency.depVerRange) where:
+        name = dependency.depPkgName
+
+
+def behind(
+    newest: Newest,
+    package: GenericPackageDescription,
+) -> (PackageName; VersionRange)[] =
+    """The dependencies that are behind, in any component, with their bounds."""
+    sorted(
+        frozenset(
+            (dependency.depPkgName, dependency.depVerRange)
+            for info in toListOf(traverseBuildInfos, package)
+            for dependency in info.targetBuildDepends
+            if isBehind(newest, dependency)
+        ),
+        key=(def ((name, bounds)) => (name, prettyShow(bounds))),
+    )
+
+
+def allowing(newest: Newest, dependency: Dependency) -> Dependency =
+    """The dependency, with bounds that also allow the newest major version."""
+    (
+        dependency._replace(
+            depVerRange=unionVersionRanges(
+                dependency.depVerRange,
+                majorBoundVersion(alterVersion(.[:2], newest[dependency.depPkgName])),
+            )
+        )
+        if isBehind(newest, dependency)
+        else dependency
+    )
+
+
+def allowingAll(
+    newest: Newest,
+    package: GenericPackageDescription,
+) -> GenericPackageDescription =
+    """The package, with bounds that allow the newest version of everything."""
+    over(
+        traverseBuildInfos .. targetBuildDepends,
+        dependencies => [allowing(newest, dependency) for dependency in dependencies],
+        package,
+    )
+
+
+def table(newest: Newest, package: GenericPackageDescription) -> str =
+    gridString(
+        [defColSpec] * 3,
+        [
+            (
+                prettyShow(name),
+                prettyShow(bounds),
+                f"newest is {prettyShow(newest[name])}",
+            )
+            for name, bounds in behind(newest, package)
+        ],
+    )
+
+
+def readPackage(path: str) -> IO[GenericPackageDescription] =
+    IO(() => open(path, "rb").read()) `bind` (_parsed$(path))
+
+
+def _parsed(path: str, source: bytes) -> IO[GenericPackageDescription]:
+    match runParseResult(parseGenericPackageDescription(source))[1]:
+        case Right(package):
+            return IO.__pure__(package)
+        case Left((_, errors)):
+            return die("\n".join(showPError(path, e.perror) for e in errors))
+
+
+@do
+async def main(args: str[]) -> IO[Unit]:
+    match args:
+        case [cabal, listing] + options if options in ([], ["--allow"]):
+            package = await readPackage(cabal)
+            newest = newestOf(await readFile(listing))
+            return (
+                putStr(showGenericPackageDescription(allowingAll(newest, package)))
+                if options
+                else putStrLn(
+                    table(newest, package) or "Everything allows the newest versions."
+                )
+            )
+        case _:
+            return die(
+                "Usage: python -m prelude.examples.bounds PACKAGE.cabal NEWEST.txt [--allow]"
+            )
+
+
+if __name__ == "__main__":
+    unIO(getArgs `bind` main)

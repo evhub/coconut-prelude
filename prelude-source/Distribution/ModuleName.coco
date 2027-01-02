@@ -1,0 +1,89 @@
+"""
+Distribution.ModuleName: names of Haskell's modules, such as Data.List.
+"""
+
+from prelude.Data.Char import isAlphaNum, isUpper
+from prelude.Distribution.Parsec import ParsecParser, bind
+from prelude.System.FilePath import pathSeparator
+from prelude.Text.Parsec import _matching, satisfy
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <|>
+
+
+@deriving(Ord, Read)
+data ModuleName(unModuleName: str):
+    """
+    newtype ModuleName deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unModuleName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[ModuleName] = (
+        # (all at once, if it's ASCII, and then whatever is wrong)
+        _matching(r"[A-Z][\w']*(?:\.[A-Z][\w']*)*(?![\w'.]|[^\x00-\x7f])") <|> _start("")
+    ).__fmap__(ModuleName)
+
+
+def validModuleChar(c: str) -> bool =
+    """
+    validModuleChar :: Char -> Bool
+    """
+    isAlphaNum(c) or c in "_'"
+
+
+def _start(acc: str) -> ParsecParser[str] =
+    satisfy(isUpper) `bind` (c => _more(acc + c))
+
+
+def _more(acc: str) -> ParsecParser[str] =
+    (
+        satisfy(c => validModuleChar(c) or c == ".")
+        `bind` (c => (_start if c == "." else _more)(acc + c))
+    ) <|> pure(acc)
+
+
+def validModuleComponent(s: str) -> bool =
+    """
+    validModuleComponent :: String -> Bool
+    """
+    s != "" and isUpper(s[0]) and all(map(validModuleChar, s))
+
+
+def fromComponents(parts: str$[]) -> ModuleName =
+    """
+    fromComponents :: [String] -> ModuleName
+    """
+    ModuleName(".".join(parts))
+
+
+def components(name: ModuleName) -> str[] =
+    """
+    components :: ModuleName -> [String]
+    """
+    name.unModuleName.split(".")
+
+
+def toFilePath(name: ModuleName) -> str =
+    """
+    toFilePath :: ModuleName -> FilePath
+    -- without an extension
+    """
+    name.unModuleName.replace(".", pathSeparator)
+
+
+#: main :: ModuleName
+main = ModuleName("Main")
+
+
+__all__ = [
+    "components",
+    "fromComponents",
+    "main",
+    "ModuleName",
+    "toFilePath",
+    "validModuleChar",
+    "validModuleComponent",
+]

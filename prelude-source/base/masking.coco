@@ -260,6 +260,23 @@ class _Wait:
 _waits: T.Dict[int, _Wait] = {}
 
 
+#: which of the prelude's own threads have nothing to do, by thread ident
+_idle: T.Dict[int, () -> bool] = {}
+
+
+def _idly[A](wait: () -> A, is_idle: () -> bool) -> A:
+    """
+    What wait gives, for a thread that only starts others when something outside the
+    program happens, so that it doesn't keep those that are blocked from being told.
+    """
+    me = _threading.get_ident()
+    _idle[me] = is_idle  # NOQA (as long as it waits)
+    try:
+        return wait()
+    finally:
+        _idle.pop(me, None)  # NOQA (as long as it waits)
+
+
 def _handles_signals() -> bool =
     """Whether the program has signal handlers, which could wake a thread at any time."""
     any(
@@ -276,9 +293,10 @@ def _deadlocked(wait: _Wait) -> bool:
     for, and each has checked since then, so that no exception thrown to one
     of them can still be on its way.
     """
-    if len(_waits) < _threading.active_count():
+    idle = {tid for tid, is_idle in tuple(_idle.items()) if is_idle()}
+    if len(_waits) + len(idle) < _threading.active_count():
         return False
-    waits = {tid: _waits.get(tid) for tid in _sys._current_frames()}
+    waits = {tid: _waits.get(tid) for tid in _sys._current_frames() if tid not in idle}
     if waits != {tid: w for tid, (w, _) in wait.stuck.items()}:
         wait.stuck = {tid: (w, w.steps) for tid, w in waits.items() if w is not None}  # NOQA (starting over)
         return False

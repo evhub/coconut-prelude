@@ -1,0 +1,12 @@
+"""
+Language.Python: Python's own syntax, read and printed, as in the
+language-python package. Version3 and Version2 have parsers for both
+languages, and Common what they share: the syntax tree, tokens, where things
+are, and a printer.
+
+    from prelude.Language.Python.Common import prettyText
+    from prelude.Language.Python.Version3 import parseExpr
+
+    parseExpr("f(x,*y)if z else 1", "example").__fmap__(x => prettyText(x[0]))
+    # Right("f(x, *y) if z else 1")
+"""

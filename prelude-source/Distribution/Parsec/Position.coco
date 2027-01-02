@@ -1,0 +1,66 @@
+"""
+Distribution.Parsec.Position: rows and columns of a file, which start at 1.
+"""
+
+from prelude.base.deriving import Ord, deriving
+
+
+@deriving(Ord)
+data Position(row: int, column: int):
+    """
+    data Position = Position !Int !Int
+        deriving (Eq, Ord, Show)
+    """
+
+
+#: zeroPos :: Position
+#: -- for what isn't about any place in particular
+zeroPos = Position(0, 0)
+
+
+def incPos(n: int, pos: Position) -> Position =
+    """
+    incPos :: Int -> Position -> Position
+    -- n columns to the right
+    """
+    Position(pos.row, pos.column + n)
+
+
+def retPos(pos: Position) -> Position =
+    """
+    retPos :: Position -> Position
+    -- the start of the next row
+    """
+    Position(pos.row + 1, 1)
+
+
+def showPos(pos: Position) -> str =
+    """
+    showPos :: Position -> String
+    """
+    f"{pos.row}:{pos.column}"
+
+
+def positionRow(pos: Position) -> int =
+    """
+    positionRow :: Position -> Int
+    """
+    pos.row
+
+
+def positionCol(pos: Position) -> int =
+    """
+    positionCol :: Position -> Int
+    """
+    pos.column
+
+
+__all__ = [
+    "incPos",
+    "Position",
+    "positionCol",
+    "positionRow",
+    "retPos",
+    "showPos",
+    "zeroPos",
+]

@@ -1,0 +1,99 @@
+"""
+Language.JavaScript.Parser.Parser: parsing programs and modules.
+"""
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right, error
+from prelude.Language.JavaScript.Parser import Grammar7
+from prelude.Language.JavaScript.Parser.AST import JSAST, showStripped
+
+
+def parseUsing(
+    parser: str -> Either[str, JSAST],
+    source: str,
+    _srcName: str,
+) -> Either[str, JSAST] =
+    """
+    parseUsing :: Alex JSAST -> String -> String -> Either String JSAST
+    -- with one of Grammar7's parsers
+    """
+    parser(source)
+
+
+def parse(source: str, srcName: str) -> Either[str, JSAST] =
+    """
+    parse :: String -> String -> Either String JSAST
+    -- a program, and its file's name, or what's wrong with it
+    """
+    parseUsing(Grammar7.parseProgram, source, srcName)
+
+
+def parseModule(source: str, srcName: str) -> Either[str, JSAST] =
+    """
+    parseModule :: String -> String -> Either String JSAST
+    -- the same for modules, which can import and export things
+    """
+    parseUsing(Grammar7.parseModule, source, srcName)
+
+
+case def _tree:
+    type(result: Either[str, JSAST]) -> JSAST
+    case(Right(tree)) = tree
+    case(Left(problem)) = error(problem)
+
+
+def readJs(source: str) -> JSAST =
+    """
+    readJs :: String -> JSAST
+    -- a program, or an error if something's wrong with it
+    """
+    _tree(parse(source, "src"))
+
+
+def readJsModule(source: str) -> JSAST =
+    """
+    readJsModule :: String -> JSAST
+    """
+    _tree(parseModule(source, "src"))
+
+
+def parseFile(path: str) -> IO[JSAST] =
+    """
+    parseFile :: FilePath -> IO JSAST
+    -- a file's program, in UTF-8 wherever this runs
+    """
+    parseFileUtf8(path)
+
+
+def parseFileUtf8(path: str) -> IO[JSAST] =
+    """
+    parseFileUtf8 :: FilePath -> IO JSAST
+    """
+    IO(_parsed_file$(path))
+
+
+def _parsed_file(path: str) -> JSAST:
+    with open(path, encoding="utf-8", newline="") as file:
+        return readJs(file.read())
+
+
+case def showStrippedMaybe:
+    """
+    showStrippedMaybe :: Show a => Either a JSAST -> String
+    """
+    type(result: Either[str, JSAST]) -> str
+    case(Right(tree)) = f"Right ({showStripped(tree)})"
+    case(Left(problem)) = f"Left ({show(problem)})"
+
+
+__all__ = [
+    "parse",
+    "parseFile",
+    "parseFileUtf8",
+    "parseModule",
+    "parseUsing",
+    "readJs",
+    "readJsModule",
+    "showStrippedMaybe",
+]

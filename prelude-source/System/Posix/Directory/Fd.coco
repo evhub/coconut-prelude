@@ -1,0 +1,23 @@
+"""
+System.Posix.Directory.Fd: reading directories by their file descriptors.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Data.IORef import IORef
+from prelude.System.Posix.Directory import DirStream, _listing
+from prelude.System.Posix.Internal import system_call
+
+
+def unsafeOpenDirStreamFd(fd: int) -> IO[DirStream] =
+    """
+    unsafeOpenDirStreamFd :: Fd -> IO DirStream
+    """
+    system_call(
+        "unsafeOpenDirStreamFd", () => DirStream(fd, IORef(Just(_listing(fd))))
+    )
+
+
+__all__ = [
+    "unsafeOpenDirStreamFd",
+]

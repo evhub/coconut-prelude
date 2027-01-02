@@ -1,0 +1,364 @@
+"""
+System.Posix.Process: making processes, waiting for them, and what belongs to
+each: its group, its session, and its priority. For running a program, there's
+System.Process.
+"""
+
+import os as _os
+import sys as _sys
+import time as _time
+import traceback as _traceback
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _interruptible_point
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.System.Exit import ExitCode, ExitFailure
+from prelude.System.Posix.Internal import (
+    flush_standard,
+    system_call,
+    system_call_,
+)
+from prelude.System.Posix.Process.Internals import (
+    Exited,
+    ProcessStatus,
+    Stopped,
+    Terminated,
+    decipherWaitStatus,
+)
+from prelude.Control.Exception import Unmasked
+from prelude.Control.Concurrent import _running_with_mask
+
+
+# Making processes:
+
+
+def _exit_status(code: T.Any) -> int:
+    """What sys.exit(code) makes a process's exit code."""
+    if code is None:
+        return 0
+    if code `isinstance` int:
+        return code & 0xFF
+    print(code, file=_sys.stderr)
+    return 1
+
+
+def _run_child(action: T.Any) -> int:
+    """Runs a new process's action, which decides its exit code."""
+    try:
+        unIO(action)
+        return 0
+    except SystemExit as e:
+        return _exit_status(e.code)
+    except BaseException:
+        _traceback.print_exc()
+        return 1
+
+
+def _fork(action: T.Any) -> int:
+    flush_standard()
+    pid = _os.fork()
+    if pid:
+        return pid
+    try:
+        code = _run_child(action)
+        flush_standard()
+        _os._exit(code)
+    finally:
+        # (whatever happens, the copy mustn't go on with what its parent does)
+        _os._exit(1)
+
+
+def forkProcess(action: IO[T.Any]) -> IO[int] =
+    """
+    forkProcess :: IO () -> IO ProcessID
+    -- runs the action in a copy of this process, which ends with it; as in
+    --  GHC, only the thread that calls forkProcess goes on there, so nothing
+    --  that waits for another thread ever gets it
+    """
+    system_call("forkProcess", _fork$(action))
+
+
+def forkProcessWithUnmask(body: (IO -> IO) -> IO[T.Any]) -> IO[int] =
+    """
+    forkProcessWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ProcessID
+    """
+    forkProcess(body(action => IO(_running_with_mask$(Unmasked(), action))))
+
+
+case def _execute:
+    type(path: str | bytes, search: bool, args: T.Any, env: Maybe) -> T.Any
+    case(path, True, args, Just(env)) = _os.execvpe(path, args, dict(env))
+    case(path, True, args, Nothing()) = _os.execvp(path, args)
+    case(path, False, args, Just(env)) = _os.execve(path, args, dict(env))
+    case(path, False, args, Nothing()) = _os.execv(path, args)
+
+
+def _flush_and_execute(path: T.Any, search: bool, args: T.Any$[], env: Maybe) -> T.Any:
+    flush_standard()
+    try:
+        return _execute(path, search, [_os.path.basename(path), *args], env)
+    except OSError as e:
+        e.filename = path  # NOQA (Python doesn't say, if it has looked in PATH)
+        raise
+
+
+def executeFile(
+    path: str | bytes,
+    search: bool,
+    args: T.Any$[],
+    env: Maybe[T.Any$[]],
+) -> IO[T.Any] =
+    """
+    executeFile :: FilePath -> Bool -> [String] -> Maybe [(String, String)] -> IO a
+    -- makes this process run another program, which is looked for in PATH if
+    --  search is True; file descriptors stay open there, if they aren't
+    --  closed on exec
+    """
+    system_call("executeFile", () => _flush_and_execute(path, search, args, env))
+
+
+def exitImmediately(code: ExitCode) -> IO[T.Any] =
+    """
+    exitImmediately :: ExitCode -> IO a
+    -- ends the process at once: nothing is cleaned up, or flushed
+    """
+    IO(() => _os._exit(code.code if code `isinstance` ExitFailure else 0))
+
+
+# Waiting for them:
+
+
+def _waited(pid: int, flags: int, pause: float) -> (int; int):
+    """waitpid, as an interruptible operation."""
+    found = _os.waitpid(pid, flags | _os.WNOHANG)
+    if found[0]:
+        return found
+    _interruptible_point()
+    _time.sleep(pause)
+    return _waited(pid, flags, min(0.01, pause * 2))
+
+
+def _wait(
+    block: bool,
+    stopped: bool,
+    pid: int,
+) -> Maybe[(int; ProcessStatus)] = (
+    Just((found, decipherWaitStatus(status))) if found else nothing
+) where:
+    flags = _os.WUNTRACED if stopped else 0
+    found, status = (
+        _waited(pid, flags, 0.0005) if block else _os.waitpid(pid, flags | _os.WNOHANG)
+    )
+
+
+def getProcessStatus(block: bool, stopped: bool, pid: int) -> IO[Maybe[ProcessStatus]] =
+    """
+    getProcessStatus :: Bool -> Bool -> ProcessID -> IO (Maybe ProcessStatus)
+    -- how a child ended, or if stopped is True, that it stopped; if block is
+    --  False, it's Nothing if neither has happened yet
+    """
+    system_call(
+        "getProcessStatus", () => _wait(block, stopped, pid).__fmap__(.[1])
+    )
+
+
+def getGroupProcessStatus(
+    block: bool,
+    stopped: bool,
+    pgid: int,
+) -> IO[Maybe[(int; ProcessStatus)]] =
+    """
+    getGroupProcessStatus :: Bool -> Bool -> ProcessGroupID
+                          -> IO (Maybe (ProcessID, ProcessStatus))
+    -- any child of a process group
+    """
+    system_call("getGroupProcessStatus", () => _wait(block, stopped, -pgid))
+
+
+def getAnyProcessStatus(
+    block: bool,
+    stopped: bool,
+) -> IO[Maybe[(int; ProcessStatus)]] =
+    """
+    getAnyProcessStatus :: Bool -> Bool -> IO (Maybe (ProcessID, ProcessStatus))
+    """
+    system_call("getAnyProcessStatus", () => _wait(block, stopped, -1))
+
+
+# Processes, groups, and sessions:
+
+#: getProcessID :: IO ProcessID
+getProcessID: IO[int] = system_call("getProcessID", () => _os.getpid())
+
+#: getParentProcessID :: IO ProcessID
+getParentProcessID: IO[int] = system_call("getParentProcessID", () => _os.getppid())
+
+#: getProcessGroupID :: IO ProcessGroupID
+getProcessGroupID: IO[int] = system_call("getProcessGroupID", () => _os.getpgrp())
+
+
+def getProcessGroupIDOf(pid: int) -> IO[int] =
+    """
+    getProcessGroupIDOf :: ProcessID -> IO ProcessGroupID
+    """
+    system_call("getProcessGroupIDOf", () => _os.getpgid(pid))
+
+
+def createProcessGroupFor(pid: int) -> IO[int] =
+    """
+    createProcessGroupFor :: ProcessID -> IO ProcessGroupID
+    -- makes a process the leader of a new group, whose id is the process's
+    """
+    system_call("createProcessGroupFor", () => _os.setpgid(pid, 0) ?? pid)
+
+
+def joinProcessGroup(pgid: int) -> IO[Unit] =
+    """
+    joinProcessGroup :: ProcessGroupID -> IO ()
+    """
+    system_call_("joinProcessGroup", () => _os.setpgid(0, pgid))
+
+
+def setProcessGroupIDOf(pid: int, pgid: int) -> IO[Unit] =
+    """
+    setProcessGroupIDOf :: ProcessID -> ProcessGroupID -> IO ()
+    """
+    system_call_("setProcessGroupIDOf", () => _os.setpgid(pid, pgid))
+
+
+#: createSession :: IO ProcessGroupID
+#: -- makes the process the leader of a new session, without a terminal
+createSession: IO[int] = system_call("createSession", () => _os.setsid() ?? _os.getpid())
+
+
+# Times and priorities:
+
+
+@deriving(Ord, Read)
+data ProcessTimes(
+    elapsedTime: int,
+    userTime: int,
+    systemTime: int,
+    childUserTime: int,
+    childSystemTime: int,
+):
+    """
+    data ProcessTimes = ProcessTimes { elapsedTime, userTime, systemTime,
+        childUserTime, childSystemTime :: ClockTick }
+    """
+    __record_syntax__ = True
+
+
+def _process_times() -> ProcessTimes = (
+    ProcessTimes(*map(
+        t => round(t * ticks),
+        (
+            times.elapsed,
+            times.user,
+            times.system,
+            times.children_user,
+            times.children_system,
+        ),
+    ))
+) where:
+    ticks = _os.sysconf("SC_CLK_TCK")
+    times = _os.times()
+
+
+#: getProcessTimes :: IO ProcessTimes
+#: -- the time since some point in the past, and how much of it the process
+#: --  and its children used, in ticks (getSysVar(ClockTick()) in a second)
+getProcessTimes: IO[ProcessTimes] = system_call("getProcessTimes", _process_times)
+
+#: clocksPerSec :: ClockTick
+#: -- C's CLOCKS_PER_SEC, which isn't what getProcessTimes counts in
+clocksPerSec: int = 1_000_000
+
+
+def nice(offset: int) -> IO[Unit] =
+    """
+    nice :: Int -> IO ()
+    -- lowers this process's priority by offset
+    """
+    system_call_("nice", () => _os.nice(offset))
+
+
+def getProcessPriority(pid: int) -> IO[int] =
+    """
+    getProcessPriority :: ProcessID -> IO Int
+    """
+    system_call("getProcessPriority", () => _os.getpriority(_os.PRIO_PROCESS, pid))
+
+
+def getProcessGroupPriority(pgid: int) -> IO[int] =
+    """
+    getProcessGroupPriority :: ProcessGroupID -> IO Int
+    """
+    system_call("getProcessGroupPriority", () => _os.getpriority(_os.PRIO_PGRP, pgid))
+
+
+def getUserPriority(uid: int) -> IO[int] =
+    """
+    getUserPriority :: UserID -> IO Int
+    """
+    system_call("getUserPriority", () => _os.getpriority(_os.PRIO_USER, uid))
+
+
+def setProcessPriority(pid: int, priority: int) -> IO[Unit] =
+    """
+    setProcessPriority :: ProcessID -> Int -> IO ()
+    """
+    system_call_(
+        "setProcessPriority", () => _os.setpriority(_os.PRIO_PROCESS, pid, priority)
+    )
+
+
+def setProcessGroupPriority(pgid: int, priority: int) -> IO[Unit] =
+    """
+    setProcessGroupPriority :: ProcessGroupID -> Int -> IO ()
+    """
+    system_call_(
+        "setProcessGroupPriority", () => _os.setpriority(_os.PRIO_PGRP, pgid, priority)
+    )
+
+
+def setUserPriority(uid: int, priority: int) -> IO[Unit] =
+    """
+    setUserPriority :: UserID -> Int -> IO ()
+    """
+    system_call_("setUserPriority", () => _os.setpriority(_os.PRIO_USER, uid, priority))
+
+
+__all__ = [
+    "ProcessStatus",
+    "Exited",
+    "Stopped",
+    "Terminated",
+    "clocksPerSec",
+    "createProcessGroupFor",
+    "createSession",
+    "executeFile",
+    "exitImmediately",
+    "forkProcess",
+    "forkProcessWithUnmask",
+    "getAnyProcessStatus",
+    "getGroupProcessStatus",
+    "getParentProcessID",
+    "getProcessGroupID",
+    "getProcessGroupIDOf",
+    "getProcessGroupPriority",
+    "getProcessID",
+    "getProcessPriority",
+    "getProcessStatus",
+    "getProcessTimes",
+    "getUserPriority",
+    "joinProcessGroup",
+    "nice",
+    "ProcessTimes",
+    "setProcessGroupIDOf",
+    "setProcessGroupPriority",
+    "setProcessPriority",
+    "setUserPriority",
+]

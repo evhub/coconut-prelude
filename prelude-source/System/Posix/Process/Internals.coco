@@ -1,0 +1,44 @@
+"""
+System.Posix.Process.Internals: how processes end.
+"""
+
+import os as _os
+
+from prelude.base.deriving import Read, deriving
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
+
+
+@deriving(Read)
+union ProcessStatus:
+    """
+    data ProcessStatus = Exited ExitCode | Terminated Signal Bool | Stopped Signal
+    -- Terminated also says if there's a core dump
+    """
+    data Exited(code: ExitCode)
+    data Terminated(signal: int, dumped: bool)
+    data Stopped(signal: int)
+
+
+def exit_code(code: int) -> ExitCode = ExitFailure(code) if code else ExitSuccess()
+
+
+case def decipherWaitStatus:
+    """
+    decipherWaitStatus :: CInt -> IO ProcessStatus
+    -- what waitpid's number means
+    """
+    type(status: int) -> ProcessStatus
+    case(status if _os.WIFSIGNALED(status)) =
+        Terminated(_os.WTERMSIG(status), _os.WCOREDUMP(status))
+    case(status if _os.WIFSTOPPED(status)) = Stopped(_os.WSTOPSIG(status))
+    case(status) = Exited(exit_code(_os.WEXITSTATUS(status)))
+
+
+__all__ = [
+    "decipherWaitStatus",
+    "exit_code",
+    "Exited",
+    "ProcessStatus",
+    "Stopped",
+    "Terminated",
+]

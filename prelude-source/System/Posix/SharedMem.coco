@@ -1,0 +1,55 @@
+"""
+System.Posix.SharedMem: memory that processes share, which is like a file that
+has a name such as "/results", and can be given to Python's mmap.
+"""
+
+import os as _os
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.System.Posix.Internal import posixshmem, system_call, system_call_
+
+
+@deriving(Ord, Read)
+data ShmOpenFlags(
+    shmReadWrite: bool = False,
+    shmCreate: bool = False,
+    shmExclusive: bool = False,
+    shmTrunc: bool = False,
+):
+    """
+    data ShmOpenFlags = ShmOpenFlags { shmReadWrite, shmCreate, shmExclusive, shmTrunc :: Bool }
+    -- all of them are False if they're left out
+    """
+    __record_syntax__ = True
+
+
+def _flags(flags: ShmOpenFlags) -> int = (
+    (_os.O_RDWR if flags.shmReadWrite else _os.O_RDONLY)
+    | (_os.O_CREAT if flags.shmCreate else 0)
+    | (_os.O_EXCL if flags.shmExclusive else 0)
+    | (_os.O_TRUNC if flags.shmTrunc else 0)
+)
+
+
+def shmOpen(name: str, flags: ShmOpenFlags, mode: int) -> IO[int] =
+    """
+    shmOpen :: String -> ShmOpenFlags -> FileMode -> IO Fd
+    -- a new one has no size until System.Posix.Files' setFdSize gives it one
+    """
+    system_call("shmOpen", () => posixshmem.shm_open(name, _flags(flags), mode))
+
+
+def shmUnlink(name: str) -> IO[Unit] =
+    """
+    shmUnlink :: String -> IO ()
+    """
+    system_call_("shmUnlink", () => posixshmem.shm_unlink(name))
+
+
+__all__ = [
+    "shmOpen",
+    "ShmOpenFlags",
+    "shmUnlink",
+]

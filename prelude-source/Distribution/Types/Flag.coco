@@ -1,0 +1,253 @@
+"""
+Distribution.Types.Flag: a package's flags, and what they're set to.
+
+    prettyShow(mkFlagAssignment([(FlagName("dev"), True)]))  # "+dev"
+"""
+
+import typing as T
+
+from prelude.Distribution.Parsec import ParsecParser
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Text.Parsec import _matching, char, lookAhead, sepEndBy, skipMany1, space
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <|>
+from prelude.base.show import ShowS, showsPrec
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Ord, Read)
+data FlagName(unFlagName: str):
+    """
+    newtype FlagName deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unFlagName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[FlagName] = _flag_name
+
+
+_flag_name: ParsecParser[FlagName] = _matching(r"\w[\w-]*").__fmap__(
+    name => FlagName(name.lower())
+)
+
+
+data PackageFlag(
+    flagName: FlagName,
+    flagDescription: str = "",
+    flagDefault: bool = True,
+    flagManual: bool = False,
+):
+    """
+    data PackageFlag = MkPackageFlag
+        { flagName :: FlagName, flagDescription :: String
+        , flagDefault :: Bool, flagManual :: Bool }
+        deriving (Eq, Show)
+    -- a flag that isn't manual can be changed to find packages that go together
+    """
+
+    __record_syntax__ = True
+
+
+def emptyFlag(name: FlagName) -> PackageFlag =
+    """
+    emptyFlag :: FlagName -> PackageFlag
+    """
+    PackageFlag(name)
+
+
+data FlagAssignment(values: T.Mapping[FlagName, (int; bool)]):
+    """
+    newtype FlagAssignment deriving (Eq, Ord, Show)
+    -- each flag's value, and how often it was given, which isn't compared
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS = showsPrec(d, self.values)
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` FlagAssignment and unFlagAssignment(self) == unFlagAssignment(
+            other
+        )
+
+    def __hash__(self) -> int = hash(tuple(unFlagAssignment(self)))
+
+    def __lt__(self, other: FlagAssignment) -> bool =
+        unFlagAssignment(self) < unFlagAssignment(other)
+
+    def __le__(self, other: FlagAssignment) -> bool =
+        unFlagAssignment(self) <= unFlagAssignment(other)
+
+    def __gt__(self, other: FlagAssignment) -> bool =
+        unFlagAssignment(self) > unFlagAssignment(other)
+
+    def __ge__(self, other: FlagAssignment) -> bool =
+        unFlagAssignment(self) >= unFlagAssignment(other)
+
+    def __mappend__(self, other: FlagAssignment) -> FlagAssignment =
+        FlagAssignment(reduce(_insert, other.values.items(), self.values))
+
+    @staticmethod
+    def __mempty__() -> FlagAssignment = FlagAssignment(fd{})
+
+    def __pretty__(self) -> Doc = dispFlagAssignment(self)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[FlagAssignment] = parsecFlagAssignment
+
+
+def _insert(
+    values: T.Mapping[FlagName, (int; bool)],
+    item: (FlagName; (int; bool)),
+) -> T.Mapping[FlagName, (int; bool)] =
+    fd{**values, name: (values.get(name, (0, value))[0] + times, value)} where:
+        name, (times, value) = item
+
+
+def mkFlagAssignment(flags: (FlagName; bool)$[]) -> FlagAssignment =
+    """
+    mkFlagAssignment :: [(FlagName, Bool)] -> FlagAssignment
+    -- the last value of each
+    """
+    FlagAssignment(reduce(_insert, ((name, (1, value)) for name, value in flags), fd{}))
+
+
+def unFlagAssignment(flags: FlagAssignment) -> T.List[(FlagName; bool)] =
+    """
+    unFlagAssignment :: FlagAssignment -> [(FlagName, Bool)]
+    """
+    sorted((name, value) for name, (_n, value) in flags.values.items())
+
+
+def nullFlagAssignment(flags: FlagAssignment) -> bool =
+    """
+    nullFlagAssignment :: FlagAssignment -> Bool
+    """
+    not flags.values
+
+
+def lookupFlagAssignment(name: FlagName, flags: FlagAssignment) -> Maybe[bool] =
+    """
+    lookupFlagAssignment :: FlagName -> FlagAssignment -> Maybe Bool
+    """
+    Just(flags.values[name][1]) if name in flags.values else nothing
+
+
+def insertFlagAssignment(
+    name: FlagName,
+    value: bool,
+    flags: FlagAssignment,
+) -> FlagAssignment =
+    """
+    insertFlagAssignment :: FlagName -> Bool -> FlagAssignment -> FlagAssignment
+    """
+    FlagAssignment(_insert(flags.values, (name, (1, value))))
+
+
+def diffFlagAssignment(a: FlagAssignment, b: FlagAssignment) -> FlagAssignment =
+    """
+    diffFlagAssignment :: FlagAssignment -> FlagAssignment -> FlagAssignment
+    -- without the flags that the second one has
+    """
+    FlagAssignment(
+        frozendict(
+            {name: value for name, value in a.values.items() if name not in b.values}
+        )
+    )
+
+
+def findDuplicateFlagAssignments(flags: FlagAssignment) -> FlagName[] =
+    """
+    findDuplicateFlagAssignments :: FlagAssignment -> [FlagName]
+    -- flags that were set more than once
+    """
+    sorted(name for name, (times, _value) in flags.values.items() if times > 1)
+
+
+def showFlagValue(flag: (FlagName; bool)) -> str =
+    """
+    showFlagValue :: (FlagName, Bool) -> String
+    """
+    ("+" if flag[1] else "-") + flag[0].unFlagName
+
+
+def dispFlagAssignment(flags: FlagAssignment) -> Doc =
+    """
+    dispFlagAssignment :: FlagAssignment -> Doc
+    """
+    (
+        flags
+        |> unFlagAssignment
+        |> map$(showFlagValue)
+        |> " ".join
+        |> text
+    )
+
+
+def showFlagAssignment(flags: FlagAssignment) -> str =
+    """
+    showFlagAssignment :: FlagAssignment -> String
+    """
+    prettyShow(flags)
+
+
+_on_or_off: ParsecParser[(FlagName; bool)] = (
+    (char("+") *> _flag_name).__fmap__(name => (name, True))
+    <|> (char("-") *> _flag_name).__fmap__(name => (name, False))
+)
+
+#: parsecFlagAssignment :: CabalParsing m => m FlagAssignment
+#: -- flags with a plus or a minus each, and spaces between them
+parsecFlagAssignment: ParsecParser[FlagAssignment] = sepEndBy(
+    _on_or_off, skipMany1(space)
+).__fmap__(mkFlagAssignment)
+
+#: parsecFlagAssignmentNonEmpty :: CabalParsing m => m FlagAssignment
+parsecFlagAssignmentNonEmpty: ParsecParser[FlagAssignment] = (
+    lookAhead(_on_or_off) *> parsecFlagAssignment
+)
+
+
+def legacyShowFlagAssignment(flags: FlagAssignment) -> str =
+    """
+    legacyShowFlagAssignment :: FlagAssignment -> String
+    -- without a plus
+    """
+    " ".join(legacyShowFlagAssignment_(flags))
+
+
+def legacyShowFlagAssignment_(flags: FlagAssignment) -> str[] =
+    """
+    legacyShowFlagAssignment' :: FlagAssignment -> [String]
+    """
+    [("" if on else "-") + name.unFlagName for name, on in unFlagAssignment(flags)]
+
+
+#: legacyParsecFlagAssignment :: CabalParsing m => m FlagAssignment
+#: -- a flag may also have no sign
+legacyParsecFlagAssignment: ParsecParser[FlagAssignment] = sepEndBy(
+    _on_or_off <|> _flag_name.__fmap__(name => (name, True)), skipMany1(space)
+).__fmap__(mkFlagAssignment)
+
+
+__all__ = [
+    "diffFlagAssignment",
+    "dispFlagAssignment",
+    "emptyFlag",
+    "findDuplicateFlagAssignments",
+    "FlagAssignment",
+    "FlagName",
+    "insertFlagAssignment",
+    "legacyParsecFlagAssignment",
+    "legacyShowFlagAssignment",
+    "legacyShowFlagAssignment_",
+    "lookupFlagAssignment",
+    "mkFlagAssignment",
+    "nullFlagAssignment",
+    "PackageFlag",
+    "parsecFlagAssignment",
+    "parsecFlagAssignmentNonEmpty",
+    "showFlagAssignment",
+    "showFlagValue",
+    "unFlagAssignment",
+]

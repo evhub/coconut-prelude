@@ -1,0 +1,277 @@
+"""
+Distribution.PackageDescription.Quirks: changes to files that were on Hackage
+before anything checked them, and that couldn't be read otherwise.
+"""
+
+import hashlib
+import typing as T
+
+#: by the MD5 hash of each file, what its hash is after replacing some of its
+#: text; what replaces it is None if everything from there on is left out
+_PATCHES: T.Dict[str, (str; (bytes; bytes?)[])] = {
+    "dd76c65dfddaaa738f336b568e127831": (
+        "98c5ed065ca1964abfbafa37f2cfbfab",
+        [(b"  other-modules:\n      .\n", b"")],
+    ),
+    "6006291a8f214ece7d9ab5dcb637a5c3": (
+        "ec220dcc8a00f27ca5bea530fd6c1910",
+        [(b"Other modules:", b"-- ")],
+    ),
+    "f04481fc8441ab51855f1aa0f8550458": (
+        "ef67ac6fb76ca2faf4aa20697ed66889",
+        [(b"Other modules:", b"-- ")],
+    ),
+    "91c0babcac04dd3ae3ee2bb1fa0bd64b": (
+        "bc35f486fef9cf2bf867d73e12df13be",
+        [(b"Other modules:", b"-- ")],
+    ),
+    "fd9cf2ddd63bcfd4381d89165a98fca3": (
+        "9e24163ecad97ffb3bb8750a5516e854",
+        [(b" default- extensions:", b"unknown-section")],
+    ),
+    "5287232ffbd7b691eaff62b1b5455c2e": (
+        "c2c56e4f7e19a973c29fe1baf78dd450",
+        [(b"\x7f", b"")],
+    ),
+    "95c127f3d330654f122c7e1be7946d5c": (
+        "15baa3782de374a0bd5e90117a02ddf9",
+        [(b"\x7f", b"")],
+    ),
+    "a4f3e2029ea6cbe939999afd1b2f28af": (
+        "4f89e823849c0607f27fda365ec0835d",
+        [(b"{-", None)],
+    ),
+    "26e9d54b4b97a36b864e315eb592755e": (
+        "886cf947f5364109b1cdbfb920ad3589",
+        [
+            (b"Test-Suite test-list-ops:", b"Test-Suite \"test-list-ops:\""),
+            (b"Test-Suite test-unify:", b"Test-Suite \"test-unify:\""),
+        ],
+    ),
+    "7eb532c6dadd44a11dea7b7c0d9cb674": (
+        "19a55f8211a75ab03fcea17bed62d029",
+        [
+            (b"Test-Suite test-list-ops:", b"Test-Suite \"test-list-ops:\""),
+            (b"Test-Suite test-unify:", b"Test-Suite \"test-unify:\""),
+        ],
+    ),
+    "555941f32e58fe2a2a8f78c4d42cd502": (
+        "7ea1e4eb98fd4e64d8e7dd349b7a8884",
+        [(b"test-suite metric-tests:", b"test-suite \"metric-tests:\"")],
+    ),
+    "4063e6f1f50ffe2e6d11e73784d96987": (
+        "4d3f31aea567a1ef0c1e383d1ec6c7af",
+        [(b"test-suite metric-tests:", b"test-suite \"metric-tests:\"")],
+    ),
+    "925cbac26035876e0368389bfd517347": (
+        "47bf0259f1c240e86492d76bb19ec369",
+        [
+            (b"impl(ghc >= 7.6):", b"erroneous-section"),
+            (b"impl(ghc >= 7.4):", b"erroneous-section"),
+        ],
+    ),
+    "6c4bc2a2bb5dac5f95fb69a1b1bc3c86": (
+        "171d867ee25dd359e0fdf038404b17bd",
+        [(b"build depends:", b"--")],
+    ),
+    "3d1b70d2aa75c16dd59d97c209d5681a": (
+        "8dd0c7e21870d4c74073889a7ae8794d",
+        [(b"other modules:", b"--")],
+    ),
+    "76ef2edebb7c9e61fe2dd056ed3afc19": (
+        "9668562a268f8e05de695a48cb9f33df",
+        [(b"&&!", b"&& !")],
+    ),
+    "49097db512a0c9f39686f520dd3723f8": (
+        "29f3b0e8185d4255b9e811142a0b803c",
+        [(b"&&!", b"&& !")],
+    ),
+    "00c0a3319837991d4cb220094064ddb1": (
+        "1847eff2ec94916977727a7b02eb420d",
+        [(b"&&!", b"&& !")],
+    ),
+    "5e9bbd387b54ca5cd40963973a5205e9": (
+        "daaea83295b653c0d7b23c92c6595d9f",
+        [(b"&&!", b"&& !")],
+    ),
+    "73533acf82684d4802cb399c5c4e09b7": (
+        "8eb5e8b5b2d1bb183abae5f0fb807316",
+        [(b"&&!", b"&& !")],
+    ),
+    "614c08b4e3171ec3a0dea58890933104": (
+        "5577fff442d39d1d591782f1c222dc27",
+        [(b"&&!", b"&& !")],
+    ),
+    "1cd274cddacab6d9e694e8a64c1e6b2b": (
+        "939611048906e89a495afa5a8e871738",
+        [(b"&&!", b"&& !")],
+    ),
+    "a473bafaf8ed08aba5edf500bb60ea2e": (
+        "be2a5e8e07d28ee9b9bbd6526bfe8b96",
+        [(b"&&!", b"&& !")],
+    ),
+    "bdfdcc06038f74e4004600bccd095f02": (
+        "9b48a51e81b0bb487411388255f2a566",
+        [(b"&&!", b"&& !")],
+    ),
+    "5fe7d5b2a340ef48d5bd98f4f4e2778d": (
+        "e5b26da09aba5f20e1a8771590be95ad",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "c6be5ea37abfe4158b359eb49b205421": (
+        "6e75742134b1e8e8b84bd42d0c9c19ba",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "34dc909d52e0623895d33074fe2b7e6d": (
+        "0fa4bacb6375393ca7c282376a3fc705",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "c058a86cb59a1986ad313df7c594203b": (
+        "410d4a84df32c9676f354c7201cba589",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "e10a7d801867688bd86c50d43c82657b": (
+        "d1d773b8881cbca7250037dc8b71cc6f",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "e646ac35ee3dc624383edc5ec98842a1": (
+        "31a56924034666499f57e6a8d36f3881",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "815bea1c3e893f6e1244c43323724b5f": (
+        "3485b3b51896d6b5afbabc8808d4879b",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "235869b28a5c92b91c95a3fddd0d5298": (
+        "702946a4e678da640888f313490a70fb",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "1faca5302af8dfdface2200b88c6a658": (
+        "f06de6e5f6d18500ee527055deac380d",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "b3226381a5c8d21999bea513fbf8fe1e": (
+        "b7d3e761206eb8c840b6850797d82996",
+        [(b"flag(llvm-fast)", b"False")],
+    ),
+    "abe6acb775b44a54f1ab834894a2eb1f": (
+        "2fe8ffc90f9e8542c3b7851bc6fc5278",
+        [(b"flag(sse42)", b"False")],
+    ),
+    "5f58fe271203a97cc9f8445a7dcf4bfc": (
+        "ad357e86bfe9f6c7cc28494f12a6d59a",
+        [(b"flag(sse42)", b"False")],
+    ),
+    "7562bd095ebb72962cce12e1bea2ba25": (
+        "c8d18d5e8a7bf819f30f7c37b959f9ab",
+        [(b"0.2017.02.26", b"0.2017.2.26")],
+    ),
+    "141fe653145ffa81a2f451615e61a39c": (
+        "e77a6c0635f39a453b0843c3a4cafc96",
+        [(b"0.2017.05.01", b"0.2017.5.1")],
+    ),
+    "042009f71f9e4b19f06653cf9b9d9c00": (
+        "08cf4e3110ea71a0185d1467f9317e4e",
+        [(b"0.2017.05.02", b"0.2017.5.2")],
+    ),
+    "335178c5ed248d3536b8497e6845e530": (
+        "c711fe80329f135ae368304d783836d8",
+        [(b"0.2017.5.02", b"0.2017.5.2")],
+    ),
+    "ee3de4d3ebc68b273badea07a42cac39": (
+        "ac1d98c61052d9896b117cd15b4afd7e",
+        [(b"0.2017.02.18", b"0.2017.2.18")],
+    ),
+    "9c359d852f0b0d035f4fb1c2eb822810": (
+        "a8c058e0e3813c6a493f470a9d17364d",
+        [(b"1.2.03.0", b"1.2.3.0")],
+    ),
+    "7fe67f96ceaec2670c6628b7437a2c1c": (
+        "8b0ecb1cc737517b195f8e966829ab93",
+        [(b"1.2.03.0", b"1.2.3.0")],
+    ),
+    "89637669c71f627852fec4b6e40d8fa6": (
+        "a6a319ab7ecc3ae6737bc9bcaa4b63df",
+        [(b"1.2.03.0", b"1.2.3.0")],
+    ),
+    "b02c7af973eaa2271a661fe3fefe65ff": (
+        "d62d9218636b49c91fb4ee2dd01f92f0",
+        [(b"1.2.03.0", b"1.2.3.0")],
+    ),
+    "f621af4c72ed375d9f8215632e481fba": (
+        "84bf56197f02764cdd6e4ba447fce21c",
+        [(b"1000000000", b"100000000")],
+    ),
+    "1503b8e06d892bf66ba307216b485fb5": (
+        "c36da4a5d743b1cfff927c718ca487cb",
+        [(b"9223372036854775807", b"5")],
+    ),
+    "3e9b1f90498a69f3a262d8ab2b943dac": (
+        "a40b00f5c25df6dd4408398749afbbc4",
+        [(b"9223372036854775807", b"999"), (b"9223372036854775807", b"999")],
+    ),
+    "ad2314015488bb4bfa8c1a9b73e5a5e1": (
+        "e1edf596316cf59eda9f23f125c46345",
+        [(b"9223372036854775807", b"999")],
+    ),
+    "7ffcf20ba0e0b894b5985d5fa7fc4227": (
+        "f26e135671d11fbeb77b8d1d49d20634",
+        [(b"\xf6", b"\xc3\xb6")],
+    ),
+    "cb9677e55a5c6bf713cf7d7dd4ca3b55": (
+        "80223ba2d7d550315b346dc4f94858d6",
+        [(b"cabal-version:       2", b"cabal-version: 2.0")],
+    ),
+    "654a5453500aa5678cbe884d34b36822": (
+        "12bbfc229557771931df53f9b9dfa62d",
+        [(b"cabal-version:       2", b"cabal-version: 2.0")],
+    ),
+    "f7321ce9fd54c55329b4f2b864c5f9d7": (
+        "2fd27fdf9480e134ad16c19e721a1b5a",
+        [(b"cabal-version:  2", b"cabal-version: 2.0")],
+    ),
+    "2b323327dd3ef4bba651e107ccac410b": (
+        "5ffc1b28d862bca45be3e6c65561aa50",
+        [(b"\"\"", b".")],
+    ),
+    "ae662ede54b9afaaf3b913407db727dd": (
+        "da83e7ad0a344fea9280370898f79c0c",
+        [(b"\"\"", b".")],
+    ),
+    "7f0e8419e7b61a45cd922ee0b34fe702": (
+        "6aade64a5bb9c363d580a03ab7034580",
+        [(b"/home/palo/dev/haskell-workspace/playground/reheat/gpl-3.0.txt", b"")],
+    ),
+    "296aafef8a70e42da2c30f7c82ee1d19": (
+        "a75852d61d776bf5c289b81e96f9e9c2",
+        [(b"/home/palo/dev/haskell-workspace/playground/reheat/gpl-3.0.txt", b"")],
+    ),
+}
+
+
+def patchQuirks(source: bytes) -> (bool; bytes):
+    """
+    patchQuirks :: ByteString -> (Bool, ByteString)
+    -- a file as it should have been, and whether that's different
+    """
+    known = _PATCHES.get(hashlib.md5(source).hexdigest())
+    if known is None:
+        return (False, source)
+    after, changes = known
+    patched = reduce(_replaced, changes, source)
+    return (
+        (True, patched)
+        if hashlib.md5(patched).hexdigest() == after
+        else (False, source)
+    )
+
+
+def _replaced(source: bytes, change: (bytes; bytes?)) -> bytes =
+    source.partition(change[0])[0] if change[1] is None else source.replace(
+        change[0], change[1], 1
+    )
+
+
+__all__ = [
+    "patchQuirks",
+]

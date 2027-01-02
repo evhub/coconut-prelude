@@ -1,0 +1,31 @@
+"""
+Distribution.Types.SetupBuildInfo: what a package's own Setup.hs needs.
+"""
+
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data SetupBuildInfo(setupDepends: Dependency[], defaultSetupDepends: bool = False):
+    """
+    data SetupBuildInfo = SetupBuildInfo
+        {setupDepends :: [Dependency], defaultSetupDepends :: Bool}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: SetupBuildInfo) -> SetupBuildInfo =
+        SetupBuildInfo(
+            [*self.setupDepends, *other.setupDepends],
+            self.defaultSetupDepends or other.defaultSetupDepends,
+        )
+
+    @staticmethod
+    def __mempty__() -> SetupBuildInfo = SetupBuildInfo([])
+
+
+__all__ = [
+    "SetupBuildInfo",
+]

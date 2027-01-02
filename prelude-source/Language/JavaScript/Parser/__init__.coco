@@ -1,0 +1,50 @@
+"""
+Language.JavaScript.Parser: JavaScript's parser, printer, and syntax trees:
+
+    renderToString(readJs("x  =  y /* z */"))  # "x  =  y /* z */"
+    showStripped(readJs("x = 1"))  # "JSAstProgram [JSOpAssign ('=',JSIdentifier 'x',JSDecimal '1')]"
+
+Trees hold all of the source's space and comments, in the annotation that's
+with each of its tokens.
+"""
+
+from prelude.Language.JavaScript.Parser import AST as _AST
+from prelude.Language.JavaScript.Parser.AST import *  # NOQA (re-exported)
+from prelude.Language.JavaScript.Parser.Parser import (
+    parse,
+    parseFile,
+    parseFileUtf8,
+    parseModule,
+    readJs,
+    readJsModule,
+    showStrippedMaybe,
+)
+from prelude.Language.JavaScript.Parser.SrcLocation import (
+    TokenPn,
+    TokenPosn,
+    tokenPosnEmpty,
+)
+from prelude.Language.JavaScript.Parser.Token import (
+    CommentA,
+    CommentAnnotation,
+    NoComment,
+    WhiteSpace,
+)
+from prelude.Language.JavaScript.Parser.Render import (
+    renderJS,
+    renderToString,
+    renderToText,
+)
+
+
+__all__ = [
+    "parse", "parseFile", "parseFileUtf8", "parseModule", "readJs", "readJsModule",
+    "showStrippedMaybe",
+    "TokenPn",
+    "TokenPosn",
+    "tokenPosnEmpty",
+    "CommentA",
+    "CommentAnnotation",
+    "NoComment", "WhiteSpace", "renderJS", "renderToString", "renderToText",
+]
+__all__.extend(_AST.__all__)  # NOQA (re-exported; pyright reads this form)

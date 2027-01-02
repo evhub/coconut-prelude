@@ -1,0 +1,112 @@
+"""
+Distribution.Types.ComponentRequestedSpec: which components someone wants to
+build.
+"""
+
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Distribution.Types.Component import (
+    Component,
+    componentBuildable,
+    componentName,
+)
+from prelude.Distribution.Types.ComponentName import CBenchName, CTestName, ComponentName
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Read)
+union AnyComponentRequestedSpec:
+    """
+    data ComponentRequestedSpec
+        = ComponentRequestedSpec {testsRequested :: Bool, benchmarksRequested :: Bool}
+        | OneComponentRequestedSpec ComponentName
+        deriving (Eq, Show, Read)
+    """
+
+    data ComponentRequestedSpec(testsRequested: bool, benchmarksRequested: bool)
+    data OneComponentRequestedSpec(name: ComponentName)
+
+
+#: defaultComponentRequestedSpec :: ComponentRequestedSpec
+#: -- neither tests nor benchmarks
+defaultComponentRequestedSpec: AnyComponentRequestedSpec = ComponentRequestedSpec(
+    False, False
+)
+
+
+union ComponentDisabledReason:
+    """
+    data ComponentDisabledReason = DisabledComponent | DisabledAllTests
+        | DisabledAllBenchmarks | DisabledAllButOne String
+    """
+
+    data DisabledComponent
+    data DisabledAllTests
+    data DisabledAllBenchmarks
+    data DisabledAllButOne(name: str)
+
+
+def componentEnabled(
+    requested: AnyComponentRequestedSpec,
+    component: Component,
+) -> bool =
+    """
+    componentEnabled :: ComponentRequestedSpec -> Component -> Bool
+    """
+    componentDisabledReason(requested, component) == nothing
+
+
+def componentNameRequested(
+    requested: AnyComponentRequestedSpec,
+    name: ComponentName,
+) -> bool =
+    """
+    componentNameRequested :: ComponentRequestedSpec -> ComponentName -> Bool
+    """
+    _not_requested(requested, name) == nothing
+
+
+def componentDisabledReason(
+    requested: AnyComponentRequestedSpec,
+    component: Component,
+) -> Maybe[ComponentDisabledReason] =
+    """
+    componentDisabledReason :: ComponentRequestedSpec -> Component
+        -> Maybe ComponentDisabledReason
+    """
+    (
+        _not_requested(requested, componentName(component))
+        if componentBuildable(component)
+        else Just(DisabledComponent())
+    )
+
+
+case def _not_requested:
+    type(
+        requested: AnyComponentRequestedSpec,
+        name: ComponentName,
+    ) -> Maybe[ComponentDisabledReason]
+    case(ComponentRequestedSpec(==False, _), CTestName(_)) = Just(DisabledAllTests())
+    case(ComponentRequestedSpec(_, ==False), CBenchName(_)) = Just(
+        DisabledAllBenchmarks()
+    )
+    case(ComponentRequestedSpec(_, _), _) = nothing
+    case(OneComponentRequestedSpec(one), name) = (
+        nothing if one == name else Just(DisabledAllButOne(prettyShow(one)))
+    )
+
+
+__all__ = [
+    "AnyComponentRequestedSpec",
+    "ComponentDisabledReason",
+    "componentDisabledReason",
+    "componentEnabled",
+    "componentNameRequested",
+    "ComponentRequestedSpec",
+    "defaultComponentRequestedSpec",
+    "DisabledAllBenchmarks",
+    "DisabledAllButOne",
+    "DisabledAllTests",
+    "DisabledComponent",
+    "OneComponentRequestedSpec",
+]

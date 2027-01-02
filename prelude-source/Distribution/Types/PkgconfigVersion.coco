@@ -1,0 +1,67 @@
+"""
+Distribution.Types.PkgconfigVersion: versions of pkg-config's packages, which
+are compared as RPM compares them.
+"""
+
+import re
+import typing as T
+
+from prelude.Distribution.Parsec import ParsecParser
+from prelude.Text.Parsec import _matching
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.types import Ordering, compare
+
+
+data PkgconfigVersion(unPkgconfigVersion: str):
+    """
+    newtype PkgconfigVersion = PkgconfigVersion ByteString
+        deriving (Show, Read)
+    -- two are equal if rpmvercmp says so
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` PkgconfigVersion and _parts(self) == _parts(other)
+
+    def __lt__(self, other: PkgconfigVersion) -> bool = _parts(self) < _parts(other)
+
+    def __le__(self, other: PkgconfigVersion) -> bool = _parts(self) <= _parts(other)
+
+    def __gt__(self, other: PkgconfigVersion) -> bool = _parts(self) > _parts(other)
+
+    def __ge__(self, other: PkgconfigVersion) -> bool = _parts(self) >= _parts(other)
+
+    def __hash__(self) -> int = hash(_parts(self))
+
+    def __pretty__(self) -> Doc = text(self.unPkgconfigVersion)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PkgconfigVersion] =
+        _matching(r"[A-Za-z0-9.-]+").__fmap__(PkgconfigVersion)
+
+
+def _part(segment: str) -> T.Any =
+    # numbers come after letters, by their length and then their digits
+    (2, len(digits), digits) if segment[0].isdigit() else (1, segment) where:
+        digits = segment.lstrip("0")
+
+
+def _parts(version: PkgconfigVersion) -> T.Any =
+    # (anything after the last segment makes a version come later, too)
+    (*map(_part, segments), (0, rest != "")) where:
+        s = version.unPkgconfigVersion
+        segments = re.findall(r"[0-9]+|[A-Za-z]+", s)
+        rest = re.sub(r"^.*[0-9A-Za-z]", "", s, flags=re.DOTALL)
+
+
+def rpmvercmp(a: str, b: str) -> Ordering =
+    """
+    rpmvercmp :: ByteString -> ByteString -> Ordering
+    -- RPM's comparison of versions
+    """
+    compare(_parts(PkgconfigVersion(a)), _parts(PkgconfigVersion(b)))
+
+
+__all__ = [
+    "PkgconfigVersion",
+    "rpmvercmp",
+]

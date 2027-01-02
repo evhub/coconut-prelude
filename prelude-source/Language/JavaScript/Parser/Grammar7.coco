@@ -1,0 +1,841 @@
+"""
+Language.JavaScript.Parser.Grammar7: JavaScript's grammar: all of ECMAScript 5,
+and most of what's in newer ones up to async functions and modules. In these,
+it's different from Haskell's, which reads some programs as others:
+
+- x => y, z is two expressions, and await x + 1 adds 1 to what was waited for;
+- a declaration of a function or class ends at its }, whatever comes after it;
+- ++ and -- on a new line belong to what's after them.
+
+Semicolons at the ends of statements can be left out anywhere.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Right, error, nothing
+from prelude.base.show import show
+from prelude.Language.JavaScript.Parser.AST import *  # NOQA (most of it is used)
+from prelude.Language.JavaScript.Parser.Lexer import keywords, lexemes, symbols
+from prelude.Language.JavaScript.Parser.Token import *  # NOQA (most of them are used)
+from prelude.Text.Happy import Parser, Rules, happy
+
+
+class _Wrong(Exception):
+    """Ends the parser, with what's wrong."""
+
+
+def _raise(problem: str) -> T.Any:
+    raise _Wrong(problem)
+
+
+# What the tokens are in the rules: an annotation, an operator, or for those
+# that have text that isn't always the same, the whole token. Their names are
+# those of their types.
+
+
+_OPERATORS: T.Mapping[T.Any, AnyJSAnnot -> JSNode] = {
+    OrToken: JSBinOpOr, AndToken: JSBinOpAnd, BitwiseOrToken: JSBinOpBitOr,
+    BitwiseXorToken: JSBinOpBitXor,
+    BitwiseAndToken: JSBinOpBitAnd,
+    StrictEqToken: JSBinOpStrictEq,
+    EqToken: JSBinOpEq,
+    StrictNeToken: JSBinOpStrictNeq,
+    NeToken: JSBinOpNeq,
+    LshToken: JSBinOpLsh,
+    LeToken: JSBinOpLe, LtToken: JSBinOpLt, UrshToken: JSBinOpUrsh, RshToken: JSBinOpRsh,
+    GeToken: JSBinOpGe,
+    GtToken: JSBinOpGt,
+    InToken: JSBinOpIn,
+    InstanceofToken: JSBinOpInstanceOf,
+    OfToken: JSBinOpOf,
+    PlusToken: JSBinOpPlus,
+    MinusToken: JSBinOpMinus,
+    MulToken: JSBinOpTimes,
+    DivToken: JSBinOpDivide, ModToken: JSBinOpMod, IncrementToken: JSUnaryOpIncr,
+    DecrementToken: JSUnaryOpDecr,
+    NotToken: JSUnaryOpNot,
+    BitwiseNotToken: JSUnaryOpTilde,
+    TypeofToken: JSUnaryOpTypeof, VoidToken: JSUnaryOpVoid, DeleteToken: JSUnaryOpDelete,
+    TimesAssignToken: JSTimesAssign,
+    DivideAssignToken: JSDivideAssign,
+    ModAssignToken: JSModAssign,
+    PlusAssignToken: JSPlusAssign,
+    MinusAssignToken: JSMinusAssign,
+    LshAssignToken: JSLshAssign,
+    RshAssignToken: JSRshAssign,
+    UrshAssignToken: JSUrshAssign,
+    AndAssignToken: JSBwAndAssign,
+    XorAssignToken: JSBwXorAssign, OrAssignToken: JSBwOrAssign,
+}
+
+_WHOLE = (
+    IdentifierToken, DecimalToken, HexIntegerToken, OctalToken, StringToken, RegExToken,
+    FutureToken, NoSubstitutionTemplateToken, TemplateHeadToken, TemplateMiddleToken,
+    TemplateTailToken,
+)
+
+
+def _name(tp: T.Any) -> str = (
+    tp.__name__.removesuffix("Token")
+    if hasattr(str, "removesuffix")
+    else tp.__name__[: -len("Token")]
+)
+
+
+_NAMES: T.Mapping[T.Any, str] = {
+    tp: _name(tp)
+    for tp in {*keywords.values(), *symbols.values(), *_WHOLE, AutoSemiToken, TailToken}
+}
+
+
+case def _kind:
+    type(lexeme: (Token | str; bool)) -> (str; T.Any)
+    case((problem `isinstance` str, _)) = ("Wrong", problem)
+    case((token `isinstance` LeftCurlyToken, True)) = ("ObjectCurly", _annot(token))
+    case((token `isinstance` (FunctionToken, ClassToken), False)) =
+        ("Start" + _NAMES[type(token)], _annot(token))
+    case((token `isinstance` (IncrementToken, DecrementToken), _) if _new_line(token)) =
+        (_NAMES[type(token)] + "OnNewLine", _OPERATORS[type(token)](_annot(token)))
+    case((token `isinstance` _WHOLE, _)) = (_NAMES[type(token)], token)
+    case((token, _)) = (
+        _NAMES[type(token)],
+        _OPERATORS.get(type(token), ident)(_annot(token)),
+    )
+
+
+def _annot(token: T.Any) -> AnyJSAnnot = JSAnnot(token.tokenSpan, token.tokenComment)
+
+
+def _new_line(token: T.Any) -> bool = any("\n" in c.text for c in token.tokenComment)
+
+
+# What makes trees from a rule's parts:
+
+
+def _literal(make: (AnyJSAnnot, str) -> T.Any) -> Token -> T.Any =
+    token => make(_annot(token), T.cast(T.Any, token).tokenLiteral)
+
+
+def _word(
+    make: (AnyJSAnnot, str) -> T.Any,
+    word: str,
+) -> AnyJSAnnot -> T.Any = make$(?, word)
+
+
+def _in_order(items: T.Any) -> T.List[T.Any] =
+    """A list from its last element, and what's before it."""
+    [*unfold((xs => xs), items)][::-1]
+
+
+def _listed(item: str, name: str) -> Rules = {
+    name: [(f"{name}Items", _in_order)],
+    f"{name}Items": [
+        (item, (x => (x, None))),
+        (f"{name}Items {item}", ((xs, x) => (x, xs))),
+    ],
+}
+
+
+def _commas(item: str, name: str) -> Rules =
+    {name: [(item, JSLOne), (f"{name} Comma {item}", JSLCons)]}
+
+
+case def _ident_name:
+    type(name: JSExpression) -> JSIdent
+    case(JSIdentifier(annot, name)) = JSIdentName(annot, name)
+    case(_) = error("identName: this isn't an identifier")
+
+
+case def _property_name:
+    type(name: JSExpression) -> JSPropertyName
+    case(JSIdentifier(annot, name)) = JSPropertyIdent(annot, name)
+    case(JSStringLiteral(annot, name)) = JSPropertyString(annot, name)
+    case(
+        JSDecimal(annot, name) or JSHexInteger(annot, name) or JSOctal(annot, name),
+    ) = JSPropertyNumber(annot, name)
+    case(_) = error("propName: this isn't the name of a property")
+
+
+case def _statement:
+    """An expression as a statement."""
+    type(e: JSExpression, semi: AnyJSSemi) -> JSStatement
+    case(JSAssignExpression(target, op, value), semi) = JSAssignStatement(
+        target, op, value, semi
+    )
+    case(JSMemberExpression(func, lb, args, rb), semi) = JSMethodCall(
+        func, lb, args, rb, semi
+    )
+    case(e, semi) = JSExpressionStatement(e, semi)
+
+
+case def _declaration:
+    """A function or class with a name as a statement."""
+    type(e: JSExpression, semi: AnyJSSemi) -> JSStatement
+    case(JSFunctionExpression(annot, name, lb, params, rb, body), semi) =
+        JSFunction(annot, name, lb, params, rb, body, semi)
+    case(JSGeneratorExpression(annot, star, name, lb, params, rb, body), semi) =
+        JSGenerator(annot, star, name, lb, params, rb, body, semi)
+    case(JSClassExpression(annot, name, heritage, lb, body, rb), semi) =
+        JSClass(annot, name, heritage, lb, body, rb, semi)
+    case(e, semi) = JSExpressionStatement(e, semi)
+
+
+def _block_statement(block: JSBlock, semi: AnyJSSemi) -> JSStatement =
+    JSStatementBlock(block.lb, block.stmts, block.rb, semi)
+
+
+def _async_function(annot: AnyJSAnnot, func: T.Any, semi: AnyJSSemi) -> JSStatement =
+    JSAsyncFunction(
+        annot, func.annot, func.name, func.lb, func.params, func.rb, func.body, semi
+    )
+
+
+case def _arrow_parameters:
+    """What's before an arrow, which was read as an expression."""
+    type(e: JSExpression) -> JSArrowParameterList
+    case(JSIdentifier(annot, name)) = JSUnparenthesizedArrowParameter(
+        JSIdentName(annot, name)
+    )
+    case(JSExpressionParen(lb, e, rb)) = JSParenthesizedArrowParameterList(
+        lb, _comma_list(e), rb
+    )
+    case(_) = _raise("parse error: what's before an arrow isn't a list of parameters")
+
+
+def _comma_list(e: JSExpression) -> JSCommaList[JSExpression] =
+    """An expression with commas as a list."""
+    reduce((xs, item) => JSLCons(xs, *item), rest, JSLOne(first)) where:
+        rest = [*unfold(_last_comma, e)][::-1]
+        first = _first_of(e)
+
+
+case def _last_comma:
+    type(e: JSExpression) -> ((AnyJSAnnot; JSExpression); JSExpression)?
+    case(JSCommaExpression(before, comma, x)) = ((comma, x), before)
+    case(_) = None
+
+
+case def _first_of:
+    type(e: JSExpression) -> JSExpression
+    case(JSCommaExpression(before, _, _)) = _first_of(before)
+    case(e) = e
+
+
+type _Template = (AnyJSAnnot; str; JSTemplatePart[])
+
+
+def _template_part(e: JSExpression, rb: AnyJSAnnot, token: T.Any) -> JSTemplatePart =
+    JSTemplatePart(e, rb, "}" + token.tokenLiteral)
+
+
+def _whole_template(token: T.Any, parts: JSTemplatePart[] = ()) -> _Template =
+    (_annot(token), token.tokenLiteral, parts)
+
+
+def _unary(op: JSBinOp, e: JSExpression) -> JSExpression =
+    JSUnaryExpression(
+        (JSUnaryOpPlus if op `isinstance` JSBinOpPlus else JSUnaryOpMinus)(op.annot), e
+    )
+
+
+# The rules. The lexer says whether a { starts an object or a block. If a
+# program could go on in two ways, such as a statement without a semicolon
+# after it, everything that can be part of it is.
+
+
+_ENDS: Rules = {
+    "MaybeSemi": [("SemiColon", JSSemi), ("", JSSemiAuto)],
+    "JumpEnd": [
+        ("SemiColon", JSSemi),
+        ("AutoSemi", (_ => JSSemiAuto())),
+        ("", JSSemiAuto),
+    ],
+}
+
+_PRIMARY: Rules = {
+    "YieldExpression": [
+        ("Yield", (y => JSYieldExpression(y, nothing))),
+        ("Yield AssignmentExpression", ((y, e) => JSYieldExpression(y, Just(e)))),
+        (
+            "Yield Mul AssignmentExpression",
+            ((y, star, e) => JSYieldFromExpression(y, star.annot, e)),
+        ),
+    ],
+    "PrimaryExpression": [
+        ("This", _word(JSLiteral, "this")),
+        ("Identifier_", ident),
+        ("Literal", ident),
+        ("ArrayLiteral", ident),
+        ("ObjectLiteral", ident),
+        ("ClassExpression", ident),
+        ("GeneratorExpression", ident),
+        ("TemplateLiteral", (t => JSTemplateLiteral(nothing, *t))),
+        ("LeftParen Expression RightParen", JSExpressionParen),
+    ],
+    "SuperLiteral": [("Super", _word(JSLiteral, "super"))],
+    "Literal": [
+        ("Null", _word(JSLiteral, "null")),
+        ("True", _word(JSLiteral, "true")),
+        ("False", _word(JSLiteral, "false")),
+        ("Number", ident),
+        ("StringLiteral", ident),
+        ("RegEx", _literal(JSRegEx)),
+    ],
+    "Number": [
+        ("Decimal", _literal(JSDecimal)),
+        ("HexInteger", _literal(JSHexInteger)),
+        ("Octal", _literal(JSOctal)),
+    ],
+    "StringLiteral": [("String", _literal(JSStringLiteral))],
+    "Identifier_": [
+        ("Identifier", _literal(JSIdentifier)),
+        ("As", _word(JSIdentifier, "as")),
+        ("Get", _word(JSIdentifier, "get")),
+        ("Set", _word(JSIdentifier, "set")),
+        ("From", _word(JSIdentifier, "from")),
+        ("Of", (of => JSIdentifier(of.annot, "of"))),
+        ("Async", _word(JSIdentifier, "async")),
+        ("Static", _word(JSIdentifier, "static")),
+    ],
+    "Name": [("Identifier_", _ident_name)],
+    #: What can be after a dot, or the name of a property: any word.
+    "IdentifierName": [
+        ("Identifier_", ident),
+        ("Future", _literal(JSIdentifier)),
+        ("StartFunction", _word(JSIdentifier, "function")),
+        ("StartClass", _word(JSIdentifier, "class")),
+        *(
+            (_name(tp), ((x, word=word) => JSIdentifier(
+                x.annot if x `isinstance` (JSBinOp, JSUnaryOp) else x, word
+            )))
+            for word, tp in keywords.items()
+            if tp not in (
+                FutureToken,
+                AsToken,
+                GetToken,
+                SetToken,
+                FromToken,
+                OfToken,
+                AsyncToken,
+                StaticToken,
+            )
+        ),
+    ],
+    "AnyName": [("IdentifierName", _ident_name)],
+}
+
+_LITERALS: Rules = {
+    "TemplateLiteral": [
+        ("NoSubstitutionTemplate", _whole_template),
+        ("TemplateHead TemplateParts", _whole_template),
+    ],
+    "TemplateParts": [
+        (
+            "Expression RightCurly TemplateMiddle TemplateParts",
+            ((e, rb, t, parts) => [_template_part(e, rb, t), *parts]),
+        ),
+        (
+            "Expression RightCurly TemplateTail",
+            ((e, rb, t) => [_template_part(e, rb, t)]),
+        ),
+    ],
+    "ArrayLiteral": [
+        ("LeftBracket RightBracket", ((lb, rb) => JSArrayLiteral(lb, [], rb))),
+        ("LeftBracket Elision RightBracket", JSArrayLiteral),
+        (
+            "LeftBracket Elements RightBracket",
+            ((lb, xs, rb) => JSArrayLiteral(lb, _flat(xs), rb)),
+        ),
+        ("LeftBracket Elements Elision RightBracket", (
+            (lb, xs, commas, rb) => JSArrayLiteral(lb, [*_flat(xs), *commas], rb)
+        )),
+    ],
+    "Elements": [
+        ("AssignmentExpression", (e => ([JSArrayElement(e)], None))),
+        (
+            "Elision AssignmentExpression",
+            ((commas, e) => ([*commas, JSArrayElement(e)], None)),
+        ),
+        (
+            "Elements Elision AssignmentExpression",
+            ((xs, commas, e) => ([*commas, JSArrayElement(e)], xs)),
+        ),
+    ],
+    "Elision": [
+        ("Comma", (c => [JSArrayComma(c)])),
+        ("Elision Comma", ((cs, c) => [*cs, JSArrayComma(c)])),
+    ],
+    "ObjectLiteral": [
+        (
+            "ObjectCurly RightCurly",
+            ((lb, rb) => JSObjectLiteral(lb, JSCTLNone(JSLNil()), rb)),
+        ),
+        (
+            "ObjectCurly Properties RightCurly",
+            ((lb, xs, rb) => JSObjectLiteral(lb, JSCTLNone(xs), rb)),
+        ),
+        ("ObjectCurly Properties Comma RightCurly", (
+            (lb, xs, comma, rb) => JSObjectLiteral(lb, JSCTLComma(xs, comma), rb)
+        )),
+    ],
+    **_commas("Property", "Properties"),
+    "Property": [
+        (
+            "PropertyName Colon AssignmentExpression",
+            ((n, c, e) => JSPropertyNameandValue(n, c, [e])),
+        ),
+        ("IdentifierName", (e => JSPropertyIdentRef(*e))),
+        ("MethodDefinition", JSObjectMethod),
+    ],
+    "PropertyName": [
+        ("IdentifierName", _property_name),
+        ("StringLiteral", _property_name),
+        ("Number", _property_name),
+        ("LeftBracket AssignmentExpression RightBracket", JSPropertyComputed),
+    ],
+    "MethodDefinition": [
+        (
+            "PropertyName Arguments Block",
+            (def (n, (lb, xs, rb), b) => JSMethodDefinition(n, lb, xs, rb, b)),
+        ),
+        ("Mul PropertyName Arguments Block", (
+            def (star, n, (lb, xs, rb), b) => JSGeneratorMethodDefinition(
+                star.annot, n, lb, xs, rb, b
+            )
+        )),
+        ("Get PropertyName Arguments Block", (
+            def (a, n, (lb, xs, rb), b) => JSPropertyAccessor(
+                JSAccessorGet(a), n, lb, xs, rb, b
+            )
+        )),
+        ("Set PropertyName Arguments Block", (
+            def (a, n, (lb, xs, rb), b) => JSPropertyAccessor(
+                JSAccessorSet(a), n, lb, xs, rb, b
+            )
+        )),
+    ],
+}
+
+
+def _flat(chunks: T.Any) -> T.List[AnyJSArrayElement] = [*flatten(_in_order(chunks))]
+
+
+_OPERATIONS: Rules = {
+    "MemberExpression": [
+        ("PrimaryExpression", ident),
+        ("FunctionExpression", ident),
+        ("MemberExpression LeftBracket Expression RightBracket", JSMemberSquare),
+        ("MemberExpression Dot IdentifierName", JSMemberDot),
+        ("MemberExpression TemplateLiteral", ((e, t) => JSTemplateLiteral(Just(e), *t))),
+        ("SuperLiteral LeftBracket Expression RightBracket", JSMemberSquare),
+        ("SuperLiteral Dot IdentifierName", JSMemberDot),
+        (
+            "New MemberExpression Arguments",
+            ((new, e, args) => JSMemberNew(new, e, *args)),
+        ),
+    ],
+    "NewExpression": [
+        ("MemberExpression", ident),
+        ("New NewExpression", JSNewExpression),
+    ],
+    "CallExpression": [
+        ("MemberExpression Arguments", ((e, args) => JSMemberExpression(e, *args))),
+        ("SuperLiteral Arguments", ((e, args) => JSCallExpression(e, *args))),
+        ("CallExpression Arguments", ((e, args) => JSCallExpression(e, *args))),
+        ("CallExpression LeftBracket Expression RightBracket", JSCallExpressionSquare),
+        ("CallExpression Dot IdentifierName", JSCallExpressionDot),
+        ("CallExpression TemplateLiteral", ((e, t) => JSTemplateLiteral(Just(e), *t))),
+    ],
+    "Arguments": [
+        ("LeftParen RightParen", ((lb, rb) => (lb, JSLNil(), rb))),
+        ("LeftParen ArgumentList RightParen", (,)),
+    ],
+    **_commas("AssignmentExpression", "ArgumentList"),
+    "LeftHandSideExpression": [("NewExpression", ident), ("CallExpression", ident)],
+    "PostfixExpression": [
+        ("LeftHandSideExpression", ident),
+        ("PostfixExpression Increment", JSExpressionPostfix),
+        ("PostfixExpression Decrement", JSExpressionPostfix),
+    ],
+    "UnaryExpression": [
+        ("PostfixExpression", ident),
+        ("Await UnaryExpression", JSAwaitExpression),
+        ("Plus UnaryExpression", _unary),
+        ("Minus UnaryExpression", _unary),
+        *(
+            (f"{op} UnaryExpression", JSUnaryExpression)
+            for op in (
+                "Delete",
+                "Void",
+                "Typeof",
+                "Increment",
+                "IncrementOnNewLine",
+                "Decrement",
+                "DecrementOnNewLine", "BitwiseNot", "Not",
+            )
+        ),
+    ],
+}
+
+#: Operators between expressions, from those that bind the most.
+_LEVELS = [
+    ("Multiplicative", "Mul Div Mod"),
+    ("Additive", "Plus Minus"),
+    ("Shift", "Lsh Rsh Ursh"),
+    ("Relational", "Lt Gt Le Ge Instanceof In"),
+    ("Equality", "StrictEq Eq StrictNe Ne"),
+    ("BitAnd", "BitwiseAnd"),
+    ("BitXor", "BitwiseXor"),
+    ("BitOr", "BitwiseOr"),
+    ("LogicalAnd", "And"),
+    ("LogicalOr", "Or"),
+]
+
+
+def _binary(no_in: str) -> Rules = {
+    f"{name}{no_in}": [
+        (below, ident),
+        *(
+            (f"{name}{no_in} {op} {below}", JSExpressionBinary)
+            for op in ops.split()
+            if not (no_in and op == "In")
+        ),
+    ]
+    for (name, ops), below in zip(
+        _LEVELS, ["UnaryExpression", *(f"{name}{no_in}" for name, _ in _LEVELS)]
+    )
+}
+
+
+def _assignments(no_in: str) -> Rules = {
+    f"ConditionalExpression{no_in}": [
+        (f"LogicalOr{no_in}", ident),
+        (
+            f"LogicalOr{no_in} Hook AssignmentExpression Colon AssignmentExpression{no_in}",
+            JSExpressionTernary,
+        ),
+    ],
+    f"AssignmentExpression{no_in}": [
+        (f"ConditionalExpression{no_in}", ident),
+        ("YieldExpression", ident),
+        ("ArrowParameterList Arrow ArrowBody", JSArrowExpression),
+        (
+            f"LeftHandSideExpression AssignmentOperator AssignmentExpression{no_in}",
+            JSAssignExpression,
+        ),
+        ("Spread AssignmentExpression", JSSpreadExpression),
+    ],
+    f"Expression{no_in}": [
+        (f"AssignmentExpression{no_in}", ident),
+        (f"Expression{no_in} Comma AssignmentExpression{no_in}", JSCommaExpression),
+    ],
+    f"Expression{no_in}Opt": [(f"Expression{no_in}", JSLOne), ("", JSLNil)],
+    **_commas(f"VariableDeclaration{no_in}", f"VariableDeclarationList{no_in}"),
+    f"VariableDeclaration{no_in}": [
+        (f"PrimaryExpression SimpleAssign AssignmentExpression{no_in}", (
+            (e, eq, x) => JSVarInitExpression(e, JSVarInit(eq, x))
+        )),
+        ("PrimaryExpression", (e => JSVarInitExpression(e, JSVarInitNone()))),
+        (f"Yield SimpleAssign AssignmentExpression{no_in}", (
+            (y, eq, x) => JSVarInitExpression(JSIdentifier(y, "yield"), JSVarInit(eq, x))
+        )),
+    ],
+}
+
+
+def _functions(start: str, name: str) -> Rules = {
+    f"NamedFunction{name}": [
+        (f"{start}Function Name Arguments Block", (
+            def (f, n, (lb, xs, rb), b) => JSFunctionExpression(f, n, lb, xs, rb, b)
+        )),
+    ],
+    f"NamedGenerator{name}": [
+        (f"{start}Function Mul Name Arguments Block", (
+            def (f, star, n, (lb, xs, rb), b) => JSGeneratorExpression(
+                f, star.annot, n, lb, xs, rb, b
+            )
+        )),
+    ],
+    f"NamedClass{name}": [
+        (
+            f"{start}Class Name ClassHeritage LeftCurly ClassBody RightCurly",
+            JSClassExpression,
+        ),
+    ],
+}
+
+
+#: Functions and classes without names, which Haskell's parser also takes at
+#: the start of a statement.
+_ANONYMOUS: T.Mapping[str, (str; T.Any)] = {
+    "Function": ("Function Arguments Block", (
+        def (f, (lb, xs, rb), b) => JSFunctionExpression(f, JSIdentNone(), lb, xs, rb, b)
+    )),
+    "Generator": ("Function Mul Arguments Block", (
+        def (f, star, (lb, xs, rb), b) => JSGeneratorExpression(
+            f, star.annot, JSIdentNone(), lb, xs, rb, b
+        )
+    )),
+    "Class": ("Class ClassHeritage LeftCurly ClassBody RightCurly", (
+        (c, *rest) => JSClassExpression(c, JSIdentNone(), *rest)
+    )),
+}
+
+
+def _anonymous(kind: str) -> ((str; T.Any))[] =
+    [(rule, make), ("Start" + rule, make)] where:
+        rule, make = _ANONYMOUS[kind]
+
+
+_FUNCTIONS: Rules = {
+    "AssignmentOperator": [
+        ("SimpleAssign", JSAssign),
+        *((_name(tp), ident) for tp in _OPERATORS if _name(tp).endswith("Assign")),
+    ],
+    "ArrowParameterList": [
+        ("PrimaryExpression", _arrow_parameters),
+        (
+            "LeftParen RightParen",
+            ((lb, rb) => JSParenthesizedArrowParameterList(lb, JSLNil(), rb)),
+        ),
+    ],
+    "ArrowBody": [
+        ("Block", (b => _block_statement(b, JSSemiAuto()))),
+        ("AssignmentExpression", (e => _statement(e, JSSemiAuto()))),
+    ],
+    **_functions("", "Expression"),
+    **_functions("Start", "Declaration"),
+    "FunctionExpression": [("NamedFunctionExpression", ident), *_anonymous("Function")],
+    "GeneratorExpression": [
+        ("NamedGeneratorExpression", ident),
+        *_anonymous("Generator"),
+    ],
+    "ClassExpression": [("NamedClassExpression", ident), *_anonymous("Class")],
+    "ClassHeritage": [
+        ("Extends LeftHandSideExpression", JSExtends),
+        ("", JSExtendsNone),
+    ],
+    "ClassBody": [("", (() => [])), ("ClassElements", ident)],
+    **_listed("ClassElement", "ClassElements"),
+    "ClassElement": [
+        ("MethodDefinition", JSClassInstanceMethod),
+        ("Static MethodDefinition", JSClassStaticMethod),
+        ("SemiColon", JSClassSemi),
+    ],
+}
+
+
+def _for(start: str, make: T.Any) -> ((str; T.Any))[] = [
+    (f"For LeftParen {start} In Expression RightParen Statement", make[0]),
+    (f"For LeftParen {start} Of Expression RightParen Statement", make[1]),
+]
+
+
+_LOOP = "SemiColon ExpressionOpt SemiColon ExpressionOpt RightParen Statement"
+
+_STATEMENTS: Rules = {
+    "Statement": [("StatementNoEmpty", ident), ("SemiColon", JSEmptyStatement)],
+    "StatementNoEmpty": [
+        ("Block MaybeSemi", _block_statement),
+        ("Declaration", ident),
+        ("VariableStatement", ident),
+        ("If LeftParen Expression RightParen Statement", JSIf),
+        ("If LeftParen Expression RightParen Statement Else Statement", JSIfElse),
+        ("Do Statement While LeftParen Expression RightParen MaybeSemi", JSDoWhile),
+        ("While LeftParen Expression RightParen Statement", JSWhile),
+        (f"For LeftParen ExpressionNoInOpt {_LOOP}", JSFor),
+        (f"For LeftParen Var VariableDeclarationListNoIn {_LOOP}", JSForVar),
+        (f"For LeftParen Let VariableDeclarationListNoIn {_LOOP}", JSForLet),
+        (f"For LeftParen Const VariableDeclarationListNoIn {_LOOP}", JSForConst),
+        *_for("LeftHandSideExpression", (JSForIn, JSForOf)),
+        *_for("Var VariableDeclarationNoIn", (JSForVarIn, JSForVarOf)),
+        *_for("Let VariableDeclarationNoIn", (JSForLetIn, JSForLetOf)),
+        *_for("Const VariableDeclarationNoIn", (JSForConstIn, JSForConstOf)),
+        ("Continue JumpEnd", ((a, semi) => JSContinue(a, JSIdentNone(), semi))),
+        ("Continue Name MaybeSemi", JSContinue),
+        ("Break JumpEnd", ((a, semi) => JSBreak(a, JSIdentNone(), semi))),
+        ("Break Name MaybeSemi", JSBreak),
+        ("Return JumpEnd", ((a, semi) => JSReturn(a, nothing, semi))),
+        ("Return Expression MaybeSemi", ((a, e, semi) => JSReturn(a, Just(e), semi))),
+        ("With LeftParen Expression RightParen Statement MaybeSemi", JSWith),
+        ("Name Colon Statement", JSLabelled),
+        (
+            "Switch LeftParen Expression RightParen LeftCurly Cases RightCurly MaybeSemi",
+            JSSwitch,
+        ),
+        ("Throw Expression MaybeSemi", JSThrow),
+        ("Try Block Catches", ((a, b, cs) => JSTry(a, b, cs, JSNoFinally()))),
+        ("Try Block Ending", ((a, b, ending) => JSTry(a, b, [], ending))),
+        ("Try Block Catches Ending", JSTry),
+        ("Async NamedFunctionDeclaration MaybeSemi", _async_function),
+        (
+            "Debugger MaybeSemi",
+            ((a, semi) => JSExpressionStatement(JSLiteral(a, "debugger"), semi)),
+        ),
+        ("Expression MaybeSemi", _statement),
+    ],
+    "Declaration": [
+        ("NamedFunctionDeclaration MaybeSemi", _declaration),
+        ("NamedGeneratorDeclaration MaybeSemi", _declaration),
+        ("NamedClassDeclaration MaybeSemi", _declaration),
+    ],
+    "Block": [
+        ("LeftCurly RightCurly", ((lb, rb) => JSBlock(lb, [], rb))),
+        ("LeftCurly StatementList RightCurly", JSBlock),
+    ],
+    **_listed("Statement", "StatementList"),
+    "VariableStatement": [
+        ("Var VariableDeclarationList MaybeSemi", JSVariable),
+        ("Let VariableDeclarationList MaybeSemi", JSLet),
+        ("Const VariableDeclarationList MaybeSemi", JSConstant),
+    ],
+    "Cases": [("", (() => [])), ("CaseList", ident)],
+    **_listed("CaseClause", "CaseList"),
+    "CaseClause": [
+        ("Case Expression Colon", ((a, e, colon) => JSCase(a, e, colon, []))),
+        ("Case Expression Colon StatementList", JSCase),
+        ("Default Colon", ((a, colon) => JSDefault(a, colon, []))),
+        ("Default Colon StatementList", JSDefault),
+    ],
+    **_listed("CatchClause", "Catches"),
+    "CatchClause": [
+        ("Catch LeftParen PrimaryExpression RightParen Block", JSCatch),
+        (
+            "Catch LeftParen PrimaryExpression If ConditionalExpression RightParen Block",
+            JSCatchIf,
+        ),
+    ],
+    "Ending": [("Finally Block", JSFinally)],
+}
+
+_MODULES: Rules = {
+    "Program": [
+        ("StatementList Tail", JSAstProgram),
+        ("Tail", (end => JSAstProgram([], end))),
+    ],
+    "Module": [
+        ("ModuleItemList Tail", JSAstModule),
+        ("Tail", (end => JSAstModule([], end))),
+    ],
+    "LiteralMain": [("Literal Tail", JSAstLiteral)],
+    "ExpressionMain": [("Expression Tail", JSAstExpression)],
+    "StatementMain": [("StatementNoEmpty Tail", JSAstStatement)],
+    **_listed("ModuleItem", "ModuleItemList"),
+    "ModuleItem": [
+        ("Import ImportDeclaration", JSModuleImportDeclaration),
+        ("Export ExportDeclaration", JSModuleExportDeclaration),
+        ("Statement", JSModuleStatementListItem),
+    ],
+    "ImportDeclaration": [
+        ("ImportClause FromClause JumpEnd", JSImportDeclaration),
+        (
+            "String JumpEnd",
+            ((t, semi) => JSImportDeclarationBare(_annot(t), t.tokenLiteral, semi)),
+        ),
+    ],
+    "ImportClause": [
+        ("AnyName", JSImportClauseDefault),
+        ("NameSpaceImport", JSImportClauseNameSpace),
+        ("NamedImports", JSImportClauseNamed),
+        ("AnyName Comma NameSpaceImport", JSImportClauseDefaultNameSpace),
+        ("AnyName Comma NamedImports", JSImportClauseDefaultNamed),
+    ],
+    "FromClause": [("From String", ((a, t) => JSFromClause(a, *_literal((,))(t))))],
+    "NameSpaceImport": [("Mul As AnyName", JSImportNameSpace)],
+    "NamedImports": [
+        ("LeftCurly RightCurly", ((lb, rb) => JSImportsNamed(lb, JSLNil(), rb))),
+        ("LeftCurly ImportsList RightCurly", JSImportsNamed),
+        ("ObjectCurly RightCurly", ((lb, rb) => JSImportsNamed(lb, JSLNil(), rb))),
+        ("ObjectCurly ImportsList RightCurly", JSImportsNamed),
+    ],
+    **_commas("ImportSpecifier", "ImportsList"),
+    "ImportSpecifier": [
+        ("AnyName", JSImportSpecifier),
+        ("AnyName As AnyName", JSImportSpecifierAs),
+    ],
+    "ExportDeclaration": [
+        ("ExportClause FromClause JumpEnd", JSExportFrom),
+        ("ExportClause JumpEnd", JSExportLocals),
+        ("VariableStatement JumpEnd", JSExport),
+        ("Declaration JumpEnd", JSExport),
+    ],
+    "ExportClause": [
+        ("LeftCurly RightCurly", ((lb, rb) => JSExportClause(lb, JSLNil(), rb))),
+        ("LeftCurly ExportsList RightCurly", JSExportClause),
+    ],
+    **_commas("ExportSpecifier", "ExportsList"),
+    "ExportSpecifier": [
+        ("AnyName", JSExportSpecifier),
+        ("AnyName As AnyName", JSExportSpecifierAs),
+    ],
+}
+
+
+@memoize()
+def _parser() -> Parser[T.Any] = (
+    happy(
+        [
+            "Wrong",
+            "ObjectCurly",
+            "StartFunction",
+            "StartClass",
+            "IncrementOnNewLine",
+            "DecrementOnNewLine",
+            *_NAMES.values(),
+        ],
+        {
+            **_ENDS,
+            **_STATEMENTS,
+            **_PRIMARY,
+            **_LITERALS,
+            **_OPERATIONS,
+            **_binary(""),
+            **_binary("NoIn"),
+            **_assignments(""),
+            **_assignments("NoIn"),
+            **_FUNCTIONS,
+            **_MODULES,
+        },
+        start=["Program", "Module", "LiteralMain", "ExpressionMain", "StatementMain"],
+        expect=156,
+        onError=_unexpected,
+        kinds=_kind,
+    )
+)
+
+
+case def _unexpected:
+    """What's wrong: a token that can't be here, or something that isn't one."""
+    type(rest: (Token | str; bool)[], expected: str[]) -> T.Any
+    case([(problem `isinstance` str, _)] + _, _) = _raise(problem)
+    case([(token, _)] + _, _) = _raise(show(token))
+    case(_, _) = _raise("parse error at the end")
+
+
+def parseAs(start: str, source: str) -> Either[str, JSAST]:
+    """-- parses a source as what one of the grammar's rules is, or says what's wrong"""
+    try:
+        return Right(
+            _parser().starting(start)(
+                lexemes(source, start in ("LiteralMain", "ExpressionMain"))
+            )
+        )
+    except _Wrong as e:
+        return Left(e.args[0])
+
+
+parseProgram = parseAs$("Program")
+parseModule = parseAs$("Module")
+parseLiteral = parseAs$("LiteralMain")
+parseExpression = parseAs$("ExpressionMain")
+parseStatement = parseAs$("StatementMain")
+
+
+__all__ = [
+    "parseAs",
+    "parseExpression",
+    "parseLiteral",
+    "parseModule",
+    "parseProgram",
+    "parseStatement",
+]

@@ -1,0 +1,93 @@
+"""
+Distribution.Types.DependencyMap: dependencies on packages, one for each.
+"""
+
+import typing as T
+
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.Distribution.Types.LibraryName import LibraryName
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.PackageVersionConstraint import PackageVersionConstraint
+from prelude.Distribution.Types.VersionRange import (
+    VersionRange,
+    intersectVersionRanges,
+)
+
+type _Needed = (VersionRange; frozenset[LibraryName])
+
+
+data DependencyMap(packages: T.Mapping[PackageName, _Needed]):
+    """
+    newtype DependencyMap = DependencyMap
+        { unDependencyMap :: Map PackageName (VersionRange, NonEmptySet LibraryName) }
+        deriving (Show, Read, Eq)
+    """
+
+    def __mappend__(self, other: DependencyMap) -> DependencyMap =
+        toDepMap([*fromDepMap(other), *fromDepMap(self)])
+
+    @staticmethod
+    def __mempty__() -> DependencyMap = DependencyMap(frozendict())
+
+
+def _both(a: _Needed, b: _Needed) -> _Needed =
+    # the newer one goes first
+    (intersectVersionRanges(b[0], a[0]), a[1] | b[1])
+
+
+def toDepMap(dependencies: Dependency$[]) -> DependencyMap =
+    """
+    toDepMap :: [Dependency] -> DependencyMap
+    """
+    DependencyMap(frozendict(
+        collectby(.[0], dependencies, (.[1:]) ..> tuple, reduce_func=_both)
+    ))
+
+
+def fromDepMap(dependencies: DependencyMap) -> Dependency[] =
+    """
+    fromDepMap :: DependencyMap -> [Dependency]
+    """
+    [
+        Dependency(name, *needed)
+        for name, needed in sorted(dependencies.packages.items(), key=.[0])
+    ]
+
+
+def _constrained(
+    packages: T.Mapping[PackageName, _Needed],
+    constraint: PackageVersionConstraint,
+) -> T.Mapping[PackageName, _Needed] =
+    (
+        {
+            **packages,
+            name: (
+                intersectVersionRanges(packages[name][0], constraint.range),
+                packages[name][1],
+            ),
+        }
+        if name in packages
+        else packages
+    ) where:
+        name = constraint.package
+
+
+def constrainBy(
+    dependencies: DependencyMap,
+    constraints: PackageVersionConstraint$[],
+) -> DependencyMap =
+    """
+    constrainBy :: DependencyMap -> [PackageVersionConstraint] -> DependencyMap
+    -- narrows the versions of packages that it has
+    """
+    DependencyMap(
+        frozendict(reduce(_constrained, constraints, dependencies.packages))
+    )
+
+
+__all__ = [
+    "constrainBy",
+    "DependencyMap",
+    "fromDepMap",
+    "toDepMap",
+]

@@ -1,0 +1,9 @@
+"""
+System.Posix.Files.ByteString: System.Posix.Files, for files, whose functions all take paths that are bytes.
+"""
+
+import prelude.System.Posix.Files as _Files
+from prelude.System.Posix.Files import *  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_Files.__all__)  # NOQA (re-exported; pyright reads this form)

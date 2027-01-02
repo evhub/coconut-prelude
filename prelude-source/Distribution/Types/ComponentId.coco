@@ -1,0 +1,26 @@
+"""
+Distribution.Types.ComponentId: what tells a built component from every other.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser
+from prelude.Text.Parsec import _matching
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data ComponentId(unComponentId: str):
+    """
+    newtype ComponentId deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unComponentId)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[ComponentId] =
+        _matching(r"[\w.-]+").__fmap__(ComponentId)
+
+
+__all__ = [
+    "ComponentId",
+]

@@ -1,0 +1,480 @@
+"""
+Distribution.Parsec: parsers of the values in .cabal files. They're
+Text.Parsec's parsers of a str, which also know which version of the format a
+file is in, and can warn.
+
+    simpleParsec(Version, "1.2.3")  # Just(mkVersion([1, 2, 3]))
+
+A type says how it's read with a static method __parsec__, which returns a
+parser.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlpha, isAlphaNum, isDigit
+from prelude.Data.Either import either
+from prelude.Data.Maybe import catMaybes
+from prelude.Distribution.CabalSpecVersion import CabalSpecVersion, cabalSpecLatest
+from prelude.Distribution.Parsec.Error import (
+    PError,
+    PErrorWithSource,
+    showPError,
+    showPErrorWithSource,
+)
+from prelude.Distribution.Parsec.Position import (
+    Position,
+    incPos,
+    retPos,
+    showPos,
+    zeroPos,
+)
+from prelude.Distribution.Parsec.Source import PKnownSource, PSource, PUnknownSource
+from prelude.Distribution.Parsec.Warning import (
+    PWTBoolCase,
+    PWTDoubleDash,
+    PWarnType,
+    PWarning,
+    PWarningWithSource,
+    showPWarning,
+    showPWarningWithSource,
+)
+from prelude.Text.Parsec import (
+    ParseError,
+    Parsec,
+    between,
+    char,
+    eof,
+    getPosition,
+    getState,
+    label,
+    many,
+    many1,
+    modifyState,
+    optionMaybe,
+    option,
+    runParser,
+    satisfy,
+    sepBy,
+    sepBy1,
+    sepEndBy,
+    sepEndBy1,
+    sourceColumn,
+    sourceLine,
+    spaces,
+    unexpected,
+    _matching,
+)
+from prelude.Text.Parsec import try_ as attempt
+from prelude.Text.Parsec.Token import _string_escape, _string_letter
+from prelude.base.classes import pure
+from prelude.base.instances import defines, instance, method
+from prelude.base.operators import operator *>, operator <*, operator <|>
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.typevars import TypeForm
+from prelude.util import unalias
+
+#: a parser that knows the version of the format, and can warn
+type ParsecParser[A] = Parsec[A]
+
+
+data _Context(version: CabalSpecVersion, warnings: PWarning[]):
+    """
+    The state of a ParsecParser: the version of the format, and the warnings
+    so far, of which the last one comes first.
+    """
+
+
+#: askCabalSpecVersion :: CabalParsing m => m CabalSpecVersion
+askCabalSpecVersion: ParsecParser[CabalSpecVersion] = getState.__fmap__(.version)
+
+
+def parsecWarning(kind: PWarnType, message: str) -> ParsecParser[Unit] =
+    """
+    parsecWarning :: CabalParsing m => PWarnType -> String -> m ()
+    -- warns about the place that the parser is at
+    """
+    getPosition `bind` (
+        pos => modifyState(_warn$(
+            PWarning(kind, Position(sourceLine(pos), sourceColumn(pos)), message)
+        ))
+    )
+
+
+def _warn(warning: PWarning, context: _Context) -> _Context =
+    _Context(context.version, [warning, *context.warnings])
+
+
+def bind[A, B](p: ParsecParser[A], func: A -> ParsecParser[B]) -> ParsecParser[B] =
+    """
+    (>>=) :: m a -> (a -> m b) -> m b
+    """
+    p.__bind__(func)
+
+
+# Running parsers:
+
+
+def parsec[A](tp: TypeForm[A]) -> ParsecParser[A]:
+    """
+    parsec :: (Parsec a, CabalParsing m) => m a
+    """
+    known = T.cast(T.Any, unalias(tp))
+    if not known `defines` "__parsec__":
+        raise TypeError(f"no __parsec__ for {known!r}")
+    return method(known, "__parsec__")()
+
+
+def lexemeParsec[A](tp: TypeForm[A]) -> ParsecParser[A] =
+    """
+    lexemeParsec :: (CabalParsing m, Parsec a) => m a
+    -- with any white space that follows
+    """
+    parsec(tp) <* spaces
+
+
+def runParsecParser_[A](
+    version: CabalSpecVersion,
+    parser: ParsecParser[A],
+    name: str,
+    inp: str,
+) -> Either[ParseError, A] =
+    """
+    runParsecParser' :: CabalSpecVersion -> ParsecParser a -> FilePath
+        -> FieldLineStream -> Either ParseError a
+    -- reads all of the input
+    """
+    runParser(parser <* eof, _Context(version, []), name, inp)
+
+
+def runParsecParser[A](
+    parser: ParsecParser[A],
+    name: str,
+    inp: str,
+) -> Either[ParseError, A] =
+    """
+    runParsecParser :: ParsecParser a -> FilePath -> FieldLineStream
+        -> Either ParseError a
+    -- with the newest version of the format
+    """
+    runParsecParser_(cabalSpecLatest, parser, name, inp)
+
+
+def _toMaybe[A](result: Either[T.Any, A]) -> Maybe[A] =
+    either(const(nothing), Just, result)
+
+
+def simpleParsec_[A](version: CabalSpecVersion, tp: TypeForm[A], s: str) -> Maybe[A] =
+    """
+    simpleParsec' :: Parsec a => CabalSpecVersion -> String -> Maybe a
+    """
+    _toMaybe(runParsecParser_(version, lexemeParsec(tp), "<simpleParsec>", s))
+
+
+def simpleParsec[A](tp: TypeForm[A], s: str) -> Maybe[A] =
+    """
+    simpleParsec :: Parsec a => String -> Maybe a
+    """
+    simpleParsec_(cabalSpecLatest, tp, s)
+
+
+def simpleParsecW_[A](version: CabalSpecVersion, tp: TypeForm[A], s: str) -> Maybe[A]:
+    """
+    simpleParsecW' :: Parsec a => CabalSpecVersion -> String -> Maybe a
+    -- Nothing if there are warnings, too
+    """
+    both = lexemeParsec(tp) `bind` (
+        x => getState.__fmap__(def (end) => (x, end.warnings))
+    )
+    match _toMaybe(runParsecParser_(version, both, "<simpleParsec>", s)):
+        case Just((x, warnings)) if not warnings:
+            return Just(x)
+        case _:
+            return nothing
+
+
+def explicitEitherParsec_[A](
+    version: CabalSpecVersion,
+    parser: ParsecParser[A],
+    s: str,
+) -> Either[str, A] =
+    """
+    explicitEitherParsec' :: CabalSpecVersion -> ParsecParser a -> String
+        -> Either String a
+    """
+    either(
+        err => Left(str(err)),
+        Right,
+        runParsecParser_(version, parser <* spaces, "<eitherParsec>", s),
+    )
+
+
+def explicitEitherParsec[A](parser: ParsecParser[A], s: str) -> Either[str, A] =
+    """
+    explicitEitherParsec :: ParsecParser a -> String -> Either String a
+    """
+    explicitEitherParsec_(cabalSpecLatest, parser, s)
+
+
+def eitherParsec[A](tp: TypeForm[A], s: str) -> Either[str, A] =
+    """
+    eitherParsec :: Parsec a => String -> Either String a
+    -- the error, if it can't be read
+    """
+    explicitEitherParsec(parsec(tp), s)
+
+
+# Values:
+
+
+def munch1(pred: str -> bool) -> ParsecParser[str] =
+    """
+    munch1 :: CharParsing m => (Char -> Bool) -> m String
+    -- as many characters as satisfy pred, and at least one
+    """
+    many1(satisfy(pred)).__fmap__("".join)
+
+
+case def _bool:
+    type(word: str) -> ParsecParser[bool]
+    case(("True" or "False") as word) = pure(word == "True")
+    case(word if word.lower() in ("true", "false")) = (
+        parsecWarning(
+            PWTBoolCase(),
+            "Boolean values are case sensitive, use 'True' or 'False'.",
+        )
+        *> pure(word.lower() == "true")
+    )
+    case(word) = unexpected(f"Not a boolean: {word}")
+
+
+@instance(bool)
+class _ParsecBool:
+    @staticmethod
+    def __parsec__() -> ParsecParser[bool] = munch1(isAlpha) `bind` _bool
+
+
+def _letters(chars: Maybe[str][]) -> str = "".join(catMaybes(chars))
+
+
+#: parsecHaskellString :: CabalParsing m => m String
+#: -- a string as in Haskell, with quotes and escapes (the first alternative is
+#: --  only there because it's much faster)
+parsecHaskellString: ParsecParser[str] = (
+    _matching(r'"[^"\\\x00-\x1a]*"', "string").__fmap__(.[1:-1])
+    <|> label(
+        between(
+            char('"'),
+            label(char('"'), "end of string"),
+            many(
+                label(
+                    _string_letter.__fmap__(Just) <|> _string_escape, "string character"
+                )
+            ),
+        ).__fmap__(_letters),
+        "string",
+    )
+)
+
+
+case def _checkNotDoubleDash:
+    type(token: str) -> ParsecParser[str]
+    case("--") = (
+        parsecWarning(
+            PWTDoubleDash(),
+            "Double-dash token found. "
+            + "Note: there are no end-of-line comments in .cabal files, only whole line comments. "
+            + 'Use "--" (quoted double dash) to silence this warning, if you actually want -- token',
+        )
+        *> pure("--")
+    )
+    case(token) = pure(token)
+
+
+#: parsecToken :: CabalParsing m => m String
+#: -- a string, or anything up to white space or a comma
+parsecToken: ParsecParser[str] = parsecHaskellString <|> (
+    _matching(r"[^\s,]+", "identifier") `bind` _checkNotDoubleDash
+)
+
+#: parsecToken' :: CabalParsing m => m String
+#: -- a string, or anything up to white space
+parsecToken_: ParsecParser[str] = parsecHaskellString <|> (
+    _matching(r"\S+", "token") `bind` _checkNotDoubleDash
+)
+
+#: parsecFilePath :: CabalParsing m => m FilePath
+parsecFilePath = parsecToken
+
+
+def _component(chars: str) -> ParsecParser[str] =
+    unexpected("all digit component") if all(map(isDigit, chars)) else pure(chars)
+
+
+def parsecStandard[A, B](tp: TypeForm[A], func: (A, str) -> B) -> ParsecParser[B] =
+    """
+    parsecStandard :: (CabalParsing m, Parsec ver) => (ver -> String -> a) -> m a
+    -- a name and what comes after its last hyphen, as in exitcode-stdio-1.0
+    """
+    many1(attempt((munch1(isAlphaNum) `bind` _component) <* char("-"))) `bind` (
+        parts => parsec(tp).__fmap__(x => func(x, "-".join(parts).lower()))
+    )
+
+
+# Lists:
+
+#: a comma, with any white space that follows
+_comma: ParsecParser[Unit] = label(char(",") *> spaces, "comma")
+
+
+def parsecCommaNonEmpty[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecCommaNonEmpty :: CabalParsing m => m a -> m (NonEmpty a)
+    """
+    sepBy1(p <* spaces, _comma)
+
+
+def parsecCommaList[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecCommaList :: CabalParsing m => m a -> m [a]
+    """
+    sepBy(p <* spaces, _comma)
+
+
+def parsecLeadingCommaNonEmpty[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecLeadingCommaNonEmpty :: CabalParsing m => m a -> m (NonEmpty a)
+    -- with a comma before the first or after the last, but not both
+    """
+    optionMaybe(_comma) `bind` (
+        leading => (sepBy1 if leading else sepEndBy1)(p <* spaces, _comma)
+    )
+
+
+def parsecLeadingCommaList[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecLeadingCommaList :: CabalParsing m => m a -> m [a]
+    """
+    optionMaybe(_comma) `bind` (
+        leading => (sepBy1 if leading else sepEndBy)(p <* spaces, _comma)
+    )
+
+
+def parsecOptCommaList[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecOptCommaList :: CabalParsing m => m a -> m [a]
+    -- with or without commas, for each of them
+    """
+    sepBy(p <* spaces, optionMaybe(char(",") *> spaces))
+
+
+def _rest[A](p: ParsecParser[A], first: A) -> ParsecParser[T.List[A]] =
+    # what comes after the first of a list decides whether it has commas
+    optionMaybe(_comma) `bind` (
+        comma => (sepEndBy(p, _comma) if comma else many(p)).__fmap__(xs => [first, *xs])
+    )
+
+
+def parsecLeadingOptCommaList[A](p: ParsecParser[A]) -> ParsecParser[T.List[A]] =
+    """
+    parsecLeadingOptCommaList :: CabalParsing m => m a -> m [a]
+    -- with commas everywhere (and maybe one before or after all), or nowhere
+    """
+    optionMaybe(_comma) `bind` (
+        leading => (
+            sepBy1(item, _comma) if leading else option([], item `bind` _rest$(item))
+        )
+    ) where:
+        item = p <* spaces
+
+
+def parsecQuoted[A](p: ParsecParser[A]) -> ParsecParser[A] =
+    """
+    parsecQuoted :: CabalParsing m => m a -> m a
+    """
+    between(char('"'), char('"'), p)
+
+
+def parsecMaybeQuoted[A](p: ParsecParser[A]) -> ParsecParser[A] =
+    """
+    parsecMaybeQuoted :: CabalParsing m => m a -> m a
+    """
+    parsecQuoted(p) <|> p
+
+
+# Names of packages and components: letters and digits, with hyphens between
+# parts of which none is a number.
+
+_name_char: ParsecParser[str] = satisfy(c => isAlphaNum(c) or c == "-")
+
+
+def _name(acc: str, number: bool) -> ParsecParser[str] =
+    # number is whether the part that's being read has no letter yet
+    _name_char `bind` _name_after$(acc, number) if number else (
+        (_name_char `bind` _name_after$(acc, number)) <|> pure(acc)
+    )
+
+
+case def _name_after:
+    type(acc: str, number: bool, c: str) -> ParsecParser[str]
+    case(acc, ==True, "-") = unexpected(f"Empty component, after {acc}")
+    case(acc, _, "-") = _name(acc + "-", True)
+    case(acc, number, c) = _name(acc + c, number and isDigit(c))
+
+
+#: parsecUnqualComponentName :: CabalParsing m => m String
+parsecUnqualComponentName: ParsecParser[str] = (
+    # (the whole name at once, when it's all ASCII, and then whatever is wrong)
+    _matching(
+        r"(?:[0-9]*[A-Za-z][A-Za-z0-9]*)(?:-[0-9]*[A-Za-z][A-Za-z0-9]*)*(?![\w-]|[^\x00-\x7f])"
+    )
+    <|> _name("", True)
+)
+
+
+__all__ = [
+    "parsec",
+    "ParsecParser",
+    "runParsecParser",
+    "runParsecParser_",
+    "simpleParsec",
+    "simpleParsec_",
+    "simpleParsecW_",
+    "lexemeParsec",
+    "eitherParsec",
+    "explicitEitherParsec",
+    "explicitEitherParsec_",
+    "askCabalSpecVersion",
+    "parsecWarning",
+    "parsecHaskellString",
+    "munch1",
+    "PWarnType",
+    "PWarning",
+    "PWarningWithSource",
+    "PSource",
+    "PKnownSource",
+    "PUnknownSource",
+    "showPWarning",
+    "showPWarningWithSource",
+    "PError",
+    "PErrorWithSource",
+    "showPError",
+    "showPErrorWithSource",
+    "Position",
+    "incPos",
+    "retPos",
+    "showPos",
+    "zeroPos",
+    "parsecToken",
+    "parsecToken_",
+    "parsecFilePath",
+    "parsecQuoted",
+    "parsecMaybeQuoted",
+    "parsecCommaList",
+    "parsecCommaNonEmpty",
+    "parsecLeadingCommaList",
+    "parsecLeadingCommaNonEmpty",
+    "parsecOptCommaList",
+    "parsecLeadingOptCommaList",
+    "parsecStandard",
+    "parsecUnqualComponentName",
+]

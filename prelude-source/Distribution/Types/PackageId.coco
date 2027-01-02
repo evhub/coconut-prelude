@@ -1,0 +1,61 @@
+"""
+Distribution.Types.PackageId: a package with its version, such as
+containers-0.7.
+"""
+
+from prelude.Data.Char import isAlphaNum, isDigit
+from prelude.Distribution.Parsec import ParsecParser, bind, munch1, simpleParsec
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.Version import Version, nullVersion
+from prelude.Text.Parsec import char, sepBy1, unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Just, Nothing
+
+
+@deriving(Ord, Read)
+data PackageIdentifier(pkgName: PackageName, pkgVersion: Version):
+    """
+    data PackageIdentifier = PackageIdentifier {pkgName :: PackageName, pkgVersion :: Version}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc = (
+        pretty(self.pkgName)
+        if self.pkgVersion == nullVersion
+        else text(f"{prettyShow(self.pkgName)}-{prettyShow(self.pkgVersion)}")
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PackageIdentifier] =
+        sepBy1(munch1(c => isAlphaNum(c) or c == "."), char("-")) `bind` _joined
+
+
+type PackageId = PackageIdentifier
+
+
+case def _identifier:
+    type(parts: str[], version: Version) -> ParsecParser[PackageIdentifier]
+    case(parts, version if parts and all(_named(s) for s in parts)) = (
+        pure(PackageIdentifier(PackageName("-".join(parts)), version))
+    )
+    case(_, _) = unexpected("all digits or a dot in a portion of package name")
+
+
+def _named(part: str) -> bool = "." not in part and not all(map(isDigit, part))
+
+
+def _joined(parts: str[]) -> ParsecParser[PackageIdentifier] =
+    match simpleParsec(Version, parts[-1]):
+        case Just(version) = _identifier(parts[:-1], version)
+        case Nothing() = _identifier(parts, nullVersion)
+
+
+__all__ = [
+    "PackageId",
+    "PackageIdentifier",
+]

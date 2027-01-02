@@ -1,0 +1,586 @@
+"""
+System.Posix.Signals: sending signals, and what to do when they come.
+As in GHC, a handler is an IO action that runs in a new thread. Python looks
+for signals in its main thread, so that's the one that has to install them,
+and they wait until whatever C function it's in returns.
+    from prelude.System.Posix.Signals import Catch, installHandler, sigTERM
+    installHandler(sigTERM, Catch(putStrLn("bye")), nothing)
+"""
+
+import os as _os
+import queue as _queue
+import signal as _signal
+import threading as _threading
+import time as _time
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.ioerror import IllegalOperation, ioeSetErrorString, mkIOError
+from prelude.base.masking import _idly, _interruptible_point, _start
+from prelude.base.types import Maybe, Unit, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Posix.Internal import system_call, system_call_
+from prelude.System.Posix.Process.Internals import (
+    Exited,
+    ProcessStatus,
+    Stopped,
+    Terminated,
+    exit_code,
+)
+
+type Signal = int
+
+
+def _number(name: str) -> int = int(getattr(_signal, name, -1))
+
+
+# The signals, of which those that the system doesn't have are -1:
+
+#: nullSignal :: Signal
+#: -- sending it only checks that there's a process to send it to
+nullSignal: int = 0
+
+#: internalAbort :: Signal
+sigABRT: int = _number("SIGABRT")
+internalAbort: int = sigABRT
+
+#: realTimeAlarm :: Signal
+sigALRM: int = _number("SIGALRM")
+realTimeAlarm: int = sigALRM
+
+#: busError :: Signal
+sigBUS: int = _number("SIGBUS")
+busError: int = sigBUS
+
+#: processStatusChanged :: Signal
+sigCHLD: int = _number("SIGCHLD")
+processStatusChanged: int = sigCHLD
+
+#: continueProcess :: Signal
+sigCONT: int = _number("SIGCONT")
+continueProcess: int = sigCONT
+
+#: floatingPointException :: Signal
+sigFPE: int = _number("SIGFPE")
+floatingPointException: int = sigFPE
+
+#: lostConnection :: Signal
+sigHUP: int = _number("SIGHUP")
+lostConnection: int = sigHUP
+
+#: illegalInstruction :: Signal
+sigILL: int = _number("SIGILL")
+illegalInstruction: int = sigILL
+
+#: keyboardSignal :: Signal
+sigINT: int = _number("SIGINT")
+keyboardSignal: int = sigINT
+
+#: killProcess :: Signal
+sigKILL: int = _number("SIGKILL")
+killProcess: int = sigKILL
+
+#: openEndedPipe :: Signal
+sigPIPE: int = _number("SIGPIPE")
+openEndedPipe: int = sigPIPE
+
+#: keyboardTermination :: Signal
+sigQUIT: int = _number("SIGQUIT")
+keyboardTermination: int = sigQUIT
+
+#: segmentationViolation :: Signal
+sigSEGV: int = _number("SIGSEGV")
+segmentationViolation: int = sigSEGV
+
+#: softwareStop :: Signal
+sigSTOP: int = _number("SIGSTOP")
+softwareStop: int = sigSTOP
+
+#: softwareTermination :: Signal
+sigTERM: int = _number("SIGTERM")
+softwareTermination: int = sigTERM
+
+#: keyboardStop :: Signal
+sigTSTP: int = _number("SIGTSTP")
+keyboardStop: int = sigTSTP
+
+#: backgroundRead :: Signal
+sigTTIN: int = _number("SIGTTIN")
+backgroundRead: int = sigTTIN
+
+#: backgroundWrite :: Signal
+sigTTOU: int = _number("SIGTTOU")
+backgroundWrite: int = sigTTOU
+
+#: userDefinedSignal1 :: Signal
+sigUSR1: int = _number("SIGUSR1")
+userDefinedSignal1: int = sigUSR1
+
+#: userDefinedSignal2 :: Signal
+sigUSR2: int = _number("SIGUSR2")
+userDefinedSignal2: int = sigUSR2
+
+#: pollableEvent :: Signal
+sigPOLL: int = _number("SIGPOLL")
+pollableEvent: int = sigPOLL
+
+#: profilingTimerExpired :: Signal
+sigPROF: int = _number("SIGPROF")
+profilingTimerExpired: int = sigPROF
+
+#: badSystemCall :: Signal
+sigSYS: int = _number("SIGSYS")
+badSystemCall: int = sigSYS
+
+#: breakpointTrap :: Signal
+sigTRAP: int = _number("SIGTRAP")
+breakpointTrap: int = sigTRAP
+
+#: urgentDataAvailable :: Signal
+sigURG: int = _number("SIGURG")
+urgentDataAvailable: int = sigURG
+
+#: virtualTimerExpired :: Signal
+sigVTALRM: int = _number("SIGVTALRM")
+virtualTimerExpired: int = sigVTALRM
+
+#: cpuTimeLimitExceeded :: Signal
+sigXCPU: int = _number("SIGXCPU")
+cpuTimeLimitExceeded: int = sigXCPU
+
+#: fileSizeLimitExceeded :: Signal
+sigXFSZ: int = _number("SIGXFSZ")
+fileSizeLimitExceeded: int = sigXFSZ
+
+# Sending them:
+
+
+def signalProcess(signal: int, pid: int) -> IO[Unit] =
+    """
+    signalProcess :: Signal -> ProcessID -> IO ()
+    """
+    system_call_("signalProcess", () => _os.kill(pid, signal))
+
+
+def signalProcessGroup(signal: int, pgid: int) -> IO[Unit] =
+    """
+    signalProcessGroup :: Signal -> ProcessGroupID -> IO ()
+    """
+    system_call_("signalProcessGroup", () => _os.killpg(pgid, signal))
+
+
+def raiseSignal(signal: int) -> IO[Unit] =
+    """
+    raiseSignal :: Signal -> IO ()
+    -- sends a signal to this process
+    """
+    system_call_("raiseSignal", () => _signal.raise_signal(signal))
+
+
+def scheduleAlarm(seconds: int) -> IO[int] =
+    """
+    scheduleAlarm :: Int -> IO Int
+    -- makes realTimeAlarm come after some seconds, or never if it's 0, instead
+    --  of whenever it was going to, of which it returns the seconds left
+    """
+    system_call("scheduleAlarm", () => _signal.alarm(seconds))
+
+
+# Handlers:
+
+
+union SignalSpecificInfo:
+    """
+    data SignalSpecificInfo
+        = NoSignalSpecificInfo
+        | SigChldInfo { siginfoPid :: ProcessID, siginfoUid :: UserID, siginfoStatus :: ProcessStatus }
+    """
+    data NoSignalSpecificInfo()
+
+    data SigChldInfo(
+        siginfoPid: int,
+        siginfoUid: int,
+        siginfoStatus: ProcessStatus,
+    )
+
+
+data SignalInfo(
+    siginfoSignal: int,
+    siginfoError: int,
+    siginfoSpecific: SignalSpecificInfo,
+):
+    """
+    data SignalInfo = SignalInfo { siginfoSignal :: Signal, siginfoError :: Errno,
+        siginfoSpecific :: SignalSpecificInfo }
+    """
+
+
+union Handler:
+    """
+    data Handler = Default | Ignore | Catch (IO ()) | CatchOnce (IO ())
+                 | CatchInfo (SignalInfo -> IO ()) | CatchInfoOnce (SignalInfo -> IO ())
+    -- and CatchPython for a function that's called with the signal and the
+    --  stack frame, as Python's are: installHandler gives the ones that were
+    --  there back as these (such as the one that makes sigINT a KeyboardInterrupt)
+    """
+    data Default()
+    data Ignore()
+    data Catch(action: IO[T.Any])
+    data CatchOnce(action: IO[T.Any])
+    data CatchInfo(func: SignalInfo -> IO[T.Any])
+    data CatchInfoOnce(func: SignalInfo -> IO[T.Any])
+    data CatchPython(function: T.Any)
+
+
+#: what runs the handlers' actions: a queue that a signal can put them in
+#:  whatever its thread was doing, for a thread that starts one for each
+_running: T.Dict[str, T.Any] = {}
+
+#: how many signals have come for handlers
+_arrived: T.List[int] = [0]
+
+
+def _run_actions(actions: T.Any) -> None:
+    while True:
+        unIO(forkIO(_idly(actions.get, actions.empty)))
+
+
+def _start_running() -> None:
+    actions = _queue.SimpleQueue()
+    _running["actions"] = actions  # NOQA (there's one for the process)
+    _start(_threading.Thread(target=_run_actions$(actions), daemon=True))
+
+
+def _start_again() -> None:
+    """Goes on in a new process, where the other threads are gone."""
+    if _running:
+        _start_running()
+
+
+if hasattr(_os, "register_at_fork"):
+    _os.register_at_fork(after_in_child=_start_again)
+
+
+case def _action_of:
+    """What a handler does about a signal."""
+    type(handler: Handler, signal: int) -> IO[T.Any]
+    case(Catch(action) or CatchOnce(action), _) = action
+    case(CatchInfo(func) or CatchInfoOnce(func), signal) = func(_info(signal))
+    case(_, _) = IO.__pure__(())
+
+
+data _Caught(handler: Handler):
+    """The function that Python calls for a handler of ours."""
+
+    def __call__(self, signal: int, _frame: T.Any) -> None:
+        if self.handler `isinstance` (CatchOnce, CatchInfoOnce):
+            _signal.signal(signal, _signal.SIG_DFL)
+        _arrived[0] += 1  # NOQA (Python calls these in one thread)
+        if signal != sigCHLD or _wanted():
+            _running["actions"].put(_action_of(self.handler, signal))
+
+
+case def _to_python:
+    type(handler: Handler) -> T.Any
+    case(Default()) = _signal.SIG_DFL
+    case(Ignore()) = _signal.SIG_IGN
+    case(CatchPython(function)) = function
+    case(handler) = _Caught(handler)
+
+
+case def _from_python:
+    type(function: T.Any) -> Handler
+    case(_Caught(handler)) = handler
+    case(None) = Default()
+    case(function if function == _signal.SIG_DFL) = Default()
+    case(function if function == _signal.SIG_IGN) = Ignore()
+    case(function) = CatchPython(function)
+
+
+def _install(signal: int, handler: Handler) -> Handler:
+    if _threading.current_thread() is not _threading.main_thread():
+        raise ioeSetErrorString(
+            mkIOError(IllegalOperation(), "installHandler", nothing, nothing),
+            "only Python's main thread can do that",
+        )
+    function = _to_python(handler)
+    if function `isinstance` _Caught and not _running:
+        _start_running()
+    return _from_python(_signal.signal(signal, function))
+
+
+def installHandler(
+    signal: int,
+    handler: Handler,
+    _blocked: Maybe[int$[]],
+) -> IO[Handler] =
+    """
+    installHandler :: Signal -> Handler -> Maybe SignalSet -> IO Handler
+    -- decides what to do about a signal from now on, and returns what it was;
+    --  the signals to block meanwhile make no difference, as in GHC
+    """
+    system_call("installHandler", () => _install(signal, handler))
+
+
+# What's known about a signal:
+
+
+case def _child_status:
+    """How a child changed, from waitid's code and status."""
+    type(code: int, status: int) -> ProcessStatus
+    case(code, status if code == _os.CLD_EXITED) = Exited(exit_code(status))
+    case(code, status if code == _os.CLD_KILLED) = Terminated(status, False)
+    case(code, status if code == _os.CLD_DUMPED) = Terminated(status, True)
+    case(_, status) = Stopped(status)
+
+
+def _changed_child(kinds: int) -> T.Any:
+    """A child that changed, which can still be waited for, or None."""
+    try:
+        return _os.waitid(_os.P_ALL, 0, kinds | _os.WNOHANG | _os.WNOWAIT)
+    except (AttributeError, OSError):  # (macOS has no waitid in older Pythons)
+        return None
+
+
+case def _info:
+    type(signal: int) -> SignalInfo
+    case(signal if signal == sigCHLD) = (
+        SignalInfo(
+            signal,
+            0,
+            NoSignalSpecificInfo() if child is None else SigChldInfo(
+                child.si_pid,
+                child.si_uid,
+                _child_status(child.si_code, child.si_status),
+            ),
+        )
+    ) where:
+        child = _changed_child(_os.WEXITED | _os.WSTOPPED)
+    case(signal) = SignalInfo(signal, 0, NoSignalSpecificInfo())
+
+
+#: whether handlers of sigCHLD are told about children that stop, too
+_stopped_children: T.List[bool] = [True]
+
+
+def _wanted() -> bool = (
+    _stopped_children[0]
+    or _changed_child(_os.WEXITED) is not None
+    or _changed_child(_os.WSTOPPED) is None
+)
+
+
+def _set_stopped_children(flag: bool) -> bool:
+    before = _stopped_children[0]
+    _stopped_children[0] = flag  # NOQA (it's the whole process's)
+    return before
+
+
+def setStoppedChildFlag(flag: bool) -> IO[bool] =
+    """
+    setStoppedChildFlag :: Bool -> IO Bool
+    -- whether handlers of processStatusChanged run when a child stops, rather
+    --  than only when one ends; returns what it was, which starts as True
+    """
+    IO(_set_stopped_children$(flag))
+
+
+#: queryStoppedChildFlag :: IO Bool
+queryStoppedChildFlag: IO[bool] = IO(() => _stopped_children[0])
+
+
+# Sets of signals:
+
+#: a set of signals is a frozenset
+type SignalSet = T.FrozenSet[int]
+
+#: emptySignalSet :: SignalSet
+emptySignalSet: T.FrozenSet[int] = fs{}
+
+#: fullSignalSet :: SignalSet
+fullSignalSet: T.FrozenSet[int] = frozenset(map(int, _signal.valid_signals()))
+
+#: reservedSignals :: SignalSet
+#: -- the ones that the language itself uses: Python has none
+reservedSignals: T.FrozenSet[int] = fs{}
+
+
+def addSignal(signal: int, signals: T.FrozenSet[int]) -> T.FrozenSet[int] =
+    """
+    addSignal :: Signal -> SignalSet -> SignalSet
+    """
+    signals | fs{signal}
+
+
+def deleteSignal(signal: int, signals: T.FrozenSet[int]) -> T.FrozenSet[int] =
+    """
+    deleteSignal :: Signal -> SignalSet -> SignalSet
+    """
+    signals - fs{signal}
+
+
+def inSignalSet(signal: int, signals: T.FrozenSet[int]) -> bool =
+    """
+    inSignalSet :: Signal -> SignalSet -> Bool
+    """
+    signal in signals
+
+
+def _numbers(signals: T.Any) -> T.FrozenSet[int] = frozenset(map(int, signals))
+
+
+#: getSignalMask :: IO SignalSet
+#: -- the signals that wait as long as they're blocked in this thread
+getSignalMask: IO[T.FrozenSet[int]] = system_call(
+    "getSignalMask", () => _numbers(_signal.pthread_sigmask(_signal.SIG_BLOCK, ()))
+)
+
+
+def setSignalMask(signals: T.FrozenSet[int]) -> IO[Unit] =
+    """
+    setSignalMask :: SignalSet -> IO ()
+    """
+    system_call_(
+        "setSignalMask", () => _signal.pthread_sigmask(_signal.SIG_SETMASK, signals)
+    )
+
+
+def blockSignals(signals: T.FrozenSet[int]) -> IO[Unit] =
+    """
+    blockSignals :: SignalSet -> IO ()
+    """
+    system_call_(
+        "blockSignals", () => _signal.pthread_sigmask(_signal.SIG_BLOCK, signals)
+    )
+
+
+def unblockSignals(signals: T.FrozenSet[int]) -> IO[Unit] =
+    """
+    unblockSignals :: SignalSet -> IO ()
+    """
+    system_call_(
+        "unblockSignals", () => _signal.pthread_sigmask(_signal.SIG_UNBLOCK, signals)
+    )
+
+
+#: getPendingSignals :: IO SignalSet
+#: -- the signals that have come while they're blocked
+getPendingSignals: IO[T.FrozenSet[int]] = system_call(
+    "getPendingSignals", () => _numbers(_signal.sigpending())
+)
+
+
+def _await(signals: Maybe[T.FrozenSet[int]]) -> None:
+    arrived = _arrived[0]
+    before = _signal.pthread_sigmask(_signal.SIG_BLOCK, ())
+    try:
+        _signal.pthread_sigmask(_signal.SIG_SETMASK, fromMaybe(before, signals))
+        while _arrived[0] == arrived:
+            _interruptible_point()
+            _time.sleep(0.005)
+    finally:
+        _signal.pthread_sigmask(_signal.SIG_SETMASK, before)
+
+
+def awaitSignal(signals: Maybe[T.FrozenSet[int]]) -> IO[Unit] =
+    """
+    awaitSignal :: Maybe SignalSet -> IO ()
+    -- blocks the signals in the set instead of those that are blocked now,
+    --  until a signal comes for which there's a handler
+    """
+    system_call_("awaitSignal", () => _await(signals))
+
+
+__all__ = [
+    "addSignal",
+    "awaitSignal",
+    "backgroundRead",
+    "backgroundWrite",
+    "badSystemCall",
+    "blockSignals",
+    "breakpointTrap",
+    "busError",
+    "Catch",
+    "CatchInfo",
+    "CatchInfoOnce",
+    "CatchOnce",
+    "CatchPython",
+    "continueProcess",
+    "cpuTimeLimitExceeded",
+    "Default",
+    "deleteSignal",
+    "emptySignalSet",
+    "fileSizeLimitExceeded",
+    "floatingPointException",
+    "fullSignalSet",
+    "getPendingSignals",
+    "getSignalMask",
+    "Handler",
+    "Ignore",
+    "illegalInstruction",
+    "inSignalSet",
+    "installHandler",
+    "internalAbort",
+    "keyboardSignal",
+    "keyboardStop",
+    "keyboardTermination",
+    "killProcess",
+    "lostConnection",
+    "NoSignalSpecificInfo",
+    "nullSignal",
+    "openEndedPipe",
+    "pollableEvent",
+    "processStatusChanged",
+    "profilingTimerExpired",
+    "queryStoppedChildFlag",
+    "raiseSignal",
+    "realTimeAlarm",
+    "reservedSignals",
+    "scheduleAlarm",
+    "segmentationViolation",
+    "setSignalMask",
+    "setStoppedChildFlag",
+    "sigABRT",
+    "sigALRM",
+    "sigBUS",
+    "sigCHLD",
+    "SigChldInfo",
+    "sigCONT",
+    "sigFPE",
+    "sigHUP",
+    "sigILL",
+    "sigINT",
+    "sigKILL",
+    "Signal",
+    "SignalInfo",
+    "signalProcess",
+    "signalProcessGroup",
+    "SignalSet",
+    "SignalSpecificInfo",
+    "sigPIPE",
+    "sigPOLL",
+    "sigPROF",
+    "sigQUIT",
+    "sigSEGV",
+    "sigSTOP",
+    "sigSYS",
+    "sigTERM",
+    "sigTRAP",
+    "sigTSTP",
+    "sigTTIN",
+    "sigTTOU",
+    "sigURG",
+    "sigUSR1",
+    "sigUSR2",
+    "sigVTALRM",
+    "sigXCPU",
+    "sigXFSZ",
+    "softwareStop",
+    "softwareTermination",
+    "unblockSignals",
+    "urgentDataAvailable",
+    "userDefinedSignal1",
+    "userDefinedSignal2",
+    "virtualTimerExpired",
+]

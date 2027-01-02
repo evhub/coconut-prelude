@@ -1,0 +1,660 @@
+"""
+Tests of Distribution (Cabal's package descriptions), many of which are its own.
+"""
+
+import itertools
+import typing as T
+
+import pytest
+
+from prelude import Just, Left, Right, nothing, unIO
+from prelude.base.show import show
+from prelude.Control.Lens import over, toListOf, view
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV2_2,
+    CabalSpecV3_0,
+    cabalSpecLatest,
+)
+from prelude.Distribution.Compiler import GHC, CompilerId, CompilerInfo, Eta
+from prelude.Distribution.FieldGrammar import (
+    CommaVCat,
+    Token,
+    alaList,
+    booleanFieldDef,
+    freeTextField,
+    monoidalField,
+    optionalField,
+    parseFieldGrammar,
+    prettyFieldGrammar,
+    record,
+    takeFields,
+    uniqueField,
+)
+from prelude.Distribution.Fields import (
+    CommentBefore,
+    Field,
+    NoComment,
+    Section,
+    fromParsecFields,
+    readFields,
+    runParseResult,
+    showFields,
+    showPError,
+    showPWarning,
+)
+from prelude.Distribution.Fields.ConfVar import parseConditionConfVarFromClause
+from prelude.Distribution.License import GPL, License, licenseFromSPDX, licenseToSPDX
+from prelude.Distribution.PackageDescription import *  # NOQA (all of it is tested)
+from prelude.Distribution.PackageDescription.Configuration import (
+    extractConditions,
+    finalizePD,
+    flattenPackageDescription,
+    parseCondition,
+)
+from prelude.Distribution.PackageDescription.Parsec import (
+    parseGenericPackageDescription,
+    parseGenericPackageDescriptionMaybe,
+    parseHookedBuildInfo,
+    scanSpecVersion,
+)
+from prelude.Distribution.PackageDescription.PrettyPrint import (
+    showGenericPackageDescription,
+    showHookedBuildInfo,
+    showPackageDescription,
+    writeGenericPackageDescription,
+)
+from prelude.Distribution.Parsec import eitherParsec, explicitEitherParsec, simpleParsec
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Distribution.SPDX import AnyLicense, LicenseId
+from prelude.Distribution.System import X86_64, Linux, OS, Platform, Windows
+from prelude.Distribution.Types.ComponentRequestedSpec import (
+    ComponentRequestedSpec,
+    OneComponentRequestedSpec,
+)
+from prelude.Distribution.Types.DependencySatisfaction import Satisfied, Unsatisfied
+from prelude.Distribution.Types.MissingDependencyReason import MissingPackage
+from prelude.Distribution.Types.PackageVersionConstraint import PackageVersionConstraint
+from prelude.Distribution.Version import *  # NOQA (all of it is tested)
+import prelude.Distribution.Types.Lens as L
+from prelude.Language.Haskell.Extension import (
+    DisableExtension,
+    EnableExtension,
+    Extension,
+    Language,
+    UnknownExtension,
+)
+from prelude.tests.cabal_examples import ERRORS, PRINTED, WARNED
+
+
+def parsed(source: str | bytes) -> GenericPackageDescription:
+    """The package that the source describes."""
+    written = source if source `isinstance` bytes else T.cast(str, source).encode()
+    found: T.Any = runParseResult(parseGenericPackageDescription(written))[1]
+    assert found, found
+    return found.x
+
+
+def version(s: str) -> Version = mkVersion([int(part) for part in s.split(".")])
+
+
+def vrange(s: str) -> VersionRange:
+    found: T.Any = eitherParsec(VersionRange, s)
+    assert found, found
+    return found.x
+
+
+# Cabal's own examples:
+
+
+@pytest.mark.parametrize("name", ERRORS)
+def test_errors(name):
+    source, expected = ERRORS[name]
+    _, result = runParseResult(
+        parseGenericPackageDescription(source.lstrip("\n").encode())
+    )
+    assert result `isinstance` Left
+    shown = [showPError(name + ".cabal", e.perror) + "\n" for e in result.x[1]]
+    assert "".join(shown) == expected[1:]
+
+
+@pytest.mark.parametrize("name", PRINTED)
+def test_printed(name):
+    source, expected = PRINTED[name]
+    warnings, result = runParseResult(
+        parseGenericPackageDescription(source[1:].encode())
+    )
+    assert result `isinstance` Right
+    shown = [showPWarning(name + ".cabal", w.pwarning) + "\n" for w in warnings]
+    printed = showGenericPackageDescription(result.x)
+    assert "".join(shown) + printed == expected[1:]
+    assert parsed(printed) == result.x
+
+
+@pytest.mark.parametrize("name", WARNED)
+def test_warnings(name):
+    warnings, result = runParseResult(parseGenericPackageDescription(WARNED[name]))
+    assert result `isinstance` Right
+    # (most of these files are for so old a format that they get this one too)
+    types = [type(w.pwarning.pwarningType).__name__ for w in warnings]
+    assert [tp for tp in types if tp != "PWTVersionOperator"] == [name]
+
+
+# Versions:
+
+
+def test_versions():
+    assert show(version("1.2.3")) == "mkVersion [1,2,3]"
+    assert version("1.2") < version("1.2.0") < version("1.10")
+    assert prettyShow(version("1.2")) == "1.2"
+    assert versionNumbers(alterVersion(xs => [*xs, 7], version("1"))) == [1, 7]
+    assert simpleParsec(Version, "01") == nothing
+    assert simpleParsec(Version, "1.2-tag") == Just(version("1.2"))
+
+
+@pytest.mark.parametrize(
+    "written, printed",
+    [
+        (">=1.2 && <2 || ==3.*", ">=1.2 && <2 || >=3 && <4"),
+        ("^>=1.2.3", "^>=1.2.3"),
+        ("== { 1.2, 1.3 }", "==1.2 || ==1.3"),
+        ("^>= { 1.2, 1.3.1 }", "^>=1.2 || ^>=1.3.1"),
+        (">=1.2 && (<3 || >5.1)", ">=1.2 && (<3 || >5.1)"),
+    ],
+)
+def test_ranges_are_read_and_printed(written, printed):
+    found = vrange(written)
+    assert prettyShow(found) == printed
+    assert vrange(printed) == found
+
+
+@pytest.mark.parametrize("wrong", ["foo", ">=01", "==1.2 &&", ">= 1.2.*", "^>=1.*"])
+def test_not_a_range(wrong):
+    assert eitherParsec(VersionRange, wrong) `isinstance` Left
+
+
+_VERSIONS = [
+    mkVersion(numbers)
+    for size in (1, 2, 3)
+    for numbers in itertools.product(range(3), repeat=size)
+]
+
+_SIMPLE_RANGES = [
+    op(v)
+    for op in (
+        thisVersion,
+        laterVersion,
+        orLaterVersion,
+        earlierVersion,
+        majorBoundVersion,
+    )
+    for v in _VERSIONS[1:10:2]
+]
+
+
+def members(vr: VersionRange) -> bool[] = [withinRange(v, vr) for v in _VERSIONS]
+
+
+def test_ranges_against_their_members():
+    pairs = list(itertools.product(_SIMPLE_RANGES, repeat=2))
+    assert [members(unionVersionRanges(a, b)) for a, b in pairs] == [
+        [x or y for x, y in zip(members(a), members(b))] for a, b in pairs
+    ]
+    both = [intersectVersionRanges(a, b) for a, b in pairs]
+    assert [members(vr) for vr in both] == [
+        [x and y for x, y in zip(members(a), members(b))] for a, b in pairs
+    ]
+    # whatever's done to them, it's still the same versions
+    assert [members(simplifyVersionRange(vr)) for vr in both] == list(map(members, both))
+    assert [members(normaliseVersionRange2(vr)) for vr in both] == list(
+        map(members, both)
+    )
+    assert all(invariantVersionIntervals(toVersionIntervals(vr)) for vr in both)
+    assert all(
+        not any(members(vr)) or not isNoVersion(vr) for vr in both
+    )
+
+
+def test_changing_ranges():
+    assert (
+        prettyShow(simplifyVersionRange(vrange(">=1 && >=2 && <4 && <5"))) == ">=2 && <4"
+    )
+    assert prettyShow(removeUpperBound(vrange(">=1 && <2"))) == ">=1"
+    assert prettyShow(removeLowerBound(vrange(">=1 && <2"))) == "<2"
+    assert prettyShow(transformCaret(vrange("^>=1.2.3"))) == ">=1.2.3 && <1.3"
+    assert isAnyVersion(vrange(">=0"))
+    assert isSpecificVersion(vrange("==1.1")) == Just(version("1.1"))
+    assert hasUpperBound(vrange("<3 || ==4"))
+    assert not hasUpperBound(vrange("<3 || >=4"))
+
+
+# Licenses, and other things that have names:
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "MIT",
+        "(BSD-3-Clause OR Apache-2.0)",
+        "GPL-2.0-or-later WITH Bison-exception-2.2",
+        "(MIT OR ISC) AND LicenseRef-Mine",
+        "NONE",
+    ],
+)
+def test_spdx(expression):
+    found: T.Any = eitherParsec(AnyLicense, expression)
+    assert prettyShow(found.x) == expression
+
+
+def test_licenses():
+    gpl = GPL(Just(version("3")))
+    assert simpleParsec(License, "GPL-3") == Just(gpl)
+    assert prettyShow(licenseToSPDX(gpl)) == "GPL-3.0-only"
+    assert licenseFromSPDX(licenseToSPDX(gpl)) == gpl
+    assert LicenseId("MIT") `isinstance` LicenseId
+
+
+def test_names():
+    assert simpleParsec(PackageName, "foo-bar2") == Just(PackageName("foo-bar2"))
+    assert simpleParsec(PackageName, "foo-2") == nothing
+    assert simpleParsec(PackageIdentifier, "foo-bar-1.2") == Just(
+        PackageIdentifier(PackageName("foo-bar"), version("1.2"))
+    )
+    assert simpleParsec(OS, "mingw32") == Just(Windows())
+    assert simpleParsec(Language, "Haskell2010") == Just(Language("Haskell2010"))
+    assert [
+        simpleParsec(Extension, s) for s in ("GADTs", "NoGADTs", "NoSuchThing")
+    ] == [
+        Just(EnableExtension("GADTs")),
+        Just(DisableExtension("GADTs")),
+        Just(UnknownExtension("NoSuchThing")),
+    ]
+
+
+def test_dependencies():
+    found: T.Any = simpleParsec(Dependency, "foo:{bar, foo} >=1")
+    assert found.x == Dependency(
+        PackageName("foo"),
+        orLaterVersion(version("1")),
+        frozenset([LMainLibName(), LSubLibName(UnqualComponentName("bar"))]),
+    )
+    assert prettyShow(found.x) == "foo:{foo,bar} >=1"
+
+
+# Files with any fields:
+
+
+def test_fields():
+    source = b"-- note\nname: x\n\nlibrary foo\n  main: a,\n        b\n  if os(linux)\n    c: d\n"
+    fields: T.Any = T.cast(T.Any, readFields(source)).x
+    assert [type(field) for field in fields] == [Field, Section]
+    assert fields[0].name.name == "name"
+    assert [line.line for line in fields[1].fields[0].lines] == ["a,", "b"]
+    printed = showFields(const(NoComment()), fromParsecFields(fields))
+    assert printed == (
+        "name: x\n\nlibrary foo\n    main:\n        a,\n        b\n\n"
+        + "    if os ( linux )\n        c: d\n"
+    )
+    commented = showFields(
+        const(CommentBefore(["-- here"])), fromParsecFields(fields[:1])
+    )
+    assert commented == "-- here\nname: x\n"
+
+
+@pytest.mark.parametrize(
+    "source", [b"a { b: c}\n", b"a\n{\n  b: c\n}\n", b"a\n  b:\n    c\n"]
+)
+def test_layout_and_braces(source):
+    fields: T.Any = T.cast(T.Any, readFields(source)).x
+    assert showFields(const(NoComment()), fromParsecFields(fields)) == "a\n    b: c\n"
+
+
+data Server(
+    host: str,
+    ports: str[],
+    verbose: bool,
+    owner: T.Any,
+    about: T.Any,
+)
+
+
+_server = record(
+    Server,
+    host=uniqueField("host", Token),
+    ports=monoidalField("ports", alaList(CommaVCat, Token)),
+    verbose=booleanFieldDef("verbose", False),
+    owner=optionalField("owner", PackageName),
+    about=freeTextField("about"),
+)
+
+
+def server(source: bytes) -> (T.Any; T.Any):
+    fields, _ = takeFields(T.cast(T.Any, readFields(source)).x)
+    return runParseResult(parseFieldGrammar(cabalSpecLatest, fields, _server))
+
+
+def test_a_grammar():
+    warnings, result = server(
+        b"host: example.org\nports: 80, 443\nports: 8080\nverbose: True\n"
+        + b"about:\n  one\n  .\n  two\nsize: 3\n"
+    )
+    expected = Server(
+        "example.org", ["80", "443", "8080"], True, nothing, Just("one\n.\ntwo")
+    )
+    assert result == Right(expected)
+    assert [w.pwarning.pwarningMessage for w in warnings] == ['Unknown field: "size"']
+    printed = showFields(
+        const(NoComment()), prettyFieldGrammar(cabalSpecLatest, _server, expected)
+    )
+    assert printed == (
+        "host:    example.org\nports:\n    80,\n    443,\n    8080\n\n"
+        + "verbose: True\nabout:\n    one\n    .\n    two\n"
+    )
+    assert server(printed.encode())[1] == Right(expected)
+
+
+def test_a_grammars_errors():
+    _, result = server(b"ports: 80\nverbose: maybe\n")
+    assert [e.perror.perrorMessage for e in result.x[1]] == ['"host" field missing']
+    _, wrong = server(b"host: x\nverbose: maybe\n")
+    assert "Not a boolean: maybe" in wrong.x[1][0].perror.perrorMessage
+
+
+# Packages:
+
+
+_DEMO = """\
+cabal-version: 3.0
+name:          demo
+version:       1.2
+build-type:    Simple
+
+flag fast
+    default: False
+
+flag old
+    description: For old compilers.
+
+common warnings
+    ghc-options: -Wall
+
+    if flag(old)
+        cpp-options: -DOLD
+
+library
+    import:           warnings
+    exposed-modules:  Demo, Demo.Extra
+    default-language: Haskell2010
+    build-depends:    base >=4 && <5, containers ^>=0.6
+
+    if os(windows)
+        build-depends: Win32
+    elif os(linux) && impl(ghc >=9)
+        build-depends: unix
+    else
+        other-modules: Other
+
+    if flag(fast)
+        build-depends: vector
+
+executable demo
+    main-is:       Main.hs
+    build-depends: demo, base
+
+    if os(windows)
+        buildable: False
+
+test-suite spec
+    type:          exitcode-stdio-1.0
+    main-is:       Spec.hs
+    build-depends: hspec, base
+"""
+
+_GHC9 = CompilerInfo(CompilerId(GHC(), version("9.4.7")))
+
+
+def names(dependencies: Dependency[]) -> str[] =
+    sorted(d.depPkgName.unPackageName for d in dependencies)
+
+
+def finalized(
+    missing: str[] = (),
+    flags: FlagAssignment = mkFlagAssignment([]),
+    requested: T.Any = ComponentRequestedSpec(False, False),
+    system: T.Any = Linux(),
+    compiler: CompilerInfo = _GHC9,
+    constraints: PackageVersionConstraint[] = (),
+) -> T.Any =
+    finalizePD(
+        flags,
+        requested,
+        d => (
+            Unsatisfied(MissingPackage())
+            if d.depPkgName.unPackageName in missing
+            else Satisfied()
+        ),
+        Platform(X86_64(), system),
+        compiler,
+        constraints,
+        parsed(_DEMO),
+    )
+
+
+def test_a_package():
+    demo = parsed(_DEMO)
+    assert demo.packageDescription.package.pkgName == PackageName("demo")
+    assert prettyShow(demo.packageDescription.package) == "demo-1.2"
+    assert [f.flagName.unFlagName for f in demo.genPackageFlags] == ["fast", "old"]
+    assert [f.flagDefault for f in demo.genPackageFlags] == [False, True]
+    library: T.Any = demo.condLibrary.x  # type: ignore
+    assert library.condTreeData.libBuildInfo.options.ghc == ["-Wall"]
+    assert len(library.condTreeComponents) == 3
+    assert parsed(showGenericPackageDescription(demo)) == demo
+    assert parseGenericPackageDescriptionMaybe(b"name: 7") == nothing
+
+
+def test_finalized():
+    package, flags = finalized().x
+    library = package.library.x
+    assert names(library.libBuildInfo.targetBuildDepends) == [
+        "base",
+        "containers",
+        "unix",
+    ]
+    assert library.libBuildInfo.cppOptions == ["-DOLD"]
+    assert unFlagAssignment(flags) == [
+        (FlagName("fast"), False),
+        (FlagName("old"), True),
+    ]
+    assert "if " not in showPackageDescription(package)
+
+
+def test_finalized_elsewhere():
+    package, _ = finalized(system=Windows()).x
+    assert names(package.library.x.libBuildInfo.targetBuildDepends) == [
+        "base",
+        "containers",
+        "Win32",
+    ] |> sorted
+    assert not package.executables[0].buildInfo.buildable
+    other, _ = finalized(
+        compiler=CompilerInfo(CompilerId(Eta(), version("0.8")))
+    ).x
+    assert prettyShow(other.library.x.libBuildInfo.otherModules[0]) == "Other"
+    # a compiler that can do what another one can
+    like, _ = finalized(
+        compiler=CompilerInfo(
+            CompilerId(Eta(), version("0.8")), [CompilerId(GHC(), version("9"))]
+        )
+    ).x
+    assert "unix" in names(like.library.x.libBuildInfo.targetBuildDepends)
+
+
+def test_missing_dependencies():
+    found = finalized(missing=["containers", "hspec"])
+    assert found `isinstance` Left
+    assert names([m.dependency for m in found.x]) == ["containers"]
+    with_tests = finalized(
+        missing=["hspec"], requested=ComponentRequestedSpec(True, False)
+    )
+    assert names([m.dependency for m in with_tests.x]) == ["hspec"]
+    assert finalized(missing=["hspec"]) `isinstance` Right
+    only = OneComponentRequestedSpec(CLibName(LMainLibName()))
+    assert finalized(missing=["hspec"], requested=only) `isinstance` Right
+
+
+def test_chosen_flags():
+    fast = mkFlagAssignment([(FlagName("fast"), True)])
+    package, flags = finalized(flags=fast).x
+    assert "vector" in names(package.library.x.libBuildInfo.targetBuildDepends)
+    assert lookupFlagAssignment(FlagName("fast"), flags) == Just(True)
+    assert finalized(missing=["vector"], flags=fast) `isinstance` Left
+
+
+def test_flags_that_are_tried():
+    source = b"""cabal-version: 3.0
+name: x
+version: 1
+flag new
+  default: True
+library
+  if flag(new)
+    build-depends: new
+  else
+    build-depends: old
+"""
+    found: T.Any = (
+        finalizePD(
+            mkFlagAssignment([]),
+            ComponentRequestedSpec(False, False),
+            d => (
+                Satisfied()
+                if d.depPkgName.unPackageName == "old"
+                else Unsatisfied(MissingPackage())
+            ),
+            Platform(X86_64(), Linux()),
+            _GHC9,
+            [],
+            parsed(source),
+        )
+    )
+    package, flags = found.x
+    assert names(package.library.x.libBuildInfo.targetBuildDepends) == ["old"]
+    assert lookupFlagAssignment(FlagName("new"), flags) == Just(False)
+
+
+def test_constraints():
+    narrow = PackageVersionConstraint(PackageName("containers"), vrange("<0.6.5"))
+    package, _ = finalized(constraints=[narrow]).x
+    containers: T.Any = [
+        d
+        for d in package.library.x.libBuildInfo.targetBuildDepends
+        if d.depPkgName.unPackageName == "containers"
+    ][0]
+    assert withinRange(version("0.6.4"), containers.depVerRange)
+    assert not withinRange(version("0.6.7"), containers.depVerRange)
+
+
+def test_flattened():
+    package = flattenPackageDescription(parsed(_DEMO))
+    assert names(package.library.x.libBuildInfo.targetBuildDepends) == sorted(  # type: ignore
+        ["base", "containers", "Win32", "unix", "vector"]
+    )
+
+
+def test_conditions():
+    found: T.Any = parseConditionConfVarFromClause(
+        b"if flag(a) && !os(linux) || impl(ghc >= 9)"
+    )
+    assert show(found.x) == (
+        'COr (CAnd (Var (PackageFlag_ (FlagName "a"))) (CNot (Var (OS_ Linux)))) '
+        + "(Var (Impl GHC (OrLaterVersion (mkVersion [9]))))"
+    )
+    assert (
+        explicitEitherParsec(
+            parseCondition, "flag(a) && !os(linux) || impl(ghc >= 9)"
+        )
+        == found
+    )
+    buildable = extractConditions(.buildable, parsed(_DEMO))
+    assert len(buildable) == 3
+
+
+def test_lenses():
+    demo = parsed(_DEMO)
+    infos = toListOf(L.traverseBuildInfos, demo)
+    assert sum("-Wall" in info.options.ghc for info in infos) == 1
+    renamed = over(
+        L.packageDescription .. L.package .. L.pkgName, const(PackageName("other")), demo
+    )
+    assert view(L.packageDescription .. L.package .. L.pkgVersion, renamed) == version(
+        "1.2"
+    )
+    assert renamed.packageDescription.package.pkgName == PackageName("other")
+    strict = over(L.traverseBuildInfos .. L.ccOptions, xs => [*xs, "-O2"], demo)
+    assert all(
+        info.ccOptions == ["-O2"] for info in toListOf(L.traverseBuildInfos, strict)
+    )
+
+
+def test_old_files_without_sections():
+    old = parsed(
+        b"name: old\nversion: 1\nbuild-depends: base\nexposed-modules: A\n\n"
+        + b"executable: run\nmain-is: Run.hs\n\nexecutable: other\nmain-is: Other.hs\n"
+    )
+    library: T.Any = old.condLibrary.x  # type: ignore
+    assert names(library.condTreeData.libBuildInfo.targetBuildDepends) == ["base"]
+    assert [prettyShow(name) for name, _ in old.condExecutables] == ["run", "other"]
+    assert [
+        names(tree.condTreeData.buildInfo.targetBuildDepends)
+        for _, tree in old.condExecutables
+    ] == [["base"], ["base"]]
+
+
+def test_internal_libraries():
+    source = b"""cabal-version: 2.0
+name: x
+version: 1
+build-type: Simple
+library part
+  exposed-modules: Part
+library
+  build-depends: part, base
+"""
+    found = parsed(source)
+    library: T.Any = found.condLibrary.x  # type: ignore
+    own = library.condTreeData.libBuildInfo.targetBuildDepends[0]
+    assert own.depPkgName == PackageName("x")
+    assert own.depLibraries == {LSubLibName(UnqualComponentName("part"))}
+    assert "        part,\n" in showGenericPackageDescription(found)
+
+
+def test_scanned_version():
+    assert scanSpecVersion(b"Cabal-Version : 3.0\nname: x") == Just(version("3.0"))
+    assert scanSpecVersion(b"name: x\ncabal-version: 3.0") == nothing
+    assert CabalSpecV2_2() < CabalSpecV3_0()
+
+
+def test_hooked_build_info():
+    source = b"extra-libraries: m\nexecutable: foo\nld-options: -lx\n  -ly\n"
+    found: T.Any = runParseResult(parseHookedBuildInfo(source))[1]
+    library, executables = found.x
+    assert library.x.extraLibs == ["m"]
+    assert [(prettyShow(name), info.ldOptions) for name, info in executables] == [
+        ("foo", ["-lx", "-ly"])
+    ]
+    assert showHookedBuildInfo(found.x) == (
+        "extra-libraries: m\n\nexecutable: foo\n    ld-options: -lx -ly\n"
+    )
+
+
+def test_written(tmp_path):
+    path = tmp_path / "demo.cabal"
+    demo = parsed(_DEMO)
+    unIO(writeGenericPackageDescription(str(path), demo))
+    assert parsed(path.read_bytes()) == demo
+
+
+def test_shown():
+    assert show(parsed(_DEMO).packageDescription.package) == (
+        'PackageIdentifier {pkgName = PackageName "demo", pkgVersion = mkVersion [1,2]}'
+    )

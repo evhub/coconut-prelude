@@ -1,0 +1,124 @@
+"""
+Distribution.Types.Dependency: which libraries of which versions of a package
+are needed.
+"""
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecV3_0
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    parsec,
+    parsecCommaNonEmpty,
+)
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.LibraryName import (
+    LMainLibName,
+    LSubLibName,
+    LibraryName,
+    prettyLibraryNames,
+)
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Distribution.Types.VersionRange import (
+    VersionRange,
+    anyVersion,
+    isAnyVersionLight,
+)
+from prelude.Distribution.Version import simplifyVersionRange
+from prelude.Text.Parsec import between, char, option, spaces, unexpected
+from prelude.Text.PrettyPrint import Doc, operator <+>, empty
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*, operator <|>
+from prelude.base.types import Unit
+
+
+@deriving(Ord, Read)
+data Dependency(
+    depPkgName: PackageName,
+    depVerRange: VersionRange,
+    depLibraries: frozenset[LibraryName],
+):
+    """
+    data Dependency = Dependency PackageName VersionRange (NonEmptySet LibraryName)
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc =
+        prettyLibraryNames(self.depPkgName, sorted(self.depLibraries)) <+> (
+            empty if isAnyVersionLight(self.depVerRange) else pretty(self.depVerRange)
+        )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[Dependency] =
+        parsec(PackageName) `bind` (
+            name => (option(mainLibSet, char(":") *> _guard *> _sublibraries) <* spaces) `bind` (
+                libs => option(anyVersion, parsec(VersionRange)).__fmap__(
+                    vr => mkDependency(name, vr, libs)
+                )
+            )
+        )
+
+
+#: mainLibSet :: NonEmptySet LibraryName
+mainLibSet: frozenset[LibraryName] = frozenset([LMainLibName()])
+
+
+def _canonical(name: PackageName, library: LibraryName) -> LibraryName = (
+    LMainLibName()
+    if library == LSubLibName(UnqualComponentName(name.unPackageName))
+    else library
+)
+
+
+def mkDependency(
+    name: PackageName,
+    vr: VersionRange,
+    libraries: LibraryName$[],
+) -> Dependency =
+    """
+    mkDependency :: PackageName -> VersionRange -> NonEmptySet LibraryName -> Dependency
+    -- a library with the package's name is its main one
+    """
+    Dependency(name, vr, frozenset(map(_canonical$(name), libraries)))
+
+
+_guard: ParsecParser[Unit] = askCabalSpecVersion `bind` (
+    csv => pure(())
+    if csv >= CabalSpecV3_0()
+    else unexpected(
+        "Sublibrary dependency syntax used. "
+        + "To use this syntax the package needs to specify at least 'cabal-version: 3.0'. "
+        + "Alternatively, if you are depending on an internal library, you can write "
+        + "directly the library name as it were a package."
+    )
+)
+
+_sublibrary: ParsecParser[LibraryName] = parsec(UnqualComponentName).__fmap__(
+    LSubLibName
+)
+
+_sublibraries: ParsecParser[frozenset[LibraryName]] = (
+    _sublibrary.__fmap__(library => frozenset([library]))
+    <|> between(
+        char("{") *> spaces,
+        spaces *> char("}"),
+        parsecCommaNonEmpty(_sublibrary).__fmap__(frozenset),
+    )
+)
+
+
+def simplifyDependency(dependency: Dependency) -> Dependency =
+    """
+    simplifyDependency :: Dependency -> Dependency
+    """
+    dependency._replace(depVerRange=simplifyVersionRange(dependency.depVerRange))
+
+
+__all__ = [
+    "Dependency",
+    "mainLibSet",
+    "mkDependency",
+    "simplifyDependency",
+]

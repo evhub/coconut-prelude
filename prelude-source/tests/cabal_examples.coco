@@ -1,0 +1,2780 @@
+"""
+Package descriptions from Cabal's own tests (by the Cabal development team, under
+the BSD license), for test_cabal. Their versions are those of formats that there
+really are. What's expected of them is what Haskell gives, as of Cabal-syntax 3.18.
+"""
+
+import typing as T
+
+#: ones with something wrong, and what's wrong
+ERRORS: T.Dict[str, (str; str)] = {
+    "MiniAgda": (
+        """
+name:            MiniAgda
+version:         0.2017.02.18
+build-type:      Simple
+cabal-version:   1.22
+license:         OtherLicense
+license-file:    LICENSE
+author:          Andreas Abel and Karl Mehltretter
+maintainer:      Andreas Abel <andreas.abel@ifi.lmu.de>
+homepage:        http://www.tcs.ifi.lmu.de/~abel/miniagda/
+bug-reports:     https://github.com/andreasabel/miniagda/issues
+category:        Dependent types
+synopsis:        A toy dependently typed programming language with type-based termination.
+description:
+  MiniAgda is a tiny dependently-typed programming language in the style
+  of Agda. It serves as a laboratory to test potential additions to the
+  language and type system of Agda. MiniAgda's termination checker is a
+  fusion of sized types and size-change termination and supports
+  coinduction. Equality incorporates eta-expansion at record and
+  singleton types. Function arguments can be declared as static; such
+  arguments are discarded during equality checking and compilation.
+
+  Recent features include bounded size quantification and destructor
+  patterns for a more general handling of coinduction.
+
+tested-with:        GHC == 7.6.3
+                    GHC == 7.8.4
+                    GHC == 7.10.3
+                    GHC == 8.0.1
+
+extra-source-files: Makefile
+
+data-files:         test/succeed/Makefile
+                    test/succeed/*.ma
+                    test/fail/Makefile
+                    test/fail/*.ma
+                    test/fail/*.err
+                    test/fail/adm/*.ma
+                    test/fail/adm/*.err
+                    lib/*.ma
+source-repository head
+  type:     git
+  location: https://github.com/andreasabel/miniagda
+
+executable miniagda
+  hs-source-dirs:   src
+  build-depends:    array >= 0.3 && < 0.6,
+                    base >= 4.6 && < 4.11,
+                    containers >= 0.3 && < 0.6,
+                    haskell-src-exts >= 1.17 && < 1.18,
+                    mtl >= 2.2.0.1 && < 2.3,
+                    pretty >= 1.0 && < 1.2
+  build-tools:      happy >= 1.15 && < 2,
+                    alex >= 3.0 && < 4
+  default-language: Haskell98
+  default-extensions: CPP
+                    MultiParamTypeClasses
+                    TypeSynonymInstances
+                    FlexibleInstances
+                    FlexibleContexts
+                    GeneralizedNewtypeDeriving
+                    NoMonomorphismRestriction
+                    PatternGuards
+                    TupleSections
+                    NamedFieldPuns
+  main-is:          Main.hs
+  other-modules:    Abstract
+                    Collection
+                    Concrete
+                    Eval
+                    Extract
+                    HsSyntax
+                    Lexer
+                    Main
+                    Parser
+                    Polarity
+                    PrettyTCM
+                    ScopeChecker
+                    Semiring
+                    SparseMatrix
+                    TCM
+                    Termination
+                    ToHaskell
+                    Tokens
+                    TraceError
+                    TreeShapedOrder
+                    TypeChecker
+                    Util
+                    Value
+                    Warshall
+""",
+        """
+MiniAgda.cabal:2:27:\x20
+unexpected Version digit with leading zero
+
+""",
+    ),
+    "big-version": (
+        """
+cabal-version:       3.0
+name:                big-version
+-- 10 digits
+version:             1234567890
+
+library
+  default-language: Haskell2010
+""",
+        """
+big-version.cabal:4:32:\x20
+unexpected At most 9 numbers are allowed per version number part
+
+""",
+    ),
+    "common1": (
+        """
+cabal-version:       2.2
+name:                common
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+common windows
+  if os(windows)
+    build-depends: Win32
+
+-- Non-existing common stanza
+common deps
+  import: windo
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+library
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+""",
+        """
+common1.cabal:17:3: Undefined common stanza imported: windo
+""",
+    ),
+    "common2": (
+        """
+cabal-version:       2.2
+name:                common
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+-- Used before use
+common deps
+  import: windows
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+common windows
+  if os(windows)
+    build-depends: Win32
+
+library
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+""",
+        """
+common2.cabal:13:3: Undefined common stanza imported: windows
+""",
+    ),
+    "common3": (
+        """
+cabal-version:       2.2
+name:                common
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+common windows
+  if os(windows)
+    build-depends: Win32
+
+common deps
+  import: windows
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+-- Duplicate
+common deps
+
+library
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+""",
+        """
+common3.cabal:22:1: Duplicate common stanza: deps
+""",
+    ),
+    "forward-compat": (
+        """
+cabal-version: 99999.9
+name: future
+============
+Lexically completely changed future
+""",
+        """
+forward-compat.cabal:0:0: Unsupported cabal format version in cabal-version field: 99999.9.
+Current cabal-version values are listed at https://cabal.readthedocs.io/en/stable/file-format-changelog.html.
+""",
+    ),
+    "forward-compat2": (
+        """
+name:                common
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+cabal-version:       2.2
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+""",
+        """
+forward-compat2.cabal:5:1: cabal-version should be at the beginning of the file starting with spec version 2.2.
+Current cabal-version values are listed at https://cabal.readthedocs.io/en/stable/file-format-changelog.html.
+""",
+    ),
+    "forward-compat3": (
+        """
+cabal-version:       99999.99
+name:                forward-compat
+version:             0
+synopsis:            Forward compat, too new cabal-version: we fail.
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+""",
+        """
+forward-compat3.cabal:0:0: Unsupported cabal format version in cabal-version field: 99999.99.
+Current cabal-version values are listed at https://cabal.readthedocs.io/en/stable/file-format-changelog.html.
+""",
+    ),
+    "issue-5055-2": (
+        """
+name:                issue
+version:             5055
+synopsis:            no type in all branches
+description:         no type in all branches.
+license:             BSD3
+category:            Test
+build-type:          Simple
+cabal-version:       >=2.0
+
+executable flag-test-exe
+  main-is: FirstMain.hs
+  build-depends: base >= 4.8 && < 5
+  default-language: Haskell2010
+
+test-suite flag-cabal-test
+  -- TODO: fix so `type` can be on the top level
+  build-depends:       base >= 4.8 && < 5
+  default-language:    Haskell2010
+
+  if os(windows)
+    main-is:             FirstMain.hs
+    type:                exitcode-stdio-1.0
+  else:
+    main-is:             SecondMain.hs
+    type:                exitcode-stdio-1.0
+""",
+        """
+issue-5055-2.cabal:15:1: Test suite "flag-cabal-test" is missing required field "type" or the field is not present in all conditional branches. The available test types are: exitcode-stdio-1.0, detailed-0.9
+""",
+    ),
+    "issue-5055": (
+        """
+name:                issue
+version:             5055
+synopsis:            no type in all branches
+description:         no type in all branches.
+license:             BSD3
+category:            Test
+build-type:          Simple
+cabal-version:       >=2.0
+
+executable flag-test-exe
+  main-is: FirstMain.hs
+  build-depends: base >= 4.8 && < 5
+  default-language: Haskell2010
+
+test-suite flag-cabal-test
+  build-depends:       base >= 4.8 && < 5
+  default-language:    Haskell2010
+
+  if os(windows)
+    main-is:             FirstMain.hs
+    type:                exitcode-stdio-1.0
+""",
+        """
+issue-5055.cabal:15:1: Test suite "flag-cabal-test" is missing required field "type" or the field is not present in all conditional branches. The available test types are: exitcode-stdio-1.0, detailed-0.9
+""",
+    ),
+    "leading-comma-2": (
+        """
+cabal-version:       2.4
+-- too small cabal-version
+
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:
+    , LeadingComma
+    , LeadingComma
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+leading-comma-2.cabal:12:5:\x20
+unexpected ','
+expecting white space, "\\"" or end of input
+
+""",
+    ),
+    "leading-comma-2b": (
+        """
+cabal-version:       2.4
+-- too small cabal-version
+
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:
+    TrailingComma,
+    TrailingComma2,
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+leading-comma-2b.cabal:13:20:\x20
+unexpected end of input
+expecting white space or "\\""
+
+""",
+    ),
+    "leading-comma-2c": (
+        """
+cabal-version:       3.0
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:
+    LeadingComma, MixedComma NoComma
+  \x20
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+leading-comma-2c.cabal:10:30:\x20
+unexpected 'N'
+expecting space, comma, white space or end of input
+
+""",
+    ),
+    "leading-comma": (
+        """
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+-- too small cabal-version
+cabal-version:       2.0
+
+library
+  default-language: Haskell2010
+  exposed-modules:  LeadingComma
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+leading-comma.cabal:16:18:\x20
+unexpected end of input
+expecting white space
+
+""",
+    ),
+    "libpq1": (
+        """
+Name:                postgresql-libpq
+Version:             0.9.4.2
+Synopsis:            low-level binding to libpq
+
+Description:         This is a binding to libpq: the C application
+                     programmer's interface to PostgreSQL. libpq is a
+                     set of library functions that allow client
+                     programs to pass queries to the PostgreSQL
+                     backend server and to receive the results of
+                     these queries.
+
+Homepage:            https://github.com/phadej/postgresql-libpq
+License:             BSD3
+License-file:        LICENSE
+Author:              Grant Monroe, Leon P Smith, Joey Adams
+Maintainer:          Oleg Grenrus <oleg.grenrus@iki.fi>
+Copyright:           (c) 2010 Grant Monroe
+                     (c) 2011 Leon P Smith
+Category:            Database
+Build-type:          Custom
+Extra-source-files:  cbits/noticehandlers.h
+Cabal-version:       >=1.8
+Tested-with:
+  GHC==7.0.4,
+  GHC==7.2.2,
+  GHC==7.4.2,
+  GHC==7.6.3,
+  GHC==7.8.4,
+  GHC==7.10.3,
+  GHC==8.0.2,
+  GHC==8.2.2,
+  GHC==8.4.3,
+  GHC==8.6.1
+
+extra-source-files:
+  CHANGELOG.md
+
+Custom-setup
+  setup-depends:
+    base >= 4.3 && <5, Cabal >= 1.10 && <2.5
+
+-- If true,  use pkg-config,  otherwise use the pg_config based build
+-- configuration
+Flag use-pkg-config
+  default: False
+  manual:  True
+
+Library
+  hs-source-dirs:      src
+  c-sources:           cbits/noticehandlers.c
+  include-dirs:        cbits
+  Exposed-modules:     Database.PostgreSQL.LibPQ
+                       Database.PostgreSQL.LibPQ.Internal
+  Build-depends:       base       >=4.3     && <4.13
+                     , bytestring >=0.9.1.0 && <0.11
+
+  if !os(windows)
+    Build-depends:     unix  >=2.4.2.0 && <2.8
+
+  if os(windows)
+    Build-depends:     Win32 >=2.2.0.2 && <2.7
+
+  GHC-Options:       -Wall
+
+  if flag(use-pkg-config)
+    Pkgconfig-depends:   libpq ==9.3h
+  else
+    if os(windows)
+      -- Due to https://sourceware.org/bugzilla/show_bug.cgi?id=22948,
+      -- if we specify pq instead of libpq, then ld might link against
+      -- libpq.dll directly, which can lead to segfaults. As a temporary hack,
+      -- we force ld to link against the libpq.lib import library directly
+      -- by specifying libpq here.
+      Extra-Libraries:   libpq
+    else
+      Extra-Libraries:     pq
+      if os(openbsd)
+        Extra-Libraries:     crypto ssl
+
+  -- Other-modules:
+  Build-tools:       hsc2hs
+""",
+        """
+libpq1.cabal:66:37:\x20
+unexpected 'h'
+expecting ".", "-", white space, "&&", "||", comma or end of input
+
+""",
+    ),
+    "libpq2": (
+        """
+Cabal-version:       3.0
+Name:                postgresql-libpq
+Version:             0.9.4.2
+Synopsis:            low-level binding to libpq
+
+Description:         This is a binding to libpq: the C application
+                     programmer's interface to PostgreSQL. libpq is a
+                     set of library functions that allow client
+                     programs to pass queries to the PostgreSQL
+                     backend server and to receive the results of
+                     these queries.
+
+Homepage:            https://github.com/phadej/postgresql-libpq
+License:             BSD-3-Clause
+License-file:        LICENSE
+Author:              Grant Monroe, Leon P Smith, Joey Adams
+Maintainer:          Oleg Grenrus <oleg.grenrus@iki.fi>
+Copyright:           (c) 2010 Grant Monroe
+                     (c) 2011 Leon P Smith
+Category:            Database
+Build-type:          Custom
+Extra-source-files:  cbits/noticehandlers.h
+Tested-with:
+  GHC==7.0.4,
+  GHC==7.2.2,
+  GHC==7.4.2,
+  GHC==7.6.3,
+  GHC==7.8.4,
+  GHC==7.10.3,
+  GHC==8.0.2,
+  GHC==8.2.2,
+  GHC==8.4.3,
+  GHC==8.6.1
+
+extra-source-files:
+  CHANGELOG.md
+
+Custom-setup
+  setup-depends:
+    base >= 4.3 && <5, Cabal >= 1.10 && <2.5
+
+-- If true,  use pkg-config,  otherwise use the pg_config based build
+-- configuration
+Flag use-pkg-config
+  default: False
+  manual:  True
+
+Library
+  hs-source-dirs:      src
+  c-sources:           cbits/noticehandlers.c
+  include-dirs:        cbits
+  Exposed-modules:     Database.PostgreSQL.LibPQ
+                       Database.PostgreSQL.LibPQ.Internal
+  Build-depends:       base       >=4.3     && <4.13
+                     , bytestring >=0.9.1.0 && <0.11
+
+  if !os(windows)
+    Build-depends:     unix  >=2.4.2.0 && <2.8
+
+  if os(windows)
+    Build-depends:     Win32 >=2.2.0.2 && <2.7
+
+  GHC-Options:       -Wall
+
+  if flag(use-pkg-config)
+    Pkgconfig-depends:   libpq >=9.*
+  else
+    if os(windows)
+      -- Due to https://sourceware.org/bugzilla/show_bug.cgi?id=22948,
+      -- if we specify pq instead of libpq, then ld might link against
+      -- libpq.dll directly, which can lead to segfaults. As a temporary hack,
+      -- we force ld to link against the libpq.lib import library directly
+      -- by specifying libpq here.
+      Extra-Libraries:   libpq
+    else
+      Extra-Libraries:     pq
+      if os(openbsd)
+        Extra-Libraries:     crypto ssl
+
+  -- Other-modules:
+  Build-tools-depends:       hsc2hs:hsc2hs
+""",
+        """
+libpq2.cabal:66:36:\x20
+unexpected '*'
+expecting white space, "&&", "||", comma or end of input
+
+""",
+    ),
+    "mixin-1": (
+        """
+cabal-version: 2.4
+name: mixin
+version: 0
+
+-- mixin field:
+-- in 2.2 we got leading/trailing commas
+-- in 3.0 we got lax space parsing
+--
+-- This should fail
+executable str-example
+  main-is:             Main.hs
+  build-depends:       base, str-string, str-bytestring
+  mixins:              str-string     ( Str as Str.String     ),
+                       str-bytestring ( Str as Str.ByteString ),
+  hs-source-dirs:      str-example
+""",
+        """
+mixin-1.cabal:13:41:\x20
+unexpected space after parenthesis, use cabal-version: 3.0 or higher
+
+""",
+    ),
+    "mixin-2": (
+        """
+cabal-version: 2.2
+name: mixin
+version: 0
+
+-- mixin field:
+-- in 2.2 we got leading/trailing commas
+-- in 2.2 we got lax space parsing
+--
+-- This should fail
+executable str-example
+  main-is:             Main.hs
+  build-depends:       base, str-string, str-bytestring
+  mixins:              str-string     hiding ( Foo )
+  hs-source-dirs:      str-example
+""",
+        """
+mixin-2.cabal:13:48:\x20
+unexpected space after parenthesis, use cabal-version: 3.0 or higher
+
+""",
+    ),
+    "multiple-libs": (
+        """
+name:                multipleLibs
+version:             0
+synopsis:            multiple main/nameless libs
+build-type:          Simple
+cabal-version:       1.20
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+  build-depends:    base
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+""",
+        """
+multiple-libs.cabal:12:1: Multiple main libraries; have you forgotten to specify a name for an internal library?
+""",
+    ),
+    "noVersion": (
+        """
+name:                noVersion
+version:             0
+synopsis:            -none in build-depends
+build-type:          Simple
+cabal-version:       1.20
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+  build-depends:    bad-package -none
+""",
+        """
+noVersion.cabal:10:38:\x20
+unexpected -none version range used. To use this syntax the package needs to specify at least 'cabal-version: 1.22'. Alternatively, if broader compatibility is important then use <0 or other empty range.
+
+""",
+    ),
+    "noVersion2": (
+        """
+name:                noVersion
+version:             0
+synopsis:            ^>= in build-depends
+build-type:          Simple
+cabal-version:       1.20
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+  build-depends:    bad-package ^>= 2.0
+""",
+        """
+noVersion2.cabal:10:40:\x20
+unexpected major bounded version syntax (caret, ^>=) used. To use this syntax the package need to specify at least 'cabal-version: 2.0'. Alternatively, if broader compatibility is important then use: >=2.0 && <2.1
+expecting "." or "-"
+
+""",
+    ),
+    "range-ge-wild": (
+        """
+name:                range-ge-wild
+version:             0
+synopsis:            Wild range after non-== op
+build-type:          Simple
+cabal-version:       >=1.10
+
+library
+  build-depends:
+    -- comment, to check that position is right
+    base >= 4.*
+""",
+        """
+range-ge-wild.cabal:10:16:\x20
+unexpected wild-card version after non-== operator: ">="
+
+""",
+    ),
+    "removed-fields": (
+        """
+cabal-version:       3.0
+name:                removed-fields
+version:             0
+synopsis:            some fields are removed
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:  RemovedFields
+
+  build-depends: base, containers
+
+  extensions: CPP
+  extensions: DeriveFunctor
+""",
+        """
+removed-fields.cabal:13:3: The field "extensions" is removed in the Cabal specification version 3.0. Please use 'default-extensions' or 'other-extensions' fields.
+removed-fields.cabal:14:3: The field "extensions" is removed in the Cabal specification version 3.0. Please use 'default-extensions' or 'other-extensions' fields.
+""",
+    ),
+    "spdx-1": (
+        """
+cabal-version:       2.2
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             BSD3
+
+library
+  default-language: Haskell2010
+""",
+        """
+spdx-1.cabal:6:26:\x20
+unexpected Unknown SPDX license identifier: 'BSD3' Do you mean BSD-3-Clause?
+
+""",
+    ),
+    "spdx-2": (
+        """
+cabal-version:       2.4
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             AGPL-1.0
+
+library
+  default-language: Haskell2010
+""",
+        """
+spdx-2.cabal:6:30:\x20
+unexpected Unknown SPDX license identifier: 'AGPL-1.0'\x20
+
+""",
+    ),
+    "spdx-3": (
+        """
+cabal-version:       2.2
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             AGPL-1.0-only
+
+library
+  default-language: Haskell2010
+""",
+        """
+spdx-3.cabal:6:35:\x20
+unexpected Unknown SPDX license identifier: 'AGPL-1.0-only'\x20
+
+""",
+    ),
+    "undefined-flag": (
+        """
+name:                hpython-test-common
+version:             0.1.0.0
+-- synopsis:
+-- description:
+license:             BSD3
+license-file:        LICENSE
+author:              Isaac Elliott
+maintainer:          isaace71295@gmail.com
+-- copyright:
+category:            Testing
+build-type:          Simple
+extra-source-files:  CHANGELOG.md
+cabal-version:       >=1.10
+
+library
+  exposed-modules:     Helpers
+  build-depends:       base >=4.11 && <5
+  hs-source-dirs:      src
+  ghc-options:         -Wall
+                       -Wincomplete-patterns
+                       -Wincomplete-record-updates
+                       -Wunused-imports
+                       -fno-warn-name-shadowing
+  if flag(development)
+    ghc-options:       -Werror
+  default-language:    Haskell2010
+""",
+        """
+undefined-flag.cabal:0:0: These flags are used without having been defined: development
+""",
+    ),
+    "version-sets-1": (
+        """
+cabal-version:       3.0
+name:                version-sets
+version:             0
+synopsis:            version set notation
+
+library
+  default-language: Haskell2010
+  build-depends: network == { }
+""",
+        """
+version-sets-1.cabal:8:31:\x20
+unexpected "}"
+expecting space or version digit (integral without leading zeroes)
+
+""",
+    ),
+    "version-sets-2": (
+        """
+cabal-version:       3.0
+name:                version-sets
+version:             0
+synopsis:            version set notation
+
+library
+  default-language: Haskell2010
+  build-depends: network >= { 2.8.0.0 }
+""",
+        """
+version-sets-2.cabal:8:29:\x20
+unexpected "{"
+expecting space or version digit (integral without leading zeroes)
+
+""",
+    ),
+    "version-sets-3": (
+        """
+cabal-version:       3.0
+name:                version-sets
+version:             0
+synopsis:            version set notation
+
+library
+  default-language: Haskell2010
+  build-depends: network == { 2.8.0.0, }
+""",
+        """
+version-sets-3.cabal:8:40:\x20
+unexpected "}"
+expecting space or version digit (integral without leading zeroes)
+
+""",
+    ),
+    "version-sets-4": (
+        """
+cabal-version:       3.0
+name:                version-sets
+version:             0
+synopsis:            version set notation
+
+library
+  default-language: Haskell2010
+  build-depends: network == { 2.8.* }
+""",
+        """
+version-sets-4.cabal:8:35:\x20
+unexpected "*"
+expecting version digit (integral without leading zeroes)
+
+""",
+    ),
+}
+
+#: ones without, and how they're printed, after the warnings about them
+PRINTED: T.Dict[str, (str; str)] = {
+    "Octree-0.5": (
+        """
+name:                Octree
+version:             0.5
+stability:           beta
+homepage:            https://github.com/mgajda/octree
+package-url:         http://hackage.haskell.org/package/octree
+synopsis:            Simple unbalanced Octree for storing data about 3D points
+description:         Octree data structure is relatively shallow data structure for space partitioning.
+category:            Data
+license:             BSD3
+license-file:        LICENSE
+
+author:              Michal J. Gajda
+copyright:           Copyright by Michal J. Gajda '2012
+maintainer:          mjgajda@googlemail.com
+bug-reports:         mailto:mjgajda@googlemail.com
+
+
+build-type:          Simple
+cabal-version:       >=1.8
+tested-with:         GHC==7.0.4,GHC==7.4.1,GHC==7.4.2,GHC==7.6.0
+
+source-repository head
+  type:     git
+  location: git@github.com:mgajda/octree.git
+
+Library
+   build-depends:    base>=4.0 && < 4.7, AC-Vector >= 2.3.0, QuickCheck >= 2.4.0
+   exposed-modules:  Data.Octree
+   other-modules:    Data.Octree.Internal
+   exposed:          True
+   extensions:       ScopedTypeVariables
+
+Test-suite test_Octree
+  Type:              exitcode-stdio-1.0
+  Build-depends:     base>=4.0 && < 4.7, AC-Vector >= 2.3.0, QuickCheck >= 2.4.0
+  Main-is:           tests/test_Octree.hs
+
+Test-suite readme
+\xa0\xa0type:           exitcode-stdio-1.0
+  -- We have a symlink: README.lhs -> README.md
+\xa0\xa0main-is:        README.lhs
+  Build-depends:  base>=4.0 && < 4.7, AC-Vector >= 2.3.0, QuickCheck >= 2.4.0, markdown-unlit
+\xa0\xa0ghc-options:    -pgmL markdown-unlit
+
+""",
+        """
+Octree-0.5.cabal:39:1: Non breaking spaces at 39:1, 41:1, 43:1
+cabal-version: >=1.8
+name:          Octree
+version:       0.5
+license:       BSD3
+license-file:  LICENSE
+copyright:     Copyright by Michal J. Gajda '2012
+maintainer:    mjgajda@googlemail.com
+author:        Michal J. Gajda
+stability:     beta
+tested-with:   ghc ==7.0.4 ghc ==7.4.1 ghc ==7.4.2 ghc ==7.6.0
+homepage:      https://github.com/mgajda/octree
+package-url:   http://hackage.haskell.org/package/octree
+bug-reports:   mailto:mjgajda@googlemail.com
+synopsis:      Simple unbalanced Octree for storing data about 3D points
+description:
+    Octree data structure is relatively shallow data structure for space partitioning.
+
+category:      Data
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: git@github.com:mgajda/octree.git
+
+library
+    exposed-modules: Data.Octree
+    other-modules:   Data.Octree.Internal
+    extensions:      ScopedTypeVariables
+    build-depends:
+        base >=4.0 && <4.7,
+        AC-Vector >=2.3.0,
+        QuickCheck >=2.4.0
+
+test-suite test_Octree
+    type:          exitcode-stdio-1.0
+    main-is:       tests/test_Octree.hs
+    build-depends:
+        base >=4.0 && <4.7,
+        AC-Vector >=2.3.0,
+        QuickCheck >=2.4.0
+
+test-suite readme
+    type:          exitcode-stdio-1.0
+    main-is:       README.lhs
+    ghc-options:   -pgmL markdown-unlit
+    build-depends:
+        base >=4.0 && <4.7,
+        AC-Vector >=2.3.0,
+        QuickCheck >=2.4.0,
+        markdown-unlit
+""",
+    ),
+    "big-version": (
+        """
+cabal-version:       3.0
+name:                big-version
+-- 9 digits
+version:             123456789
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 3.0
+name:          big-version
+version:       123456789
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "common-conditional": (
+        """
+cabal-version:       3.0
+name:                common-conditional
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+flag foo
+  manual: True
+  default: True
+
+common win-dows
+  if os(windows)
+    build-depends: Win32
+
+common deps
+  import: win-dows
+  buildable: True
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+library
+  if flag(foo)
+    import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+
+test-suite tests
+  -- buildable fields verify that we don't have duplicate field warnings
+  buildable: True
+  if os(windows)
+    buildable: False
+
+  if flag(foo)
+    import: deps, win-dows
+
+  type: exitcode-stdio-1.0
+  main-is: Tests.hs
+
+  build-depends:
+    HUnit
+""",
+        """
+cabal-version: 3.0
+name:          common-conditional
+version:       0
+synopsis:      Common-stanza demo demo
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+flag foo
+    manual: True
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    ghc-prim
+
+    if flag(foo)
+        build-depends:
+            base >=4.10 && <4.11,
+            containers
+
+        if os(windows)
+            build-depends: Win32
+
+test-suite tests
+    type:          exitcode-stdio-1.0
+    main-is:       Tests.hs
+    build-depends: HUnit
+
+    if os(windows)
+        buildable: False
+
+    if flag(foo)
+        build-depends:
+            base >=4.10 && <4.11,
+            containers
+
+        if os(windows)
+            build-depends: Win32
+
+        if os(windows)
+            build-depends: Win32
+""",
+    ),
+    "common": (
+        """
+name:                common
+version:             0
+x-revision:          1
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+cabal-version:       >=1.10
+-- note: empty field
+x-follows-version-policy:
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+common deps
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+library
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  "ElseIf"
+
+  build-depends:
+    ghc-prim
+
+test-suite tests
+  import: deps
+
+  type: exitcode-stdio-1.0
+  main-is: Tests.hs
+
+  build-depends:
+    HUnit
+""",
+        """
+common.cabal:14:1: Ignoring section: common. You should set cabal-version: 2.2 or larger to use common stanzas.
+common.cabal:20:3: Unknown field: import. You should set cabal-version: 2.2 or larger to use common stanzas
+common.cabal:29:3: Unknown field: import. You should set cabal-version: 2.2 or larger to use common stanzas
+cabal-version:            >=1.10
+name:                     common
+version:                  0
+synopsis:                 Common-stanza demo demo
+x-revision:               1
+x-follows-version-policy:
+build-type:               Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    ghc-prim
+
+test-suite tests
+    type:          exitcode-stdio-1.0
+    main-is:       Tests.hs
+    build-depends: HUnit
+""",
+    ),
+    "common2": (
+        """
+cabal-version:       2.2
+name:                common
+version:             0
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+common win-dows
+  if os(windows)
+    build-depends: Win32
+
+common deps
+  import: win-dows
+  buildable: True
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+library
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:
+    ghc-prim
+
+-- .expr should show libVisible: False
+library internal
+  import: deps
+
+  default-language: Haskell2010
+  exposed-modules:  ElseIf2
+
+  build-depends:
+    ghc-prim
+
+test-suite tests
+  import: deps, win-dows
+
+  -- buildable fields verify that we don't have duplicate field warnings
+  buildable: True
+  if os(windows)
+    buildable: False
+
+  type: exitcode-stdio-1.0
+  main-is: Tests.hs
+
+  build-depends:
+    HUnit
+""",
+        """
+cabal-version: 2.2
+name:          common
+version:       0
+synopsis:      Common-stanza demo demo
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:
+        base >=4.10 && <4.11,
+        containers,
+        ghc-prim
+
+    if os(windows)
+        build-depends: Win32
+
+library internal
+    exposed-modules:  ElseIf2
+    default-language: Haskell2010
+    build-depends:
+        base >=4.10 && <4.11,
+        containers,
+        ghc-prim
+
+    if os(windows)
+        build-depends: Win32
+
+test-suite tests
+    type:          exitcode-stdio-1.0
+    main-is:       Tests.hs
+    build-depends:
+        base >=4.10 && <4.11,
+        containers,
+        HUnit
+
+    if os(windows)
+        build-depends: Win32
+
+    if os(windows)
+        build-depends: Win32
+
+    if os(windows)
+        buildable: False
+""",
+    ),
+    "common3": (
+        """
+cabal-version:       2.2
+name:                common
+version:             0
+x-revision:          1
+synopsis:            Common-stanza demo demo
+build-type:          Simple
+-- note: empty field
+x-follows-version-policy:
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+common deps
+  build-depends:
+    base >=4.10 && <4.11,
+    containers
+
+library
+  default-language: Haskell2010
+  exposed-modules:  "ElseIf"
+
+  -- not first: will be omitted and generate warning
+  import: deps
+
+  build-depends:
+    ghc-prim
+
+test-suite tests
+  import: deps
+
+  type: exitcode-stdio-1.0
+  main-is: Tests.hs
+
+  build-depends:
+    HUnit
+""",
+        """
+common3.cabal:24:3: Unknown field: import. Common stanza imports should be at the top of the enclosing section
+cabal-version:            2.2
+name:                     common
+version:                  0
+synopsis:                 Common-stanza demo demo
+x-revision:               1
+x-follows-version-policy:
+build-type:               Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    ghc-prim
+
+test-suite tests
+    type:          exitcode-stdio-1.0
+    main-is:       Tests.hs
+    build-depends:
+        base >=4.10 && <4.11,
+        containers,
+        HUnit
+""",
+    ),
+    "elif": (
+        """
+name:                elif
+version:             0
+synopsis:            The elif demo
+build-type:          Simple
+cabal-version:       >=1.10
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  if os(linux)
+    build-depends: unix
+  elif os(windows)
+    build-depends: Win32
+  else
+    buildable: False
+""",
+        """
+elif.cabal:17:3: invalid subsection "elif". You should set cabal-version: 2.2 or larger to use elif-conditionals.
+elif.cabal:19:3: invalid subsection "else"
+cabal-version: >=1.10
+name:          elif
+version:       0
+synopsis:      The elif demo
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+
+    if os(linux)
+        build-depends: unix
+""",
+    ),
+    "elif2": (
+        """
+cabal-version:       2.2
+name:                elif
+version:             0
+synopsis:            The elif demo
+build-type:          Simple
+
+source-repository head
+  Type:     git
+  Location: https://github.com/hvr/-.git
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  if os(linux)
+    build-depends: unix
+  elif os(windows)
+    build-depends: Win32
+  else
+    buildable: False
+""",
+        """
+cabal-version: 2.2
+name:          elif
+version:       0
+synopsis:      The elif demo
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: https://github.com/hvr/-.git
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+
+    if os(linux)
+        build-depends: unix
+
+    else
+        if os(windows)
+            build-depends: Win32
+
+        else
+            buildable: False
+""",
+    ),
+    "encoding-0.8": (
+        """
+Name:   encoding-wrong
+Name:   encoding
+Version:  0.8
+cabal-version: >=1.12
+-- double-dash files
+extra-source-files:
+  -- this is comment
+  README.md "--"
+  "--"
+
+custom-setup
+  setup-depends:
+    base < 5,
+    ghc-prim
+
+Library
+  -- version range round trip is better
+  build-depends: base (> 4.4 || == 4.4)
+
+  Exposed-Modules:
+    Data.Encoding
+
+  -- options with spaces
+  GHC-Options:         -Wall -O2 -threaded -rtsopts "-with-rtsopts=-N1 -A64m"
+""",
+        """
+encoding-0.8.cabal:1:1: The field "name" is specified more than once at positions 1:1, 2:1
+encoding-0.8.cabal:4:22: Packages with 'cabal-version: 1.12' or later should specify a specific version of the Cabal spec of the form 'cabal-version: x.y'. Use 'cabal-version: 1.12'.
+cabal-version:      1.12
+name:               encoding
+version:            0.8
+extra-source-files:
+    README.md
+    "--"
+    "--"
+
+custom-setup
+    setup-depends:
+        base <5,
+        ghc-prim
+
+library
+    exposed-modules: Data.Encoding
+    ghc-options:     -Wall -O2 -threaded -rtsopts "-with-rtsopts=-N1 -A64m"
+    build-depends:   base >4.4 || ==4.4
+""",
+    ),
+    "hidden-main-lib": (
+        """
+cabal-version:       3.0
+name:                hidden-main-lib
+version:             0
+synopsis:            main lib have to be visible
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+  build-depends:    base
+  visibility:       private
+""",
+        """
+hidden-main-lib.cabal:11:3: Unknown field: "visibility"
+cabal-version: 3.0
+name:          hidden-main-lib
+version:       0
+synopsis:      main lib have to be visible
+build-type:    Simple
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    base
+""",
+    ),
+    "indentation": (
+        """
+cabal-version: 3.0
+name: indentation
+version: 0
+description:
+
+  * foo
+
+      * foo-bar
+
+      * foo-baz
+
+  .
+  .
+  .
+  some dots
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 3.0
+name:          indentation
+version:       0
+description:
+    * foo
+
+        * foo-bar
+
+        * foo-baz
+
+    .
+    .
+    .
+    some dots
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "indentation2": (
+        """
+cabal-version: 3.0
+name: indentation
+version: 0
+description: foo
+               indent2
+                 indent4
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 3.0
+name:          indentation
+version:       0
+description:
+    foo
+      indent2
+        indent4
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "indentation3": (
+        """
+cabal-version: 3.0
+name: indentation
+version: 0
+description: indent0
+
+    indent2
+  indent0
+    indent2
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 3.0
+name:          indentation
+version:       0
+description:
+    indent0
+
+      indent2
+    indent0
+      indent2
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "issue-5055": (
+        """
+name:                issue
+version:             5055
+synopsis:            no type in all branches
+description:         no type in all branches.
+license:             BSD3
+category:            Test
+build-type:          Simple
+cabal-version:       >=2.0
+
+executable flag-test-exe
+  main-is: FirstMain.hs
+  build-depends: base >= 4.8 && < 5
+  default-language: Haskell2010
+
+test-suite flag-cabal-test
+  -- TODO: fix so `type` can be on the top level
+  build-depends:       base >= 4.8 && < 5
+  default-language:    Haskell2010
+
+  main-is:             SecondMain.hs
+  type:                exitcode-stdio-1.0
+
+  if os(windows)
+    main-is:             FirstMain.hs
+    -- type:                exitcode-stdio-1.0
+""",
+        """
+issue-5055.cabal:8:27: Packages with 'cabal-version: 1.12' or later should specify a specific version of the Cabal spec of the form 'cabal-version: x.y'. Use 'cabal-version: 2.0'.
+cabal-version: 2.0
+name:          issue
+version:       5055
+license:       BSD3
+synopsis:      no type in all branches
+description:   no type in all branches.
+category:      Test
+build-type:    Simple
+
+executable flag-test-exe
+    main-is:          FirstMain.hs
+    default-language: Haskell2010
+    build-depends:    base >=4.8 && <5
+
+test-suite flag-cabal-test
+    type:             exitcode-stdio-1.0
+    main-is:          SecondMain.hs
+    default-language: Haskell2010
+    build-depends:    base >=4.8 && <5
+
+    if os(windows)
+""",
+    ),
+    "issue-5846": (
+        """
+cabal-version: 3.0
+name: issue
+version: 5846
+
+library
+  default-language: Haskell2010
+  build-depends: lib1:{a,b}
+               , lib2:c
+
+  build-depends: lib3:d>=1
+  build-depends: lib4:{a,b}>=1
+""",
+        """
+cabal-version: 3.0
+name:          issue
+version:       5846
+
+library
+    default-language: Haskell2010
+    build-depends:
+        lib1:{a,b},
+        lib2:c,
+        lib3:d >=1,
+        lib4:{a,b} >=1
+""",
+    ),
+    "issue-6083-pkg-pkg": (
+        """
+cabal-version: 3.0
+name: issue
+version: 6083
+
+library
+  default-language: Haskell2010
+  -- This should be parsed as the main lib
+  build-depends: freetype
+  build-depends: freetype:freetype
+""",
+        """
+cabal-version: 3.0
+name:          issue
+version:       6083
+
+library
+    default-language: Haskell2010
+    build-depends:
+        freetype,
+        freetype
+""",
+    ),
+    "issue-774": (
+        """
+name:        issue
+version:     744
+synopsis:    Package description parser interprets curly braces in the description field
+description: Here is some C code:
+             .
+             > for(i = 0; i < 100; i++) {
+             >   printf("%d\\n",i);
+             > }
+             .
+             What does it look like?
+build-type:    Simple
+-- we test that check warns about this
+cabal-version: >=1.12
+
+library
+  default-language: Haskell2010
+  exposed-modules:  Issue
+
+  -- Test for round-trip of ghc-options here too
+  -- See https://github.com/haskell/cabal/issues/2661
+  ghc-options: -Wall -threaded "-with-rtsopts=-N -s -M1G -c" -rtsopts
+""",
+        """
+issue-774.cabal:13:22: Packages with 'cabal-version: 1.12' or later should specify a specific version of the Cabal spec of the form 'cabal-version: x.y'. Use 'cabal-version: 1.12'.
+cabal-version: 1.12
+name:          issue
+version:       744
+synopsis:
+    Package description parser interprets curly braces in the description field
+
+description:
+    Here is some C code:
+    .
+    > for(i = 0; i < 100; i++) {
+    >   printf("%d\\n",i);
+    > }
+    .
+    What does it look like?
+
+build-type:    Simple
+
+library
+    exposed-modules:  Issue
+    default-language: Haskell2010
+    ghc-options:      -Wall -threaded "-with-rtsopts=-N -s -M1G -c" -rtsopts
+""",
+    ),
+    "leading-comma-2": (
+        """
+cabal-version:       3.0
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+
+  -- empty field on purpose
+  exposed-modules:
+
+  exposed-modules:
+    , LeadingComma
+    , LeadingComma2
+
+  exposed-modules:
+    TrailingComma,
+    TrailingComma,
+
+  exposed-modules: Comma, InBetween
+
+  exposed-modules: NoCommas NoCommas
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+cabal-version: 3.0
+name:          leading-comma
+version:       0
+synopsis:      leading comma, trailing comma, or ordinary
+build-type:    Simple
+
+library
+    exposed-modules:
+        LeadingComma
+        LeadingComma2
+        TrailingComma
+        TrailingComma
+        Comma
+        InBetween
+        NoCommas
+        NoCommas
+
+    default-language: Haskell2010
+    build-depends:
+        base,
+        containers,
+        deepseq,
+        transformers,
+        filepath,
+        directory
+""",
+    ),
+    "leading-comma": (
+        """
+cabal-version:       2.2
+name:                leading-comma
+version:             0
+synopsis:            leading comma, trailing comma, or ordinary
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:  LeadingComma
+
+  build-depends: base, containers
+
+  build-depends:
+    deepseq,
+    transformers,
+
+  build-depends:
+    , filepath
+    , directory
+""",
+        """
+cabal-version: 2.2
+name:          leading-comma
+version:       0
+synopsis:      leading comma, trailing comma, or ordinary
+build-type:    Simple
+
+library
+    exposed-modules:  LeadingComma
+    default-language: Haskell2010
+    build-depends:
+        base,
+        containers,
+        deepseq,
+        transformers,
+        filepath,
+        directory
+""",
+    ),
+    "libpq1": (
+        """
+Name:                postgresql-libpq
+Version:             0.9.4.2
+Synopsis:            low-level binding to libpq
+
+Description:         This is a binding to libpq: the C application
+                     programmer's interface to PostgreSQL. libpq is a
+                     set of library functions that allow client
+                     programs to pass queries to the PostgreSQL
+                     backend server and to receive the results of
+                     these queries.
+
+Homepage:            https://github.com/phadej/postgresql-libpq
+License:             BSD3
+License-file:        LICENSE
+Author:              Grant Monroe, Leon P Smith, Joey Adams
+Maintainer:          Oleg Grenrus <oleg.grenrus@iki.fi>
+Copyright:           (c) 2010 Grant Monroe
+                     (c) 2011 Leon P Smith
+Category:            Database
+Build-type:          Custom
+Extra-source-files:  cbits/noticehandlers.h
+Cabal-version:       >=1.8
+Tested-with:
+  GHC==7.0.4,
+  GHC==7.2.2,
+  GHC==7.4.2,
+  GHC==7.6.3,
+  GHC==7.8.4,
+  GHC==7.10.3,
+  GHC==8.0.2,
+  GHC==8.2.2,
+  GHC==8.4.3,
+  GHC==8.6.1
+
+extra-source-files:
+  CHANGELOG.md
+
+Custom-setup
+  setup-depends:
+    base >= 4.3 && <5, Cabal >= 1.10 && <2.5
+
+-- If true,  use pkg-config,  otherwise use the pg_config based build
+-- configuration
+Flag use-pkg-config
+  default: False
+  manual:  True
+
+Library
+  hs-source-dirs:      src
+  c-sources:           cbits/noticehandlers.c
+  include-dirs:        cbits
+  Exposed-modules:     Database.PostgreSQL.LibPQ
+                       Database.PostgreSQL.LibPQ.Internal
+  Build-depends:       base       >=4.3     && <4.13
+                     , bytestring >=0.9.1.0 && <0.11
+
+  if !os(windows)
+    Build-depends:     unix  >=2.4.2.0 && <2.8
+
+  if os(windows)
+    Build-depends:     Win32 >=2.2.0.2 && <2.7
+
+  GHC-Options:       -Wall
+
+  if flag(use-pkg-config)
+    Pkgconfig-depends:   libpq ==9.*
+  else
+    if os(windows)
+      -- Due to https://sourceware.org/bugzilla/show_bug.cgi?id=22948,
+      -- if we specify pq instead of libpq, then ld might link against
+      -- libpq.dll directly, which can lead to segfaults. As a temporary hack,
+      -- we force ld to link against the libpq.lib import library directly
+      -- by specifying libpq here.
+      Extra-Libraries:   libpq
+    else
+      Extra-Libraries:     pq
+      if os(openbsd)
+        Extra-Libraries:     crypto ssl
+
+  -- Other-modules:
+  Build-tools:       hsc2hs
+""",
+        """
+cabal-version:      >=1.8
+name:               postgresql-libpq
+version:            0.9.4.2
+license:            BSD3
+license-file:       LICENSE
+copyright:
+    (c) 2010 Grant Monroe
+    (c) 2011 Leon P Smith
+
+maintainer:         Oleg Grenrus <oleg.grenrus@iki.fi>
+author:             Grant Monroe, Leon P Smith, Joey Adams
+tested-with:
+    ghc ==7.0.4 ghc ==7.2.2 ghc ==7.4.2 ghc ==7.6.3 ghc ==7.8.4
+    ghc ==7.10.3 ghc ==8.0.2 ghc ==8.2.2 ghc ==8.4.3 ghc ==8.6.1
+
+homepage:           https://github.com/phadej/postgresql-libpq
+synopsis:           low-level binding to libpq
+description:
+    This is a binding to libpq: the C application
+    programmer's interface to PostgreSQL. libpq is a
+    set of library functions that allow client
+    programs to pass queries to the PostgreSQL
+    backend server and to receive the results of
+    these queries.
+
+category:           Database
+build-type:         Custom
+extra-source-files:
+    cbits/noticehandlers.h
+    CHANGELOG.md
+
+custom-setup
+    setup-depends:
+        base >=4.3 && <5,
+        Cabal >=1.10 && <2.5
+
+flag use-pkg-config
+    default: False
+    manual:  True
+
+library
+    exposed-modules:
+        Database.PostgreSQL.LibPQ
+        Database.PostgreSQL.LibPQ.Internal
+
+    build-tools:     hsc2hs >=0
+    c-sources:       cbits/noticehandlers.c
+    hs-source-dirs:  src
+    include-dirs:    cbits
+    ghc-options:     -Wall
+    build-depends:
+        base >=4.3 && <4.13,
+        bytestring >=0.9.1.0 && <0.11
+
+    if !os(windows)
+        build-depends: unix >=2.4.2.0 && <2.8
+
+    if os(windows)
+        build-depends: Win32 >=2.2.0.2 && <2.7
+
+    if flag(use-pkg-config)
+        pkgconfig-depends: libpq >=9 && <10
+
+    else
+        if os(windows)
+            extra-libraries: libpq
+
+        else
+            extra-libraries: pq
+
+            if os(openbsd)
+                extra-libraries:
+                    crypto
+                    ssl
+""",
+    ),
+    "libpq2": (
+        """
+Cabal-version:       3.0
+Name:                postgresql-libpq
+Version:             0.9.4.2
+Synopsis:            low-level binding to libpq
+
+Description:         This is a binding to libpq: the C application
+                     programmer's interface to PostgreSQL. libpq is a
+                     set of library functions that allow client
+                     programs to pass queries to the PostgreSQL
+                     backend server and to receive the results of
+                     these queries.
+
+Homepage:            https://github.com/phadej/postgresql-libpq
+License:             BSD-3-Clause
+License-file:        LICENSE
+Author:              Grant Monroe, Leon P Smith, Joey Adams
+Maintainer:          Oleg Grenrus <oleg.grenrus@iki.fi>
+Copyright:           (c) 2010 Grant Monroe
+                     (c) 2011 Leon P Smith
+Category:            Database
+Build-type:          Custom
+Extra-source-files:  cbits/noticehandlers.h
+Tested-with:
+  GHC==7.0.4,
+  GHC==7.2.2,
+  GHC==7.4.2,
+  GHC==7.6.3,
+  GHC==7.8.4,
+  GHC==7.10.3,
+  GHC==8.0.2,
+  GHC==8.2.2,
+  GHC==8.4.3,
+  GHC==8.6.1
+
+extra-source-files:
+  CHANGELOG.md
+
+Custom-setup
+  setup-depends:
+    base >= 4.3 && <5, Cabal >= 1.10 && <2.5
+
+-- If true,  use pkg-config,  otherwise use the pg_config based build
+-- configuration
+Flag use-pkg-config
+  default: False
+  manual:  True
+
+Library
+  hs-source-dirs:      src
+  c-sources:           cbits/noticehandlers.c
+  include-dirs:        cbits
+  Exposed-modules:     Database.PostgreSQL.LibPQ
+                       Database.PostgreSQL.LibPQ.Internal
+  Build-depends:       base       >=4.3     && <4.13
+                     , bytestring >=0.9.1.0 && <0.11
+
+  if !os(windows)
+    Build-depends:     unix  >=2.4.2.0 && <2.8
+
+  if os(windows)
+    Build-depends:     Win32 >=2.2.0.2 && <2.7
+
+  GHC-Options:       -Wall
+
+  if flag(use-pkg-config)
+    Pkgconfig-depends:   libpq >=9.3h
+  else
+    if os(windows)
+      -- Due to https://sourceware.org/bugzilla/show_bug.cgi?id=22948,
+      -- if we specify pq instead of libpq, then ld might link against
+      -- libpq.dll directly, which can lead to segfaults. As a temporary hack,
+      -- we force ld to link against the libpq.lib import library directly
+      -- by specifying libpq here.
+      Extra-Libraries:   libpq
+    else
+      Extra-Libraries:     pq
+      if os(openbsd)
+        Extra-Libraries:     crypto ssl
+
+  -- Other-modules:
+  build-tool-depends:       hsc2hs:hsc2hs
+""",
+        """
+cabal-version:      3.0
+name:               postgresql-libpq
+version:            0.9.4.2
+license:            BSD-3-Clause
+license-file:       LICENSE
+copyright:
+    (c) 2010 Grant Monroe
+    (c) 2011 Leon P Smith
+
+maintainer:         Oleg Grenrus <oleg.grenrus@iki.fi>
+author:             Grant Monroe, Leon P Smith, Joey Adams
+tested-with:
+    ghc ==7.0.4 ghc ==7.2.2 ghc ==7.4.2 ghc ==7.6.3 ghc ==7.8.4
+    ghc ==7.10.3 ghc ==8.0.2 ghc ==8.2.2 ghc ==8.4.3 ghc ==8.6.1
+
+homepage:           https://github.com/phadej/postgresql-libpq
+synopsis:           low-level binding to libpq
+description:
+    This is a binding to libpq: the C application
+    programmer's interface to PostgreSQL. libpq is a
+    set of library functions that allow client
+    programs to pass queries to the PostgreSQL
+    backend server and to receive the results of
+    these queries.
+
+category:           Database
+build-type:         Custom
+extra-source-files:
+    cbits/noticehandlers.h
+    CHANGELOG.md
+
+custom-setup
+    setup-depends:
+        base >=4.3 && <5,
+        Cabal >=1.10 && <2.5
+
+flag use-pkg-config
+    default: False
+    manual:  True
+
+library
+    exposed-modules:
+        Database.PostgreSQL.LibPQ
+        Database.PostgreSQL.LibPQ.Internal
+
+    build-tool-depends: hsc2hs:hsc2hs
+    c-sources:          cbits/noticehandlers.c
+    hs-source-dirs:     src
+    include-dirs:       cbits
+    ghc-options:        -Wall
+    build-depends:
+        base >=4.3 && <4.13,
+        bytestring >=0.9.1.0 && <0.11
+
+    if !os(windows)
+        build-depends: unix >=2.4.2.0 && <2.8
+
+    if os(windows)
+        build-depends: Win32 >=2.2.0.2 && <2.7
+
+    if flag(use-pkg-config)
+        pkgconfig-depends: libpq >=9.3h
+
+    else
+        if os(windows)
+            extra-libraries: libpq
+
+        else
+            extra-libraries: pq
+
+            if os(openbsd)
+                extra-libraries:
+                    crypto
+                    ssl
+""",
+    ),
+    "mixin-2": (
+        """
+cabal-version: 3.0
+name: mixin
+version: 0
+
+-- mixin field:
+-- in 2.2 we got leading/trailing commas
+-- in 3.0 we got lax space parsing
+executable str-example
+  main-is:             Main.hs
+  build-depends:       base, str-string, str-bytestring
+  mixins:              str-string     ( Str as Str.String     ),
+                       str-bytestring ( Str as Str.ByteString ),
+  hs-source-dirs:      str-example
+""",
+        """
+cabal-version: 3.0
+name:          mixin
+version:       0
+
+executable str-example
+    main-is:        Main.hs
+    hs-source-dirs: str-example
+    build-depends:
+        base,
+        str-string,
+        str-bytestring
+
+    mixins:
+        str-string (Str as Str.String),
+        str-bytestring (Str as Str.ByteString)
+""",
+    ),
+    "mixin-3": (
+        """
+cabal-version: 3.0
+name: mixin
+version: 0
+
+-- mixin field:
+-- in 2.2 we got leading/trailing commas
+-- in 3.0 we got lax space parsing
+executable str-example
+  main-is:             Main.hs
+  build-depends:       base, str-string, str-bytestring
+  mixins:              str     hiding ( Foo )
+  hs-source-dirs:      str-example
+""",
+        """
+cabal-version: 3.0
+name:          mixin
+version:       0
+
+executable str-example
+    main-is:        Main.hs
+    hs-source-dirs: str-example
+    build-depends:
+        base,
+        str-string,
+        str-bytestring
+
+    mixins:         str hiding (Foo)
+""",
+    ),
+    "multiple-libs-2": (
+        """
+cabal-version:       2.0
+name:                multiple-libs
+version:             0
+
+synopsis:            visible flag only since 3.0
+build-type:          Simple
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+  build-depends:    base
+
+library public
+  default-language: Haskell2010
+  exposed-modules:  ElseIf2
+  build-depends:    base
+  visibility:       public
+""",
+        """
+multiple-libs-2.cabal:17:3: The field "visibility" is available only since the Cabal specification version 3.0. This field will be ignored.
+cabal-version: 2.0
+name:          multiple-libs
+version:       0
+synopsis:      visible flag only since 3.0
+build-type:    Simple
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    base
+
+library public
+    exposed-modules:  ElseIf2
+    default-language: Haskell2010
+    build-depends:    base
+""",
+    ),
+    "noVersion": (
+        """
+name:                noVersion
+version:             0
+synopsis:            -none in build-depends
+build-type:          Simple
+cabal-version:       1.22
+
+library
+  default-language: Haskell2010
+  exposed-modules:  ElseIf
+
+  build-depends:     bad-package -none
+""",
+        """
+cabal-version: 1.22
+name:          noVersion
+version:       0
+synopsis:      -none in build-depends
+build-type:    Simple
+
+library
+    exposed-modules:  ElseIf
+    default-language: Haskell2010
+    build-depends:    bad-package <0
+""",
+    ),
+    "spdx-1": (
+        """
+cabal-version:       2.0
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             BSD3
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 2.0
+name:          spdx
+version:       0
+license:       BSD3
+synopsis:      testing positive parsing of spdx identifiers
+build-type:    Simple
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "spdx-2": (
+        """
+cabal-version:       2.2
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             AGPL-1.0
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 2.2
+name:          spdx
+version:       0
+license:       AGPL-1.0
+synopsis:      testing positive parsing of spdx identifiers
+build-type:    Simple
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "spdx-3": (
+        """
+cabal-version:       2.4
+name:                spdx
+version:             0
+synopsis:            testing positive parsing of spdx identifiers
+build-type:          Simple
+license:             AGPL-1.0-only
+
+library
+  default-language: Haskell2010
+""",
+        """
+cabal-version: 2.4
+name:          spdx
+version:       0
+license:       AGPL-1.0-only
+synopsis:      testing positive parsing of spdx identifiers
+build-type:    Simple
+
+library
+    default-language: Haskell2010
+""",
+    ),
+    "th-lift-instances": (
+        """
+name:          th-lift-instances
+version:       0.1.4
+x-revision: 1
+license:       BSD3
+cabal-version: >= 1.10
+license-file:  LICENSE
+author:        Benno Fünfstück
+maintainer:    Benno Fünfstück <benno.fuenfstueck@gmail.com>
+stability:     experimental
+homepage:      http://github.com/bennofs/th-lift-instances/
+bug-reports:   http://github.com/bennofs/th-lift-instances/issues
+copyright:     Copyright (C) 2013-2014 Benno Fünfstück
+synopsis:      Lift instances for template-haskell for common data types.
+description:   Most data types in haskell platform do not have Lift instances. This package provides orphan instances
+\t       for containers, text, bytestring and vector.
+build-type:    Custom
+category:      Template Haskell
+
+extra-source-files:
+  .ghci
+  .gitignore
+  .travis.yml
+  .vim.custom
+  README.md
+
+source-repository head
+  type: git
+  location: https://github.com/bennofs/th-lift-instances.git
+
+library
+  hs-source-dirs: src
+  default-language: Haskell2010
+  ghc-options: -Wall -fwarn-tabs
+  build-depends:
+      base >= 4.4 && < 5
+    , template-haskell < 2.10
+    , th-lift
+    , containers >= 0.4 && < 0.6
+    , vector >= 0.9 && < 0.11
+    , text >= 0.11 && < 1.3
+    , bytestring >= 0.9 && < 0.11
+  exposed-modules:
+    Instances.TH.Lift
+  other-extensions: TemplateHaskell
+
+test-suite tests
+  type:    exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+    Data
+  default-language: Haskell2010
+  build-depends:
+      base
+    , template-haskell <2.10
+    , containers >= 0.4 && < 0.6
+    , vector >= 0.9 && < 0.11
+    , text >= 0.11 && < 1.2
+    , bytestring >= 0.9 && < 0.11
+    , th-lift-instances
+    , QuickCheck >= 2.6 && < 2.8
+  hs-source-dirs: tests
+  other-extensions: TemplateHaskell
+
+test-suite doctests
+  type:    exitcode-stdio-1.0
+  main-is: doctests.hs
+  default-language: Haskell2010
+  build-depends:
+      base
+    , directory >= 1.0
+    , doctest >= 0.9.1
+    , filepath
+  ghc-options: -Wall -threaded
+  if impl(ghc<7.6.1)
+    ghc-options: -Werror
+  hs-source-dirs: tests
+""",
+        """
+th-lift-instances.cabal:15:1: Tabs used as indentation at 15:1
+cabal-version:      >=1.10
+name:               th-lift-instances
+version:            0.1.4
+license:            BSD3
+license-file:       LICENSE
+copyright:          Copyright (C) 2013-2014 Benno Fünfstück
+maintainer:         Benno Fünfstück <benno.fuenfstueck@gmail.com>
+author:             Benno Fünfstück
+stability:          experimental
+homepage:           http://github.com/bennofs/th-lift-instances/
+bug-reports:        http://github.com/bennofs/th-lift-instances/issues
+synopsis:           Lift instances for template-haskell for common data types.
+description:
+    Most data types in haskell platform do not have Lift instances. This package provides orphan instances
+    for containers, text, bytestring and vector.
+
+category:           Template Haskell
+x-revision:         1
+build-type:         Custom
+extra-source-files:
+    .ghci
+    .gitignore
+    .travis.yml
+    .vim.custom
+    README.md
+
+source-repository head
+    type:     git
+    location: https://github.com/bennofs/th-lift-instances.git
+
+library
+    exposed-modules:  Instances.TH.Lift
+    hs-source-dirs:   src
+    default-language: Haskell2010
+    other-extensions: TemplateHaskell
+    ghc-options:      -Wall -fwarn-tabs
+    build-depends:
+        base >=4.4 && <5,
+        template-haskell <2.10,
+        th-lift,
+        containers >=0.4 && <0.6,
+        vector >=0.9 && <0.11,
+        text >=0.11 && <1.3,
+        bytestring >=0.9 && <0.11
+
+test-suite tests
+    type:             exitcode-stdio-1.0
+    main-is:          Main.hs
+    hs-source-dirs:   tests
+    other-modules:    Data
+    default-language: Haskell2010
+    other-extensions: TemplateHaskell
+    build-depends:
+        base,
+        template-haskell <2.10,
+        containers >=0.4 && <0.6,
+        vector >=0.9 && <0.11,
+        text >=0.11 && <1.2,
+        bytestring >=0.9 && <0.11,
+        th-lift-instances,
+        QuickCheck >=2.6 && <2.8
+
+test-suite doctests
+    type:             exitcode-stdio-1.0
+    main-is:          doctests.hs
+    hs-source-dirs:   tests
+    default-language: Haskell2010
+    ghc-options:      -Wall -threaded
+    build-depends:
+        base,
+        directory >=1.0,
+        doctest >=0.9.1,
+        filepath
+
+    if impl(ghc <7.6.1)
+        ghc-options: -Werror
+""",
+    ),
+    "version-sets": (
+        """
+cabal-version:       3.0
+name:                version-sets
+version:             0
+synopsis:            version set notation
+tested-with: GHC == { 8.6.3, 8.4.4, 8.2.2, 8.0.2, 7.10.3, 7.8.4, 7.6.3, 7.4.2 }
+
+library
+  default-language: Haskell2010
+  build-depends: network ^>= {0}
+  build-depends: base == {1}, base == { 1 }, base == {1,2}, base == {1.2}, base == {1.2,3.4}
+  build-depends: ghc == {
+    8.6.3
+    ,
+    8.4.4    ,8.2.2     ,
+    8.0.2,7.10.3
+    , 7.8.4, 7.6.3, 7.4.2
+    }
+  build-depends: Cabal ^>= { 2.4.1.1, 2.2.0.0 }
+""",
+        """
+cabal-version: 3.0
+name:          version-sets
+version:       0
+tested-with:
+    ghc ==8.6.3 || ==8.4.4 || ==8.2.2 || ==8.0.2 || ==7.10.3 || ==7.8.4 || ==7.6.3 || ==7.4.2
+
+synopsis:      version set notation
+
+library
+    default-language: Haskell2010
+    build-depends:
+        network ^>=0,
+        base ==1,
+        base ==1,
+        base ==1 || ==2,
+        base ==1.2,
+        base ==1.2 || ==3.4,
+        ghc ==8.6.3 || ==8.4.4 || ==8.2.2 || ==8.0.2 || ==7.10.3 || ==7.8.4 || ==7.6.3 || ==7.4.2,
+        Cabal ^>=2.4.1.1 || ^>=2.2.0.0
+""",
+    ),
+    "wl-pprint-indef": (
+        """
+Name:                wl-pprint-indef
+Version:             1.2
+Cabal-Version:       >=1.6
+Synopsis:            The Wadler/Leijen Pretty Printer
+Category:            Text
+Description:
+ This is a pretty printing library based on Wadler's paper "A Prettier
+ Printer".  See the haddocks for full info.  This version allows the
+ library user to declare overlapping instances of the 'Pretty' class.
+License:             BSD3
+License-file:        LICENSE
+Author:              Daan Leijen
+Maintainer:          Noam Lewis <jones.noamle@gmail.com>
+Build-Type:          Simple
+
+Executable           wl-pprint-string-example
+  Main-is:           Main.hs
+  Hs-Source-Dirs:    example-string
+  Other-Modules:     StringImpl
+  Build-Depends:     base < 5,
+                     str-string >= 0.1.0.0,
+                     wl-pprint-indef
+  Mixins:            wl-pprint-indef requires (Text.PrettyPrint.Leijen.Str as StringImpl)
+
+Library
+  Exposed-Modules:   Text.PrettyPrint.Leijen
+  Signatures:        Text.PrettyPrint.Leijen.Str
+  Mixins:            str-sig requires (Str as Text.PrettyPrint.Leijen.Str)
+  Build-Depends:     base < 5,
+                     str-sig >= 0.1.0.0
+
+source-repository head
+  type: git
+  location: git@github.com:danidiaz/wl-pprint-indef.git
+""",
+        """
+wl-pprint-indef.cabal:23:3: The field "mixins" is available only since the Cabal specification version 2.0. This field will be ignored.
+wl-pprint-indef.cabal:27:3: The field "signatures" is available only since the Cabal specification version 2.0. This field will be ignored.
+wl-pprint-indef.cabal:28:3: The field "mixins" is available only since the Cabal specification version 2.0. This field will be ignored.
+cabal-version: >=1.6
+name:          wl-pprint-indef
+version:       1.2
+license:       BSD3
+license-file:  LICENSE
+maintainer:    Noam Lewis <jones.noamle@gmail.com>
+author:        Daan Leijen
+synopsis:      The Wadler/Leijen Pretty Printer
+description:
+    This is a pretty printing library based on Wadler's paper "A Prettier
+    Printer".  See the haddocks for full info.  This version allows the
+    library user to declare overlapping instances of the 'Pretty' class.
+
+category:      Text
+build-type:    Simple
+
+source-repository head
+    type:     git
+    location: git@github.com:danidiaz/wl-pprint-indef.git
+
+library
+    exposed-modules: Text.PrettyPrint.Leijen
+    build-depends:
+        base <5,
+        str-sig >=0.1.0.0
+
+executable wl-pprint-string-example
+    main-is:        Main.hs
+    hs-source-dirs: example-string
+    other-modules:  StringImpl
+    build-depends:
+        base <5,
+        str-string >=0.1.0.0,
+        wl-pprint-indef
+""",
+    ),
+}
+
+#: ones that give a single warning, and its type
+WARNED: T.Dict[str, bytes] = {
+    "PWTLexBOM": b'\xef\xbb\xbfname: bom\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+    "PWTLexNBSP": b'name: nbsp\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n\xc2\xa0   build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+    "PWTLexTab": b'name: tab\nversion: 1\ncabal-version: >= 1.6\n\nlibrary \t\t\n\tbuild-depends: \t\t{ \t base >= 4.9 \t&& <4.10 } \n\ths-source-dirs:\t\t.\n\ntest-suite \t tests \t \t { \t\n\ttype: exitcode-stdio-1.0\n\tmain-is: Main.hs\n}\n',
+    "PWTUTF": b'name: utf8\nauthor: Oleg Gr\xf6nroos\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+    "PWTBoolCase": b'name: bool\nversion: 1\ncabal-version: >= 1.6\n\nflag foo\n  manual: true\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    if flag(foo)\n      build-depends: containers\n    hs-source-dirs: .\n',
+    "PWTVersionTag": b'name: versiontag\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10-rc1\n    hs-source-dirs: .\n',
+    "PWTNewSyntax": b'name: newsyntax\nversion: 1\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+    "PWTOldSyntax": b'name: oldsyntax\nversion: 1\ncabal-version: >= 1.6\n\nbuild-depends: base >= 4.9 && <4.10\nhs-source-dirs: .\n',
+    "PWTDeprecatedField": b'name: deprecatedfield\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dir: .\n',
+    "PWTInvalidSubsection": b'name: subsection\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n    iff os(windows)\n        build-depends: containers\n',
+    "PWTUnknownField": b'name: unknownfield\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n    xfield: x\n',
+    "PWTUnknownSection": b'name: unknownsection\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n\nz\n    z-field: z\n',
+    "PWTTrailingFields": b'name: trailingfield\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n\ndescription: No fields after sections\n',
+    "PWTDoubleDash": b'name: bool\nversion: 1\ncabal-version: >= 1.6\nextra-source-files:\n  README.md -- we include it\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+    "PWTMultipleSingularField": b'name: multiplesingular\nname: multiplesingular2\nversion: 1\ncabal-version: >= 1.6\n\nlibrary\n    build-depends: base >= 4.9 && <4.10\n    hs-source-dirs: .\n',
+}

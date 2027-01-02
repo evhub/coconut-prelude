@@ -1,0 +1,9 @@
+"""
+System.Posix.Process.ByteString: System.Posix.Process, for processes, whose executeFile takes bytes.
+"""
+
+import prelude.System.Posix.Process as _Process
+from prelude.System.Posix.Process import *  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)

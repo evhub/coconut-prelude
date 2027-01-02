@@ -1,0 +1,95 @@
+"""
+System.Posix.Directory.ByteString: System.Posix.Directory, whose functions all
+take paths that are bytes, with the working directory as bytes.
+"""
+
+import os as _os
+
+from prelude.base.io import IO
+from prelude.System.Posix.Directory import (
+    BlockDeviceType,
+    changeWorkingDirectory,
+    changeWorkingDirectoryFd,
+    CharacterDeviceType,
+    closeDirStream,
+    createDirectory,
+    DirectoryType,
+    DirEnt,
+    dirEntName,
+    dirEntType,
+    DirStream,
+    DirStreamOffset,
+    DirType,
+    getRealDirType,
+    isBlockDeviceType,
+    isCharacterDeviceType,
+    isDirectoryType,
+    isNamedPipeType,
+    isRegularFileType,
+    isSocketType,
+    isSymbolicLinkType,
+    isUnknownType,
+    isWhiteoutType,
+    NamedPipeType,
+    openDirStream,
+    readDirStream,
+    readDirStreamMaybe,
+    readDirStreamWith,
+    RegularFileType,
+    removeDirectory,
+    rewindDirStream,
+    seekDirStream,
+    SocketType,
+    SymbolicLinkType,
+    tellDirStream,
+    UnknownType,
+    WhiteoutType,
+)
+from prelude.System.Posix.Internal import system_call
+
+#: getWorkingDirectory :: IO RawFilePath
+\getWorkingDirectory: IO[bytes] = system_call(
+    "getWorkingDirectory", () => _os.getcwdb()
+)
+
+
+__all__ = [
+    "getWorkingDirectory",
+    "BlockDeviceType",
+    "changeWorkingDirectory",
+    "changeWorkingDirectoryFd",
+    "CharacterDeviceType",
+    "closeDirStream",
+    "createDirectory",
+    "DirectoryType",
+    "DirEnt",
+    "dirEntName",
+    "dirEntType",
+    "DirStream",
+    "DirStreamOffset",
+    "DirType",
+    "getRealDirType",
+    "isBlockDeviceType",
+    "isCharacterDeviceType",
+    "isDirectoryType",
+    "isNamedPipeType",
+    "isRegularFileType",
+    "isSocketType",
+    "isSymbolicLinkType",
+    "isUnknownType",
+    "isWhiteoutType",
+    "NamedPipeType",
+    "openDirStream",
+    "readDirStream",
+    "readDirStreamMaybe",
+    "readDirStreamWith",
+    "RegularFileType",
+    "removeDirectory",
+    "rewindDirStream",
+    "seekDirStream",
+    "SocketType",
+    "SymbolicLinkType",
+    "tellDirStream",
+    "UnknownType",
+    "WhiteoutType",
+]

@@ -1,0 +1,263 @@
+"""
+Distribution.Fields.Parser: reads the fields and sections of a file, in the
+format that .cabal files have, whatever they're called.
+"""
+
+import typing as T
+
+from prelude.Distribution.Fields.Field import (
+    AnyField,
+    Field,
+    FieldLine,
+    Name,
+    SecArgName,
+    SecArgOther,
+    SecArgStr,
+    Section,
+    SectionArg,
+    mkName,
+)
+from prelude.Distribution.Fields.Lexer import (
+    Colon,
+    CloseBrace,
+    EOF,
+    Indent,
+    LexBraces,
+    LexInconsistentIndentation,
+    LexState,
+    LexWarning,
+    Lexed,
+    Mode,
+    OpenBrace,
+    TokFieldLine,
+    TokOther,
+    TokStr,
+    TokSym,
+    Token,
+    describeToken,
+    lexToken,
+)
+from prelude.Distribution.Parsec import bind
+from prelude.Distribution.Parsec.Position import Position
+from prelude.Text.Parsec import (
+    ParseError,
+    Parsec,
+    SysUnExpect,
+    UnExpect,
+    _Err,
+    _Error,
+    _Ok,
+    _Prim,
+    _State,
+    _set,
+    _unknown,
+    lazy,
+    many,
+    newPos,
+    operator <?>,
+    option,
+    optional,
+    parserZero,
+    runParser,
+)
+from prelude.Text.Parsec import try_ as attempt
+from prelude.base.classes import pure
+from prelude.base.operators import operator *>, operator <*, operator <|>
+from prelude.base.types import Either, Unit
+
+
+data _Input(state: LexState, lexed: Lexed):
+    """
+    The state of the lexer, with the token that's next.
+    """
+
+
+def _input(state: LexState) -> _Input = _Input(state, lexToken(state))
+
+
+def _take[A](test: (Position, Token) -> A?) -> Parsec[A] = _Prim(_taken$(test))
+
+
+def _taken(test: T.Any, st: _State, idx: int) -> T.Any:
+    pos, token, after = st.inp.lexed
+    if token == EOF():
+        return _Error(_Err(idx, (SysUnExpect(""),), st), False)
+    found = test(pos, token)
+    if found is None:
+        return _Error(_Err(idx, (SysUnExpect(describeToken(token)),), st), False)
+    new = _State(
+        _input(after), idx + 1, newPos("", pos.row, pos.column), idx + 1, st.user
+    )
+    return _Ok(found, idx + 1, new, _unknown(idx + 1, new))
+
+
+_symbol: Parsec[Name[Position]] = _take(
+    (pos, token) => mkName(pos, token.s) if token `isinstance` TokSym else None
+) <?> "field or section name"
+
+
+case def _as_arg:
+    type(pos: Position, token: Token) -> SectionArg[Position]?
+    case(pos, TokSym(s)) = SecArgName(pos, s)
+    case(pos, TokStr(s)) = SecArgStr(pos, s)
+    case(pos, TokOther(s)) = SecArgOther(pos, s)
+    case(_, _) = None
+
+
+_argument: Parsec[SectionArg[Position]] = _take(_as_arg) <?> "section parameter"
+
+_indent: Parsec[int] = _take(
+    (_, token) => token.size if token `isinstance` Indent else None
+)
+
+_colon: Parsec[Position] = (
+    _take((pos, token) => pos if token == Colon() else None) <?> '":"'
+)
+
+_content: Parsec[FieldLine[Position]] = _take(
+    (pos, token) => FieldLine(pos, token.s) if token `isinstance` TokFieldLine else None
+) <?> "field contents"
+
+
+def _change(func: LexState -> LexState) -> Parsec[Unit] =
+    _set((st, idx) => st._replace(inp=_input(func(st.inp.state)), base=idx))
+
+
+def _in_mode[A](mode: Mode, p: Parsec[A]) -> Parsec[A] =
+    _change(._replace(mode=mode)) *> p <* _change(._replace(mode=Mode.SECTION))
+
+
+_open_brace: Parsec[Unit] = (
+    _take((pos, token) => pos if token == OpenBrace() else None) <?> '"{"'
+) `bind` (
+    pos => _change(
+        state => state._replace(warnings=[LexWarning(LexBraces(), pos), *state.warnings])
+    )
+)
+
+_close_brace: Parsec[Position] = _take(
+    (pos, token) => pos if token == CloseBrace() else None
+) <?> '"}"'
+
+
+def _indent_of(least: int) -> Parsec[int] =
+    attempt(
+        _indent `bind` (
+            size => pure(size)
+            if size >= least
+            else parserZero <?> f"indentation of at least {least}"
+        )
+    )
+
+
+def _elements(least: int) -> Parsec[AnyField[Position][]] = many(_element(least))
+
+
+def _element(least: int) -> Parsec[AnyField[Position]] = (
+    (
+        _indent_of(least)
+        `bind` (size => _symbol `bind` (name => _laid_out(size + 1, name)))
+    )
+    <|> (_symbol `bind` _in_line)
+)
+
+
+def _section(
+    name: Name[Position],
+    body: Parsec[AnyField[Position][]],
+) -> Parsec[AnyField[Position]] =
+    many(_argument) `bind` (args => body.__fmap__(T.cast(T.Any, Section)$(name, args)))
+
+
+_elements_in_braces: Parsec[AnyField[Position][]] = (
+    _open_brace *> lazy(() => _elements(0)) <* optional(_indent) <* _close_brace
+)
+
+
+def _laid_out(least: int, name: Name[Position]) -> Parsec[AnyField[Position]] = (
+    (
+        _colon *> (
+            _lines_in_braces(name) <|> _in_mode(Mode.FIELD, _laid_out_lines(least, name))
+        )
+    )
+    <|> _section(name, _elements_in_braces <|> lazy(() => _elements(least)))
+)
+
+
+def _in_line(name: Name[Position]) -> Parsec[AnyField[Position]] = (
+    (
+        _colon *> (
+            _lines_in_braces(name)
+            <|> _in_mode(
+                Mode.BRACES, option([], _content.__fmap__(line => [line]))
+            ).__fmap__(Field$(name))
+        )
+    )
+    <|> _section(name, _elements_in_braces)
+)
+
+
+def _lines_in_braces(name: Name[Position]) -> Parsec[AnyField[Position]] =
+    (_open_brace *> _in_mode(Mode.BRACES, many(_content)) <* _close_brace).__fmap__(
+        Field$(name)
+    )
+
+
+def _laid_out_lines(least: int, name: Name[Position]) -> Parsec[AnyField[Position]] =
+    option([], _content.__fmap__(line => [line])) `bind` (
+        first => many(_indent_of(least) *> _content).__fmap__(
+            rest => Field(name, [*first, *rest])
+        )
+    )
+
+
+def _ended(st: _State, idx: int) -> T.Any:
+    _pos, token, _after = st.inp.lexed
+    if token == EOF():
+        return _Ok(st.inp.state.warnings, idx, st, _unknown(idx, st))
+    return _Error(_Err(idx, (UnExpect(describeToken(token)),), st), False)
+
+
+_file: Parsec[(AnyField[Position][]; LexWarning[])] = _elements(0) `bind` (
+    fields => (_Prim(_ended) <?> "end of file").__fmap__(
+        warnings => (fields, [*reversed(warnings), *_jumps(fields)])
+    )
+)
+
+
+def _jumps(fields: AnyField[Position][]) -> LexWarning[] =
+    # where a field doesn't start below the one before it
+    [
+        warning
+        for before, field in zip([None, *fields], fields)
+        for warning in [
+            *(
+                [LexWarning(LexInconsistentIndentation(), field.name.ann)]
+                if before is not None and before.name.ann.column != field.name.ann.column
+                else []
+            ),
+            *(_jumps(field.fields) if field `isinstance` Section else []),
+        ]
+    ]
+
+
+def readFields(source: bytes) -> Either[ParseError, AnyField[Position][]] =
+    """
+    readFields :: ByteString -> Either ParseError [Field Position]
+    """
+    readFields_(source).__fmap__(.[0])
+
+
+def readFields_(
+    source: bytes,
+) -> Either[ParseError, (AnyField[Position][]; LexWarning[])] =
+    """
+    readFields' :: ByteString -> Either ParseError ([Field Position], [LexWarning])
+    """
+    runParser(_file, (), "the input", _input(LexState(source)))
+
+
+__all__ = [
+    "readFields",
+    "readFields_",
+]

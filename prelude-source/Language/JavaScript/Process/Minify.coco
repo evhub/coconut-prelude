@@ -1,0 +1,435 @@
+"""
+Language.JavaScript.Process.Minify: makes programs shorter, by leaving out
+comments, space, and braces and semicolons that aren't needed:
+
+    from prelude.Language.JavaScript.Parser import readJs, renderToString
+
+    renderToString(minifyJS(readJs("if (x) { return 1 ; }")))  # "if(x)return 1"
+
+Names aren't changed. Where Haskell's minifier gives programs that mean
+something else, or nothing at all, this one doesn't: it keeps the spaces in
+a + +b and 1 .x, the braces of a function such as x => { f(x) }, and those
+around let, const, class, and function, and puts semicolons between the
+statements of modules.
+"""
+
+import re
+import typing as T
+from itertools import groupby
+
+from prelude.base.types import Just, Nothing
+from prelude.Language.JavaScript.Parser.AST import *  # NOQA (most of it is used)
+from prelude.Language.JavaScript.Parser.SrcLocation import tokenPosnEmpty
+from prelude.Language.JavaScript.Parser.Token import WhiteSpace
+from prelude.Language.JavaScript.Parser.Render import sourceOf
+
+
+_EMPTY = JSNoAnnot()
+_SPACE = JSAnnot(tokenPosnEmpty, [WhiteSpace(tokenPosnEmpty, " ")])
+#: A space that even what never needs one after a word gets, such as a /regex/.
+_NEEDED = JSAnnot(tokenPosnEmpty, [WhiteSpace(tokenPosnEmpty, " ")])
+_NEW_LINE = JSAnnot(tokenPosnEmpty, [WhiteSpace(tokenPosnEmpty, "\n")])
+
+_SEMI = JSSemi(_EMPTY)
+_NO_SEMI = JSSemiAuto()
+
+
+case def minifyJS:
+    """
+    minifyJS :: JSAST -> JSAST
+    """
+    type(tree: JSAST) -> JSAST
+    case(JSAstProgram(stmts, _)) = JSAstProgram(_statements(_NO_SEMI, stmts), _EMPTY)
+    case(JSAstModule(items, _)) = JSAstModule(_module(items), _EMPTY)
+    case(JSAstStatement(JSStatementBlock(_, [stmt], _, _), _)) = minifyJS(
+        JSAstStatement(stmt, _EMPTY)
+    )
+    case(JSAstStatement(stmt, _)) = JSAstStatement(
+        _statement(_EMPTY, _NO_SEMI, stmt), _EMPTY
+    )
+    case(JSAstExpression(e, _)) = JSAstExpression(_fix(_EMPTY, e), _EMPTY)
+    case(JSAstLiteral(e, _)) = JSAstLiteral(_fix(_EMPTY, e), _EMPTY)
+
+
+#: What's before each field's first token: what's before the whole thing (^),
+#: a space (_), or nothing (-). What isn't here has only its first field after
+#: what's before it, and nothing before the rest.
+_SPACING: T.Mapping[T.Any, str] = {
+    JSImportDeclarationBare: "^--",
+    JSImportClauseDefault: "_",
+    JSImportClauseNameSpace: "_",
+    JSImportClauseDefaultNameSpace: "_--", JSImportClauseDefaultNamed: "_--",
+    JSImportNameSpace: "^__",
+    JSImportsNamed: "---",
+    JSImportSpecifierAs: "^__",
+    JSExport: "_-",
+    JSExportClause: "---", JSExportSpecifierAs: "^__",
+    JSBreak: "^_-",
+    JSContinue: "^_-",
+    JSClass: "^__----",
+    JSLet: "^_-",
+    JSConstant: "^_-",
+    JSVariable: "^_-", JSForIn: "^--__--", JSForOf: "^--__--", JSForVar: "^--_------",
+    JSForLet: "^--_------", JSForConst: "^--_------", JSForVarIn: "^--___--",
+    JSForVarOf: "^--___--", JSForLetIn: "^--___--", JSForLetOf: "^--___--",
+    JSForConstIn: "^--___--", JSForConstOf: "^--___--", JSAsyncFunction: "^__-----",
+    JSFunction: "^_-----", JSReturn: "^_-", JSThrow: "^_-",
+    JSStringLiteral: "--", JSArrayLiteral: "---", JSAwaitExpression: "^_",
+    JSClassExpression: "^__---",
+    JSExpressionParen: "---",
+    JSFunctionExpression: "^_----",
+    JSMemberNew: "^_---",
+    JSNewExpression: "^_",
+    JSObjectLiteral: "---",
+    JSYieldExpression: "^_",
+    JSTemplateLiteral: "^---", JSParenthesizedArrowParameterList: "---",
+    JSCatchIf: "^--__--",
+    JSCase: "^_--",
+    JSPropertyAccessor: "^_----",
+    JSPropertyComputed: "---",
+    JSGeneratorMethodDefinition: "------", JSExtends: "^_", JSClassStaticMethod: "^_",
+}
+
+
+case def _fix:
+    """Part of a tree without anything that isn't needed, after an annotation."""
+    type(before: AnyJSAnnot, x: T.Any) -> T.Any
+    case(before, x `isinstance` JSStatement) = _statement(before, _NO_SEMI, x)
+    case(before, JSExpressionBinary(_, _, _) as e) = _binary(before, e)
+    case(before, JSCommaExpression(_, _, _) as e) = reduce(
+        (done, y) => JSCommaExpression(done, _EMPTY, _fix(_EMPTY, y)),
+        [n.right for n in nodes],
+        _fix(before, nodes[0].left),
+    ) where:
+        nodes = _nodes(JSCommaExpression, e)
+    case(before, JSUnaryExpression(op, e)) = JSUnaryExpression(
+        fixed, _after_operator(fixed, e)
+    ) where:
+        fixed = _fix(before, op)
+    case(
+        before,
+        JSMemberDot(JSDecimal(_, number), _, name),
+        if number.isdigit()
+    ) = JSMemberDot(
+        JSDecimal(before, number), _SPACE, _fix(_EMPTY, name)
+    )
+    case(before, JSRegEx(_, text)) = JSRegEx(
+        before if before is _NEEDED else _EMPTY, text
+    )
+    case(before, JSArrowExpression(params, _, body)) = JSArrowExpression(
+        _fix(before, params), _EMPTY, _arrow_body(body)
+    )
+    case(_, JSCTLComma(items, _) or JSCTLNone(items)) = JSCTLNone(_fix(_EMPTY, items))
+    case(before, xs `isinstance` JSCommaList) = _comma_list(before, fromCommaList(xs))
+    case(before, JSImportDeclaration(clause, source, _)) = JSImportDeclaration(
+        _fix(_EMPTY, clause),
+        _fix(
+            _EMPTY if clause `isinstance` (
+                JSImportClauseNamed,
+                JSImportClauseDefaultNamed,
+            ) else _SPACE,
+            source,
+        ),
+        _NO_SEMI,
+    )
+    case(_, JSBlock(_, stmts, _)) = JSBlock(_EMPTY, _statements(_NO_SEMI, stmts), _EMPTY)
+    case(before, x) = _spaced(before, _NO_SEMI, x)
+
+
+def _spaced(before: AnyJSAnnot, semi: AnyJSSemi, x: T.Any) -> T.Any =
+    """What something's fields are, by the table."""
+    type(x)(*(
+        _field(
+            before if space == "^" else _SPACE if space == "_" else _EMPTY, semi, field
+        )
+        for space, field in zip(_SPACING.get(type(x)) ?? "^" + "-" * len(x), x)
+    ))
+
+
+case def _field:
+    type(before: AnyJSAnnot, semi: AnyJSSemi, x: T.Any) -> T.Any
+    case(_, _, text `isinstance` str) = text
+    case(before, _, _ `isinstance` AnyJSAnnot) = before
+    case(_, semi, _ `isinstance` AnyJSSemi) = semi
+    case(before, semi, x `isinstance` JSStatement) = _statement(before, semi, x)
+    case(before, _, Just(x)) = Just(_fix(before, x))
+    case(_, _, Nothing() as x) = x
+    case(before, _, x `isinstance` JSNode) = _fix(before, x)
+    case(_, _, xs) = [_fix(_EMPTY, x) for x in xs if not x `isinstance` JSClassSemi]
+
+
+case def _comma_list:
+    type(before: AnyJSAnnot, xs: T.Any[]) -> JSCommaList[T.Any]
+    case(_, []) = JSLNil()
+    case(before, [x] + xs) = reduce(
+        (done, y) => JSLCons(done, _EMPTY, _fix(_EMPTY, y)), xs, JSLOne(_fix(before, x))
+    )
+
+
+# Expressions:
+
+
+def _nodes(tp: T.Any, e: T.Any) -> T.List[T.Any] =
+    """An expression, its left side, that one's, and so on, from the last one that's of a type."""
+    [*takewhile((. `isinstance` tp), iterate(.left, e))][::-1]
+
+
+case def _binary:
+    """
+    An expression with operators, from the first thing that they're about, and
+    each with what's after it, since there can be many.
+    """
+    type(before: AnyJSAnnot, e: JSExpression) -> JSExpression
+    case(before, e) = reduce(_operated, rest, _fix(before, first)) where:
+        nodes = _nodes(JSExpressionBinary, e)
+        first = nodes[0].left
+        rest = [(n.op, n.right) for n in nodes]
+
+
+case def _operated:
+    type(left: JSExpression, item: (JSBinOp; JSExpression)) -> JSExpression
+    case(
+        JSStringLiteral(_, a),
+        (JSBinOpPlus(_), JSStringLiteral(_, b)),
+    ) = JSStringLiteral(
+        _EMPTY, _single_quoted(a)[:-1] + _single_quoted(b)[1:]
+    )
+    case(
+        left,
+        (op, right),
+        if op `isinstance` (JSBinOpIn, JSBinOpInstanceOf)
+    ) = JSExpressionBinary(
+        left, _fix(_SPACE, op), _fix(_SPACE, right)
+    )
+    case(left, (op, right)) = JSExpressionBinary(
+        left, fixed, _after_operator(fixed, right)
+    ) where:
+        fixed = _fix(_EMPTY, op)
+
+
+case def _after_operator:
+    """
+    An expression after an operator, and after a space if the two would be
+    something else without it, such as a ++, or a comment.
+    """
+    type(op: T.Any, e: JSExpression) -> JSExpression
+    case(op, e if op `isinstance` (JSUnaryOpDelete, JSUnaryOpTypeof, JSUnaryOpVoid)) = (
+        _fix(_SPACE, e)
+    )
+    case(op, e) = _fix(_NEEDED, e) if clash else fixed where:
+        fixed = _fix(_EMPTY, e)
+        symbol = str([*sourceOf(op)][-1])
+        after = "".join(str(s) for s in sourceOf(fixed)$[:3])
+        clash = (
+            after.startswith("!--") if symbol == "<"
+            else symbol in ("+", "-", "/") and after.startswith(symbol)
+        )
+
+
+case def _single_quoted:
+    """A string in single quotes that's the same as one in any quotes."""
+    type(text: str) -> str
+    case(text if text[0] == "'") = text
+    case(text) = "'" + "".join(
+        piece[1] if piece == "\\\"" else "\\'" if piece == "'" else piece
+        for piece in _escapes(text[1:-1])
+    ) + "'"
+
+
+def _escapes(text: str) -> T.List[str] =
+    """A string's characters, and its escapes whole."""
+    re.findall(r"\\[\s\S]|[^\\]", text)
+
+
+# Statements:
+
+
+#: Statements that only make sense, or only for a while, inside of their braces.
+_DECLARATIONS = (JSLet, JSConstant, JSClass, JSFunction, JSGenerator, JSAsyncFunction)
+
+
+case def _statement:
+    """A statement after an annotation, that ends with a semicolon, or without."""
+    type(before: AnyJSAnnot, semi: AnyJSSemi, stmt: JSStatement) -> JSStatement
+    case(before, semi, JSStatementBlock(_, stmts, _, _)) = _only(
+        before, semi, [s for s in stmts if not _is_empty(s)]
+    )
+    case(before, semi, JSDoWhile(_, body, _, _, cond, _, _)) = JSDoWhile(
+        before, _in_braces(body), _EMPTY, _EMPTY, _fix(_EMPTY, cond), _EMPTY, semi
+    )
+    case(before, semi, JSIf(_, _, cond, _, body)) = JSIf(
+        before, _EMPTY, _fix(_EMPTY, cond), _EMPTY, _branch(_EMPTY, semi, body)
+    )
+    case(before, semi, JSIfElse(_, _, cond, _, body, _, rest)) = JSIfElse(
+        before, _EMPTY, _fix(_EMPTY, cond), _EMPTY,
+        JSEmptyStatement(_EMPTY) if body `isinstance` JSEmptyStatement else _in_braces(
+            body
+        ),
+        _EMPTY, _branch(_SPACE, semi, rest),
+    )
+    case(before, semi, JSSwitch(_, _, subject, _, _, parts, _, _)) = JSSwitch(
+        before,
+        _EMPTY,
+        _fix(_EMPTY, subject),
+        _EMPTY,
+        _EMPTY,
+        _cases(parts),
+        _EMPTY,
+        semi,
+    )
+    case(before, semi, JSWith(_, _, subject, _, body, _)) = JSWith(
+        before,
+        _EMPTY,
+        _fix(_EMPTY, subject),
+        _EMPTY,
+        _statement(_EMPTY, _NO_SEMI, body),
+        semi,
+    )
+    case(_, _, JSEmptyStatement(_)) = JSEmptyStatement(_EMPTY)
+    case(before, semi, stmt) = _spaced(before, semi, stmt)
+
+
+case def _only:
+    """A block, without its braces if it has just one statement."""
+    type(before: AnyJSAnnot, semi: AnyJSSemi, stmts: JSStatement[]) -> JSStatement
+    case(before, semi, [stmt] if not stmt `isinstance` _DECLARATIONS) = _statement(
+        before, semi, stmt
+    )
+    case(_, semi, stmts) = JSStatementBlock(
+        _EMPTY, _statements(_NO_SEMI, stmts), _EMPTY, semi
+    )
+
+
+case def _branch:
+    """What's after if or else."""
+    type(before: AnyJSAnnot, semi: AnyJSSemi, stmt: JSStatement) -> JSStatement
+    case(_, _, JSStatementBlock(_, [], _, _)) = JSEmptyStatement(_EMPTY)
+    case(before, semi, stmt) = _statement(before, semi, stmt)
+
+
+case def _in_braces:
+    type(stmt: JSStatement) -> JSStatement
+    case(JSStatementBlock(_, stmts, _, _)) = JSStatementBlock(
+        _EMPTY, _statements(_NO_SEMI, stmts), _EMPTY, _NO_SEMI
+    )
+    case(stmt) = _in_braces(JSStatementBlock(_EMPTY, [stmt], _EMPTY, _NO_SEMI))
+
+
+case def _arrow_body:
+    """What's after an arrow, whose braces say that it gives nothing."""
+    type(stmt: JSStatement) -> JSStatement
+    case(JSStatementBlock(_, _, _, _) as stmt) = _in_braces(stmt)
+    case(stmt) = _statement(_EMPTY, _NO_SEMI, stmt)
+
+
+case def _is_empty:
+    type(stmt: JSStatement) -> bool
+    case(JSStatementBlock(_, [], _, _) or JSEmptyStatement(_)) = True
+    case(_) = False
+
+
+def _statements(last: AnyJSSemi, stmts: JSStatement[]) -> T.List[JSStatement] =
+    """Statements, with a semicolon after each, and what's given after the last."""
+    [
+        _statement(
+            _NEW_LINE if i and stmt `isinstance` JSFunction and kept[
+                i - 1
+            ] `isinstance` JSFunction else _EMPTY,
+            last if i == len(kept) - 1
+            else _NO_SEMI if stmt `isinstance` JSFunction and kept[
+                i + 1
+            ] `isinstance` JSFunction
+            else _SEMI,
+            stmt,
+        )
+        for i, stmt in enumerate(kept)
+    ] where:
+        kept = [
+            _one_statement([stmt for _, stmt in same])
+            for _, same in groupby(enumerate(_flattened(stmts)), x => _kind_of(*x))
+        ]
+
+
+def _flattened(stmts: JSStatement[]) -> T.List[JSStatement] =
+    """Statements, with those of blocks that needn't be blocks instead of them."""
+    [
+        x
+        for stmt in stmts
+        if not _is_empty(stmt)
+        for x in (
+            _flattened(stmt.stmts)
+            if stmt `isinstance` JSStatementBlock
+            and not any(s `isinstance` _DECLARATIONS for s in stmt.stmts)
+            else [stmt]
+        )
+    ]
+
+
+def _kind_of(i: int, stmt: JSStatement) -> T.Any =
+    """What statements that can be one have in common."""
+    type(stmt) if stmt `isinstance` (JSVariable, JSConstant) else i
+
+
+def _one_statement(stmts: T.Any[]) -> JSStatement =
+    """Declarations after one another as one."""
+    stmts[0] if len(stmts) == 1 else type(stmts[0])(
+        stmts[0].annot, reduce(_joined, [stmt.decls for stmt in stmts]), _NO_SEMI
+    )
+
+
+def _joined(
+    xs: JSCommaList[JSExpression],
+    ys: JSCommaList[JSExpression],
+) -> JSCommaList[JSExpression] =
+    reduce((done, y) => JSLCons(done, _EMPTY, y), fromCommaList(ys), xs)
+
+
+def _cases(parts: JSSwitchParts[]) -> T.List[JSSwitchParts] = [
+    _case(_NO_SEMI if i == len(parts) - 1 else _SEMI, part)
+    for i, part in enumerate(parts)
+]
+
+
+case def _case:
+    type(last: AnyJSSemi, part: JSSwitchParts) -> JSSwitchParts
+    case(last, JSCase(_, e, _, stmts)) = JSCase(
+        _EMPTY, _fix(_SPACE, e), _EMPTY, _statements(last, stmts)
+    )
+    case(last, JSDefault(_, _, stmts)) = JSDefault(
+        _EMPTY, _EMPTY, _statements(last, stmts)
+    )
+
+
+# Modules:
+
+
+def _module(items: JSModuleItem[]) -> T.List[JSModuleItem] =
+    """Everything in a module, with semicolons between."""
+    [
+        _module_item(_NO_SEMI if i == len(kept) - 1 else _SEMI, item)
+        for i, item in enumerate(kept)
+    ] where:
+        kept = [
+            x for x in items
+            if not (x `isinstance` JSModuleStatementListItem and _is_empty(x.stmt))
+        ]
+
+
+case def _module_item:
+    type(semi: AnyJSSemi, item: JSModuleItem) -> JSModuleItem
+    case(semi, JSModuleStatementListItem(stmt)) = JSModuleStatementListItem(
+        _statement(_EMPTY, semi, stmt)
+    )
+    case(semi, JSModuleImportDeclaration(_, decl)) =
+        JSModuleImportDeclaration(
+            _EMPTY, T.cast(T.Any, _fix(_EMPTY, decl))._replace(semi=semi)
+        )
+    case(semi, JSModuleExportDeclaration(_, decl)) =
+        JSModuleExportDeclaration(
+            _EMPTY, T.cast(T.Any, _fix(_EMPTY, decl))._replace(semi=semi)
+        )
+
+
+__all__ = [
+    "minifyJS",
+]

@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a language server for it that editors can use, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a site of essays with topics and a feed, a board of tasks for the terminal, drawings of trees and snowflakes, balls that bounce in an animated GIF, a solver of sudokus, a café's fairest rota, guards who see all of an art gallery, and a drawing of what a package's modules import.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a language server for it that editors can use, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a site of essays with topics and a feed, a board of tasks for the terminal, drawings of trees and snowflakes, balls that bounce in an animated GIF, a solver of sudokus, a café's fairest rota, guards who see all of an art gallery, a translator of simple Python to JavaScript, and a drawing of what a package's modules import.
 
 ## Modules
 
@@ -426,6 +426,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, `createPipe`, `runInteractiveProcess`, process groups and sessions, … |
 | `prelude.System.Process.Typed` | Running programs, with what's connected to them in the type (the typed-process package): `proc("sort", []) \|> setStdin$(b"b\na\n") \|> readProcess_`, `withProcessWait`, `createPipe`, and `ExitCodeException`s that say what the program wrote |
 | `prelude.System.Console.ANSI` (`.Codes`, `.Types`) | A terminal's colors, cursor, and screen (the ansi-terminal package): `setSGR`, `setCursorPosition`, `clearLine`, `hyperlink`, `getTerminalSize`, `getCursorPosition` |
+| `prelude.System.Posix` | What Unix systems have (the unix package): `forkProcess` and `executeFile`, signals, whose handlers are IO actions (`installHandler(sigTERM, Catch(action), nothing)`), file descriptors, pipes and locks, files' owners, modes and times, terminals, users and groups, resource limits, semaphores, shared memory, and C libraries; on Windows, they raise an IOError |
 | `prelude.System.ProgressBar` | A bar that shows how much is done, with percentages, estimates, and labels of your own (the terminal-progress-bar package) |
 | `prelude.System.Console.Haskeline` (`.Completion`, `.History`, `.IO`) | Reading lines that can be edited (the haskeline package): `getInputLine("> ")`, with a history, completion, and keys as in Emacs or vi, set in `~/.haskeline`; `getPassword`, `withInterrupt` for control-C, and `getExternalPrint` for output from other threads |
 | `prelude.Brick` (`.Main`, `.Widgets.*`, `.Forms`, `.Keybindings`, `.Themes`, `.Focus`, `.Animation`, …) | Whole-screen applications for the terminal (the brick package): an `App` says how to draw a state, as `Widget`s that go beside (`<+>`) and under (`<=>`) each other, and what each event does to it. Lists, editors, dialogs, menus, tables, forms, file browsers, scrolling, borders that join, the mouse, and keys and colors that can be changed in a file |
@@ -474,6 +475,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Language.LSP.Server`, `.Protocol.Types`, `.Protocol.Message`, `.Protocol.Capabilities`, `.VFS`, `.Diagnostics`, `.Logging` | Language servers, which tell editors about a language (the lsp and lsp-types packages): handlers for the protocol's methods, `requestHandler(SMethod_TextDocumentHover, (request, respond) => respond(Right(Hover(mkMarkdown("*hi*")))))`, in the monad `LspM`, which knows the documents that are open, the settings, and what the editor can do; every type of version 3.17 of the protocol, with its JSON; and progress, dynamic registration, and diagnostics by source |
 | `prelude.Language.LSP.Test` (`.Exceptions`, `.Parsing`) | Testing any language server with a script that plays the editor's part (the lsp-test package): `runSession("my-server --stdio", fullLatestClientCaps, "tests/data", session)`, where a `Session` opens and changes documents, asks for things, and waits for messages with the combinators that parsers have |
 | `prelude.Language.Haskell.Exts` (`.Syntax`, `.Parser`, `.Lexer`, `.Pretty`, `.ExactPrint`, `.Build`, `.Fixity`, `.Extension`, …), `prelude.Language.Preprocessor.Unlit` | Haskell's own syntax as data types (the haskell-src-exts package), with GHC's extensions: `parseModule("main = print 1")` gives a tree that knows where everything is, `prettyPrint` lays one out, and `exactPrint` puts a source back together as it was, comments and all |
+| `prelude.Language.JavaScript.Parser`, `prelude.Language.JavaScript.Process.Minify` | JavaScript as data types (the language-javascript package), up to ECMAScript 2015, with async functions: `readJs(source)` gives a tree that holds every space and comment, `renderToString` gives the same source back, and `minifyJS` makes it short |
+| `prelude.Distribution.PackageDescription`, `prelude.Distribution.Version` | What `.cabal` files say about Haskell's packages (the Cabal-syntax package): `parseGenericPackageDescription(source)` reads a file, or gives errors and warnings with their places, `showGenericPackageDescription` writes one, and `finalizePD` decides its conditions for a system, a compiler, and flags. There are versions and their ranges, SPDX licenses, lenses for every field, `Distribution.Fields` for the syntax alone, and `Distribution.FieldGrammar`, which makes a reader and a writer of your own fields from one description. |
+| `prelude.Language.Python.Version3`, `.Version2` (with `.Common`) | Python as data types (the language-python package): `parseModule(source, "file.py")` gives a tree that knows where everything is, and its comments, and `prettyText` prints one |
 | `prelude.Language.SQL.SimpleSQL` (`.Parse`, `.Pretty`, `.Syntax`, `.Dialect`, `.Lex`) | A parser of SQL into data types, and a printer that lays it out (the simple-sql-parser package), in the dialects of the SQL:2011 standard, PostgreSQL, MySQL, Oracle, SQL Server, or your own: `parseQueryExpr(postgres, "", nothing, "select a from t limit 3")` |
 | `prelude.Turtle` (`.Prelude`, `.Shell`, `.Pattern`, `.Format`, `.Options`) | Shell scripts (the turtle package): `stdout(grep(has("err"), input("app.log")))`, `find`, `cp`, `inproc`, `inshell`, `fold`, and `do` blocks that go through a `Shell`'s values, stopping commands whose output isn't needed any more |
 | `prelude.Path` (`.IO`) | File paths whose types say if they're absolute, and if they're of files or directories (the path and path-io packages): `absdir("/home/ann") </> relfile("notes.md")` is a `Path[Abs, File]`; `listDirRecur`, `walkDir`, `withSystemTempDir`, … |
@@ -664,6 +668,22 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.89.0
+
+- New: `Distribution` (**Cabal-syntax**): `.cabal` files as data types, read, written, and decided for a system and a compiler. All of the 944 files from Hackage and Cabal's own tests that can be read are the same after they're written and read again, and what's read, printed, and complained about is what Haskell gives for Cabal's examples.
+- A new example, `examples/bounds.coco`: which dependencies of a package don't allow the newest versions, and the package with bounds that do.
+
+## Changes in 0.88.0
+
+- New: `System.Posix` (**unix**): processes, signals, files, descriptors, terminals, users, semaphores, shared memory, and C libraries, as GHC has them, with the package's own tests.
+- A new example, `examples/shell.coco`: a small Unix shell, with pipelines, redirections, and variables.
+
+## Changes in 0.87.0
+
+- New: `Language.JavaScript` (**language-javascript**): a parser, a printer that puts back exactly what was there, and a minifier. What the minifier makes of libraries such as jQuery means the same as before, which Terser was asked about; Haskell's changes what a few programs do.
+- New: `Language.Python` (**language-python**): parsers of Python 2 and 3, and a printer, which are compared with Python's own `ast` on its standard library.
+- A new example, `examples/transpile.coco`: simple Python functions as JavaScript, for a web page.
 
 ## Changes in 0.86.0
 

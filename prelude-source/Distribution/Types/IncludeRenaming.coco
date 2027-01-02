@@ -1,0 +1,67 @@
+"""
+Distribution.Types.IncludeRenaming: what a mixin does with the modules that a
+package has, and with the signatures that it needs.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, bind, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.ModuleRenaming import (
+    AnyModuleRenaming,
+    defaultRenaming,
+    isDefaultRenaming,
+)
+from prelude.Text.Parsec import option, spaces, string
+from prelude.Text.Parsec import try_ as attempt
+from prelude.Text.PrettyPrint import Doc, operator <+>, empty, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>
+
+
+@deriving(Ord, Read)
+data IncludeRenaming(
+    includeProvidesRn: AnyModuleRenaming,
+    includeRequiresRn: AnyModuleRenaming,
+):
+    """
+    data IncludeRenaming = IncludeRenaming
+        {includeProvidesRn :: ModuleRenaming, includeRequiresRn :: ModuleRenaming}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc =
+        pretty(self.includeProvidesRn) <+> (
+            empty
+            if isDefaultRenaming(self.includeRequiresRn)
+            else text("requires") <+> pretty(self.includeRequiresRn)
+        )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[IncludeRenaming] =
+        parsec(AnyModuleRenaming) `bind` (
+            provides => option(
+                defaultRenaming,
+                attempt(
+                    spaces *> string("requires") *> spaces *> parsec(AnyModuleRenaming)
+                ),
+            ).__fmap__(IncludeRenaming$(provides))
+        )
+
+
+#: defaultIncludeRenaming :: IncludeRenaming
+defaultIncludeRenaming = IncludeRenaming(defaultRenaming, defaultRenaming)
+
+
+def isDefaultIncludeRenaming(renaming: IncludeRenaming) -> bool =
+    """
+    isDefaultIncludeRenaming :: IncludeRenaming -> Bool
+    """
+    renaming == defaultIncludeRenaming
+
+
+__all__ = [
+    "defaultIncludeRenaming",
+    "IncludeRenaming",
+    "isDefaultIncludeRenaming",
+]

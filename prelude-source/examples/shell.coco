@@ -1,0 +1,341 @@
+"""
+A small Unix shell: pipelines, redirections, variables, and lists of commands.
+Processes, pipes, and signals are System.Posix', and lines are parsed with
+Megaparsec and edited with Haskeline.
+
+    python -m prelude.examples.shell -c "ls | sort -r > names && echo 'done' $HOME"
+
+Without -c, it reads commands until Control-D, or exit.
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <$>, operator <|>, operator <*, operator *>, operator <$
+from prelude.Control.Exception import \catch
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Combinators.Expr import InfixL, makeExprParser
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Data.Char import isAlphaNum
+from prelude.System.Console.Haskeline import (
+    InputT,
+    defaultSettings,
+    getInputLine,
+    handleInterrupt,
+    runInputT,
+    withInterrupt,
+)
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import ExitFailure, ExitSuccess, exitWith
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.System.Posix.Directory import changeWorkingDirectory
+from prelude.System.Posix.Env import getEnvDefault, setEnv
+from prelude.System.Posix.IO import (
+    OpenFileFlags,
+    OpenMode,
+    ReadOnly,
+    WriteOnly,
+    closeFd,
+    createPipe,
+    defaultFileFlags,
+    dupTo,
+    openFd,
+    stdInput,
+    stdOutput,
+)
+from prelude.System.Posix.Process import (
+    Exited,
+    ProcessStatus,
+    Stopped,
+    Terminated,
+    executeFile,
+    exitImmediately,
+    forkProcess,
+    getProcessStatus,
+)
+from prelude.System.Posix.Signals import Default, installHandler, keyboardSignal
+from prelude.Text.Megaparsec import (
+    Parsec,
+    between,
+    choice,
+    eof as end,
+    errorBundlePretty,
+    many,
+    notFollowedBy,
+    parse,
+    sepBy1,
+    sepEndBy,
+    some,
+    takeWhile1P,
+    takeWhileP,
+    try_ as attempt,
+)
+from prelude.Text.Megaparsec.Char import space, \string
+import prelude.Text.Megaparsec.Char.Lexer as L
+
+# Commands
+
+
+union Part:
+    data Text(text: str)
+    data Variable(name: str)
+
+
+#: a word is made of text and variables' values
+type Piece = Part[]
+
+
+data Redirection(sign: str, file: Piece)
+
+
+data Command(words: Piece[], redirections: Redirection[])
+
+
+union Script:
+    data Pipeline(commands: Command[])
+    data Both(first: Script, second: Script)
+    data OrElse(first: Script, second: Script)
+    data Sequence(scripts: Script[])
+
+
+# Parsing
+
+symbol = L.symbol$(space)
+
+
+def isPlain(c: str) -> bool = c not in " \t\n'\"$|&;<>"
+
+
+variable: Parsec[Part] = Variable <$> (
+    string("$") *> (
+        string("?") <|> takeWhile1P(Just("name"), c => isAlphaNum(c) or c == "_")
+    )
+)
+quoted = between(
+    string('"'),
+    string('"'),
+    many(variable <|> (Text <$> takeWhile1P(nothing, c => c not in '"$'))),
+)
+literal = between(string("'"), string("'"), takeWhileP(nothing, c => c != "'"))
+plain = takeWhile1P(Just("word"), isPlain)
+
+word: Parsec[Piece] = L.lexeme(
+    space,
+    (flatten ..> list) <$> some(
+        quoted <|> ((part => [part]) <$> (variable <|> (Text <$> (literal <|> plain))))
+    ),
+)
+
+
+@do
+async def redirection() -> Parsec[Redirection]:
+    sign = await choice(map(symbol, [">>", ">", "<"]))
+    file = await word
+    return pure(Redirection(sign, file))
+
+
+def asCommand(items: (Piece | Redirection)[]) -> Command = Command(
+    [item for item in items if not item `isinstance` Redirection],
+    [item for item in items if item `isinstance` Redirection],
+)
+
+
+command = asCommand <$> some(redirection() <|> word)
+
+
+def connected(sign: str, func: (Script, Script) -> Script) -> T.Any =
+    InfixL(func <$ symbol(sign))
+
+
+# (a | on its own, rather than the first half of ||)
+pipe = L.lexeme(space, attempt(string("|") <* notFollowedBy(string("|"))))
+pipeline = Pipeline <$> sepBy1(command, pipe)
+chained = makeExprParser(
+    pipeline, [[connected("&&", Both), connected("||", OrElse)]]
+)
+script: Parsec[Script] = Sequence <$> sepEndBy(chained, symbol(";"))
+
+# Running commands
+
+
+@do
+async def partOf(part: Part, status: int) -> IO[str]:
+    match part:
+        case Text(text):
+            return return_(text)
+        case Variable("?"):
+            return return_(str(status))
+        case Variable(name):
+            return getEnvDefault(name, "")
+
+
+def expand(parts: Piece, status: int) -> IO[str] =
+    mapM(partOf$(?, status), parts).__fmap__("".join)
+
+
+writing = defaultFileFlags._replace(creat=Just(0o666))
+
+
+case def opened:
+    """How to open a redirection's file, and what it's instead of."""
+    type(sign: str) -> (OpenMode; OpenFileFlags; int)
+    case("<") = (ReadOnly(), defaultFileFlags, stdInput)
+    case(">") = (WriteOnly(), writing._replace(trunc=True), stdOutput)
+    case(_) = (WriteOnly(), writing._replace(append=True), stdOutput)
+
+
+@do
+async def move(fd: int, to: int) -> IO[Unit]:
+    """Makes fd be another number."""
+    if fd == to:
+        return return_(())
+    await dupTo(fd, to)
+    return closeFd(fd)
+
+
+@do
+async def redirect(redirection: Redirection, status: int) -> IO[Unit]:
+    path = await expand(redirection.file, status)
+    mode, flags, to = opened(redirection.sign)
+    fd = await openFd(path, mode, flags)
+    return move(fd, to)
+
+
+@do
+async def become(command: Command, status: int) -> IO[T.Any]:
+    """Turns this process into the command's program."""
+    await installHandler(keyboardSignal, Default(), nothing)
+    await mapM_(redirect$(?, status), command.redirections)
+    words = await mapM(expand$(?, status), command.words)
+    if not words:
+        return exitImmediately(ExitSuccess())
+    return executeFile(words[0], True, words[1:], nothing)
+
+
+def complain(error: OSError) -> IO[T.Any] =
+    hPutStrLn(stderr, f"shell: {error.filename}: {error.strerror}") `seqM` (
+        exitImmediately(ExitFailure(127))
+    )
+
+
+@do
+async def start(commands: Command[], source: int, status: int) -> IO[int[]]:
+    """Starts a pipeline's processes, the first of which reads from source."""
+    [first, *rest] = commands
+    if not rest:
+        last = await forkProcess(catch(
+            move(source, stdInput) `seqM` become(first, status), complain
+        ))
+        return return_([last])
+    out, into = await createPipe
+    pid = await forkProcess(catch(
+        closeFd(out) `seqM` move(source, stdInput) `seqM` move(into, stdOutput)
+        `seqM` become(first, status),
+        complain,
+    ))
+    await closeFd(into)
+    others = await start(rest, out, status)
+    await closeFd(out)
+    return return_([pid, *others])
+
+
+case def code:
+    """A process's end as a number, as shells have it."""
+    type(ended: ProcessStatus) -> int
+    case(Exited(ExitSuccess())) = 0
+    case(Exited(ExitFailure(n))) = n
+    case(Terminated(signal, _)) = 128 + signal
+    case(Stopped(signal)) = 128 + signal
+
+
+@do
+async def runPipeline(commands: Command[], status: int) -> IO[int]:
+    pids = await start(commands, stdInput, status)
+    ended = await mapM(getProcessStatus$(True, False), pids)
+    return return_(maybe(0, code, last(ended)))
+
+
+def attemptTo(action: IO[Unit]) -> IO[int] =
+    """What has to be done by the shell itself, rather than by a process of its own."""
+    catch(action.__fmap__(const(0)), def (e: OSError) => (
+        hPutStrLn(stderr, f"shell: {e.filename}: {e.strerror}").__fmap__(const(1))
+    ))
+
+
+@do
+async def runCommands(commands: Command[], status: int) -> IO[int]:
+    if len(commands) > 1:
+        return runPipeline(commands, status)
+    words = await mapM(expand$(?, status), commands[0].words)
+    match words:
+        case ["cd", path]:
+            return attemptTo(changeWorkingDirectory(path))
+        case ["cd"]:
+            home = await getEnvDefault("HOME", "/")
+            return attemptTo(changeWorkingDirectory(home))
+        case ["export", definition] if "=" in definition:
+            name, _equals, value = definition.partition("=")
+            return attemptTo(setEnv(name, value, True))
+        case ["exit"]:
+            return exitWith(exitCode(status))
+        case ["exit", number] if number.isdigit():
+            return exitWith(exitCode(int(number)))
+        case _:
+            return runPipeline(commands, status)
+
+
+def exitCode(status: int) -> T.Any = ExitFailure(status) if status else ExitSuccess()
+
+
+@do
+async def runScript(what: Script, status: int) -> IO[int]:
+    """Runs commands, after one that ended with a status, and gives their own."""
+    match what:
+        case Pipeline(commands):
+            return runCommands(commands, status)
+        case Both(first, second):
+            one = await runScript(first, status)
+            return runScript(second, one) if one == 0 else return_(one)
+        case OrElse(first_, second_):
+            other = await runScript(first_, status)
+            return return_(0) if other == 0 else runScript(second_, other)
+        case Sequence(scripts):
+            return foldM((before, each) => runScript(each, before), status, scripts)
+
+
+def runSource(source: str, status: int) -> IO[int] = match parse(
+    space *> script <* end, "shell", source
+):
+    case Left(err) = hPutStrLn(stderr, errorBundlePretty(err)).__fmap__(const(2))
+    case Right(found) = runScript(found, status)
+
+
+@do
+async def interactive(status: int) -> InputT[IO, int]:
+    # (control-C abandons a line, or ends the commands that are running, but not the shell)
+    line = await handleInterrupt(
+        return_(Just("")), withInterrupt(getInputLine("$ "))
+    )
+    match line:
+        case Nothing():
+            return return_(status)
+        case Just(source):
+            now = await handleInterrupt(
+                return_(130), withInterrupt(lift(runSource(source, status)))
+            )
+            return interactive(now)
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case ["-c", source]:
+            status = await runSource(source, 0)
+            return exitWith(exitCode(status))
+        case _:
+            ended = await runInputT(defaultSettings, interactive(0))
+            return exitWith(exitCode(ended))
+
+
+if __name__ == "__main__":
+    unIO(main())

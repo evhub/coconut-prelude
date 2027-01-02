@@ -1,0 +1,109 @@
+"""
+System.Posix.Resource: how much of everything a process may use.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.System.Posix.Internal import resource, system_call, system_call_
+
+
+union Resource:
+    """
+    data Resource = ResourceCoreFileSize | ResourceCPUTime | ResourceDataSize
+                  | ResourceFileSize | ResourceOpenFiles | ResourceStackSize
+                  | ResourceTotalMemory
+    """
+    data ResourceCoreFileSize()
+    data ResourceCPUTime()
+    data ResourceDataSize()
+    data ResourceFileSize()
+    data ResourceOpenFiles()
+    data ResourceStackSize()
+    data ResourceTotalMemory()
+
+
+@deriving(Read)
+union AnyResourceLimit:
+    """
+    data ResourceLimit = ResourceLimitInfinity | ResourceLimitUnknown | ResourceLimit Integer
+    """
+    data ResourceLimitInfinity()
+    data ResourceLimitUnknown()
+    data ResourceLimit(limit: int)
+
+
+@deriving(Read)
+data ResourceLimits(softLimit: AnyResourceLimit, hardLimit: AnyResourceLimit):
+    """
+    data ResourceLimits = ResourceLimits { softLimit, hardLimit :: ResourceLimit }
+    -- a process can change its soft limit, up to the hard one
+    """
+    __record_syntax__ = True
+
+
+case def _constant:
+    type(which: Resource) -> int
+    case(ResourceCoreFileSize()) = resource.RLIMIT_CORE
+    case(ResourceCPUTime()) = resource.RLIMIT_CPU
+    case(ResourceDataSize()) = resource.RLIMIT_DATA
+    case(ResourceFileSize()) = resource.RLIMIT_FSIZE
+    case(ResourceOpenFiles()) = resource.RLIMIT_NOFILE
+    case(ResourceStackSize()) = resource.RLIMIT_STACK
+    case(ResourceTotalMemory()) = resource.RLIMIT_AS
+
+
+def _unpacked(limit: int) -> AnyResourceLimit = (
+    ResourceLimitInfinity() if limit == resource.RLIM_INFINITY else ResourceLimit(limit)
+)
+
+
+case def _packed:
+    """A limit for setrlimit; for one that isn't known, the one that there is."""
+    type(limit: AnyResourceLimit, now: int) -> int
+    case(ResourceLimitInfinity(), _) = resource.RLIM_INFINITY
+    case(ResourceLimitUnknown(), now) = now
+    case(ResourceLimit(n), _) = n
+
+
+def getResourceLimit(which: Resource) -> IO[ResourceLimits] =
+    """
+    getResourceLimit :: Resource -> IO ResourceLimits
+    """
+    system_call(
+        "getResourceLimit",
+        () => ResourceLimits(*map(_unpacked, resource.getrlimit(_constant(which)))),
+    )
+
+
+def _set(which: Resource, limits: ResourceLimits) -> T.Any =
+    now = resource.getrlimit(_constant(which))
+    resource.setrlimit(_constant(which), tuple(map(_packed, limits, now)))
+
+
+def setResourceLimit(which: Resource, limits: ResourceLimits) -> IO[Unit] =
+    """
+    setResourceLimit :: Resource -> ResourceLimits -> IO ()
+    """
+    system_call_("setResourceLimit", () => _set(which, limits))
+
+
+__all__ = [
+    "AnyResourceLimit",
+    "getResourceLimit",
+    "Resource",
+    "ResourceCoreFileSize",
+    "ResourceCPUTime",
+    "ResourceDataSize",
+    "ResourceFileSize",
+    "ResourceLimit",
+    "ResourceLimitInfinity",
+    "ResourceLimits",
+    "ResourceLimitUnknown",
+    "ResourceOpenFiles",
+    "ResourceStackSize",
+    "ResourceTotalMemory",
+    "setResourceLimit",
+]

@@ -1,0 +1,36 @@
+"""
+Language.Python.Common: what both versions of Python share: the syntax tree
+(AST), tokens, places in a source, errors, and a printer for all of these:
+
+    from prelude.Language.Python.Common import prettyText
+    from prelude.Language.Python.Version3 import parseModule
+
+    parseModule("if x: y=1", "example.py").__fmap__(r => prettyText(r[0]))
+    # Right("if x:\\n    y = 1")
+    parseModule("x = = 1", "example.py")
+    # Left(UnexpectedToken(AssignToken(...)))
+
+Everything that's printed is on lines of its own, without its comments, which
+parsers give separately.
+"""
+
+from prelude.Language.Python.Common import (
+    AST as _AST,
+    ParseError as _ParseError,
+    Pretty as _Pretty,
+    SrcLocation as _SrcLocation,
+    Token as _Token,
+)
+from prelude.Language.Python.Common.AST import *  # NOQA (re-exported)
+from prelude.Language.Python.Common.ParseError import *  # NOQA (re-exported)
+from prelude.Language.Python.Common.Pretty import *  # NOQA (re-exported)
+from prelude.Language.Python.Common.SrcLocation import *  # NOQA (re-exported)
+from prelude.Language.Python.Common.Token import *  # NOQA (re-exported)
+
+
+__all__ = []
+__all__.extend(_AST.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ParseError.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Pretty.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SrcLocation.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Token.__all__)  # NOQA (re-exported; pyright reads this form)

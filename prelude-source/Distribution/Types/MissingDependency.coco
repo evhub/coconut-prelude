@@ -1,0 +1,38 @@
+"""
+Distribution.Types.MissingDependency: a dependency that isn't there.
+"""
+
+from prelude.Distribution.Pretty import commaSpaceSep, pretty
+from prelude.Distribution.Types.Dependency import Dependency, simplifyDependency
+from prelude.Distribution.Types.LibraryName import prettyLibraryNames
+from prelude.Distribution.Types.MissingDependencyReason import (
+    MissingComponent,
+    MissingDependencyReason,
+    MissingLibrary,
+    MissingPackage,
+    WrongVersion,
+)
+from prelude.Text.PrettyPrint import Doc, empty, operator <+>, parens, text
+
+
+case def _shown:
+    type(reason: MissingDependencyReason) -> Doc
+    case(MissingLibrary(names)) = text("missing") <+> prettyLibraryNames(empty, names)
+    case(MissingPackage()) = text("missing")
+    case(MissingComponent(name)) = text("missing component") <+> pretty(name)
+    case(WrongVersion(versions)) = text("installed:") <+> commaSpaceSep(versions)
+
+
+data MissingDependency(dependency: Dependency, reason: MissingDependencyReason):
+    """
+    data MissingDependency = MissingDependency Dependency MissingDependencyReason
+        deriving Show
+    """
+
+    def __pretty__(self) -> Doc =
+        pretty(simplifyDependency(self.dependency)) <+> parens(_shown(self.reason))
+
+
+__all__ = [
+    "MissingDependency",
+]

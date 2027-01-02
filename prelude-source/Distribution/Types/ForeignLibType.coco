@@ -1,0 +1,79 @@
+"""
+Distribution.Types.ForeignLibType: what kind of library for other languages to
+make.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.Parsec import ParsecParser, munch1
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import error
+
+
+@deriving(Ord, Read)
+union ForeignLibType:
+    """
+    data ForeignLibType = ForeignLibNativeShared | ForeignLibNativeStatic
+        | ForeignLibTypeUnknown
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ForeignLibNativeShared  # a .so, .dylib, or .dll
+    data ForeignLibNativeStatic
+    data ForeignLibTypeUnknown
+
+    with:
+        def __pretty__(self) -> Doc = text(_NAMES[T.cast(T.Any, type(self))])
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[ForeignLibType] =
+            munch1(c => isAlphaNum(c) or c == "-").__fmap__(
+                name => {shown: tp() for tp, shown in _NAMES.items()}.get(
+                    name, ForeignLibTypeUnknown()
+                )
+            )
+
+        case def __mappend__:
+            type(self, other: ForeignLibType) -> ForeignLibType
+            case(ForeignLibTypeUnknown(), other) = other
+            case(self, ForeignLibTypeUnknown()) = self
+            case(_, _) = error("Ambiguous foreign library type")
+
+        @staticmethod
+        def __mempty__() -> ForeignLibType = ForeignLibTypeUnknown()
+
+
+_NAMES: T.Dict[T.Any, str] = {
+    ForeignLibNativeShared: "native-shared",
+    ForeignLibNativeStatic: "native-static",
+    ForeignLibTypeUnknown: "unknown",
+}
+
+#: knownForeignLibTypes :: [ForeignLibType]
+knownForeignLibTypes: ForeignLibType[] = [
+    ForeignLibNativeShared(), ForeignLibNativeStatic()
+]
+
+
+case def foreignLibTypeIsShared:
+    """
+    foreignLibTypeIsShared :: ForeignLibType -> Bool
+    """
+
+    type(kind: ForeignLibType) -> bool
+
+    case(ForeignLibNativeShared()) = True
+    case(ForeignLibNativeStatic()) = False
+    case(ForeignLibTypeUnknown()) = error("Unknown foreign library type")
+
+
+__all__ = [
+    "ForeignLibNativeShared",
+    "ForeignLibNativeStatic",
+    "ForeignLibType",
+    "foreignLibTypeIsShared",
+    "ForeignLibTypeUnknown",
+    "knownForeignLibTypes",
+]

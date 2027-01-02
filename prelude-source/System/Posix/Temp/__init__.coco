@@ -1,0 +1,58 @@
+"""
+System.Posix.Temp: files and directories whose names nothing else has.
+"""
+
+import os as _os
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.io import IO
+from prelude.System.Posix.Internal import system_call
+
+
+def _beside(prefix: str, made: str) -> str =
+    """The path of something that was made in the prefix's directory, as the prefix has it."""
+    _os.path.join(_os.path.dirname(prefix), _os.path.basename(made))
+
+
+def _place(prefix: str) -> T.Dict[str, T.Any] = dict(
+    prefix=_os.path.basename(prefix), dir=_os.path.dirname(prefix) or "."
+)
+
+
+def _made_file(prefix: str, suffix: str) -> (str; T.Any) = (
+    (_beside(prefix, path), _os.fdopen(fd, "r+"))
+) where:
+    fd, path = _tempfile.mkstemp(suffix=suffix, **_place(prefix))
+
+
+def mkstemp(prefix: str) -> IO[(str; T.Any)] =
+    """
+    mkstemp :: String -> IO (FilePath, Handle)
+    -- makes a file whose path is the prefix and something random, and opens it
+    --  to read and write; only this user can read it
+    """
+    system_call("mkstemp", () => _made_file(prefix, ""))
+
+
+def mkstemps(prefix: str, suffix: str) -> IO[(str; T.Any)] =
+    """
+    mkstemps :: String -> String -> IO (FilePath, Handle)
+    """
+    system_call("mkstemps", () => _made_file(prefix, suffix))
+
+
+def mkdtemp(prefix: str) -> IO[str] =
+    """
+    mkdtemp :: String -> IO FilePath
+    """
+    system_call(
+        "mkdtemp", () => _beside(prefix, _tempfile.mkdtemp(**_place(prefix)))
+    )
+
+
+__all__ = [
+    "mkdtemp",
+    "mkstemp",
+    "mkstemps",
+]

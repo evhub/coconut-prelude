@@ -1,0 +1,18 @@
+"""
+Distribution.SPDX: licenses, as SPDX writes them (https://spdx.org/licenses).
+"""
+
+from prelude.Distribution.SPDX import License as _License
+from prelude.Distribution.SPDX import LicenseExceptionId as _LicenseExceptionId
+from prelude.Distribution.SPDX import LicenseId as _LicenseId
+from prelude.Distribution.SPDX import LicenseListVersion as _LicenseListVersion
+from prelude.Distribution.SPDX.License import *  # NOQA (re-exported)
+from prelude.Distribution.SPDX.LicenseExceptionId import *  # NOQA (re-exported)
+from prelude.Distribution.SPDX.LicenseId import *  # NOQA (re-exported)
+from prelude.Distribution.SPDX.LicenseListVersion import *  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_License.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LicenseExceptionId.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LicenseId.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LicenseListVersion.__all__)  # NOQA (re-exported; pyright reads this form)

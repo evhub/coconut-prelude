@@ -1,0 +1,54 @@
+"""
+System.Posix.Types: the types of POSIX's system calls, all of which are ints
+in Python.
+"""
+
+#: a file descriptor, as Python's os module has them
+type Fd = int
+
+type CPid = int
+type CMode = int
+type CUid = int
+type CGid = int
+type COff = int
+
+type ProcessID = int
+type ProcessGroupID = int
+type UserID = int
+type GroupID = int
+type FileMode = int
+type FileOffset = int
+type DeviceID = int
+type FileID = int
+type LinkCount = int
+type ByteCount = int
+type Limit = int
+
+#: clock ticks, of which there are sysconf's CLK_TCK in a second
+type ClockTick = int
+
+#: seconds since 1970-01-01 00:00 UTC
+type EpochTime = int
+
+
+__all__ = [
+    "ByteCount",
+    "CGid",
+    "ClockTick",
+    "CMode",
+    "COff",
+    "CPid",
+    "CUid",
+    "DeviceID",
+    "EpochTime",
+    "Fd",
+    "FileID",
+    "FileMode",
+    "FileOffset",
+    "GroupID",
+    "Limit",
+    "LinkCount",
+    "ProcessGroupID",
+    "ProcessID",
+    "UserID",
+]

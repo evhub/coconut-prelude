@@ -1,0 +1,927 @@
+"""
+Tests of System.Posix, many of which are the unix package's own.
+"""
+
+import ctypes
+import mmap
+import os
+import sys
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Maybe, nothing, unIO
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.show import show
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import BlockedIndefinitelyOnMVar, try_
+from prelude.Control.Monad import replicateM
+from prelude.System.Exit import ExitFailure, ExitSuccess, exitWith
+from prelude.System.IO import AbsoluteSeek, RelativeSeek, hClose, hGetContents, hPutStr
+from prelude.System.IO.Error import (
+    ioeGetLocation,
+    isDoesNotExistError,
+    isEOFError,
+    isIllegalOperation,
+)
+from prelude.System.Posix import *  # NOQA (all of it is tested)
+from prelude.System.Posix.Directory.Fd import unsafeOpenDirStreamFd
+import prelude.System.Posix.Directory.ByteString as DB
+import prelude.System.Posix.DynamicLinker.Module as Module
+import prelude.System.Posix.Env.ByteString as EB
+import prelude.System.Posix.IO.ByteString as BS
+import prelude.System.Posix.Temp.ByteString as TB
+from prelude.System.Posix.Signals.Exts import windowChange
+from prelude.System.Timeout import timeout
+from prelude.Text.Read import read
+from prelude.tests.helpers import raised
+
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="Windows isn't a POSIX system")
+
+linux = pytest.mark.skipif(
+    not sys.platform.startswith("linux"), reason="only Linux has it"
+)
+
+
+def child(action: IO) -> ProcessStatus =
+    """How a process that runs the action ends."""
+    status: Maybe[ProcessStatus] = unIO(
+        forkProcess(action) `bind` (pid => getProcessStatus(True, False, pid))
+    )
+    status.x  # type: ignore
+
+
+@pytest.fixture
+def environment():
+    before = unIO(getEnvironment)
+    yield before
+    unIO(setEnvironment(before))
+
+
+# Processes:
+
+
+def test_how_processes_end():
+    assert child(IO.__pure__(())) == Exited(ExitSuccess())
+    assert child(exitImmediately(ExitFailure(42))) == Exited(ExitFailure(42))
+    assert child(exitWith(ExitFailure(3))) == Exited(ExitFailure(3))
+    assert child(IO(() => 1 // 0)) == Exited(ExitFailure(1))
+
+
+def test_signals_that_end_processes():
+    killed = child(
+        installHandler(sigTERM, Default(), nothing) `seqM` raiseSignal(sigTERM)
+    )
+    assert killed == Terminated(softwareTermination, False)
+    assert show(killed) == "Terminated 15 False"
+
+
+def test_process_status_without_waiting():
+    @do
+    async def run() -> T.Any:
+        pid = await forkProcess(threadDelay(10_000_000))
+        running = await getProcessStatus(False, False, pid)
+        await signalProcess(sigKILL, pid)
+        ended = await getProcessStatus(True, False, pid)
+        return IO.__pure__((running, ended))
+
+    assert unIO(run()) == (nothing, Just(Terminated(sigKILL, False)))
+
+
+def test_waiting_can_be_interrupted():
+    @do
+    async def run() -> T.Any:
+        pid = await forkProcess(threadDelay(10_000_000))
+        result = await timeout(50_000, getProcessStatus(True, False, pid))
+        await signalProcess(sigKILL, pid)
+        await getProcessStatus(True, False, pid)
+        return IO.__pure__(result)
+
+    assert unIO(run()) == nothing
+
+
+def output_of(action: IO) -> str:
+    """What a process that runs the action writes."""
+
+    @do
+    async def run() -> T.Any:
+        out, into = await createPipe
+        pid = await forkProcess(dupTo(into, stdOutput) `seqM` action)
+        await closeFd(into)
+        handle = await fdToHandle(out)
+        text = await hGetContents(handle)
+        written = str(text)
+        await hClose(handle)
+        await getProcessStatus(True, False, pid)
+        return IO.__pure__(written)
+
+    return unIO(run())
+
+
+# (in a process of its own, since what's waited for could otherwise be something
+# that another test started)
+def test_any_process():
+    @do
+    async def run() -> T.Any:
+        childless: T.Any = await try_(
+            getAnyProcessStatus(True, False), ChildProcessError
+        )
+        pid = await forkProcess(raiseSignal(softwareStop))
+        stopped = await getAnyProcessStatus(True, True)
+        await signalProcess(killProcess, pid)
+        ended = await getAnyProcessStatus(True, True)
+        results = [
+            str(ioeGetLocation(childless.x)),
+            str(stopped == Just((pid, Stopped(softwareStop)))),
+            str(ended == Just((pid, Terminated(killProcess, False)))),
+        ]
+        return fdWrite(stdOutput, " ".join(results))
+
+    assert output_of(run()) == "getAnyProcessStatus True True"
+
+
+def test_execute_file():
+    assert (
+        output_of(executeFile("echo", True, ["arg1", "ar   g2"], nothing))
+        == "arg1 ar   g2\n"
+    )
+    found = output_of(
+        executeFile("printenv", True, [], Just([("ONE", "1"), ("TWO", "2")]))
+    )
+    assert sorted(found.splitlines()) == ["ONE=1", "TWO=2"]
+
+
+def test_execute_file_that_is_not_there():
+    error = raised(() => unIO(executeFile("/no/such/program", False, [], nothing)))
+    assert error `isinstance` OSError and isDoesNotExistError(error)
+
+
+def test_a_child_that_copies_its_input():
+    """T1185: handles on pipes, in another process."""
+
+    @do
+    async def copy(stdinr: int, stdinw: int, stdoutr: int, stdoutw: int) -> T.Any:
+        hw = await fdToHandle(stdoutw)
+        hr = await fdToHandle(stdinr)
+        await closeFd(stdinw)
+        await closeFd(stdoutr)
+        text = await hGetContents(hr)
+        await hPutStr(hw, str(text))
+        await hClose(hr)
+        await hClose(hw)
+        await exitImmediately(ExitSuccess())
+
+    @do
+    async def run() -> T.Any:
+        stdinr, stdinw = await createPipe
+        stdoutr, stdoutw = await createPipe
+        pid = await forkProcess(copy(stdinr, stdinw, stdoutr, stdoutw))
+        await closeFd(stdoutw)
+        await closeFd(stdinr)
+        await fdWrite(stdinw, "hello, child")
+        await closeFd(stdinw)
+        found, size = await fdRead(stdoutr, 100)
+        await closeFd(stdoutr)
+        status = await getProcessStatus(True, False, pid)
+        return IO.__pure__((found, size, status))
+
+    assert unIO(run()) == ("hello, child", 12, Just(Exited(ExitSuccess())))
+
+
+def test_process_groups():
+    @do
+    async def run() -> T.Any:
+        pid = await getProcessID
+        before = await getProcessGroupIDOf(await getParentProcessID)
+        await createProcessGroupFor(pid)
+        own = await getProcessGroupID
+        await setProcessGroupIDOf(pid, before)
+        after = await getProcessGroupID
+        session = await createSession
+        await exitImmediately(
+            ExitSuccess()
+            if (own, after, session) == (pid, before, pid)
+            else ExitFailure(1)
+        )
+
+    assert child(run()) == Exited(ExitSuccess())
+    assert unIO(getProcessGroupID) == unIO(getProcessID `bind` getProcessGroupIDOf)
+
+
+def test_times_and_priorities():
+    times = unIO(getProcessTimes)
+    assert times.elapsedTime > 0 and times.userTime > 0
+    assert show(times).startswith("ProcessTimes {elapsedTime = ")
+    assert clocksPerSec == 1_000_000
+    before = unIO(getProcessPriority(0))
+    lowered = nice(2) `seqM` getProcessPriority(0) `bind` (
+        now => exitWith(ExitFailure(now - before))
+    )
+    assert child(lowered) == Exited(ExitFailure(min(2, 19 - before)))
+
+
+# Signals:
+
+ALL_SIGNALS = (
+    internalAbort, realTimeAlarm, busError, processStatusChanged, continueProcess,
+    floatingPointException, lostConnection, illegalInstruction, keyboardSignal,
+    killProcess, openEndedPipe, keyboardTermination, segmentationViolation,
+    softwareStop, softwareTermination, keyboardStop, backgroundRead, backgroundWrite,
+    userDefinedSignal1, userDefinedSignal2, profilingTimerExpired, badSystemCall,
+    breakpointTrap, urgentDataAvailable, virtualTimerExpired, cpuTimeLimitExceeded,
+    fileSizeLimitExceeded,
+)
+
+
+def test_signal_sets():
+    full = reduce(flip(addSignal), ALL_SIGNALS, emptySignalSet)
+    empty = reduce(flip(deleteSignal), ALL_SIGNALS, fullSignalSet)
+    assert not any(inSignalSet(s, emptySignalSet) for s in ALL_SIGNALS)
+    assert not any(inSignalSet(s, empty) for s in ALL_SIGNALS)
+    assert all([inSignalSet(s, full) for s in ALL_SIGNALS])
+    assert all([inSignalSet(s, fullSignalSet) for s in ALL_SIGNALS])
+    assert reservedSignals == emptySignalSet
+    assert windowChange == 28
+
+
+def test_pending_signals_and_await_signal():
+    """Signals002, with the mask and handler as they were after it."""
+
+    @do
+    async def run() -> T.Any:
+        mask = await getSignalMask
+        await blockSignals(userDefinedSignal1 `addSignal` emptySignalSet)
+        await raiseSignal(userDefinedSignal1)
+        pending = await getPendingSignals
+        done = await newEmptyMVar
+        before = await installHandler(
+            userDefinedSignal1, Catch(putMVar(done, "hello")), nothing
+        )
+        await awaitSignal(Just(emptySignalSet))
+        said = await takeMVar(done)
+        await installHandler(userDefinedSignal1, before, nothing)
+        await setSignalMask(mask)
+        return IO.__pure__((userDefinedSignal1 `inSignalSet` pending, before, said))
+
+    assert unIO(run()) == (True, Default(), "hello")
+
+
+def test_handlers_are_given_back():
+    first = Catch(IO.__pure__(1))
+    assert unIO(installHandler(sigUSR2, first, nothing)) == Default()
+    assert unIO(installHandler(sigUSR2, Ignore(), nothing)) == first
+    unIO(raiseSignal(sigUSR2))
+    assert unIO(installHandler(sigUSR2, Default(), nothing)) == Ignore()
+    interrupt = unIO(installHandler(sigINT, Ignore(), nothing))
+    assert interrupt `isinstance` CatchPython
+    unIO(raiseSignal(sigINT))
+    unIO(installHandler(sigINT, interrupt, nothing))
+    assert (
+        raised(() => unIO(raiseSignal(sigINT) `seqM` threadDelay(1_000_000)))
+        `isinstance` KeyboardInterrupt
+    )
+
+
+def test_handlers_and_deadlocks():
+    """Nothing waits for signals once the handlers are gone."""
+
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        before = await installHandler(sigUSR1, Catch(putMVar(done, ())), nothing)
+        await raiseSignal(sigUSR1)
+        await takeMVar(done)
+        await installHandler(sigUSR1, before, nothing)
+        found = await try_(takeMVar(done), BlockedIndefinitelyOnMVar)
+        return exitWith(ExitFailure(7) if found `isinstance` Left else ExitSuccess())
+
+    assert child(run()) == Exited(ExitFailure(7))
+
+
+def test_catch_once():
+    """The second signal isn't caught, so it ends the process."""
+
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        await installHandler(sigUSR1, CatchOnce(putMVar(done, ())), nothing)
+        await raiseSignal(sigUSR1)
+        await takeMVar(done)
+        await raiseSignal(sigUSR1)
+        await threadDelay(5_000_000)
+
+    assert child(run()) == Terminated(sigUSR1, False)
+
+
+def test_every_signal_is_caught():
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        before = await installHandler(sigUSR1, Catch(putMVar(done, ())), nothing)
+        await replicateM(50, raiseSignal(sigUSR1))
+        found = await timeout(20_000_000, replicateM(50, takeMVar(done)))
+        await installHandler(sigUSR1, before, nothing)
+        return IO.__pure__(found.__fmap__(len))
+
+    assert unIO(run()) == Just(50)
+
+
+@linux
+def test_signal_info():
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        before = await installHandler(
+            processStatusChanged, CatchInfo(info => putMVar(done, info)), nothing
+        )
+        pid = await forkProcess(exitImmediately(ExitFailure(7)))
+        info = await takeMVar(done)
+        await installHandler(processStatusChanged, before, nothing)
+        await getProcessStatus(True, False, pid)
+        return IO.__pure__((pid, info))
+
+    pid, info = unIO(run())
+    assert info.siginfoSignal == sigCHLD
+    assert info.siginfoSpecific == SigChldInfo(
+        pid, os.getuid(), Exited(ExitFailure(7))
+    )
+
+
+@linux
+def test_children_that_stop():
+    """Without the flag, only the end of a child is worth a handler."""
+
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        flag = await setStoppedChildFlag(False)
+        before = await installHandler(
+            sigCHLD, Catch(putMVar(done, "changed")), nothing
+        )
+        pid = await forkProcess(raiseSignal(sigSTOP))
+        await getProcessStatus(True, True, pid)
+        stopped = await timeout(50_000, takeMVar(done))
+        await signalProcess(sigKILL, pid)
+        ended = await timeout(10_000_000, takeMVar(done))
+        await installHandler(sigCHLD, before, nothing)
+        await setStoppedChildFlag(flag)
+        await getProcessStatus(True, False, pid)
+        return IO.__pure__((flag, ended))
+
+    assert unIO(run()) == (True, Just("changed"))
+    assert unIO(queryStoppedChildFlag)
+
+
+def test_handlers_go_on_in_a_child():
+    @do
+    async def run() -> T.Any:
+        done = await newEmptyMVar
+        before = await installHandler(sigUSR1, Catch(putMVar(done, ())), nothing)
+        pid = await forkProcess(
+            raiseSignal(sigUSR1)
+            `seqM` takeMVar(done)
+            `seqM` exitImmediately(ExitFailure(9))
+        )
+        status = await getProcessStatus(True, False, pid)
+        await installHandler(sigUSR1, before, nothing)
+        return IO.__pure__(status)
+
+    assert unIO(run()) == Just(Exited(ExitFailure(9)))
+
+
+def test_alarms():
+    assert unIO(scheduleAlarm(100)) == 0
+    assert 98 <= unIO(scheduleAlarm(0)) <= 100
+    assert child(scheduleAlarm(1) `seqM` threadDelay(20_000_000)) == Terminated(
+        sigALRM, False
+    )
+
+
+def test_signals_that_cannot_be_caught():
+    assert (
+        raised(() => unIO(installHandler(sigKILL, Ignore(), nothing)))
+        `isinstance` OSError
+    )
+    assert (
+        raised(() => unIO(signalProcess(nullSignal, 2**22 + 5)))
+        `isinstance` ProcessLookupError
+    )
+
+
+# Files:
+
+
+def elements(s: FileStatus) -> T.Any = (
+    (
+        deviceID(s), fileMode(s), linkCount(s), fileOwner(s), fileGroup(s),
+        specialDeviceID(s), fileSize(s), modificationTime(s), modificationTimeHiRes(s),
+        statusChangeTime(s), statusChangeTimeHiRes(s),
+    ),
+    kinds(s),
+)
+
+
+def kinds(s: FileStatus) -> T.Any = (
+    isBlockDevice(s), isCharacterDevice(s), isNamedPipe(s), isRegularFile(s),
+    isDirectory(s), isSymbolicLink(s), isSocket(s),
+)
+
+
+def status_of(path) -> (FileStatus; FileStatus):
+    """A file's status, which is also what its descriptor says, and its link's."""
+    found = unIO(getFileStatus(path))
+    fd = unIO(openFd(path, ReadOnly(), defaultFileFlags))
+    assert elements(unIO(getFdStatus(fd))) == elements(found)
+    unIO(closeFd(fd))
+    return (found, unIO(getSymbolicLinkStatus(path)))
+
+
+@pytest.mark.parametrize("encode", [str, os.fsencode])
+def test_file_status(tmp_path, encode):
+    regular, directory, hard, soft, to_directory = [
+        encode(str(tmp_path / name)) for name in ("regular", "dir", "hard", "soft", "to")
+    ]
+    unIO(createFile(regular, ownerReadMode) `bind` closeFd)
+    unIO(createDirectory(directory, ownerReadMode))
+    fs, fl = status_of(regular)
+    ds, _ = status_of(directory)
+    assert kinds(fs) == (False, False, False, True, False, False, False) == kinds(fl)
+    assert kinds(ds) == (False, False, False, False, True, False, False)
+    unIO(
+        createSymbolicLink(regular, soft)
+        `seqM` createSymbolicLink(directory, to_directory)
+    )
+    fs2, ls = status_of(soft)
+    ds2, lds = status_of(to_directory)
+    assert kinds(ls) == (False, False, False, False, False, True, False) == kinds(lds)
+    assert elements(fs2) == elements(fs) and elements(ds2) == elements(ds)
+    assert unIO(readSymbolicLink(soft)) == regular
+    unIO(createLink(regular, hard))
+    assert elements(status_of(hard)[0]) == elements(status_of(regular)[0])
+    assert linkCount(status_of(hard)[0]) == 2
+    unIO(rename(hard, soft) `seqM` removeLink(regular))
+    assert linkCount(status_of(soft)[0]) == 1
+
+
+def test_modes_access_and_size(tmp_path):
+    path = str(tmp_path / "file")
+    unIO(createFile(path, stdFileMode) `bind` closeFd)
+    unIO(setFileMode(path, ownerReadMode `unionFileModes` groupReadMode))
+    status = unIO(getFileStatus(path))
+    assert fileMode(status) `intersectFileModes` accessModes == 0o440
+    assert unIO(fileAccess(path, True, False, False))
+    assert not unIO(fileAccess(path, False, False, True))
+    missing = raised(() => unIO(fileAccess(path + "x", True, False, False)))
+    assert missing `isinstance` FileNotFoundError
+    assert ioeGetLocation(missing) == "fileAccess"
+    assert unIO(fileExist(".")) and not unIO(fileExist("does not exist"))
+    unIO(setFileMode(path, ownerModes) `seqM` setFileSize(path, 5000))
+    assert fileSize(unIO(getFileStatus(path))) == 5000
+    assert fileBlockSize(unIO(getFileStatus(path))) `isinstance` Just
+    fd = unIO(openFd(path, WriteOnly(), defaultFileFlags))
+    unIO(setFdSize(fd, 10) `seqM` setFdMode(fd, 0o600))
+    assert (
+        (fileSize(unIO(getFdStatus(fd))), fileMode(unIO(getFdStatus(fd))) & 0o777)
+        == (10, 0o600)
+    )
+    unIO(closeFd(fd))
+
+
+def test_times(tmp_path):
+    path = str(tmp_path / "file")
+    unIO(createFile(path, stdFileMode) `bind` closeFd)
+    unIO(setFileTimes(path, 1000, 2000))
+    status = unIO(getFileStatus(path))
+    assert (accessTime(status), modificationTime(status)) == (1000, 2000)
+    precise = read("1234.5678s", type(modificationTimeHiRes(status)))
+    unIO(setFileTimesHiRes(path, precise, precise))
+    assert modificationTimeHiRes(unIO(getFileStatus(path))) == precise
+    unIO(touchFile(path))
+    assert abs(modificationTime(unIO(getFileStatus(path))) - unIO(epochTime)) <= 5
+
+
+def test_creation_mask_and_pipes(tmp_path):
+    path = str(tmp_path / "fifo")
+    before = unIO(setFileCreationMask(0o077))
+    unIO(createNamedPipe(path, stdFileMode))
+    assert unIO(setFileCreationMask(before)) == 0o077
+    status = unIO(getFileStatus(path))
+    assert isNamedPipe(status) and fileMode(status) & 0o777 == 0o600
+    assert unIO(getPathVar(path, PipeBufferLimit())) >= 512
+    assert unIO(getPathVar("/", FileNameLimit())) >= 255
+
+
+@pytest.mark.skipif(not haveStatx, reason="it needs Linux's statx")
+def test_extended_status(tmp_path):
+    path = tmp_path / "file"
+    path.write_bytes(b"x" * 1234)
+    extended = unIO(
+        getExtendedFileStatus(
+            nothing, str(path), defaultStatxFlags, StatxBasicStats | StatxBtime
+        )
+    )
+    status = unIO(getFileStatus(str(path)))
+    assert (
+        fileSizeX(extended),
+        fileModeX(extended),
+        fileIDX(extended),
+        linkCountX(extended),
+        fileOwnerX(extended), fileGroupX(extended), deviceIDX(extended),
+        modificationTimeHiResX(extended),
+        statusChangeTimeHiResX(extended),
+        Just(fileBlocksX(extended)),
+    ) == (
+        fileSize(status), fileMode(status), fileID(status), linkCount(status),
+        fileOwner(status), fileGroup(status), deviceID(status),
+        modificationTimeHiRes(status), statusChangeTimeHiRes(status), fileBlocks(status),
+    )
+    assert isRegularFileX(extended) and not isDirectoryX(extended)
+    missing = raised(
+        () => unIO(getExtendedFileStatus(nothing, "/no/such", SymlinkNoFollow, StatxAll))
+    )
+    assert missing `isinstance` FileNotFoundError
+
+
+def test_nul_in_a_path():
+    """T13660"""
+    error = raised(
+        () => unIO(openFd("/tmp/hello\0world", WriteOnly(), defaultFileFlags))
+    )
+    assert error `isinstance` OSError
+    assert "embedded null" in str(error.__cause__)
+
+
+# File descriptors:
+
+
+def test_open_read_write_seek(tmp_path):
+    path = str(tmp_path / "file")
+
+    @do
+    async def run() -> T.Any:
+        made = await openFd(
+            path,
+            ReadWrite(),
+            defaultFileFlags._replace(creat=Just(0o600), exclusive=True),
+        )
+        written = await fdWrite(made, "héllo")
+        await fdSeek(made, AbsoluteSeek(), 0)
+        text = await fdRead(made, 100)
+        place = await fdSeek(made, RelativeSeek(), -2)
+        rest = await BS.fdRead(made, 100)
+        nothing_ = await fdRead(made, 0)
+        await closeFd(made)
+        return IO.__pure__((written, text, place, rest, nothing_))
+
+    assert unIO(run()) == (6, ("héllo", 6), 4, b"lo", ("", 0))
+    again = raised(() => unIO(openFd(
+        path, ReadWrite(), defaultFileFlags._replace(creat=Just(0o600), exclusive=True)
+    )))
+    assert again `isinstance` FileExistsError and ioeGetLocation(again) == "openFd"
+    fd = unIO(openFd(path, ReadOnly(), defaultFileFlags))
+    unIO(fdRead(fd, 6))
+    assert isEOFError(T.cast(T.Any, raised(() => unIO(fdRead(fd, 6)))))
+    unIO(closeFd(fd))
+    assert raised(() => unIO(closeFd(fd))) `isinstance` OSError
+
+
+def test_flags_to_append_and_from_a_directory(tmp_path):
+    (tmp_path / "file").write_text("one", encoding="utf-8")
+    directory = unIO(
+        openFd(str(tmp_path), ReadOnly(), defaultFileFlags._replace(directory=True))
+    )
+    fd = unIO(
+        openFdAt(
+            Just(directory), "file", WriteOnly(), defaultFileFlags._replace(append=True)
+        )
+    )
+    assert unIO(queryFdOption(fd, AppendOnWrite())) and not unIO(
+        queryFdOption(fd, CloseOnExec())
+    )
+    unIO(setFdOption(fd, CloseOnExec(), True) `seqM` BS.fdWrite(fd, b" two"))
+    assert unIO(queryFdOption(fd, CloseOnExec()))
+    unIO(closeFd(fd) `seqM` closeFd(directory))
+    assert (tmp_path / "file").read_text(encoding="utf-8") == "one two"
+    assert defaultFileFlags == read(show(defaultFileFlags), OpenFileFlags)
+
+
+def test_options_of_a_pipe():
+    out, into = unIO(createPipe)
+    assert not unIO(queryFdOption(out, NonBlockingRead()))
+    unIO(setFdOption(out, NonBlockingRead(), True))
+    assert unIO(queryFdOption(out, NonBlockingRead()))
+    assert raised(() => unIO(fdRead(out, 1))) `isinstance` BlockingIOError
+    other = unIO(dup(into))
+    unIO(closeFd(into) `seqM` fdWrite(other, "x") `seqM` closeFd(other))
+    assert unIO(fdRead(out, 5)) == ("x", 1)
+    assert isEOFError(T.cast(T.Any, raised(() => unIO(fdRead(out, 5)))))
+    unIO(closeFd(out))
+
+
+def test_handles(tmp_path):
+    path = str(tmp_path / "file")
+    handle = open(path, "w", encoding="utf-8")
+    handle.write("in the buffer")
+    fd = unIO(handleToFd(handle))
+    assert handle.closed
+    unIO(fdWrite(fd, ", and not") `seqM` closeFd(fd))
+    reading = unIO(openFd(path, ReadOnly(), defaultFileFlags) `bind` fdToHandle)
+    assert str(unIO(hGetContents(reading))) == "in the buffer, and not"
+
+
+def test_locks(tmp_path):
+    path = str(tmp_path / "file")
+    whole = (WriteLock(), AbsoluteSeek(), 0, 0)
+
+    @do
+    async def run() -> T.Any:
+        fd = await createFile(path, 0o600)
+        free = await getLock(fd, whole)
+        await setLock(fd, (WriteLock(), AbsoluteSeek(), 10, 5))
+        pid = await getProcessID
+        status = await IO.__pure__(child(
+            openFd(path, ReadWrite(), defaultFileFlags) `bind` (other => (
+                getLock(other, whole) `bind` (found => exitImmediately(
+                    ExitSuccess()
+                    if found == Just((pid, (WriteLock(), AbsoluteSeek(), 10, 5)))
+                    else ExitFailure(1)
+                ))
+            ))
+        ))
+        refused = await IO.__pure__(child(
+            openFd(path, ReadWrite(), defaultFileFlags) `bind` (
+                other => setLock(other, whole)
+            )
+        ))
+        await setLock(fd, (Unlock(), AbsoluteSeek(), 0, 0))
+        allowed = await IO.__pure__(child(
+            openFd(path, ReadWrite(), defaultFileFlags) `bind` (
+                other => waitToSetLock(other, whole)
+            )
+        ))
+        await closeFd(fd)
+        return IO.__pure__((free, status, refused, allowed))
+
+    assert unIO(run()) == (
+        nothing, Exited(ExitSuccess()), Exited(ExitFailure(1)), Exited(ExitSuccess())
+    )
+
+
+def test_caching_and_advice(tmp_path):
+    path = str(tmp_path / "file")
+    fd = unIO(createFile(path, 0o600))
+    from prelude.System.Posix.Fcntl import AdviceSequential, fileAdvise, fileAllocate
+    unIO(fileAdvise(fd, 0, 0, AdviceSequential()))
+    unIO(fileSynchronise(fd))
+    if hasattr(os, "posix_fallocate"):
+        unIO(fileAllocate(fd, 0, 4096) `seqM` fileSynchroniseDataOnly(fd))
+        assert fileSize(unIO(getFdStatus(fd))) == 4096
+    unIO(closeFd(fd))
+
+
+# Directories:
+
+
+def names(stream: DirStream) -> T.Any = unIO(readDirStream(stream)) |> (
+    found => [found, *names(stream)] if found else []
+)
+
+
+def test_reading_directories(tmp_path):
+    (tmp_path / "file").write_text("")
+    (tmp_path / "dir").mkdir()
+    (tmp_path / "link").symlink_to("dir")
+    stream = unIO(openDirStream(str(tmp_path)))
+    start = unIO(tellDirStream(stream))
+    found = names(stream)
+    assert sorted(found) == [".", "..", "dir", "file", "link"]
+    assert unIO(readDirStreamMaybe(stream)) == nothing
+    unIO(seekDirStream(stream, start))
+    assert names(stream) == found
+    (tmp_path / "file").unlink()
+    unIO(rewindDirStream(stream))
+    entries = [
+        unIO(readDirStreamWith(e => IO.__pure__((e.name, e.type_)), stream))
+        for _ in range(5)
+    ]
+    assert entries[-1] == nothing
+    assert dict(e.x for e in entries[:-1]) == {  # type: ignore
+        ".": DirectoryType, "..": DirectoryType, "dir": DirectoryType, "link": SymbolicLinkType,
+    }
+    assert isSymbolicLinkType(SymbolicLinkType) and not isUnknownType(SocketType)
+    assert (
+        unIO(getRealDirType(getFileStatus(str(tmp_path / "link")), SymbolicLinkType))
+        == DirectoryType
+    )
+    unIO(closeDirStream(stream))
+    closed = raised(() => unIO(readDirStream(stream)))
+    assert closed `isinstance` OSError and ioeGetLocation(closed) == "readDirStream"
+    assert sorted(names(unIO(openDirStream(os.fsencode(tmp_path))))) == [
+        b".",
+        b"..",
+        b"dir",
+        b"link",
+    ]
+    fd = os.open(tmp_path, os.O_RDONLY)
+    assert len(unIO(unsafeOpenDirStreamFd(fd)).state._value.x.entries) == 4  # type: ignore
+    os.close(fd)
+
+
+def test_working_directory(tmp_path):
+    before = unIO(getWorkingDirectory)
+    unIO(changeWorkingDirectory(str(tmp_path)))
+    assert os.path.samefile(unIO(DB.getWorkingDirectory), tmp_path)
+    fd = os.open(before, os.O_RDONLY)
+    unIO(changeWorkingDirectoryFd(fd))
+    os.close(fd)
+    assert unIO(getWorkingDirectory) == before
+    unIO(
+        createDirectory(str(tmp_path / "new"), ownerModes)
+        `seqM` removeDirectory(str(tmp_path / "new"))
+    )
+    assert not (tmp_path / "new").exists()
+
+
+def test_temporary_files(tmp_path):
+    path, handle = unIO(mkstemps(str(tmp_path / "pre"), ".txt"))
+    unIO(hPutStr(handle, "text") `seqM` hClose(handle))
+    assert path.startswith(str(tmp_path / "pre")) and path.endswith(".txt")
+    assert open(path, encoding="utf-8").read() == "text"
+    assert unIO(mkdtemp(str(tmp_path / "d"))).startswith(str(tmp_path / "d"))
+    made, other = unIO(TB.mkstemp(os.fsencode(tmp_path / "b")))
+    unIO(hClose(other))
+    assert made.startswith(os.fsencode(tmp_path / "b"))
+
+
+# Terminals:
+
+
+def test_terminals():
+    master, slave = unIO(openPseudoTerminal)
+    attributes = unIO(getTerminalAttributes(slave))
+    quiet = (
+        attributes
+        `withoutMode` EnableEcho()
+        `withInputSpeed` B19200
+        `withOutputSpeed` B19200
+    )
+    unIO(setTerminalAttributes(slave, quiet, Immediately()))
+    found = unIO(getTerminalAttributes(slave))
+    assert inputSpeed(found) == B19200
+    assert terminalMode(EnableEcho(), attributes) and not terminalMode(
+        EnableEcho(), found
+    )
+    assert found `withMode` EnableEcho() `terminalMode_` EnableEcho()
+    raw = (attributes `withoutMode` ProcessInput()) `withMinInput` 3 `withTime` 7
+    unIO(setTerminalAttributes(slave, raw, WhenDrained()))
+    assert (minInput(raw), inputTime(raw)) == (3, 7)
+    assert (
+        (
+            minInput(unIO(getTerminalAttributes(slave))),
+            inputTime(unIO(getTerminalAttributes(slave))),
+        )
+        == (3, 7)
+    )
+    assert controlChar(attributes, Interrupt()) == Just("\x03")
+    assert controlChar(attributes `withCC` (Interrupt(), "\x07"), Interrupt()) == Just(
+        "\x07"
+    )
+    assert controlChar(attributes `withoutCC` Interrupt(), Interrupt()) == nothing
+    assert bitsPerByte(attributes `withBits` 7) == 7
+    assert unIO(queryTerminal(slave)) and unIO(getTerminalName(slave)) == unIO(
+        getSlaveTerminalName(master)
+    )
+    unIO(discardData(slave, BothQueues()) `seqM` closeFd(slave) `seqM` closeFd(master))
+    out, into = unIO(createPipe)
+    error = raised(() => unIO(getTerminalAttributes(out)))
+    assert (
+        error `isinstance` OSError and ioeGetLocation(error) == "getTerminalAttributes"
+    )
+    unIO(closeFd(out) `seqM` closeFd(into))
+
+
+def terminalMode_(attributes, mode) = terminalMode(mode, attributes)
+
+
+# The rest:
+
+
+def test_environment(environment):
+    unIO(setEnvironment([("one", "1"), ("two", "2")]))
+    assert sorted(unIO(getEnvironment)) == [("one", "1"), ("two", "2")]
+    unIO(setEnv("foo", "bar", True) `seqM` setEnv("foo", "baz", False))
+    assert unIO(getEnv("foo")) == Just("bar")
+    unIO(setEnv("foo", "baz", True) `seqM` putEnv("fu=b=r"))
+    assert sorted(unIO(EB.getEnvironment)) == [
+        (b"foo", b"baz"), (b"fu", b"b=r"), (b"one", b"1"), (b"two", b"2")
+    ]
+    unIO(unsetEnv("foo"))
+    assert unIO(getEnv("foo")) == nothing and unIO(getEnvDefault("foo", "d")) == "d"
+    assert unIO(EB.getEnv(b"two")) == Just(b"2")
+    unIO(clearEnv)
+    assert list(unIO(getEnvironmentPrim)) == []
+
+
+def test_users_and_groups():
+    root = unIO(getUserEntryForName("root"))
+    assert (root.userName, root.userID, root.userGroupID) == ("root", 0, 0)
+    assert unIO(getUserEntryForID(0)).homeDirectory == root.homeDirectory
+    missing = raised(() => unIO(getUserEntryForName("thisIsNotMeantToExist")))
+    assert missing `isinstance` OSError and isDoesNotExistError(missing)
+    assert show(missing) == "getUserEntryForName: does not exist (no such user)"
+    assert (
+        raised(() => unIO(getGroupEntryForName("thisIsNotMeantToExist")))
+        `isinstance` OSError
+    )
+    groups = unIO(getAllGroupEntries)
+    assert any(group.groupID == 0 for group in groups)
+    assert len(unIO(getAllUserEntries)) > 0
+    assert unIO(getEffectiveUserID `bind` getUserEntryForID).userName == unIO(
+        getEffectiveUserName
+    )
+    assert unIO(getRealUserID) == os.getuid() and unIO(getGroups) == os.getgroups()
+    assert read(show(root), UserEntry) == root
+
+
+def test_resource_limits():
+    """In another process, since a hard limit can't be raised again."""
+    wanted = ResourceLimits(ResourceLimit(5000), ResourceLimit(10000))
+    test = setResourceLimit(ResourceCPUTime(), wanted) `seqM` getResourceLimit(
+        ResourceCPUTime()
+    ) `bind` (found => exitWith(ExitSuccess() if found == wanted else ExitFailure(1)))
+    assert child(test) == Exited(ExitSuccess())
+    assert show(wanted) == (
+        "ResourceLimits {softLimit = ResourceLimit 5000, hardLimit = ResourceLimit 10000}"
+    )
+    unlimited = ResourceLimits(ResourceLimitInfinity(), ResourceLimitUnknown())
+    assert read(show(unlimited), ResourceLimits) == unlimited
+
+
+def test_system():
+    system = unIO(getSystemID)
+    assert system.systemName == os.uname().sysname
+    assert unIO(getSysVar(ClockTick())) >= 1
+    assert unIO(getSysVar(OpenFileLimit())) > 2
+    start = unIO(epochTime)
+    assert unIO(usleep(10) `seqM` nanosleep(10) `seqM` sleep(1)) == 0
+    assert unIO(epochTime) - start >= 1
+
+
+def test_semaphores():
+    name = f"/coconut-{os.getpid()}"
+    sem = unIO(semOpen(name, OpenSemFlags(semCreate=True, semExclusive=True), 0o600, 1))
+    assert raised(
+        () => unIO(semOpen(name, OpenSemFlags(True, True), 0o600, 1))
+    ) `isinstance` FileExistsError
+    unIO(semThreadWait(sem))
+    assert not unIO(semTryWait(sem))
+    assert unIO(timeout(50_000, semWait(sem))) == nothing
+    poster = semOpen(name, OpenSemFlags(), 0o600, 0) `bind` semPost
+    assert child(poster `seqM` poster) == Exited(ExitSuccess())
+    if sys.platform.startswith("linux"):
+        assert unIO(semGetValue(sem)) == 2
+    assert unIO(semWaitInterruptible(sem)) and unIO(semTryWait(sem))
+    unIO(semUnlink(name))
+    assert raised(() => unIO(semUnlink(name))) `isinstance` FileNotFoundError
+
+
+def test_shared_memory():
+    name = f"/coconut-m-{os.getpid()}"
+    flags = ShmOpenFlags(shmReadWrite=True, shmCreate=True, shmExclusive=True)
+    fd = unIO(shmOpen(name, flags, 0o600))
+    unIO(setFdSize(fd, 4096))
+    memory = mmap.mmap(fd, 4096)
+
+    def write() -> None:
+        other = unIO(shmOpen(name, ShmOpenFlags(shmReadWrite=True), 0o600))
+        mmap.mmap(other, 4096)[:5] = b"hello"  # NOQA (it's shared)
+
+    assert child(IO(write)) == Exited(ExitSuccess())
+    assert memory[:5] == b"hello"
+    memory.close()
+    unIO(closeFd(fd) `seqM` shmUnlink(name))
+
+
+def test_dynamic_linker():
+    def absolute(lib: DL) -> IO = dlsym(lib, "abs").__fmap__(call$(?, -3))
+
+    assert unIO(withDL("", [RTLD_NOW()], absolute)) == 3
+    missing = raised(() => unIO(dlopen("libno-such.so", [RTLD_LAZY(), RTLD_LOCAL()])))
+    assert missing `isinstance` OSError and "libno-such" in unIO(dlerror)
+    assert raised(() => unIO(dlsym(Null(), "no_such_function"))) `isinstance` OSError
+    module = unIO(Module.moduleOpen("", [RTLD_LAZY()]))
+    strlen = unIO(Module.moduleSymbol(module, "strlen"))
+    assert strlen(ctypes.c_char_p(b"four")) == 4
+
+
+def test_handlers_only_in_the_main_thread():
+    from prelude.Control.Concurrent import forkIO
+    from prelude.Control.Exception import BlockedIndefinitelyOnMVar, try_
+    from prelude.Data.Either import fromLeft
+    installing = newEmptyMVar `bind` (done => forkIO(
+        try_(installHandler(sigUSR2, Ignore(), nothing), OSError) `bind` putMVar$(done)
+    ) `seqM` takeMVar(done))
+    error = fromLeft(None, unIO(installing))
+    assert error is not None and isIllegalOperation(error)

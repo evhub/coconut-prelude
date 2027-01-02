@@ -1,0 +1,91 @@
+"""
+System.Posix: what POSIX systems (Linux, macOS, and BSDs) offer, as in GHC's
+unix package: processes, signals, files, terminals, users, and more. This has
+all of the modules below it, except for System.Posix.DynamicLinker's Default,
+System.Posix.DynamicLinker.Module, and those for bytes. On Windows, everything
+can be imported, but what Windows doesn't have raises an IOError,
+"unsupported operation".
+"""
+
+import prelude.System.Posix.Types as _Types
+import prelude.System.Posix.Signals as _Signals
+import prelude.System.Posix.Directory as _Directory
+import prelude.System.Posix.Files as _Files
+import prelude.System.Posix.Unistd as _Unistd
+import prelude.System.Posix.IO as _IO
+import prelude.System.Posix.Env as _Env
+import prelude.System.Posix.Process as _Process
+import prelude.System.Posix.Temp as _Temp
+import prelude.System.Posix.Terminal as _Terminal
+import prelude.System.Posix.Time as _Time
+import prelude.System.Posix.User as _User
+import prelude.System.Posix.Resource as _Resource
+import prelude.System.Posix.Semaphore as _Semaphore
+import prelude.System.Posix.SharedMem as _SharedMem
+from prelude.System.Posix.Types import *  # NOQA (re-exported)
+from prelude.System.Posix.Signals import *  # NOQA (re-exported)
+from prelude.System.Posix.Directory import *  # NOQA (re-exported)
+from prelude.System.Posix.Files import *  # NOQA (re-exported)
+from prelude.System.Posix.Unistd import *  # NOQA (re-exported)
+from prelude.System.Posix.IO import *  # NOQA (re-exported)
+from prelude.System.Posix.Env import *  # NOQA (re-exported)
+from prelude.System.Posix.Process import *  # NOQA (re-exported)
+from prelude.System.Posix.Temp import *  # NOQA (re-exported)
+from prelude.System.Posix.Terminal import *  # NOQA (re-exported)
+from prelude.System.Posix.Time import *  # NOQA (re-exported)
+from prelude.System.Posix.User import *  # NOQA (re-exported)
+from prelude.System.Posix.Resource import *  # NOQA (re-exported)
+from prelude.System.Posix.Semaphore import *  # NOQA (re-exported)
+from prelude.System.Posix.SharedMem import *  # NOQA (re-exported)
+from prelude.System.Posix.DynamicLinker import (
+    DL,
+    DLHandle,
+    Next,
+    Null,
+    RTLD_GLOBAL,
+    RTLD_LAZY,
+    RTLD_LOCAL,
+    RTLD_NOW,
+    RTLDFlags,
+    dlclose,
+    dlerror,
+    dlopen,
+    dlsym,
+    undl,
+    withDL,
+    withDL_,
+)
+
+__all__ = [
+    "DL",
+    "DLHandle",
+    "Next",
+    "Null",
+    "RTLD_GLOBAL",
+    "RTLD_LAZY",
+    "RTLD_LOCAL",
+    "RTLD_NOW",
+    "RTLDFlags",
+    "dlclose",
+    "dlerror",
+    "dlopen",
+    "dlsym",
+    "undl",
+    "withDL",
+    "withDL_",
+]
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Signals.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Directory.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Files.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Unistd.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_IO.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Env.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Temp.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Terminal.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Time.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_User.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Resource.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Semaphore.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SharedMem.__all__)  # NOQA (re-exported; pyright reads this form)

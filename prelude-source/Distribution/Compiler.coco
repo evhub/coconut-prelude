@@ -1,0 +1,176 @@
+"""
+Distribution.Compiler: compilers of Haskell.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlphaNum, isDigit
+from prelude.Distribution.Parsec import ParsecParser, bind, munch1, parsec
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.Version import Version, nullVersion
+from prelude.Text.Parsec import char, option, unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import mappend, pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <>
+from prelude.base.show import show
+
+
+@deriving(Ord, Read)
+union CompilerFlavor:
+    """
+    data CompilerFlavor = GHC | GHCJS | NHC | YHC | Hugs | HBC | Helium | JHC
+        | LHC | UHC | Eta | MHS | OtherCompiler String
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data GHC
+    data GHCJS
+    data NHC
+    data YHC
+    data Hugs
+    data HBC
+    data Helium
+    data JHC
+    data LHC
+    data UHC
+    data Eta
+    data MHS
+    data OtherCompiler(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(OtherCompiler(name)) = text(name)
+            case(NHC()) = text("nhc98")
+            case(self) = text(show(self).lower())
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[CompilerFlavor] =
+            munch1(isAlphaNum) `bind` (
+                name => unexpected("all digits compiler name")
+                if all(map(isDigit, name))
+                else pure(classifyCompilerFlavor(name))
+            )
+
+
+#: knownCompilerFlavors :: [CompilerFlavor]
+knownCompilerFlavors: CompilerFlavor[] = [
+    GHC(),
+    GHCJS(),
+    NHC(),
+    YHC(),
+    Hugs(),
+    HBC(),
+    Helium(),
+    JHC(),
+    LHC(),
+    UHC(),
+    Eta(),
+    MHS(),
+]
+
+_FLAVORS = {prettyShow(flavor): flavor for flavor in knownCompilerFlavors}
+
+
+def classifyCompilerFlavor(name: str) -> CompilerFlavor =
+    """
+    classifyCompilerFlavor :: String -> CompilerFlavor
+    """
+    _FLAVORS.get(name.lower(), OtherCompiler(name))
+
+
+@deriving(Ord, Read)
+data PerCompilerFlavor[A](ghc: A, ghcjs: A):
+    """
+    data PerCompilerFlavor v = PerCompilerFlavor v v
+        deriving (Eq, Ord, Show, Read, Functor)
+    -- something for GHC, and for GHCJS
+    """
+
+    def __fmap__[B](self, func: A -> B) -> PerCompilerFlavor[B] =
+        PerCompilerFlavor(func(self.ghc), func(self.ghcjs))
+
+    def __mappend__[B](self, other: PerCompilerFlavor[B]) -> PerCompilerFlavor[A | B] =
+        T.cast(
+            T.Any,
+            PerCompilerFlavor(
+                mappend(self.ghc, other.ghc), mappend(self.ghcjs, other.ghcjs)
+            ),
+        )
+
+
+def perCompilerFlavorToList[A](
+    options: PerCompilerFlavor[A],
+) -> (CompilerFlavor; A)[] =
+    """
+    perCompilerFlavorToList :: PerCompilerFlavor v -> [(CompilerFlavor, v)]
+    """
+    [(GHC(), options.ghc), (GHCJS(), options.ghcjs)]
+
+
+@deriving(Ord, Read)
+data CompilerId(flavor: CompilerFlavor, version: Version):
+    """
+    data CompilerId = CompilerId CompilerFlavor Version
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = (
+        pretty(self.flavor)
+        if self.version == nullVersion
+        else pretty(self.flavor) <> text("-") <> pretty(self.version)
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[CompilerId] =
+        parsec(CompilerFlavor) `bind` (
+            flavor => option(nullVersion, char("-") *> parsec(Version)).__fmap__(
+                CompilerId$(flavor)
+            )
+        )
+
+
+data CompilerInfo(
+    compilerInfoId: CompilerId,
+    compilerInfoCompat: CompilerId[] = (),
+):
+    """
+    data CompilerInfo = CompilerInfo
+        {compilerInfoId :: CompilerId, compilerInfoCompat :: Maybe [CompilerId], ...}
+    -- a compiler, and others that it can stand in for
+    """
+
+    __record_syntax__ = True
+
+
+def unknownCompilerInfo(compiler: CompilerId) -> CompilerInfo =
+    """
+    unknownCompilerInfo :: CompilerId -> AbiTag -> CompilerInfo
+    """
+    CompilerInfo(compiler)
+
+
+__all__ = [
+    "classifyCompilerFlavor",
+    "CompilerFlavor",
+    "CompilerId",
+    "CompilerInfo",
+    "Eta",
+    "GHC",
+    "GHCJS",
+    "HBC",
+    "Helium",
+    "Hugs",
+    "JHC",
+    "knownCompilerFlavors",
+    "LHC",
+    "MHS",
+    "NHC",
+    "OtherCompiler",
+    "PerCompilerFlavor",
+    "perCompilerFlavorToList",
+    "UHC",
+    "unknownCompilerInfo",
+    "YHC",
+]

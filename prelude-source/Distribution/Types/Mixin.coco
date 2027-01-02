@@ -1,0 +1,96 @@
+"""
+Distribution.Types.Mixin: a package whose modules are used under other names.
+"""
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecV3_4
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    parsec,
+)
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.Dependency import _canonical
+from prelude.Distribution.Types.IncludeRenaming import IncludeRenaming
+from prelude.Distribution.Types.LibraryName import (
+    LSubLibName,
+    LibraryName,
+    defaultLibName,
+    prettyLibraryNames,
+)
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Text.Parsec import char, option, spaces, unexpected
+from prelude.Text.PrettyPrint import Doc, operator <+>
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*
+from prelude.base.types import Unit
+
+
+@deriving(Ord, Read)
+data Mixin(
+    mixinPackageName: PackageName,
+    mixinLibraryName: LibraryName,
+    mixinIncludeRenaming: IncludeRenaming,
+):
+    """
+    data Mixin = Mixin {mixinPackageName :: PackageName,
+        mixinLibraryName :: LibraryName, mixinIncludeRenaming :: IncludeRenaming}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc =
+        prettyLibraryNames(self.mixinPackageName, [self.mixinLibraryName]) <+> pretty(
+            self.mixinIncludeRenaming
+        )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[Mixin] =
+        parsec(PackageName) `bind` (
+            package => (option(defaultLibName, _library) <* spaces) `bind` (
+                library => parsec(IncludeRenaming).__fmap__(mkMixin$(package, library))
+            )
+        )
+
+
+_guard: ParsecParser[Unit] = askCabalSpecVersion `bind` (
+    csv => pure(())
+    if csv >= CabalSpecV3_4()
+    else unexpected(
+        "Sublibrary mixin syntax used. "
+        + "To use this syntax the package needs to specify at least 'cabal-version: 3.4'."
+    )
+)
+
+_library: ParsecParser[LibraryName] = (
+    char(":") *> _guard *> parsec(UnqualComponentName).__fmap__(LSubLibName)
+)
+
+
+def mkMixin(
+    package: PackageName,
+    library: LibraryName,
+    renaming: IncludeRenaming,
+) -> Mixin =
+    """
+    mkMixin :: PackageName -> LibraryName -> IncludeRenaming -> Mixin
+    -- a library with the package's name is its main one
+    """
+    Mixin(package, _canonical(package, library), renaming)
+
+
+def normaliseMixin(mixin: Mixin) -> Mixin =
+    """
+    normaliseMixin :: Mixin -> Mixin
+    """
+    mkMixin(*mixin)
+
+
+__all__ = [
+    "Mixin",
+    "mkMixin",
+    "normaliseMixin",
+]

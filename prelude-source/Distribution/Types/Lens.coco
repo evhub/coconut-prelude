@@ -1,0 +1,443 @@
+"""
+Distribution.Types.Lens: lenses onto the fields of everything in a package's
+description. Import it qualified; those of BuildInfo work on any component.
+
+    from prelude.Control.Lens import over, view
+    from prelude.Distribution.Types import Lens as L
+    from prelude.Distribution.Types.Executable import Executable
+
+    view(L.cppOptions, over(L.cppOptions, (. + ["-DFAST"]), Executable()))  # ["-DFAST"]
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import Lens, field, lens
+from prelude.Control.Lens.Traversal import Traversal, traversal, traversed, traverseOf
+from prelude.Control.Lens.Tuple import _2
+from prelude.Distribution.Types.Benchmark import Benchmark
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.Component import (
+    CBench,
+    CExe,
+    CFLib,
+    CLib,
+    CTest,
+    componentBuildInfo,
+)
+from prelude.Distribution.Types.ConfVar import Arch_, Impl, OS_, PackageFlag_
+from prelude.Distribution.Types.Executable import Executable
+from prelude.Distribution.Types.ForeignLib import ForeignLib
+from prelude.Distribution.Types.Library import Library
+from prelude.Distribution.Types.PackageDescription import PackageDescription
+from prelude.Distribution.Types.TestSuite import TestSuite
+from prelude.base.classes import pure
+from prelude.base.foldable import traverse
+
+#: where each kind of component has its BuildInfo
+_INFO: T.Dict[T.Any, str] = {
+    Library: "libBuildInfo",
+    ForeignLib: "foreignLibBuildInfo",
+    Executable: "buildInfo",
+    TestSuite: "testBuildInfo",
+    Benchmark: "benchmarkBuildInfo",
+}
+
+
+def _info_field(x: T.Any) -> T.Any =
+    # other types say it themselves
+    _INFO.get(type(x)) ?? getattr(type(x), "__infoField__", None)
+
+
+case def _get_info:
+    type(x: T.Any) -> BuildInfo
+    case(x `isinstance` BuildInfo) = x
+    case(x if _info_field(x) is not None) = getattr(x, _info_field(x))
+    case(component) = componentBuildInfo(component)
+
+
+case def _set_info:
+    type(x: T.Any, info: BuildInfo) -> T.Any
+    case(_ `isinstance` BuildInfo, info) = info
+    case(x `isinstance` (CLib, CFLib, CExe, CTest, CBench), info) = (
+        type(x)(_set_info(tuple(x)[0], info))
+    )
+    case(x, info) = x._replace(**{_info_field(x): info})
+
+
+#: class HasBuildInfo a where buildInfo :: Lens' a BuildInfo
+buildInfo: Lens = lens(_get_info, _set_info)
+
+
+def _each(parts: (str; Traversal)[]) -> Traversal =
+    # everything that the optics find in each of the fields
+    traversal(
+        (func, x) => traverse(
+            (def ((name, optic)) => traverseOf(optic, func, getattr(x, name))), parts
+        )
+        |> fmap$(new => x._replace(**{name: y for (name, _optic), y in zip(parts, new)}))
+    )
+
+
+_IN_DESCRIPTION: Traversal = _each(
+    [
+        (name, traversed .. buildInfo)
+        for name in [
+            "library",
+            "subLibraries",
+            "executables",
+            "foreignLibs",
+            "testSuites",
+            "benchmarks",
+        ]
+    ]
+)
+
+
+def _in_trees(optic: Traversal) -> (str; Traversal)[] =
+    [
+        ("condLibrary", traversed .. optic),
+        *(
+            (name, traversed .. _2 .. optic)
+            for name in [
+                "condSubLibraries",
+                "condForeignLibs",
+                "condExecutables",
+                "condTestSuites",
+                "condBenchmarks",
+            ]
+        ),
+    ]
+
+
+_IN_GENERIC: Traversal = _each(
+    [("packageDescription", _IN_DESCRIPTION), *_in_trees(traversed .. buildInfo)]
+)
+
+#: class HasBuildInfos a where traverseBuildInfos :: Traversal' a BuildInfo
+#: -- of a description, with conditions or without
+traverseBuildInfos: Traversal = traversal(
+    (func, x) => traverseOf(
+        _IN_DESCRIPTION if x `isinstance` PackageDescription else _IN_GENERIC, func, x
+    )
+)
+
+#: allCondTrees :: Traversal' GenericPackageDescription (CondTree ConfVar a)
+allCondTrees: Traversal = _each(_in_trees(x => x))
+
+
+def _variant(constructor: T.Any, value: T.Any -> T.Any) -> Traversal =
+    traversal(
+        (func, x) => func(value(x)) |> fmap$(constructor)
+        if x `isinstance` constructor
+        else pure(x)
+    )
+
+
+#: _OS :: Traversal' ConfVar OS
+_OS: Traversal = _variant(OS_, .system)
+
+#: _Arch :: Traversal' ConfVar Arch
+_Arch: Traversal = _variant(Arch_, .arch)
+
+#: _PackageFlag :: Traversal' ConfVar FlagName
+_PackageFlag: Traversal = _variant(PackageFlag_, .flag)
+
+#: _Impl :: Traversal' ConfVar (CompilerFlavor, VersionRange)
+_Impl: Traversal = traversal(
+    (func, x) => func(tuple(x)) |> fmap$(new => Impl(*new))
+    if x `isinstance` Impl
+    else pure(x)
+)
+
+#: allLibraries :: Traversal' PackageDescription Library
+allLibraries: Traversal = _each([("library", traversed), ("subLibraries", traversed)])
+
+# the fields of a BuildInfo:
+buildable: Lens = buildInfo .. field("buildable")
+buildTools: Lens = buildInfo .. field("buildTools")
+buildToolDepends: Lens = buildInfo .. field("buildToolDepends")
+cppOptions: Lens = buildInfo .. field("cppOptions")
+asmOptions: Lens = buildInfo .. field("asmOptions")
+cmmOptions: Lens = buildInfo .. field("cmmOptions")
+ccOptions: Lens = buildInfo .. field("ccOptions")
+cxxOptions: Lens = buildInfo .. field("cxxOptions")
+jsppOptions: Lens = buildInfo .. field("jsppOptions")
+ldOptions: Lens = buildInfo .. field("ldOptions")
+hsc2hsOptions: Lens = buildInfo .. field("hsc2hsOptions")
+pkgconfigDepends: Lens = buildInfo .. field("pkgconfigDepends")
+frameworks: Lens = buildInfo .. field("frameworks")
+extraFrameworkDirs: Lens = buildInfo .. field("extraFrameworkDirs")
+asmSources: Lens = buildInfo .. field("asmSources")
+cmmSources: Lens = buildInfo .. field("cmmSources")
+cSources: Lens = buildInfo .. field("cSources")
+cxxSources: Lens = buildInfo .. field("cxxSources")
+jsSources: Lens = buildInfo .. field("jsSources")
+hsSourceDirs: Lens = buildInfo .. field("hsSourceDirs")
+otherModules: Lens = buildInfo .. field("otherModules")
+virtualModules: Lens = buildInfo .. field("virtualModules")
+autogenModules: Lens = buildInfo .. field("autogenModules")
+defaultLanguage: Lens = buildInfo .. field("defaultLanguage")
+otherLanguages: Lens = buildInfo .. field("otherLanguages")
+defaultExtensions: Lens = buildInfo .. field("defaultExtensions")
+otherExtensions: Lens = buildInfo .. field("otherExtensions")
+oldExtensions: Lens = buildInfo .. field("oldExtensions")
+extraLibs: Lens = buildInfo .. field("extraLibs")
+extraLibsStatic: Lens = buildInfo .. field("extraLibsStatic")
+extraGHCiLibs: Lens = buildInfo .. field("extraGHCiLibs")
+extraBundledLibs: Lens = buildInfo .. field("extraBundledLibs")
+extraLibFlavours: Lens = buildInfo .. field("extraLibFlavours")
+extraDynLibFlavours: Lens = buildInfo .. field("extraDynLibFlavours")
+extraLibDirs: Lens = buildInfo .. field("extraLibDirs")
+extraLibDirsStatic: Lens = buildInfo .. field("extraLibDirsStatic")
+includeDirs: Lens = buildInfo .. field("includeDirs")
+includes: Lens = buildInfo .. field("includes")
+autogenIncludes: Lens = buildInfo .. field("autogenIncludes")
+installIncludes: Lens = buildInfo .. field("installIncludes")
+options: Lens = buildInfo .. field("options")
+profOptions: Lens = buildInfo .. field("profOptions")
+sharedOptions: Lens = buildInfo .. field("sharedOptions")
+profSharedOptions: Lens = buildInfo .. field("profSharedOptions")
+staticOptions: Lens = buildInfo .. field("staticOptions")
+customFieldsBI: Lens = buildInfo .. field("customFieldsBI")
+targetBuildDepends: Lens = buildInfo .. field("targetBuildDepends")
+mixins: Lens = buildInfo .. field("mixins")
+
+# of a package's description:
+specVersion: Lens = field("specVersion")
+package: Lens = field("package")
+licenseRaw: Lens = field("licenseRaw")
+licenseFiles: Lens = field("licenseFiles")
+copyright: Lens = field("copyright")
+maintainer: Lens = field("maintainer")
+author: Lens = field("author")
+stability: Lens = field("stability")
+testedWith: Lens = field("testedWith")
+homepage: Lens = field("homepage")
+pkgUrl: Lens = field("pkgUrl")
+bugReports: Lens = field("bugReports")
+sourceRepos: Lens = field("sourceRepos")
+synopsis: Lens = field("synopsis")
+description: Lens = field("description")
+category: Lens = field("category")
+customFieldsPD: Lens = field("customFieldsPD")
+buildTypeRaw: Lens = field("buildTypeRaw")
+setupBuildInfo: Lens = field("setupBuildInfo")
+library: Lens = field("library")
+subLibraries: Lens = field("subLibraries")
+executables: Lens = field("executables")
+foreignLibs: Lens = field("foreignLibs")
+testSuites: Lens = field("testSuites")
+benchmarks: Lens = field("benchmarks")
+dataFiles: Lens = field("dataFiles")
+dataDir: Lens = field("dataDir")
+extraSrcFiles: Lens = field("extraSrcFiles")
+extraTmpFiles: Lens = field("extraTmpFiles")
+extraDocFiles: Lens = field("extraDocFiles")
+extraFiles: Lens = field("extraFiles")
+
+# of a description with its conditions:
+packageDescription: Lens = field("packageDescription")
+gpdScannedVersion: Lens = field("gpdScannedVersion")
+genPackageFlags: Lens = field("genPackageFlags")
+condLibrary: Lens = field("condLibrary")
+condSubLibraries: Lens = field("condSubLibraries")
+condForeignLibs: Lens = field("condForeignLibs")
+condExecutables: Lens = field("condExecutables")
+condTestSuites: Lens = field("condTestSuites")
+condBenchmarks: Lens = field("condBenchmarks")
+
+# of a flag:
+flagName: Lens = field("flagName")
+flagDescription: Lens = field("flagDescription")
+flagDefault: Lens = field("flagDefault")
+flagManual: Lens = field("flagManual")
+
+# of a package with its version:
+pkgName: Lens = field("pkgName")
+pkgVersion: Lens = field("pkgVersion")
+
+# of a library:
+libName: Lens = field("libName")
+exposedModules: Lens = field("exposedModules")
+reexportedModules: Lens = field("reexportedModules")
+signatures: Lens = field("signatures")
+libExposed: Lens = field("libExposed")
+libVisibility: Lens = field("libVisibility")
+libBuildInfo: Lens = field("libBuildInfo")
+
+# of an executable:
+exeName: Lens = field("exeName")
+modulePath: Lens = field("modulePath")
+exeScope: Lens = field("exeScope")
+
+# of a foreign library:
+foreignLibName: Lens = field("foreignLibName")
+foreignLibType: Lens = field("foreignLibType")
+foreignLibOptions: Lens = field("foreignLibOptions")
+foreignLibBuildInfo: Lens = field("foreignLibBuildInfo")
+foreignLibVersionInfo: Lens = field("foreignLibVersionInfo")
+foreignLibVersionLinux: Lens = field("foreignLibVersionLinux")
+foreignLibModDefFile: Lens = field("foreignLibModDefFile")
+
+# of a test suite:
+testName: Lens = field("testName")
+testInterface: Lens = field("testInterface")
+testBuildInfo: Lens = field("testBuildInfo")
+testCodeGenerators: Lens = field("testCodeGenerators")
+
+# of a benchmark:
+benchmarkName: Lens = field("benchmarkName")
+benchmarkInterface: Lens = field("benchmarkInterface")
+benchmarkBuildInfo: Lens = field("benchmarkBuildInfo")
+
+# of a repository:
+repoKind: Lens = field("repoKind")
+repoType: Lens = field("repoType")
+repoLocation: Lens = field("repoLocation")
+repoModule: Lens = field("repoModule")
+repoBranch: Lens = field("repoBranch")
+repoTag: Lens = field("repoTag")
+repoSubdir: Lens = field("repoSubdir")
+
+# of what a Setup.hs needs:
+setupDepends: Lens = field("setupDepends")
+defaultSetupDepends: Lens = field("defaultSetupDepends")
+
+
+__all__ = [
+    "_OS",
+    "_Arch",
+    "_PackageFlag",
+    "_Impl",
+    "allCondTrees",
+    "allLibraries",
+    "asmOptions",
+    "asmSources",
+    "author",
+    "autogenIncludes",
+    "autogenModules",
+    "benchmarkBuildInfo",
+    "benchmarkInterface",
+    "benchmarkName",
+    "benchmarks",
+    "bugReports",
+    "buildable",
+    "buildInfo",
+    "buildToolDepends",
+    "buildTools",
+    "buildTypeRaw",
+    "category",
+    "ccOptions",
+    "cmmOptions",
+    "cmmSources",
+    "condBenchmarks",
+    "condExecutables",
+    "condForeignLibs",
+    "condLibrary",
+    "condSubLibraries",
+    "condTestSuites",
+    "copyright",
+    "cppOptions",
+    "cSources",
+    "customFieldsBI",
+    "customFieldsPD",
+    "cxxOptions",
+    "cxxSources",
+    "dataDir",
+    "dataFiles",
+    "defaultExtensions",
+    "defaultLanguage",
+    "defaultSetupDepends",
+    "description",
+    "executables",
+    "exeName",
+    "exeScope",
+    "exposedModules",
+    "extraBundledLibs",
+    "extraDocFiles",
+    "extraDynLibFlavours",
+    "extraFiles",
+    "extraFrameworkDirs",
+    "extraGHCiLibs",
+    "extraLibDirs",
+    "extraLibDirsStatic",
+    "extraLibFlavours",
+    "extraLibs",
+    "extraLibsStatic",
+    "extraSrcFiles",
+    "extraTmpFiles",
+    "flagDefault",
+    "flagDescription",
+    "flagManual",
+    "flagName",
+    "foreignLibBuildInfo",
+    "foreignLibModDefFile",
+    "foreignLibName",
+    "foreignLibOptions",
+    "foreignLibs",
+    "foreignLibType",
+    "foreignLibVersionInfo",
+    "foreignLibVersionLinux",
+    "frameworks",
+    "genPackageFlags",
+    "gpdScannedVersion",
+    "homepage",
+    "hsc2hsOptions",
+    "hsSourceDirs",
+    "includeDirs",
+    "includes",
+    "installIncludes",
+    "jsppOptions",
+    "jsSources",
+    "ldOptions",
+    "libBuildInfo",
+    "libExposed",
+    "libName",
+    "library",
+    "libVisibility",
+    "licenseFiles",
+    "licenseRaw",
+    "maintainer",
+    "mixins",
+    "modulePath",
+    "oldExtensions",
+    "options",
+    "otherExtensions",
+    "otherLanguages",
+    "otherModules",
+    "package",
+    "packageDescription",
+    "pkgconfigDepends",
+    "pkgName",
+    "pkgUrl",
+    "pkgVersion",
+    "profOptions",
+    "profSharedOptions",
+    "reexportedModules",
+    "repoBranch",
+    "repoKind",
+    "repoLocation",
+    "repoModule",
+    "repoSubdir",
+    "repoTag",
+    "repoType",
+    "setupBuildInfo",
+    "setupDepends",
+    "sharedOptions",
+    "signatures",
+    "sourceRepos",
+    "specVersion",
+    "stability",
+    "staticOptions",
+    "subLibraries",
+    "synopsis",
+    "targetBuildDepends",
+    "testBuildInfo",
+    "testCodeGenerators",
+    "testedWith",
+    "testInterface",
+    "testName",
+    "testSuites",
+    "traverseBuildInfos",
+    "virtualModules",
+]

@@ -1,0 +1,60 @@
+"""
+Distribution.Types.ModuleReexport: another package's module that a library
+offers too, maybe under another name.
+"""
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Parsec import ParsecParser, bind, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Text.Parsec import char, option, optionMaybe, spaces, string
+from prelude.Text.Parsec import try_ as attempt
+from prelude.Text.PrettyPrint import Doc, operator <+>, empty, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*, operator <>
+from prelude.base.types import Maybe, maybe
+
+
+@deriving(Ord, Read)
+data ModuleReexport(
+    moduleReexportOriginalPackage: Maybe[PackageName],
+    moduleReexportOriginalName: ModuleName,
+    moduleReexportName: ModuleName,
+):
+    """
+    data ModuleReexport = ModuleReexport
+        {moduleReexportOriginalPackage :: Maybe PackageName,
+         moduleReexportOriginalName, moduleReexportName :: ModuleName}
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc = (
+        maybe(
+            empty,
+            package => pretty(package) <> text(":"),
+            self.moduleReexportOriginalPackage,
+        )
+        <> pretty(self.moduleReexportOriginalName)
+    ) <+> (
+        empty
+        if self.moduleReexportName == self.moduleReexportOriginalName
+        else text("as") <+> pretty(self.moduleReexportName)
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[ModuleReexport] =
+        optionMaybe(attempt(parsec(PackageName) <* char(":"))) `bind` (
+            package => parsec(ModuleName) `bind` (
+                original => option(
+                    original,
+                    attempt(spaces *> string("as") *> spaces *> parsec(ModuleName)),
+                ).__fmap__(ModuleReexport$(package, original))
+            )
+        )
+
+
+__all__ = [
+    "ModuleReexport",
+]

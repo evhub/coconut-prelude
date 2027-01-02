@@ -1,0 +1,467 @@
+"""
+Distribution.FieldGrammar.Parsec: reads what a grammar describes from fields.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV3_0,
+    CabalSpecVersion,
+    showCabalSpecVersion,
+)
+from prelude.Distribution.FieldGrammar.Class import (
+    FieldGrammar,
+    _Available,
+    _Boolean,
+    _Constant,
+    _Deprecated,
+    _FreeText,
+    _FreeTextDef,
+    _Hidden,
+    _Joined,
+    _Known,
+    _Mapped,
+    _Monoidal,
+    _Optional,
+    _OptionalDef,
+    _Prefixed,
+    _Record,
+    _Removed,
+    _Unique,
+    _names,
+)
+from prelude.Distribution.Fields.Field import AnyField, FieldLine, Name, SectionArg
+from prelude.Distribution.Fields.ParseResult import (
+    ParseResult,
+    _traverse,
+    parseFailure,
+    parseFatalFailure,
+    parseWarning,
+    parseWarnings,
+)
+from prelude.Distribution.Parsec import ParsecParser, _Context, parsec
+from prelude.Distribution.Parsec.Position import Position, showPos, zeroPos
+from prelude.Distribution.Parsec.Warning import (
+    PWTDeprecatedField,
+    PWTMultipleSingularField,
+    PWTUnknownField,
+    PWarnType,
+)
+from prelude.Text.Parsec import (
+    eof,
+    errorPos,
+    getState,
+    errorMessages,
+    runParser,
+    showErrorMessages,
+    sourceColumn,
+    sourceLine,
+    spaces,
+)
+from prelude.base.classes import mappend
+from prelude.base.operators import operator *>, operator <*
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, error, nothing
+
+
+data NamelessField[A](ann: A, lines: FieldLine[A][]):
+    """
+    data NamelessField ann = MkNamelessField !ann [FieldLine ann]
+        deriving (Eq, Show, Functor)
+    """
+
+
+def namelessFieldAnn[A](field: NamelessField[A]) -> A =
+    """
+    namelessFieldAnn :: NamelessField ann -> ann
+    """
+    field.ann
+
+
+#: type Fields ann = Map FieldName [NamelessField ann]
+type Fields[A] = T.Mapping[str, NamelessField[A][]]
+
+
+data MkSection[A](name: Name[A], args: SectionArg[A][], fields: AnyField[A][]):
+    """
+    data Section ann = MkSection !(Name ann) [SectionArg ann] [Field ann]
+        deriving (Eq, Show, Functor)
+    """
+
+
+def parseFieldGrammar[A](
+    version: CabalSpecVersion,
+    fields: Fields[Position],
+    grammar: FieldGrammar[A],
+) -> ParseResult[A] =
+    """
+    parseFieldGrammar :: CabalSpecVersion -> Fields Position
+        -> ParsecFieldGrammar s a -> ParseResult src a
+    -- warns about fields that it doesn't know
+    """
+    parseFieldGrammarCheckingStanzas(version, fields, grammar, frozenset())
+
+
+def parseFieldGrammarCheckingStanzas[A](
+    version: CabalSpecVersion,
+    fields: Fields[Position],
+    grammar: FieldGrammar[A],
+    sections: frozenset[str],
+) -> ParseResult[A]:
+    """
+    parseFieldGrammarCheckingStanzas :: CabalSpecVersion -> Fields Position
+        -> ParsecFieldGrammar s a -> Set ByteString -> ParseResult src a
+    -- a field with the name of one of these sections is an error
+    """
+    names, prefixes = _names(grammar)
+    known = frozenset(names)
+    return _traverse(
+        (def ((name, pos)) => (
+            parseFailure(
+                pos,
+                f"'{name}' is a stanza, not a field. "
+                + "Remove the trailing ':' to parse a stanza.",
+            )
+            if name in sections
+            else parseWarning(pos, PWTUnknownField(), f"Unknown field: {show(name)}")
+        )),
+        _places({
+            name: found
+            for name, found in fields.items()
+            if name not in known and not name.startswith(tuple(prefixes))
+        }),
+    ).__bind__(_ => _parse(version, fields, grammar))
+
+
+def _places(fields: Fields[Position]) -> (str; Position)[] =
+    [(name, field.ann) for name, found in sorted(fields.items()) for field in found]
+
+
+def _warn_all(
+    fields: Fields[Position],
+    names: str[],
+    kind: PWarnType,
+    message: str -> str,
+) -> ParseResult[T.Any] =
+    _traverse(
+        (def ((name, pos)) => parseWarning(
+            pos, kind, f"The field {show(name)} {message(name)}"
+        )),
+        _places(_only(fields, names)),
+    )
+
+
+def _only(fields: Fields[Position], names: str[]) -> Fields[Position] =
+    {name: fields[name] for name in names if name in fields}
+
+
+def _last(
+    fields: Fields[Position],
+    name: str,
+    missing: ParseResult[T.Any],
+    parse_one: NamelessField[Position] -> ParseResult[T.Any],
+) -> ParseResult[T.Any]:
+    """
+    The last of the fields with a name, which should only be there once.
+    """
+    found = fields.get(name, ())
+    if not found:
+        return missing
+    if len(found) == 1:
+        return parse_one(found[0])
+    places = ", ".join(showPos(field.ann) for field in found)
+    return parseWarning(
+        found[0].ann,
+        PWTMultipleSingularField(),
+        f"The field {show(name)} is specified more than once at positions {places}",
+    ).__bind__(_ => _traverse(parse_one, found[1:])).__fmap__(.[-1])
+
+
+def _read(
+    version: CabalSpecVersion,
+    parser: ParsecParser[T.Any],
+    field: NamelessField[Position],
+) -> ParseResult[T.Any] = runFieldParser(field.ann, parser, version, field.lines)
+
+
+def _read_if_any(
+    version: CabalSpecVersion,
+    parser: ParsecParser[T.Any],
+    empty: T.Any,
+    found: T.Any -> T.Any,
+    field: NamelessField[Position],
+) -> ParseResult[T.Any] =
+    (
+        _read(version, parser, field).__fmap__(found)
+        if field.lines
+        else ParseResult(Just(empty))
+    )
+
+
+case def _free_text:
+    type(version: CabalSpecVersion, whole: bool, field: NamelessField[Position]) -> str
+    case(_, _, field if not field.lines) = ""
+    case(_, whole, field if whole and len(field.lines) == 1) = field.lines[0].line
+    case(version, _, field if version >= freeTextIgnoreDotlineVers) = (
+        _free_text_3(field.ann, field.lines)
+    )
+    case(_, _, field) = _free_text_1([line.line for line in field.lines])
+
+
+case def _free_text_1:
+    """
+    Text before 3.0, where a line with only a dot is an empty one.
+    """
+
+    type(lines: str[]) -> str
+
+    case([==(".")]) = "."
+    case(lines) = "\n".join(
+        "" if line == "." else line for line in map(.strip(), lines)
+    )
+
+
+def _free_text_3(pos: Position, lines: FieldLine[Position][]) -> str:
+    """
+    Text since 3.0, whose lines are as far from each other, and as far to the
+    right, as they are in the file.
+    """
+    first = lines[0]
+    if len(lines) == 1:
+        return first.line
+    on_first = pos.row == first.ann.row
+    left = min(
+        line.ann.column for line in (lines if not on_first else [*lines[1:], first])
+    )
+    return "".join([
+        "" if on_first else " " * (first.ann.column - left),
+        first.line,
+        *(
+            "\n" * (line.ann.row - before.ann.row)
+            + " " * (line.ann.column - left)
+            + line.line
+            for before, line in zip(lines, lines[1:])
+        ),
+    ])
+
+
+case def _parse:
+    type(
+        version: CabalSpecVersion,
+        fields: Fields[Position],
+        grammar: FieldGrammar[T.Any],
+    ) -> ParseResult[T.Any]
+    case(version, fields, _Record(build, known, parts)) = (
+        _traverse(
+            (def (part) => _parse(version, fields, part)),
+            [*(part for _name, part in parts), *known],
+        ).__fmap__(
+            values => build(**{name: value for (name, _), value in zip(parts, values)})
+        )
+    )
+    case(version, fields, _Monoidal(name, codec)) = (
+        _traverse(_read$(version, codec.parser), fields.get(name, ())).__fmap__(
+            values => reduce(mappend, values, codec.empty)
+        )
+    )
+    case(version, fields, _Unique(name, codec)) = _last(
+        fields,
+        name,
+        parseFatalFailure(zeroPos, f"{show(name)} field missing"),
+        _read$(version, codec.parser),
+    )
+    case(version, fields, _Boolean(name, default)) = (
+        _last(fields, name, ParseResult(Just(default)), _read$(version, parsec(bool)))
+    )
+    case(version, fields, _Optional(name, codec)) = _last(
+        fields,
+        name,
+        ParseResult(Just(nothing)),
+        _read_if_any$(version, codec.parser, nothing, Just),
+    )
+    case(version, fields, _OptionalDef(name, codec, default)) = _last(
+        fields,
+        name,
+        ParseResult(Just(default)),
+        _read_if_any$(version, codec.parser, default, ident),
+    )
+    case(version, fields, _FreeText(name)) = _last(
+        fields,
+        name,
+        ParseResult(Just(nothing)),
+        field => ParseResult(
+            Just(Just(_free_text(version, False, field)) if field.lines else nothing)
+        ),
+    )
+    case(version, fields, _FreeTextDef(name, whole)) = _last(
+        fields,
+        name,
+        ParseResult(Just("")),
+        field => ParseResult(Just(_free_text(version, whole, field))),
+    )
+    case(_, fields, _Prefixed(prefix)) = ParseResult(Just([
+        (name, text)
+        for _, name, text in sorted(
+            (
+                (field.ann, name, "\n".join(line.line for line in field.lines).strip())
+                for name, found in sorted(fields.items())
+                if name.startswith(prefix)
+                for field in found
+            ),
+            key=.[0],
+        )
+    ]))
+    case(_, _, _Known(_)) = ParseResult(Just(()))
+    case(_, _, _Constant(value)) = ParseResult(Just(value))
+    case(version, fields, _Joined(grammar, others)) = (
+        _traverse((def (part) => _parse(version, fields, part)), [grammar, *others])
+        .__fmap__(reduce$(mappend))
+    )
+    case(version, fields, _Hidden(grammar)) = _parse(version, fields, grammar)
+    case(version, fields, _Mapped(func, grammar)) = (
+        _parse(version, fields, grammar).__fmap__(func)
+    )
+    case(
+        version,
+        fields,
+        _Available(since, default, ignored, grammar),
+        if version < since
+    ) = (
+        _warn_all(
+            fields,
+            _names(grammar)[0],
+            PWTUnknownField(),
+            _ => "is available only since the Cabal specification version "
+            + f"{showCabalSpecVersion(since)}."
+            + (" This field will be ignored." if ignored else ""),
+        ).__bind__(
+            _ => ParseResult(Just(default))
+            if ignored
+            else _parse(version, fields, grammar)
+        )
+    )
+    case(version, fields, _Deprecated(since, message, grammar) if version >= since) = (
+        _warn_all(
+            fields,
+            _names(grammar)[0],
+            PWTDeprecatedField(),
+            _ => "is deprecated in the Cabal specification version "
+            + f"{showCabalSpecVersion(since)}. {message}",
+        ).__bind__(_ => _parse(version, fields, grammar))
+    )
+    case(version, fields, _Removed(since, message, grammar) if version >= since) = (
+        _removed(
+            _places(_only(fields, _names(grammar)[0])),
+            f"is removed in the Cabal specification version {showCabalSpecVersion(since)}."
+            + (f" {message}" if message else ""),
+        ).__bind__(_ => _parse(version, {}, grammar))
+    )
+    case(version, fields, grammar) = (
+        _parse(version, fields, T.cast(T.Any, grammar).grammar)
+    )
+
+
+case def _removed:
+    type(places: (str; Position)[], message: str) -> ParseResult[T.Any]
+    case(places, _ if not places) = ParseResult(Just(()))
+    case(places, message) = (
+        _traverse(
+            (
+                def ((name, pos)) => parseFailure(
+                    pos, f"The field {show(name)} {message}"
+                )
+            ),
+            places[1:],
+        ).__bind__(
+            _ => parseFatalFailure(
+                places[0][1], f"The field {show(places[0][0])} {message}"
+            )
+        )
+    )
+
+
+def _mapped(places: Position[], pos: Position) -> Position =
+    """
+    Where something in the text of some lines is, by where the lines are.
+    """
+    (
+        Position(line.row, line.column + pos.column - 1) if places else zeroPos
+    ) where:
+        line = places[min(max(pos.row, 1), len(places)) - 1] if places else zeroPos
+
+
+def runFieldParser_[A](
+    places: Position[],
+    parser: ParsecParser[A],
+    version: CabalSpecVersion,
+    source: str,
+) -> ParseResult[A]:
+    """
+    runFieldParser' :: [Position] -> ParsecParser a -> CabalSpecVersion
+        -> FieldLineStream -> ParseResult src a
+    -- places are where the lines are
+    """
+    found: T.Any = runParser(
+        (spaces *> parser <* spaces <* eof).__bind__(
+            x => getState.__fmap__(state => (x, state.warnings))
+        ),
+        _Context(version, []),
+        "<field>",
+        source,
+    )
+    match found:
+        case Right((value, warnings)):
+            return parseWarnings([
+                w._replace(pwarningPosition=_mapped(places, w.pwarningPosition))
+                for w in warnings
+            ]).__fmap__(_ => value)
+        case Left(err):
+            pos = errorPos(err)
+            return parseFatalFailure(
+                _mapped(places, Position(sourceLine(pos), sourceColumn(pos))),
+                showErrorMessages(errorMessages(err)) + "\n",
+            )
+        case _:
+            return error("runFieldParser_: impossible")
+
+
+def runFieldParser[A](
+    pos: Position,
+    parser: ParsecParser[A],
+    version: CabalSpecVersion,
+    lines: FieldLine[Position][],
+) -> ParseResult[A] =
+    """
+    runFieldParser :: Position -> ParsecParser a -> CabalSpecVersion
+        -> [FieldLine Position] -> ParseResult src a
+    -- pos is for errors in a field without any lines
+    """
+    runFieldParser_(
+        [*(line.ann for line in lines), pos], parser, version, fieldLinesToStream(lines)
+    )
+
+
+def fieldLinesToStream(lines: FieldLine[T.Any][]) -> str =
+    """
+    fieldLinesToStream :: [FieldLine ann] -> FieldLineStream
+    """
+    "\n".join(line.line for line in lines)
+
+
+#: freeTextIgnoreDotlineVers :: CabalSpecVersion
+#: -- the first version where a dot in some text is only a dot
+freeTextIgnoreDotlineVers: CabalSpecVersion = CabalSpecV3_0()
+
+
+__all__ = [
+    "fieldLinesToStream",
+    "Fields",
+    "freeTextIgnoreDotlineVers",
+    "MkSection",
+    "NamelessField",
+    "namelessFieldAnn",
+    "parseFieldGrammar",
+    "parseFieldGrammarCheckingStanzas",
+    "runFieldParser",
+    "runFieldParser_",
+]

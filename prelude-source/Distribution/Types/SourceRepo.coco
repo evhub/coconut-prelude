@@ -1,0 +1,189 @@
+"""
+Distribution.Types.SourceRepo: where a package's source is kept.
+"""
+
+import typing as T
+
+from prelude.Distribution.Parsec import ParsecParser, bind
+from prelude.Distribution.Pretty import pretty
+from prelude.Text.Parsec import _matching, unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.show import show
+from prelude.base.types import Maybe, nothing
+
+_identifier: ParsecParser[str] = _matching(r"[\w-]+")
+
+
+@deriving(Ord, Read)
+union RepoKind:
+    """
+    data RepoKind = RepoHead | RepoThis | RepoKindUnknown String
+        deriving (Eq, Ord, Show, Read)
+    -- the newest source, or that of this version
+    """
+
+    data RepoHead
+    data RepoThis
+    data RepoKindUnknown(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(RepoHead()) = text("head")
+            case(RepoThis()) = text("this")
+            case(RepoKindUnknown(name)) = text(name)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[RepoKind] = _identifier.__fmap__(
+            classifyRepoKind
+        )
+
+
+def classifyRepoKind(name: str) -> RepoKind =
+    """
+    classifyRepoKind :: String -> RepoKind
+    """
+    (
+        {"head": RepoHead(), "this": RepoThis()}.get(name.lower())
+        ?? RepoKindUnknown(name)
+    )
+
+
+@deriving(Ord, Read)
+union KnownRepoType:
+    """
+    data KnownRepoType = Darcs | Git | SVN | CVS | Mercurial | GnuArch | Bazaar
+        | Monotone | Pijul
+        deriving (Eq, Ord, Show, Read, Enum, Bounded)
+    """
+
+    data Darcs
+    data Git
+    data SVN
+    data CVS
+    data Mercurial
+    data GnuArch
+    data Bazaar
+    data Monotone
+    data Pijul
+
+    with:
+        def __pretty__(self) -> Doc = text(show(self).lower())
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[KnownRepoType] =
+            _identifier `bind` (
+                name => pure(_KNOWN[name])
+                if name in _KNOWN
+                else unexpected(f"Could not parse KnownRepoType from {name}")
+            )
+
+
+#: knownRepoTypes :: [KnownRepoType]
+knownRepoTypes: KnownRepoType[] = [
+    Darcs(),
+    Git(),
+    SVN(),
+    CVS(),
+    Mercurial(),
+    GnuArch(),
+    Bazaar(),
+    Monotone(),
+    Pijul(),
+]
+
+_KNOWN: T.Dict[str, KnownRepoType] = {
+    **{show(known).lower(): known for known in knownRepoTypes},
+    "bzr": Bazaar(),
+    "hg": Mercurial(),
+    "arch": GnuArch(),
+}
+
+
+@deriving(Ord, Read)
+union RepoType:
+    """
+    data RepoType = KnownRepoType KnownRepoType | OtherRepoType String
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data KnownRepoType_(known: KnownRepoType)
+    data OtherRepoType(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(KnownRepoType_(known)) = pretty(known)
+            case(OtherRepoType(name)) = text(name)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[RepoType] = _identifier.__fmap__(
+            classifyRepoType
+        )
+
+
+def classifyRepoType(name: str) -> RepoType =
+    """
+    classifyRepoType :: String -> RepoType
+    """
+    (
+        KnownRepoType_(_KNOWN[name.lower()])
+        if name.lower() in _KNOWN
+        else OtherRepoType(name)
+    )
+
+
+@deriving(Ord, Read)
+data SourceRepo(
+    repoKind: RepoKind,
+    repoType: Maybe[RepoType] = nothing,
+    repoLocation: Maybe[str] = nothing,
+    repoModule: Maybe[str] = nothing,
+    repoBranch: Maybe[str] = nothing,
+    repoTag: Maybe[str] = nothing,
+    repoSubdir: Maybe[str] = nothing,
+):
+    """
+    data SourceRepo = SourceRepo
+        { repoKind :: RepoKind, repoType :: Maybe RepoType
+        , repoLocation, repoModule, repoBranch, repoTag :: Maybe String
+        , repoSubdir :: Maybe FilePath }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+
+def emptySourceRepo(kind: RepoKind) -> SourceRepo =
+    """
+    emptySourceRepo :: RepoKind -> SourceRepo
+    """
+    SourceRepo(kind)
+
+
+__all__ = [
+    "Bazaar",
+    "classifyRepoKind",
+    "classifyRepoType",
+    "CVS",
+    "Darcs",
+    "emptySourceRepo",
+    "Git",
+    "GnuArch",
+    "KnownRepoType",
+    "KnownRepoType_",
+    "knownRepoTypes",
+    "Mercurial",
+    "Monotone",
+    "OtherRepoType",
+    "Pijul",
+    "RepoHead",
+    "RepoKind",
+    "RepoKindUnknown",
+    "RepoThis",
+    "RepoType",
+    "SourceRepo",
+    "SVN",
+]

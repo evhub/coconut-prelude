@@ -1,0 +1,82 @@
+"""
+Distribution.Types.MungedPackageName: names that sublibraries have where only
+names of packages are allowed.
+
+    prettyShow(MungedPackageName(PackageName("z-z"), LSubLibName(UnqualComponentName("a"))))
+    # "z-z-z-z-a"
+"""
+
+import re
+from itertools import groupby
+
+from prelude.Distribution.Parsec import ParsecParser, parsecUnqualComponentName
+from prelude.Distribution.Types.LibraryName import LMainLibName, LSubLibName, LibraryName
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data MungedPackageName(package: PackageName, library: LibraryName):
+    """
+    data MungedPackageName = MungedPackageName PackageName LibraryName
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(encodeCompatPackageName(self).unPackageName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[MungedPackageName] =
+        parsecUnqualComponentName.__fmap__(
+            name => decodeCompatPackageName(PackageName(name))
+        )
+
+
+case def encodeCompatPackageName:
+    """
+    encodeCompatPackageName :: MungedPackageName -> PackageName
+    """
+
+    type(name: MungedPackageName) -> PackageName
+
+    case(MungedPackageName(package, LMainLibName())) = package
+    case(
+        MungedPackageName(PackageName(package), LSubLibName(UnqualComponentName(name))),
+    ) = (
+        PackageName(f"z-{_encoded(package)}-z-{_encoded(name)}")
+    )
+
+
+def decodeCompatPackageName(name: PackageName) -> MungedPackageName =
+    """
+    decodeCompatPackageName :: PackageName -> MungedPackageName
+    """
+    (
+        MungedPackageName(
+            PackageName(parts[0]), LSubLibName(UnqualComponentName(parts[1]))
+        )
+        if name.unPackageName.startswith("z-") and len(parts) == 2
+        else MungedPackageName(name, LMainLibName())
+    ) where:
+        parts = _decoded(name.unPackageName[2:])
+
+
+def _encoded(s: str) -> str =
+    # so that a z between two hyphens only ever separates the two names
+    re.sub(r"(?<=-)(z+)(?=-)", r"z\1", s)
+
+
+def _decoded(s: str) -> str[] =
+    [
+        "-".join(re.sub(r"^z(z+)$", r"\1", word) for word in words)
+        for is_z, words in groupby(s.split("-"), (.=="z"))
+        if not is_z
+    ]
+
+
+__all__ = [
+    "decodeCompatPackageName",
+    "encodeCompatPackageName",
+    "MungedPackageName",
+]

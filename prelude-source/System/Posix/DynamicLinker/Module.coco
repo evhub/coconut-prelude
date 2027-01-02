@@ -1,0 +1,89 @@
+"""
+System.Posix.DynamicLinker.Module: System.Posix.DynamicLinker, for libraries
+that are in a directory of their own.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.System.Posix.DynamicLinker import dlclose, dlerror, dlopen, dlsym, undl
+from prelude.System.Posix.DynamicLinker.Prim import DL, RTLDFlags
+
+
+data Module(dl: DL):
+    """
+    newtype Module = Module (Ptr ())
+    """
+
+
+def unModule(module: Module) -> int? =
+    """
+    unModule :: Module -> Ptr ()
+    """
+    undl(module.dl)
+
+
+def moduleOpen(path: str, flags: RTLDFlags$[]) -> IO[Module] =
+    """
+    moduleOpen :: String -> [RTLDFlags] -> IO Module
+    """
+    dlopen(path, flags).__fmap__(Module)
+
+
+def moduleSymbol(module: Module, name: str) -> IO[T.Any] =
+    """
+    moduleSymbol :: Module -> String -> IO (FunPtr a)
+    """
+    dlsym(module.dl, name)
+
+
+def moduleClose(module: Module) -> IO[Unit] =
+    """
+    moduleClose :: Module -> IO ()
+    """
+    dlclose(module.dl)
+
+
+#: moduleError :: IO String
+moduleError: IO[str] = dlerror
+
+
+def withModule[A](
+    directory: Maybe[str],
+    name: str,
+    flags: RTLDFlags$[],
+    func: Module -> IO[A],
+) -> IO[A] =
+    """
+    withModule :: Maybe String -> String -> [RTLDFlags] -> (Module -> IO a) -> IO a
+    """
+    moduleOpen(
+        maybe(name, _os.path.join$(?, name), directory), flags
+    ).__bind__(func)
+
+
+def withModule_(
+    directory: Maybe[str],
+    name: str,
+    flags: RTLDFlags$[],
+    func: Module -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    withModule_ :: Maybe String -> String -> [RTLDFlags] -> (Module -> IO a) -> IO ()
+    """
+    withModule(directory, name, flags, func).__fmap__(const(()))
+
+
+__all__ = [
+    "Module",
+    "moduleClose",
+    "moduleError",
+    "moduleOpen",
+    "moduleSymbol",
+    "unModule",
+    "withModule",
+    "withModule_",
+]

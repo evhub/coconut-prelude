@@ -1,0 +1,137 @@
+"""
+Distribution.PackageDescription: what .cabal files say about packages. This
+has all of the types; PackageDescription.Parsec reads files,
+PackageDescription.PrettyPrint writes them, and
+PackageDescription.Configuration decides their conditions.
+
+    from prelude.Distribution.PackageDescription.Parsec import parseGenericPackageDescriptionMaybe
+
+    parseGenericPackageDescriptionMaybe(source)  # Just(GenericPackageDescription(...))
+"""
+
+import typing as T
+
+from prelude.Distribution.Types import Benchmark as _Benchmark
+from prelude.Distribution.Types import BenchmarkInterface as _BenchmarkInterface
+from prelude.Distribution.Types import BenchmarkType as _BenchmarkType
+from prelude.Distribution.Types import BuildInfo as _BuildInfo
+from prelude.Distribution.Types import BuildType as _BuildType
+from prelude.Distribution.Types import ComponentName as _ComponentName
+from prelude.Distribution.Types import CondTree as _CondTree
+from prelude.Distribution.Types import Condition as _Condition
+from prelude.Distribution.Types import ConfVar as _ConfVar
+from prelude.Distribution.Types import Dependency as _Dependency
+from prelude.Distribution.Types import ExeDependency as _ExeDependency
+from prelude.Distribution.Types import Executable as _Executable
+from prelude.Distribution.Types import ExecutableScope as _ExecutableScope
+from prelude.Distribution.Types import Flag as _Flag
+from prelude.Distribution.Types import ForeignLib as _ForeignLib
+from prelude.Distribution.Types import ForeignLibOption as _ForeignLibOption
+from prelude.Distribution.Types import ForeignLibType as _ForeignLibType
+from prelude.Distribution.Types import (
+    GenericPackageDescription as _GenericPackageDescription,
+)
+from prelude.Distribution.Types import HookedBuildInfo as _HookedBuildInfo
+from prelude.Distribution.Types import IncludeRenaming as _IncludeRenaming
+from prelude.Distribution.Types import LegacyExeDependency as _LegacyExeDependency
+from prelude.Distribution.Types import Library as _Library
+from prelude.Distribution.Types import LibraryName as _LibraryName
+from prelude.Distribution.Types import LibraryVisibility as _LibraryVisibility
+from prelude.Distribution.Types import Mixin as _Mixin
+from prelude.Distribution.Types import ModuleReexport as _ModuleReexport
+from prelude.Distribution.Types import ModuleRenaming as _ModuleRenaming
+from prelude.Distribution.Types import PackageDescription as _PackageDescription
+from prelude.Distribution.Types import PackageId as _PackageId
+from prelude.Distribution.Types import PackageName as _PackageName
+from prelude.Distribution.Types import PkgconfigDependency as _PkgconfigDependency
+from prelude.Distribution.Types import PkgconfigName as _PkgconfigName
+from prelude.Distribution.Types import PkgconfigVersion as _PkgconfigVersion
+from prelude.Distribution.Types import PkgconfigVersionRange as _PkgconfigVersionRange
+from prelude.Distribution.Types import SetupBuildInfo as _SetupBuildInfo
+from prelude.Distribution.Types import SourceRepo as _SourceRepo
+from prelude.Distribution.Types import TestSuite as _TestSuite
+from prelude.Distribution.Types import TestSuiteInterface as _TestSuiteInterface
+from prelude.Distribution.Types import TestType as _TestType
+from prelude.Distribution.Types import UnqualComponentName as _UnqualComponentName
+from prelude.Distribution.Types.Benchmark import *  # NOQA (re-exported)
+from prelude.Distribution.Types.BenchmarkInterface import *  # NOQA (re-exported)
+from prelude.Distribution.Types.BenchmarkType import *  # NOQA (re-exported)
+from prelude.Distribution.Types.BuildInfo import *  # NOQA (re-exported)
+from prelude.Distribution.Types.BuildType import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ComponentName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.CondTree import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Condition import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ConfVar import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Dependency import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ExeDependency import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Executable import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ExecutableScope import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Flag import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ForeignLib import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ForeignLibOption import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ForeignLibType import *  # NOQA (re-exported)
+from prelude.Distribution.Types.GenericPackageDescription import *  # NOQA (re-exported)
+from prelude.Distribution.Types.HookedBuildInfo import *  # NOQA (re-exported)
+from prelude.Distribution.Types.IncludeRenaming import *  # NOQA (re-exported)
+from prelude.Distribution.Types.LegacyExeDependency import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Library import *  # NOQA (re-exported)
+from prelude.Distribution.Types.LibraryName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.LibraryVisibility import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Mixin import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ModuleReexport import *  # NOQA (re-exported)
+from prelude.Distribution.Types.ModuleRenaming import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PackageDescription import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PackageId import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PackageName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PkgconfigDependency import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PkgconfigName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PkgconfigVersion import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PkgconfigVersionRange import *  # NOQA (re-exported)
+from prelude.Distribution.Types.SetupBuildInfo import *  # NOQA (re-exported)
+from prelude.Distribution.Types.SourceRepo import *  # NOQA (re-exported)
+from prelude.Distribution.Types.TestSuite import *  # NOQA (re-exported)
+from prelude.Distribution.Types.TestSuiteInterface import *  # NOQA (re-exported)
+from prelude.Distribution.Types.TestType import *  # NOQA (re-exported)
+from prelude.Distribution.Types.UnqualComponentName import *  # NOQA (re-exported)
+
+__all__: T.List[str] = []
+__all__.extend(_Benchmark.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BenchmarkInterface.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BenchmarkType.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BuildInfo.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_BuildType.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ComponentName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_CondTree.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Condition.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ConfVar.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Dependency.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ExeDependency.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Executable.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ExecutableScope.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Flag.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ForeignLib.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ForeignLibOption.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ForeignLibType.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_GenericPackageDescription.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_HookedBuildInfo.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_IncludeRenaming.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LegacyExeDependency.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Library.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LibraryName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_LibraryVisibility.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Mixin.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ModuleReexport.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ModuleRenaming.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PackageDescription.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PackageId.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PackageName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PkgconfigDependency.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PkgconfigName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PkgconfigVersion.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PkgconfigVersionRange.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SetupBuildInfo.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_SourceRepo.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_TestSuite.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_TestSuiteInterface.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_TestType.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_UnqualComponentName.__all__)  # NOQA (re-exported; pyright reads this form)

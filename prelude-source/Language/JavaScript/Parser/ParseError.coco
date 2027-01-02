@@ -1,0 +1,21 @@
+"""
+Language.JavaScript.Parser.ParseError: what can be wrong with a program.
+"""
+
+from prelude.Language.JavaScript.Parser.SrcLocation import TokenPosn
+from prelude.Language.JavaScript.Parser.Token import Token
+
+
+union ParseError:
+    """What's wrong: a token, a character, or something else."""
+    data UnexpectedToken(token: Token)
+    data UnexpectedChar(character: str, position: TokenPosn)
+    data StrError(message: str)
+
+
+__all__ = [
+    "ParseError",
+    "StrError",
+    "UnexpectedChar",
+    "UnexpectedToken",
+]

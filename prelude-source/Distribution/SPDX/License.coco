@@ -1,0 +1,246 @@
+"""
+Distribution.SPDX.License: a package's license, as SPDX writes them.
+
+    simpleParsec(License, "MIT OR Apache-2.0")
+"""
+
+import re
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecVersion
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    parsec,
+)
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.SPDX.LicenseExceptionId import LicenseExceptionId
+from prelude.Distribution.SPDX.LicenseId import LicenseId, licenseIdNamed
+from prelude.Distribution.SPDX.LicenseListVersion import (
+    cabalSpecVersionToSPDXListVersion,
+)
+from prelude.Text.Parsec import (
+    between,
+    char,
+    lazy,
+    option,
+    optionMaybe,
+    skipMany1,
+    space,
+    spaces,
+    string,
+    _matching,
+)
+from prelude.Text.Parsec import try_ as attempt
+from prelude.Text.PrettyPrint import Doc, operator <+>, parens, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*, operator <>, operator <|>
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+
+
+@deriving(Ord, Read)
+data LicenseRef(licenseDocumentRef: Maybe[str], licenseRef: str):
+    """
+    data LicenseRef  -- a license that isn't in SPDX's list
+        deriving (Eq, Ord, Show, Read)
+    licenseRef :: LicenseRef -> String
+    licenseDocumentRef :: LicenseRef -> Maybe String
+    """
+
+    __record_syntax__ = True
+
+    def __pretty__(self) -> Doc = text(
+        maybe("", document => f"DocumentRef-{document}:", self.licenseDocumentRef)
+        + f"LicenseRef-{self.licenseRef}"
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[LicenseRef] =
+        option(
+            nothing,
+            (string("DocumentRef-") *> _idstring <* char(":")).__fmap__(Just),
+        ) `bind` (
+            document => (string("LicenseRef-") *> _idstring).__fmap__(
+                LicenseRef$(document)
+            )
+        )
+
+
+_idstring: ParsecParser[str] = _matching(r"[A-Za-z0-9.-]+")
+
+
+def mkLicenseRef(document: Maybe[str], name: str) -> Maybe[LicenseRef] =
+    """
+    mkLicenseRef :: Maybe String -> String -> Maybe LicenseRef
+    -- Nothing, if there's anything but letters, digits, hyphens, and dots
+    """
+    Just(LicenseRef(document, name)) if all(
+        re.fullmatch(r"[A-Za-z0-9.-]*", part) for part in [name, *document]
+    ) else nothing
+
+
+def mkLicenseRef_(document: Maybe[str], name: str) -> LicenseRef =
+    """
+    mkLicenseRef' :: Maybe String -> String -> LicenseRef
+    -- with hyphens for other characters
+    """
+    LicenseRef(document.__fmap__(_hyphens), _hyphens(name))
+
+
+def _hyphens(s: str) -> str = re.sub(r"[^A-Za-z0-9.-]", "-", s)
+
+
+@deriving(Ord, Read)
+union SimpleLicenseExpression:
+    """
+    data SimpleLicenseExpression = ELicenseId LicenseId | ELicenseIdPlus LicenseId
+        | ELicenseRef LicenseRef
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ELicenseId(name_: LicenseId)
+    data ELicenseIdPlus(name_: LicenseId)  # or any later version
+    data ELicenseRef(ref: LicenseRef)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(ELicenseId(name_)) = pretty(name_)
+            case(ELicenseIdPlus(name_)) = pretty(name_) <> text("+")
+            case(ELicenseRef(ref)) = pretty(ref)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[SimpleLicenseExpression] =
+            askCabalSpecVersion `bind` (version => _idstring `bind` _simple$(version))
+
+
+case def _simple:
+    type(version: CabalSpecVersion, name: str) -> ParsecParser[SimpleLicenseExpression]
+    case(_, "LicenseRef-" + name) = pure(ELicenseRef(LicenseRef(nothing, name)))
+    case(_, "DocumentRef-" + document) = (
+        (string(":LicenseRef-") *> _idstring).__fmap__(
+            name => ELicenseRef(LicenseRef(Just(document), name))
+        )
+    )
+    case(version, name) = (
+        licenseIdNamed(cabalSpecVersionToSPDXListVersion(version), name) `bind` (
+            name_ => option(
+                ELicenseId(name_), char("+").__fmap__(const(ELicenseIdPlus(name_)))
+            )
+        )
+    )
+
+
+@deriving(Ord, Read)
+union LicenseExpression:
+    """
+    data LicenseExpression
+        = ELicense !SimpleLicenseExpression !(Maybe LicenseExceptionId)
+        | EAnd !LicenseExpression !LicenseExpression
+        | EOr !LicenseExpression !LicenseExpression
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ELicense(simple: SimpleLicenseExpression, exception: Maybe[LicenseExceptionId])
+    data EAnd(left: LicenseExpression, right: LicenseExpression)
+    data EOr(left: LicenseExpression, right: LicenseExpression)
+
+    with:
+        def __pretty__(self) -> Doc = _pretty(self, 0)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[LicenseExpression] = _expression
+
+
+case def _pretty:
+    type(expr: LicenseExpression, d: int) -> Doc
+    case(ELicense(simple, Nothing()), _) = pretty(simple)
+    case(ELicense(simple, Just(exception)), _) = (
+        pretty(simple) <+> text("WITH") <+> pretty(exception)
+    )
+    case(EAnd(a, b), _) = _pretty(a, 0) <+> text("AND") <+> _pretty(b, 0)
+    case(EOr(a, b), d) = parens(doc) if d < 1 else doc where:
+        doc = _pretty(a, 1) <+> text("OR") <+> _pretty(b, 1)
+
+
+def _word(name: str) -> ParsecParser[str] =
+    attempt(skipMany1(space) *> string(name) <* skipMany1(space))
+
+
+def _joined(
+    word: str,
+    item: ParsecParser[LicenseExpression],
+    rest: ParsecParser[LicenseExpression],
+    join: (LicenseExpression, LicenseExpression) -> LicenseExpression,
+) -> ParsecParser[LicenseExpression] =
+    item `bind` (a => option(a, (_word(word) *> rest).__fmap__(b => join(a, b))))
+
+
+_atom: ParsecParser[LicenseExpression] = (
+    between(char("(") *> spaces, char(")"), lazy(() => _expression))
+    <|> (
+        parsec(SimpleLicenseExpression) `bind` (
+            simple => optionMaybe(_word("WITH") *> parsec(LicenseExceptionId)).__fmap__(
+                ELicense$(simple)
+            )
+        )
+    )
+)
+
+_conjunction: ParsecParser[LicenseExpression] = _joined(
+    "AND", _atom, lazy(() => _conjunction), EAnd
+)
+
+_expression: ParsecParser[LicenseExpression] = _joined(
+    "OR", _conjunction, lazy(() => _expression), EOr
+)
+
+
+def simpleLicenseExpression(name_: LicenseId) -> LicenseExpression =
+    """
+    simpleLicenseExpression :: LicenseId -> LicenseExpression
+    """
+    ELicense(ELicenseId(name_), nothing)
+
+
+@deriving(Ord, Read)
+union AnyLicense:
+    """
+    data License = NONE | License LicenseExpression
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data NONE
+    data License(expression: LicenseExpression)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(NONE()) = text("NONE")
+            case(License(expression)) = pretty(expression)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[AnyLicense] = (
+            attempt(string("NONE")).__fmap__(const(NONE()))
+            <|> parsec(LicenseExpression).__fmap__(License)
+        )
+
+
+__all__ = [
+    "AnyLicense",
+    "EAnd",
+    "ELicense",
+    "ELicenseId",
+    "ELicenseIdPlus",
+    "ELicenseRef",
+    "EOr",
+    "License",
+    "LicenseExpression",
+    "LicenseRef",
+    "mkLicenseRef",
+    "mkLicenseRef_",
+    "NONE",
+    "SimpleLicenseExpression",
+    "simpleLicenseExpression",
+]

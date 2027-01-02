@@ -1,0 +1,224 @@
+"""
+Distribution.Types.PkgconfigVersionRange: ranges of versions of pkg-config's
+packages.
+"""
+
+from prelude.Data.Char import isDigit
+from prelude.Distribution.CabalSpecVersion import CabalSpecV3_0
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    munch1,
+    parsec,
+)
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.PkgconfigVersion import PkgconfigVersion
+from prelude.Distribution.Types.VersionRange import versionRangeParser
+from prelude.Distribution.Version import (
+    AnyUpperBound,
+    InclusiveBound,
+    LowerBound,
+    NoUpperBound,
+    UpperBound,
+    Version,
+    VersionInterval,
+    VersionRange,
+    asVersionIntervals,
+    isAnyVersion,
+)
+from prelude.Text.Parsec import (
+    between,
+    char,
+    label,
+    lazy,
+    sepBy1,
+    spaces,
+    string,
+    unexpected,
+)
+from prelude.Text.PrettyPrint import Doc, operator <+>, parens, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*, operator <>, operator <|>
+from prelude.base.show import show
+
+
+@deriving(Ord, Read)
+union PkgconfigVersionRange:
+    """
+    data PkgconfigVersionRange = PcAnyVersion
+        | PcThisVersion PkgconfigVersion | PcLaterVersion PkgconfigVersion
+        | PcEarlierVersion PkgconfigVersion | PcOrLaterVersion PkgconfigVersion
+        | PcOrEarlierVersion PkgconfigVersion
+        | PcUnionVersionRanges PkgconfigVersionRange PkgconfigVersionRange
+        | PcIntersectVersionRanges PkgconfigVersionRange PkgconfigVersionRange
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data PcAnyVersion
+    data PcThisVersion(version: PkgconfigVersion)
+    data PcLaterVersion(version: PkgconfigVersion)
+    data PcEarlierVersion(version: PkgconfigVersion)
+    data PcOrLaterVersion(version: PkgconfigVersion)
+    data PcOrEarlierVersion(version: PkgconfigVersion)
+    data PcUnionVersionRanges(left: PkgconfigVersionRange, right: PkgconfigVersionRange)
+
+    data PcIntersectVersionRanges(
+        left: PkgconfigVersionRange,
+        right: PkgconfigVersionRange,
+    )
+
+    with:
+        def __pretty__(self) -> Doc = _pretty(self, 0)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[PkgconfigVersionRange] =
+            askCabalSpecVersion `bind` (
+                csv => _ranges
+                if csv >= CabalSpecV3_0()
+                else versionRangeParser(munch1(isDigit).__fmap__(int), csv).__fmap__(
+                    versionRangeToPkgconfigVersionRange
+                )
+            )
+
+
+case def _pretty:
+    type(vr: PkgconfigVersionRange, d: int) -> Doc
+    case(PcAnyVersion(), _) = text("-any")
+    case(PcThisVersion(v), _) = text("==") <> pretty(v)
+    case(PcLaterVersion(v), _) = text(">") <> pretty(v)
+    case(PcEarlierVersion(v), _) = text("<") <> pretty(v)
+    case(PcOrLaterVersion(v), _) = text(">=") <> pretty(v)
+    case(PcOrEarlierVersion(v), _) = text("<=") <> pretty(v)
+    case(PcUnionVersionRanges(a, b), d) = parens(doc) if d > 0 else doc where:
+        doc = _pretty(a, 1) <+> text("||") <+> _pretty(b, 0)
+    case(PcIntersectVersionRanges(a, b), d) = parens(doc) if d > 1 else doc where:
+        doc = _pretty(a, 2) <+> text("&&") <+> _pretty(b, 1)
+
+
+#: anyPkgconfigVersion :: PkgconfigVersionRange
+anyPkgconfigVersion: PkgconfigVersionRange = PcAnyVersion()
+
+_OPERATORS = {
+    "==": PcThisVersion,
+    ">": PcLaterVersion,
+    "<": PcEarlierVersion,
+    ">=": PcOrLaterVersion,
+    "<=": PcOrEarlierVersion,
+}
+
+
+case def _after:
+    type(op: str) -> ParsecParser[PkgconfigVersionRange]
+    case("-") = (string("any") *> spaces).__fmap__(const(anyPkgconfigVersion))
+    case(op if op in _OPERATORS) = (
+        spaces *> parsec(PkgconfigVersion).__fmap__(_OPERATORS[op]) <* spaces
+    )
+    case(op) = unexpected(f"Unknown version operator {show(op)}")
+
+
+_factor: ParsecParser[PkgconfigVersionRange] = (
+    between(
+        label(char("("), "opening paren") *> spaces,
+        char(")") *> spaces,
+        lazy(() => _expr),
+    )
+    <|> (label(munch1((. in "<=>^-")), "operator") `bind` _after)
+)
+
+_term: ParsecParser[PkgconfigVersionRange] = (
+    sepBy1(_factor, string("&&") *> spaces).__fmap__(
+        xs => reduce((acc, x) => PcIntersectVersionRanges(x, acc), reversed(xs))
+    )
+)
+
+_expr: ParsecParser[PkgconfigVersionRange] = (
+    sepBy1(_term, string("||") *> spaces).__fmap__(
+        xs => reduce((acc, x) => PcUnionVersionRanges(x, acc), reversed(xs))
+    )
+)
+
+_ranges = spaces *> _expr
+
+
+def isAnyPkgconfigVersion(vr: PkgconfigVersionRange) -> bool =
+    """
+    isAnyPkgconfigVersion :: PkgconfigVersionRange -> Bool
+    """
+    vr == anyPkgconfigVersion
+
+
+case def withinPkgconfigVersionRange:
+    """
+    withinPkgconfigVersionRange :: PkgconfigVersion -> PkgconfigVersionRange -> Bool
+    """
+
+    type(v: PkgconfigVersion, vr: PkgconfigVersionRange) -> bool
+
+    case(_, PcAnyVersion()) = True
+    case(v, PcThisVersion(u)) = v == u
+    case(v, PcLaterVersion(u)) = v > u
+    case(v, PcEarlierVersion(u)) = v < u
+    case(v, PcOrLaterVersion(u)) = v >= u
+    case(v, PcOrEarlierVersion(u)) = v <= u
+    case(v, PcUnionVersionRanges(a, b)) = (
+        withinPkgconfigVersionRange(v, a) or withinPkgconfigVersionRange(v, b)
+    )
+    case(v, PcIntersectVersionRanges(a, b)) = (
+        withinPkgconfigVersionRange(v, a) and withinPkgconfigVersionRange(v, b)
+    )
+
+
+def versionToPkgconfigVersion(version: Version) -> PkgconfigVersion =
+    """
+    versionToPkgconfigVersion :: Version -> PkgconfigVersion
+    """
+    PkgconfigVersion(prettyShow(version))
+
+
+def _lower(bound: LowerBound) -> PkgconfigVersionRange =
+    (PcOrLaterVersion if bound.bound == InclusiveBound() else PcLaterVersion)(
+        versionToPkgconfigVersion(bound.version)
+    )
+
+
+case def _interval:
+    type(lower: LowerBound, upper: AnyUpperBound) -> PkgconfigVersionRange
+    case(lower, NoUpperBound()) = _lower(lower)
+    case(lower, UpperBound(v, bound)) = PcIntersectVersionRanges(
+        _lower(lower),
+        (PcOrEarlierVersion if bound == InclusiveBound() else PcEarlierVersion)(
+            versionToPkgconfigVersion(v)
+        ),
+    )
+
+
+case def _from_intervals:
+    type(intervals: VersionInterval[]) -> PkgconfigVersionRange
+    case([]) = PcEarlierVersion(PkgconfigVersion("0"))
+    case(intervals) = reduce(PcUnionVersionRanges, starmap(_interval, intervals))
+
+
+def versionRangeToPkgconfigVersionRange(vr: VersionRange) -> PkgconfigVersionRange =
+    """
+    versionRangeToPkgconfigVersionRange :: VersionRange -> PkgconfigVersionRange
+    """
+    PcAnyVersion() if isAnyVersion(vr) else _from_intervals(asVersionIntervals(vr))
+
+
+__all__ = [
+    "anyPkgconfigVersion",
+    "isAnyPkgconfigVersion",
+    "PcAnyVersion",
+    "PcEarlierVersion",
+    "PcIntersectVersionRanges",
+    "PcLaterVersion",
+    "PcOrEarlierVersion",
+    "PcOrLaterVersion",
+    "PcThisVersion",
+    "PcUnionVersionRanges",
+    "PkgconfigVersionRange",
+    "versionRangeToPkgconfigVersionRange",
+    "versionToPkgconfigVersion",
+    "withinPkgconfigVersionRange",
+]

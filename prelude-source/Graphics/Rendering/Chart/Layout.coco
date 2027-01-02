@@ -175,14 +175,16 @@ union LayoutPick:
     data LayoutPick_YRightAxis(value: T.Any)
 
 
+# (a constant with a type, so that pyright needn't know all of LayoutAxis to find Layout's fields)
+_AXIS: LayoutAxis[T.Any] = LayoutAxis()
 _titleStyle: FontStyle = FontStyle(size=15, weight=FontWeightBold())
 _hidden: AxisVisibility = AxisVisibility(False, False, False)
 
 
 data Layout[X, Y](
     title: str = "",
-    x_axis: LayoutAxis[X] = LayoutAxis(),
-    y_axis: LayoutAxis[Y] = LayoutAxis(),
+    x_axis: LayoutAxis[X] = _AXIS,
+    y_axis: LayoutAxis[Y] = _AXIS,
     plots: SupportsToPlot[X, Y][] = (),
     legend: Maybe[LegendStyle] = Just(LegendStyle()),
     background: FillStyle = solidFillStyle(white),
@@ -235,9 +237,9 @@ layout_grid_last: Lens = field("grid_last")
 
 data LayoutLR[X, Y1, Y2](
     title: str = "",
-    x_axis: LayoutAxis[X] = LayoutAxis(),
-    left_axis: LayoutAxis[Y1] = LayoutAxis(),
-    right_axis: LayoutAxis[Y2] = LayoutAxis(),
+    x_axis: LayoutAxis[X] = _AXIS,
+    left_axis: LayoutAxis[Y1] = _AXIS,
+    right_axis: LayoutAxis[Y2] = _AXIS,
     plots: Either[SupportsToPlot[X, Y1], SupportsToPlot[X, Y2]][] = (),
     legend: Maybe[LegendStyle] = Just(LegendStyle()),
     background: FillStyle = solidFillStyle(white),

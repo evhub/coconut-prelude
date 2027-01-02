@@ -1,0 +1,103 @@
+"""
+System.Posix.Fcntl: telling the system how files will be used.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.System.Posix.Internal import _unsupported, fcntl, system_call, system_call_
+
+
+union Advice:
+    """
+    data Advice = AdviceNormal | AdviceRandom | AdviceSequential | AdviceWillNeed
+                | AdviceDontNeed | AdviceNoReuse
+    """
+    data AdviceNormal()
+    data AdviceRandom()
+    data AdviceSequential()
+    data AdviceWillNeed()
+    data AdviceDontNeed()
+    data AdviceNoReuse()
+
+
+case def _constant:
+    type(advice: Advice) -> int
+    case(AdviceNormal()) = _os.POSIX_FADV_NORMAL
+    case(AdviceRandom()) = _os.POSIX_FADV_RANDOM
+    case(AdviceSequential()) = _os.POSIX_FADV_SEQUENTIAL
+    case(AdviceWillNeed()) = _os.POSIX_FADV_WILLNEED
+    case(AdviceDontNeed()) = _os.POSIX_FADV_DONTNEED
+    case(AdviceNoReuse()) = _os.POSIX_FADV_NOREUSE
+
+
+def _advise(fd: int, offset: int, length: int, advice: Advice) -> None:
+    if hasattr(_os, "posix_fadvise"):
+        _os.posix_fadvise(fd, offset, length, _constant(advice))
+
+
+def fileAdvise(fd: int, offset: int, length: int, advice: Advice) -> IO[Unit] =
+    """
+    fileAdvise :: Fd -> FileOffset -> FileOffset -> Advice -> IO ()
+    -- says how part of a file will be read, or all that's after the offset if
+    --  length is 0; it changes only how fast that is, and does nothing where
+    --  the system can't be told
+    """
+    system_call_("fileAdvise", () => _advise(fd, offset, length, advice))
+
+
+def fileAllocate(fd: int, offset: int, length: int) -> IO[Unit] =
+    """
+    fileAllocate :: Fd -> FileOffset -> FileOffset -> IO ()
+    -- makes sure that there's space on the disk for part of a file
+    """
+    system_call_("fileAllocate", () => _os.posix_fallocate(fd, offset, length))
+
+
+def _is_cached(fd: int) -> bool =
+    fcntl.fcntl(fd, fcntl.F_GETFL) & _os.O_DIRECT == 0
+
+
+def fileGetCaching(fd: int) -> IO[bool] =
+    """
+    fileGetCaching :: Fd -> IO Bool
+    -- whether the system keeps what's read and written in memory; macOS can't
+    --  say, which is an IOError
+    """
+    system_call("fileGetCaching", () => _is_cached(fd))
+
+
+def _set_caching(fd: int, on: bool) -> T.Any:
+    if hasattr(_os, "O_DIRECT"):
+        flags = fcntl.fcntl(fd, fcntl.F_GETFL)
+        return fcntl.fcntl(
+            fd, fcntl.F_SETFL, flags & ~_os.O_DIRECT if on else flags | _os.O_DIRECT
+        )
+    if hasattr(fcntl, "F_NOCACHE"):
+        return fcntl.fcntl(fd, fcntl.F_NOCACHE, 0 if on else 1)
+    raise _unsupported("fileSetCaching")
+
+
+def fileSetCaching(fd: int, on: bool) -> IO[Unit] =
+    """
+    fileSetCaching :: Fd -> Bool -> IO ()
+    -- without it, Linux wants reads and writes to be of whole blocks
+    """
+    system_call_("fileSetCaching", () => _set_caching(fd, on))
+
+
+__all__ = [
+    "Advice",
+    "AdviceDontNeed",
+    "AdviceNoReuse",
+    "AdviceNormal",
+    "AdviceRandom",
+    "AdviceSequential",
+    "AdviceWillNeed",
+    "fileAdvise",
+    "fileAllocate",
+    "fileGetCaching",
+    "fileSetCaching",
+]

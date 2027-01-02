@@ -1,0 +1,126 @@
+"""
+Distribution.Types.LibraryName: a package's main library, or one with a name.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsec
+from prelude.Distribution.Pretty import commaSep, pretty, prettyShow
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Text.Parsec import char, string
+from prelude.Text.PrettyPrint import Doc, braces, colon, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <>, operator <|>
+from prelude.base.types import Just, Maybe, Nothing, nothing
+
+
+@deriving(Ord, Read)
+union LibraryName:
+    """
+    data LibraryName = LMainLibName | LSubLibName UnqualComponentName
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data LMainLibName
+    data LSubLibName(name: UnqualComponentName)
+
+
+#: defaultLibName :: LibraryName
+defaultLibName: LibraryName = LMainLibName()
+
+
+case def prettyLibraryNameComponent:
+    """
+    prettyLibraryNameComponent :: LibraryName -> Doc
+    """
+
+    type(library: LibraryName) -> Doc
+
+    case(LMainLibName()) = text("lib")
+    case(LSubLibName(name)) = text("lib:") <> pretty(name)
+
+
+case def _without:
+    type(package: object, library: LibraryName) -> object
+    case(package, LMainLibName()) = package
+    case(_, LSubLibName(name)) = text(name.unUnqualComponentName)
+
+
+case def prettyLibraryNames:
+    """
+    prettyLibraryNames :: Pretty a => a -> NonEmpty LibraryName -> Doc
+    -- libraries of a package, as in package:{a,b}
+    """
+
+    type(package: object, libraries: LibraryName[]) -> Doc
+
+    case(package, [LMainLibName()]) = pretty(package)
+    case(package, [LSubLibName(name)]) = pretty(package) <> colon <> pretty(name)
+    case(package, libraries) = (
+        pretty(package) <> colon <> braces(commaSep(map(_without$(package), libraries)))
+    )
+
+
+#: parsecLibraryNameComponent :: CabalParsing m => m LibraryName
+parsecLibraryNameComponent: ParsecParser[LibraryName] = string("lib") *> (
+    (char(":") *> parsec(UnqualComponentName)).__fmap__(LSubLibName)
+    <|> pure(defaultLibName)
+)
+
+
+case def showLibraryName:
+    """
+    showLibraryName :: LibraryName -> String
+    """
+
+    type(library: LibraryName) -> str
+
+    case(LMainLibName()) = "library"
+    case(LSubLibName(name)) = f"library '{prettyShow(name)}'"
+
+
+case def libraryNameStanza:
+    """
+    libraryNameStanza :: LibraryName -> String
+    """
+
+    type(library: LibraryName) -> str
+
+    case(LMainLibName()) = "library"
+    case(LSubLibName(name)) = f"library {prettyShow(name)}"
+
+
+case def libraryNameString:
+    """
+    libraryNameString :: LibraryName -> Maybe UnqualComponentName
+    """
+
+    type(library: LibraryName) -> Maybe[UnqualComponentName]
+
+    case(LMainLibName()) = nothing
+    case(LSubLibName(name)) = Just(name)
+
+
+case def maybeToLibraryName:
+    """
+    maybeToLibraryName :: Maybe UnqualComponentName -> LibraryName
+    """
+
+    type(name: Maybe[UnqualComponentName]) -> LibraryName
+
+    case(Nothing()) = LMainLibName()
+    case(Just(name)) = LSubLibName(name)
+
+
+__all__ = [
+    "defaultLibName",
+    "LibraryName",
+    "libraryNameStanza",
+    "libraryNameString",
+    "LMainLibName",
+    "LSubLibName",
+    "maybeToLibraryName",
+    "parsecLibraryNameComponent",
+    "prettyLibraryNameComponent",
+    "prettyLibraryNames",
+    "showLibraryName",
+]

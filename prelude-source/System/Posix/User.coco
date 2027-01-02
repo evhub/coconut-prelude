@@ -1,0 +1,192 @@
+"""
+System.Posix.User: who a process belongs to, and the system's users and groups.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.io import IO
+from prelude.base.ioerror import NoSuchThing, ioeSetErrorString, mkIOError
+from prelude.base.types import Unit, nothing
+from prelude.System.Posix.Internal import grp, pwd, system_call, system_call_
+
+
+@deriving(Read)
+data UserEntry(
+    userName: str,
+    userPassword: str,
+    userID: int,
+    userGroupID: int,
+    userGecos: str,
+    homeDirectory: str,
+    userShell: str,
+):
+    """
+    data UserEntry = UserEntry { userName, userPassword :: String, userID :: UserID,
+        userGroupID :: GroupID, userGecos, homeDirectory, userShell :: String }
+    """
+    __record_syntax__ = True
+
+
+@deriving(Read)
+data GroupEntry(
+    groupName: str,
+    groupPassword: str,
+    groupID: int,
+    groupMembers: str[],
+):
+    """
+    data GroupEntry = GroupEntry { groupName, groupPassword :: String,
+        groupID :: GroupID, groupMembers :: [String] }
+    """
+    __record_syntax__ = True
+
+
+# Who this process is:
+
+#: getRealUserID :: IO UserID
+getRealUserID: IO[int] = system_call("getRealUserID", () => _os.getuid())
+
+#: getRealGroupID :: IO GroupID
+getRealGroupID: IO[int] = system_call("getRealGroupID", () => _os.getgid())
+
+#: getEffectiveUserID :: IO UserID
+getEffectiveUserID: IO[int] = system_call("getEffectiveUserID", () => _os.geteuid())
+
+#: getEffectiveGroupID :: IO GroupID
+getEffectiveGroupID: IO[int] = system_call("getEffectiveGroupID", () => _os.getegid())
+
+#: getGroups :: IO [GroupID]
+getGroups: IO[int[]] = system_call("getGroups", () => _os.getgroups())
+
+
+def setGroups(groups: int$[]) -> IO[Unit] =
+    """
+    setGroups :: [GroupID] -> IO ()
+    """
+    system_call_("setGroups", () => _os.setgroups(list(groups)))
+
+
+#: getLoginName :: IO String
+#: -- who's logged in on the terminal
+getLoginName: IO[str] = system_call("getLoginName", () => _os.getlogin())
+
+
+def setUserID(uid: int) -> IO[Unit] =
+    """
+    setUserID :: UserID -> IO ()
+    """
+    system_call_("setUserID", () => _os.setuid(uid))
+
+
+def setEffectiveUserID(uid: int) -> IO[Unit] =
+    """
+    setEffectiveUserID :: UserID -> IO ()
+    """
+    system_call_("setEffectiveUserID", () => _os.seteuid(uid))
+
+
+def setGroupID(gid: int) -> IO[Unit] =
+    """
+    setGroupID :: GroupID -> IO ()
+    """
+    system_call_("setGroupID", () => _os.setgid(gid))
+
+
+def setEffectiveGroupID(gid: int) -> IO[Unit] =
+    """
+    setEffectiveGroupID :: GroupID -> IO ()
+    """
+    system_call_("setEffectiveGroupID", () => _os.setegid(gid))
+
+
+# The users and groups that there are:
+
+
+def _entry[A](location: str, kind: str, func: () -> A) -> IO[A] =
+    """An action that looks up a user or group, which there may not be."""
+    system_call(location, _found$(location, kind, func))
+
+
+def _found(location: str, kind: str, func: () -> T.Any) -> T.Any:
+    try:
+        return func()
+    except KeyError as e:
+        raise ioeSetErrorString(
+            mkIOError(NoSuchThing(), location, nothing, nothing), f"no such {kind}"
+        ) from e
+
+
+def _group(entry: T.Any) -> GroupEntry =
+    GroupEntry(entry.gr_name, entry.gr_passwd, entry.gr_gid, entry.gr_mem)
+
+
+def getUserEntryForID(uid: int) -> IO[UserEntry] =
+    """
+    getUserEntryForID :: UserID -> IO UserEntry
+    -- raises an IOError that isDoesNotExistError, if there's no such user
+    """
+    _entry("getUserEntryForID", "user", () => UserEntry(*pwd.getpwuid(uid)))
+
+
+def getUserEntryForName(name: str) -> IO[UserEntry] =
+    """
+    getUserEntryForName :: String -> IO UserEntry
+    """
+    _entry("getUserEntryForName", "user", () => UserEntry(*pwd.getpwnam(name)))
+
+
+#: getAllUserEntries :: IO [UserEntry]
+getAllUserEntries: IO[UserEntry[]] = system_call(
+    "getAllUserEntries", () => [UserEntry(*entry) for entry in pwd.getpwall()]
+)
+
+
+def getGroupEntryForID(gid: int) -> IO[GroupEntry] =
+    """
+    getGroupEntryForID :: GroupID -> IO GroupEntry
+    """
+    _entry("getGroupEntryForID", "group", () => _group(grp.getgrgid(gid)))
+
+
+def getGroupEntryForName(name: str) -> IO[GroupEntry] =
+    """
+    getGroupEntryForName :: String -> IO GroupEntry
+    """
+    _entry("getGroupEntryForName", "group", () => _group(grp.getgrnam(name)))
+
+
+#: getAllGroupEntries :: IO [GroupEntry]
+getAllGroupEntries: IO[GroupEntry[]] = system_call(
+    "getAllGroupEntries", () => [_group(entry) for entry in grp.getgrall()]
+)
+
+#: getEffectiveUserName :: IO String
+getEffectiveUserName: IO[str] = getEffectiveUserID.__bind__(getUserEntryForID).__fmap__(
+    .userName
+)
+
+
+__all__ = [
+    "getAllGroupEntries",
+    "getAllUserEntries",
+    "getEffectiveGroupID",
+    "getEffectiveUserID",
+    "getEffectiveUserName",
+    "getGroupEntryForID",
+    "getGroupEntryForName",
+    "getGroups",
+    "getLoginName",
+    "getRealGroupID",
+    "getRealUserID",
+    "getUserEntryForID",
+    "getUserEntryForName",
+    "GroupEntry",
+    "setEffectiveGroupID",
+    "setEffectiveUserID",
+    "setGroupID",
+    "setGroups",
+    "setUserID",
+    "UserEntry",
+]

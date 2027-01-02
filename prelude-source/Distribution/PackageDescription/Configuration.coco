@@ -1,0 +1,584 @@
+"""
+Distribution.PackageDescription.Configuration: what a package is like on a
+system, with a compiler and flags, which its conditions depend on.
+"""
+
+import typing as T
+
+from prelude.Control.Lens import over, set_, view
+from prelude.Distribution.Compiler import CompilerFlavor, CompilerInfo
+from prelude.Distribution.PackageDescription.Utils import cabalBug, userBug
+from prelude.Distribution.Parsec import ParsecParser, munch1, parsec
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Distribution.System import Arch, OS, Platform
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.Component import (
+    CBench,
+    CExe,
+    CFLib,
+    CLib,
+    CTest,
+    Component,
+    componentName,
+)
+from prelude.Distribution.Types.ComponentRequestedSpec import (
+    AnyComponentRequestedSpec,
+    componentNameRequested,
+)
+from prelude.Distribution.Types.CondTree import (
+    CondTree,
+    condIfThen,
+    condIfThenElse,
+    extractCondition,
+    ignoreConditions,
+    mapCondTree,
+    mapTreeData,
+    simplifyCondTree,
+)
+from prelude.Distribution.Types.Condition import (
+    CAnd,
+    CNot,
+    COr,
+    Condition,
+    Lit,
+    Var,
+    simplifyCondition,
+)
+from prelude.Distribution.Types.ConfVar import Arch_, ConfVar, Impl, OS_, PackageFlag_
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.Distribution.Types.DependencyMap import (
+    DependencyMap,
+    constrainBy,
+    fromDepMap,
+    toDepMap,
+)
+from prelude.Distribution.Types.DependencySatisfaction import (
+    DependencySatisfaction,
+    Unsatisfied,
+)
+from prelude.Distribution.Types.Flag import (
+    FlagAssignment,
+    FlagName,
+    PackageFlag,
+    insertFlagAssignment,
+    lookupFlagAssignment,
+    mkFlagAssignment,
+)
+from prelude.Distribution.Types.GenericPackageDescription import (
+    GenericPackageDescription,
+)
+from prelude.Distribution.Types.Lens import (
+    buildInfo,
+    targetBuildDepends,
+    traverseBuildInfos,
+)
+from prelude.Distribution.Types.LibraryName import LMainLibName, LSubLibName
+from prelude.Distribution.Types.MissingDependency import MissingDependency
+from prelude.Distribution.Types.PackageDescription import PackageDescription
+from prelude.Distribution.Types.PackageVersionConstraint import PackageVersionConstraint
+from prelude.Distribution.Types.SetupBuildInfo import SetupBuildInfo
+from prelude.Distribution.Types.VersionRange import VersionRange, anyVersion, withinRange
+from prelude.Distribution.Utils.Path import sameDirectory
+from prelude.Text.Parsec import chainl1, lazy, option, spaces, string
+from prelude.Text.Parsec import try_ as attempt
+from prelude.base.classes import mappend
+from prelude.base.operators import operator *>, operator <*, operator <|>
+from prelude.base.types import Either, Just, Left, Nothing, Right, maybe, nothing
+
+
+def _runs(
+    compiler: CompilerInfo,
+    flavor: CompilerFlavor,
+    versions: T.Any,
+) -> bool =
+    any(
+        found.flavor == flavor and withinRange(found.version, versions)
+        for found in [
+            compiler.compilerInfoId,
+            *compiler.compilerInfoCompat,
+        ]
+    )
+
+
+case def _with_system:
+    """
+    Whether something is so, or the flag that it depends on.
+    """
+
+    type(
+        system: OS,
+        arch: Arch,
+        compiler: CompilerInfo,
+        variable: ConfVar,
+    ) -> Either[FlagName, bool]
+    case(system, _, _, OS_(x)) = Right(x == system)
+    case(_, arch, _, Arch_(x)) = Right(x == arch)
+    case(_, _, compiler, Impl(flavor, versions)) = (
+        Right(_runs(compiler, flavor, versions))
+    )
+    case(_, _, _, PackageFlag_(name)) = Left(name)
+
+
+def simplifyWithSysParams(
+    system: OS,
+    arch: Arch,
+    compiler: CompilerInfo,
+    condition: Condition[ConfVar],
+) -> (Condition[FlagName]; FlagName[]) =
+    """
+    simplifyWithSysParams :: OS -> Arch -> CompilerInfo -> Condition ConfVar
+        -> (Condition FlagName, [FlagName])
+    -- a condition that's only about flags, and those flags
+    """
+    simplifyCondition(condition, _with_system$(system, arch, compiler))
+
+
+# Conditions as text:
+
+
+def _word(s: str) -> ParsecParser[str] = attempt(string(s)) <* spaces
+
+
+def _call(name: str, p: ParsecParser[ConfVar]) -> ParsecParser[Condition[ConfVar]] =
+    (_word(name) *> _word("(") *> p <* spaces <* _word(")")).__fmap__(Var)
+
+
+def _joined(op: str, join: T.Any, p: ParsecParser[T.Any]) -> ParsecParser[T.Any] =
+    chainl1(p, _word(op).__fmap__(const(join)))
+
+
+_simple: ParsecParser[Condition[ConfVar]] = (
+    attempt(parsec(bool).__fmap__(Lit) <* spaces)
+    <|> (_word("(") *> lazy(() => parseCondition) <* _word(")"))
+    <|> (_word("!") *> lazy(() => _simple).__fmap__(CNot))
+    <|> _call("os", parsec(OS).__fmap__(OS_))
+    <|> _call("arch", parsec(Arch).__fmap__(Arch_))
+    <|> _call(
+        "flag",
+        munch1(c => c.isalnum() or c in "_-").__fmap__(
+            name => PackageFlag_(FlagName(name.lower()))
+        ),
+    )
+    <|> _call(
+        "impl",
+        parsec(CompilerFlavor).__bind__(
+            flavor => (spaces *> option(anyVersion, parsec(VersionRange))).__fmap__(
+                Impl$(flavor)
+            )
+        ),
+    )
+)
+
+#: parseCondition :: CabalParsing m => m (Condition ConfVar)
+#: -- a condition of an if section
+parseCondition: ParsecParser[Condition[ConfVar]] = (
+    spaces *> _joined("||", COr, _joined("&&", CAnd, _simple))
+)
+
+# Choosing flags:
+
+
+data _Part(component: Component? = None):
+    """
+    A component, or nothing, which nothing needs.
+    """
+
+    def __mappend__(self, other: _Part) -> _Part =
+        self if other.component is None else other if self.component is None else _Part(
+            _joined_components(self.component, other.component)
+        )
+
+    @staticmethod
+    def __mempty__() -> _Part = _Part()
+
+
+def _joined_components(a: Component, b: Component) -> Component = (
+    T.cast(T.Any, type(a))(mappend(tuple(a)[0], tuple(b)[0]))
+    if type(a) is type(b)
+    else cabalBug("Cannot combine incompatible tags")
+)
+
+
+def _info_of(part: _Part) -> BuildInfo =
+    BuildInfo() if part.component is None else view(buildInfo, part.component)
+
+
+def _with_info(part: _Part, change: BuildInfo -> BuildInfo) -> _Part =
+    part if part.component is None else _Part(over(buildInfo, change, part.component))
+
+
+def _without_dependencies(part: _Part) -> _Part =
+    _with_info(part, ._replace(targetBuildDepends=[]))
+
+
+def addBuildableCondition[V, A](
+    info: A -> BuildInfo,
+    tree: CondTree[V, A],
+    empty: A,
+) -> CondTree[V, A] =
+    """
+    addBuildableCondition :: (Eq v, Monoid a) => (a -> BuildInfo) -> CondTree v a -> CondTree v a
+    -- what only has something in it when it can be built; empty is the monoid's
+    """
+    _if_buildable(extractCondition(x => info(x).buildable, tree), tree, None, empty)
+
+
+case def _if_buildable:
+    type(
+        condition: Condition[T.Any],
+        tree: CondTree[T.Any, T.Any],
+        other: CondTree[T.Any, T.Any]?,
+        empty: T.Any,
+    ) -> CondTree[T.Any, T.Any]
+    case(Lit(==True), tree, _, _) = tree
+    case(Lit(==False), _, None, empty) = CondTree(empty)
+    case(Lit(==False), _, other, _) = other
+    case(condition, tree, None, empty) = CondTree(empty, [condIfThen(condition, tree)])
+    case(condition, tree, other, empty) = (
+        CondTree(empty, [condIfThenElse(condition, tree, other)])
+    )
+
+
+def _only_buildable(tree: CondTree[FlagName, _Part]) -> CondTree[FlagName, _Part] =
+    _if_buildable(
+        extractCondition(part => _info_of(part).buildable, tree),
+        tree,
+        mapTreeData(_without_dependencies, tree),
+        _Part(),
+    )
+
+
+def _known_flag(flags: FlagAssignment, name: FlagName) -> Either[FlagName, bool] =
+    maybe(Left(name), Right, lookupFlagAssignment(name, flags))
+
+
+def _chosen_parts(
+    trees: CondTree[FlagName, _Part][],
+    constraints: PackageVersionConstraint[],
+    flags: FlagAssignment,
+) -> (DependencyMap; _Part)[] =
+    [
+        (
+            constrainBy(toDepMap(_info_of(part).targetBuildDepends), constraints),
+            part,
+        )
+        for tree in trees
+        for part in [simplifyCondTree(_known_flag$(flags), tree)]
+    ]
+
+
+def _is_requested(requested: AnyComponentRequestedSpec, part: _Part) -> bool = (
+    part.component is None
+    or componentNameRequested(requested, componentName(part.component))
+)
+
+
+def _explore(
+    choose: FlagAssignment -> (DependencyMap; _Part)[],
+    missing: (DependencyMap; _Part)[] -> MissingDependency[],
+    choices: (FlagName; bool[])[],
+    flags: FlagAssignment,
+) -> Either[MissingDependency[], ((DependencyMap; _Part)[]; FlagAssignment)]:
+    """
+    Tries the flags' values in order, but no further ones once something's
+    missing, as more flags only need more.
+    """
+    chosen = choose(flags)
+    absent = missing(chosen)
+    if absent:
+        return Left(absent)
+    if not choices:
+        return Right((chosen, flags))
+    (name, values), *others = choices
+    return _first_right(
+        (
+            _explore(choose, missing, others, insertFlagAssignment(name, value, flags))
+            for value in values
+        ),
+        [],
+    )
+
+
+def _first_right(results: T.Iterator[T.Any], failures: T.List[T.Any]) -> T.Any =
+    # the first that worked, or everything that was missing
+    match next(results, None):
+        case None = Left(failures)
+        case Left(more) = _first_right(results, [*failures, *more])
+        case found = found
+
+
+def finalizePD(
+    flags: FlagAssignment,
+    requested: AnyComponentRequestedSpec,
+    satisfied: Dependency -> DependencySatisfaction,
+    platform: Platform,
+    compiler: CompilerInfo,
+    constraints: PackageVersionConstraint[],
+    generic: GenericPackageDescription,
+) -> Either[MissingDependency[], (PackageDescription; FlagAssignment)] =
+    """
+    finalizePD :: FlagAssignment -> ComponentRequestedSpec
+        -> (Dependency -> DependencySatisfaction) -> Platform -> CompilerInfo
+        -> [PackageVersionConstraint] -> GenericPackageDescription
+        -> Either [MissingDependency] (PackageDescription, FlagAssignment)
+    -- a package without any conditions, with flags for which everything that it
+    --  needs is there. Each flag's default is tried first
+    """
+    _explore(
+        _chosen_parts$(trees, constraints),
+        chosen => [
+            MissingDependency(dependency, answer.reason)
+            for dependency in fromDepMap(
+                reduce(
+                    mappend,
+                    [
+                        needed
+                        for needed, part in chosen
+                        if _is_requested(requested, part)
+                    ],
+                    toDepMap([]),
+                )
+            )
+            for answer in [satisfied(dependency)]
+            if answer `isinstance` Unsatisfied
+        ],
+        [
+            (flag.flagName, _flag_choices(flags, flag))
+            for flag in generic.genPackageFlags
+        ],
+        mkFlagAssignment([]),
+    ).__fmap__(
+        def ((chosen, found)) => (
+            _put_together(generic.packageDescription, chosen),
+            found,
+        )
+    ) where:
+        simplify = condition => (
+            simplifyWithSysParams(platform.system, platform.arch, compiler, condition)[0]
+        )
+        trees = [
+            _only_buildable(mapCondTree(_Part, simplify, tree))
+            for tree in _component_trees(generic)
+        ]
+
+
+def _flag_choices(flags: FlagAssignment, flag: PackageFlag) -> bool[] =
+    match lookupFlagAssignment(flag.flagName, flags):
+        case Just(value) = [value]
+        case Nothing() if flag.flagManual = [flag.flagDefault]
+        case Nothing() = [flag.flagDefault, not flag.flagDefault]
+
+
+def _named(make: T.Any, field: str, trees: T.Any) -> CondTree[ConfVar, Component][] =
+    [
+        mapTreeData(x => make(x._replace(**{field: key(name)})), tree)
+        for name, tree in trees
+    ] where:
+        key = LSubLibName if field == "libName" else ident
+
+
+def _component_trees(
+    generic: GenericPackageDescription,
+) -> CondTree[ConfVar, Component][] =
+    [
+        *(mapTreeData(CLib, tree) for tree in generic.condLibrary),
+        *_named(CLib, "libName", generic.condSubLibraries),
+        *_named(CFLib, "foreignLibName", generic.condForeignLibs),
+        *_named(CExe, "exeName", generic.condExecutables),
+        *_named(CTest, "testName", generic.condTestSuites),
+        *_named(CBench, "benchmarkName", generic.condBenchmarks),
+    ]
+
+
+def _fill_in(component: T.Any) -> T.Any =
+    """
+    A component whose modules are in the package's directory, if it doesn't say
+    where they are.
+    """
+    over(
+        buildInfo,
+        info => info
+        if info.hsSourceDirs
+        else info._replace(hsSourceDirs=[sameDirectory]),
+        component,
+    )
+
+
+def _put_together(
+    package: PackageDescription,
+    chosen: (DependencyMap; _Part)[],
+) -> PackageDescription:
+    components = [
+        _fill_in(set_(targetBuildDepends, fromDepMap(needed), part.component))
+        for needed, part in chosen
+        if part.component is not None
+    ]
+    of: T.Any -> T.Any[] = kind => [
+        tuple(component)[0] for component in components if component `isinstance` kind
+    ]
+    main = [library for library in of(CLib) if library.libName == LMainLibName()]
+    names = [
+        prettyShow(name)
+        for name in [
+            *(x.libName.name for x in of(CLib) if x.libName != LMainLibName()),
+            *map(.foreignLibName, of(CFLib)),
+            *map(.exeName, of(CExe)),
+            *map(.testName, of(CTest)),
+            *map(.benchmarkName, of(CBench)),
+        ]
+    ]
+    twice = [name for i, name in enumerate(names) if name in names[:i]]
+    if twice:
+        userBug(f"There exist several components with the same name: '{twice[0]}'")
+    return package._replace(
+        library=Just(main[0]) if main else nothing,
+        subLibraries=[
+            library._replace(libExposed=False)
+            for library in of(CLib)
+            if library.libName != LMainLibName()
+        ],
+        foreignLibs=of(CFLib),
+        executables=of(CExe),
+        testSuites=of(CTest),
+        benchmarks=of(CBench),
+    )
+
+
+def flattenPackageDescription(generic: GenericPackageDescription) -> PackageDescription =
+    """
+    flattenPackageDescription :: GenericPackageDescription -> PackageDescription
+    -- with everything that could apply under some conditions, which needn't make
+    --  any sense together
+    """
+    generic.packageDescription._replace(
+        library=generic.condLibrary.__fmap__(
+            tree => _flat(tree)._replace(libName=LMainLibName())
+        ),
+        subLibraries=[
+            _flat(tree)._replace(libName=LSubLibName(name), libExposed=False)
+            for name, tree in reversed(generic.condSubLibraries)
+        ],
+        foreignLibs=_flat_all("foreignLibName", generic.condForeignLibs),
+        executables=_flat_all("exeName", generic.condExecutables),
+        testSuites=_flat_all("testName", generic.condTestSuites),
+        benchmarks=_flat_all("benchmarkName", generic.condBenchmarks),
+    )
+
+
+def _flat(tree: CondTree[ConfVar, T.Any]) -> T.Any = _fill_in(ignoreConditions(tree))
+
+
+def _flat_all(field: str, trees: T.Any) -> T.Any =
+    # the last one comes first
+    [_flat(tree)._replace(**{field: name}) for name, tree in reversed(trees)]
+
+
+# Looking at conditions, and changing what's in all of them:
+
+
+def freeVars(tree: CondTree[ConfVar, T.Any]) -> FlagName[] =
+    """
+    freeVars :: CondTree ConfVar a -> [FlagName]
+    -- the flags that it depends on
+    """
+    [
+        flag
+        for branch in tree.condTreeComponents
+        for flag in [
+            *(
+                variable.flag
+                for variable in branch.condBranchCondition
+                if variable `isinstance` PackageFlag_
+            ),
+            *(
+                flag
+                for part in [branch.condBranchIfTrue, *branch.condBranchIfFalse]
+                for flag in freeVars(part)
+            ),
+        ]
+    ]
+
+
+def extractConditions(
+    pred: BuildInfo -> bool,
+    generic: GenericPackageDescription,
+) -> Condition[ConfVar][] =
+    """
+    extractConditions :: (BuildInfo -> Bool) -> GenericPackageDescription -> [Condition ConfVar]
+    -- when each component satisfies a predicate
+    """
+    [
+        extractCondition(part => pred(view(buildInfo, part)), tree)
+        for tree in [
+            *generic.condLibrary,
+            *(
+                tree
+                for trees in [
+                    generic.condSubLibraries,
+                    generic.condExecutables,
+                    generic.condTestSuites,
+                    generic.condBenchmarks,
+                ]
+                for _, tree in trees
+            ),
+        ]
+    ]
+
+
+def transformAllBuildInfos(
+    on_info: BuildInfo -> BuildInfo,
+    on_setup: SetupBuildInfo -> SetupBuildInfo,
+    generic: GenericPackageDescription,
+) -> GenericPackageDescription =
+    """
+    transformAllBuildInfos :: (BuildInfo -> BuildInfo) -> (SetupBuildInfo -> SetupBuildInfo)
+        -> GenericPackageDescription -> GenericPackageDescription
+    """
+    changed._replace(
+        packageDescription=changed.packageDescription._replace(
+            setupBuildInfo=changed.packageDescription.setupBuildInfo.__fmap__(on_setup)
+        )
+    ) where:
+        changed: GenericPackageDescription = over(traverseBuildInfos, on_info, generic)
+
+
+def transformAllBuildDependsN(
+    func: Dependency[] -> Dependency[],
+    generic: GenericPackageDescription,
+) -> GenericPackageDescription =
+    """
+    transformAllBuildDependsN :: ([Dependency] -> [Dependency])
+        -> GenericPackageDescription -> GenericPackageDescription
+    """
+    transformAllBuildInfos(
+        info => info._replace(targetBuildDepends=func(info.targetBuildDepends)),
+        setup => setup._replace(setupDepends=func(setup.setupDepends)),
+        generic,
+    )
+
+
+def transformAllBuildDepends(
+    func: Dependency -> Dependency,
+    generic: GenericPackageDescription,
+) -> GenericPackageDescription =
+    """
+    transformAllBuildDepends :: (Dependency -> Dependency)
+        -> GenericPackageDescription -> GenericPackageDescription
+    """
+    transformAllBuildDependsN(
+        dependencies => [func(dependency) for dependency in dependencies], generic
+    )
+
+
+__all__ = [
+    "addBuildableCondition",
+    "extractConditions",
+    "finalizePD",
+    "flattenPackageDescription",
+    "freeVars",
+    "parseCondition",
+    "simplifyWithSysParams",
+    "transformAllBuildDepends",
+    "transformAllBuildDependsN",
+    "transformAllBuildInfos",
+]

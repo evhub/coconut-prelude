@@ -1,0 +1,84 @@
+"""
+System.Posix.Env.ByteString: environment variables and arguments, as bytes.
+"""
+
+import os as _os
+import sys as _sys
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit
+import prelude.System.Posix.Env as _Env
+
+
+def getEnv(name: bytes) -> IO[Maybe[bytes]] =
+    """
+    getEnv :: ByteString -> IO (Maybe ByteString)
+    """
+    _Env.getEnv(_os.fsdecode(name)).__fmap__(found => found.__fmap__(_os.fsencode))
+
+
+def getEnvDefault(name: bytes, default: bytes) -> IO[bytes] =
+    """
+    getEnvDefault :: ByteString -> ByteString -> IO ByteString
+    """
+    getEnv(name).__fmap__(found => found.x if found `isinstance` Just else default)
+
+
+def _encoded(pair: (str; str)) -> (bytes; bytes) =
+    (_os.fsencode(pair[0]), _os.fsencode(pair[1]))
+
+
+#: getEnvironment :: IO [(ByteString, ByteString)]
+getEnvironment: IO[(bytes; bytes)[]] = _Env.getEnvironment.__fmap__(
+    pairs => list(map(_encoded, pairs))
+)
+
+
+def setEnvironment(pairs: (bytes; bytes)$[]) -> IO[Unit] =
+    """
+    setEnvironment :: [(ByteString, ByteString)] -> IO ()
+    """
+    _Env.setEnvironment(
+        [(_os.fsdecode(name), _os.fsdecode(value)) for name, value in pairs]
+    )
+
+
+def unsetEnv(name: bytes) -> IO[Unit] =
+    """
+    unsetEnv :: ByteString -> IO ()
+    """
+    _Env.unsetEnv(_os.fsdecode(name))
+
+
+def setEnv(name: bytes, value: bytes, overwrite: bool) -> IO[Unit] =
+    """
+    setEnv :: ByteString -> ByteString -> Bool -> IO ()
+    """
+    _Env.setEnv(_os.fsdecode(name), _os.fsdecode(value), overwrite)
+
+
+def putEnv(definition: bytes) -> IO[Unit] =
+    """
+    putEnv :: ByteString -> IO ()
+    """
+    _Env.putEnv(_os.fsdecode(definition))
+
+
+#: clearEnv :: IO ()
+clearEnv: IO[Unit] = _Env.clearEnv
+
+#: getArgs :: IO [ByteString]
+getArgs: IO[bytes[]] = IO(() => list(map(_os.fsencode, _sys.argv[1:])))
+
+
+__all__ = [
+    "clearEnv",
+    "getArgs",
+    "getEnv",
+    "getEnvDefault",
+    "getEnvironment",
+    "putEnv",
+    "setEnv",
+    "setEnvironment",
+    "unsetEnv",
+]

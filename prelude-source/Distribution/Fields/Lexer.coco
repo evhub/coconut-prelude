@@ -1,0 +1,349 @@
+"""
+Distribution.Fields.Lexer: the tokens of .cabal files, which depend on where
+in a file they are, so the parser says what to look for.
+"""
+
+import re
+import typing as T
+from enum import Enum
+
+from prelude.Distribution.Parsec.Position import Position, incPos, retPos, showPos
+from prelude.Distribution.Parsec.Warning import (
+    PWTInconsistentIndentation,
+    PWTLexBOM,
+    PWTLexNBSP,
+    PWTLexTab,
+    PWarning,
+)
+from prelude.base.show import show
+
+
+class Mode(Enum):
+    """
+    Where in a file the lexer is: at its start, or at the start of a line or in
+    it, for sections, for a field with indented lines, or for one in braces.
+    """
+
+    START = 0
+    LINE_OF_SECTION = 1
+    SECTION = 2
+    LINE_OF_FIELD = 3
+    FIELD = 4
+    LINE_IN_BRACES = 5
+    BRACES = 6
+
+
+union LexWarningType:
+    """
+    data LexWarningType = LexWarningNBSP | LexWarningBOM | LexWarningTab
+        | LexInconsistentIndentation | LexBraces
+        deriving (Eq, Ord, Show)
+    """
+
+    data LexWarningNBSP
+    data LexWarningBOM
+    data LexWarningTab
+    data LexInconsistentIndentation
+    data LexBraces
+
+
+data LexWarning(kind: LexWarningType, pos: Position):
+    """
+    data LexWarning = LexWarning LexWarningType Position
+    """
+
+
+#: the order that warnings are given in, and what they say about the places
+_MESSAGES: (T.Any; T.Any; Position[] -> str)[] = [
+    (
+        LexWarningNBSP,
+        PWTLexNBSP(),
+        places => f"Non breaking spaces at {', '.join(map(showPos, places))}",
+    ),
+    (
+        LexWarningBOM,
+        PWTLexBOM(),
+        _places => "Byte-order mark found at the beginning of the file",
+    ),
+    (
+        LexWarningTab,
+        PWTLexTab(),
+        places => f"Tabs used as indentation at {', '.join(map(showPos, places))}",
+    ),
+    (
+        LexInconsistentIndentation,
+        PWTInconsistentIndentation(),
+        places => "Inconsistent indentation. Indentation jumps at lines "
+        + ", ".join(str(place.row) for place in places),
+    ),
+]
+
+
+def toPWarnings(warnings: LexWarning[]) -> PWarning[] =
+    """
+    toPWarnings :: [LexWarning] -> [PWarning]
+    -- one of each kind, at the first place
+    """
+    [
+        PWarning(kind, places[0], message(places))
+        for lexed, kind, message in _MESSAGES
+        for places in [[w.pos for w in warnings if w.kind `isinstance` lexed]]
+        if places
+    ]
+
+
+union Token:
+    """
+    data Token = TokSym ByteString | TokStr ByteString | TokOther ByteString
+        | Indent Int | TokFieldLine ByteString | Colon | OpenBrace | CloseBrace
+        | EOF | LexicalError InputStream
+        deriving Show
+    """
+
+    data TokSym(s: str)
+    data TokStr(s: str)
+    data TokOther(s: str)
+    data Indent(size: int)
+    data TokFieldLine(s: str)
+    data Colon
+    data OpenBrace
+    data CloseBrace
+    data EOF
+    data LexicalError(rest: str)
+
+
+case def describeToken:
+    """
+    describeToken :: Token -> String
+    """
+
+    type(token: Token) -> str
+
+    case(TokSym(s)) = f"symbol {show(s)}"
+    case(TokStr(s)) = f"string {show(s)}"
+    case(TokOther(s)) = f"operator {show(s)}"
+    case(Indent(_)) = "new line"
+    case(TokFieldLine(_)) = "field content"
+    case(Colon()) = '":"'
+    case(OpenBrace()) = '"{"'
+    case(CloseBrace()) = '"}"'
+    case(EOF()) = "end of file"
+    case(LexicalError(rest)) = "character in input " + show(rest[:1]).replace('"', "'")
+
+
+data LexState(
+    source: bytes,
+    offset: int = 0,
+    pos: Position = Position(1, 1),
+    mode: Mode = Mode.START,
+    warnings: LexWarning[] = (),
+):
+    """
+    data LexState = LexState
+        { curPos :: Position, curInput :: ByteString, curCode :: StartCode
+        , warnings :: [LexWarning] }
+    -- the newest warning is first
+    """
+
+
+def _advanced(state: LexState, size: int) -> LexState =
+    state._replace(offset=state.offset + size, pos=incPos(size, state.pos))
+
+
+def _next_line(state: LexState, size: int, mode: Mode) -> LexState =
+    state._replace(offset=state.offset + size, pos=retPos(state.pos), mode=mode)
+
+
+def _warned(state: LexState, kind: LexWarningType) -> LexState =
+    state._replace(warnings=[LexWarning(kind, state.pos), *state.warnings])
+
+
+def _checked(state: LexState, space: bytes, leading: bool) -> LexState =
+    _warned(tabs, LexWarningNBSP()) if b"\xc2" in space else tabs where:
+        tabs = _warned(state, LexWarningTab()) if leading and b"\t" in space else state
+
+
+# printable is any byte but the control characters
+_SPACE = rb"(?:[ \t]|\xc2\xa0)*"
+_BLANK_LINE = re.compile(_SPACE + rb"(?:\r\n|\n|\r)")
+_COMMENT = re.compile(rb"[ \t]*--[^\x00-\x08\x0a-\x1f\x7f]*")
+_BRACE = re.compile(rb"[ \t]*([{}])")
+_INDENT = re.compile(_SPACE)
+_NEW_LINE = re.compile(rb"\r\n|\n|\r")
+_IGNORED = re.compile(rb"[ \t]+|--[^\x00-\x08\x0a-\x1f\x7f]*")
+_IGNORED_SPACE = re.compile(rb"[ \t]+")
+_SYMBOL = re.compile(rb"""[^\x00-\x1f\x7f \:"{}()\[\],=<>+*&|!$%^@#?/\\~]+""")
+_OPERATOR = re.compile(rb"[,=<>+*&|!$%^@#?/\\~.-]+|[()\[\]]")
+_STRING = re.compile(rb"""\"((?:[^\x00-\x1f\x7f"]|(?<=\\)")*)\"""")
+_UNFINISHED = re.compile(rb"""\"[^\x00-\x1f\x7f]*""")
+_LINE = re.compile(rb"[^\x00-\x20\x7f][^\x00-\x08\x0a-\x1f\x7f]*")
+_LINE_IN_BRACES = re.compile(rb"[^\x00-\x20\x7f{}][^\x00-\x08\x0a-\x1f\x7f{}]*")
+
+
+def _decode(s: bytes) -> str = s.decode("utf-8", "replace")
+
+
+type Lexed = (Position; Token; LexState)
+
+
+def _braces_or(state: LexState, other: LexState -> Lexed) -> Lexed =
+    (state.pos, token, _advanced(state, 1)) if token is not None else other(state) where:
+        token: Token? = {
+            b"{": OpenBrace(), b"}": CloseBrace()
+        }.get(state.source[state.offset : state.offset + 1])
+
+
+def _failed(state: LexState) -> Lexed =
+    # nothing can be there; what's after it isn't looked at
+    (
+        (incPos(size, state.pos), LexicalError(_decode(rest)), ended)
+        if state.offset < len(state.source)
+        else (state.pos, EOF(), state)
+    ) where:
+        found = _UNFINISHED.match(state.source, state.offset)
+        size = len(found[0]) if found is not None else 0
+        rest = state.source[state.offset + size : state.offset + size + 4]
+        ended = state._replace(offset=len(state.source))
+
+
+def _section_token(state: LexState) -> Lexed:
+    string = _STRING.match(state.source, state.offset)
+    if string is not None:
+        return (state.pos, TokStr(_decode(string[1])), _advanced(state, len(string[0])))
+    symbol = _SYMBOL.match(state.source, state.offset)
+    operator = _OPERATOR.match(state.source, state.offset)
+    size = len(symbol[0]) if symbol is not None else 0
+    if operator is not None and len(operator[0]) > size:
+        return (
+            state.pos,
+            TokOther(_decode(operator[0])),
+            _advanced(state, len(operator[0])),
+        )
+    if symbol is not None:
+        return (state.pos, TokSym(_decode(symbol[0])), _advanced(state, size))
+    if state.source.startswith(b":", state.offset):
+        return (state.pos, Colon(), _advanced(state, 1))
+    return _braces_or(state, _failed)
+
+
+def _indented(state: LexState, mode: Mode) -> Lexed:
+    space = T.cast(T.Any, _INDENT.match(state.source, state.offset))[0]
+    checked = _checked(state, space, True)
+    if state.offset + len(space) == len(state.source):
+        return (state.pos, EOF(), _advanced(checked, len(space)))
+    # a non-breaking space takes two bytes, but only one column
+    size = len(space) - space.count(b"\xc2")
+    return (
+        state.pos,
+        Indent(size),
+        checked._replace(
+            offset=state.offset + len(space), pos=incPos(size, state.pos), mode=mode
+        ),
+    )
+
+
+case def _line_of_section:
+    type(state: LexState, brace: re.Match[bytes]?) -> Lexed
+    case(state, None) = _indented(state, Mode.SECTION)
+    case(state, brace) = (
+        state.pos,
+        OpenBrace() if brace[1] == b"{" else CloseBrace(),
+        _advanced(state, len(brace[0])),
+    )
+
+
+#: what a mode at the start of a line turns into inside it, and the other way
+_INSIDE = {
+    Mode.LINE_OF_SECTION: Mode.SECTION,
+    Mode.LINE_OF_FIELD: Mode.FIELD,
+    Mode.LINE_IN_BRACES: Mode.BRACES,
+}
+_AT_LINE = {inside: line for line, inside in _INSIDE.items()}
+
+
+def lexToken(state: LexState) -> Lexed:
+    """
+    lexToken :: Lex LToken
+    -- the next token, with its position, and the state after it
+    """
+    if state.mode == Mode.START:
+        return lexToken(
+            _warned(
+                state._replace(offset=3, mode=Mode.LINE_OF_SECTION), LexWarningBOM()
+            )
+            if state.source.startswith(b"\xef\xbb\xbf")
+            else state._replace(mode=Mode.LINE_OF_SECTION)
+        )
+    return (
+        _at_line(state)
+        if state.mode in _INSIDE
+        else _inside(state)
+    )
+
+
+def _at_line(state: LexState) -> Lexed:
+    blank = _BLANK_LINE.match(state.source, state.offset)
+    if blank is not None:
+        return lexToken(
+            _next_line(_checked(state, blank[0], False), len(blank[0]), state.mode)
+        )
+    comment = _COMMENT.match(state.source, state.offset)
+    if comment is not None:
+        return lexToken(_advanced(state, len(comment[0])))
+    if state.mode == Mode.LINE_OF_SECTION:
+        return _line_of_section(state, _BRACE.match(state.source, state.offset))
+    if state.mode == Mode.LINE_OF_FIELD:
+        return _indented(state, Mode.FIELD)
+    return lexToken(state._replace(mode=Mode.BRACES))
+
+
+def _inside(state: LexState) -> Lexed:
+    in_section = state.mode == Mode.SECTION
+    ignored = (_IGNORED if in_section else _IGNORED_SPACE).match(
+        state.source, state.offset
+    )
+    if ignored is not None:
+        return lexToken(_advanced(state, len(ignored[0])))
+    new_line = _NEW_LINE.match(state.source, state.offset)
+    if new_line is not None:
+        return lexToken(_next_line(state, len(new_line[0]), _AT_LINE[state.mode]))
+    if in_section:
+        return _section_token(state)
+    line = (_LINE if state.mode == Mode.FIELD else _LINE_IN_BRACES).match(
+        state.source, state.offset
+    )
+    if line is not None:
+        return (
+            state.pos,
+            TokFieldLine(_decode(line[0])),
+            _advanced(state, len(line[0])),
+        )
+    return _failed(state) if state.mode == Mode.FIELD else _braces_or(state, _failed)
+
+
+__all__ = [
+    "CloseBrace",
+    "Colon",
+    "describeToken",
+    "EOF",
+    "Indent",
+    "LexBraces",
+    "Lexed",
+    "LexicalError",
+    "LexInconsistentIndentation",
+    "LexState",
+    "lexToken",
+    "LexWarning",
+    "LexWarningBOM",
+    "LexWarningNBSP",
+    "LexWarningTab",
+    "LexWarningType",
+    "Mode",
+    "OpenBrace",
+    "Token",
+    "TokFieldLine",
+    "TokOther",
+    "TokStr",
+    "TokSym",
+    "toPWarnings",
+]

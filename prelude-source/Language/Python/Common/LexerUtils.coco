@@ -1,0 +1,390 @@
+"""
+Language.Python.Common.LexerUtils: turns a source into tokens, by a regular
+expression for everything that one can be, which each version of Python has its
+own of, and a stack of how far things are indented.
+
+Strings are read as Python reads them, also where Haskell's regular
+expressions don't see that a backslash before a quote is escaped itself. Names
+can have any letters in them.
+"""
+
+import re
+import typing as T
+from bisect import bisect_right
+
+from prelude.base.types import Either, Left, Right
+from prelude.Language.Python.Common.ParseError import (
+    ParseError,
+    StrError,
+    UnexpectedChar,
+)
+from prelude.Language.Python.Common.Pretty import prettyText
+from prelude.Language.Python.Common.SrcLocation import (
+    Sloc, SpanEmpty, SrcLocation, SrcSpan, decColumn, incTab, mkSrcSpan, spanStartPoint,
+)
+from prelude.Language.Python.Common.Token import *  # NOQA (most of them are used)
+
+
+data Lexer(
+    pattern: re.Pattern[str],
+    makers: T.Mapping[str, (SrcSpan, str) -> Token],
+    keywords: T.Mapping[str, SrcSpan -> Token],
+    symbols: T.Mapping[str, SrcSpan -> Token],
+):
+    """
+    What the tokens of a version of Python are. makers has the groups of the
+    pattern that are tokens whose text matters, by their names.
+    """
+
+
+# What tokens look like:
+
+
+def _group(item: (str; str)) -> str =
+    """A token's group."""
+    f"(?P<{item[0]}>{item[1]})"
+
+
+def stringPattern(prefixes: str[], only_ascii: bool) -> str =
+    """A string or bytes with any of these prefixes, which can be in any case."""
+    f"(?:{'|'.join(map(_any_case, prefixes))})(?:{'|'.join(kinds)})" where:
+        # Characters that can't be in it, if it's bytes:
+        no = r"\x80-\U0010ffff" if only_ascii else ""
+        kinds = [
+            form
+            for q in ("'", '"')
+            for form in (
+                rf"{q * 3}[^\\{q}{no}]*(?:(?:\\{'[^' + no + ']' if no else '.'}|{q}(?!{q * 2}))[^\\{q}{no}]*)*{q * 3}",
+                rf"{q}[^\\{q}\r\n{no}]*(?:\\(?:\r?\n|[^\r\n{no}])[^\\{q}\r\n{no}]*)*{q}",
+            )
+        ]
+
+
+def _any_case(prefix: str) -> str = "".join(f"[{c}{c.upper()}]" for c in prefix)
+
+
+def makeLexer(
+    groups: (str; str)[],
+    makers: T.Mapping[str, (SrcSpan, str) -> Token],
+    keywords: T.Mapping[str, SrcSpan -> Token],
+    symbols: T.Mapping[str, SrcSpan -> Token],
+) -> Lexer =
+    """
+    A lexer from the patterns of what's in makers, those that go first before
+    others that the same text could be.
+    """
+    Lexer(
+        re.compile("|".join(map(_group, everything)), re.DOTALL),
+        makers,
+        keywords,
+        symbols,
+    ) where:
+        everything = [
+            ("space", r"[ \f\v\t]+"),
+            ("comment", r"\#[^\n\r]*"),
+            ("join", r"\\\r?\n"),
+            ("eol", r"\r?\n"),
+            *groups,
+            ("word", r"[^\W\d]\w*"),
+            ("symbol", "|".join(map(re.escape, sorted(symbols, key=(s => -len(s)))))),
+            ("bad", "."),
+        ]
+
+
+# Numbers:
+
+
+def readInteger(literal: str) -> int =
+    """An int, which can be hexadecimal, octal, or binary, and have underscores."""
+    int(digits) if digits.isdigit() else int(digits, 0) where:
+        digits = literal.replace("_", "")
+
+
+def readFloat(literal: str) -> float =
+    """
+    readFloat :: String -> Double
+    """
+    float(literal.replace("_", ""))
+
+
+def readOctNoO(literal: str) -> int =
+    """
+    readOctNoO :: String -> Integer
+    -- an int in Python 2, which is octal if it starts with a 0
+    """
+    int(literal, 8)
+
+
+# Where things are:
+
+
+data _Places(name: str, source: str, starts: int[]):
+    """A source, and where its lines start."""
+
+    def at(self, index: int) -> SrcLocation =
+        Sloc(self.name, row, 1 + index - start) if line.isprintable() else (
+            reduce(_after, line, Sloc(self.name, row, 1))
+        ) where:
+            row = bisect_right(self.starts, index)
+            start = self.starts[row - 1]
+            line = self.source[start:index]
+
+
+case def _after:
+    """The place after a character that isn't the end of a line."""
+    type(loc: SrcLocation, c: str) -> SrcLocation
+    case(loc, "\t") = incTab(loc)
+    case(loc, "\r") = loc
+    case(Sloc(name, row, column), _) = Sloc(name, row, column + 1)
+    case(loc, _) = loc
+
+
+# Tokens:
+
+
+#: The brackets that are open, and how to close them.
+_CLOSING = {"(": ")", "[": "]", "{": "}"}
+
+
+data _State(
+    out: (Token | ParseError)[],
+    line: str,
+    indents: int[],
+    brackets: str[],
+    eol: SrcSpan,
+    newline: bool,
+):
+    """
+    What was just found, whether this is the start of a file ("bof") or a line
+    ("bol"), how far what's around it is indented, the brackets that are open,
+    the last end of a line, and whether that was the last token.
+    """
+
+
+def _step(lexer: Lexer, places: _Places, state: _State, found: re.Match[str]) -> _State =
+    _stepped(lexer, state, found.lastgroup ?? "bad", found[0], places.at(found.start()), (
+        => mkSrcSpan(places.at(found.start()), decColumn(1, places.at(found.end())))
+    ))
+
+
+case def _stepped:
+    type(
+        lexer: Lexer,
+        state: _State,
+        kind: str,
+        text: str,
+        loc: SrcLocation,
+        span: () -> SrcSpan,
+    ) -> _State
+    case(_, state, "space", _, _, _) = state._replace(out=())
+    case(_, state, "comment", text, _, span) = state._replace(
+        out=(CommentToken(span(), text),), newline=False
+    )
+    case(_, state, "join", _, _, span) = state._replace(
+        out=(LineJoinToken(spanStartPoint(span())),), newline=False
+    )
+    case(_, state, "eol", _, _, span) = state._replace(
+        out=(), line=state.line or "bol", eol=spanStartPoint(span())
+    )
+    case(lexer, state, kind, text, loc, span) = state._replace(
+        out=(*before, token),
+        line="",
+        indents=indents,
+        brackets=_bracketed(state.brackets, text),
+        newline=False,
+    ) where:
+        before, indents = _indented(state, loc)
+        token = _token(lexer, state.brackets, kind, text, loc, span)
+
+
+case def _indented:
+    """What the start of a line means, and how far things are indented then."""
+    type(state: _State, loc: SrcLocation) -> ((Token | ParseError)[]; int[])
+    case(state, _ if not state.line or state.brackets) = ((), state.indents)
+    case(state, loc) = _indent(
+        state.indents,
+        T.cast(Sloc, loc).sloc_column,
+        loc,
+        [NewlineToken(state.eol)] if state.line == "bol" else [],
+    )
+
+
+case def _indent:
+    type(
+        indents: int[],
+        column: int,
+        loc: SrcLocation,
+        newline: (Token | ParseError)[],
+    ) -> ((Token | ParseError)[]; int[])
+    case(indents, column, _, newline if column == indents[0]) = newline, indents
+    case(indents, column, loc, _ if column > indents[0]) = (
+        [IndentToken(mkSrcSpan(loc, loc))], [column, *indents]
+    )
+    case(indents, column, loc, newline) = [*newline, *dedents, *wrong], outer where:
+        outer = [n for n in indents if n <= column]
+        dedents = [DedentToken(SpanEmpty())] * (len(indents) - len(outer))
+        wrong = [] if outer[0] == column else [_problem(loc, "indentation error")]
+
+
+def _problem(loc: SrcLocation, message: str) -> ParseError = StrError(
+    f"{prettyText(loc)} {message}"
+)
+
+
+case def _bracketed:
+    """The brackets that are open after a token."""
+    type(brackets: str[], text: str) -> str[]
+    case(brackets, text if text in _CLOSING) = (text, *brackets)
+    case([_] + rest, ")" | "]" | "}") = rest
+    case(brackets, _) = brackets
+
+
+case def _token:
+    type(
+        lexer: Lexer,
+        brackets: str[],
+        kind: str,
+        text: str,
+        loc: SrcLocation,
+        span: () -> SrcSpan,
+    ) -> Token | ParseError
+    case(_, _, "bad", c, loc, _) = UnexpectedChar(c, loc)
+    case(
+        _,
+        brackets,
+        "symbol",
+        ")" | "]" | "}" as text,
+        loc,
+        _,
+        if not brackets or _CLOSING[brackets[0]] != text
+    ) = _problem(loc, "Lexical error ! unmatched closing paren")
+    case(lexer, _, "symbol", text, _, span) = lexer.symbols[text](span())
+    case(lexer, _, "word", text, _, span if text in lexer.keywords) = (
+        lexer.keywords[text](span())
+    )
+    case(_, _, "word", text, _, span) = IdentifierToken(span(), text)
+    case(lexer, _, kind, text, _, span) = lexer.makers[kind](span(), text)
+
+
+def _ending(state: _State, end: SrcLocation) -> Token[] =
+    """What the end of a file adds, since every line and block ends there."""
+    [
+        *([NewlineToken(state.eol)] if bol else []),
+        *([] if bol or state.newline else [NewlineToken(mkSrcSpan(end, end))]),
+        *([DedentToken(SpanEmpty())] * (len(state.indents) - 1)),
+    ] where:
+        bol = state.line == "bol"
+
+
+def lexemes(lexer: Lexer, source: str, srcName: str) -> T.List[Token | ParseError] =
+    """
+    All of a source's tokens, with the comments and the places where lines are
+    joined, until something is wrong, which is last.
+    """
+    found if wrong is None else found[: wrong + 1] where:
+        starts = [0, *(m.end() for m in re.finditer("\n", source))]
+        places = _Places(srcName, source, starts)
+        states = list(scan(
+            _step$(lexer, places),
+            lexer.pattern.finditer(source),
+            _State((), "bof", (1,), (), SpanEmpty(), True),
+        ))
+        found = [
+            *flatten(map(.out, states)),
+            *_ending(states[-1], places.at(len(source))),
+        ]
+        wrong = next((i for i, t in enumerate(found) if t `isinstance` ParseError), None)
+
+
+def lexed(lexer: Lexer, source: str, srcName: str) -> Either[ParseError, Token[]] =
+    """All of a source's tokens, or what's wrong with one."""
+    (
+        Left(found[-1])
+        if found and found[-1] `isinstance` ParseError
+        else Right(T.cast(T.Any, found))
+    ) where:
+        found = lexemes(lexer, source, srcName)
+
+
+def firstLexeme(
+    lexer: Lexer,
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Token; str)] =
+    """The first token, and the source after it."""
+    _first_of(lexer, source, srcName, lexemes(lexer, source, srcName))
+
+
+case def _first_of:
+    type(
+        lexer: Lexer,
+        source: str,
+        srcName: str,
+        found: (Token | ParseError)[],
+    ) -> Either[ParseError, (Token; str)]
+    case(_, _, _, []) = Right((EOFToken(SpanEmpty()), ""))
+    case(_, _, _, [problem `isinstance` ParseError] + _) = Left(problem)
+    case(_, source, _, [IndentToken(_) as token] + _) = Right((token, source.lstrip()))
+    case(lexer, source, _, [token] + _) = Right((token, source[end:])) where:
+        end = next(
+            m.end()
+            for m in lexer.pattern.finditer(source)
+            if m.lastgroup not in ("space", "eol")
+        )
+
+
+#: The words that Python 2 and 3 share.
+commonKeywords: T.Mapping[str, SrcSpan -> Token] = {
+    "and": AndToken, "as": AsToken, "assert": AssertToken, "break": BreakToken,
+    "class": ClassToken, "continue": ContinueToken, "def": DefToken, "del": DeleteToken,
+    "elif": ElifToken, "else": ElseToken, "except": ExceptToken, "finally": FinallyToken,
+    "for": ForToken, "from": FromToken, "global": GlobalToken, "if": IfToken,
+    "import": ImportToken, "in": InToken, "is": IsToken, "lambda": LambdaToken,
+    "not": NotToken, "or": OrToken, "pass": PassToken, "raise": RaiseToken,
+    "return": ReturnToken, "try": TryToken, "while": WhileToken, "with": WithToken,
+    "yield": YieldToken,
+}
+
+#: The symbols that they share.
+commonSymbols: T.Mapping[str, SrcSpan -> Token] = {
+    "(": LeftRoundBracketToken, ")": RightRoundBracketToken, "[": LeftSquareBracketToken,
+    "]": RightSquareBracketToken, "{": LeftBraceToken, "}": RightBraceToken,
+    "->": RightArrowToken, ".": DotToken, "...": EllipsisToken, "~": TildeToken,
+    "+": PlusToken, "-": MinusToken, "**": ExponentToken, "*": MultToken, "/": DivToken,
+    "//": FloorDivToken, "%": ModuloToken, "<<": ShiftLeftToken, ">>": ShiftRightToken,
+    "<": LessThanToken, "<=": LessThanEqualsToken, ">": GreaterThanToken,
+    ">=": GreaterThanEqualsToken,
+    "==": EqualityToken,
+    "!=": NotEqualsToken,
+    "^": XorToken,
+    "|": BinaryOrToken,
+    "&&": AndToken,
+    "&": BinaryAndToken,
+    "||": OrToken,
+    ":": ColonToken,
+    "=": AssignToken,
+    "+=": PlusAssignToken,
+    "-=": MinusAssignToken,
+    "*=": MultAssignToken,
+    "/=": DivAssignToken, "%=": ModAssignToken, "**=": PowAssignToken,
+    "&=": BinAndAssignToken, "|=": BinOrAssignToken, "^=": BinXorAssignToken,
+    "<<=": LeftShiftAssignToken,
+    ">>=": RightShiftAssignToken,
+    "//=": FloorDivAssignToken,
+    ",": CommaToken, "@": AtToken, ";": SemiColonToken,
+}
+
+
+__all__ = [
+    "commonKeywords",
+    "commonSymbols",
+    "firstLexeme",
+    "lexed",
+    "lexemes",
+    "Lexer",
+    "makeLexer",
+    "readFloat",
+    "readInteger",
+    "readOctNoO",
+    "stringPattern",
+]

@@ -1,0 +1,118 @@
+"""
+Distribution.Types.Version: versions of packages, such as 1.2.3.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    bind,
+    munch1,
+    parsecWarning,
+)
+from prelude.Distribution.Parsec.Warning import PWTVersionTag
+from prelude.Text.Parsec import char, label, many, sepBy1, unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, deriving
+from prelude.base.operators import operator *>, operator <*
+from prelude.base.show import ShowS, showParen, showString, showsPrec
+from prelude.base.types import Unit
+
+
+@deriving(Ord)
+data Version(versionNumbers_: T.Tuple[int, ...]):
+    """
+    data Version  -- a list of numbers, compared as one
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(
+            d > 10, showString("mkVersion ") .. showsPrec(11, versionNumbers(self))
+        )
+
+    def __pretty__(self) -> Doc = (
+        self.versionNumbers_
+        |> map$(str)
+        |> ".".join
+        |> text
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[Version] =
+        sepBy1(versionDigitParser, char(".")).__fmap__(mkVersion) <* _tags
+
+
+def mkVersion(numbers: int$[]) -> Version =
+    """
+    mkVersion :: [Int] -> Version
+    """
+    Version(tuple(numbers))
+
+
+def versionNumbers(version: Version) -> int[] =
+    """
+    versionNumbers :: Version -> [Int]
+    """
+    list(version.versionNumbers_)
+
+
+#: nullVersion :: Version
+#: -- for no version at all, before every other one
+nullVersion = Version(())
+
+#: version0 :: Version
+version0 = mkVersion([0])
+
+
+def alterVersion(func: int[] -> int[], version: Version) -> Version =
+    """
+    alterVersion :: ([Int] -> [Int]) -> Version -> Version
+    """
+    mkVersion(func(versionNumbers(version)))
+
+
+def validVersion(version: Version) -> bool =
+    """
+    validVersion :: Version -> Bool
+    -- not nullVersion, and without negative numbers
+    """
+    version != nullVersion and all(n >= 0 for n in versionNumbers(version))
+
+
+case def _number:
+    type(digits: str) -> ParsecParser[int]
+    case("0") = pure(0)
+    case(digits if digits[0] == "0") = unexpected("Version digit with leading zero")
+    case(digits if len(digits) > 9) = (
+        unexpected("At most 9 numbers are allowed per version number part")
+    )
+    case(digits) = pure(int(digits))
+
+
+#: versionDigitParser :: CabalParsing m => m Int
+#: -- one number of a version
+versionDigitParser: ParsecParser[int] = label(
+    munch1(c => "0" <= c <= "9") `bind` _number,
+    "version digit (integral without leading zeroes)",
+)
+
+
+#: tags after a version, which mean nothing any more
+_tags: ParsecParser[Unit] = many(char("-") *> munch1(isAlphaNum)) `bind` (
+    tags => parsecWarning(PWTVersionTag(), "version with tags") if tags else pure(())
+)
+
+
+__all__ = [
+    "alterVersion",
+    "mkVersion",
+    "nullVersion",
+    "validVersion",
+    "Version",
+    "version0",
+    "versionDigitParser",
+    "versionNumbers",
+]

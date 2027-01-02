@@ -1,0 +1,279 @@
+"""
+Distribution.Types.CondTree: something with parts that depend on conditions,
+as the sections of .cabal files have them.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import catMaybes
+from prelude.Distribution.Types.Condition import (
+    CNot,
+    Condition,
+    Lit,
+    cAnd,
+    cOr,
+    simplifyCondition,
+)
+from prelude.base.classes import mappend, mempty
+from prelude.base.deriving import Foldable, Traversable, deriving
+from prelude.base.foldable import traverse
+from prelude.base.types import Either, Just, Maybe, maybe, nothing
+
+_NONE: T.Any = []
+
+
+@deriving(Foldable, Traversable)
+data CondBranch[V, A](
+    condBranchCondition: Condition[V],
+    condBranchIfTrue: CondTree[V, A],
+    condBranchIfFalse: Maybe[CondTree[V, A]] = nothing,
+):
+    """
+    data CondBranch v a = CondBranch
+        { condBranchCondition :: Condition v, condBranchIfTrue :: CondTree v a
+        , condBranchIfFalse :: Maybe (CondTree v a) }
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+    __record_syntax__ = True
+
+    def __fmap__[B](self, func: A -> B) -> CondBranch[V, B] =
+        CondBranch(
+            self.condBranchCondition,
+            self.condBranchIfTrue.__fmap__(func),
+            self.condBranchIfFalse.__fmap__(.__fmap__(func)),
+        )
+
+
+@deriving(Foldable, Traversable)
+data CondTree[V, A](condTreeData: A, condTreeComponents: CondBranch[V, A][] = _NONE):
+    """
+    data CondTree v a = CondNode
+        {condTreeData :: a, condTreeComponents :: [CondBranch v a]}
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+    __record_syntax__ = True
+
+    def __fmap__[B](self, func: A -> B) -> CondTree[V, B] =
+        CondTree(
+            func(self.condTreeData), [b.__fmap__(func) for b in self.condTreeComponents]
+        )
+
+    def __mappend__[W, B](self, other: CondTree[W, B]) -> CondTree[V | W, A | B] =
+        T.cast(
+            T.Any,
+            CondTree(
+                mappend(self.condTreeData, other.condTreeData),
+                [*self.condTreeComponents, *other.condTreeComponents],
+            ),
+        )
+
+    @staticmethod
+    def __mempty__() -> CondTree[T.Any, T.Any] = CondTree(T.cast(T.Any, mempty))
+
+
+def condIfThen[V, A](condition: Condition[V], tree: CondTree[V, A]) -> CondBranch[V, A] =
+    """
+    condIfThen :: Condition v -> CondTree v a -> CondBranch v a
+    """
+    CondBranch(condition, tree)
+
+
+def condIfThenElse[V, A](
+    condition: Condition[V],
+    yes: CondTree[V, A],
+    no: CondTree[V, A],
+) -> CondBranch[V, A] =
+    """
+    condIfThenElse :: Condition v -> CondTree v a -> CondTree v a -> CondBranch v a
+    """
+    CondBranch(condition, yes, Just(no))
+
+
+def mapCondTree[V, W, A, B](
+    func: A -> B,
+    on_condition: Condition[V] -> Condition[W],
+    tree: CondTree[V, A],
+) -> CondTree[W, B] =
+    """
+    mapCondTree :: (a -> b) -> (Condition v -> Condition w) -> CondTree v a -> CondTree w b
+    """
+    CondTree(
+        func(tree.condTreeData),
+        [
+            CondBranch(
+                on_condition(branch.condBranchCondition),
+                mapCondTree(func, on_condition, branch.condBranchIfTrue),
+                branch.condBranchIfFalse.__fmap__(mapCondTree$(func, on_condition)),
+            )
+            for branch in tree.condTreeComponents
+        ],
+    )
+
+
+def mapTreeConds[V, W, A](
+    func: Condition[V] -> Condition[W],
+    tree: CondTree[V, A],
+) -> CondTree[W, A] =
+    """
+    mapTreeConds :: (Condition v -> Condition w) -> CondTree v a -> CondTree w a
+    """
+    mapCondTree(x => x, func, tree)
+
+
+def mapTreeData[V, A, B](func: A -> B, tree: CondTree[V, A]) -> CondTree[V, B] =
+    """
+    mapTreeData :: (a -> b) -> CondTree v a -> CondTree v b
+    """
+    tree.__fmap__(func)
+
+
+def traverseCondTreeV[V, A](
+    func: V -> T.Any,
+    tree: CondTree[V, A],
+) -> T.Any =
+    """
+    traverseCondTreeV :: Applicative f => (v -> f w) -> CondTree v a -> f (CondTree w a)
+    -- with the variables; traverse goes over the data
+    """
+    traverse(traverseCondBranchV$(func), tree.condTreeComponents) |> fmap$(
+        branches => CondTree(tree.condTreeData, branches)
+    )
+
+
+def traverseCondBranchV[V, A](
+    func: V -> T.Any,
+    branch: CondBranch[V, A],
+) -> T.Any =
+    """
+    traverseCondBranchV :: Applicative f => (v -> f w) -> CondBranch v a -> f (CondBranch w a)
+    """
+    traverse(
+        call,
+        [
+            () => traverse(func, branch.condBranchCondition),
+            () => traverseCondTreeV(func, branch.condBranchIfTrue),
+            () => traverse(traverseCondTreeV$(func), branch.condBranchIfFalse),
+        ],
+    ) |> fmap$(parts => T.cast(T.Any, CondBranch)(*parts))
+
+
+def extractCondition[V, A](pred: A -> bool, tree: CondTree[V, A]) -> Condition[V] =
+    """
+    extractCondition :: Eq v => (a -> Bool) -> CondTree v a -> Condition v
+    -- when everything that applies satisfies a predicate
+    """
+    (
+        reduce(
+            (rest, branch) => cAnd(_branch_condition(pred, branch), rest),
+            reversed(tree.condTreeComponents),
+            T.cast(Condition[V], Lit(True)),
+        )
+        if pred(tree.condTreeData)
+        else Lit(False)
+    )
+
+
+def _branch_condition[V, A](pred: A -> bool, branch: CondBranch[V, A]) -> Condition[V] =
+    cOr(
+        cAnd(condition, extractCondition(pred, branch.condBranchIfTrue)),
+        cAnd(
+            CNot(condition),
+            maybe(Lit(True), extractCondition$(pred), branch.condBranchIfFalse),
+        ),
+    ) where:
+        condition = branch.condBranchCondition
+
+
+def simplifyCondTree[V, A](known: V -> Either[V, bool], tree: CondTree[V, A]) -> A =
+    """
+    simplifyCondTree :: Semigroup a => (v -> Either v Bool) -> CondTree v a -> a
+    -- everything that applies, if all of the variables are known
+    """
+    reduce(
+        mappend,
+        catMaybes(
+            simplifyCondBranch(known, branch) for branch in tree.condTreeComponents
+        ),
+        tree.condTreeData,
+    )
+
+
+case def _chosen[V, A]:
+    type(condition: Condition[V], branch: CondBranch[V, A]) -> Maybe[CondTree[V, A]]
+    case(Lit(x), branch) = (
+        Just(branch.condBranchIfTrue) if x else branch.condBranchIfFalse
+    )
+    case(_, _) = nothing
+
+
+def simplifyCondBranch[V, A](
+    known: V -> Either[V, bool],
+    branch: CondBranch[V, A],
+) -> Maybe[A] =
+    """
+    simplifyCondBranch :: Semigroup a => (v -> Either v Bool) -> CondBranch v a -> Maybe a
+    """
+    _chosen(simplifyCondition(branch.condBranchCondition, known)[0], branch).__fmap__(
+        simplifyCondTree$(known)
+    )
+
+
+def ignoreConditions[V, A](tree: CondTree[V, A]) -> A =
+    """
+    ignoreConditions :: Semigroup a => CondTree v a -> a
+    -- everything, whether it applies or not
+    """
+    reduce(
+        mappend,
+        [
+            ignoreConditions(part)
+            for branch in tree.condTreeComponents
+            for part in [branch.condBranchIfTrue, *branch.condBranchIfFalse]
+        ],
+        tree.condTreeData,
+    )
+
+
+def foldCondTree[V, A, B](
+    empty: B,
+    func: A -> B,
+    inclusive: (B, B) -> B,
+    exclusive: (B, B) -> B,
+    tree: CondTree[V, A],
+) -> B =
+    """
+    foldCondTree :: b -> (a -> b) -> (b -> b -> b) -> (b -> b -> b) -> CondTree v a -> b
+    -- joins what can apply together, and what can't, in different ways
+    """
+    inclusive(
+        func(tree.condTreeData), reduce(add, tree.condTreeComponents, empty)
+    ) where:
+        go = foldCondTree$(empty, func, inclusive, exclusive)
+        add = (acc, branch) => inclusive(
+            acc,
+            maybe(
+                go(branch.condBranchIfTrue),
+                other => exclusive(go(branch.condBranchIfTrue), go(other)),
+                branch.condBranchIfFalse,
+            ),
+        )
+
+
+__all__ = [
+    "CondBranch",
+    "condIfThen",
+    "condIfThenElse",
+    "CondTree",
+    "extractCondition",
+    "foldCondTree",
+    "ignoreConditions",
+    "mapCondTree",
+    "mapTreeConds",
+    "mapTreeData",
+    "simplifyCondBranch",
+    "simplifyCondTree",
+    "traverseCondBranchV",
+    "traverseCondTreeV",
+]

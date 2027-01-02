@@ -1,0 +1,270 @@
+"""
+Language.Python.Common.SrcLocation: places in a source, and the parts of it
+that things are in.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Left, Nothing, Right, error
+from prelude.Language.Python.Common.Pretty import Pretty
+from prelude.Text.PrettyPrint import (
+    Doc, char, colon, comma, empty, integer, parens, text, operator <+>,
+)
+from prelude.base.operators import operator <>
+
+
+@deriving(Ord)
+union SrcLocation from Pretty:
+    """
+    data SrcLocation = Sloc {...} | NoLocation
+    -- one place in a source, whose rows and columns both start at 1
+    """
+    data Sloc(sloc_filename: str, sloc_row: int, sloc_column: int)
+    data NoLocation
+
+    with:
+        __record_syntax__ = True
+
+        def __pretty__(self) -> Doc = getSpan(self).__pretty__()
+
+        case def __getSpan__:
+            type(self) -> SrcSpan
+            case(Sloc(name, row, column)) = SpanPoint(name, row, column)
+            case(NoLocation()) = SpanEmpty()
+
+
+@deriving(Ord)
+union SrcSpan from Pretty:
+    """
+    data SrcSpan = SpanCoLinear {...} | SpanMultiLine {...} | SpanPoint {...} | SpanEmpty
+    -- a part of a source: in one line, on several, or a single character.
+    --  Its last column is that of the last character in it
+    """
+
+    data SpanCoLinear(
+        span_filename: str,
+        span_row: int,
+        span_start_column: int,
+        span_end_column: int,
+    )
+
+    data SpanMultiLine(
+        span_filename: str,
+        span_start_row: int,
+        span_start_column: int,
+        span_end_row: int,
+        span_end_column: int,
+    )
+
+    data SpanPoint(span_filename: str, span_row: int, span_column: int)
+    data SpanEmpty
+
+    with:
+        __record_syntax__ = True
+
+        case def __pretty__:
+            type(self) -> Doc
+            case(SpanEmpty()) = empty
+            case(SpanPoint(name, row, column)) = (
+                text(name) <> colon <+> _place(row, column)
+            )
+            case(span) = (
+                text(span[0]) <> colon <+> _place(
+                    startRow(span), startCol(span)
+                ) <> char("-")
+                <> _place(endRow(span), endCol(span))
+            )
+
+        def __getSpan__(self) -> SrcSpan = T.cast(SrcSpan, self)
+
+
+def _place(row: int, column: int) -> Doc = parens(
+    integer(row) <> comma <> integer(column)
+)
+
+
+case def getSpan:
+    """
+    getSpan :: Span a => a -> SrcSpan
+    -- where something is: a part of a syntax tree, a token, or everything in a
+    --  list, a pair, a Maybe, or an Either
+    """
+    type(x: T.Any) -> SrcSpan
+    case(x `defines` "__getSpan__") = method(x, "__getSpan__")()
+    case(Just(x)) = getSpan(x)
+    case(Nothing()) = SpanEmpty()
+    case(Left(x) | Right(x)) = getSpan(x)
+    case(==() | []) = SpanEmpty()
+    case(xs) = getSpan(xs[0]) `combineSrcSpans` getSpan(xs[-1])
+
+
+def spanning(x: T.Any, y: T.Any) -> SrcSpan =
+    """
+    spanning :: (Span a, Span b) => a -> b -> SrcSpan
+    -- everything from the start of one thing to the end of another
+    """
+    combineSrcSpans(getSpan(x), getSpan(y))
+
+
+def initialSrcLocation(filename: str) -> SrcLocation =
+    """
+    initialSrcLocation :: String -> SrcLocation
+    -- the start of a file
+    """
+    Sloc(filename, 1, 1)
+
+
+case def decColumn:
+    """
+    decColumn :: Int -> SrcLocation -> SrcLocation
+    -- some columns to the left, if there are that many
+    """
+    type(n: int, loc: SrcLocation) -> SrcLocation
+    case(n, Sloc(name, row, column) if n < column) = Sloc(name, row, column - n)
+    case(_, loc) = loc
+
+
+case def incColumn:
+    """
+    incColumn :: Int -> SrcLocation -> SrcLocation
+    """
+    type(n: int, loc: SrcLocation) -> SrcLocation
+    case(n, Sloc(name, row, column)) = Sloc(name, row, column + n)
+    case(_, NoLocation()) = NoLocation()
+
+
+case def incTab:
+    """
+    incTab :: SrcLocation -> SrcLocation
+    -- after a tab, which goes on to the next column after a multiple of 8
+    """
+    type(loc: SrcLocation) -> SrcLocation
+    case(Sloc(name, row, column)) = Sloc(name, row, column + 8 - (column - 1) % 8)
+    case(NoLocation()) = NoLocation()
+
+
+case def incLine:
+    """
+    incLine :: Int -> SrcLocation -> SrcLocation
+    -- the start of a later line
+    """
+    type(n: int, loc: SrcLocation) -> SrcLocation
+    case(n, Sloc(name, row, _)) = Sloc(name, row + n, 1)
+    case(_, NoLocation()) = NoLocation()
+
+
+case def spanStartPoint:
+    """
+    spanStartPoint :: SrcSpan -> SrcSpan
+    -- only the first character
+    """
+    type(span: SrcSpan) -> SrcSpan
+    case(SpanEmpty()) = SpanEmpty()
+    case(span) = SpanPoint(span[0], startRow(span), startCol(span))
+
+
+case def mkSrcSpan:
+    """
+    mkSrcSpan :: SrcLocation -> SrcLocation -> SrcSpan
+    -- from one place to another, which isn't before it
+    """
+    type(start: SrcLocation, end: SrcLocation) -> SrcSpan
+    case(Sloc(name, row1, column1), Sloc(_, row2, column2)) = _from_to(
+        name, row1, column1, row2, column2
+    )
+    case(_, _) = SpanEmpty()
+
+
+case def _from_to:
+    type(name: str, row1: int, column1: int, row2: int, column2: int) -> SrcSpan
+    case(name, row1, column1, row2, column2 if row1 != row2) = SpanMultiLine(
+        name, row1, column1, row2, column2
+    )
+    case(name, row, column1, _, column2 if column2 <= column1) = SpanPoint(
+        name, row, column1
+    )
+    case(name, row, column1, _, column2) = SpanCoLinear(name, row, column1, column2)
+
+
+case def combineSrcSpans:
+    """
+    combineSrcSpans :: SrcSpan -> SrcSpan -> SrcSpan
+    -- everything in both, and between them
+    """
+    type(x: SrcSpan, y: SrcSpan) -> SrcSpan
+    case(SpanEmpty(), y) = y
+    case(x, SpanEmpty()) = x
+    case(x, y) = _from_to(
+        x[0], *min(_start(x), _start(y)), *max(_end(x), _end(y))
+    )
+
+
+def _start(span: SrcSpan) -> (int; int) = (startRow(span), startCol(span))
+
+
+def _end(span: SrcSpan) -> (int; int) = (endRow(span), endCol(span))
+
+
+case def startRow:
+    """
+    startRow :: SrcSpan -> Int
+    """
+    type(span: SrcSpan) -> int
+    case(SpanEmpty()) = error("startRow called on empty span")
+    case(span) = span[1]
+
+
+case def startCol:
+    """
+    startCol :: SrcSpan -> Int
+    """
+    type(span: SrcSpan) -> int
+    case(SpanEmpty()) = error("startCol called on empty span")
+    case(span) = span[2]
+
+
+case def endRow:
+    """
+    endRow :: SrcSpan -> Int
+    """
+    type(span: SrcSpan) -> int
+    case(SpanEmpty()) = error("endRow called on empty span")
+    case(SpanMultiLine(_, _, _, row, _)) = row
+    case(span) = span[1]
+
+
+case def endCol:
+    """
+    endCol :: SrcSpan -> Int
+    """
+    type(span: SrcSpan) -> int
+    case(SpanEmpty()) = error("endCol called on empty span")
+    case(span) = span[-1]
+
+
+__all__ = [
+    "SpanEmpty",
+    "NoLocation",
+    "combineSrcSpans",
+    "decColumn",
+    "endCol",
+    "endRow",
+    "getSpan",
+    "incColumn",
+    "incLine",
+    "incTab",
+    "initialSrcLocation",
+    "mkSrcSpan",
+    "Sloc",
+    "SpanCoLinear",
+    "SpanMultiLine",
+    "spanning",
+    "SpanPoint",
+    "spanStartPoint",
+    "SrcLocation",
+    "SrcSpan",
+    "startCol",
+    "startRow",
+]

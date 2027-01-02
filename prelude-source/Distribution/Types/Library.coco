@@ -1,0 +1,81 @@
+"""
+Distribution.Types.Library: a library of a package.
+"""
+
+import typing as T
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.BuildInfo import BuildInfo, emptyBuildInfo
+from prelude.Distribution.Types.LibraryName import LMainLibName, LibraryName
+from prelude.Distribution.Types.LibraryVisibility import (
+    LibraryVisibility,
+    LibraryVisibilityPrivate,
+)
+from prelude.Distribution.Types.ModuleReexport import ModuleReexport
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+
+_NONE: T.Any = []
+
+
+@deriving(Ord, Read)
+data Library(
+    libName: LibraryName = LMainLibName(),
+    exposedModules: ModuleName[] = _NONE,
+    reexportedModules: ModuleReexport[] = _NONE,
+    signatures: ModuleName[] = _NONE,
+    libExposed: bool = True,
+    libVisibility: LibraryVisibility = LibraryVisibilityPrivate(),
+    libBuildInfo: BuildInfo = emptyBuildInfo,
+):
+    """
+    data Library = Library
+        { libName :: LibraryName, exposedModules :: [ModuleName]
+        , reexportedModules :: [ModuleReexport], signatures :: [ModuleName]
+        , libExposed :: Bool, libVisibility :: LibraryVisibility
+        , libBuildInfo :: BuildInfo }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Library) -> Library =
+        Library(
+            other.libName if self.libName == LMainLibName() else self.libName,
+            [*self.exposedModules, *other.exposedModules],
+            [*self.reexportedModules, *other.reexportedModules],
+            [*self.signatures, *other.signatures],
+            self.libExposed and other.libExposed,
+            mappend(self.libVisibility, other.libVisibility),
+            mappend(self.libBuildInfo, other.libBuildInfo),
+        )
+
+    @staticmethod
+    def __mempty__() -> Library = Library()
+
+
+#: emptyLibrary :: Library
+emptyLibrary = Library()
+
+
+def explicitLibModules(library: Library) -> ModuleName[] =
+    """
+    explicitLibModules :: Library -> [ModuleName]
+    -- all of its modules, whether others can import them or not
+    """
+    [*library.exposedModules, *library.libBuildInfo.otherModules, *library.signatures]
+
+
+def libModulesAutogen(library: Library) -> ModuleName[] =
+    """
+    libModulesAutogen :: Library -> [ModuleName]
+    """
+    library.libBuildInfo.autogenModules
+
+
+__all__ = [
+    "emptyLibrary",
+    "explicitLibModules",
+    "libModulesAutogen",
+    "Library",
+]

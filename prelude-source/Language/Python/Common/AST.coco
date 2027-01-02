@@ -1,0 +1,1170 @@
+"""
+Language.Python.Common.AST: the syntax of Python 2 and 3, as trees. Every part
+has an annotation, which is where it is in the source when it's from a parser,
+and can be anything else (fmap changes all of them):
+
+    from prelude import fmap
+    from prelude.Language.Python.Common import *
+
+    x = Var(Ident("x", ()), ())
+    prettyText(Assign([x], BinaryOp(Plus(()), x, Int(1, "1", ()), ()), ()))
+    # "x = x + 1"
+
+Types with the name of one of their constructors have Any before it
+(AnyFromItems), and constructors that would have the name of something that
+Python has are None_ and Ellipsis_.
+
+A few things differ from Haskell's: the arguments of a decorator are a Maybe,
+since @f() isn't @f, and an await has all of what it waits for in it. `for x,
+in xs` and `xs[1,]` have a Tuple, and there are spaces wherever things would
+mean something else without one. NamedExpr (x := y) and EndPositionalOnly (a /
+among parameters) aren't in Haskell's. Neither has match statements, except*, or
+parameters that are types.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.deriving import Functor, Ord, deriving
+from prelude.base.types import Just, Maybe, Nothing, error, maybe
+from prelude.base.operators import operator <>
+from prelude.Language.Python.Common.Pretty import (
+    Doc, Pretty, braces, brackets, char, colon, comma, commaList, empty, equals,
+    equalsList, hcat, hsep, nest, parens, perhaps, pretty, punctuate, space, text,
+    vcat, zeroWidthText, operator <+>,
+)
+from prelude.Text.PrettyPrint import operator $+$
+from prelude.Language.Python.Common.SrcLocation import SrcSpan, getSpan, spanning
+
+
+class Node[A](Pretty):
+    """What all parts of a tree have: an annotation, which is their last field."""
+    __record_syntax__ = True
+
+    def __annot__(self) -> A = T.cast(T.Any, self)[-1]
+
+    def __getSpan__(self) -> SrcSpan = T.cast(T.Any, self.__annot__())
+
+
+def annot[A](node: Node[A]) -> A =
+    """
+    annot :: Annotated t => t annot -> annot
+    """
+    node.__annot__()
+
+
+# Printing:
+
+
+def _indent(doc: Doc) -> Doc = nest(4, doc)
+
+
+def _dotted(names: Ident[T.Any][]) -> Doc = (
+    names
+    |> map$(pretty)
+    |> punctuate$(char("."))
+    |> hcat
+)
+
+
+def _as_name(name: Maybe[T.Any]) -> Doc = perhaps(name, text("as")) <+> pretty(name)
+
+
+def _suite(body: Suite[T.Any]) -> Doc = (
+    body
+    |> map$(pretty)
+    |> vcat
+)
+
+
+def _block(start: Doc, body: Suite[T.Any]) -> Doc = (
+    start <> colon $+$ _indent(_suite(body))
+)
+
+
+def _optional_block(keyword: str, body: Suite[T.Any]) -> Doc =
+    _block(text(keyword), body) if body else empty
+
+
+def _optional_list(xs: T.Any[]) -> Doc = parens(commaList(xs)) if xs else empty
+
+
+def _elif(guard: (T.Any; Suite[T.Any])) -> Doc = _block(
+    text("elif") <+> pretty(guard[0]), guard[1]
+)
+
+
+case def _with_context:
+    type(item: (T.Any; Maybe[T.Any])) -> Doc
+    case((e, Nothing())) = pretty(e)
+    case((e, Just(name))) = pretty(e) <+> text("as") <+> pretty(name)
+
+
+case def _from:
+    type(item: (T.Any; Maybe[T.Any])) -> Doc
+    case((e, source)) = pretty(e) <+> perhaps(source, text("from")) <+> pretty(source)
+
+
+case def _raised:
+    """Python 2's raise, with up to three things."""
+    type(item: (T.Any; Maybe[T.Any])) -> Doc
+    case((e, Nothing())) = pretty(e)
+    case((e, Just(rest)) if _is_plain_tuple(rest)) = (
+        pretty(e) <> comma <+> _raised(rest)
+    )
+    case((e, Just(x))) = pretty(e) <> comma <+> pretty(x)
+
+
+def _annotated(name: T.Any, annotation: Maybe[T.Any]) -> Doc =
+    pretty(name) <> perhaps(annotation, colon) <> pretty(annotation)
+
+
+def _default(value: Maybe[T.Any]) -> Doc = perhaps(value, equals) <> pretty(value)
+
+
+# The tree:
+
+
+@deriving(Ord, Functor)
+data Ident[A](ident_string: str, ident_annot: A) from Node[A]:
+    """
+    data Ident annot = Ident {ident_string :: String, ident_annot :: annot}
+    """
+
+    def __pretty__(self) -> Doc = text(self.ident_string)
+
+
+#: type DottedName annot = [Ident annot]
+type DottedName[A] = Ident[A][]
+
+
+@deriving(Ord, Functor)
+data Module[A](module_stmts: Statement[A][]) from Node[A]:
+    """
+    newtype Module annot = Module [Statement annot]
+    -- all of a file
+    """
+
+    def __annot__(self) -> A:
+        raise TypeError("annot: a Module has no annotation of its own")
+
+    def __getSpan__(self) -> SrcSpan = getSpan(self.module_stmts)
+
+    def __pretty__(self) -> Doc = _suite(self.module_stmts)
+
+
+@deriving(Ord, Functor)
+data ImportItem[A](
+    import_item_name: DottedName[A],
+    import_as_name: Maybe[Ident[A]],
+    import_item_annot: A,
+) from Node[A]:
+    """
+    data ImportItem annot = ImportItem {...}
+    -- a module that's imported, and its name after as
+    """
+
+    def __pretty__(self) -> Doc = _dotted(self.import_item_name) <+> _as_name(
+        self.import_as_name
+    )
+
+
+@deriving(Ord, Functor)
+data FromItem[A](
+    from_item_name: Ident[A],
+    from_as_name: Maybe[Ident[A]],
+    from_item_annot: A,
+) from Node[A]:
+    """
+    data FromItem annot = FromItem {...}
+    -- something that's imported from a module, and its name after as
+    """
+
+    def __pretty__(self) -> Doc = pretty(self.from_item_name) <+> _as_name(
+        self.from_as_name
+    )
+
+
+@deriving(Ord, Functor)
+union AnyFromItems[A] from Node[A]:
+    """
+    data FromItems annot = ImportEverything {...} | FromItems {...}
+    """
+    data ImportEverything(from_items_annot: A)
+    data FromItems(from_items_items: FromItem[A][], from_items_annot: A)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(ImportEverything(_)) = char("*")
+            case(FromItems([item], _)) = pretty(item)
+            case(FromItems(items, _)) = parens(commaList(items))
+
+
+@deriving(Ord, Functor)
+data ImportRelative[A](
+    import_relative_dots: int,
+    import_relative_module: Maybe[DottedName[A]],
+    import_relative_annot: A,
+) from Node[A]:
+    """
+    data ImportRelative annot = ImportRelative {...}
+    -- where to import from: how many dots there are, and a module's name
+    """
+
+    def __pretty__(self) -> Doc = (
+        text("." * self.import_relative_dots)
+        <> maybe(empty, _dotted, self.import_relative_module)
+    )
+
+
+@deriving(Ord, Functor)
+union Statement[A] from Node[A]:
+    """
+    data Statement annot = Import {...} | FromImport {...} | While {...} | ...
+    -- Those that are async hold the same statement without it. Print and Exec
+    --  are only in Python 2, and NonLocal and what's async only in Python 3
+    """
+    data Import(import_items: ImportItem[A][], stmt_annot: A)
+
+    data FromImport(
+        from_module: ImportRelative[A],
+        from_items: AnyFromItems[A],
+        stmt_annot: A,
+    )
+
+    data While(
+        while_cond: Expr[A],
+        while_body: Suite[A],
+        while_else: Suite[A],
+        stmt_annot: A,
+    )
+
+    data For(
+        for_targets: Expr[A][],
+        for_generator: Expr[A],
+        for_body: Suite[A],
+        for_else: Suite[A],
+        stmt_annot: A,
+    )
+
+    data AsyncFor(for_stmt: Statement[A], stmt_annot: A)
+
+    data Fun(
+        fun_name: Ident[A],
+        fun_args: Parameter[A][],
+        fun_result_annotation: Maybe[Expr[A]],
+        fun_body: Suite[A],
+        stmt_annot: A,
+    )
+
+    data AsyncFun(fun_def: Statement[A], stmt_annot: A)
+
+    data Class(
+        class_name: Ident[A],
+        class_args: Argument[A][],
+        class_body: Suite[A],
+        stmt_annot: A,
+    )
+
+    data Conditional(
+        cond_guards: (Expr[A]; Suite[A])[],
+        cond_else: Suite[A],
+        stmt_annot: A,
+    )
+
+    data Assign(assign_to: Expr[A][], assign_expr: Expr[A], stmt_annot: A)
+
+    data AugmentedAssign(
+        aug_assign_to: Expr[A],
+        aug_assign_op: AssignOp[A],
+        aug_assign_expr: Expr[A],
+        stmt_annot: A,
+    )
+
+    data AnnotatedAssign(
+        ann_assign_annotation: Expr[A],
+        ann_assign_to: Expr[A],
+        ann_assign_expr: Maybe[Expr[A]],
+        stmt_annot: A,
+    )
+
+    data Decorated(
+        decorated_decorators: Decorator[A][],
+        decorated_def: Statement[A],
+        stmt_annot: A,
+    )
+
+    data Return(return_expr: Maybe[Expr[A]], stmt_annot: A)
+
+    data Try(
+        try_body: Suite[A],
+        try_excepts: Handler[A][],
+        try_else: Suite[A],
+        try_finally: Suite[A],
+        stmt_annot: A,
+    )
+
+    data Raise(raise_expr: RaiseExpr[A], stmt_annot: A)
+
+    data With(
+        with_context: (Expr[A]; Maybe[Expr[A]])[],
+        with_body: Suite[A],
+        stmt_annot: A,
+    )
+
+    data AsyncWith(with_stmt: Statement[A], stmt_annot: A)
+    data Pass(stmt_annot: A)
+    data Break(stmt_annot: A)
+    data Continue(stmt_annot: A)
+    data Delete(del_exprs: Expr[A][], stmt_annot: A)
+    data StmtExpr(stmt_expr: Expr[A], stmt_annot: A)
+    data Global(global_vars: Ident[A][], stmt_annot: A)
+    data NonLocal(nonLocal_vars: Ident[A][], stmt_annot: A)
+    data Assert(assert_exprs: Expr[A][], stmt_annot: A)
+
+    data Print(
+        print_chevron: bool,
+        print_exprs: Expr[A][],
+        print_trailing_comma: bool,
+        stmt_annot: A,
+    )
+
+    data Exec(
+        exec_expr: Expr[A],
+        exec_globals_locals: Maybe[(Expr[A]; Maybe[Expr[A]])],
+        stmt_annot: A,
+    )
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(Import(items, _)) = text("import") <+> commaList(items)
+            case(FromImport(source, items, _)) = (
+                text("from") <+> pretty(source) <+> text("import") <+> pretty(items)
+            )
+            case(While(cond, body, otherwise, _)) = (
+                _block(text("while") <+> pretty(cond), body)
+                $+$ _optional_block("else", otherwise)
+            )
+            case(For(targets, generator, body, otherwise, _)) = (
+                _block(
+                    text("for") <+> commaList(targets) <+> text("in") <+> pretty(
+                        generator
+                    ),
+                    body,
+                ) $+$ _optional_block("else", otherwise)
+            )
+            case(Fun(name, args, result, body, _)) = _block(
+                text("def") <+> pretty(name) <> parens(commaList(args))
+                <+> perhaps(result, text("->")) <+> pretty(result),
+                body,
+            )
+            case(AsyncFor(x, _) | AsyncFun(x, _) | AsyncWith(x, _)) = (
+                zeroWidthText("async ") <> pretty(x)
+            )
+            case(Class(name, args, body, _)) = _block(
+                text("class") <+> pretty(name) <> _optional_list(args), body
+            )
+            case(Conditional([(cond, body)] + guards, otherwise, _)) = (
+                _block(text("if") <+> pretty(cond), body)
+                $+$ vcat(map(_elif, guards))
+                $+$ _optional_block("else", otherwise)
+            )
+            case(Conditional(_, _, _)) = error(
+                "pretty: a Conditional without any conditions"
+            )
+            case(Assign(targets, e, _)) = equalsList(targets) <+> equals <+> pretty(e)
+            case(AugmentedAssign(target, op, e, _)) = (
+                pretty(target) <+> pretty(op) <+> pretty(e)
+            )
+            case(AnnotatedAssign(annotation, target, e, _)) = (
+                pretty(target)
+                <+> colon
+                <+> pretty(annotation)
+                <+> perhaps(e, equals)
+                <+> pretty(e)
+            )
+            case(Decorated(decorators, definition, _)) = (
+                vcat(map(pretty, decorators)) $+$ pretty(definition)
+            )
+            case(Return(e, _)) = text("return") <+> pretty(e)
+            case(Try(body, handlers, otherwise, final, _)) = (
+                _block(text("try"), body)
+                $+$ vcat(map(pretty, handlers))
+                $+$ _optional_block("else", otherwise)
+                $+$ _optional_block("finally", final)
+            )
+            case(Raise(e, _)) = text("raise") <+> pretty(e)
+            case(With(items, body, _)) = _block(
+                text("with") <+> hsep(punctuate(comma, map(_with_context, items))), body
+            )
+            case(Pass(_)) = text("pass")
+            case(Break(_)) = text("break")
+            case(Continue(_)) = text("continue")
+            case(Delete(es, _)) = text("del") <+> commaList(es)
+            case(StmtExpr(e, _)) = pretty(e)
+            case(Global(names, _)) = text("global") <+> commaList(names)
+            case(NonLocal(names, _)) = text("nonlocal") <+> commaList(names)
+            case(Assert(es, _)) = text("assert") <+> commaList(es)
+            case(Print(chevron, es, trailing, _)) = (
+                text("print >>" if chevron else "print") <+> commaList(es)
+                <> (comma if trailing else empty)
+            )
+            case(Exec(e, Nothing(), _)) = text("exec") <+> pretty(e)
+            case(Exec(e, Just((scope, local)), _)) = (
+                text("exec") <+> pretty(e) <+> text("in") <+> pretty(scope)
+                <> perhaps(local, comma) <+> pretty(local)
+            )
+
+
+#: type Suite annot = [Statement annot]
+type Suite[A] = Statement[A][]
+
+
+@deriving(Ord, Functor)
+union RaiseExpr[A] from Node[A]:
+    """
+    data RaiseExpr annot = RaiseV3 (Maybe (Expr annot, Maybe (Expr annot))) | RaiseV2 (...)
+    -- what's raised, and in Python 3 what it's from, or in Python 2 what it's
+    --  made from and its traceback
+    """
+    data RaiseV3(raise_v3: Maybe[(Expr[A]; Maybe[Expr[A]])])
+    data RaiseV2(raise_v2: Maybe[(Expr[A]; Maybe[(Expr[A]; Maybe[Expr[A]])])])
+
+    with:
+        def __annot__(self) -> A:
+            raise TypeError("annot: a RaiseExpr has no annotation of its own")
+
+        def __getSpan__(self) -> SrcSpan = getSpan(tuple(self)[0])
+
+        case def __pretty__:
+            type(self) -> Doc
+            case(RaiseV3(e)) = maybe(empty, _from, e)
+            case(RaiseV2(e)) = maybe(empty, _raised, e)
+
+
+@deriving(Ord, Functor)
+data Decorator[A](
+    decorator_name: DottedName[A],
+    decorator_args: Maybe[Argument[A][]],
+    decorator_annot: A,
+) from Node[A]:
+    """
+    data Decorator annot = Decorator {...}
+    """
+
+    def __pretty__(self) -> Doc = (
+        char("@") <> _dotted(self.decorator_name)
+        <> maybe(empty, args => parens(commaList(args)), self.decorator_args)
+    )
+
+
+@deriving(Ord, Functor)
+union Parameter[A] from Node[A]:
+    """
+    data Parameter annot = Param {...} | VarArgsPos {...} | VarArgsKeyword {...} | EndPositional {...} | UnPackTuple {...}
+    -- EndPositional is a * on its own, EndPositionalOnly a /, and a tuple as a parameter is only in
+    --  Python 2
+    """
+
+    data Param(
+        param_name: Ident[A],
+        param_py_annotation: Maybe[Expr[A]],
+        param_default: Maybe[Expr[A]],
+        param_annot: A,
+    )
+
+    data VarArgsPos(
+        param_name: Ident[A],
+        param_py_annotation: Maybe[Expr[A]],
+        param_annot: A,
+    )
+
+    data VarArgsKeyword(
+        param_name: Ident[A],
+        param_py_annotation: Maybe[Expr[A]],
+        param_annot: A,
+    )
+
+    data EndPositional(param_annot: A)
+    data EndPositionalOnly(param_annot: A)
+
+    data UnPackTuple(
+        param_unpack_tuple: AnyParamTuple[A],
+        param_default: Maybe[Expr[A]],
+        param_annot: A,
+    )
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(Param(name, annotation, default, _)) = (
+                _annotated(name, annotation)
+                <> perhaps(annotation, space)
+                <> _default(default)
+            )
+            case(VarArgsPos(name, annotation, _)) = (
+                char("*") <> _annotated(name, annotation)
+            )
+            case(VarArgsKeyword(name, annotation, _)) = (
+                text("**") <> _annotated(name, annotation)
+            )
+            case(EndPositional(_)) = char("*")
+            case(EndPositionalOnly(_)) = char("/")
+            case(UnPackTuple(names, default, _)) = pretty(names) <> _default(default)
+
+
+@deriving(Ord, Functor)
+union AnyParamTuple[A] from Node[A]:
+    """
+    data ParamTuple annot = ParamTupleName {...} | ParamTuple {...}
+    """
+    data ParamTupleName(param_tuple_name: Ident[A], param_tuple_annot: A)
+    data ParamTuple(param_tuple: AnyParamTuple[A][], param_tuple_annot: A)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(ParamTupleName(name, _)) = pretty(name)
+            case(ParamTuple([x], _)) = parens(pretty(x) <> comma)
+            case(ParamTuple(xs, _)) = parens(commaList(xs))
+
+
+@deriving(Ord, Functor)
+union Argument[A] from Node[A]:
+    """
+    data Argument annot = ArgExpr {...} | ArgVarArgsPos {...} | ArgVarArgsKeyword {...} | ArgKeyword {...}
+    -- what a function is called with
+    """
+    data ArgExpr(arg_expr: Expr[A], arg_annot: A)
+    data ArgVarArgsPos(arg_expr: Expr[A], arg_annot: A)
+    data ArgVarArgsKeyword(arg_expr: Expr[A], arg_annot: A)
+    data ArgKeyword(arg_keyword: Ident[A], arg_expr: Expr[A], arg_annot: A)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(ArgExpr(e, _)) = pretty(e)
+            case(ArgVarArgsPos(e, _)) = char("*") <> pretty(e)
+            case(ArgVarArgsKeyword(e, _)) = text("**") <> pretty(e)
+            case(ArgKeyword(name, e, _)) = pretty(name) <> equals <> pretty(e)
+
+
+@deriving(Ord, Functor)
+data Handler[A](
+    handler_clause: ExceptClause[A],
+    handler_suite: Suite[A],
+    handler_annot: A,
+) from Node[A]:
+    """
+    data Handler annot = Handler {...}
+    -- what to do after an exception
+    """
+
+    def __pretty__(self) -> Doc = _block(pretty(self.handler_clause), self.handler_suite)
+
+
+@deriving(Ord, Functor)
+data ExceptClause[A](
+    except_clause: Maybe[(Expr[A]; Maybe[Expr[A]])],
+    except_clause_annot: A,
+) from Node[A]:
+    """
+    data ExceptClause annot = ExceptClause {...}
+    -- which exceptions, if not all of them, and a name for the one there is
+    """
+
+    def __pretty__(self) -> Doc = text("except") <+> maybe(
+        empty, _with_context, self.except_clause
+    )
+
+
+@deriving(Ord, Functor)
+data Comprehension[A](
+    comprehension_expr: AnyComprehensionExpr[A],
+    comprehension_for: CompFor[A],
+    comprehension_annot: A,
+) from Node[A]:
+    """
+    data Comprehension annot = Comprehension {...}
+    """
+
+    def __pretty__(self) -> Doc = pretty(self.comprehension_expr) <+> pretty(
+        self.comprehension_for
+    )
+
+
+@deriving(Ord, Functor)
+union AnyComprehensionExpr[A] from Node[A]:
+    """
+    data ComprehensionExpr annot = ComprehensionExpr (Expr annot) | ComprehensionDict (DictKeyDatumList annot)
+    """
+    data ComprehensionExpr(comprehended: Expr[A])
+    data ComprehensionDict(comprehended_dict: DictKeyDatumList[A])
+
+    with:
+        def __annot__(self) -> A = tuple(self)[0].__annot__()
+
+        def __getSpan__(self) -> SrcSpan = getSpan(tuple(self)[0])
+
+        def __pretty__(self) -> Doc = pretty(tuple(self)[0])
+
+
+@deriving(Ord, Functor)
+data CompFor[A](
+    comp_for_async: bool,
+    comp_for_exprs: Expr[A][],
+    comp_in_expr: Expr[A],
+    comp_for_iter: Maybe[CompIter[A]],
+    comp_for_annot: A,
+) from Node[A]:
+    """
+    data CompFor annot = CompFor {...}
+    """
+
+    def __pretty__(self) -> Doc = (
+        text("async for" if self.comp_for_async else "for")
+        <+> commaList(self.comp_for_exprs)
+        <+> text("in")
+        <+> pretty(self.comp_in_expr)
+        <+> pretty(self.comp_for_iter)
+    )
+
+
+@deriving(Ord, Functor)
+data CompIf[A](
+    comp_if: Expr[A],
+    comp_if_iter: Maybe[CompIter[A]],
+    comp_if_annot: A,
+) from Node[A]:
+    """
+    data CompIf annot = CompIf {...}
+    """
+
+    def __pretty__(self) -> Doc = (
+        text("if") <+> pretty(self.comp_if) <+> pretty(self.comp_if_iter)
+    )
+
+
+@deriving(Ord, Functor)
+union CompIter[A] from Node[A]:
+    """
+    data CompIter annot = IterFor {...} | IterIf {...}
+    """
+    data IterFor(comp_iter_for: CompFor[A], comp_iter_annot: A)
+    data IterIf(comp_iter_if: CompIf[A], comp_iter_annot: A)
+
+    with:
+        def __pretty__(self) -> Doc = pretty(tuple(self)[0])
+
+
+@deriving(Ord, Functor)
+union Expr[A] from Node[A]:
+    """
+    data Expr annot = Var {...} | Int {...} | LongInt {...} | Float {...} | ...
+    -- Numbers and strings also have what they look like in the source, and a
+    --  Paren is for what's in parentheses, except for a generator. LongInt,
+    --  UnicodeStrings, and StringConversion (`x`) are from Python 2
+    """
+    data Var(var_ident: Ident[A], expr_annot: A)
+    data Int(int_value: int, expr_literal: str, expr_annot: A)
+    data LongInt(int_value: int, expr_literal: str, expr_annot: A)
+    data Float(float_value: float, expr_literal: str, expr_annot: A)
+    data Imaginary(imaginary_value: float, expr_literal: str, expr_annot: A)
+    data Bool(bool_value: bool, expr_annot: A)
+    data None_(expr_annot: A)
+    data Ellipsis_(expr_annot: A)
+    data ByteStrings(byte_string_strings: str[], expr_annot: A)
+    data Strings(strings_strings: str[], expr_annot: A)
+    data UnicodeStrings(unicodestrings_strings: str[], expr_annot: A)
+    data Call(call_fun: Expr[A], call_args: Argument[A][], expr_annot: A)
+    data Subscript(subscriptee: Expr[A], subscript_expr: Expr[A], expr_annot: A)
+    data SlicedExpr(slicee: Expr[A], slices: Slice[A][], expr_annot: A)
+
+    data CondExpr(
+        ce_true_branch: Expr[A],
+        ce_condition: Expr[A],
+        ce_false_branch: Expr[A],
+        expr_annot: A,
+    )
+
+    data BinaryOp(
+        operator: Op[A],
+        left_op_arg: Expr[A],
+        right_op_arg: Expr[A],
+        expr_annot: A,
+    )
+
+    data UnaryOp(operator: Op[A], op_arg: Expr[A], expr_annot: A)
+    data Dot(dot_expr: Expr[A], dot_attribute: Ident[A], expr_annot: A)
+    data Lambda(lambda_args: Parameter[A][], lambda_body: Expr[A], expr_annot: A)
+    data Tuple(tuple_exprs: Expr[A][], expr_annot: A)
+    data Yield(yield_arg: Maybe[YieldArg[A]], expr_annot: A)
+    data Generator(gen_comprehension: Comprehension[A], expr_annot: A)
+    data Await(await_expr: Expr[A], expr_annot: A)
+    data ListComp(list_comprehension: Comprehension[A], expr_annot: A)
+    data List(list_exprs: Expr[A][], expr_annot: A)
+    data Dictionary(dict_mappings: DictKeyDatumList[A][], expr_annot: A)
+    data DictComp(dict_comprehension: Comprehension[A], expr_annot: A)
+    data Set(set_exprs: Expr[A][], expr_annot: A)
+    data SetComp(set_comprehension: Comprehension[A], expr_annot: A)
+    data Starred(starred_expr: Expr[A], expr_annot: A)
+    data Paren(paren_expr: Expr[A], expr_annot: A)
+    data StringConversion(backquoted_expr: Expr[A], expr_annot: A)
+    data NamedExpr(named_ident: Ident[A], named_expr: Expr[A], expr_annot: A)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(Var(name, _)) = pretty(name)
+            case(
+                Int(_, literal, _) | LongInt(_, literal, _) | Float(
+                    _, literal, _
+                ) | Imaginary(_, literal, _),
+            ) = text(literal)
+            case(Bool(b, _)) = text(str(b))
+            case(None_(_)) = text("None")
+            case(Ellipsis_(_)) = text("...")
+            case(ByteStrings(xs, _) | Strings(xs, _) | UnicodeStrings(xs, _)) = hsep(
+                map(text, xs)
+            )
+            case(Call(f, args, _)) = pretty(f) <> parens(commaList(args))
+            case(Subscript(e, sub, _)) = pretty(e) <> brackets(pretty(sub))
+            case(SlicedExpr(e, parts, _)) = pretty(e) <> brackets(commaList(parts))
+            case(CondExpr(yes, cond, no, _)) = (
+                pretty(yes)
+                <+> text("if")
+                <+> pretty(cond)
+                <+> text("else")
+                <+> pretty(no)
+            )
+            case(BinaryOp(op, x, y, _)) = pretty(x) <+> pretty(op) <+> pretty(y)
+            case(UnaryOp(op, x, _)) = pretty(op) <+> pretty(x)
+            case(Dot((Int(_, _, _) | LongInt(_, _, _)) as n, name, _)) = (
+                pretty(n) <+> char(".") <> pretty(name)
+            )
+            case(Dot(e, name, _)) = pretty(e) <> char(".") <> pretty(name)
+            case(Lambda(args, body, _)) = (
+                text("lambda") <+> commaList(args) <> colon <+> pretty(body)
+            )
+            case(Tuple([], _)) = text("()")
+            case(Tuple([e], _)) = pretty(e) <> comma
+            case(Tuple(es, _)) = commaList(es)
+            case(Yield(arg, _)) = text("yield") <+> pretty(arg)
+            case(Generator(c, _)) = parens(pretty(c))
+            case(Await(e, _)) = text("await") <+> pretty(e)
+            case(ListComp(c, _)) = brackets(pretty(c))
+            case(List(es, _)) = brackets(commaList(es))
+            case(Dictionary(es, _) | Set(es, _)) = braces(commaList(es))
+            case(DictComp(c, _) | SetComp(c, _)) = braces(pretty(c))
+            case(Starred(e, _)) = char("*") <> pretty(e)
+            case(Paren(e, _)) = parens(pretty(e))
+            case(NamedExpr(name, e, _)) = pretty(name) <+> text(":=") <+> pretty(e)
+            case(StringConversion(e, _)) = char("`") <> pretty(e) <> char("`")
+
+
+@deriving(Ord, Functor)
+union YieldArg[A] from Node[A]:
+    """
+    data YieldArg annot = YieldFrom (Expr annot) annot | YieldExpr (Expr annot)
+    """
+    data YieldFrom(yield_from: Expr[A], yield_annot: A)
+    data YieldExpr(yield_expr: Expr[A])
+
+    with:
+        case def __annot__:
+            type(self) -> A
+            case(YieldFrom(_, x)) = x
+            case(YieldExpr(e)) = e.__annot__()
+
+        case def __pretty__:
+            type(self) -> Doc
+            case(YieldFrom(e, _)) = text("from") <+> pretty(e)
+            case(YieldExpr(e)) = pretty(e)
+
+
+@deriving(Ord, Functor)
+union DictKeyDatumList[A] from Node[A]:
+    """
+    data DictKeyDatumList annot = DictMappingPair (Expr annot) (Expr annot) | DictUnpacking (Expr annot)
+    -- a part of a dict: a key and its value, or ** with another dict
+    """
+    data DictMappingPair(dict_key: Expr[A], dict_value: Expr[A])
+    data DictUnpacking(dict_unpacked: Expr[A])
+
+    with:
+        def __annot__(self) -> A = tuple(self)[0].__annot__()
+
+        case def __getSpan__:
+            type(self) -> SrcSpan
+            case(DictMappingPair(key, value)) = spanning(key, value)
+            case(DictUnpacking(e)) = getSpan(e)
+
+        case def __pretty__:
+            type(self) -> Doc
+            case(DictMappingPair(key, value)) = pretty(key) <> colon <+> pretty(value)
+            case(DictUnpacking(e)) = text("**") <> pretty(e)
+
+
+@deriving(Ord, Functor)
+union Slice[A] from Node[A]:
+    """
+    data Slice annot = SliceProper {...} | SliceExpr {...} | SliceEllipsis {...}
+    -- slice_stride is Just(nothing) if there's a second colon with nothing
+    --  after it
+    """
+
+    data SliceProper(
+        slice_lower: Maybe[Expr[A]],
+        slice_upper: Maybe[Expr[A]],
+        slice_stride: Maybe[Maybe[Expr[A]]],
+        slice_annot: A,
+    )
+
+    data SliceExpr(slice_expr: Expr[A], slice_annot: A)
+    data SliceEllipsis(slice_annot: A)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(SliceProper(lower, upper, stride, _)) = (
+                pretty(lower)
+                <> colon
+                <> pretty(upper)
+                <> perhaps(stride, colon)
+                <> pretty(stride)
+            )
+            case(SliceExpr(e, _)) = pretty(e)
+            case(SliceEllipsis(_)) = text("...")
+
+
+@deriving(Ord, Functor)
+union Op[A] from Node[A]:
+    """
+    data Op annot = And {...} | Or {...} | ...
+    -- NotEqualsV2 is Python 2's <>
+    """
+    data And(op_annot: A)
+    data Or(op_annot: A)
+    data Not(op_annot: A)
+    data Exponent(op_annot: A)
+    data LessThan(op_annot: A)
+    data GreaterThan(op_annot: A)
+    data Equality(op_annot: A)
+    data GreaterThanEquals(op_annot: A)
+    data LessThanEquals(op_annot: A)
+    data NotEquals(op_annot: A)
+    data NotEqualsV2(op_annot: A)
+    data In(op_annot: A)
+    data Is(op_annot: A)
+    data IsNot(op_annot: A)
+    data NotIn(op_annot: A)
+    data BinaryOr(op_annot: A)
+    data Xor(op_annot: A)
+    data BinaryAnd(op_annot: A)
+    data ShiftLeft(op_annot: A)
+    data ShiftRight(op_annot: A)
+    data Multiply(op_annot: A)
+    data Plus(op_annot: A)
+    data Minus(op_annot: A)
+    data Divide(op_annot: A)
+    data FloorDivide(op_annot: A)
+    data MatrixMult(op_annot: A)
+    data Invert(op_annot: A)
+    data Modulo(op_annot: A)
+
+    with:
+        def __pretty__(self) -> Doc = text(_OPERATORS[type(self)])
+
+
+_OPERATORS: T.Mapping[type, str] = {
+    And: "and",
+    Or: "or",
+    Not: "not",
+    Exponent: "**",
+    LessThan: "<",
+    GreaterThan: ">",
+    Equality: "==",
+    GreaterThanEquals: ">=",
+    LessThanEquals: "<=",
+    NotEquals: "!=",
+    NotEqualsV2: "<>",
+    In: "in",
+    Is: "is",
+    IsNot: "is not",
+    NotIn: "not in",
+    BinaryOr: "|",
+    Xor: "^",
+    BinaryAnd: "&",
+    ShiftLeft: "<<",
+    ShiftRight: ">>",
+    Multiply: "*",
+    Plus: "+",
+    Minus: "-",
+    Divide: "/",
+    FloorDivide: "//",
+    MatrixMult: "@",
+    Invert: "~",
+    Modulo: "%",
+}
+
+
+@deriving(Ord, Functor)
+union AssignOp[A] from Node[A]:
+    """
+    data AssignOp annot = PlusAssign {...} | MinusAssign {...} | ...
+    """
+    data PlusAssign(assignOp_annot: A)
+    data MinusAssign(assignOp_annot: A)
+    data MultAssign(assignOp_annot: A)
+    data DivAssign(assignOp_annot: A)
+    data ModAssign(assignOp_annot: A)
+    data PowAssign(assignOp_annot: A)
+    data BinAndAssign(assignOp_annot: A)
+    data BinOrAssign(assignOp_annot: A)
+    data BinXorAssign(assignOp_annot: A)
+    data LeftShiftAssign(assignOp_annot: A)
+    data RightShiftAssign(assignOp_annot: A)
+    data FloorDivAssign(assignOp_annot: A)
+    data MatrixMultAssign(assignOp_annot: A)
+
+    with:
+        def __pretty__(self) -> Doc = text(_ASSIGNMENTS[type(self)])
+
+
+_ASSIGNMENTS: T.Mapping[type, str] = {
+    PlusAssign: "+=",
+    MinusAssign: "-=",
+    MultAssign: "*=",
+    DivAssign: "/=",
+    ModAssign: "%=",
+    PowAssign: "**=",
+    BinAndAssign: "&=",
+    BinOrAssign: "|=",
+    BinXorAssign: "^=",
+    LeftShiftAssign: "<<=",
+    RightShiftAssign: ">>=",
+    FloorDivAssign: "//=",
+    MatrixMultAssign: "@=",
+}
+
+
+# Trees from a parser, whose annotations are where they are:
+
+type DottedNameSpan = DottedName[SrcSpan]
+type SuiteSpan = Suite[SrcSpan]
+type IdentSpan = Ident[SrcSpan]
+type ModuleSpan = Module[SrcSpan]
+type ImportItemSpan = ImportItem[SrcSpan]
+type FromItemSpan = FromItem[SrcSpan]
+type FromItemsSpan = AnyFromItems[SrcSpan]
+type ImportRelativeSpan = ImportRelative[SrcSpan]
+type StatementSpan = Statement[SrcSpan]
+type RaiseExprSpan = RaiseExpr[SrcSpan]
+type DecoratorSpan = Decorator[SrcSpan]
+type ParameterSpan = Parameter[SrcSpan]
+type ParamTupleSpan = AnyParamTuple[SrcSpan]
+type ArgumentSpan = Argument[SrcSpan]
+type HandlerSpan = Handler[SrcSpan]
+type ExceptClauseSpan = ExceptClause[SrcSpan]
+type ComprehensionSpan = Comprehension[SrcSpan]
+type ComprehensionExprSpan = AnyComprehensionExpr[SrcSpan]
+type CompForSpan = CompFor[SrcSpan]
+type CompIfSpan = CompIf[SrcSpan]
+type CompIterSpan = CompIter[SrcSpan]
+type ExprSpan = Expr[SrcSpan]
+type YieldArgSpan = YieldArg[SrcSpan]
+type DictKeyDatumListSpan = DictKeyDatumList[SrcSpan]
+type SliceSpan = Slice[SrcSpan]
+type OpSpan = Op[SrcSpan]
+type AssignOpSpan = AssignOp[SrcSpan]
+
+
+__all__ = [
+    "And",
+    "annot",
+    "AnnotatedAssign",
+    "AnyComprehensionExpr",
+    "AnyFromItems",
+    "AnyParamTuple",
+    "ArgExpr",
+    "ArgKeyword",
+    "Argument",
+    "ArgumentSpan",
+    "ArgVarArgsKeyword",
+    "ArgVarArgsPos",
+    "Assert",
+    "Assign",
+    "AssignOp",
+    "AssignOpSpan",
+    "AsyncFor",
+    "AsyncFun",
+    "AsyncWith",
+    "AugmentedAssign",
+    "Await",
+    "BinAndAssign",
+    "BinaryAnd",
+    "BinaryOp",
+    "BinaryOr",
+    "BinOrAssign",
+    "BinXorAssign",
+    "Bool",
+    "Break",
+    "ByteStrings",
+    "Call",
+    "Class",
+    "CompFor",
+    "CompForSpan",
+    "CompIf",
+    "CompIfSpan",
+    "CompIter",
+    "CompIterSpan",
+    "Comprehension",
+    "ComprehensionDict",
+    "ComprehensionExpr",
+    "ComprehensionExprSpan",
+    "ComprehensionSpan",
+    "CondExpr",
+    "Conditional",
+    "Continue",
+    "Decorated",
+    "Decorator",
+    "DecoratorSpan",
+    "Delete",
+    "DictComp",
+    "Dictionary",
+    "DictKeyDatumList",
+    "DictKeyDatumListSpan",
+    "DictMappingPair",
+    "DictUnpacking",
+    "DivAssign",
+    "Divide",
+    "Dot",
+    "DottedName",
+    "DottedNameSpan",
+    "Ellipsis_",
+    "EndPositional",
+    "EndPositionalOnly",
+    "Equality",
+    "ExceptClause",
+    "ExceptClauseSpan",
+    "Exec",
+    "Exponent",
+    "Expr",
+    "ExprSpan",
+    "Float",
+    "FloorDivAssign",
+    "FloorDivide",
+    "For",
+    "FromImport",
+    "FromItem",
+    "FromItems",
+    "FromItemSpan",
+    "FromItemsSpan",
+    "Fun",
+    "Generator",
+    "Global",
+    "GreaterThan",
+    "GreaterThanEquals",
+    "Handler",
+    "HandlerSpan",
+    "Ident",
+    "IdentSpan",
+    "Imaginary",
+    "Import",
+    "ImportEverything",
+    "ImportItem",
+    "ImportItemSpan",
+    "ImportRelative",
+    "ImportRelativeSpan",
+    "In",
+    "Int",
+    "Invert",
+    "Is",
+    "IsNot",
+    "IterFor",
+    "IterIf",
+    "Lambda",
+    "LeftShiftAssign",
+    "LessThan",
+    "LessThanEquals",
+    "List",
+    "ListComp",
+    "LongInt",
+    "MatrixMult",
+    "MatrixMultAssign",
+    "Minus",
+    "MinusAssign",
+    "ModAssign",
+    "Module",
+    "ModuleSpan",
+    "Modulo",
+    "MultAssign",
+    "Multiply",
+    "NamedExpr",
+    "Node",
+    "None_",
+    "NonLocal",
+    "Not",
+    "NotEquals",
+    "NotEqualsV2",
+    "NotIn",
+    "Op",
+    "OpSpan",
+    "Or",
+    "Param",
+    "Parameter",
+    "ParameterSpan",
+    "ParamTuple",
+    "ParamTupleName",
+    "ParamTupleSpan",
+    "Paren",
+    "Pass",
+    "Plus",
+    "PlusAssign",
+    "PowAssign",
+    "Print",
+    "Raise",
+    "RaiseExpr",
+    "RaiseExprSpan",
+    "RaiseV2",
+    "RaiseV3",
+    "Return",
+    "RightShiftAssign",
+    "Set",
+    "SetComp",
+    "ShiftLeft",
+    "ShiftRight",
+    "Slice",
+    "SlicedExpr",
+    "SliceEllipsis",
+    "SliceExpr",
+    "SliceProper",
+    "SliceSpan",
+    "Starred",
+    "Statement",
+    "StatementSpan",
+    "StmtExpr",
+    "StringConversion",
+    "Strings",
+    "Subscript",
+    "Suite",
+    "SuiteSpan",
+    "Try",
+    "Tuple",
+    "UnaryOp",
+    "UnicodeStrings",
+    "UnPackTuple",
+    "Var",
+    "VarArgsKeyword",
+    "VarArgsPos",
+    "While",
+    "With",
+    "Xor",
+    "Yield",
+    "YieldArg",
+    "YieldArgSpan",
+    "YieldExpr",
+    "YieldFrom",
+]

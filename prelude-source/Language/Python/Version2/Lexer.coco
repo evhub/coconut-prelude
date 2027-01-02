@@ -1,0 +1,66 @@
+"""
+Language.Python.Version2.Lexer: the tokens of Python 2.
+"""
+
+from prelude.base.types import Either
+from prelude.Language.Python.Common.LexerUtils import (
+    commonKeywords, commonSymbols, firstLexeme, lexed, makeLexer, readFloat,
+    readInteger, readOctNoO, stringPattern,
+)
+from prelude.Language.Python.Common.ParseError import ParseError
+from prelude.Language.Python.Common.Token import *  # NOQA (the types of tokens)
+
+_FLOAT = r"(?:[0-9]*\.[0-9]+|[0-9]+\.)(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+"
+_INTEGER = "0[xX][0-9a-fA-F]+|0[oO][0-7]+|0[bB][01]+|0[0-7]*|[1-9][0-9]*"
+
+
+def _read(literal: str) -> int = (
+    readOctNoO(literal)
+    if literal.isdigit() and literal[0] == "0"
+    else readInteger(literal)
+)
+
+
+#: What the tokens of Python 2 are.
+version2 = makeLexer(
+    [
+        ("imaginary", f"(?:{_FLOAT}|[0-9]+)[jJ]"),
+        ("float", _FLOAT),
+        ("long", f"(?:{_INTEGER})[lL]"),
+        ("integer", _INTEGER),
+        ("bytes", stringPattern(["b", "br"], True)),
+        ("unicode", stringPattern(["u", "ur"], False)),
+        ("string", stringPattern(["", "r"], False)),
+    ],
+    {
+        "imaginary": (span, text) => ImaginaryToken(span, text, readFloat(text[:-1])),
+        "float": (span, text) => FloatToken(span, text, readFloat(text)),
+        "long": (span, text) => LongIntegerToken(span, text, _read(text[:-1])),
+        "integer": (span, text) => IntegerToken(span, text, _read(text)),
+        "bytes": ByteStringToken,
+        "unicode": UnicodeStringToken,
+        "string": StringToken,
+    },
+    {**commonKeywords, "exec": ExecToken, "print": PrintToken},
+    {**commonSymbols, "<>": NotEqualsV2Token, "`": BackQuoteToken},
+)
+
+
+def lex(source: str, srcName: str) -> Either[ParseError, Token[]] =
+    """
+    lex :: String -> String -> Either ParseError [Token]
+    -- all of the tokens in a source, with its comments. It also takes what the
+    --  source is called, for the places of the tokens
+    """
+    lexed(version2, source, srcName)
+
+
+def lexOneToken(source: str, srcName: str) -> Either[ParseError, (Token; str)] =
+    """
+    lexOneToken :: String -> String -> Either ParseError (Token, String)
+    -- the first token, and what's after it
+    """
+    firstLexeme(version2, source, srcName)
+
+
+__all__ = ["lex", "lexOneToken", "version2"]

@@ -1,0 +1,267 @@
+"""
+Language.JavaScript.Parser.Render: the source of a tree. A tree that was
+parsed gives exactly what it was parsed from, and one that was made or changed
+gives what its annotations say.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Nothing
+from prelude.Language.JavaScript.Parser.AST import *  # NOQA (all of it is printed)
+from prelude.Language.JavaScript.Parser.SrcLocation import TokenPn, moved
+from prelude.Language.JavaScript.Parser.Token import CommentA, NoComment, WhiteSpace
+
+
+#: What's printed for each thing: its tokens, with the fields between them.
+#: Each token is after its annotation.
+_SYNTAX = templates({
+    JSAnnot: "{comments}{position}",
+    JSAnnotSpace: " ",
+    JSNoAnnot: "",
+    CommentA: "{position}{text}",
+    WhiteSpace: "{position}{text}",
+    NoComment: "",
+    JSLCons: "{before}{comma},{last}",
+    JSLOne: "{only}",
+    JSLNil: "",
+    JSCTLComma: "{items}{comma},",
+    JSCTLNone: "{items}",
+    JSAstProgram: "{stmts}{annot}",
+    JSAstModule: "{items}{annot}",
+    JSAstStatement: "{stmt}{annot}",
+    JSAstExpression: "{expr}{annot}",
+    JSAstLiteral: "{literal}{annot}",
+    JSModuleImportDeclaration: "{annot}import{decl}",
+    JSModuleExportDeclaration: "{annot}export{decl}",
+    JSModuleStatementListItem: "{stmt}",
+    JSImportDeclaration: "{clause}{source}{semi}",
+    JSImportDeclarationBare: "{annot}{module}{semi}",
+    JSImportClauseDefault: "{name}",
+    JSImportClauseNameSpace: "{names}",
+    JSImportClauseNamed: "{names}",
+    JSImportClauseDefaultNameSpace: "{name}{comma},{names}",
+    JSImportClauseDefaultNamed: "{name}{comma},{names}",
+    JSFromClause: "{annot}from{quote}{module}",
+    JSImportNameSpace: "{star}{annot}as{name}",
+    JSImportsNamed: "{lb}{{{names}{rb}}}",
+    JSImportSpecifier: "{name}",
+    JSImportSpecifierAs: "{name}{annot}as{alias}",
+    JSExportFrom: "{clause}{source}{semi}",
+    JSExportLocals: "{clause}{semi}",
+    JSExport: "{stmt}{semi}",
+    JSExportClause: "{lb}{{{names}{rb}}}",
+    JSExportSpecifier: "{name}",
+    JSExportSpecifierAs: "{name}{annot}as{alias}",
+    JSStatementBlock: "{lb}{{{stmts}{rb}}}{semi}",
+    JSBreak: "{annot}break{label}{semi}",
+    JSLet: "{annot}let{decls}{semi}",
+    JSClass: "{annot}class{name}{heritage}{lb}{{{body}{rb}}}{semi}",
+    JSConstant: "{annot}const{decls}{semi}",
+    JSContinue: "{annot}continue{label}{semi}",
+    JSDoWhile: "{annot}do{body}{loop}while{lb}({cond}{rb}){semi}",
+    JSFor: "{annot}for{lb}({init}{semi1};{cond}{semi2};{step}{rb}){body}",
+    JSForIn: "{annot}for{lb}({target}{op}{subject}{rb}){body}",
+    JSForVar: "{annot}for{lb}({var}var{init}{semi1};{cond}{semi2};{step}{rb}){body}",
+    JSForVarIn: "{annot}for{lb}({var}var{target}{op}{subject}{rb}){body}",
+    JSForLet: "{annot}for{lb}({var}let{init}{semi1};{cond}{semi2};{step}{rb}){body}",
+    JSForLetIn: "{annot}for{lb}({var}let{target}{op}{subject}{rb}){body}",
+    JSForLetOf: "{annot}for{lb}({var}let{target}{op}{subject}{rb}){body}",
+    JSForConst: "{annot}for{lb}({var}const{init}{semi1};{cond}{semi2};{step}{rb}){body}",
+    JSForConstIn: "{annot}for{lb}({var}const{target}{op}{subject}{rb}){body}",
+    JSForConstOf: "{annot}for{lb}({var}const{target}{op}{subject}{rb}){body}",
+    JSForOf: "{annot}for{lb}({target}{op}{subject}{rb}){body}",
+    JSForVarOf: "{annot}for{lb}({var}var{target}{op}{subject}{rb}){body}",
+    JSAsyncFunction: "{annot}async{function}function{name}{lb}({params}{rb}){body}{semi}",
+    JSFunction: "{annot}function{name}{lb}({params}{rb}){body}{semi}",
+    JSGenerator: "{annot}function{star}*{name}{lb}({params}{rb}){body}{semi}",
+    JSIf: "{annot}if{lb}({cond}{rb}){body}",
+    JSIfElse: "{annot}if{lb}({cond}{rb}){body}{otherwise}else{rest}",
+    JSLabelled: "{label}{colon}:{body}",
+    JSEmptyStatement: "{annot};",
+    JSExpressionStatement: "{expr}{semi}",
+    JSAssignStatement: "{target}{op}{value}{semi}",
+    JSMethodCall: "{func}{lb}({args}{rb}){semi}",
+    JSReturn: "{annot}return{value}{semi}",
+    JSSwitch: "{annot}switch{lp}({subject}{rp}){lb}{{{parts}{rb}}}{semi}",
+    JSThrow: "{annot}throw{value}{semi}",
+    JSTry: "{annot}try{body}{catches}{ending}",
+    JSVariable: "{annot}var{decls}{semi}",
+    JSWhile: "{annot}while{lb}({cond}{rb}){body}",
+    JSWith: "{annot}with{lb}({subject}{rb}){body}{semi}",
+    JSIdentifier: "{annot}{name}",
+    JSDecimal: "{annot}{literal}",
+    JSLiteral: "{annot}{literal}",
+    JSHexInteger: "{annot}{literal}",
+    JSOctal: "{annot}{literal}",
+    JSStringLiteral: "{annot}{literal}",
+    JSRegEx: "{annot}{literal}",
+    JSArrayLiteral: "{lb}[{elements}{rb}]",
+    JSAssignExpression: "{target}{op}{value}",
+    JSAwaitExpression: "{annot}await{expr}",
+    JSCallExpression: "{func}{lb}({args}{rb})",
+    JSCallExpressionDot: "{expr}{dot}.{name}",
+    JSCallExpressionSquare: "{expr}{lb}[{index_}{rb}]",
+    JSClassExpression: "{annot}class{name}{heritage}{lb}{{{body}{rb}}}",
+    JSCommaExpression: "{left}{comma},{right}",
+    JSExpressionBinary: "{left}{op}{right}",
+    JSExpressionParen: "{lb}({expr}{rb})",
+    JSExpressionPostfix: "{expr}{op}",
+    JSExpressionTernary: "{cond}{hook}?{yes}{colon}:{no}",
+    JSArrowExpression: "{params}{arrow}=>{body}",
+    JSFunctionExpression: "{annot}function{name}{lb}({params}{rb}){body}",
+    JSGeneratorExpression: "{annot}function{star}*{name}{lb}({params}{rb}){body}",
+    JSMemberDot: "{expr}{dot}.{name}",
+    JSMemberExpression: "{func}{lb}({args}{rb})",
+    JSMemberNew: "{annot}new{func}{lb}({args}{rb})",
+    JSMemberSquare: "{expr}{lb}[{index_}{rb}]",
+    JSNewExpression: "{annot}new{expr}",
+    JSObjectLiteral: "{lb}{{{properties}{rb}}}",
+    JSSpreadExpression: "{annot}...{expr}",
+    JSTemplateLiteral: "{tag}{annot}{start}{parts}",
+    JSUnaryExpression: "{op}{expr}",
+    JSVarInitExpression: "{target}{init}",
+    JSYieldExpression: "{annot}yield{expr}",
+    JSYieldFromExpression: "{annot}yield{star}*{expr}",
+    JSUnparenthesizedArrowParameter: "{name}",
+    JSParenthesizedArrowParameterList: "{lb}({params}{rb})",
+    JSSemi: "{annot};",
+    JSCatch: "{annot}catch{lb}({name}{rb}){body}",
+    JSCatchIf: "{annot}catch{lb}({name}{condition}if{cond}{rb}){body}",
+    JSFinally: "{annot}finally{body}",
+    JSNoFinally: "",
+    JSBlock: "{lb}{{{stmts}{rb}}}",
+    JSCase: "{annot}case{expr}{colon}:{stmts}",
+    JSDefault: "{annot}default{colon}:{stmts}",
+    JSVarInit: "{annot}={value}",
+    JSPropertyNameandValue: "{name}{colon}:{values}",
+    JSPropertyIdentRef: "{annot}{name}",
+    JSObjectMethod: "{method_}",
+    JSMethodDefinition: "{name}{lb}({params}{rb}){body}",
+    JSGeneratorMethodDefinition: "{annot}*{name}{lb}({params}{rb}){body}",
+    JSPropertyAccessor: "{accessor}{name}{lb}({params}{rb}){body}",
+    JSPropertyIdent: "{annot}{name}",
+    JSPropertyString: "{annot}{name}",
+    JSPropertyNumber: "{annot}{name}",
+    JSPropertyComputed: "{lb}[{expr}{rb}]",
+    JSAccessorGet: "{annot}get",
+    JSAccessorSet: "{annot}set",
+    JSIdentName: "{annot}{name}",
+    JSIdentNone: "",
+    JSArrayElement: "{expr}",
+    JSArrayComma: "{annot},",
+    JSTemplatePart: "{expr}{rb}{rest}",
+    JSExtends: "{annot}extends{expr}",
+    JSClassInstanceMethod: "{method_}",
+    JSClassStaticMethod: "{annot}static{method_}",
+    JSClassSemi: "{annot};",
+    JSBinOpAnd: "{annot}&&",
+    JSBinOpBitAnd: "{annot}&",
+    JSBinOpBitOr: "{annot}|",
+    JSBinOpBitXor: "{annot}^",
+    JSBinOpDivide: "{annot}/",
+    JSBinOpEq: "{annot}==",
+    JSBinOpGe: "{annot}>=",
+    JSBinOpGt: "{annot}>",
+    JSBinOpIn: "{annot}in",
+    JSBinOpInstanceOf: "{annot}instanceof",
+    JSBinOpLe: "{annot}<=",
+    JSBinOpLsh: "{annot}<<",
+    JSBinOpLt: "{annot}<",
+    JSBinOpMinus: "{annot}-",
+    JSBinOpMod: "{annot}%",
+    JSBinOpNeq: "{annot}!=",
+    JSBinOpOf: "{annot}of",
+    JSBinOpOr: "{annot}||",
+    JSBinOpPlus: "{annot}+",
+    JSBinOpRsh: "{annot}>>",
+    JSBinOpStrictEq: "{annot}===",
+    JSBinOpStrictNeq: "{annot}!==",
+    JSBinOpTimes: "{annot}*",
+    JSBinOpUrsh: "{annot}>>>",
+    JSUnaryOpDecr: "{annot}--",
+    JSUnaryOpDelete: "{annot}delete",
+    JSUnaryOpIncr: "{annot}++",
+    JSUnaryOpMinus: "{annot}-",
+    JSUnaryOpNot: "{annot}!",
+    JSUnaryOpPlus: "{annot}+",
+    JSUnaryOpTilde: "{annot}~",
+    JSUnaryOpTypeof: "{annot}typeof",
+    JSUnaryOpVoid: "{annot}void",
+    JSAssign: "{annot}=",
+    JSTimesAssign: "{annot}*=",
+    JSDivideAssign: "{annot}/=",
+    JSModAssign: "{annot}%=",
+    JSPlusAssign: "{annot}+=",
+    JSMinusAssign: "{annot}-=",
+    JSLshAssign: "{annot}<<=",
+    JSRshAssign: "{annot}>>=",
+    JSUrshAssign: "{annot}>>>=",
+    JSBwAndAssign: "{annot}&=",
+    JSBwXorAssign: "{annot}^=",
+    JSBwOrAssign: "{annot}|=",
+    JSSemiAuto: "",
+    JSVarInitNone: "",
+    JSExtendsNone: "",
+    Just: "{x}",
+    Nothing: "",
+})
+
+
+def renderToString(tree: JSNode) -> str =
+    """
+    renderToString :: JSAST -> String
+    -- also of any part of a tree
+    """
+    "".join(.[1] `map` scan(_printed, sourceOf(tree), ((1, 1), "")))
+
+
+def renderJS(tree: JSNode) -> str =
+    """
+    renderJS :: JSAST -> Builder
+    """
+    renderToString(tree)
+
+
+def renderToText(tree: JSNode) -> str =
+    """
+    renderToText :: JSAST -> Text
+    """
+    renderToString(tree)
+
+
+def sourceOf(tree: T.Any) -> (str | TokenPn)$[] =
+    """-- a tree's tokens, and the places where they should be"""
+    filter((.!=""), leavesOf(_parts, tree))
+
+
+case def _parts:
+    type(x: T.Any) -> T.Any[]?
+    case(x `isinstance` (str, TokenPn)) = None
+    case(x `isinstance` (list, tuple) if type(x) not in _SYNTAX) = x
+    case(x) = [
+        part
+        for text, name, _ in _SYNTAX[type(x)]
+        for part in ((text,) if name is None else (text, getattr(x, name)))
+    ]
+
+
+case def _printed:
+    """
+    The line and column after something, and what's printed for it: a place
+    gives the lines and spaces that are missing until there, if there are any.
+    """
+    type(state: ((int; int); str), x: str | TokenPn) -> ((int; int); str)
+    case((place, _), text `isinstance` str) = (moved(place, text), text)
+    case(((line, column), _), TokenPn(_, to_line, to_column)) = (
+        (max(line, to_line), max(start, to_column)),
+        "\n" * (to_line - line) + " " * (to_column - start),
+    ) where:
+        start = 1 if line < to_line else column
+
+
+__all__ = [
+    "renderJS",
+    "renderToString",
+    "renderToText",
+    "sourceOf",
+]

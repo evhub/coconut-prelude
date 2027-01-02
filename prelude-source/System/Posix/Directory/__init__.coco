@@ -1,0 +1,363 @@
+"""
+System.Posix.Directory: directories, and reading them one name at a time.
+System.Directory has more, for every system. Paths may be strs or bytes, and
+names in a directory are what its path is.
+"""
+
+import errno as _errno
+import os as _os
+import stat as _stat
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.IORef import IORef
+from prelude.System.Posix.Files import FileStatus, fileMode
+from prelude.System.Posix.Internal import system_call, system_call_
+
+type _Path = str | bytes
+
+
+# What's in a directory:
+
+
+@deriving(Ord, Read)
+data DirType(code: int):
+    """
+    newtype DirType = DirType CChar
+    -- what kind of file a name is, if that's known without looking at the file
+    """
+
+
+UnknownType: DirType = DirType(0)
+NamedPipeType: DirType = DirType(_stat.S_IFIFO >> 12)
+CharacterDeviceType: DirType = DirType(_stat.S_IFCHR >> 12)
+DirectoryType: DirType = DirType(_stat.S_IFDIR >> 12)
+BlockDeviceType: DirType = DirType(_stat.S_IFBLK >> 12)
+RegularFileType: DirType = DirType(_stat.S_IFREG >> 12)
+SymbolicLinkType: DirType = DirType(_stat.S_IFLNK >> 12)
+SocketType: DirType = DirType(_stat.S_IFSOCK >> 12)
+WhiteoutType: DirType = DirType(14)
+
+
+def isUnknownType(found: DirType) -> bool =
+    """
+    isUnknownType :: DirType -> Bool
+    """
+    found == UnknownType
+
+
+def isNamedPipeType(found: DirType) -> bool =
+    """
+    isNamedPipeType :: DirType -> Bool
+    """
+    found == NamedPipeType
+
+
+def isCharacterDeviceType(found: DirType) -> bool =
+    """
+    isCharacterDeviceType :: DirType -> Bool
+    """
+    found == CharacterDeviceType
+
+
+def isDirectoryType(found: DirType) -> bool =
+    """
+    isDirectoryType :: DirType -> Bool
+    """
+    found == DirectoryType
+
+
+def isBlockDeviceType(found: DirType) -> bool =
+    """
+    isBlockDeviceType :: DirType -> Bool
+    """
+    found == BlockDeviceType
+
+
+def isRegularFileType(found: DirType) -> bool =
+    """
+    isRegularFileType :: DirType -> Bool
+    """
+    found == RegularFileType
+
+
+def isSymbolicLinkType(found: DirType) -> bool =
+    """
+    isSymbolicLinkType :: DirType -> Bool
+    """
+    found == SymbolicLinkType
+
+
+def isSocketType(found: DirType) -> bool =
+    """
+    isSocketType :: DirType -> Bool
+    """
+    found == SocketType
+
+
+def isWhiteoutType(found: DirType) -> bool =
+    """
+    isWhiteoutType :: DirType -> Bool
+    """
+    found == WhiteoutType
+
+
+def getRealDirType(status: IO[FileStatus], found: DirType) -> IO[DirType] =
+    """
+    getRealDirType :: IO FileStatus -> DirType -> IO DirType
+    -- asks for the file's status if its type isn't known, or if it's a
+    --  symbolic link, whose type is that of the file it goes to
+    """
+    (
+        status.__fmap__(s => DirType(_stat.S_IFMT(fileMode(s)) >> 12))
+        if found in (UnknownType, SymbolicLinkType)
+        else IO.__pure__(found)
+    )
+
+
+data DirEnt(name: str | bytes, type_: DirType):
+    """
+    newtype DirEnt
+    -- a name in a directory, and what it is
+    """
+
+
+def dirEntName(entry: DirEnt) -> IO[T.Any] =
+    """
+    dirEntName :: DirEnt -> IO CString
+    """
+    IO.__pure__(entry.name)
+
+
+def dirEntType(entry: DirEnt) -> IO[DirType] =
+    """
+    dirEntType :: DirEnt -> IO DirType
+    """
+    IO.__pure__(entry.type_)
+
+
+# Reading directories:
+
+
+data _Listing(entries: DirEnt[], position: int):
+    """What a directory had when it was opened, or begun again."""
+
+
+data DirStream(path: T.Any, state: IORef[Maybe[_Listing]]):
+    """
+    newtype DirStream
+    -- a directory that's being read, until it's closed
+    """
+
+
+case def _type_of:
+    """What the system already said that an entry is."""
+    type(entry: T.Any) -> DirType
+    case(entry if entry.is_symlink()) = SymbolicLinkType
+    case(entry if entry.is_dir(follow_symlinks=False)) = DirectoryType
+    case(entry if entry.is_file(follow_symlinks=False)) = RegularFileType
+    case(entry) = _looked_up(entry)
+
+
+def _looked_up(entry: T.Any) -> DirType:
+    try:
+        return DirType(_stat.S_IFMT(entry.stat(follow_symlinks=False).st_mode) >> 12)
+    except OSError:
+        return UnknownType
+
+
+def _listing(path: T.Any) -> _Listing:
+    with _os.scandir(path) as entries:
+        return _Listing(
+            (
+                *(
+                    DirEnt(name, DirectoryType)
+                    for name in (
+                        (b".", b"..") if path `isinstance` bytes else (".", "..")
+                    )
+                ),
+                *(DirEnt(entry.name, _type_of(entry)) for entry in entries),
+            ),
+            0,
+        )
+
+
+def openDirStream(path: _Path) -> IO[DirStream] =
+    """
+    openDirStream :: FilePath -> IO DirStream
+    """
+    system_call("openDirStream", () => DirStream(path, IORef(Just(_listing(path)))))
+
+
+def _opened(stream: DirStream) -> _Listing = match stream.state._value:
+    case Just(listing) = listing
+    case Nothing() = (raise)(OSError(_errno.EBADF, _os.strerror(_errno.EBADF)))
+
+
+def _next(stream: DirStream) -> Maybe[DirEnt]:
+    listing = _opened(stream)
+    if listing.position >= len(listing.entries):
+        return nothing
+    _move(stream, listing.position + 1)
+    return Just(listing.entries[listing.position])
+
+
+def _move(stream: DirStream, position: int) -> None:
+    stream.state._value = Just(_opened(stream)._replace(position=position))  # NOQA (how far it has been read)
+
+
+def readDirStreamMaybe(stream: DirStream) -> IO[Maybe[T.Any]] =
+    """
+    readDirStreamMaybe :: DirStream -> IO (Maybe FilePath)
+    -- the next name, which may also be "." or "..", or Nothing at the end
+    """
+    system_call("readDirStream", () => _next(stream).__fmap__(.name))
+
+
+def readDirStream(stream: DirStream) -> IO[T.Any] =
+    """
+    readDirStream :: DirStream -> IO FilePath
+    -- the next name, or "" at the end
+    """
+    readDirStreamMaybe(stream).__fmap__(
+        found => found.x if found `isinstance` Just else type(stream.path)()
+    )
+
+
+def readDirStreamWith[A](func: DirEnt -> IO[A], stream: DirStream) -> IO[Maybe[A]] =
+    """
+    readDirStreamWith :: (DirEnt -> IO a) -> DirStream -> IO (Maybe a)
+    """
+    system_call("readDirStreamWith", () => _next(stream)).__bind__(_with$(func))
+
+
+case def _with[A]:
+    type(func: DirEnt -> IO[A], found: Maybe[DirEnt]) -> IO[Maybe[A]]
+    case(func, Just(entry)) = func(entry).__fmap__(Just)
+    case(_, Nothing()) = IO.__pure__(nothing)
+
+
+def _rewind(stream: DirStream) -> None:
+    _opened(stream)
+    stream.state._value = Just(_listing(stream.path))  # NOQA (it begins again)
+
+
+def rewindDirStream(stream: DirStream) -> IO[Unit] =
+    """
+    rewindDirStream :: DirStream -> IO ()
+    -- begins again, with what's in the directory now
+    """
+    system_call_("rewindDirStream", () => _rewind(stream))
+
+
+def _close(stream: DirStream) -> None:
+    _opened(stream)
+    stream.state._value = nothing  # NOQA (it's closed)
+
+
+def closeDirStream(stream: DirStream) -> IO[Unit] =
+    """
+    closeDirStream :: DirStream -> IO ()
+    """
+    system_call_("closeDirStream", () => _close(stream))
+
+
+@deriving(Ord, Read)
+data DirStreamOffset(offset: int):
+    """
+    newtype DirStreamOffset = DirStreamOffset COff
+    """
+
+
+def tellDirStream(stream: DirStream) -> IO[DirStreamOffset] =
+    """
+    tellDirStream :: DirStream -> IO DirStreamOffset
+    """
+    system_call("tellDirStream", () => DirStreamOffset(_opened(stream).position))
+
+
+def seekDirStream(stream: DirStream, offset: DirStreamOffset) -> IO[Unit] =
+    """
+    seekDirStream :: DirStream -> DirStreamOffset -> IO ()
+    """
+    system_call_("seekDirStream", () => _move(stream, offset.offset))
+
+
+# Making, removing, and being in them:
+
+
+def createDirectory(path: _Path, mode: int) -> IO[Unit] =
+    """
+    createDirectory :: FilePath -> FileMode -> IO ()
+    """
+    system_call_("createDirectory", () => _os.mkdir(path, mode))
+
+
+def removeDirectory(path: _Path) -> IO[Unit] =
+    """
+    removeDirectory :: FilePath -> IO ()
+    -- it has to be empty
+    """
+    system_call_("removeDirectory", () => _os.rmdir(path))
+
+
+#: getWorkingDirectory :: IO FilePath
+getWorkingDirectory: IO[str] = system_call("getWorkingDirectory", () => _os.getcwd())
+
+
+def changeWorkingDirectory(path: _Path) -> IO[Unit] =
+    """
+    changeWorkingDirectory :: FilePath -> IO ()
+    """
+    system_call_("changeWorkingDirectory", () => _os.chdir(path))
+
+
+def changeWorkingDirectoryFd(fd: int) -> IO[Unit] =
+    """
+    changeWorkingDirectoryFd :: Fd -> IO ()
+    """
+    system_call_("changeWorkingDirectoryFd", () => _os.fchdir(fd))
+
+
+__all__ = [
+    "BlockDeviceType",
+    "changeWorkingDirectory",
+    "changeWorkingDirectoryFd",
+    "CharacterDeviceType",
+    "closeDirStream",
+    "createDirectory",
+    "DirectoryType",
+    "DirEnt",
+    "dirEntName",
+    "dirEntType",
+    "DirStream",
+    "DirStreamOffset",
+    "DirType",
+    "getRealDirType",
+    "getWorkingDirectory",
+    "isBlockDeviceType",
+    "isCharacterDeviceType",
+    "isDirectoryType",
+    "isNamedPipeType",
+    "isRegularFileType",
+    "isSocketType",
+    "isSymbolicLinkType",
+    "isUnknownType",
+    "isWhiteoutType",
+    "NamedPipeType",
+    "openDirStream",
+    "readDirStream",
+    "readDirStreamMaybe",
+    "readDirStreamWith",
+    "RegularFileType",
+    "removeDirectory",
+    "rewindDirStream",
+    "seekDirStream",
+    "SocketType",
+    "SymbolicLinkType",
+    "tellDirStream",
+    "UnknownType",
+    "WhiteoutType",
+]

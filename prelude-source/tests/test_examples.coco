@@ -3,6 +3,7 @@
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import typing as T
@@ -31,6 +32,7 @@ from prelude.examples import (
     blog,
     board,
     bouncing,
+    bounds,
     canon,
     chat,
     checks,
@@ -59,6 +61,7 @@ from prelude.examples import (
     theater,
     todo,
     translate,
+    transpile,
     weather,
 )
 from prelude.Codec.Xlsx import simpleCellFormula, toXlsx
@@ -1114,6 +1117,79 @@ def test_translate(monkeypatch: pytest.MonkeyPatch) -> None:
     assert made["small"] == [1, 2, 3, 3, 3]
 
 
+_FUNCTIONS = """\"\"\"Things to do with numbers.\"\"\"
+
+def primes(limit):
+    \"\"\"All primes below a limit.\"\"\"
+    sieve = [True for _ in []]
+    for i in range(limit):
+        sieve.append(i > 1)
+    for i in range(2, limit):
+        if sieve[i]:
+            for j in range(i * i, limit, i):
+                sieve[j] = False
+    found = []
+    for i in range(limit):
+        if sieve[i]:
+            found.append(i)
+    return found
+
+def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def kind(n):
+    if n < 0: return "negative"
+    elif 0 < n < 10: return 'small "one"'
+    else:
+        return "big" if not n == 100 and n ** 2 // 7 > 5 else "hundred"
+
+total = count = 0
+for p in primes(30):
+    total += p
+    count += 1
+print(total, count, gcd(48, 36), - -3)
+print(kind(-1), kind(5), kind(100), kind(50))
+square = lambda x: x * x
+print([square(x) for x in [1, 2, 3, 4] if x % 2 == 0][1], len("abc") + 1)
+for k in range(5, 0, -2):
+    if k == 3: continue
+    print(k)
+"""
+
+
+def test_transpile(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    path = tmp_path / "functions.py"
+    path.write_text(_FUNCTIONS, encoding="utf-8")
+    unIO(withArgs([str(path)], transpile.main()))
+    script = capsys.readouterr().out
+    assert "function gcd(a,b){while(b!==0)[a,b]=[b,a%b];return a}\n" in script
+    assert (
+        'if(n<0){return"negative"}else if(0<n&&n<10){return"small \\"one\\""}' in script
+    )
+    if node := shutil.which("node"):
+        (tmp_path / "functions.js").write_text(script, encoding="utf-8")
+        exec(_FUNCTIONS, {})  # NOQA (it's just above)
+        assert subprocess.run(
+            [node, str(tmp_path / "functions.js")],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout == capsys.readouterr().out
+
+
+def test_transpile_something_else() -> None:
+    assert [str(raised(() => transpile.translated(s, "f.py"))) for s in (
+        "x = 1\nwith x: pass", "def f(a=1): pass", "x = {y for y in z}", "x = (",
+    )] == [
+        "f.py: (2,1)-(2,12): can't translate with x:\n    pass",
+        "f.py: (1,7)-(1,9): can't translate a=1",
+        "f.py: (1,5)-(1,18): can't translate {y for y in z}",
+        "f.py: (1,6) unexpected token: end of line",
+    ]
+
+
 def test_translate_something_else(
     tmp_path: T.Any,
     capsys: pytest.CaptureFixture[str],
@@ -1148,3 +1224,80 @@ def test_heater(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     ]
     unIO(heater.main([]))
     assert "turned into C" in capsys.readouterr().out
+
+
+def test_bounds(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    cabal, listing = tmp_path / "mine.cabal", tmp_path / "newest.txt"
+    cabal.write_text(
+        """\
+cabal-version: 3.0
+name:          mine
+version:       1
+build-type:    Simple
+
+library
+    build-depends: base >=4.17 && <4.20, text ^>=1.2.3, unix
+
+    if os(windows)
+        build-depends: Win32 <2.13
+""",
+        encoding="utf-8",
+    )
+    listing.write_text(
+        "base-4.21.0.0\ntext-2.1.2\nunix-2.8\nWin32-2.12\n", encoding="utf-8"
+    )
+    args = [str(cabal), str(listing)]
+    unIO(bounds.main(args))
+    assert capsys.readouterr().out == (
+        "base >=4.17 && <4.20 newest is 4.21.0.0\n"
+        + "text ^>=1.2.3        newest is 2.1.2   \n"
+    )
+    unIO(bounds.main([*args, "--allow"]))
+    written = capsys.readouterr().out
+    assert "text ^>=1.2.3 || ^>=2.1," in written
+    assert "base >=4.17 && <4.20 || ^>=4.21," in written
+    assert "Win32 <2.13" in written
+    cabal.write_text(written, encoding="utf-8")
+    unIO(bounds.main(args))
+    assert capsys.readouterr().out == "Everything allows the newest versions.\n"
+    cabal.write_text("name: 7", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        unIO(bounds.main(args))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="it's for POSIX systems")
+def test_shell(tmp_path: T.Any, capfd: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from prelude.examples import shell
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("WHO", "you there")
+
+    def said(source: str) -> (int; str; str):
+        status = unIO(shell.runSource(source, 0))
+        out, err = capfd.readouterr()
+        return (status, out, err)
+
+    assert said("echo hello $WHO 'and $WHO' \"$WHO!\"") == (
+        0, "hello you there and $WHO you there!\n", ""
+    )
+    assert said("printf 'b\\na\\nc\\n' | sort -r | head -n 2 > found; cat < found") == (
+        0, "c\nb\n", ""
+    )
+    assert said("echo d >> found && wc -l < found | tr -d ' '") == (0, "3\n", "")
+    assert said("false && echo no || echo \"it was $?\"") == (0, "it was 1\n", "")
+    assert said("mkdir new; cd new; pwd; cd nowhere") == (
+        1,
+        f"{os.path.realpath(tmp_path / 'new')}\n",
+        "shell: nowhere: No such file or directory\n",
+    )
+    assert said("export A=1; sh -c 'echo $A; exit 3'") == (3, "1\n", "")
+    assert said("no-such-program") == (
+        127, "", "shell: no-such-program: No such file or directory\n"
+    )
+    assert said("sh -c 'kill -9 $$'") == (137, "", "")
+    status, _, err = said("echo |")
+    assert status == 2 and "unexpected end of input" in err
+    with pytest.raises(SystemExit) as ended:
+        unIO(shell.runSource("exit 4", 0))
+    assert ended.value.code == 4
+    assert unIO(shell.runPipeline([shell.Command([], [])], 0)) == 0

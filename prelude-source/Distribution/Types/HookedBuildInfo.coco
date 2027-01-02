@@ -1,0 +1,20 @@
+"""
+Distribution.Types.HookedBuildInfo: what hooks add to a package's components.
+"""
+
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.base.types import Maybe, nothing
+
+#: type HookedBuildInfo = (Maybe BuildInfo, [(UnqualComponentName, BuildInfo)])
+#: -- for the library, and for executables
+type HookedBuildInfo = (Maybe[BuildInfo]; (UnqualComponentName; BuildInfo)[])
+
+#: emptyHookedBuildInfo :: HookedBuildInfo
+emptyHookedBuildInfo: HookedBuildInfo = (nothing, [])
+
+
+__all__ = [
+    "emptyHookedBuildInfo",
+    "HookedBuildInfo",
+]

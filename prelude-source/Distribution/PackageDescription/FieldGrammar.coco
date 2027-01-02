@@ -1,0 +1,735 @@
+"""
+Distribution.PackageDescription.FieldGrammar: what all of the fields of .cabal
+files are.
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV1_0,
+    CabalSpecV1_10,
+    CabalSpecV1_12,
+    CabalSpecV1_2,
+    CabalSpecV2_0,
+    CabalSpecV2_2,
+    CabalSpecV3_0,
+    CabalSpecV3_14,
+    CabalSpecV3_16,
+    CabalSpecV3_6,
+    CabalSpecV3_8,
+    CabalSpecVersion,
+)
+from prelude.Distribution.Compiler import PerCompilerFlavor
+from prelude.Distribution.FieldGrammar import (
+    Codec,
+    CommaFSep,
+    CommaVCat,
+    FSep,
+    FieldGrammar,
+    FilePathNT,
+    MQuoted,
+    NoCommaFSep,
+    RelativePathNT,
+    SpecLicense,
+    SpecVersion,
+    SymbolicPathNT,
+    TestedWith,
+    Token,
+    Token_,
+    VCat,
+    alaList,
+    alsoFrom,
+    availableSince,
+    availableSinceWarn,
+    booleanFieldDef,
+    constant,
+    deprecatedSince,
+    freeTextField,
+    freeTextFieldDef,
+    freeTextFieldDefST,
+    knownField,
+    monoidalField,
+    optionalField,
+    optionalFieldDef,
+    prefixedFields,
+    record,
+    removedIn,
+    uniqueField,
+)
+from prelude.Distribution.Fields.ParseResult import (
+    ParseResult,
+    parseFailure,
+    parseWarning,
+)
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Parsec import parsecToken, parsecWarning
+from prelude.Distribution.Parsec.Position import Position
+from prelude.Distribution.Parsec.Warning import (
+    PWTEmptyFilePath,
+    PWTExtraBenchmarkModule,
+    PWTExtraMainIs,
+    PWarnType,
+)
+from prelude.Distribution.Pretty import prettyShow, showToken
+from prelude.Distribution.SPDX import NONE
+from prelude.Distribution.Types.Benchmark import Benchmark, emptyBenchmark
+from prelude.Distribution.Types.BenchmarkInterface import (
+    BenchmarkExeV10,
+    BenchmarkUnsupported,
+)
+from prelude.Distribution.Types.BenchmarkType import (
+    BenchmarkType,
+    BenchmarkTypeExe,
+    benchmarkTypeExe,
+    knownBenchmarkTypes,
+)
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.BuildType import BuildType
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.Distribution.Types.ExeDependency import ExeDependency
+from prelude.Distribution.Types.Executable import Executable
+from prelude.Distribution.Types.ExecutableScope import ExecutablePublic, ExecutableScope
+from prelude.Distribution.Types.Flag import FlagName, PackageFlag
+from prelude.Distribution.Types.ForeignLib import ForeignLib, LibVersionInfo
+from prelude.Distribution.Types.ForeignLibOption import ForeignLibOption
+from prelude.Distribution.Types.ForeignLibType import (
+    ForeignLibType,
+    ForeignLibTypeUnknown,
+)
+from prelude.Distribution.Types.LegacyExeDependency import LegacyExeDependency
+from prelude.Distribution.Types.Library import Library
+from prelude.Distribution.Types.LibraryName import LMainLibName, LibraryName
+from prelude.Distribution.Types.LibraryVisibility import (
+    LibraryVisibility,
+    LibraryVisibilityPrivate,
+    LibraryVisibilityPublic,
+)
+from prelude.Distribution.Types.Mixin import Mixin
+from prelude.Distribution.Types.ModuleReexport import ModuleReexport
+from prelude.Distribution.Types.PackageDescription import PackageDescription
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.PkgconfigDependency import PkgconfigDependency
+from prelude.Distribution.Types.SetupBuildInfo import SetupBuildInfo
+from prelude.Distribution.Types.SourceRepo import RepoKind, RepoType, SourceRepo
+from prelude.Distribution.Types.TestSuite import TestSuite, emptyTestSuite
+from prelude.Distribution.Types.TestSuiteInterface import (
+    TestSuiteExeV10,
+    TestSuiteLibV09,
+    TestSuiteUnsupported,
+)
+from prelude.Distribution.Types.TestType import (
+    TestType,
+    TestTypeExe,
+    TestTypeLib,
+    knownTestTypes,
+    testTypeExe,
+    testTypeLib,
+)
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Distribution.Types.Version import Version
+from prelude.Distribution.Utils.Path import sameDirectory
+from prelude.Language.Haskell.Extension import Extension, Language
+from prelude.Text.Parsec import unexpected
+from prelude.Text.Parsec import try_ as attempt
+from prelude.base.classes import pure
+from prelude.base.operators import operator <|>
+from prelude.base.types import Just, Left, Maybe, Nothing, nothing
+
+_NONE: T.Any = []
+
+
+#: newtype CompatDataDir = CompatDataDir { getCompatDataDir :: SymbolicPath Pkg (Dir DataDir) }
+CompatDataDir: Codec[str] = Codec(
+    parsecToken.__bind__(
+        token => pure(token)
+        if token
+        else parsecWarning(PWTEmptyFilePath(), "empty FilePath").__fmap__(const(token))
+    ),
+    (_version, path) => showToken(path),
+)
+
+_paths: Codec[str[]] = alaList(FSep, FilePathNT)
+
+#: newtype CompatLicenseFile = CompatLicenseFile { getCompatLicenseFile :: [RelativePath Pkg File] }
+CompatLicenseFile: Codec[str[]] = _paths._replace(
+    parser=attempt(
+        parsecToken.__bind__(
+            token => unexpected("non-empty-token") if token else pure(_NONE)
+        )
+    )
+    <|> _paths.parser
+)
+
+#: formatDependencyList :: [Dependency] -> List CommaVCat (Identity Dependency) Dependency
+formatDependencyList = alaList(CommaVCat, Dependency)
+
+#: formatMixinList :: [Mixin] -> List CommaVCat (Identity Mixin) Mixin
+formatMixinList = alaList(CommaVCat, Mixin)
+
+#: formatExtraSourceFiles :: [RelativePath Pkg File] -> List VCat (RelativePathNT Pkg File) (RelativePath Pkg File)
+formatExtraSourceFiles = alaList(VCat, RelativePathNT)
+
+#: formatExposedModules :: [ModuleName] -> List VCat (MQuoted ModuleName) ModuleName
+formatExposedModules = alaList(VCat, MQuoted(ModuleName))
+
+#: formatHsSourceDirs :: [SymbolicPath Pkg (Dir Source)] -> List FSep (SymbolicPathNT Pkg (Dir Source)) (SymbolicPath Pkg (Dir Source))
+formatHsSourceDirs = alaList(FSep, SymbolicPathNT)
+
+#: formatOtherExtensions :: [Extension] -> List FSep (MQuoted Extension) Extension
+formatOtherExtensions = alaList(FSep, MQuoted(Extension))
+
+#: formatOtherModules :: [ModuleName] -> List VCat (MQuoted ModuleName) ModuleName
+formatOtherModules = formatExposedModules
+
+_modules = formatExposedModules
+_extensions = formatOtherExtensions
+_options = alaList(NoCommaFSep, Token_)
+_directories = alaList(FSep, SymbolicPathNT)
+_sources = alaList(VCat, SymbolicPathNT)
+_words = alaList(VCat, Token)
+
+
+def _since(version: CabalSpecVersion, name: str, codec: Codec[T.Any]) -> T.Any =
+    availableSince(version, _NONE, monoidalField(name, codec))
+
+
+# Package descriptions:
+
+#: packageDescriptionFieldGrammar :: FieldGrammar c g => g PackageDescription PackageDescription
+packageDescriptionFieldGrammar: FieldGrammar[PackageDescription] = record(
+    PackageDescription,
+    specVersion=optionalFieldDef("cabal-version", SpecVersion, CabalSpecV1_0()),
+    package=record(
+        PackageIdentifier,
+        pkgName=uniqueField("name", PackageName),
+        pkgVersion=uniqueField("version", Version),
+    ),
+    licenseRaw=optionalFieldDef("license", SpecLicense, Left(NONE())),
+    licenseFiles=alsoFrom(
+        monoidalField("license-file", CompatLicenseFile),
+        monoidalField("license-files", alaList(FSep, RelativePathNT)),
+    ),
+    copyright=freeTextFieldDefST("copyright"),
+    maintainer=freeTextFieldDefST("maintainer"),
+    author=freeTextFieldDefST("author"),
+    stability=freeTextFieldDefST("stability"),
+    testedWith=monoidalField("tested-with", alaList(FSep, TestedWith)),
+    homepage=freeTextFieldDefST("homepage"),
+    pkgUrl=freeTextFieldDefST("package-url"),
+    bugReports=freeTextFieldDefST("bug-reports"),
+    synopsis=freeTextFieldDefST("synopsis"),
+    description=freeTextFieldDefST("description"),
+    category=freeTextFieldDefST("category"),
+    customFieldsPD=prefixedFields("x-"),
+    buildTypeRaw=optionalField("build-type", BuildType),
+    dataFiles=monoidalField("data-files", alaList(VCat, RelativePathNT)),
+    # an empty directory is the package's own
+    dataDir=optionalFieldDef("data-dir", CompatDataDir, sameDirectory).__fmap__(
+        path => path or sameDirectory
+    ),
+    extraSrcFiles=monoidalField("extra-source-files", formatExtraSourceFiles),
+    extraTmpFiles=monoidalField("extra-tmp-files", alaList(VCat, RelativePathNT)),
+    extraDocFiles=monoidalField("extra-doc-files", formatExtraSourceFiles),
+    extraFiles=_since(CabalSpecV3_14(), "extra-files", formatExtraSourceFiles),
+)
+
+_PLEASE_EXTENSIONS = "Please use 'default-extensions' or 'other-extensions' fields."
+
+#: buildInfoFieldGrammar :: FieldGrammar c g => g BuildInfo BuildInfo
+buildInfoFieldGrammar: FieldGrammar[BuildInfo] = record(
+    BuildInfo,
+    buildable=booleanFieldDef("buildable", True),
+    buildTools=removedIn(
+        CabalSpecV3_0(),
+        "Please use 'build-tool-depends' field.",
+        deprecatedSince(
+            CabalSpecV2_0(),
+            "Please use 'build-tool-depends' field",
+            monoidalField("build-tools", alaList(CommaFSep, LegacyExeDependency)),
+        ),
+    ),
+    buildToolDepends=monoidalField(
+        "build-tool-depends", alaList(CommaFSep, ExeDependency)
+    ),
+    cppOptions=monoidalField("cpp-options", _options),
+    asmOptions=_since(CabalSpecV3_0(), "asm-options", _options),
+    cmmOptions=_since(CabalSpecV3_0(), "cmm-options", _options),
+    ccOptions=monoidalField("cc-options", _options),
+    cxxOptions=_since(CabalSpecV2_2(), "cxx-options", _options),
+    jsppOptions=_since(CabalSpecV3_16(), "jspp-options", _options),
+    ldOptions=monoidalField("ld-options", _options),
+    hsc2hsOptions=_since(CabalSpecV3_6(), "hsc2hs-options", _options),
+    pkgconfigDepends=monoidalField(
+        "pkgconfig-depends", alaList(CommaFSep, PkgconfigDependency)
+    ),
+    frameworks=monoidalField("frameworks", alaList(FSep, RelativePathNT)),
+    extraFrameworkDirs=monoidalField("extra-framework-dirs", _directories),
+    asmSources=_since(CabalSpecV3_0(), "asm-sources", _sources),
+    cmmSources=_since(CabalSpecV3_0(), "cmm-sources", _sources),
+    cSources=monoidalField("c-sources", _sources),
+    cxxSources=_since(CabalSpecV2_2(), "cxx-sources", _sources),
+    jsSources=monoidalField("js-sources", _sources),
+    hsSourceDirs=alsoFrom(
+        monoidalField("hs-source-dirs", formatHsSourceDirs),
+        removedIn(
+            CabalSpecV3_0(),
+            "Please use 'hs-source-dirs' field.",
+            deprecatedSince(
+                CabalSpecV1_2(),
+                "Please use 'hs-source-dirs'",
+                monoidalField("hs-source-dir", _directories),
+            ),
+        ),
+    ),
+    otherModules=monoidalField("other-modules", formatOtherModules),
+    virtualModules=_since(CabalSpecV2_2(), "virtual-modules", _modules),
+    autogenModules=_since(CabalSpecV2_0(), "autogen-modules", _modules),
+    defaultLanguage=availableSince(
+        CabalSpecV1_10(), nothing, optionalField("default-language", MQuoted(Language))
+    ),
+    otherLanguages=_since(
+        CabalSpecV1_10(), "other-languages", alaList(FSep, MQuoted(Language))
+    ),
+    defaultExtensions=_since(CabalSpecV1_10(), "default-extensions", _extensions),
+    otherExtensions=availableSinceWarn(
+        CabalSpecV1_10(), monoidalField("other-extensions", formatOtherExtensions)
+    ),
+    oldExtensions=removedIn(
+        CabalSpecV3_0(),
+        _PLEASE_EXTENSIONS,
+        deprecatedSince(
+            CabalSpecV1_12(),
+            _PLEASE_EXTENSIONS,
+            monoidalField("extensions", _extensions),
+        ),
+    ),
+    extraLibs=monoidalField("extra-libraries", _words),
+    extraLibsStatic=_since(CabalSpecV3_8(), "extra-libraries-static", _words),
+    extraGHCiLibs=monoidalField("extra-ghci-libraries", _words),
+    extraBundledLibs=monoidalField("extra-bundled-libraries", _words),
+    extraLibFlavours=monoidalField("extra-library-flavours", _words),
+    extraDynLibFlavours=_since(
+        CabalSpecV3_0(), "extra-dynamic-library-flavours", _words
+    ),
+    extraLibDirs=monoidalField("extra-lib-dirs", _directories),
+    extraLibDirsStatic=_since(CabalSpecV3_8(), "extra-lib-dirs-static", _directories),
+    includeDirs=monoidalField("include-dirs", _directories),
+    includes=monoidalField("includes", _directories),
+    autogenIncludes=_since(CabalSpecV3_0(), "autogen-includes", _directories),
+    installIncludes=monoidalField("install-includes", _directories),
+    options=record(
+        PerCompilerFlavor,
+        knownField("jhc-options"),
+        knownField("hugs-options"),
+        knownField("nhc98-options"),
+        knownField("mhs-options"),
+        ghc=monoidalField("ghc-options", _options),
+        ghcjs=monoidalField("ghcjs-options", _options),
+    ),
+    profOptions=record(
+        PerCompilerFlavor,
+        ghc=monoidalField("ghc-prof-options", _options),
+        ghcjs=monoidalField("ghcjs-prof-options", _options),
+    ),
+    sharedOptions=record(
+        PerCompilerFlavor,
+        ghc=monoidalField("ghc-shared-options", _options),
+        ghcjs=monoidalField("ghcjs-shared-options", _options),
+    ),
+    profSharedOptions=record(
+        PerCompilerFlavor,
+        ghc=_since(CabalSpecV3_14(), "ghc-prof-shared-options", _options),
+        ghcjs=_since(CabalSpecV3_14(), "ghcjs-prof-shared-options", _options),
+    ),
+    customFieldsBI=prefixedFields("x-"),
+    targetBuildDepends=monoidalField("build-depends", formatDependencyList),
+    mixins=_since(CabalSpecV2_0(), "mixins", formatMixinList),
+)
+
+
+def libraryFieldGrammar(name: LibraryName) -> FieldGrammar[Library] =
+    """
+    libraryFieldGrammar :: FieldGrammar c g => LibraryName -> g Library Library
+    """
+    record(
+        Library$(name),
+        exposedModules=monoidalField("exposed-modules", formatExposedModules),
+        reexportedModules=monoidalField(
+            "reexported-modules", alaList(CommaVCat, ModuleReexport)
+        ),
+        signatures=_since(CabalSpecV2_0(), "signatures", _modules),
+        libExposed=booleanFieldDef("exposed", True),
+        libVisibility=constant(LibraryVisibilityPublic())
+        if name == LMainLibName()
+        else availableSince(
+            CabalSpecV3_0(),
+            LibraryVisibilityPrivate(),
+            optionalFieldDef(
+                "visibility", LibraryVisibility, LibraryVisibilityPrivate()
+            ),
+        ),
+        libBuildInfo=buildInfoFieldGrammar,
+    )
+
+
+def foreignLibFieldGrammar(name: UnqualComponentName) -> FieldGrammar[ForeignLib] =
+    """
+    foreignLibFieldGrammar :: FieldGrammar c g => UnqualComponentName -> g ForeignLib ForeignLib
+    """
+    record(
+        ForeignLib$(name),
+        foreignLibType=optionalFieldDef("type", ForeignLibType, ForeignLibTypeUnknown()),
+        foreignLibOptions=monoidalField("options", alaList(FSep, ForeignLibOption)),
+        foreignLibBuildInfo=buildInfoFieldGrammar,
+        foreignLibVersionInfo=optionalField("lib-version-info", LibVersionInfo),
+        foreignLibVersionLinux=optionalField("lib-version-linux", Version),
+        foreignLibModDefFile=monoidalField(
+            "mod-def-file", alaList(FSep, RelativePathNT)
+        ),
+    )
+
+
+def executableFieldGrammar(name: UnqualComponentName) -> FieldGrammar[Executable] =
+    """
+    executableFieldGrammar :: FieldGrammar c g => UnqualComponentName -> g Executable Executable
+    """
+    record(
+        Executable$(name),
+        modulePath=optionalFieldDef("main-is", RelativePathNT, ""),
+        exeScope=availableSince(
+            CabalSpecV2_0(),
+            ExecutablePublic(),
+            optionalFieldDef("scope", ExecutableScope, ExecutablePublic()),
+        ),
+        buildInfo=buildInfoFieldGrammar,
+    )
+
+
+# Test suites and benchmarks, whose fields depend on their types:
+
+
+data TestSuiteStanza(
+    testStanzaTestType: Maybe[TestType] = nothing,
+    testStanzaMainIs: Maybe[str] = nothing,
+    testStanzaTestModule: Maybe[ModuleName] = nothing,
+    testStanzaBuildInfo: BuildInfo = BuildInfo(),
+    testStanzaCodeGenerators: str[] = _NONE,
+):
+    """
+    data TestSuiteStanza = TestSuiteStanza
+        { _testStanzaTestType :: Maybe TestType
+        , _testStanzaMainIs :: Maybe (RelativePath Source File)
+        , _testStanzaTestModule :: Maybe ModuleName
+        , _testStanzaBuildInfo :: BuildInfo
+        , _testStanzaCodeGenerators :: [String] }
+    -- the fields of a test suite, as they're in the file
+    """
+
+    __infoField__ = "testStanzaBuildInfo"
+
+
+#: testSuiteFieldGrammar :: FieldGrammar c g => g TestSuiteStanza TestSuiteStanza
+testSuiteFieldGrammar: FieldGrammar[TestSuiteStanza] = record(
+    TestSuiteStanza,
+    testStanzaTestType=optionalField("type", TestType),
+    testStanzaMainIs=optionalField("main-is", RelativePathNT),
+    testStanzaTestModule=optionalField("test-module", ModuleName),
+    testStanzaBuildInfo=buildInfoFieldGrammar,
+    testStanzaCodeGenerators=_since(
+        CabalSpecV3_8(), "code-generators", alaList(CommaFSep, Token)
+    ),
+)
+
+
+def _extra(
+    pos: Position,
+    kind: PWarnType,
+    there: Maybe[T.Any],
+    message: str,
+    result: T.Any,
+) -> ParseResult[T.Any] =
+    """
+    A result, with a warning if a field that isn't used is there.
+    """
+    (
+        parseWarning(pos, kind, message).__fmap__(const(result))
+        if there
+        else ParseResult(Just(result))
+    )
+
+
+def validateTestSuite(
+    version: CabalSpecVersion,
+    pos: Position,
+    stanza: TestSuiteStanza,
+) -> ParseResult[TestSuite] =
+    """
+    validateTestSuite :: CabalSpecVersion -> Position -> TestSuiteStanza -> ParseResult src TestSuite
+    """
+    _test_suite(
+        pos,
+        stanza,
+        emptyTestSuite._replace(
+            testBuildInfo=stanza.testStanzaBuildInfo,
+            testCodeGenerators=stanza.testStanzaCodeGenerators,
+        ),
+        stanza.testStanzaTestType
+        or (
+            stanza.testStanzaMainIs.__fmap__(const(testTypeExe))
+            if version >= CabalSpecV3_8()
+            else nothing
+        )
+        or stanza.testStanzaTestModule.__fmap__(const(testTypeLib)),
+    )
+
+
+def _missing(pos: Position, name: str, kind: T.Any, of: str, empty: T.Any) -> T.Any =
+    parseFailure(
+        pos, f"The '{name}' field is required for the {prettyShow(kind)} {of} type."
+    ).__fmap__(const(empty))
+
+
+def _unused(name: str, kind: T.Any, of: str) -> str =
+    f"The '{name}' field is not used for the '{prettyShow(kind)}' {of} type."
+
+
+case def _test_suite:
+    type(
+        pos: Position,
+        stanza: TestSuiteStanza,
+        suite: TestSuite,
+        kind: Maybe[TestType],
+    ) -> ParseResult[TestSuite]
+    case(_, _, suite, Nothing()) = ParseResult(Just(suite))
+    case(_, _, suite, Just(kind) if kind not in knownTestTypes) = (
+        ParseResult(Just(suite._replace(testInterface=TestSuiteUnsupported(kind))))
+    )
+    case(
+        pos,
+        TestSuiteStanza(_, Nothing(), _, _, _),
+        _,
+        Just(TestTypeExe(_) as kind),
+    ) = (
+        _missing(pos, "main-is", kind, "test suite", emptyTestSuite)
+    )
+    case(
+        pos,
+        TestSuiteStanza(_, Just(file), module, _, _),
+        suite,
+        Just(TestTypeExe(version) as kind),
+    ) = _extra(
+        pos,
+        PWTExtraBenchmarkModule(),
+        module,
+        _unused("test-module", kind, "test suite"),
+        suite._replace(testInterface=TestSuiteExeV10(version, file)),
+    )
+    case(pos, TestSuiteStanza(_, _, Nothing(), _, _), _, Just(kind)) = (
+        _missing(pos, "test-module", kind, "test suite", emptyTestSuite)
+    )
+    case(
+        pos,
+        TestSuiteStanza(_, file, Just(module), _, _),
+        suite,
+        Just(TestTypeLib(version) as kind),
+    ) = _extra(
+        pos,
+        PWTExtraMainIs(),
+        file,
+        _unused("main-is", kind, "test suite"),
+        suite._replace(testInterface=TestSuiteLibV09(version, module)),
+    )
+    case(_, _, suite, Just(_)) = ParseResult(Just(suite))
+
+
+def unvalidateTestSuite(suite: TestSuite) -> TestSuiteStanza =
+    """
+    unvalidateTestSuite :: TestSuite -> TestSuiteStanza
+    """
+    TestSuiteStanza(
+        *_test_fields(suite.testInterface),
+        testStanzaBuildInfo=suite.testBuildInfo,
+        testStanzaCodeGenerators=suite.testCodeGenerators,
+    )
+
+
+case def _test_fields:
+    type(interface: T.Any) -> (Maybe[TestType]; Maybe[str]; Maybe[ModuleName])
+    case(TestSuiteExeV10(version, file)) = (
+        (Just(TestTypeExe(version)), Just(file), nothing)
+    )
+    case(TestSuiteLibV09(version, module)) = (
+        (Just(TestTypeLib(version)), nothing, Just(module))
+    )
+    case(_) = (nothing, nothing, nothing)
+
+
+data BenchmarkStanza(
+    benchmarkStanzaBenchmarkType: Maybe[BenchmarkType] = nothing,
+    benchmarkStanzaMainIs: Maybe[str] = nothing,
+    benchmarkStanzaBenchmarkModule: Maybe[ModuleName] = nothing,
+    benchmarkStanzaBuildInfo: BuildInfo = BuildInfo(),
+):
+    """
+    data BenchmarkStanza = BenchmarkStanza
+        { _benchmarkStanzaBenchmarkType :: Maybe BenchmarkType
+        , _benchmarkStanzaMainIs :: Maybe (RelativePath Source File)
+        , _benchmarkStanzaBenchmarkModule :: Maybe ModuleName
+        , _benchmarkStanzaBuildInfo :: BuildInfo }
+    """
+
+    __infoField__ = "benchmarkStanzaBuildInfo"
+
+
+#: benchmarkFieldGrammar :: FieldGrammar c g => g BenchmarkStanza BenchmarkStanza
+benchmarkFieldGrammar: FieldGrammar[BenchmarkStanza] = record(
+    BenchmarkStanza,
+    benchmarkStanzaBenchmarkType=optionalField("type", BenchmarkType),
+    benchmarkStanzaMainIs=optionalField("main-is", RelativePathNT),
+    benchmarkStanzaBenchmarkModule=optionalField("benchmark-module", ModuleName),
+    benchmarkStanzaBuildInfo=buildInfoFieldGrammar,
+)
+
+
+def validateBenchmark(
+    version: CabalSpecVersion,
+    pos: Position,
+    stanza: BenchmarkStanza,
+) -> ParseResult[Benchmark] =
+    """
+    validateBenchmark :: CabalSpecVersion -> Position -> BenchmarkStanza -> ParseResult src Benchmark
+    """
+    _benchmark(
+        pos,
+        stanza,
+        emptyBenchmark._replace(benchmarkBuildInfo=stanza.benchmarkStanzaBuildInfo),
+        stanza.benchmarkStanzaBenchmarkType
+        or (
+            stanza.benchmarkStanzaMainIs.__fmap__(const(benchmarkTypeExe))
+            if version >= CabalSpecV3_8()
+            else nothing
+        ),
+    )
+
+
+case def _benchmark:
+    type(
+        pos: Position,
+        stanza: BenchmarkStanza,
+        benchmark: Benchmark,
+        kind: Maybe[BenchmarkType],
+    ) -> ParseResult[Benchmark]
+    case(_, _, benchmark, Nothing()) = ParseResult(Just(benchmark))
+    case(
+        pos,
+        BenchmarkStanza(_, file, module, _),
+        benchmark,
+        Just(BenchmarkTypeExe(version) as kind),
+        if kind in knownBenchmarkTypes
+    ) = (
+        _extra(
+            pos,
+            PWTExtraBenchmarkModule(),
+            module,
+            _unused("benchmark-module", kind, "benchmark"),
+            benchmark._replace(
+                benchmarkInterface=BenchmarkExeV10(version, fromMaybe("", file))
+            ),
+        )
+        if file
+        else _missing(pos, "main-is", kind, "benchmark", emptyBenchmark)
+    )
+    case(_, _, benchmark, Just(kind)) = (
+        ParseResult(
+            Just(benchmark._replace(benchmarkInterface=BenchmarkUnsupported(kind)))
+        )
+    )
+
+
+def unvalidateBenchmark(benchmark: Benchmark) -> BenchmarkStanza =
+    """
+    unvalidateBenchmark :: Benchmark -> BenchmarkStanza
+    """
+    BenchmarkStanza(
+        *_benchmark_fields(benchmark.benchmarkInterface),
+        benchmarkStanzaBuildInfo=benchmark.benchmarkBuildInfo,
+    )
+
+
+case def _benchmark_fields:
+    type(interface: T.Any) -> (Maybe[BenchmarkType]; Maybe[str])
+    case(BenchmarkExeV10(version, file)) = (
+        (Just(BenchmarkTypeExe(version)), Just(file) if file else nothing)
+    )
+    case(_) = (nothing, nothing)
+
+
+# The other sections:
+
+
+def flagFieldGrammar(name: FlagName) -> FieldGrammar[PackageFlag] =
+    """
+    flagFieldGrammar :: FieldGrammar c g => FlagName -> g PackageFlag PackageFlag
+    """
+    record(
+        PackageFlag$(name),
+        flagDescription=freeTextFieldDef("description"),
+        flagDefault=booleanFieldDef("default", True),
+        flagManual=booleanFieldDef("manual", False),
+    )
+
+
+def sourceRepoFieldGrammar(kind: RepoKind) -> FieldGrammar[SourceRepo] =
+    """
+    sourceRepoFieldGrammar :: FieldGrammar c g => RepoKind -> g SourceRepo SourceRepo
+    """
+    record(
+        SourceRepo$(kind),
+        repoType=optionalField("type", RepoType),
+        repoLocation=freeTextField("location"),
+        repoModule=optionalField("module", Token),
+        repoBranch=optionalField("branch", Token),
+        repoTag=optionalField("tag", Token),
+        repoSubdir=optionalField("subdir", FilePathNT),
+    )
+
+
+def setupBInfoFieldGrammar(default: bool) -> FieldGrammar[SetupBuildInfo] =
+    """
+    setupBInfoFieldGrammar :: FieldGrammar c g => Bool -> g SetupBuildInfo SetupBuildInfo
+    """
+    record(
+        SetupBuildInfo$(defaultSetupDepends=default),
+        setupDepends=monoidalField("setup-depends", alaList(CommaVCat, Dependency)),
+    )
+
+
+__all__ = [
+    "benchmarkFieldGrammar",
+    "BenchmarkStanza",
+    "buildInfoFieldGrammar",
+    "CompatDataDir",
+    "CompatLicenseFile",
+    "executableFieldGrammar",
+    "flagFieldGrammar",
+    "foreignLibFieldGrammar",
+    "formatDependencyList",
+    "formatExposedModules",
+    "formatExtraSourceFiles",
+    "formatHsSourceDirs",
+    "formatMixinList",
+    "formatOtherExtensions",
+    "formatOtherModules",
+    "libraryFieldGrammar",
+    "packageDescriptionFieldGrammar",
+    "setupBInfoFieldGrammar",
+    "sourceRepoFieldGrammar",
+    "testSuiteFieldGrammar",
+    "TestSuiteStanza",
+    "unvalidateBenchmark",
+    "unvalidateTestSuite",
+    "validateBenchmark",
+    "validateTestSuite",
+]

@@ -1,0 +1,67 @@
+"""
+Distribution.Types.UnitId: what tells an installed library from every other.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, parsec
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.ComponentId import ComponentId
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Text.Parsec import _matching
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data UnitId(unUnitId: str):
+    """
+    newtype UnitId deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unUnitId)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[UnitId] = _matching(r"[\w.+-]+").__fmap__(UnitId)
+
+
+@deriving(Ord, Read)
+data DefUnitId(unDefUnitId: UnitId):
+    """
+    newtype DefUnitId = DefUnitId {unDefUnitId :: UnitId}
+        deriving (Eq, Ord, Show, Read)
+    -- one without any signatures left to fill in
+    """
+
+    def __pretty__(self) -> Doc = pretty(self.unDefUnitId)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[DefUnitId] = parsec(UnitId).__fmap__(DefUnitId)
+
+
+def newSimpleUnitId(component: ComponentId) -> UnitId =
+    """
+    newSimpleUnitId :: ComponentId -> UnitId
+    """
+    UnitId(component.unComponentId)
+
+
+def mkLegacyUnitId(package: PackageIdentifier) -> UnitId =
+    """
+    mkLegacyUnitId :: PackageId -> UnitId
+    """
+    UnitId(prettyShow(package))
+
+
+def getHSLibraryName(unit: UnitId) -> str =
+    """
+    getHSLibraryName :: UnitId -> String
+    """
+    f"HS{unit.unUnitId}"
+
+
+__all__ = [
+    "DefUnitId",
+    "getHSLibraryName",
+    "mkLegacyUnitId",
+    "newSimpleUnitId",
+    "UnitId",
+]

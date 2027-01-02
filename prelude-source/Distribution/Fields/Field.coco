@@ -1,0 +1,166 @@
+"""
+Distribution.Fields.Field: what files such as .cabal ones are made of: fields,
+which hold lines of text, and sections, which hold fields.
+"""
+
+import typing as T
+
+from prelude.Distribution.Pretty import showTokenStr
+from prelude.base.deriving import Foldable, Functor, Traversable, deriving
+
+
+@deriving(Functor, Foldable, Traversable)
+data Name[A](ann: A, name: str):
+    """
+    data Name ann = Name ann FieldName
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+
+def mkName[A](ann: A, name: str) -> Name[A] =
+    """
+    mkName :: ann -> FieldName -> Name ann
+    -- in lower case
+    """
+    Name(ann, name.lower())
+
+
+def getName(name: Name[T.Any]) -> str =
+    """
+    getName :: Name ann -> FieldName
+    """
+    name.name
+
+
+def nameAnn[A](name: Name[A]) -> A =
+    """
+    nameAnn :: Name ann -> ann
+    """
+    name.ann
+
+
+@deriving(Functor, Foldable, Traversable)
+data FieldLine[A](ann: A, line: str):
+    """
+    data FieldLine ann = FieldLine ann ByteString
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+
+def fieldLineAnn[A](line: FieldLine[A]) -> A =
+    """
+    fieldLineAnn :: FieldLine ann -> ann
+    """
+    line.ann
+
+
+def fieldLineBS(line: FieldLine[T.Any]) -> str =
+    """
+    fieldLineBS :: FieldLine ann -> ByteString
+    """
+    line.line
+
+
+@deriving(Functor, Foldable, Traversable)
+union SectionArg[A]:
+    """
+    data SectionArg ann = SecArgName ann ByteString | SecArgStr ann ByteString
+        | SecArgOther ann ByteString
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    -- a word or a number, something in quotes, or an operator
+    """
+
+    data SecArgName(ann: A, arg: str)
+    data SecArgStr(ann: A, arg: str)
+    data SecArgOther(ann: A, arg: str)
+
+
+def sectionArgAnn[A](arg: SectionArg[A]) -> A =
+    """
+    sectionArgAnn :: SectionArg ann -> ann
+    """
+    arg.ann
+
+
+@deriving(Functor, Foldable, Traversable)
+union AnyField[A]:
+    """
+    data Field ann = Field (Name ann) [FieldLine ann]
+        | Section (Name ann) [SectionArg ann] [Field ann]
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+    data Field(name: Name[A], lines: FieldLine[A][])
+    data Section(name: Name[A], args: SectionArg[A][], fields: AnyField[A][])
+
+
+def fieldName[A](field: AnyField[A]) -> Name[A] =
+    """
+    fieldName :: Field ann -> Name ann
+    """
+    field.name
+
+
+def fieldAnn[A](field: AnyField[A]) -> A =
+    """
+    fieldAnn :: Field ann -> ann
+    """
+    field.name.ann
+
+
+case def fieldUniverse[A]:
+    """
+    fieldUniverse :: Field ann -> [Field ann]
+    -- it, and everything in it
+    """
+
+    type(field: AnyField[A]) -> AnyField[A][]
+
+    case(Section(_, _, fields) as section) = (
+        [section, *(found for field in fields for found in fieldUniverse(field))]
+    )
+    case(field) = [field]
+
+
+case def _shown_arg:
+    type(arg: SectionArg[T.Any]) -> str
+    case(SecArgOther(_, arg)) = arg
+    case(arg) = showTokenStr(arg.arg)
+
+
+def sectionArgsToString(args: SectionArg[T.Any]$[]) -> str =
+    """
+    sectionArgsToString :: [SectionArg ann] -> String
+    """
+    " ".join(map(_shown_arg, args))
+
+
+def fieldLinesToString(lines: FieldLine[T.Any]$[]) -> str =
+    """
+    fieldLinesToString :: [FieldLine ann] -> String
+    """
+    "\n".join(line.line for line in lines)
+
+
+__all__ = [
+    "AnyField",
+    "Field",
+    "fieldAnn",
+    "FieldLine",
+    "fieldLineAnn",
+    "fieldLineBS",
+    "fieldLinesToString",
+    "fieldName",
+    "fieldUniverse",
+    "getName",
+    "mkName",
+    "Name",
+    "nameAnn",
+    "SecArgName",
+    "SecArgOther",
+    "SecArgStr",
+    "Section",
+    "SectionArg",
+    "sectionArgAnn",
+    "sectionArgsToString",
+]

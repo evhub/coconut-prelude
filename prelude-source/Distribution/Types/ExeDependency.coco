@@ -1,0 +1,52 @@
+"""
+Distribution.Types.ExeDependency: an executable of another package that
+building needs, as build-tool-depends has them.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, bind, lexemeParsec, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.ComponentName import CExeName, ComponentName
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Distribution.Types.VersionRange import VersionRange, anyVersion
+from prelude.Distribution.Version import isAnyVersion
+from prelude.Text.Parsec import char, option
+from prelude.Text.PrettyPrint import Doc, operator <+>, colon, empty
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <*, operator <>
+
+
+@deriving(Ord, Read)
+data ExeDependency(package: PackageName, exe: UnqualComponentName, range: VersionRange):
+    """
+    data ExeDependency = ExeDependency PackageName UnqualComponentName VersionRange
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc =
+        (pretty(self.package) <> colon <> pretty(self.exe)) <+> (
+            empty if isAnyVersion(self.range) else pretty(self.range)
+        )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[ExeDependency] =
+        (parsec(PackageName) <* char(":")) `bind` (
+            package => lexemeParsec(UnqualComponentName) `bind` (
+                exe => option(anyVersion, parsec(VersionRange)).__fmap__(
+                    ExeDependency$(package, exe)
+                )
+            )
+        )
+
+
+def qualifiedExeName(dependency: ExeDependency) -> ComponentName =
+    """
+    qualifiedExeName :: ExeDependency -> ComponentName
+    """
+    CExeName(dependency.exe)
+
+
+__all__ = [
+    "ExeDependency",
+    "qualifiedExeName",
+]

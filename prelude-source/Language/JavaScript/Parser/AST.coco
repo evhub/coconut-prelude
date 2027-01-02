@@ -1,0 +1,1263 @@
+"""
+Language.JavaScript.Parser.AST: JavaScript's syntax trees, which hold everything
+that was in the source: every token's annotation has its place, and the space
+and comments before it, so that printing a tree gives its source again.
+
+An annotation's field is called what it belongs to: lb and rb are for brackets
+of any kind, semi1 for a semicolon that's always there, and annot for the word
+or symbol that something starts with.
+
+A type that Haskell calls the same as one of its constructors has Any before
+its name here, such as AnyJSAnnot, whose values are JSAnnot, JSAnnotSpace, and
+JSNoAnnot.
+"""
+
+import string
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Language.JavaScript.Parser.SrcLocation import TokenPosn
+from prelude.Language.JavaScript.Parser.Token import CommentAnnotation
+
+
+class JSNode:
+    """Any part of a tree."""
+
+
+union AnyJSAnnot from JSNode:
+    """Where a token is, and the space and comments before it, or only a space, or nothing."""
+    data JSAnnot(position: TokenPosn, comments: CommentAnnotation[])
+    data JSAnnotSpace
+    data JSNoAnnot
+
+
+union JSCommaList[A] from JSNode:
+    """Things with commas between them, from the last one on."""
+    data JSLCons(before: JSCommaList[A], comma: AnyJSAnnot, last: A)
+    data JSLOne(only: A)
+    data JSLNil
+
+
+union JSCommaTrailingList[A] from JSNode:
+    """The same, with a comma after the last one, or without."""
+    data JSCTLComma(items: JSCommaList[A], comma: AnyJSAnnot)
+    data JSCTLNone(items: JSCommaList[A])
+
+
+type JSObjectPropertyList = JSCommaTrailingList[JSObjectProperty]
+
+
+union JSAST from JSNode:
+    """A whole program, or a part of one, and what's after it."""
+    data JSAstProgram(stmts: JSStatement[], annot: AnyJSAnnot)
+    data JSAstModule(items: JSModuleItem[], annot: AnyJSAnnot)
+    data JSAstStatement(stmt: JSStatement, annot: AnyJSAnnot)
+    data JSAstExpression(expr: JSExpression, annot: AnyJSAnnot)
+    data JSAstLiteral(literal: JSExpression, annot: AnyJSAnnot)
+
+
+union JSModuleItem from JSNode:
+    """What a module is made of."""
+    data JSModuleImportDeclaration(annot: AnyJSAnnot, decl: AnyJSImportDeclaration)
+    data JSModuleExportDeclaration(annot: AnyJSAnnot, decl: JSExportDeclaration)
+    data JSModuleStatementListItem(stmt: JSStatement)
+
+
+union AnyJSImportDeclaration from JSNode:
+    """What's after import."""
+
+    data JSImportDeclaration(
+        clause: JSImportClause,
+        source: JSFromClause,
+        semi: AnyJSSemi,
+    )
+
+    data JSImportDeclarationBare(annot: AnyJSAnnot, module: str, semi: AnyJSSemi)
+
+
+union JSImportClause from JSNode:
+    """What's imported: the default, everything, or some names."""
+    data JSImportClauseDefault(name: JSIdent)
+    data JSImportClauseNameSpace(names: JSImportNameSpace)
+    data JSImportClauseNamed(names: JSImportsNamed)
+
+    data JSImportClauseDefaultNameSpace(
+        name: JSIdent,
+        comma: AnyJSAnnot,
+        names: JSImportNameSpace,
+    )
+
+    data JSImportClauseDefaultNamed(
+        name: JSIdent,
+        comma: AnyJSAnnot,
+        names: JSImportsNamed,
+    )
+
+
+data JSFromClause(annot: AnyJSAnnot, quote: AnyJSAnnot, module: str) from JSNode:
+    """The module that's after from, in its quotes."""
+
+
+data JSImportNameSpace(star: JSBinOp, annot: AnyJSAnnot, name: JSIdent) from JSNode:
+    """* as name"""
+
+
+data JSImportsNamed(
+    lb: AnyJSAnnot,
+    names: JSCommaList[JSImportSpecifier],
+    rb: AnyJSAnnot,
+) from JSNode:
+    """{name, other as another}"""
+
+
+union AnyJSImportSpecifier from JSNode:
+    """A name that's imported, which can have another name here."""
+    data JSImportSpecifier(name: JSIdent)
+    data JSImportSpecifierAs(name: JSIdent, annot: AnyJSAnnot, alias: JSIdent)
+
+
+union JSExportDeclaration from JSNode:
+    """What's after export."""
+    data JSExportFrom(clause: JSExportClause, source: JSFromClause, semi: AnyJSSemi)
+    data JSExportLocals(clause: JSExportClause, semi: AnyJSSemi)
+    data JSExport(stmt: JSStatement, semi: AnyJSSemi)
+
+
+data JSExportClause(
+    lb: AnyJSAnnot,
+    names: JSCommaList[JSExportSpecifier],
+    rb: AnyJSAnnot,
+) from JSNode:
+    """{name, other as another}"""
+
+
+union AnyJSExportSpecifier from JSNode:
+    """A name that's exported, which can have another name there."""
+    data JSExportSpecifier(name: JSIdent)
+    data JSExportSpecifierAs(name: JSIdent, annot: AnyJSAnnot, alias: JSIdent)
+
+
+union JSStatement from JSNode:
+    """Statements."""
+
+    data JSStatementBlock(
+        lb: AnyJSAnnot,
+        stmts: JSStatement[],
+        rb: AnyJSAnnot,
+        semi: AnyJSSemi,
+    )
+
+    data JSBreak(annot: AnyJSAnnot, label: JSIdent, semi: AnyJSSemi)
+    data JSLet(annot: AnyJSAnnot, decls: JSCommaList[JSExpression], semi: AnyJSSemi)
+
+    data JSClass(
+        annot: AnyJSAnnot,
+        name: JSIdent,
+        heritage: JSClassHeritage,
+        lb: AnyJSAnnot,
+        body: JSClassElement[],
+        rb: AnyJSAnnot,
+        semi: AnyJSSemi,
+    )
+
+    data JSConstant(annot: AnyJSAnnot, decls: JSCommaList[JSExpression], semi: AnyJSSemi)
+    data JSContinue(annot: AnyJSAnnot, label: JSIdent, semi: AnyJSSemi)
+
+    data JSDoWhile(
+        annot: AnyJSAnnot,
+        body: JSStatement,
+        loop: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        cond: JSExpression,
+        rb: AnyJSAnnot,
+        semi: AnyJSSemi,
+    )
+
+    data JSFor(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        init: JSCommaList[JSExpression],
+        semi1: AnyJSAnnot,
+        cond: JSCommaList[JSExpression],
+        semi2: AnyJSAnnot,
+        step: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForIn(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForVar(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        init: JSCommaList[JSExpression],
+        semi1: AnyJSAnnot,
+        cond: JSCommaList[JSExpression],
+        semi2: AnyJSAnnot,
+        step: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForVarIn(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForLet(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        init: JSCommaList[JSExpression],
+        semi1: AnyJSAnnot,
+        cond: JSCommaList[JSExpression],
+        semi2: AnyJSAnnot,
+        step: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForLetIn(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForLetOf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForConst(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        init: JSCommaList[JSExpression],
+        semi1: AnyJSAnnot,
+        cond: JSCommaList[JSExpression],
+        semi2: AnyJSAnnot,
+        step: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForConstIn(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForConstOf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForOf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSForVarOf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        var: AnyJSAnnot,
+        target: JSExpression,
+        op: JSBinOp,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSAsyncFunction(
+        annot: AnyJSAnnot,
+        function: AnyJSAnnot,
+        name: JSIdent,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+        semi: AnyJSSemi,
+    )
+
+    data JSFunction(
+        annot: AnyJSAnnot,
+        name: JSIdent,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+        semi: AnyJSSemi,
+    )
+
+    data JSGenerator(
+        annot: AnyJSAnnot,
+        star: AnyJSAnnot,
+        name: JSIdent,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+        semi: AnyJSSemi,
+    )
+
+    data JSIf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        cond: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSIfElse(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        cond: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+        otherwise: AnyJSAnnot,
+        rest: JSStatement,
+    )
+
+    data JSLabelled(label: JSIdent, colon: AnyJSAnnot, body: JSStatement)
+    data JSEmptyStatement(annot: AnyJSAnnot)
+    data JSExpressionStatement(expr: JSExpression, semi: AnyJSSemi)
+
+    data JSAssignStatement(
+        target: JSExpression,
+        op: JSAssignOp,
+        value: JSExpression,
+        semi: AnyJSSemi,
+    )
+
+    data JSMethodCall(
+        func: JSExpression,
+        lb: AnyJSAnnot,
+        args: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        semi: AnyJSSemi,
+    )
+
+    data JSReturn(annot: AnyJSAnnot, value: Maybe[JSExpression], semi: AnyJSSemi)
+
+    data JSSwitch(
+        annot: AnyJSAnnot,
+        lp: AnyJSAnnot,
+        subject: JSExpression,
+        rp: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        parts: JSSwitchParts[],
+        rb: AnyJSAnnot,
+        semi: AnyJSSemi,
+    )
+
+    data JSThrow(annot: AnyJSAnnot, value: JSExpression, semi: AnyJSSemi)
+
+    data JSTry(
+        annot: AnyJSAnnot,
+        body: JSBlock,
+        catches: JSTryCatch[],
+        ending: JSTryFinally,
+    )
+
+    data JSVariable(annot: AnyJSAnnot, decls: JSCommaList[JSExpression], semi: AnyJSSemi)
+
+    data JSWhile(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        cond: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSWith(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        subject: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSStatement,
+        semi: AnyJSSemi,
+    )
+
+
+union JSExpression from JSNode:
+    """Expressions."""
+    data JSIdentifier(annot: AnyJSAnnot, name: str)
+    data JSDecimal(annot: AnyJSAnnot, literal: str)
+    data JSLiteral(annot: AnyJSAnnot, literal: str)
+    data JSHexInteger(annot: AnyJSAnnot, literal: str)
+    data JSOctal(annot: AnyJSAnnot, literal: str)
+    data JSStringLiteral(annot: AnyJSAnnot, literal: str)
+    data JSRegEx(annot: AnyJSAnnot, literal: str)
+    data JSArrayLiteral(lb: AnyJSAnnot, elements: AnyJSArrayElement[], rb: AnyJSAnnot)
+    data JSAssignExpression(target: JSExpression, op: JSAssignOp, value: JSExpression)
+    data JSAwaitExpression(annot: AnyJSAnnot, expr: JSExpression)
+
+    data JSCallExpression(
+        func: JSExpression,
+        lb: AnyJSAnnot,
+        args: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+    )
+
+    data JSCallExpressionDot(expr: JSExpression, dot: AnyJSAnnot, name: JSExpression)
+
+    data JSCallExpressionSquare(
+        expr: JSExpression,
+        lb: AnyJSAnnot,
+        index_: JSExpression,
+        rb: AnyJSAnnot,
+    )
+
+    data JSClassExpression(
+        annot: AnyJSAnnot,
+        name: JSIdent,
+        heritage: JSClassHeritage,
+        lb: AnyJSAnnot,
+        body: JSClassElement[],
+        rb: AnyJSAnnot,
+    )
+
+    data JSCommaExpression(left: JSExpression, comma: AnyJSAnnot, right: JSExpression)
+    data JSExpressionBinary(left: JSExpression, op: JSBinOp, right: JSExpression)
+    data JSExpressionParen(lb: AnyJSAnnot, expr: JSExpression, rb: AnyJSAnnot)
+    data JSExpressionPostfix(expr: JSExpression, op: JSUnaryOp)
+
+    data JSExpressionTernary(
+        cond: JSExpression,
+        hook: AnyJSAnnot,
+        yes: JSExpression,
+        colon: AnyJSAnnot,
+        no: JSExpression,
+    )
+
+    data JSArrowExpression(
+        params: JSArrowParameterList,
+        arrow: AnyJSAnnot,
+        body: JSStatement,
+    )
+
+    data JSFunctionExpression(
+        annot: AnyJSAnnot,
+        name: JSIdent,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+    data JSGeneratorExpression(
+        annot: AnyJSAnnot,
+        star: AnyJSAnnot,
+        name: JSIdent,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+    data JSMemberDot(expr: JSExpression, dot: AnyJSAnnot, name: JSExpression)
+
+    data JSMemberExpression(
+        func: JSExpression,
+        lb: AnyJSAnnot,
+        args: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+    )
+
+    data JSMemberNew(
+        annot: AnyJSAnnot,
+        func: JSExpression,
+        lb: AnyJSAnnot,
+        args: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+    )
+
+    data JSMemberSquare(
+        expr: JSExpression,
+        lb: AnyJSAnnot,
+        index_: JSExpression,
+        rb: AnyJSAnnot,
+    )
+
+    data JSNewExpression(annot: AnyJSAnnot, expr: JSExpression)
+
+    data JSObjectLiteral(
+        lb: AnyJSAnnot,
+        properties: JSCommaTrailingList[JSObjectProperty],
+        rb: AnyJSAnnot,
+    )
+
+    data JSSpreadExpression(annot: AnyJSAnnot, expr: JSExpression)
+
+    data JSTemplateLiteral(
+        tag: Maybe[JSExpression],
+        annot: AnyJSAnnot,
+        start: str,
+        parts: JSTemplatePart[],
+    )
+
+    data JSUnaryExpression(op: JSUnaryOp, expr: JSExpression)
+    data JSVarInitExpression(target: JSExpression, init: JSVarInitializer)
+    data JSYieldExpression(annot: AnyJSAnnot, expr: Maybe[JSExpression])
+    data JSYieldFromExpression(annot: AnyJSAnnot, star: AnyJSAnnot, expr: JSExpression)
+
+
+union JSArrowParameterList from JSNode:
+    """What's before an arrow."""
+    data JSUnparenthesizedArrowParameter(name: JSIdent)
+
+    data JSParenthesizedArrowParameterList(
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+    )
+
+
+union JSBinOp from JSNode:
+    """Operators between two expressions."""
+    data JSBinOpAnd(annot: AnyJSAnnot)
+    data JSBinOpBitAnd(annot: AnyJSAnnot)
+    data JSBinOpBitOr(annot: AnyJSAnnot)
+    data JSBinOpBitXor(annot: AnyJSAnnot)
+    data JSBinOpDivide(annot: AnyJSAnnot)
+    data JSBinOpEq(annot: AnyJSAnnot)
+    data JSBinOpGe(annot: AnyJSAnnot)
+    data JSBinOpGt(annot: AnyJSAnnot)
+    data JSBinOpIn(annot: AnyJSAnnot)
+    data JSBinOpInstanceOf(annot: AnyJSAnnot)
+    data JSBinOpLe(annot: AnyJSAnnot)
+    data JSBinOpLsh(annot: AnyJSAnnot)
+    data JSBinOpLt(annot: AnyJSAnnot)
+    data JSBinOpMinus(annot: AnyJSAnnot)
+    data JSBinOpMod(annot: AnyJSAnnot)
+    data JSBinOpNeq(annot: AnyJSAnnot)
+    data JSBinOpOf(annot: AnyJSAnnot)
+    data JSBinOpOr(annot: AnyJSAnnot)
+    data JSBinOpPlus(annot: AnyJSAnnot)
+    data JSBinOpRsh(annot: AnyJSAnnot)
+    data JSBinOpStrictEq(annot: AnyJSAnnot)
+    data JSBinOpStrictNeq(annot: AnyJSAnnot)
+    data JSBinOpTimes(annot: AnyJSAnnot)
+    data JSBinOpUrsh(annot: AnyJSAnnot)
+
+
+union JSUnaryOp from JSNode:
+    """Operators before an expression, or after it."""
+    data JSUnaryOpDecr(annot: AnyJSAnnot)
+    data JSUnaryOpDelete(annot: AnyJSAnnot)
+    data JSUnaryOpIncr(annot: AnyJSAnnot)
+    data JSUnaryOpMinus(annot: AnyJSAnnot)
+    data JSUnaryOpNot(annot: AnyJSAnnot)
+    data JSUnaryOpPlus(annot: AnyJSAnnot)
+    data JSUnaryOpTilde(annot: AnyJSAnnot)
+    data JSUnaryOpTypeof(annot: AnyJSAnnot)
+    data JSUnaryOpVoid(annot: AnyJSAnnot)
+
+
+union AnyJSSemi from JSNode:
+    """The end of a statement, which can be without a semicolon."""
+    data JSSemi(annot: AnyJSAnnot)
+    data JSSemiAuto
+
+
+union JSAssignOp from JSNode:
+    """Operators that change a variable."""
+    data JSAssign(annot: AnyJSAnnot)
+    data JSTimesAssign(annot: AnyJSAnnot)
+    data JSDivideAssign(annot: AnyJSAnnot)
+    data JSModAssign(annot: AnyJSAnnot)
+    data JSPlusAssign(annot: AnyJSAnnot)
+    data JSMinusAssign(annot: AnyJSAnnot)
+    data JSLshAssign(annot: AnyJSAnnot)
+    data JSRshAssign(annot: AnyJSAnnot)
+    data JSUrshAssign(annot: AnyJSAnnot)
+    data JSBwAndAssign(annot: AnyJSAnnot)
+    data JSBwXorAssign(annot: AnyJSAnnot)
+    data JSBwOrAssign(annot: AnyJSAnnot)
+
+
+union JSTryCatch from JSNode:
+    """What to do about an exception."""
+
+    data JSCatch(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        name: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+    data JSCatchIf(
+        annot: AnyJSAnnot,
+        lb: AnyJSAnnot,
+        name: JSExpression,
+        condition: AnyJSAnnot,
+        cond: JSExpression,
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+
+union JSTryFinally from JSNode:
+    """What to do in any case."""
+    data JSFinally(annot: AnyJSAnnot, body: JSBlock)
+    data JSNoFinally
+
+
+data JSBlock(lb: AnyJSAnnot, stmts: JSStatement[], rb: AnyJSAnnot) from JSNode:
+    """Statements in braces."""
+
+
+union JSSwitchParts from JSNode:
+    """The cases of a switch."""
+
+    data JSCase(
+        annot: AnyJSAnnot,
+        expr: JSExpression,
+        colon: AnyJSAnnot,
+        stmts: JSStatement[],
+    )
+
+    data JSDefault(annot: AnyJSAnnot, colon: AnyJSAnnot, stmts: JSStatement[])
+
+
+union JSVarInitializer from JSNode:
+    """What a variable is at first."""
+    data JSVarInit(annot: AnyJSAnnot, value: JSExpression)
+    data JSVarInitNone
+
+
+union JSObjectProperty from JSNode:
+    """What an object is made of."""
+
+    data JSPropertyNameandValue(
+        name: JSPropertyName,
+        colon: AnyJSAnnot,
+        values: JSExpression[],
+    )
+
+    data JSPropertyIdentRef(annot: AnyJSAnnot, name: str)
+    data JSObjectMethod(method_: AnyJSMethodDefinition)
+
+
+union AnyJSMethodDefinition from JSNode:
+    """Methods of classes and objects."""
+
+    data JSMethodDefinition(
+        name: JSPropertyName,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+    data JSGeneratorMethodDefinition(
+        annot: AnyJSAnnot,
+        name: JSPropertyName,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+    data JSPropertyAccessor(
+        accessor: JSAccessor,
+        name: JSPropertyName,
+        lb: AnyJSAnnot,
+        params: JSCommaList[JSExpression],
+        rb: AnyJSAnnot,
+        body: JSBlock,
+    )
+
+
+union JSPropertyName from JSNode:
+    """What a property is called, or an expression for it."""
+    data JSPropertyIdent(annot: AnyJSAnnot, name: str)
+    data JSPropertyString(annot: AnyJSAnnot, name: str)
+    data JSPropertyNumber(annot: AnyJSAnnot, name: str)
+    data JSPropertyComputed(lb: AnyJSAnnot, expr: JSExpression, rb: AnyJSAnnot)
+
+
+union JSAccessor from JSNode:
+    """What a method is for, if it's for getting or setting a property."""
+    data JSAccessorGet(annot: AnyJSAnnot)
+    data JSAccessorSet(annot: AnyJSAnnot)
+
+
+union JSIdent from JSNode:
+    """A name, if there is one."""
+    data JSIdentName(annot: AnyJSAnnot, name: str)
+    data JSIdentNone
+
+
+union AnyJSArrayElement from JSNode:
+    """Elements of an array, and the commas between them, of which there can be many."""
+    data JSArrayElement(expr: JSExpression)
+    data JSArrayComma(annot: AnyJSAnnot)
+
+
+data JSTemplatePart(expr: JSExpression, rb: AnyJSAnnot, rest: str) from JSNode:
+    """An expression in a template, and the text after it, from } to ${ or `."""
+
+
+union JSClassHeritage from JSNode:
+    """The class that a class extends."""
+    data JSExtends(annot: AnyJSAnnot, expr: JSExpression)
+    data JSExtendsNone
+
+
+union JSClassElement from JSNode:
+    """What a class is made of."""
+    data JSClassInstanceMethod(method_: AnyJSMethodDefinition)
+    data JSClassStaticMethod(annot: AnyJSAnnot, method_: AnyJSMethodDefinition)
+    data JSClassSemi(annot: AnyJSAnnot)
+
+
+def fromCommaList[A](xs: JSCommaList[A]) -> T.List[A] =
+    """What's in a list, without its commas."""
+    [*unfold(_last_of, xs)][::-1]
+
+
+case def _last_of:
+    type(xs: JSCommaList[T.Any]) -> (T.Any; JSCommaList[T.Any])?
+    case(JSLCons(xs, _, x)) = (x, xs)
+    case(JSLOne(x)) = (x, JSLNil())
+    case(JSLNil()) = None
+
+
+def binOpEq(a: JSBinOp, b: JSBinOp) -> bool =
+    """
+    binOpEq :: JSBinOp -> JSBinOp -> Bool
+    -- whether they're the same operator, wherever they are
+    """
+    type(a) is type(b)
+
+
+# From trees to text, without recursion, since expressions like a + b + c + …
+# can be very deep:
+
+
+def leavesOf(parts: T.Any -> T.Any[]?, tree: T.Any) -> T.Any$[] =
+    """
+    -- what's left of a tree when everything has been replaced with its parts,
+    --  from the first to the last. What has no parts gives None
+    """
+    unfold(_next_leaf$(parts), (tree, None))
+
+
+def _next_leaf(parts: T.Any -> T.Any[]?, stack: T.Any) -> (T.Any; T.Any)?:
+    if stack is None:
+        return None
+    x, rest = stack
+    found = parts(x)
+    return stack if found is None else (
+        _next_leaf(parts, reduce((below, y) => (y, below), reversed(found), rest))
+    )
+
+
+def templates(table: T.Mapping[T.Any, str]) -> T.Mapping[T.Any, (str; str?; str?)[]] =
+    """
+    -- each template as the texts in it, and the names of the fields after
+    --  them, which have what's after their colons
+    """
+    {
+        tp: [
+            (text, name, how)
+            for text, name, how, _ in string.Formatter().parse(template)
+        ]
+        for tp, template in table.items()
+    }
+
+
+#: What showStripped says of each thing. A field that's text is in quotes, and
+#: what's after a colon is for those that Haskell shows in another way.
+_STRIPPED = templates({
+    JSAstProgram: "JSAstProgram {stmts}",
+    JSAstModule: "JSAstModule {items}",
+    JSAstStatement: "JSAstStatement ({stmt})",
+    JSAstExpression: "JSAstExpression ({expr})",
+    JSAstLiteral: "JSAstLiteral ({literal})",
+    JSModuleImportDeclaration: "JSModuleImportDeclaration ({decl})",
+    JSModuleExportDeclaration: "JSModuleExportDeclaration ({decl})",
+    JSModuleStatementListItem: "JSModuleStatementListItem ({stmt})",
+    JSImportDeclaration: "JSImportDeclaration ({clause},{source})",
+    JSImportDeclarationBare: "JSImportDeclarationBare ({module})",
+    JSImportClauseDefault: "JSImportClauseDefault ({name})",
+    JSImportClauseNameSpace: "JSImportClauseNameSpace ({names})",
+    JSImportClauseNamed: "JSImportClauseNameSpace ({names})",
+    JSImportClauseDefaultNameSpace: "JSImportClauseDefaultNameSpace ({name},{names})",
+    JSImportClauseDefaultNamed: "JSImportClauseDefaultNamed ({name},{names})",
+    JSFromClause: "JSFromClause {module}",
+    JSImportNameSpace: "JSImportNameSpace ({name})",
+    JSImportsNamed: "JSImportsNamed ({names})",
+    JSImportSpecifier: "JSImportSpecifier ({name})",
+    JSImportSpecifierAs: "JSImportSpecifierAs ({name},{alias})",
+    JSExportFrom: "JSExportFrom ({clause},{source})",
+    JSExportLocals: "JSExportLocals ({clause})",
+    JSExport: "JSExport ({stmt})",
+    JSExportClause: "JSExportClause ({names})",
+    JSExportSpecifier: "JSExportSpecifier ({name})",
+    JSExportSpecifierAs: "JSExportSpecifierAs ({name},{alias})",
+    JSStatementBlock: "JSStatementBlock {stmts}",
+    JSBreak: "JSBreak{label: }{semi:,}",
+    JSLet: "JSLet {decls}",
+    JSClass: "JSClass {name:'} ({heritage}) {body}",
+    JSConstant: "JSConstant {decls}",
+    JSContinue: "JSContinue{label: }{semi:,}",
+    JSDoWhile: "JSDoWhile ({body}) ({cond}) ({semi})",
+    JSFor: "JSFor {init} {cond} {step} ({body})",
+    JSForIn: "JSForIn {target} ({subject}) ({body})",
+    JSForVar: "JSForVar {init} {cond} {step} ({body})",
+    JSForVarIn: "JSForVarIn ({target}) ({subject}) ({body})",
+    JSForLet: "JSForLet {init} {cond} {step} ({body})",
+    JSForLetIn: "JSForLetIn ({target}) ({subject}) ({body})",
+    JSForLetOf: "JSForLetOf ({target}) ({subject}) ({body})",
+    JSForConst: "JSForConst {init} {cond} {step} ({body})",
+    JSForConstIn: "JSForConstIn ({target}) ({subject}) ({body})",
+    JSForConstOf: "JSForConstOf ({target}) ({subject}) ({body})",
+    JSForOf: "JSForOf {target} ({subject}) ({body})",
+    JSForVarOf: "JSForVarOf ({target}) ({subject}) ({body})",
+    JSAsyncFunction: "JSAsyncFunction {name:'} {params} ({body})",
+    JSFunction: "JSFunction {name:'} {params} ({body})",
+    JSGenerator: "JSGenerator {name:'} {params} ({body})",
+    JSIf: "JSIf ({cond}) ({body})",
+    JSIfElse: "JSIfElse ({cond}) ({body}) ({rest})",
+    JSLabelled: "JSLabelled ({label}) ({body})",
+    JSEmptyStatement: "JSEmptyStatement",
+    JSExpressionStatement: "{expr}{semi:,}",
+    JSAssignStatement: "JSOpAssign ({op},{target},{value}){semi:,}",
+    JSMethodCall: "JSMethodCall ({func},JSArguments {args}){semi:,}",
+    JSReturn: "JSReturn {value:_}{semi}",
+    JSSwitch: "JSSwitch ({subject}) {parts}",
+    JSThrow: "JSThrow ({value})",
+    JSTry: "JSTry ({body},{catches},{ending})",
+    JSVariable: "JSVariable {decls}",
+    JSWhile: "JSWhile ({cond}) ({body})",
+    JSWith: "JSWith ({subject}) ({body})",
+    JSIdentifier: "JSIdentifier {name}",
+    JSDecimal: "JSDecimal {literal}",
+    JSLiteral: "JSLiteral {literal}",
+    JSHexInteger: "JSHexInteger {literal}",
+    JSOctal: "JSOctal {literal}",
+    JSStringLiteral: "JSStringLiteral {literal:=}",
+    JSRegEx: "JSRegEx {literal}",
+    JSArrayLiteral: "JSArrayLiteral {elements}",
+    JSAssignExpression: "JSOpAssign ({op},{target},{value})",
+    JSAwaitExpression: "JSAwaitExpresson {expr}",
+    JSCallExpression: "JSCallExpression ({func},JSArguments {args})",
+    JSCallExpressionDot: "JSCallExpressionDot ({expr},{name})",
+    JSCallExpressionSquare: "JSCallExpressionSquare ({expr},{index_})",
+    JSClassExpression: "JSClassExpression {name:'} ({heritage}) {body}",
+    JSCommaExpression: "JSExpression [{left},{right}]",
+    JSExpressionBinary: "JSExpressionBinary ({op},{left},{right})",
+    JSExpressionParen: "JSExpressionParen ({expr})",
+    JSExpressionPostfix: "JSExpressionPostfix ({op},{expr})",
+    JSExpressionTernary: "JSExpressionTernary ({cond},{yes},{no})",
+    JSArrowExpression: "JSArrowExpression ({params}) => {body}",
+    JSFunctionExpression: "JSFunctionExpression {name:'} {params} ({body})",
+    JSGeneratorExpression: "JSGeneratorExpression {name:'} {params} ({body})",
+    JSMemberDot: "JSMemberDot ({expr},{name})",
+    JSMemberExpression: "JSMemberExpression ({func},JSArguments {args})",
+    JSMemberNew: "JSMemberNew ({func},JSArguments {args})",
+    JSMemberSquare: "JSMemberSquare ({expr},{index_})",
+    JSNewExpression: "JSNewExpression {expr}",
+    JSObjectLiteral: "JSObjectLiteral {properties}",
+    JSSpreadExpression: "JSSpreadExpression ({expr})",
+    JSTemplateLiteral: "JSTemplateLiteral ({tag:(},{start},{parts})",
+    JSUnaryExpression: "JSUnaryExpression ({op},{expr})",
+    JSVarInitExpression: "JSVarInitExpression ({target}) {init}",
+    JSYieldExpression: "JSYieldExpression ({expr})",
+    JSYieldFromExpression: "JSYieldFromExpression ({expr})",
+    JSUnparenthesizedArrowParameter: "{name}",
+    JSParenthesizedArrowParameterList: "{params}",
+    JSSemi: "JSSemicolon",
+    JSCatch: "JSCatch ({name},{body})",
+    JSCatchIf: "JSCatch ({name}) if {cond} ({body})",
+    JSFinally: "JSFinally ({body})",
+    JSNoFinally: "JSFinally ()",
+    JSBlock: "JSBlock {stmts}",
+    JSCase: "JSCase ({expr}) ({stmts})",
+    JSDefault: "JSDefault ({stmts})",
+    JSVarInit: "[{value}]",
+    JSPropertyNameandValue: "JSPropertyNameandValue ({name}) {values}",
+    JSPropertyIdentRef: "JSPropertyIdentRef {name}",
+    JSObjectMethod: "{method_}",
+    JSMethodDefinition: "JSMethodDefinition ({name}) {params} ({body})",
+    JSGeneratorMethodDefinition: "JSGeneratorMethodDefinition ({name}) {params} ({body})",
+    JSPropertyAccessor: "JSPropertyAccessor {accessor} ({name}) {params} ({body})",
+    JSPropertyIdent: "JSIdentifier {name}",
+    JSPropertyString: "JSIdentifier {name}",
+    JSPropertyNumber: "JSIdentifier {name}",
+    JSPropertyComputed: "JSPropertyComputed ({expr})",
+    JSAccessorGet: "JSAccessorGet",
+    JSAccessorSet: "JSAccessorSet",
+    JSIdentName: "JSIdentifier {name}",
+    JSIdentNone: "JSIdentNone",
+    JSArrayElement: "{expr}",
+    JSArrayComma: "JSComma",
+    JSTemplatePart: "({expr},{rest})",
+    JSExtends: "{expr}",
+    JSClassInstanceMethod: "{method_}",
+    JSClassStaticMethod: "JSClassStaticMethod ({method_})",
+    JSClassSemi: "JSClassSemi",
+    JSBinOpAnd: "'&&'",
+    JSBinOpBitAnd: "'&'",
+    JSBinOpBitOr: "'|'",
+    JSBinOpBitXor: "'^'",
+    JSBinOpDivide: "'/'",
+    JSBinOpEq: "'=='",
+    JSBinOpGe: "'>='",
+    JSBinOpGt: "'>'",
+    JSBinOpIn: "'in'",
+    JSBinOpInstanceOf: "'instanceof'",
+    JSBinOpLe: "'<='",
+    JSBinOpLsh: "'<<'",
+    JSBinOpLt: "'<'",
+    JSBinOpMinus: "'-'",
+    JSBinOpMod: "'%'",
+    JSBinOpNeq: "'!='",
+    JSBinOpOf: "'of'",
+    JSBinOpOr: "'||'",
+    JSBinOpPlus: "'+'",
+    JSBinOpRsh: "'>>'",
+    JSBinOpStrictEq: "'==='",
+    JSBinOpStrictNeq: "'!=='",
+    JSBinOpTimes: "'*'",
+    JSBinOpUrsh: "'>>>'",
+    JSUnaryOpDecr: "'--'",
+    JSUnaryOpDelete: "'delete'",
+    JSUnaryOpIncr: "'++'",
+    JSUnaryOpMinus: "'-'",
+    JSUnaryOpNot: "'!'",
+    JSUnaryOpPlus: "'+'",
+    JSUnaryOpTilde: "'~'",
+    JSUnaryOpTypeof: "'typeof'",
+    JSUnaryOpVoid: "'void'",
+    JSAssign: "'='",
+    JSTimesAssign: "'*='",
+    JSDivideAssign: "'/='",
+    JSModAssign: "'%='",
+    JSPlusAssign: "'+='",
+    JSMinusAssign: "'-='",
+    JSLshAssign: "'<<='",
+    JSRshAssign: "'>>='",
+    JSUrshAssign: "'>>>='",
+    JSBwAndAssign: "'&='",
+    JSBwXorAssign: "'^='",
+    JSBwOrAssign: "'|='",
+    JSSemiAuto: "",
+    JSVarInitNone: "",
+    JSExtendsNone: "",
+})
+
+
+def showStripped(tree: JSAST) -> str =
+    """
+    showStripped :: JSAST -> String
+    -- a tree without its annotations, for looking at
+    """
+    "".join(leavesOf(_stripped_parts, tree))
+
+
+case def _stripped_parts:
+    type(x: T.Any) -> T.Any[]?
+    case(x `isinstance` str) = None
+    case(xs `isinstance` JSCommaList) = ["(", *_with_commas(fromCommaList(xs)), ")"]
+    case(JSCTLNone(xs)) = ["[", *_with_commas(fromCommaList(xs)), "]"]
+    case(JSCTLComma(xs, _)) = ["[", *_with_commas(fromCommaList(xs)), ",JSComma]"]
+    case(Just(x)) = [x]
+    case(Nothing()) = []
+    case(x `isinstance` JSNode) = [
+        part
+        for text, name, how in _STRIPPED[type(x)]
+        for part in (
+            text,
+            *(() if name is None else _stripped_field(how, getattr(x, name))),
+        )
+    ]
+    case(xs) = ["[", *_with_commas(xs), "]"]
+
+
+def _with_commas(xs: T.Any[]) -> T.Any[] = [y for x in xs for y in (",", x)][1:]
+
+
+case def _stripped_field:
+    """The parts of a field, which depend on what's after its colon."""
+    type(how: str?, x: T.Any) -> T.Any[]
+    case("=", x) = [x]
+    case("'", JSIdentNone()) = ["''"]
+    case("'", JSIdentName(_, name)) = [f"'{name}'"]
+    case(" ", JSIdentNone()) = []
+    case(" ", JSIdentName(_, name)) = [f" '{name}'"]
+    case(",", JSSemiAuto()) = []
+    case(",", x) = [",", x]
+    case("_", Just(x)) = [x, " "]
+    case("(", x) = ["(", x, ")"]
+    case(_, x `isinstance` str) = [f"'{x}'"]
+    case(_, x) = [x]
+
+
+__all__ = [
+    "AnyJSAnnot",
+    "AnyJSArrayElement",
+    "AnyJSExportSpecifier",
+    "AnyJSImportDeclaration",
+    "AnyJSImportSpecifier",
+    "AnyJSMethodDefinition",
+    "AnyJSSemi",
+    "binOpEq",
+    "fromCommaList",
+    "JSAccessor",
+    "JSAccessorGet",
+    "JSAccessorSet",
+    "JSAnnot",
+    "JSAnnotSpace",
+    "JSArrayComma",
+    "JSArrayElement",
+    "JSArrayLiteral",
+    "JSArrowExpression",
+    "JSArrowParameterList",
+    "JSAssign",
+    "JSAssignExpression",
+    "JSAssignOp",
+    "JSAssignStatement",
+    "JSAST",
+    "JSAstExpression",
+    "JSAstLiteral",
+    "JSAstModule",
+    "JSAstProgram",
+    "JSAstStatement",
+    "JSAsyncFunction",
+    "JSAwaitExpression",
+    "JSBinOp",
+    "JSBinOpAnd",
+    "JSBinOpBitAnd",
+    "JSBinOpBitOr",
+    "JSBinOpBitXor",
+    "JSBinOpDivide",
+    "JSBinOpEq",
+    "JSBinOpGe",
+    "JSBinOpGt",
+    "JSBinOpIn",
+    "JSBinOpInstanceOf",
+    "JSBinOpLe",
+    "JSBinOpLsh",
+    "JSBinOpLt",
+    "JSBinOpMinus",
+    "JSBinOpMod",
+    "JSBinOpNeq",
+    "JSBinOpOf",
+    "JSBinOpOr",
+    "JSBinOpPlus",
+    "JSBinOpRsh",
+    "JSBinOpStrictEq",
+    "JSBinOpStrictNeq",
+    "JSBinOpTimes",
+    "JSBinOpUrsh",
+    "JSBlock",
+    "JSBreak",
+    "JSBwAndAssign",
+    "JSBwOrAssign",
+    "JSBwXorAssign",
+    "JSCallExpression",
+    "JSCallExpressionDot",
+    "JSCallExpressionSquare",
+    "JSCase",
+    "JSCatch",
+    "JSCatchIf",
+    "JSClass",
+    "JSClassElement",
+    "JSClassExpression",
+    "JSClassHeritage",
+    "JSClassInstanceMethod",
+    "JSClassSemi",
+    "JSClassStaticMethod",
+    "JSCommaExpression",
+    "JSCommaList",
+    "JSCommaTrailingList",
+    "JSConstant",
+    "JSContinue",
+    "JSCTLComma",
+    "JSCTLNone",
+    "JSDecimal",
+    "JSDefault",
+    "JSDivideAssign",
+    "JSDoWhile",
+    "JSEmptyStatement",
+    "JSExport",
+    "JSExportClause",
+    "JSExportDeclaration",
+    "JSExportFrom",
+    "JSExportLocals",
+    "JSExportSpecifier",
+    "JSExportSpecifierAs",
+    "JSExpression",
+    "JSExpressionBinary",
+    "JSExpressionParen",
+    "JSExpressionPostfix",
+    "JSExpressionStatement",
+    "JSExpressionTernary",
+    "JSExtends",
+    "JSExtendsNone",
+    "JSFinally",
+    "JSFor",
+    "JSForConst",
+    "JSForConstIn",
+    "JSForConstOf",
+    "JSForIn",
+    "JSForLet",
+    "JSForLetIn",
+    "JSForLetOf",
+    "JSForOf",
+    "JSForVar",
+    "JSForVarIn",
+    "JSForVarOf",
+    "JSFromClause",
+    "JSFunction",
+    "JSFunctionExpression",
+    "JSGenerator",
+    "JSGeneratorExpression",
+    "JSGeneratorMethodDefinition",
+    "JSHexInteger",
+    "JSIdent",
+    "JSIdentifier",
+    "JSIdentName",
+    "JSIdentNone",
+    "JSIf",
+    "JSIfElse",
+    "JSImportClause",
+    "JSImportClauseDefault",
+    "JSImportClauseDefaultNamed",
+    "JSImportClauseDefaultNameSpace",
+    "JSImportClauseNamed",
+    "JSImportClauseNameSpace",
+    "JSImportDeclaration",
+    "JSImportDeclarationBare",
+    "JSImportNameSpace",
+    "JSImportsNamed",
+    "JSImportSpecifier",
+    "JSImportSpecifierAs",
+    "JSLabelled",
+    "JSLCons",
+    "JSLet",
+    "JSLiteral",
+    "JSLNil",
+    "JSLOne",
+    "JSLshAssign",
+    "JSMemberDot",
+    "JSMemberExpression",
+    "JSMemberNew",
+    "JSMemberSquare",
+    "JSMethodCall",
+    "JSMethodDefinition",
+    "JSMinusAssign",
+    "JSModAssign",
+    "JSModuleExportDeclaration",
+    "JSModuleImportDeclaration",
+    "JSModuleItem",
+    "JSModuleStatementListItem",
+    "JSNewExpression",
+    "JSNoAnnot",
+    "JSNode",
+    "JSNoFinally",
+    "JSObjectLiteral",
+    "JSObjectMethod",
+    "JSObjectProperty",
+    "JSObjectPropertyList",
+    "JSOctal",
+    "JSParenthesizedArrowParameterList",
+    "JSPlusAssign",
+    "JSPropertyAccessor",
+    "JSPropertyComputed",
+    "JSPropertyIdent",
+    "JSPropertyIdentRef",
+    "JSPropertyName",
+    "JSPropertyNameandValue",
+    "JSPropertyNumber",
+    "JSPropertyString",
+    "JSRegEx",
+    "JSReturn",
+    "JSRshAssign",
+    "JSSemi",
+    "JSSemiAuto",
+    "JSSpreadExpression",
+    "JSStatement",
+    "JSStatementBlock",
+    "JSStringLiteral",
+    "JSSwitch",
+    "JSSwitchParts",
+    "JSTemplateLiteral",
+    "JSTemplatePart",
+    "JSThrow",
+    "JSTimesAssign",
+    "JSTry",
+    "JSTryCatch",
+    "JSTryFinally",
+    "JSUnaryExpression",
+    "JSUnaryOp",
+    "JSUnaryOpDecr",
+    "JSUnaryOpDelete",
+    "JSUnaryOpIncr",
+    "JSUnaryOpMinus",
+    "JSUnaryOpNot",
+    "JSUnaryOpPlus",
+    "JSUnaryOpTilde",
+    "JSUnaryOpTypeof",
+    "JSUnaryOpVoid",
+    "JSUnparenthesizedArrowParameter",
+    "JSUrshAssign",
+    "JSVariable",
+    "JSVarInit",
+    "JSVarInitExpression",
+    "JSVarInitializer",
+    "JSVarInitNone",
+    "JSWhile",
+    "JSWith",
+    "JSYieldExpression",
+    "JSYieldFromExpression",
+    "leavesOf",
+    "showStripped",
+    "templates",
+]

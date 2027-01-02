@@ -1,0 +1,216 @@
+"""
+Distribution.Types.BuildInfo: how to build a component, which every kind of
+component has.
+"""
+
+import typing as T
+
+from prelude.Distribution.Compiler import GHC, GHCJS, CompilerFlavor, PerCompilerFlavor
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.Dependency import Dependency
+from prelude.Distribution.Types.ExeDependency import ExeDependency
+from prelude.Distribution.Types.LegacyExeDependency import LegacyExeDependency
+from prelude.Distribution.Types.Mixin import Mixin
+from prelude.Distribution.Types.PkgconfigDependency import PkgconfigDependency
+from prelude.Distribution.Utils.Path import RelativePath, SymbolicPath
+from prelude.Language.Haskell.Extension import EnableExtension, Extension, Language
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Maybe, nothing
+
+_NONE: T.Any = []
+_NO_OPTIONS: PerCompilerFlavor[str[]] = PerCompilerFlavor(_NONE, _NONE)
+
+
+@deriving(Ord, Read)
+data BuildInfo(
+    buildable: bool = True,
+    buildTools: LegacyExeDependency[] = _NONE,
+    buildToolDepends: ExeDependency[] = _NONE,
+    cppOptions: str[] = _NONE,
+    asmOptions: str[] = _NONE,
+    cmmOptions: str[] = _NONE,
+    ccOptions: str[] = _NONE,
+    cxxOptions: str[] = _NONE,
+    jsppOptions: str[] = _NONE,
+    ldOptions: str[] = _NONE,
+    hsc2hsOptions: str[] = _NONE,
+    pkgconfigDepends: PkgconfigDependency[] = _NONE,
+    frameworks: RelativePath[] = _NONE,
+    extraFrameworkDirs: SymbolicPath[] = _NONE,
+    asmSources: SymbolicPath[] = _NONE,
+    cmmSources: SymbolicPath[] = _NONE,
+    cSources: SymbolicPath[] = _NONE,
+    cxxSources: SymbolicPath[] = _NONE,
+    jsSources: SymbolicPath[] = _NONE,
+    hsSourceDirs: SymbolicPath[] = _NONE,
+    otherModules: ModuleName[] = _NONE,
+    virtualModules: ModuleName[] = _NONE,
+    autogenModules: ModuleName[] = _NONE,
+    defaultLanguage: Maybe[Language] = nothing,
+    otherLanguages: Language[] = _NONE,
+    defaultExtensions: Extension[] = _NONE,
+    otherExtensions: Extension[] = _NONE,
+    oldExtensions: Extension[] = _NONE,
+    extraLibs: str[] = _NONE,
+    extraLibsStatic: str[] = _NONE,
+    extraGHCiLibs: str[] = _NONE,
+    extraBundledLibs: str[] = _NONE,
+    extraLibFlavours: str[] = _NONE,
+    extraDynLibFlavours: str[] = _NONE,
+    extraLibDirs: SymbolicPath[] = _NONE,
+    extraLibDirsStatic: SymbolicPath[] = _NONE,
+    includeDirs: SymbolicPath[] = _NONE,
+    includes: SymbolicPath[] = _NONE,
+    autogenIncludes: RelativePath[] = _NONE,
+    installIncludes: RelativePath[] = _NONE,
+    options: PerCompilerFlavor[str[]] = _NO_OPTIONS,
+    profOptions: PerCompilerFlavor[str[]] = _NO_OPTIONS,
+    sharedOptions: PerCompilerFlavor[str[]] = _NO_OPTIONS,
+    profSharedOptions: PerCompilerFlavor[str[]] = _NO_OPTIONS,
+    staticOptions: PerCompilerFlavor[str[]] = _NO_OPTIONS,
+    customFieldsBI: (str; str)[] = _NONE,
+    targetBuildDepends: Dependency[] = _NONE,
+    mixins: Mixin[] = _NONE,
+):
+    """
+    data BuildInfo = BuildInfo {buildable :: Bool, buildTools :: [LegacyExeDependency], ...}
+        deriving (Eq, Ord, Show, Read)
+    -- one field for each that a component has in a .cabal file; those that
+    --  aren't there are empty
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: BuildInfo) -> BuildInfo =
+        BuildInfo(
+            **{
+                name: _combined(name, getattr(self, name), getattr(other, name))
+                for name in T.cast(T.Any, BuildInfo)._fields
+            }
+        )
+
+    @staticmethod
+    def __mempty__() -> BuildInfo = BuildInfo()
+
+
+#: the fields that don't say anything twice
+_DISTINCT = frozenset(
+    """
+    frameworks extraFrameworkDirs asmSources cmmSources cSources cxxSources
+    jsSources hsSourceDirs otherModules virtualModules autogenModules
+    otherLanguages defaultExtensions otherExtensions oldExtensions extraLibDirs
+    extraLibDirsStatic includeDirs includes autogenIncludes installIncludes
+    targetBuildDepends
+    """.split()
+)
+
+
+case def _combined:
+    type(name: str, a: T.Any, b: T.Any) -> T.Any
+    case("buildable", a, b) = a and b
+    case("defaultLanguage", a, b) = b if b else a
+    case(name, a, b if name in _DISTINCT) = list(dict.fromkeys([*a, *b]))
+    case(_, a, b) = mappend(a, b)
+
+
+#: emptyBuildInfo :: BuildInfo
+emptyBuildInfo = BuildInfo()
+
+
+def allLanguages(info: BuildInfo) -> Language[] =
+    """
+    allLanguages :: BuildInfo -> [Language]
+    """
+    [*info.defaultLanguage, *info.otherLanguages]
+
+
+def allExtensions(info: BuildInfo) -> Extension[] =
+    """
+    allExtensions :: BuildInfo -> [Extension]
+    -- those that are on everywhere, and those that modules may turn on
+    """
+    [*usedExtensions(info), *info.otherExtensions]
+
+
+def usedExtensions(info: BuildInfo) -> Extension[] =
+    """
+    usedExtensions :: BuildInfo -> [Extension]
+    -- those that are on everywhere
+    """
+    [*info.oldExtensions, *info.defaultExtensions]
+
+
+def usesTemplateHaskellOrQQ(info: BuildInfo) -> bool =
+    """
+    usesTemplateHaskellOrQQ :: BuildInfo -> Bool
+    """
+    any(
+        extension in allExtensions(info)
+        for extension in [
+            EnableExtension("TemplateHaskell"),
+            EnableExtension("QuasiQuotes"),
+        ]
+    )
+
+
+case def _options_for:
+    type(compiler: CompilerFlavor, options: PerCompilerFlavor[str[]]) -> str[]
+    case(GHC(), options) = options.ghc
+    case(GHCJS(), options) = options.ghcjs
+    case(_, _) = []
+
+
+def hcOptions(compiler: CompilerFlavor, info: BuildInfo) -> str[] =
+    """
+    hcOptions :: CompilerFlavor -> BuildInfo -> [String]
+    -- the options for a compiler
+    """
+    _options_for(compiler, info.options)
+
+
+def hcProfOptions(compiler: CompilerFlavor, info: BuildInfo) -> str[] =
+    """
+    hcProfOptions :: CompilerFlavor -> BuildInfo -> [String]
+    -- also when profiling
+    """
+    _options_for(compiler, info.profOptions)
+
+
+def hcSharedOptions(compiler: CompilerFlavor, info: BuildInfo) -> str[] =
+    """
+    hcSharedOptions :: CompilerFlavor -> BuildInfo -> [String]
+    -- also for shared libraries
+    """
+    _options_for(compiler, info.sharedOptions)
+
+
+def hcProfSharedOptions(compiler: CompilerFlavor, info: BuildInfo) -> str[] =
+    """
+    hcProfSharedOptions :: CompilerFlavor -> BuildInfo -> [String]
+    -- also for shared libraries with profiling
+    """
+    _options_for(compiler, info.profSharedOptions)
+
+
+def hcStaticOptions(compiler: CompilerFlavor, info: BuildInfo) -> str[] =
+    """
+    hcStaticOptions :: CompilerFlavor -> BuildInfo -> [String]
+    -- also for static libraries
+    """
+    _options_for(compiler, info.staticOptions)
+
+
+__all__ = [
+    "allExtensions",
+    "allLanguages",
+    "BuildInfo",
+    "emptyBuildInfo",
+    "hcOptions",
+    "hcProfOptions",
+    "hcProfSharedOptions",
+    "hcSharedOptions",
+    "hcStaticOptions",
+    "usedExtensions",
+    "usesTemplateHaskellOrQQ",
+]

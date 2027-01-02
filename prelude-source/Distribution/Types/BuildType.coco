@@ -1,0 +1,87 @@
+"""
+Distribution.Types.BuildType: how a package's Setup works.
+"""
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV1_18,
+    CabalSpecV3_14,
+    CabalSpecV3_18,
+    CabalSpecVersion,
+)
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    munch1,
+    parsecWarning,
+)
+from prelude.Distribution.Parsec.Warning import PWTBuildTypeDefault
+from prelude.Text.Parsec import unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>
+from prelude.base.show import show
+
+
+@deriving(Ord, Read)
+union BuildType:
+    """
+    data BuildType = Simple | Configure | Make | Custom | Hooks
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data Simple
+    data Configure
+    data Make
+    data Custom
+    data Hooks
+
+    with:
+        def __pretty__(self) -> Doc = text(show(self))
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[BuildType] =
+            munch1(isAlphaNum) `bind` (
+                name => askCabalSpecVersion `bind` (csv => _named(name, csv))
+            )
+
+
+case def _named:
+    type(name: str, csv: CabalSpecVersion) -> ParsecParser[BuildType]
+    case("Simple", _) = pure(Simple())
+    case("Configure", _) = pure(Configure())
+    case("Custom", _) = pure(Custom())
+    case("Make", csv if csv < CabalSpecV3_18()) = pure(Make())
+    case("Make", _) = (
+        unexpected("build-type: 'Make'. This feature requires cabal-version <= 3.18.")
+    )
+    case("Hooks", csv if csv >= CabalSpecV3_14()) = pure(Hooks())
+    case("Hooks", _) = (
+        unexpected("build-type: 'Hooks'. This feature requires cabal-version >= 3.14.")
+    )
+    case("Default", csv if csv <= CabalSpecV1_18()) = (
+        parsecWarning(
+            PWTBuildTypeDefault(),
+            "build-type: Default is parsed as Custom for legacy reasons. "
+            + "See https://github.com/haskell/cabal/issues/5020",
+        )
+        *> pure(Custom())
+    )
+    case(name, _) = unexpected(f"unknown build-type: '{name}'")
+
+
+#: knownBuildTypes :: [BuildType]
+knownBuildTypes: BuildType[] = [Simple(), Configure(), Make(), Custom(), Hooks()]
+
+
+__all__ = [
+    "BuildType",
+    "Configure",
+    "Custom",
+    "Hooks",
+    "knownBuildTypes",
+    "Make",
+    "Simple",
+]

@@ -1,0 +1,173 @@
+"""
+Distribution.SPDX.LicenseExceptionId: SPDX's identifiers of exceptions to
+licenses, such as Classpath-exception-2.0.
+"""
+
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+)
+from prelude.Distribution.SPDX.LicenseId import _entries, _listed
+from prelude.Distribution.SPDX.LicenseListVersion import (
+    LicenseListVersion,
+    cabalSpecVersionToSPDXListVersion,
+)
+from prelude.Text.Parsec import _matching, unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Just, Maybe, Nothing, nothing
+
+
+@deriving(Ord, Read)
+data LicenseExceptionId(licenseExceptionId: str):
+    """
+    data LicenseExceptionId = DS389_exception | ...
+        deriving (Eq, Ord, Show, Read)
+    -- each by its identifier; mkLicenseExceptionId says if there is one
+    """
+
+    def __pretty__(self) -> Doc = text(self.licenseExceptionId)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[LicenseExceptionId] =
+        askCabalSpecVersion `bind` (
+            version => _matching(r"[A-Za-z0-9.-]+") `bind` (
+                name => _named(cabalSpecVersionToSPDXListVersion(version), name)
+            )
+        )
+
+
+def _named(version: LicenseListVersion, name_: str) -> ParsecParser[LicenseExceptionId] =
+    match mkLicenseExceptionId(version, name_):
+        case Just(exception) = pure(exception)
+        case Nothing() = (
+            unexpected(f"Unknown SPDX license exception identifier: {name_}")
+        )
+
+
+def mkLicenseExceptionId(
+    version: LicenseListVersion,
+    name_: str,
+) -> Maybe[LicenseExceptionId] =
+    """
+    mkLicenseExceptionId :: LicenseListVersion -> String -> Maybe LicenseExceptionId
+    """
+    Just(LicenseExceptionId(name_)) if _listed(_EXCEPTIONS, version, name_) else nothing
+
+
+def licenseExceptionIdList(version: LicenseListVersion) -> LicenseExceptionId[] =
+    """
+    licenseExceptionIdList :: LicenseListVersion -> [LicenseExceptionId]
+    """
+    [
+        LicenseExceptionId(name_)
+        for name_ in _EXCEPTIONS
+        if _listed(_EXCEPTIONS, version, name_)
+    ]
+
+
+def licenseExceptionName(exception: LicenseExceptionId) -> str =
+    """
+    licenseExceptionName :: LicenseExceptionId -> String
+    """
+    _EXCEPTIONS[exception.licenseExceptionId].name
+
+
+#: each exception's identifier and name, and the versions of the list that it's
+#: in, if it isn't in all of them
+_EXCEPTIONS = _entries("""
+389-exception|389 Directory Server Exception
+Asterisk-exception|Asterisk exception||3.23-
+Asterisk-linking-protocols-exception|Asterisk linking protocols exception||3.25-
+Autoconf-exception-2.0|Autoconf exception 2.0
+Autoconf-exception-3.0|Autoconf exception 3.0
+Autoconf-exception-generic-3.0|Autoconf generic exception for GPL-3.0||3.23-
+Autoconf-exception-generic|Autoconf generic exception||3.23-
+Autoconf-exception-macro|Autoconf macro exception||3.23-
+Bison-exception-1.24|Bison exception 1.24||3.23-
+Bison-exception-2.2|Bison exception 2.2
+Bootloader-exception|Bootloader Distribution Exception
+CGAL-linking-exception|CGAL Linking Exception||3.26-
+Classpath-exception-2.0-short|Classpath exception 2.0 - short||3.28-
+Classpath-exception-2.0|Classpath exception 2.0
+CLISP-exception-2.0|CLISP exception 2.0
+cryptsetup-OpenSSL-exception|cryptsetup OpenSSL exception||3.23-
+Digia-Qt-LGPL-exception-1.1|Digia Qt LGPL Exception version 1.1||3.26-
+DigiRule-FOSS-exception|DigiRule FOSS License Exception
+eCos-exception-2.0|eCos exception 2.0
+erlang-otp-linking-exception|Erlang/OTP Linking Exception||3.25-
+Fawkes-Runtime-exception|Fawkes Runtime Exception
+FLTK-exception|FLTK exception
+fmt-exception|fmt exception||3.23-
+Font-exception-2.0|Font exception 2.0
+freertos-exception-2.0|FreeRTOS Exception 2.0
+GCC-exception-2.0-note|GCC    Runtime Library exception 2.0 - note variant||3.23-
+GCC-exception-2.0|GCC Runtime Library exception 2.0
+GCC-exception-3.1|GCC Runtime Library exception 3.1
+Gmsh-exception|Gmsh exception||3.23-
+GNAT-exception|GNAT exception||3.23-
+GNOME-examples-exception|GNOME examples exception||3.23-
+GNU-compiler-exception|GNU Compiler Exception||3.23-
+gnu-javamail-exception|GNU JavaMail exception
+GPL-3.0-389-ds-base-exception|GPL-3.0 389 DS Base Exception||3.26-
+GPL-3.0-interface-exception|GPL-3.0 Interface Exception||3.23-
+GPL-3.0-linking-exception|GPL-3.0 Linking Exception||3.9-
+GPL-3.0-linking-source-exception|GPL-3.0 Linking Exception (with Corresponding Source)||3.9-
+GPL-CC-1.0|GPL Cooperation Commitment 1.0||3.6-
+GStreamer-exception-2005|GStreamer Exception (2005)||3.23-
+GStreamer-exception-2008|GStreamer Exception (2008)||3.23-
+harbour-exception|harbour exception||3.26-
+i2p-gpl-java-exception|i2p GPL+Java Exception
+Independent-modules-exception|Independent Module Linking exception||3.26-
+KiCad-libraries-exception|KiCad Libraries Exception||3.23-
+kvirc-openssl-exception|kvirc OpenSSL Exception||3.28-
+LGPL-3.0-linking-exception|LGPL-3.0 Linking Exception||3.9-
+libpri-OpenH323-exception|libpri OpenH323 exception||3.23-
+Libtool-exception|Libtool Exception
+Linux-syscall-note|Linux Syscall Note
+LLGPL|LLGPL Preamble||3.23-
+LLVM-exception|LLVM Exception||3.2-
+LZMA-exception|LZMA exception
+mif-exception|Macros and Inline Functions Exception
+Nokia-Qt-exception-1.1|Nokia Qt LGPL exception 1.1||3.0-3.2
+mxml-exception|mxml Exception||3.26-
+OCaml-LGPL-linking-exception|OCaml LGPL Linking Exception||3.6-
+OCCT-exception-1.0|Open CASCADE Exception 1.0
+OpenJDK-assembly-exception-1.0|OpenJDK Assembly exception 1.0||3.2-
+openvpn-openssl-exception|OpenVPN OpenSSL Exception
+PCRE2-exception|PCRE2 exception||3.25-
+polyparse-exception|Polyparse Exception||3.26-
+PS-or-PDF-font-exception-20170817|PS/PDF font exception (2017-08-17)||3.2-
+QPL-1.0-INRIA-2004-exception|INRIA QPL 1.0 2004 variant exception||3.23-
+Qt-GPL-exception-1.0|Qt GPL exception 1.0||3.2-
+Qt-LGPL-exception-1.1|Qt LGPL exception 1.1||3.2-
+Qwt-exception-1.0|Qwt exception 1.0
+romic-exception|Romic Exception||3.25-
+RRDtool-FLOSS-exception-2.0|RRDtool FLOSS exception 2.0||3.25-
+rsync-linking-exception|rsync Linking Exception||3.28-
+SANE-exception|SANE Exception||3.23-
+SHL-2.0|Solderpad Hardware License v2.0||3.9-
+SHL-2.1|Solderpad Hardware License v2.1||3.9-
+Simple-Library-Usage-exception|Simple Library Usage Exception||3.28-
+sqlitestudio-OpenSSL-exception|sqlitestudio OpenSSL exception||3.28-
+stunnel-exception|stunnel Exception||3.23-
+SWI-exception|SWI exception||3.23-
+Swift-exception|Swift Exception||3.6-
+Texinfo-exception|Texinfo exception||3.23-
+u-boot-exception-2.0|U-Boot exception 2.0
+UBDL-exception|Unmodified Binary Distribution exception||3.23-
+Universal-FOSS-exception-1.0|Universal FOSS Exception, Version 1.0||3.6-
+vsftpd-openssl-exception|vsftpd OpenSSL exception||3.23-
+WxWindows-exception-3.1|WxWindows Library Exception 3.1
+x11vnc-openssl-exception|x11vnc OpenSSL Exception||3.23-
+""")
+
+
+__all__ = [
+    "LicenseExceptionId",
+    "mkLicenseExceptionId",
+    "licenseExceptionIdList",
+    "licenseExceptionName",
+]

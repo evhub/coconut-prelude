@@ -1,0 +1,103 @@
+"""
+Distribution.Types.TestSuite: a test suite of a package.
+"""
+
+import typing as T
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.BuildInfo import BuildInfo, emptyBuildInfo
+from prelude.Distribution.Types.TestSuiteInterface import (
+    TestSuiteExeV10,
+    TestSuiteInterface,
+    TestSuiteLibV09,
+    TestSuiteUnsupported,
+)
+from prelude.Distribution.Types.TestType import (
+    TestType,
+    TestTypeExe,
+    TestTypeLib,
+    TestTypeUnknown,
+)
+from prelude.Distribution.Types.UnqualComponentName import (
+    UnqualComponentName,
+    combineNames,
+)
+from prelude.Distribution.Types.Version import nullVersion
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+
+_NONE: T.Any = []
+_UNNAMED = UnqualComponentName("")
+
+
+@deriving(Ord, Read)
+data TestSuite(
+    testName: UnqualComponentName = _UNNAMED,
+    testInterface: TestSuiteInterface = TestSuiteUnsupported(
+        TestTypeUnknown("", nullVersion)
+    ),
+    testBuildInfo: BuildInfo = emptyBuildInfo,
+    testCodeGenerators: str[] = _NONE,
+):
+    """
+    data TestSuite = TestSuite
+        { testName :: UnqualComponentName, testInterface :: TestSuiteInterface
+        , testBuildInfo :: BuildInfo, testCodeGenerators :: [String] }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: TestSuite) -> TestSuite =
+        TestSuite(
+            combineNames(self.testName, other.testName, _UNNAMED, "test"),
+            mappend(self.testInterface, other.testInterface),
+            mappend(self.testBuildInfo, other.testBuildInfo),
+            [*self.testCodeGenerators, *other.testCodeGenerators],
+        )
+
+    @staticmethod
+    def __mempty__() -> TestSuite = TestSuite()
+
+
+#: emptyTestSuite :: TestSuite
+emptyTestSuite = TestSuite()
+
+
+def testType(test: TestSuite) -> TestType =
+    """
+    testType :: TestSuite -> TestType
+    """
+    match test.testInterface:
+        case TestSuiteExeV10(version, _) = TestTypeExe(version)
+        case TestSuiteLibV09(version, _) = TestTypeLib(version)
+        case TestSuiteUnsupported(kind) = kind
+
+
+def testModules(test: TestSuite) -> ModuleName[] =
+    """
+    testModules :: TestSuite -> [ModuleName]
+    """
+    [*_interface_modules(test.testInterface), *test.testBuildInfo.otherModules]
+
+
+case def _interface_modules:
+    type(interface: TestSuiteInterface) -> ModuleName[]
+    case(TestSuiteLibV09(_, module)) = [module]
+    case(_) = []
+
+
+def testModulesAutogen(test: TestSuite) -> ModuleName[] =
+    """
+    testModulesAutogen :: TestSuite -> [ModuleName]
+    """
+    test.testBuildInfo.autogenModules
+
+
+__all__ = [
+    "emptyTestSuite",
+    "testModules",
+    "testModulesAutogen",
+    "TestSuite",
+    "testType",
+]

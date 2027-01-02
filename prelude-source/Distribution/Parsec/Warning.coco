@@ -1,0 +1,124 @@
+"""
+Distribution.Parsec.Warning: what's suspicious in a .cabal file, though it can
+be read.
+"""
+
+from prelude.Distribution.Parsec.Position import Position, showPos
+from prelude.Distribution.Parsec.Source import PSource, showPSourceAsFilePath
+from prelude.System.FilePath import normalise
+from prelude.base.deriving import Bounded, Enum, Ord, deriving
+
+
+@deriving(Ord, Enum, Bounded)
+union PWarnType:
+    """
+    data PWarnType = PWTOther | PWTUTF | PWTBoolCase | ...
+        deriving (Eq, Ord, Show, Enum, Bounded)
+    """
+
+    data PWTOther
+    data PWTUTF  # invalid UTF-8
+    data PWTBoolCase  # true rather than True
+    data PWTVersionTag  # a version with a tag
+    data PWTNewSyntax  # new syntax, without cabal-version: >= 1.2
+    data PWTOldSyntax  # old syntax, with cabal-version: >= 1.2
+    data PWTDeprecatedField
+    data PWTInvalidSubsection
+    data PWTUnknownField
+    data PWTUnknownSection
+    data PWTTrailingFields
+    data PWTExtraMainIs
+    data PWTExtraTestModule
+    data PWTExtraBenchmarkModule
+    data PWTLexNBSP
+    data PWTLexBOM
+    data PWTLexTab
+    data PWTQuirkyCabalFile  # an old file that can only be read with a change
+    data PWTDoubleDash  # -- as a token, which is probably meant to be a comment
+    data PWTMultipleSingularField  # a field that can only be there once
+    data PWTBuildTypeDefault
+    data PWTVersionOperator  # operators of versions, without cabal-version: >= 1.8
+    data PWTVersionWildcard  # wildcards of versions, without cabal-version: >= 1.6
+    data PWTSpecVersion  # how the cabal-version is written
+    data PWTEmptyFilePath
+    data PWTInconsistentIndentation
+    data PWTExperimental
+
+
+@deriving(Ord)
+data PWarning(
+    pwarningType: PWarnType,
+    pwarningPosition: Position,
+    pwarningMessage: str,
+):
+    """
+    data PWarning = PWarning
+        {pwarningType :: PWarnType, pwarningPosition :: Position, pwarningMessage :: String}
+        deriving (Eq, Ord, Show)
+    """
+
+    __record_syntax__ = True
+
+
+@deriving(Ord)
+data PWarningWithSource[A](pwarningSource: PSource[A], pwarning: PWarning):
+    """
+    data PWarningWithSource src = PWarningWithSource
+        {pwarningSource :: PSource src, pwarning :: PWarning}
+        deriving (Eq, Ord, Show, Functor)
+    """
+
+    __record_syntax__ = True
+
+    def __fmap__[B](self, func: A -> B) -> PWarningWithSource[B] =
+        PWarningWithSource(self.pwarningSource.__fmap__(func), self.pwarning)
+
+
+def showPWarning(path: str, warning: PWarning) -> str =
+    """
+    showPWarning :: FilePath -> PWarning -> String
+    """
+    f"{normalise(path)}:{showPos(warning.pwarningPosition)}: {warning.pwarningMessage}"
+
+
+def showPWarningWithSource(warning: PWarningWithSource[str]) -> str =
+    """
+    showPWarningWithSource :: PWarningWithSource String -> String
+    """
+    showPWarning(showPSourceAsFilePath(warning.pwarningSource), warning.pwarning)
+
+
+__all__ = [
+    "PWarning",
+    "PWarningWithSource",
+    "PWarnType",
+    "PWTBoolCase",
+    "PWTBuildTypeDefault",
+    "PWTDeprecatedField",
+    "PWTDoubleDash",
+    "PWTEmptyFilePath",
+    "PWTExperimental",
+    "PWTExtraBenchmarkModule",
+    "PWTExtraMainIs",
+    "PWTExtraTestModule",
+    "PWTInconsistentIndentation",
+    "PWTInvalidSubsection",
+    "PWTLexBOM",
+    "PWTLexNBSP",
+    "PWTLexTab",
+    "PWTMultipleSingularField",
+    "PWTNewSyntax",
+    "PWTOldSyntax",
+    "PWTOther",
+    "PWTQuirkyCabalFile",
+    "PWTSpecVersion",
+    "PWTTrailingFields",
+    "PWTUnknownField",
+    "PWTUnknownSection",
+    "PWTUTF",
+    "PWTVersionOperator",
+    "PWTVersionTag",
+    "PWTVersionWildcard",
+    "showPWarning",
+    "showPWarningWithSource",
+]

@@ -1,0 +1,485 @@
+"""
+Tests for Language.Python: what's parsed is compared with Python's own ast
+module, by printing it and parsing that again.
+"""
+
+import ast
+import importlib
+import typing as T
+
+import pytest
+
+from prelude import compare, show
+from prelude.base.types import GT, LT, Just, Left, Right, nothing
+from prelude.Language.Python import Version2, Version3
+from prelude.Language.Python.Common import *  # NOQA (much of it is tested)
+from prelude.Language.Python.Common.StringEscape import unescapeRawString, unescapeString
+
+v3 = Version3
+v2 = Version2
+
+
+def _dump(source: str) -> str = ast.dump(ast.parse(source))
+
+
+def _printed(source: str, version: T.Any = v3) -> str =
+    """A program, parsed and printed."""
+    prettyText(version.parseModule(source, "test").x[0])
+
+
+def _problem(source: str, version: T.Any = v3) -> str =
+    """What's wrong with a program."""
+    prettyText(version.parseModule(source, "test").x)
+
+
+def _bare(source: str, version: T.Any = v3) -> T.Any =
+    """An expression's tree, without where things are."""
+    version.parseExpr(source, "test").x[0] |> fmap$(const(()))
+
+
+def _var(name: str) -> Expr[T.Any] = Var(Ident(name, ()), ())
+
+
+STATEMENTS = [
+    "x = 1",
+    "x = y = z",
+    "x, = y, *z = f()",
+    "x += 1; y -= 2; z *= 3; a /= 4; b //= 5; c %= 6; d **= 7; e @= 8",
+    "x &= 1; x |= 2; x ^= 3; x <<= 4; x >>= 5",
+    "x: int",
+    "x: int = 5",
+    "self.x[0]: List[int] = yield",
+    "del x, y[0], z.w",
+    "del x,",
+    "pass",
+    "import a.b.c as d, e",
+    "from . import x",
+    "from .... import x",
+    "from ...a.b import (x as y, z,)",
+    "from a import *",
+    "global x, y",
+    "assert x, 'message'",
+    "if x: y\nelif z:\n  w\n\n  # comment\n  q\nelse: r",
+    "while x:\n\tbreak\nelse:\n\tcontinue",
+    "for x in y: z",
+    "for x, in y:\n    z\nelse:\n  w",
+    "for x, *y in *z, w: q",
+    "for (x, y) in z: w",
+    "try: x\nexcept: y",
+    "try: x\nexcept A: y\nexcept (B, C) as e: z\nelse: w\nfinally: q",
+    "try:\n  x\nfinally:\n  y",
+    "raise",
+    "try: raise x\nexcept: raise x from y",
+    "with x: y",
+    "with x as y, z as (w, q), r: s",
+    "class A: x = 1",
+    "class A(): x = 1",
+    "class A(B, *C, metaclass=D, **E):\n  'docs'\n  def f(self): pass",
+    "def f(): return",
+    "def f(x, y=1, *args, z, w=2, **kw) -> x: return x, *y",
+    "def f(x: int, y: str = 'a', *args: int, **kw: str): yield x",
+    "def f(x, *, y): yield from x",
+    "def f(x, /, y, *, z): x = yield y, *z",
+    "@a\n@b.c\n@d()\n@e(1, x=2)\ndef f(): nonlocal_ = 1",
+    "def f():\n  x = 1\n  def g():\n    nonlocal x\n",
+    "@a\nclass B:\n  @c\n  async def d(self): pass",
+    "async def f(x):\n  async with x as y: z\n  async for x in y: z\n  else: w\n  await x\n"
+    + "  return [await y(1).z async for x in y if await z]",
+    "if (x := f()): y",
+    "while x := f(1, y := 2): z[(q := 3)]",
+    "x = '''a\nb''' \\\n  + '''c\\'''d'''",
+    "def f():\n  '''docs\nmore docs\n    '''\n  return '''x\n  y'''",
+    "if x:\n  if y:\n    if z:\n      w\nq",
+    "x = [\n1,\n    2,\n# comment\n  3]\ny",
+]
+
+EXPRESSIONS = [
+    "x",
+    "None",
+    "True",
+    "...",
+    "1",
+    "0x_ff",
+    "0o17",
+    "0b1_01",
+    "00",
+    "1_000",
+    "1.5",
+    "1.",
+    ".5e-3",
+    "1e10",
+    "3j",
+    "1.5J",
+    "1_0.0_1e1_0",
+    "1 .real",
+    "1..real",
+    "'a'",
+    "'' 'b'",
+    '"a" "b"',
+    "rb'a\\b' b'c' Br'd'",
+    "u'a' u''",
+    "f'{x}' rf'{y}'",
+    "'a\\'b\\\nc'",
+    "'''a''b'''",
+    '"""a\\""""',
+    "()",
+    "(x)",
+    "(x,)",
+    "(x, y)",
+    "x, y",
+    "x,",
+    "[]",
+    "[x]",
+    "[x,]",
+    "[x, *y]",
+    "[(x, y)]",
+    "{}", "{x: y}", "{x: y, **z, 'a': 1,}", "{**x}", "{x}", "{x, y,}", "{*x, y}",
+    "(x for x in y)", "[x for x, y in z if x if y for w in x]",
+    "{x for x in y}", "{x: y for x, y in z}", "[x for x in (lambda: y)]",
+    "[x for x in y if (lambda: z)]",
+    "(x, *y)",
+    "[y := 1, y]",
+    "{y := 1}",
+    "(y := 1)",
+    "f(y := 1)",
+    "[z for x in y if (z := x)]",
+    "x.y.z",
+    "x[0]",
+    "x[0, 1]",
+    "x[0,]",
+    "x[1:2]",
+    "x[:]",
+    "x[::]",
+    "x[1:2:3, ...]",
+    "x[::2, 1:]",
+    "x[:, None]", "x[lambda: y]", "x[a if b else c:d]",
+    "f()",
+    "f(x)",
+    "f(x,)",
+    "f(x, *y, z, *w, a=b, *c, **d, e=f, **g)",
+    "f(x for x in y)",
+    "f(*x, *y)",
+    "f(a=(yield))",
+    "x + y - z",
+    "x + (y - z)",
+    "x * y / z // w % q @ r",
+    "-x ** -y ** z",
+    "(-x) ** y",
+    "+~-x",
+    "x << y >> z & a ^ b | c",
+    "not x",
+    "not not x and y or z",
+    "x and y and z",
+    "x or (y and z)",
+    "x < y <= z",
+    "x == y != z",
+    "x is y",
+    "x is not y",
+    "x in y",
+    "x not in y",
+    "not x in y",
+    "(x < y) < z",
+    "x if y else z", "x if y else z if w else q", "(x if y else z) if w else q",
+    "lambda: x",
+    "lambda x, *y, z=1, **w: x",
+    "lambda *, x: x",
+    "lambda x, /: x",
+    "lambda x: lambda y: x, y",
+    "λ + été",
+]
+
+
+@pytest.mark.parametrize("source", STATEMENTS)
+def test_statements(source: str) -> None:
+    # Python only lets some of these be inside of a function.
+    assert _dump(_printed(source)) == _dump(source)
+    again = _printed(source)
+    assert _printed(again) == again
+
+
+@pytest.mark.parametrize("source", EXPRESSIONS)
+def test_expressions(source: str) -> None:
+    printed = prettyText(v3.parseExpr(source, "test").x[0])
+    assert _dump(printed) == _dump(source)
+
+
+@pytest.mark.parametrize("name", [
+    "bisect",
+    "colorsys",
+    "fnmatch",
+    "heapq",
+    "json.decoder",
+    "sched",
+    "shlex",
+    "string",
+    "textwrap",
+])
+def test_standard_library(name: str) -> None:
+    source = open(importlib.import_module(name).__file__ ?? "", encoding="utf-8").read()  # NOQA (only read)
+    assert _dump(_printed(source)) == _dump(source)
+
+
+def test_printing() -> None:
+    assert _printed("if x: y=1\nelse:\n  f(x,y = 2)[1:2] # comment") == (
+        "if x:\n    y = 1\nelse:\n    f(x, y=2)[1:2]"
+    )
+    assert _printed("def f(x:int=1,*,y): return x if y else {1:2}") == (
+        "def f(x:int =1, *, y):\n    return x if y else {1: 2}"
+    )
+    assert _printed("@f(1)\nasync def g()->x:\n  async with a as b: pass") == (
+        "@f(1)\nasync def g() -> x:\n    async with a as b:\n        pass"
+    )
+    assert _printed("") == ""
+
+
+def test_trees() -> None:
+    assert _bare("x + 1") == BinaryOp(Plus(()), _var("x"), Int(1, "1", ()), ())
+    assert _bare("await f(1)") == Await(
+        Call(_var("f"), [ArgExpr(Int(1, "1", ()), ())], ()), ()
+    )
+    assert _bare("x[1:, 2]") == SlicedExpr(
+        _var("x"),
+        [
+            SliceProper(Just(Int(1, "1", ())), nothing, nothing, ()),
+            SliceExpr(Int(2, "2", ()), ()),
+        ],
+        (),
+    )
+    assert _bare("x[::]") == SlicedExpr(
+        _var("x"), [SliceProper(nothing, nothing, Just(nothing), ())], ()
+    )
+    assert _bare("x[1, 2]") == Subscript(
+        _var("x"), Tuple([Int(1, "1", ()), Int(2, "2", ())], ()), ()
+    )
+    assert _bare("x not in y") == BinaryOp(NotIn(()), _var("x"), _var("y"), ())
+    assert show(_bare("x")) == (
+        'Var {var_ident = Ident {ident_string = "x", ident_annot = ()}, expr_annot = ()}'
+    )
+    assert _bare("x") `compare` _bare("y") == LT()
+    assert _bare("x") `compare` _bare("a") == GT()
+    assert annot(_bare("x") |> fmap$(const(7))) == 7
+
+
+def test_making_a_program() -> None:
+    square = Fun(
+        Ident("square", ()),
+        [Param(Ident("x", ()), nothing, nothing, ())],
+        nothing,
+        [Return(Just(BinaryOp(Multiply(()), _var("x"), _var("x"), ())), ())],
+        (),
+    )
+    scope: T.Any = {}
+    exec(prettyText(Module([square])), scope)  # NOQA (a program that was just made)
+    assert scope["square"](7) == 49
+
+
+def test_spans() -> None:
+    e, comments = T.cast(T.Any, v3.parseExpr("f(x,\n  y.z) # hello", "a.py").x)
+    assert annot(e) == SpanMultiLine("a.py", 1, 1, 2, 6)
+    assert annot(e.call_fun) == SpanPoint("a.py", 1, 1)
+    assert annot(e.call_args[1]) == SpanCoLinear("a.py", 2, 3, 5)
+    assert comments == [CommentToken(SpanCoLinear("a.py", 2, 8, 14), "# hello")]
+    assert prettyText(annot(e)) == "a.py: (1,1)-(2,6)"
+    assert prettyText(annot(e.call_fun)) == "a.py: (1,1)"
+    program = T.cast(
+        T.Any, v3.parseModule("x: int = 5\nif a:\n\tb\nelif c: d\n", "a.py").x[0]
+    )
+    assert [annot(s) for s in program.module_stmts] == [
+        SpanCoLinear("a.py", 1, 1, 10), SpanMultiLine("a.py", 2, 1, 4, 9),
+    ]
+    assert annot(program.module_stmts[1].cond_guards[0][1][0]) == SpanPoint("a.py", 3, 9)
+    assert getSpan(program) == SpanMultiLine("a.py", 1, 1, 4, 9)
+
+
+@pytest.mark.parametrize("source, problem", [
+    ("x = = 1", "test: (1,5) unexpected token: ="),
+    ("f(x", "test: (1,4) unexpected token: end of line"),
+    ("if x:\ny", "test: (1,6) unexpected token: end of line"),
+    ("x\n  y", "test: (2,3) unexpected token: indentation"),
+    ("if x:\n    y\n  z", "test: (3,3) indentation error"),
+    ("x ? y", "test: (1,3) unexpected character: ?"),
+    ("x = 'abc", "test: (1,5) unexpected character: '"),
+    ("(x]", "test: (1,3) Lexical error ! unmatched closing paren"),
+    ("x)", "test: (1,2) Lexical error ! unmatched closing paren"),
+    (
+        "f(x=1, y)",
+        "test: (1,8) a positional argument must not follow a keyword argument",
+    ),
+    (
+        "f(**x, y)",
+        "test: (1,8) an **argument must not be followed by any other arguments",
+    ),
+    (
+        "f(**x, *y)",
+        "test: (1,8)-(1,9) an **argument must not be followed by any other arguments",
+    ),
+    (
+        "def f(*x, *y): z",
+        "test: (1,11)-(1,12) there must not be two *parameters in a parameter list",
+    ),
+    (
+        "def f(**x, y): z",
+        "test: (1,12) a **parameter must not be followed by any other parameters",
+    ),
+    (
+        "def f(/, x): z",
+        "test: (1,7) a / must not be first, or follow another / or a *parameter",
+    ),
+    (
+        "def f(x, /, y, /): z",
+        "test: (1,16) a / must not be first, or follow another / or a *parameter",
+    ),
+    # The first problem is the one that's found, whichever kind it is:
+    ("x = = ?", "test: (1,5) unexpected token: ="),
+    ("print x", "test: (1,7) unexpected token: identifier: x"),
+])
+def test_problems(source: str, problem: str) -> None:
+    assert _problem(source) == problem
+
+
+def test_statements_and_expressions() -> None:
+    assert [*map(prettyText, v3.parseStmt("x; y = 1\n", "test").x[0])] == ["x", "y = 1"]
+    assert v3.parseStmt("\n", "test") == Right(([], []))
+    assert v3.parseStmt("x\ny\n", "test") `isinstance` Left
+    assert v3.parseExpr("x = 1", "test") `isinstance` Left
+    assert v3.parseExpr("", "test").x == UnexpectedToken(EOFToken(SpanEmpty()))
+
+
+# Python 2:
+
+
+@pytest.mark.parametrize("source, printed", [
+    ("print", "print"),
+    ("print x, y", "print x, y"),
+    ("print x,", "print x,"),
+    ("print >>f, x", "print >> f, x"),
+    ("print (x)", "print (x)"),
+    ("exec x", "exec x"),
+    ("exec x in y", "exec x in y"),
+    ("exec x in y, z", "exec x in y, z"),
+    ("raise A, 'b', c", "raise A, 'b', c"),
+    ("raise A, 'b'", "raise A, 'b'"),
+    ("raise A", "raise A"),
+    ("try: x\nexcept A, e: y", "try:\n    x\nexcept A as e:\n    y"),
+    (
+        "def f(x, (y, (z,)), w=1, *a, **k): pass",
+        "def f(x, (y, (z,)), w=1, *a, **k):\n    pass",
+    ),
+    ("`x, y` <> 0777L", "`x, y` <> 0777L"),
+    ("[x for x in 1, 2 if x]", "[x for x in 1, 2 if x]"),
+    ("x[..., 1:2]", "x[..., 1:2]"),
+    ("None = nonlocal", "None = nonlocal"),
+    ("class A(B, C): pass", "class A(B, C):\n    pass"),
+    ("x = ur'a' U'b'", "x = ur'a' U'b'"),
+    ("from .. import x", "from .. import x"),
+    ("{x: y for x in z if lambda: w}", "{x: y for x in z if lambda: w}"),
+])
+def test_python_2(source: str, printed: str) -> None:
+    assert _printed(source, v2) == printed
+    assert _printed(printed, v2) == printed
+
+
+def test_python_2_numbers() -> None:
+    assert _bare("017", v2) == Int(15, "017", ())
+    assert _bare("017L", v2) == LongInt(15, "017L", ())
+    assert _bare("0xFFl", v2) == LongInt(255, "0xFFl", ())
+    assert _bare("0", v2) == Int(0, "0", ())
+    assert _bare("0b11", v2) == Int(3, "0b11", ())
+
+
+@pytest.mark.parametrize("source, problem", [
+    (
+        "f(*x, *y)",
+        "test: (1,7)-(1,8) there must not be two *arguments in an argument list",
+    ),
+    ("f(*x, y)", "test: (1,7) a positional argument must not follow a *argument"),
+    (
+        "f(**x, y=1)",
+        "test: (1,8)-(1,10) an **argument must not be followed by any other arguments",
+    ),
+    ("x = *y", "test: (1,5) unexpected token: *"),
+    ("def f() -> x: y", "test: (1,9)-(1,10) unexpected token: ->"),
+])
+def test_python_2_problems(source: str, problem: str) -> None:
+    assert _problem(source, v2) == problem
+
+
+# Tokens:
+
+
+def test_tokens() -> None:
+    tokens: T.Any = v3.lex("if x:\n  y = 'a' # b\n", "t").x
+    assert [*map(debugTokenString, tokens)] == [
+        "IfToken t: (1,1)-(1,2)",
+        "IdentifierToken t: (1,4) x",
+        "ColonToken t: (1,5)",
+        "IndentToken t: (2,3)",
+        "IdentifierToken t: (2,3) y",
+        "AssignToken t: (2,5)",
+        "StringToken t: (2,7)-(2,9) 'a'",
+        "CommentToken t: (2,11)-(2,13) # b",
+        "NewlineToken t: (2,14)",
+        "DedentToken",
+    ]
+    assert [*map(tokenString, tokens)] == [
+        "if",
+        "x",
+        ":",
+        "",
+        "y",
+        "=",
+        "'a'",
+        "# b",
+        "",
+        "",
+    ]
+    assert [*map(classifyToken, tokens)] == [
+        Keyword(),
+        Identifier(),
+        Punctuation(),
+        Layout(),
+        Identifier(),
+        Assignment(),
+        String(),
+        Comment(), Layout(), Layout(),
+    ]
+    assert hasLiteral(tokens[1]) and not hasLiteral(tokens[0])
+    assert (
+        prettyText(StringToken(SpanEmpty(), "'abcdefghijkl'"))
+        == "string: 'abcdefghi ..."
+    )
+
+
+def test_one_token() -> None:
+    assert T.cast(T.Any, v3.lexOneToken("  \n# a\nx", "t")).x[1] == "\nx"
+    assert v3.lexOneToken("x  y", "t").x == (
+        IdentifierToken(SpanPoint("t", 1, 1), "x"),
+        "  y",
+    )
+    assert v3.lexOneToken("  x", "t").x == (IndentToken(SpanPoint("t", 1, 3)), "x")
+    assert v3.lexOneToken("", "t").x == (EOFToken(SpanEmpty()), "")
+    assert v3.lexOneToken("?x", "t") == Left(UnexpectedChar("?", Sloc("t", 1, 1)))
+
+
+def test_locations() -> None:
+    start = initialSrcLocation("t")
+    assert incTab(incColumn(2, start)) == Sloc("t", 1, 9)
+    assert incTab(Sloc("t", 1, 9)) == Sloc("t", 1, 17)
+    assert decColumn(5, start) == start
+    assert decColumn(2, Sloc("t", 1, 3)) == start
+    assert incLine(2, Sloc("t", 1, 3)) == Sloc("t", 3, 1)
+    assert mkSrcSpan(start, Sloc("t", 2, 1)) == SpanMultiLine("t", 1, 1, 2, 1)
+    assert mkSrcSpan(start, NoLocation()) == SpanEmpty()
+    assert spanStartPoint(SpanCoLinear("t", 1, 2, 3)) == SpanPoint("t", 1, 2)
+    assert combineSrcSpans(SpanEmpty(), SpanPoint("t", 1, 2)) == SpanPoint("t", 1, 2)
+    assert spanning(SpanPoint("t", 1, 2), [SpanPoint("t", 1, 4), SpanPoint("t", 2, 1)]) == (
+        SpanMultiLine("t", 1, 2, 2, 1)
+    )
+    assert getSpan((Just(SpanPoint("t", 1, 2)), nothing)) == SpanPoint("t", 1, 2)
+
+
+def test_escapes() -> None:
+    assert unescapeString(r"a\n\x41\101\'\"\\n\
+b\q") == "a\nAA'\"\\nb\\q"
+    assert unescapeString(r"\x4g\7") == "\x04g\x07"
+    assert unescapeRawString(r"\n") == r"\n"

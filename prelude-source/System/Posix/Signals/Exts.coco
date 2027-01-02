@@ -1,0 +1,24 @@
+"""
+System.Posix.Signals.Exts: signals that aren't in POSIX, but that many
+systems have.
+"""
+
+from prelude.System.Posix.Signals import _number
+
+#: infoEvent :: Signal
+#: -- Control-T, on BSDs and macOS, and -1 on others
+sigINFO: int = _number("SIGINFO")
+infoEvent: int = sigINFO
+
+#: windowChange :: Signal
+#: -- the terminal has a new size
+sigWINCH: int = _number("SIGWINCH")
+windowChange: int = sigWINCH
+
+
+__all__ = [
+    "infoEvent",
+    "sigINFO",
+    "sigWINCH",
+    "windowChange",
+]

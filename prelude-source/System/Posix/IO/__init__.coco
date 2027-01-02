@@ -1,0 +1,461 @@
+"""
+System.Posix.IO: files as the system has them, by number. Most programs are
+better off with System.IO's handles, which these can be made into and from.
+    from prelude.System.Posix.IO import closeFd, createPipe, fdRead, fdWrite
+"""
+
+import os as _os
+import struct as _struct
+import sys as _sys
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO, _file, _StdHandle
+from prelude.base.ioerror import _eof_error
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.System.IO import AbsoluteSeek, RelativeSeek, SeekFromEnd, SeekMode
+from prelude.System.Posix.Internal import fcntl, maybe_fd, system_call, system_call_
+
+type _Path = str | bytes
+
+#: stdInput, stdOutput, stdError :: Fd
+stdInput: int = 0
+stdOutput: int = 1
+stdError: int = 2
+
+
+# Opening:
+
+
+@deriving(Ord, Read)
+union OpenMode:
+    """
+    data OpenMode = ReadOnly | WriteOnly | ReadWrite
+    """
+    data ReadOnly()
+    data WriteOnly()
+    data ReadWrite()
+
+
+@deriving(Ord, Read)
+data OpenFileFlags(
+    append: bool = False,
+    exclusive: bool = False,
+    noctty: bool = False,
+    nonBlock: bool = False,
+    trunc: bool = False,
+    nofollow: bool = False,
+    creat: Maybe[int] = nothing,
+    cloexec: bool = False,
+    directory: bool = False,
+    sync: bool = False,
+):
+    """
+    data OpenFileFlags = OpenFileFlags { append, exclusive, noctty, nonBlock, trunc,
+        nofollow :: Bool, creat :: Maybe FileMode, cloexec, directory, sync :: Bool }
+    -- creat is the mode of the file to make if there's none
+    """
+    __record_syntax__ = True
+
+
+#: defaultFileFlags :: OpenFileFlags
+#: -- none of them: defaultFileFlags._replace(trunc=True) truncates a file
+defaultFileFlags: OpenFileFlags = OpenFileFlags()
+
+
+case def _mode_flag:
+    type(mode: OpenMode) -> int
+    case(ReadOnly()) = _os.O_RDONLY
+    case(WriteOnly()) = _os.O_WRONLY
+    case(ReadWrite()) = _os.O_RDWR
+
+
+def _flag(name: str, wanted: bool) -> int = getattr(_os, name) if wanted else 0
+
+
+def _open(
+    dirfd: Maybe[int],
+    path: _Path,
+    mode: OpenMode,
+    flags: OpenFileFlags,
+) -> int = (
+    ident(fd, side_effect=_os.set_inheritable$(?, not flags.cloexec))
+) where:
+    bits = (
+        _mode_flag(mode)
+        | _flag("O_APPEND", flags.append)
+        | _flag("O_EXCL", flags.exclusive)
+        | _flag("O_NOCTTY", flags.noctty)
+        | _flag("O_NONBLOCK", flags.nonBlock)
+        | _flag("O_TRUNC", flags.trunc)
+        | _flag("O_NOFOLLOW", flags.nofollow)
+        | _flag("O_CREAT", flags.creat `isinstance` Just)
+        | _flag("O_DIRECTORY", flags.directory)
+        | _flag("O_SYNC", flags.sync)
+    )
+    permissions = flags.creat.x if flags.creat `isinstance` Just else 0
+    fd = _os.open(path, bits, permissions, dir_fd=maybe_fd(dirfd))
+
+
+def openFdAt(
+    dirfd: Maybe[int],
+    path: _Path,
+    mode: OpenMode,
+    flags: OpenFileFlags,
+) -> IO[int] =
+    """
+    openFdAt :: Maybe Fd -> FilePath -> OpenMode -> OpenFileFlags -> IO Fd
+    -- a path that isn't absolute starts from the directory, if there's one
+    """
+    system_call("openFdAt", () => _open(dirfd, path, mode, flags))
+
+
+def openFd(path: _Path, mode: OpenMode, flags: OpenFileFlags) -> IO[int] =
+    """
+    openFd :: FilePath -> OpenMode -> OpenFileFlags -> IO Fd
+    -- programs that this one turns into have it too, unless cloexec is set
+    """
+    system_call("openFd", () => _open(nothing, path, mode, flags))
+
+
+def createFileAt(dirfd: Maybe[int], path: _Path, mode: int) -> IO[int] =
+    """
+    createFileAt :: Maybe Fd -> FilePath -> FileMode -> IO Fd
+    """
+    openFdAt(
+        dirfd, path, WriteOnly(), defaultFileFlags._replace(trunc=True, creat=Just(mode))
+    )
+
+
+def createFile(path: _Path, mode: int) -> IO[int] =
+    """
+    createFile :: FilePath -> FileMode -> IO Fd
+    -- makes an empty file, or empties the one that's there, to write to
+    """
+    createFileAt(nothing, path, mode)
+
+
+def closeFd(fd: int) -> IO[Unit] =
+    """
+    closeFd :: Fd -> IO ()
+    """
+    system_call_("closeFd", () => _os.close(fd))
+
+
+def _inheritable(fd: int) -> int = ident(fd, side_effect=_os.set_inheritable$(?, True))
+
+
+#: createPipe :: IO (Fd, Fd)
+#: -- what's written to the second can be read from the first
+createPipe: IO[(int; int)] = system_call(
+    "createPipe", () => T.cast(T.Any, tuple(map(_inheritable, _os.pipe())))
+)
+
+
+def dup(fd: int) -> IO[int] =
+    """
+    dup :: Fd -> IO Fd
+    -- another number for the same open file
+    """
+    system_call("dup", () => _inheritable(_os.dup(fd)))
+
+
+def dupTo(fd: int, new: int) -> IO[int] =
+    """
+    dupTo :: Fd -> Fd -> IO Fd
+    -- makes new the same as fd, closing what it was
+    """
+    system_call("dupTo", () => _os.dup2(fd, new))
+
+
+# Handles:
+
+
+def _to_fd(handle: T.Any) -> int:
+    file = _file(handle, "handleToFd")
+    if file `hasattr` "flush":
+        file.flush()
+    if handle `isinstance` _StdHandle:
+        return file.fileno()
+    fd = _inheritable(_os.dup(file.fileno()))
+    file.close()
+    return fd
+
+
+def handleToFd(handle: T.Any) -> IO[int] =
+    """
+    handleToFd :: Handle -> IO Fd
+    -- flushes and closes the handle, except for stdin, stdout, and stderr,
+    --  which Python needs
+    """
+    system_call("handleToFd", () => _to_fd(handle))
+
+
+case def _handle_mode:
+    """How Python opens a file whose flags (of F_GETFL) say how it can be used."""
+    type(flags: int) -> str
+    case(flags if flags & 3 == _os.O_RDONLY) = "r"
+    case(flags if flags & _os.O_APPEND) = "a"
+    case(flags if flags & 3 == _os.O_WRONLY) = "w"
+    case(_) = "r+"
+
+
+def _to_handle(fd: int) -> T.Any:
+    mode = _handle_mode(fcntl.fcntl(fd, fcntl.F_GETFL))
+    try:
+        return _os.fdopen(fd, mode)
+    except OSError:  # (it can't be both read and written as text if it can't seek)
+        return _os.fdopen(fd, mode + "b", buffering=0)
+
+
+def fdToHandle(fd: int) -> IO[T.Any] =
+    """
+    fdToHandle :: Fd -> IO Handle
+    -- the handle closes it
+    """
+    system_call("fdToHandle", () => _to_handle(fd))
+
+
+# Reading and writing:
+
+
+def _read(fd: int, size: int) -> bytes:
+    """What can be read at once, which is nothing only if size is 0."""
+    if size == 0:
+        return b""
+    found = _os.read(fd, size)
+    if not found:
+        raise _eof_error("fdRead", None)
+    return found
+
+
+def fdRead(fd: int, size: int) -> IO[(str; int)] =
+    """
+    fdRead :: Fd -> ByteCount -> IO (String, ByteCount)
+    -- some of what there is, up to size bytes, as text in UTF-8, and how many
+    --  bytes it was; raises an IOError that isEOFError at the end. There's one
+    --  for bytes in System.Posix.IO.ByteString
+    """
+    system_call("fdRead", () => _read(fd, size)).__fmap__(
+        found => (found.decode("utf-8", "surrogateescape"), len(found))
+    )
+
+
+def fdWrite(fd: int, text: str) -> IO[int] =
+    """
+    fdWrite :: Fd -> String -> IO ByteCount
+    -- writes some of the text, in UTF-8, and returns how many bytes it was
+    """
+    system_call("fdWrite", () => _os.write(fd, text.encode("utf-8", "surrogateescape")))
+
+
+case def _whence:
+    type(mode: SeekMode) -> int
+    case(AbsoluteSeek()) = _os.SEEK_SET
+    case(RelativeSeek()) = _os.SEEK_CUR
+    case(SeekFromEnd()) = _os.SEEK_END
+
+
+def fdSeek(fd: int, mode: SeekMode, offset: int) -> IO[int] =
+    """
+    fdSeek :: Fd -> SeekMode -> FileOffset -> IO FileOffset
+    -- returns the new position
+    """
+    system_call("fdSeek", () => _os.lseek(fd, offset, _whence(mode)))
+
+
+# Options:
+
+
+@deriving(Ord, Read)
+union FdOption:
+    """
+    data FdOption = AppendOnWrite | CloseOnExec | NonBlockingRead | SynchronousWrites
+    """
+    data AppendOnWrite()
+    data CloseOnExec()
+    data NonBlockingRead()
+    data SynchronousWrites()
+
+
+case def _option:
+    """An option's commands to get and set the flags that it's one of, and its own."""
+    type(option: FdOption) -> (int; int; int)
+    case(CloseOnExec()) = (fcntl.F_GETFD, fcntl.F_SETFD, fcntl.FD_CLOEXEC)
+    case(AppendOnWrite()) = (fcntl.F_GETFL, fcntl.F_SETFL, _os.O_APPEND)
+    case(NonBlockingRead()) = (fcntl.F_GETFL, fcntl.F_SETFL, _os.O_NONBLOCK)
+    case(SynchronousWrites()) = (fcntl.F_GETFL, fcntl.F_SETFL, _os.O_SYNC)
+
+
+def _query(fd: int, option: FdOption) -> bool = (
+    fcntl.fcntl(fd, getting) & flag == flag
+) where:
+    getting, _, flag = _option(option)
+
+
+def _set_option(fd: int, option: FdOption, on: bool) -> None = (
+    fcntl.fcntl(fd, setting, before | flag if on else before & ~flag)
+) where:
+    getting, setting, flag = _option(option)
+    before = fcntl.fcntl(fd, getting)
+
+
+def queryFdOption(fd: int, option: FdOption) -> IO[bool] =
+    """
+    queryFdOption :: Fd -> FdOption -> IO Bool
+    """
+    system_call("queryFdOption", () => _query(fd, option))
+
+
+def setFdOption(fd: int, option: FdOption, on: bool) -> IO[Unit] =
+    """
+    setFdOption :: Fd -> FdOption -> Bool -> IO ()
+    """
+    system_call_("setFdOption", () => _set_option(fd, option, on))
+
+
+# Locks:
+
+
+@deriving(Ord, Read)
+union LockRequest:
+    """
+    data LockRequest = ReadLock | WriteLock | Unlock
+    """
+    data ReadLock()
+    data WriteLock()
+    data Unlock()
+
+
+#: type FileLock = (LockRequest, SeekMode, FileOffset, FileOffset)
+#: -- where a lock starts, and how long it is, where 0 is up to the end
+type FileLock = (LockRequest; SeekMode; int; int)
+
+
+case def _lock_type:
+    type(request: LockRequest) -> int
+    case(ReadLock()) = fcntl.F_RDLCK
+    case(WriteLock()) = fcntl.F_WRLCK
+    case(Unlock()) = fcntl.F_UNLCK
+
+
+case def _lock_operation:
+    """What lockf calls a lock."""
+    type(request: LockRequest) -> int
+    case(ReadLock()) = fcntl.LOCK_SH
+    case(WriteLock()) = fcntl.LOCK_EX
+    case(Unlock()) = fcntl.LOCK_UN
+
+
+def _lock(fd: int, lock: (LockRequest; SeekMode; int; int), flags: int) -> T.Any = (
+    fcntl.lockf(
+        fd,
+        operation if request == Unlock() else operation | flags,
+        size,
+        start,
+        _whence(mode),
+    )
+) where:
+    request, mode, start, size = lock
+    operation = _lock_operation(request)
+
+
+def _who_locks(
+    fd: int,
+    lock: (LockRequest; SeekMode; int; int),
+) -> Maybe[(int; (LockRequest; SeekMode; int; int))] = (
+    nothing if kind == fcntl.F_UNLCK else T.cast(T.Any, Just)((
+        pid,
+        (
+            ReadLock() if kind == fcntl.F_RDLCK else WriteLock(),
+            (AbsoluteSeek(), RelativeSeek(), SeekFromEnd())[whence],
+            found_start,
+            found_size,
+        ),
+    ))
+) where:
+    request, mode, start, size = lock
+    linux = _sys.platform.startswith("linux")
+    # (struct flock, whose fields are in another order on BSDs)
+    layout = _struct.Struct("hhqqi4x" if linux else "qqihh")
+    wanted = (_lock_type(request), _whence(mode))
+    found = layout.unpack(
+        fcntl.fcntl(
+            fd,
+            fcntl.F_GETLK,
+            layout.pack(*wanted, start, size, 0) if linux else layout.pack(
+                start, size, 0, *wanted
+            ),
+        )
+    )
+    kind, whence, found_start, found_size, pid = (
+        found if linux else (found[3], found[4], found[0], found[1], found[2])
+    )
+
+
+def getLock(
+    fd: int,
+    lock: (LockRequest; SeekMode; int; int),
+) -> IO[Maybe[(int; (LockRequest; SeekMode; int; int))]] =
+    """
+    getLock :: Fd -> FileLock -> IO (Maybe (ProcessID, FileLock))
+    -- the process, if there's one, whose lock is in the way of this one
+    """
+    system_call("getLock", () => _who_locks(fd, lock))
+
+
+def setLock(fd: int, lock: (LockRequest; SeekMode; int; int)) -> IO[Unit] =
+    """
+    setLock :: Fd -> FileLock -> IO ()
+    -- locks part of a file, which other processes can't then, or raises an
+    --  IOError if one has
+    """
+    system_call_("setLock", () => _lock(fd, lock, fcntl.LOCK_NB))
+
+
+def waitToSetLock(fd: int, lock: (LockRequest; SeekMode; int; int)) -> IO[Unit] =
+    """
+    waitToSetLock :: Fd -> FileLock -> IO ()
+    """
+    system_call_("waitToSetLock", () => _lock(fd, lock, 0))
+
+
+__all__ = [
+    "AppendOnWrite",
+    "closeFd",
+    "CloseOnExec",
+    "createFile",
+    "createFileAt",
+    "createPipe",
+    "defaultFileFlags",
+    "dup",
+    "dupTo",
+    "FdOption",
+    "fdRead",
+    "fdSeek",
+    "fdToHandle",
+    "fdWrite",
+    "FileLock",
+    "getLock",
+    "handleToFd",
+    "LockRequest",
+    "NonBlockingRead",
+    "openFd",
+    "openFdAt",
+    "OpenFileFlags",
+    "OpenMode",
+    "queryFdOption",
+    "ReadLock",
+    "ReadOnly",
+    "ReadWrite",
+    "setFdOption",
+    "setLock",
+    "stdError",
+    "stdInput",
+    "stdOutput",
+    "SynchronousWrites",
+    "Unlock",
+    "waitToSetLock",
+    "WriteLock",
+    "WriteOnly",
+]

@@ -1,0 +1,347 @@
+"""
+Python as JavaScript, for a web page: simple functions are parsed by Language.Python,
+made into other trees, and printed by Language.JavaScript, as short as they can be.
+
+    python -m prelude.examples.transpile functions.py > functions.js
+
+What's different in JavaScript goes by what's there: 7 // 2 is Math.floor(7 / 2), a and
+b in a = b = [] are the same list, and a < b < c is a < b && b < c. But numbers are always
+JavaScript's, so that there's no difference between 1 and 1.0, an empty list is as true
+as any other, and a list has no item -1. What can't be translated ends the program, with
+where it is.
+"""
+
+import ast
+import json
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Language.JavaScript.Parser import *  # NOQA (all kinds of trees)
+from prelude.Language.JavaScript.Process.Minify import minifyJS
+import prelude.Language.Python.Common.AST as Py
+from prelude.Language.Python.Common.Pretty import prettyText
+from prelude.Language.Python.Common.SrcLocation import SrcSpan
+from prelude.Language.Python.Version3 import parseModule as parsePython
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+
+
+type PyExpr = Py.Expr[SrcSpan]
+type PyStatement = Py.Statement[SrcSpan]
+
+
+# No annotation says where anything is, or how much space there is: the minifier puts
+# spaces where they have to be.
+
+NONE = JSNoAnnot()
+SEMI = JSSemi(NONE)
+
+
+def name(text: str) -> JSExpression = JSIdentifier(NONE, text)
+
+
+def commas[A](xs: A[]) -> JSCommaList[A] = (
+    reduce((done, x) => JSLCons(done, NONE, x), xs[1:], JSLOne(xs[0]))
+    if xs
+    else JSLNil()
+)
+
+
+def dotted(*names: str) -> JSExpression =
+    reduce((e, n) => JSMemberDot(e, NONE, name(n)), names[1:], name(names[0]))
+
+
+def called(func: JSExpression, *args: JSExpression) -> JSExpression =
+    JSMemberExpression(func, NONE, commas(args), NONE)
+
+
+def function(params: str[], body: JSExpression) -> JSExpression = JSArrowExpression(
+    JSParenthesizedArrowParameterList(NONE, commas([*map(name, params)]), NONE),
+    NONE,
+    JSExpressionStatement(body, JSSemiAuto()),
+)
+
+
+def block(stmts: JSStatement[]) -> JSStatement = JSStatementBlock(
+    NONE, stmts, NONE, JSSemiAuto()
+)
+
+
+def untranslated(node: T.Any) -> T.Any =
+    error(f"{prettyText(Py.annot(node))}: can't translate {prettyText(node)}")
+
+
+# Expressions:
+
+
+OPERATORS: T.Mapping[T.Any, AnyJSAnnot -> JSBinOp] = {
+    Py.And: JSBinOpAnd, Py.Or: JSBinOpOr, Py.Plus: JSBinOpPlus, Py.Minus: JSBinOpMinus,
+    Py.Multiply: JSBinOpTimes, Py.Divide: JSBinOpDivide, Py.Modulo: JSBinOpMod,
+    Py.LessThan: JSBinOpLt, Py.GreaterThan: JSBinOpGt, Py.LessThanEquals: JSBinOpLe,
+    Py.GreaterThanEquals: JSBinOpGe,
+    Py.Equality: JSBinOpStrictEq,
+    Py.Is: JSBinOpStrictEq,
+    Py.NotEquals: JSBinOpStrictNeq, Py.IsNot: JSBinOpStrictNeq,
+}
+
+COMPARISONS = (
+    Py.LessThan, Py.GreaterThan, Py.LessThanEquals, Py.GreaterThanEquals, Py.Equality,
+    Py.NotEquals, Py.Is, Py.IsNot,
+)
+
+FUNCTIONS: T.Mapping[str, JSExpression] = {
+    "print": dotted("console", "log"), "str": name("String"), "float": name("Number"),
+    "int": dotted("Math", "trunc"),
+    **{f: dotted("Math", f) for f in ("abs", "min", "max", "round")},
+}
+
+METHODS = {
+    "append": "push", "upper": "toUpperCase", "lower": "toLowerCase", "strip": "trim",
+    "startswith": "startsWith", "endswith": "endsWith", "index": "indexOf",
+}
+
+
+case def expression:
+    type(e: PyExpr) -> JSExpression
+    case(Py.Var(var, _)) = name(var.ident_string)
+    case(Py.Int(n, _, _)) = JSDecimal(NONE, str(n))
+    case(Py.Float(x, _, _)) = JSDecimal(NONE, repr(x))
+    case(Py.Bool(x, _)) = JSLiteral(NONE, "true" if x else "false")
+    case(Py.None_(_)) = JSLiteral(NONE, "null")
+    case(Py.Strings(pieces, _)) = JSStringLiteral(
+        NONE, json.dumps("".join(ast.literal_eval(p) for p in pieces))
+    )
+    case(Py.Paren(e, _)) = JSExpressionParen(NONE, expression(e), NONE)
+    case(Py.List(items, _) or Py.Tuple(items, _)) = JSArrayLiteral(NONE, [
+        part
+        for i, x in enumerate(items)
+        for part in [*([JSArrayComma(NONE)] if i else []), JSArrayElement(expression(x))]
+    ], NONE)
+    case(Py.Subscript(e, at, _)) = JSMemberSquare(
+        expression(e), NONE, expression(at), NONE
+    )
+    case(Py.Dot(e, attribute, _)) = JSMemberDot(
+        expression(e),
+        NONE,
+        name(METHODS.get(attribute.ident_string, attribute.ident_string)),
+    )
+    case(Py.CondExpr(yes, cond, no, _)) =
+        JSExpressionTernary(
+            expression(cond), NONE, expression(yes), NONE, expression(no)
+        )
+    case(Py.Lambda(params, body, _)) = function(
+        [*map(parameter, params)], expression(body)
+    )
+    case(Py.Call(Py.Var(f, _), [Py.ArgExpr(x, _)], _) if f.ident_string == "len") =
+        JSMemberDot(expression(x), NONE, name("length"))
+    case(Py.Call(Py.Var(f, _), args, _) if f.ident_string in FUNCTIONS) =
+        called(FUNCTIONS[f.ident_string], *map(argument, args))
+    case(Py.Call(f, args, _)) = called(expression(f), *map(argument, args))
+    case(Py.ListComp(Py.Comprehension(Py.ComprehensionExpr(x), loop, _), _)) = (
+        comprehension(x, loop)
+    )
+    case(Py.UnaryOp(Py.Not(_), x, _)) =
+        JSUnaryExpression(
+            JSUnaryOpNot(NONE), JSExpressionParen(NONE, expression(x), NONE)
+        )
+    case(Py.UnaryOp(Py.Minus(_), x, _)) = JSUnaryExpression(
+        JSUnaryOpMinus(NONE), expression(x)
+    )
+    case(Py.BinaryOp(Py.FloorDivide(_), x, y, _)) = called(
+        dotted("Math", "floor"),
+        JSExpressionBinary(expression(x), JSBinOpDivide(NONE), expression(y)),
+    )
+    case(Py.BinaryOp(Py.Exponent(_), x, y, _)) =
+        called(dotted("Math", "pow"), expression(x), expression(y))
+    case(Py.BinaryOp(op, Py.BinaryOp(before, _, y, _) as x, z, _) if (
+        type(op) in COMPARISONS and type(before) in COMPARISONS
+    )) = JSExpressionBinary(
+        expression(x),
+        JSBinOpAnd(NONE),
+        JSExpressionBinary(expression(y), operator(op), expression(z)),
+    )
+    case(Py.BinaryOp(op, x, y, _) if type(op) in OPERATORS) =
+        JSExpressionBinary(expression(x), operator(op), expression(y))
+    case(e) = untranslated(e)
+
+
+def operator(op: Py.Op[SrcSpan]) -> JSBinOp = OPERATORS[type(op)](NONE)
+
+
+case def argument:
+    type(arg: Py.Argument[SrcSpan]) -> JSExpression
+    case(Py.ArgExpr(e, _)) = expression(e)
+    case(Py.ArgVarArgsPos(e, _)) = JSSpreadExpression(NONE, expression(e))
+    case(arg) = untranslated(arg)
+
+
+case def parameter:
+    type(param: Py.Parameter[SrcSpan]) -> str
+    case(Py.Param(var, _, Nothing(), _)) = var.ident_string
+    case(param) = untranslated(param)
+
+
+case def comprehension:
+    """[x for y in ys if cond] is ys.filter((y) => cond).map((y) => x)"""
+    type(x: PyExpr, loop: Py.CompFor[SrcSpan]) -> JSExpression
+    case(x, Py.CompFor(False, [Py.Var(y, _)], ys, conds, _)) = applied(
+        "map",
+        x,
+        reduce(
+            (xs, cond) => applied("filter", cond, xs), conditions(conds), expression(ys)
+        ),
+    ) where:
+        def applied(method, body, xs) = called(
+            JSMemberDot(xs, NONE, name(method)),
+            function([y.ident_string], expression(body)),
+        )
+    case(_, loop) = untranslated(loop)
+
+
+case def conditions:
+    type(more: Maybe[Py.CompIter[SrcSpan]]) -> T.List[PyExpr]
+    case(Nothing()) = []
+    case(Just(Py.IterIf(Py.CompIf(cond, more, _), _))) = [cond, *conditions(more)]
+    case(Just(another)) = untranslated(another)
+
+
+# Statements:
+
+
+ASSIGNMENTS: T.Mapping[T.Any, AnyJSAnnot -> JSAssignOp] = {
+    Py.PlusAssign: JSPlusAssign,
+    Py.MinusAssign: JSMinusAssign,
+    Py.MultAssign: JSTimesAssign,
+    Py.DivAssign: JSDivideAssign, Py.ModAssign: JSModAssign,
+}
+
+
+case def statement:
+    type(stmt: PyStatement) -> JSStatement
+    case(Py.Fun(f, params, _, body, _)) = JSFunction(
+        NONE, JSIdentName(NONE, f.ident_string), NONE, commas([*map(name, names)]), NONE,
+        JSBlock(NONE, declaring(body, names), NONE), JSSemiAuto(),
+    ) where:
+        names = [*map(parameter, params)]
+    case(Py.Return(value, _)) = JSReturn(NONE, value.__fmap__(expression), SEMI)
+    case(Py.Conditional(guards, otherwise, _)) = conditional(guards, otherwise)
+    case(Py.While(cond, body, [], _)) =
+        JSWhile(NONE, NONE, expression(cond), NONE, block([*map(statement, body)]))
+    case(Py.For([Py.Var(x, _)], Py.Call(Py.Var(f, _), args, _), body, [], _) if (
+        f.ident_string == "range"
+    )) = counting(x.ident_string, [*map(argument, args)], block([*map(statement, body)]))
+    case(Py.For([x], xs, body, [], _)) = JSForOf(
+        NONE, NONE, expression(x), JSBinOpOf(NONE), expression(xs), NONE,
+        block([*map(statement, body)]),
+    )
+    case(Py.Assign(targets, value, _)) = JSExpressionStatement(reduce(
+        (done, target) => JSAssignExpression(expression(target), JSAssign(NONE), done),
+        targets[::-1],
+        expression(value),
+    ), SEMI)
+    case(
+        Py.AugmentedAssign(target, op, value, _),
+        if type(op) in ASSIGNMENTS
+    ) = JSAssignStatement(
+        expression(target), ASSIGNMENTS[type(op)](NONE), expression(value), SEMI
+    )
+    case(Py.StmtExpr(Py.Strings(_, _), _) or Py.Pass(_)) = JSEmptyStatement(NONE)
+    case(Py.StmtExpr(e, _)) = JSExpressionStatement(expression(e), SEMI)
+    case(Py.Break(_)) = JSBreak(NONE, JSIdentNone(), SEMI)
+    case(Py.Continue(_)) = JSContinue(NONE, JSIdentNone(), SEMI)
+    case(stmt) = untranslated(stmt)
+
+
+case def conditional:
+    type(guards: (PyExpr; PyStatement[])[], otherwise: PyStatement[]) -> JSStatement
+    case([(cond, body)], []) =
+        JSIf(NONE, NONE, expression(cond), NONE, block([*map(statement, body)]))
+    case([(cond, body)] + rest, otherwise) = JSIfElse(
+        NONE, NONE, expression(cond), NONE, block([*map(statement, body)]), NONE,
+        conditional(rest, otherwise) if rest else block([*map(statement, otherwise)]),
+    )
+    case([], otherwise) = block([*map(statement, otherwise)])
+
+
+case def counting:
+    """A loop over range(stop), range(start, stop), or range(start, stop, step)."""
+    type(x: str, args: JSExpression[], body: JSStatement) -> JSStatement
+    case(x, [stop], body) = counting(x, [JSDecimal(NONE, "0"), stop], body)
+    case(x, [start, stop] + step, body) = JSFor(
+        NONE, NONE, JSLOne(JSAssignExpression(name(x), JSAssign(NONE), start)), NONE,
+        JSLOne(
+            JSExpressionBinary(name(x), (JSBinOpGt if down else JSBinOpLt)(NONE), stop)
+        ),
+        NONE,
+        JSLOne(JSAssignExpression(name(x), JSPlusAssign(NONE), by)), NONE, body,
+    ) where:
+        by = step[0] if step else JSDecimal(NONE, "1")
+        down = by `isinstance` JSUnaryExpression
+    case(x, _, _) = error(f"can't translate range() for {x}")
+
+
+# Variables belong to the function that they're assigned in, and are declared there:
+
+
+case def assigned:
+    """The variables that are assigned by a statement."""
+    type(stmt: PyStatement) -> T.List[str]
+    case(Py.Assign(targets, _, _)) = [n for target in targets for n in variables(target)]
+    case(Py.AugmentedAssign(target, _, _, _)) = variables(target)
+    case(Py.Conditional(guards, otherwise, _)) =
+        [
+            n
+            for body in [*map(.[1], guards), otherwise]
+            for s in body
+            for n in assigned(s)
+        ]
+    case(Py.While(_, body, _, _)) = [n for s in body for n in assigned(s)]
+    case(Py.For(targets, _, body, _, _)) = [
+        *(n for target in targets for n in variables(target)),
+        *(n for s in body for n in assigned(s)),
+    ]
+    case(_) = []
+
+
+case def variables:
+    type(target: PyExpr) -> T.List[str]
+    case(Py.Var(var, _)) = [var.ident_string]
+    case(Py.Tuple(items, _) or Py.List(items, _)) = [
+        n for x in items for n in variables(x)
+    ]
+    case(Py.Paren(e, _)) = variables(e)
+    case(_) = []
+
+
+def declaring(stmts: PyStatement[], known: str[] = ()) -> T.List[JSStatement] =
+    """Statements, after declarations of their variables."""
+    [
+        *([JSVariable(NONE, commas(
+            [JSVarInitExpression(name(n), JSVarInitNone()) for n in names]
+        ), SEMI)] if names else []),
+        *map(statement, stmts),
+    ] where:
+        names = [*dict.fromkeys(n for s in stmts for n in assigned(s) if n not in known)]
+
+
+def translated(source: str, path: str = "-") -> str:
+    """A Python module in JavaScript, or an error."""
+    match parsePython(source, path):
+        case Right((module, _)):
+            program = JSAstProgram(declaring(module.module_stmts), NONE)
+            return renderToString(minifyJS(program))
+        case Left(problem):
+            return error(prettyText(problem))
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case [path]:
+            return putStrLn(translated(await readFile(path), path))
+        case _:
+            return die("usage: transpile FILE.py")
+
+
+if __name__ == "__main__":
+    unIO(main())

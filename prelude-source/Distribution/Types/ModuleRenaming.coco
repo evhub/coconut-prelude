@@ -1,0 +1,145 @@
+"""
+Distribution.Types.ModuleRenaming: which modules of a package to use, and as
+what.
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import CabalSpecV3_0, CabalSpecVersion
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    lexemeParsec,
+    parsec,
+)
+from prelude.Distribution.Pretty import commaSpaceSep, pretty
+from prelude.Text.Parsec import (
+    between,
+    char,
+    choice,
+    option,
+    optional,
+    sepBy,
+    skipMany1,
+    space,
+    spaces,
+    string,
+    unexpected,
+)
+from prelude.Text.PrettyPrint import Doc, operator <+>, empty, parens, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <*
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Ord, Read)
+union AnyModuleRenaming:
+    """
+    data ModuleRenaming = ModuleRenaming [(ModuleName, ModuleName)] | DefaultRenaming
+        | HidingRenaming [ModuleName]
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ModuleRenaming(renamed: (ModuleName; ModuleName)[])
+    data DefaultRenaming
+    data HidingRenaming(hidden: ModuleName[])
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(DefaultRenaming()) = empty
+            case(HidingRenaming(hidden)) = (
+                text("hiding") <+> parens(commaSpaceSep(hidden))
+            )
+            case(ModuleRenaming(renamed)) = parens(
+                commaSpaceSep(starmap(_entry, renamed))
+            )
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[AnyModuleRenaming] = (
+            askCabalSpecVersion `bind` _parser
+        )
+
+
+def _entry(original: ModuleName, new: ModuleName) -> Doc = (
+    pretty(original)
+    if original == new
+    else pretty(original) <+> text("as") <+> pretty(new)
+)
+
+
+_strict_space: ParsecParser[T.Any] = optional(
+    space
+    *> unexpected("space after parenthesis, use cabal-version: 3.0 or higher")
+)
+
+_comma = char(",") *> spaces
+
+_renamed: ParsecParser[(ModuleName; ModuleName)] = lexemeParsec(ModuleName) `bind` (
+    original => option(
+        (original, original),
+        (string("as") *> skipMany1(space) *> lexemeParsec(ModuleName)).__fmap__(
+            (,)$(original)
+        ),
+    )
+)
+
+
+def _parser(csv: CabalSpecVersion) -> ParsecParser[AnyModuleRenaming]:
+    lax = csv >= CabalSpecV3_0()
+    opening = char("(") *> (spaces if lax else _strict_space)
+    closing = char(")") *> spaces if lax else char(")")
+    name = (lexemeParsec if lax else parsec)(ModuleName)
+    return choice(
+        [
+            (between(opening, closing, sepBy(_renamed, _comma)) <* spaces).__fmap__(
+                ModuleRenaming
+            ),
+            (
+                string("hiding")
+                *> spaces
+                *> between(opening, closing, sepBy(name, _comma))
+            ).__fmap__(HidingRenaming),
+            pure(defaultRenaming),
+        ]
+    )
+
+
+#: defaultRenaming :: ModuleRenaming
+defaultRenaming: AnyModuleRenaming = DefaultRenaming()
+
+
+def isDefaultRenaming(renaming: AnyModuleRenaming) -> bool =
+    """
+    isDefaultRenaming :: ModuleRenaming -> Bool
+    """
+    renaming == defaultRenaming
+
+
+case def interpModuleRenaming:
+    """
+    interpModuleRenaming :: ModuleRenaming -> ModuleName -> Maybe ModuleName
+    -- what a module is called after it, if it can be used
+    """
+
+    type(renaming: AnyModuleRenaming, name: ModuleName) -> Maybe[ModuleName]
+
+    case(DefaultRenaming(), name) = Just(name)
+    case(ModuleRenaming(renamed), name) = (
+        Just(dict(renamed)[name]) if name in dict(renamed) else nothing
+    )
+    case(HidingRenaming(hidden), name) = nothing if name in hidden else Just(name)
+
+
+__all__ = [
+    "AnyModuleRenaming",
+    "defaultRenaming",
+    "DefaultRenaming",
+    "HidingRenaming",
+    "interpModuleRenaming",
+    "isDefaultRenaming",
+    "ModuleRenaming",
+]

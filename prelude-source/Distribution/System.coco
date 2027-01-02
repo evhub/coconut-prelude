@@ -1,0 +1,330 @@
+"""
+Distribution.System: operating systems and architectures, by the names that
+Cabal has for them.
+"""
+
+import platform
+import sys
+import typing as T
+
+from prelude.Data.Either import either
+from prelude.Distribution.Parsec import ParsecParser, bind, explicitEitherParsec, parsec
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Text.Parsec import _matching, char
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <*
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+
+
+union ClassificationStrictness:
+    """
+    data ClassificationStrictness = Permissive | Compat | Strict
+    -- how many other names are known: what anything might call it, what .cabal
+    --  files may, or none
+    """
+
+    data Permissive
+    data Compat
+    data Strict
+
+
+@deriving(Ord, Read)
+union OS:
+    """
+    data OS = Linux | Windows | OSX | ... | OtherOS String
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data Linux
+    data Windows
+    data OSX
+    data FreeBSD
+    data OpenBSD
+    data NetBSD
+    data DragonFly
+    data Solaris
+    data AIX
+    data HPUX
+    data IRIX
+    data HaLVM
+    data Hurd
+    data IOS
+    data Android
+    data Ghcjs
+    data Wasi
+    data Haiku
+    data OtherOS(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(OtherOS(name)) = text(name)
+            case(self) = text(show(self).lower())
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[OS] = _identifier.__fmap__(
+            classifyOS$(Compat())
+        )
+
+
+@deriving(Ord, Read)
+union Arch:
+    """
+    data Arch = I386 | X86_64 | PPC | ... | OtherArch String
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data I386
+    data X86_64
+    data PPC
+    data PPC64
+    data PPC64LE
+    data Sparc
+    data Sparc64
+    data Arm
+    data AArch64
+    data Mips
+    data SH
+    data IA64
+    data S390
+    data S390X
+    data Alpha
+    data Hppa
+    data Rs6000
+    data M68k
+    data Vax
+    data RISCV64
+    data LoongArch64
+    data JavaScript
+    data Wasm32
+    data OtherArch(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(OtherArch(name)) = text(name)
+            case(self) = text(show(self).lower())
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[Arch] = _identifier.__fmap__(
+            classifyArch$(Strict())
+        )
+
+
+@deriving(Ord, Read)
+data Platform(arch: Arch, system: OS):
+    """
+    data Platform = Platform Arch OS deriving (Eq, Ord, Show, Read)
+    -- such as x86_64-linux
+    """
+
+    def __pretty__(self) -> Doc = text(
+        f"{prettyShow(self.arch)}-{prettyShow(self.system)}"
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[Platform] =
+        (_word_from_letter <* char("-")) `bind` (
+            arch => parsec(OS).__fmap__(Platform$(classifyArch(Strict(), arch)))
+        )
+
+
+#: knownOSs :: [OS]
+knownOSs: OS[] = [
+    Linux(),
+    Windows(),
+    OSX(),
+    FreeBSD(),
+    OpenBSD(),
+    NetBSD(),
+    DragonFly(),
+    Solaris(),
+    AIX(),
+    HPUX(),
+    IRIX(),
+    HaLVM(),
+    Hurd(),
+    IOS(),
+    Android(),
+    Ghcjs(),
+    Wasi(),
+    Haiku(),
+]
+
+#: knownArches :: [Arch]
+knownArches: Arch[] = [
+    I386(),
+    X86_64(),
+    PPC(),
+    PPC64(),
+    PPC64LE(),
+    Sparc(),
+    Sparc64(),
+    Arm(),
+    AArch64(),
+    Mips(),
+    SH(),
+    IA64(),
+    S390(),
+    S390X(),
+    Alpha(),
+    Hppa(),
+    Rs6000(),
+    M68k(),
+    Vax(),
+    RISCV64(),
+    LoongArch64(),
+    JavaScript(),
+    Wasm32(),
+]
+
+# What else a system or an architecture is called, and by whom:
+_STRICT_OS = {"darwin": OSX(), "gnu": Hurd()}
+_COMPAT_OS = {
+    **_STRICT_OS,
+    "mingw32": Windows(),
+    "win32": Windows(),
+    "kfreebsdgnu": FreeBSD(),
+    "solaris2": Solaris(),
+    "linux-android": Android(),
+}
+_OS_ALIASES: T.Dict[T.Any, T.Dict[str, T.Any]] = {
+    Strict: _STRICT_OS,
+    Compat: _COMPAT_OS,
+    Permissive: {
+        **_COMPAT_OS,
+        "cygwin32": Windows(),
+        "linux-androideabi": Android(),
+        "linux-androideabihf": Android(),
+    },
+}
+_ARCH_ALIASES: T.Dict[T.Any, T.Dict[str, T.Any]] = {
+    Strict: {},
+    Compat: {},
+    Permissive: {
+        "powerpc": PPC(),
+        "powerpc64": PPC64(),
+        "powerpc64le": PPC64LE(),
+        "mipsel": Mips(),
+        "mipseb": Mips(),
+        "armeb": Arm(),
+        "armel": Arm(),
+        "arm64": AArch64(),
+    },
+}
+
+
+def classifyOS(strictness: ClassificationStrictness, name: str) -> OS =
+    """
+    classifyOS :: ClassificationStrictness -> String -> OS
+    """
+    {
+        **_OS_ALIASES[type(strictness)],
+        **{prettyShow(known): known for known in knownOSs},
+    }.get(name.lower(), OtherOS(name))
+
+
+def classifyArch(strictness: ClassificationStrictness, name: str) -> Arch =
+    """
+    classifyArch :: ClassificationStrictness -> String -> Arch
+    """
+    {
+        **_ARCH_ALIASES[type(strictness)],
+        **{prettyShow(known): known for known in knownArches},
+    }.get(name.lower(), OtherArch(name))
+
+
+_identifier: ParsecParser[str] = _matching(r"[^\W\d_][\w-]*")
+_word_from_letter: ParsecParser[str] = _matching(r"[^\W\d_]\w*")
+_word: ParsecParser[str] = _matching(r"\w+")
+
+#: buildOS :: OS
+#: -- the one that this runs on
+buildOS = classifyOS(Permissive(), sys.platform)
+
+#: buildArch :: Arch
+buildArch = classifyArch(Permissive(), {"AMD64": "x86_64"}.get(machine, machine)) where:
+    machine = platform.machine()
+
+#: buildPlatform :: Platform
+buildPlatform = Platform(buildArch, buildOS)
+
+_triple: ParsecParser[Platform] = (_word <* char("-") <* _word <* char("-")) `bind` (
+    arch => _identifier.__fmap__(
+        system => Platform(
+            classifyArch(Permissive(), arch), classifyOS(Permissive(), system)
+        )
+    )
+)
+
+
+def platformFromTriple(triple: str) -> Maybe[Platform] =
+    """
+    platformFromTriple :: String -> Maybe Platform
+    -- a platform, from one of GNU's names, such as x86_64-unknown-linux
+    """
+    either(const(nothing), Just, explicitEitherParsec(_triple, triple))
+
+
+__all__ = [
+    "AArch64",
+    "AIX",
+    "Alpha",
+    "Android",
+    "Arch",
+    "Arm",
+    "buildArch",
+    "buildOS",
+    "buildPlatform",
+    "ClassificationStrictness",
+    "classifyArch",
+    "classifyOS",
+    "Compat",
+    "DragonFly",
+    "FreeBSD",
+    "Ghcjs",
+    "Haiku",
+    "HaLVM",
+    "Hppa",
+    "HPUX",
+    "Hurd",
+    "I386",
+    "IA64",
+    "IOS",
+    "IRIX",
+    "JavaScript",
+    "knownArches",
+    "knownOSs",
+    "Linux",
+    "LoongArch64",
+    "M68k",
+    "Mips",
+    "NetBSD",
+    "OpenBSD",
+    "OS",
+    "OSX",
+    "OtherArch",
+    "OtherOS",
+    "Permissive",
+    "Platform",
+    "platformFromTriple",
+    "PPC",
+    "PPC64",
+    "PPC64LE",
+    "RISCV64",
+    "Rs6000",
+    "S390",
+    "S390X",
+    "SH",
+    "Solaris",
+    "Sparc",
+    "Sparc64",
+    "Strict",
+    "Vax",
+    "Wasi",
+    "Wasm32",
+    "Windows",
+    "X86_64",
+]

@@ -1,0 +1,40 @@
+"""
+Distribution.Types.TestSuiteInterface: what a test suite's code is.
+"""
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.TestType import TestType, TestTypeUnknown
+from prelude.Distribution.Types.Version import Version, nullVersion
+from prelude.Distribution.Utils.Path import RelativePath
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+union TestSuiteInterface:
+    """
+    data TestSuiteInterface = TestSuiteExeV10 Version (RelativePath Source File)
+        | TestSuiteLibV09 Version ModuleName | TestSuiteUnsupported TestType
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data TestSuiteExeV10(version: Version, path: RelativePath)
+    data TestSuiteLibV09(version: Version, module: ModuleName)
+    data TestSuiteUnsupported(testType: TestType)
+
+    with:
+        case def __mappend__:
+            type(self, other: TestSuiteInterface) -> TestSuiteInterface
+            case(self, TestSuiteUnsupported(_)) = self
+            case(_, other) = other
+
+        @staticmethod
+        def __mempty__() -> TestSuiteInterface =
+            TestSuiteUnsupported(TestTypeUnknown("", nullVersion))
+
+
+__all__ = [
+    "TestSuiteExeV10",
+    "TestSuiteInterface",
+    "TestSuiteLibV09",
+    "TestSuiteUnsupported",
+]

@@ -1,0 +1,92 @@
+"""
+What the modules of System.Posix share: making system calls into IO actions,
+whose errors say which of Haskell's functions failed, and Python's modules
+that only exist on POSIX systems.
+"""
+
+import importlib as _importlib
+import sys as _sys
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.ioerror import (
+    InvalidArgument,
+    UnsupportedOperation,
+    ioeSetErrorString,
+    mkIOError,
+)
+from prelude.base.types import Just, Unit, nothing
+
+
+def _module(name: str) -> T.Any:
+    """A module, or None where there isn't one (on Windows), which has no attributes, so that using it is an unsupported operation."""
+    try:
+        return _importlib.import_module(name)
+    except ImportError:
+        return None
+
+
+fcntl: T.Any = _module("fcntl")
+grp: T.Any = _module("grp")
+pwd: T.Any = _module("pwd")
+resource: T.Any = _module("resource")
+termios: T.Any = _module("termios")
+posixshmem: T.Any = _module("_posixshmem")
+
+
+def _unsupported(location: str) -> OSError =
+    mkIOError(UnsupportedOperation(), location, nothing, nothing)
+
+
+def _called(location: str, func: () -> T.Any) -> T.Any:
+    """Calls func, whose IOErrors are said to be location's."""
+    try:
+        return func()
+    except OSError as e:
+        vars(e).setdefault("ioe_location", location)  # NOQA (adding what Python's errors don't say)
+        raise
+    except AttributeError as e:  # (the system doesn't have the function or constant)
+        raise _unsupported(location) from e
+    except ValueError as e:  # (such as a path with a NUL in it)
+        raise ioeSetErrorString(
+            mkIOError(InvalidArgument(), location, nothing, nothing), str(e)
+        ) from e
+
+
+def system_call[A](location: str, func: () -> A) -> IO[A] =
+    """An action that calls func; func is where anything that the system might not have is looked up."""
+    IO(_called$(location, func))
+
+
+def system_call_(location: str, func: () -> T.Any) -> IO[Unit] =
+    """system_call for what has no result."""
+    IO(() => ident((), side_effect=_ => _called(location, func)))
+
+
+def flush_standard() -> None:
+    """Flushes what Python holds back of standard output and errors, as far as they can be."""
+    consume(map(_flush, (_sys.stdout, _sys.stderr)))
+
+
+def _flush(file: T.Any) -> None:
+    try:
+        file.flush()
+    except (AttributeError, OSError, ValueError):  # (there's none, or nothing reads it, or it's closed)
+        pass
+
+
+def maybe_fd(dirfd: T.Any) -> T.Any = dirfd.x if dirfd `isinstance` Just else None
+
+
+__all__ = [
+    "fcntl",
+    "grp",
+    "pwd",
+    "resource",
+    "termios",
+    "posixshmem",
+    "system_call",
+    "system_call_",
+    "flush_standard",
+    "maybe_fd",
+]

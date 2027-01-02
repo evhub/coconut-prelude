@@ -1,0 +1,70 @@
+"""
+Distribution.Types.Executable: a program of a package.
+"""
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Types.BuildInfo import BuildInfo, emptyBuildInfo
+from prelude.Distribution.Types.ExecutableScope import ExecutablePublic, ExecutableScope
+from prelude.Distribution.Types.UnqualComponentName import (
+    UnqualComponentName,
+    combineNames,
+)
+from prelude.Distribution.Utils.Path import RelativePath
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+
+_UNNAMED = UnqualComponentName("")
+
+
+@deriving(Ord, Read)
+data Executable(
+    exeName: UnqualComponentName = _UNNAMED,
+    modulePath: RelativePath = "",
+    exeScope: ExecutableScope = ExecutablePublic(),
+    buildInfo: BuildInfo = emptyBuildInfo,
+):
+    """
+    data Executable = Executable
+        { exeName :: UnqualComponentName, modulePath :: RelativePath Source File
+        , exeScope :: ExecutableScope, buildInfo :: BuildInfo }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Executable) -> Executable =
+        Executable(
+            combineNames(self.exeName, other.exeName, _UNNAMED, "executable"),
+            combineNames(self.modulePath, other.modulePath, "", "modulePath"),
+            mappend(self.exeScope, other.exeScope),
+            mappend(self.buildInfo, other.buildInfo),
+        )
+
+    @staticmethod
+    def __mempty__() -> Executable = Executable()
+
+
+#: emptyExecutable :: Executable
+emptyExecutable = Executable()
+
+
+def exeModules(executable: Executable) -> ModuleName[] =
+    """
+    exeModules :: Executable -> [ModuleName]
+    """
+    executable.buildInfo.otherModules
+
+
+def exeModulesAutogen(executable: Executable) -> ModuleName[] =
+    """
+    exeModulesAutogen :: Executable -> [ModuleName]
+    """
+    executable.buildInfo.autogenModules
+
+
+__all__ = [
+    "emptyExecutable",
+    "Executable",
+    "exeModules",
+    "exeModulesAutogen",
+]

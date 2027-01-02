@@ -1,0 +1,41 @@
+"""
+Language.Python.Common.ParseError: what can be wrong with a program.
+"""
+
+from prelude.base.deriving import Ord, deriving
+from prelude.Language.Python.Common.Pretty import (
+    Doc,
+    Pretty,
+    char,
+    pretty,
+    text,
+    operator <+>,
+)
+from prelude.Language.Python.Common.SrcLocation import SrcLocation
+from prelude.Language.Python.Common.Token import Token
+
+
+@deriving(Ord)
+union ParseError from Pretty:
+    """
+    data ParseError = UnexpectedToken Token | UnexpectedChar Char SrcLocation | StrError String
+    -- a token that can't be where it is, a character that no token starts
+    --  with, or something else
+    """
+    data UnexpectedToken(token: Token)
+    data UnexpectedChar(character: str, location: SrcLocation)
+    data StrError(message: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(UnexpectedToken(t)) = (
+                pretty(t.token_span) <+> text("unexpected token:") <+> pretty(t)
+            )
+            case(UnexpectedChar(c, loc)) = (
+                pretty(loc) <+> text("unexpected character:") <+> char(c)
+            )
+            case(StrError(message)) = text(message)
+
+
+__all__ = ["ParseError", "StrError", "UnexpectedChar", "UnexpectedToken"]

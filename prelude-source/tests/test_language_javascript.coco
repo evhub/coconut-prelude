@@ -1,0 +1,187 @@
+"""
+Tests for Language.JavaScript: Haskell's own examples, except for a few that
+aren't JavaScript or change what a program does, and more.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.types import Either, Left
+from prelude.Language.JavaScript.Parser import *  # NOQA (much of it is tested)
+from prelude.Language.JavaScript.Parser import Grammar7
+from prelude.Language.JavaScript.Parser.Lexer import alexTestTokeniser
+from prelude.Language.JavaScript.Parser.Token import (
+    DecimalToken, HexIntegerToken, IdentifierToken, OctalToken, StringToken, Token,
+)
+from prelude.Language.JavaScript.Process.Minify import minifyJS
+from prelude.tests import javascript_examples as examples
+from prelude.tests.helpers import raised
+
+
+def _module(source: str) -> Either[str, JSAST] = parseModule(source, "src")
+
+
+def _tree(
+    source: str,
+    parser: str -> Either[str, JSAST] = Grammar7.parseProgram,
+) -> JSAST =
+    T.cast(T.Any, parser(source)).x
+
+
+def _short(
+    source: str,
+    parser: str -> Either[str, JSAST] = Grammar7.parseProgram,
+) -> str =
+    renderToString(minifyJS(_tree(source, parser)))
+
+
+@pytest.mark.parametrize("parser, cases", [
+    (Grammar7.parseExpression, examples.EXPRESSIONS),
+    (Grammar7.parseStatement, examples.STATEMENTS),
+    (Grammar7.parseLiteral, examples.LITERALS),
+    (Grammar7.parseProgram, examples.PROGRAMS),
+    (_module, examples.MODULES),
+])
+def test_parse(parser, cases):
+    assert [showStrippedMaybe(parser(s)) for s, _ in cases] == [
+        tree for _, tree in cases
+    ]
+
+
+case def _shown:
+    type(token: Token) -> str
+    case(StringToken(_, text, _)) = f"StringToken {text}"
+    case(IdentifierToken(_, text, _)) = f"IdentifierToken '{text}'"
+    case(DecimalToken(_, text, _)) = f"DecimalToken {text}"
+    case(OctalToken(_, text, _)) = f"OctalToken {text}"
+    case(HexIntegerToken(_, text, _)) = f"HexIntegerToken {text}"
+    case(token) = type(token).__name__
+
+
+def test_tokens():
+    assert [
+        f"[{','.join(_shown(t) for t in T.cast(T.Any, alexTestTokeniser(s)).x)}]"
+        for s, _ in examples.TOKENS
+    ] == [tokens for _, tokens in examples.TOKENS]
+    assert alexTestTokeniser("a\n @") == Left("lexical error @ line 2 and column 2")
+
+
+@pytest.mark.parametrize("parser, cases", [
+    (Grammar7.parseExpression, examples.SHORT_EXPRESSIONS),
+    (Grammar7.parseStatement, examples.SHORT_STATEMENTS),
+    (Grammar7.parseProgram, examples.SHORT_PROGRAMS),
+    (_module, examples.SHORT_MODULES),
+])
+def test_minify(parser, cases):
+    assert [_short(s, parser) for s, _ in cases] == [short for _, short in cases]
+
+
+@pytest.mark.parametrize("parser, sources", [
+    (readJs, examples.EXACT_PROGRAMS), (readJsModule, examples.EXACT_MODULES),
+])
+def test_exact(parser, sources):
+    assert [renderToString(parser(s)) for s in sources] == sources
+
+
+#: Programs, and what's short for them, where more has to stay than in
+#: Haskell's minifier.
+_KEPT = [
+    ("a + +b", "a+ +b"),
+    ("a + ++b", "a+ ++b"),
+    ("a - -b", "a- -b"),
+    ("a - +b", "a-+b"),
+    ("- -a", "- -a"),
+    ("a / /b/", "a/ /b/"),
+    ("a < ! --b", "a< !--b"),
+    ("typeof (a)", "typeof(a)"),
+    ("1 .x", "1 .x"),
+    ("1.5 . x", "1.5.x"),
+    ("f = x => { g(x) }", "f=x=>{g(x)}"),
+    ("if (a) { let b = 1 }", "if(a){let b=1}"),
+    ("{ const a = 1; f(a) } const a = 2", "{const a=1;f(a)};const a=2"),
+    ("if (a) { if (b) c } else d", "if(a){if(b)c}else d"),
+    ("if (a) while (b) if (c) d; else e; else f", "if(a){while(b)if(c){d}else e}else f"),
+    ("'a\"' + \"b'\\\"\"", "'a\"b\\'\"'"),
+    ("a = b\n(c)\nd", "a=b(c);d"),
+    ("a\n++\nb", "a;++b"),
+    ("var a = 1; var b; let c; let d", "var a=1,b;let c;let d"),
+]
+
+
+def test_minify_keeps():
+    assert [_short(s) for s, _ in _KEPT] == [short for _, short in _KEPT]
+    assert _short("import {a} from 'a'\nlet b = a\nexport {b}", _module) == (
+        "import{a}from'a';let b=a;export{b}"
+    )
+
+
+#: Braces, slashes, and keywords that are one thing or another.
+_MEANT = [
+    ("{} /a/g", "JSAstProgram [JSStatementBlock [],JSRegEx '/a/g']"),
+    ("a = {} / b", (
+        "JSAstProgram [JSOpAssign ('=',JSIdentifier 'a',JSExpressionBinary"
+        + " ('/',JSObjectLiteral [],JSIdentifier 'b'))]"
+    )),
+    ("if (a) /b/", "JSAstProgram [JSIf (JSIdentifier 'a') (JSRegEx '/b/')]"),
+    ("(a) / b", (
+        "JSAstProgram [JSExpressionBinary ('/',JSExpressionParen (JSIdentifier 'a'),JSIdentifier 'b')]"
+    )),
+    ("a.if", "JSAstProgram [JSMemberDot (JSIdentifier 'a',JSIdentifier 'if')]"),
+    ("of(async)", (
+        "JSAstProgram [JSMethodCall (JSIdentifier 'of',JSArguments (JSIdentifier 'async'))]"
+    )),
+]
+
+
+def test_meanings():
+    assert [showStripped(readJs(s)) for s, _ in _MEANT] == [tree for _, tree in _MEANT]
+    assert renderToString(readJs("`a${ {b: `${1}`} }c`")) == "`a${ {b: `${1}`} }c`"
+    assert _short("`a${ { b : `${ 1 }` } } c`") == "`a${{b:`${1}`}} c`"
+
+
+def test_annotations():
+    assert readJs("a /* b */ ;\n") == JSAstProgram(
+        [JSExpressionStatement(
+            JSIdentifier(JSAnnot(TokenPn(0, 1, 1), []), "a"),
+            JSSemi(JSAnnot(TokenPn(10, 1, 11), [
+                WhiteSpace(TokenPn(1, 1, 2), " "), CommentA(TokenPn(2, 1, 3), "/* b */"),
+                WhiteSpace(TokenPn(9, 1, 10), " "),
+            ])),
+        )],
+        JSAnnot(tokenPosnEmpty, [WhiteSpace(TokenPn(11, 1, 12), "\n")]),
+    )
+
+
+def test_problems():
+    assert parse("a\n)", "src") == Left(
+        "RightParenToken {tokenSpan = TokenPn 2 2 1, tokenComment = [WhiteSpace (TokenPn 1 1 2) \"\\n\"]}"
+    )
+    assert parse("a = 'b", "src") == Left("lexical error @ line 1 and column 7")
+    assert parse("1 => 2", "src") `isinstance` Left
+    assert "RightParenToken" in str(raised(() => readJs("a)")))
+
+
+def test_long():
+    """What's long, rather than deep, needn't fit the stack."""
+    sources = [
+        "+".join(f"a{i}" for i in range(2000)),
+        ",".join(["a"] * 2000),
+        f"f({','.join(['1'] * 3000)})",
+        ";".join(["a"] * 3000),
+    ]
+    trees = [_tree(s) for s in sources]
+    assert [renderToString(t) for t in trees] == sources
+    assert [renderToString(minifyJS(t)) for t in trees] == sources
+
+
+def test_files(tmp_path):
+    path = tmp_path / "unicode.js"
+    path.write_bytes("àáâãäå = 1;\r\n".encode("utf-8"))
+    tree = unIO(parseFileUtf8(str(path)))
+    assert showStripped(tree) == (
+        "JSAstProgram [JSOpAssign ('=',JSIdentifier 'àáâãäå',JSDecimal '1'),JSSemicolon]"
+    )
+    assert renderToString(tree) == "àáâãäå = 1;\r\n"
+    assert unIO(parseFile(str(path))) == tree

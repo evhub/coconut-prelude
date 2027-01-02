@@ -1,0 +1,211 @@
+"""
+Language.Python.Version3.Parser: a parser of Python 3.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, nothing
+from prelude.Language.Python.Common.AST import *  # NOQA (most of it is used)
+from prelude.Language.Python.Common.ParseError import ParseError
+from prelude.Language.Python.Common.ParserUtils import (
+    alternatives, addTrailer, checkArguments, checkParameters, commonAssignments,
+    commonComparisons, commonProducts, commonRules, makeAnnAssignment,
+    makeComprehension, makeDictionary, makeExprList, makeParam, makeParser, makeSet,
+    makeStarParam, makeStarStarParam, makeTupleOrExpr, operators, parseWith, spans,
+)
+from prelude.Language.Python.Common.SrcLocation import SrcSpan, getSpan, spanning
+from prelude.Language.Python.Common.Token import Token
+from prelude.Language.Python.Version3.Lexer import version3
+from prelude.Text.Happy import Parser, Rules
+
+_RULES: Rules = {
+    **commonRules,
+    "small_stmt": alternatives(
+        "expr_stmt", "del_stmt", "pass_stmt", "flow_stmt", "import_stmt", "global_stmt",
+        "nonlocal_stmt", "assert_stmt",
+    ),
+    "compound_stmt": alternatives(
+        "if_stmt", "while_stmt", "for_stmt", "try_stmt", "with_stmt", "definition",
+        "decorated", "async_stmt",
+    ),
+    "definition": alternatives("classdef", "funcdef", "async_funcdef"),
+    "funcdef": [
+        (
+            "def name parameters opt(after(RARROW, test)) 'COLON' suite",
+            (t, name, params, result, body) => Fun(
+                name, params, result, body, spanning(t, body)
+            ),
+        ),
+    ],
+    "async_funcdef": [("async funcdef", (t, x) => AsyncFun(x, spanning(t, x)))],
+    "async_stmt": [
+        ("async with_stmt", (t, x) => AsyncWith(x, spanning(t, x))),
+        ("async for_stmt", (t, x) => AsyncFor(x, spanning(t, x))),
+    ],
+    "parameters": [
+        ("'LPAR' 'RPAR'", () => []),
+        ("'LPAR' sepOptEndBy(typed_param, COMMA) 'RPAR'", checkParameters),
+    ],
+    "typed_param": [
+        ("typed_name optional_default", makeParam),
+        ("STAR opt(typed_name)", makeStarParam),
+        ("DOUBLESTAR typed_name", makeStarStarParam),
+        ("SLASH", t => EndPositionalOnly(getSpan(t))),
+    ],
+    "typed_name": [("pair(name, opt(after(COLON, test)))", ident)],
+    "varargs_param": [
+        ("STAR", t => makeStarParam(t, nothing)),
+        ("STAR name", (t, x) => makeStarParam(t, Just((x, nothing)))),
+        ("DOUBLESTAR name", (t, x) => makeStarStarParam(t, (x, nothing))),
+        ("name optional_default", (x, e) => makeParam((x, nothing), e)),
+        ("SLASH", t => EndPositionalOnly(getSpan(t))),
+    ],
+    "assigned": alternatives("testlist_star_expr"),
+    "value": alternatives("yield_expr", "testlist_star_expr"),
+    "expr_stmt": [
+        *commonRules["expr_stmt"],
+        ("assigned annassign", makeAnnAssignment),
+    ],
+    "annassign": [("'COLON' test opt(after(EQUAL, value))", (,))],
+    "testlist_star_expr": [
+        ("sepBy(one_of(test, star_expr), COMMA) opt_comma", makeTupleOrExpr),
+    ],
+    "augassign": operators({**commonAssignments, "ATEQUAL": MatrixMultAssign}),
+    "return_stmt": [
+        ("return opt(testlist_star_expr)", (t, e) => Return(e, spanning(t, e))),
+    ],
+    "raise_stmt": [
+        (
+            "raise opt(pair(test, opt(after(from, test))))",
+            (t, e) => Raise(RaiseV3(e), spanning(t, e)),
+        ),
+    ],
+    "dots": alternatives("DOT", "ELLIPSIS"),
+    "nonlocal_stmt": [
+        ("nonlocal sepBy(name, COMMA)", (t, xs) => NonLocal(xs, spanning(t, xs))),
+    ],
+    "cond": alternatives("named_test"),
+    "named_test": [
+        ("test", ident),
+        ("name 'COLONEQUAL' test", (x, e) => NamedExpr(x, e, spanning(x, e))),
+    ],
+    "iterated": alternatives("testlist_star_expr"),
+    "except_clause": [
+        (
+            "except opt(pair(test, opt(after(as, test))))",
+            (t, e) => ExceptClause(e, spanning(t, e)),
+        ),
+    ],
+    "class_arguments": alternatives("opt_paren_arg_list"),
+    "test_no_cond": [
+        *alternatives("or_test", "lambdef_nocond"),
+        ("name 'COLONEQUAL' or_test", (x, e) => NamedExpr(x, e, spanning(x, e))),
+    ],
+    "lambdef_nocond": [
+        (
+            "lambda opt_varargslist 'COLON' test_no_cond",
+            (t, params, e) => Lambda(params, e, spanning(t, e)),
+        ),
+    ],
+    "comp_op": operators(commonComparisons),
+    "star_expr": [("STAR expr", (t, e) => Starred(e, spanning(t, e)))],
+    "mult_div_mod_op": operators({**commonProducts, "AT": MatrixMult}),
+    "primary": [
+        ("atom many0(trailer)", addTrailer),
+        (
+            "await atom many0(trailer)",
+            (t, e, fs) => Await(addTrailer(e, fs), spans(t, addTrailer(e, fs))),
+        ),
+    ],
+    "atom": [
+        *commonRules["atom"],
+        ("ELLIPSIS", t => Ellipsis_(getSpan(t))),
+        ("None", t => None_(getSpan(t))),
+        ("True", t => Bool(True, getSpan(t))),
+        ("False", t => Bool(False, getSpan(t))),
+    ],
+    "list_contents": alternatives("testlist_comp"),
+    "testlist_comp": [
+        ("sepBy(one_of(named_test, star_expr), COMMA) opt_comma", makeTupleOrExpr),
+        ("one_of(named_test, star_expr) comp_for", makeComprehension),
+    ],
+    "subscript": [
+        ("one_of(named_test, star_expr)", e => SliceExpr(e, getSpan(e))),
+        ("slice", ident),
+    ],
+    "exprlist": [("sepBy(one_of(expr, star_expr), COMMA) opt_comma", makeExprList)],
+    "dictorsetmaker": [
+        ("dict_entry dict_rest", makeDictionary),
+        ("one_of(named_test, star_expr) set_rest", makeSet),
+    ],
+    "dict_entry": [("dict_mapping", ident), ("'DOUBLESTAR' expr", DictUnpacking)],
+    "dict_rest": [("comp_for", ident), ("more(dict_entry) opt_comma", (xs, _) => xs)],
+    "set_rest": [
+        ("comp_for", ident),
+        ("more(one_of(named_test, star_expr)) opt_comma", (xs, _) => xs),
+    ],
+    "arglist": [("sepOptEndBy(argument, COMMA)", checkArguments$(?, True))],
+    "comp_for": [
+        (
+            "for exprlist 'in' or_test opt(comp_iter)",
+            (t, xs, e, x) => CompFor(False, xs, e, x, spans(t, e, x)),
+        ),
+        (
+            "async 'for' exprlist 'in' or_test opt(comp_iter)",
+            (t, xs, e, x) => CompFor(True, xs, e, x, spans(t, e, x)),
+        ),
+    ],
+    "yieldarg": [
+        ("from test", (t, e) => YieldFrom(e, spanning(t, e))),
+        ("testlist_star_expr", YieldExpr),
+    ],
+}
+
+
+@memoize()
+def _parser() -> Parser[T.Any] =
+    """The parser, which takes a moment to make, so only when it's needed."""
+    makeParser(_RULES)
+
+
+def _parse(
+    start: str,
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (T.Any; Token[])] =
+    parseWith(version3, _parser(), start, source, srcName)
+
+
+def parseModule(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Module[SrcSpan]; Token[])] =
+    """
+    parseModule :: String -> String -> Either ParseError (ModuleSpan, [Token])
+    -- a whole file, from its source and what it's called, with its comments
+    """
+    _parse("file_input", source, srcName)
+
+
+def parseStmt(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Statement[SrcSpan][]; Token[])] =
+    """
+    parseStmt :: String -> String -> Either ParseError ([StatementSpan], [Token])
+    -- a line of statements, or one with others in it
+    """
+    _parse("single_input", source, srcName)
+
+
+def parseExpr(
+    source: str,
+    srcName: str,
+) -> Either[ParseError, (Expr[SrcSpan]; Token[])] =
+    """
+    parseExpr :: String -> String -> Either ParseError (ExprSpan, [Token])
+    """
+    _parse("eval_input", source, srcName)
+
+
+__all__ = ["parseExpr", "parseModule", "parseStmt"]

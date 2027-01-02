@@ -1,0 +1,131 @@
+"""
+Distribution.Types.ComponentName: names of a package's components, which say
+what kind of component each is.
+"""
+
+import typing as T
+
+from prelude.Distribution.Parsec import ParsecParser, parsec
+from prelude.Distribution.Pretty import pretty, prettyShow
+from prelude.Distribution.Types.LibraryName import (
+    LibraryName,
+    libraryNameStanza,
+    libraryNameString,
+    parsecLibraryNameComponent,
+    prettyLibraryNameComponent,
+    showLibraryName,
+)
+from prelude.Distribution.Types.UnqualComponentName import UnqualComponentName
+from prelude.Text.Parsec import choice, string
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>, operator <>
+from prelude.base.types import Just, Maybe
+
+
+@deriving(Ord, Read)
+union ComponentName:
+    """
+    data ComponentName = CLibName LibraryName | CFLibName UnqualComponentName
+        | CExeName UnqualComponentName | CTestName UnqualComponentName
+        | CBenchName UnqualComponentName
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data CLibName(library: LibraryName)
+    data CFLibName(name: UnqualComponentName)
+    data CExeName(name: UnqualComponentName)
+    data CTestName(name: UnqualComponentName)
+    data CBenchName(name: UnqualComponentName)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(CLibName(library)) = prettyLibraryNameComponent(library)
+            case(self) = text(f"{_kind(self).prefix}:") <> pretty(_name(self))
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[ComponentName] = choice(
+            [
+                (string(kind.prefix + ":") *> parsec(UnqualComponentName)).__fmap__(make)
+                for make, kind in _KINDS.items()
+            ]
+            + [parsecLibraryNameComponent.__fmap__(CLibName)]
+        )
+
+
+data _Kind(prefix: str, stanza: str, shown: str)
+
+
+_KINDS: T.Dict[T.Any, _Kind] = {
+    CFLibName: _Kind("flib", "foreign-library", "foreign library"),
+    CExeName: _Kind("exe", "executable", "executable"),
+    CBenchName: _Kind("bench", "benchmark", "benchmark"),
+    CTestName: _Kind("test", "test-suite", "test suite"),
+}
+
+
+def _kind(component: ComponentName) -> _Kind = _KINDS[type(component)]
+
+
+def _name(component: ComponentName) -> UnqualComponentName = T.cast(
+    T.Any, component
+).name
+
+
+case def showComponentName:
+    """
+    showComponentName :: ComponentName -> String
+    """
+
+    type(component: ComponentName) -> str
+
+    case(CLibName(library)) = showLibraryName(library)
+    case(component) = f"{_kind(component).shown} '{prettyShow(_name(component))}'"
+
+
+case def componentNameRaw:
+    """
+    componentNameRaw :: ComponentName -> String
+    """
+
+    type(component: ComponentName) -> str
+
+    case(CLibName(library)) = showLibraryName(library)
+    case(component) = prettyShow(_name(component))
+
+
+case def componentNameStanza:
+    """
+    componentNameStanza :: ComponentName -> String
+    """
+
+    type(component: ComponentName) -> str
+
+    case(CLibName(library)) = libraryNameStanza(library)
+    case(component) = f"{_kind(component).stanza} {prettyShow(_name(component))}"
+
+
+case def componentNameString:
+    """
+    componentNameString :: ComponentName -> Maybe UnqualComponentName
+    """
+
+    type(component: ComponentName) -> Maybe[UnqualComponentName]
+
+    case(CLibName(library)) = libraryNameString(library)
+    case(component) = Just(_name(component))
+
+
+__all__ = [
+    "CBenchName",
+    "CExeName",
+    "CFLibName",
+    "CLibName",
+    "ComponentName",
+    "componentNameRaw",
+    "componentNameStanza",
+    "componentNameString",
+    "CTestName",
+    "showComponentName",
+]

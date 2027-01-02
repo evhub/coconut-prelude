@@ -1,0 +1,185 @@
+"""
+System.Posix.Semaphore: semaphores that processes find by a name, such as
+"/printers". For threads, there's Control.Concurrent.QSem.
+"""
+
+import ctypes as _ctypes
+import functools as _functools
+import os as _os
+import time as _time
+import typing as T
+import weakref as _weakref
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.masking import _interruptible_point
+from prelude.base.types import Unit
+from prelude.System.Posix.Internal import system_call, system_call_
+
+
+@deriving(Ord, Read)
+data OpenSemFlags(semCreate: bool = False, semExclusive: bool = False):
+    """
+    data OpenSemFlags = OpenSemFlags { semCreate, semExclusive :: Bool }
+    """
+    __record_syntax__ = True
+
+
+@_functools.lru_cache(maxsize=None)
+def _library() -> T.Any:
+    """C's library, with the types that sem_open needs."""
+    found = [
+        library
+        for library in map(_load, (None, "libpthread.so.0", "librt.so.1"))
+        if hasattr(library, "sem_open")
+    ]
+    if not found:
+        raise AttributeError("sem_open")
+    library: T.Any = found[0]
+    library.sem_open.restype = _ctypes.c_void_p  # NOQA (saying what it returns)
+    library.sem_open.argtypes = [_ctypes.c_char_p, _ctypes.c_int]  # NOQA (and that the rest are C's ...)
+    return library
+
+
+def _load(name: str?) -> T.Any:
+    try:
+        return _ctypes.CDLL(name, use_errno=True)
+    except (OSError, TypeError):  # (there's no such library, or it's Windows)
+        return None
+
+
+class Semaphore:
+    """
+    newtype Semaphore
+    -- is closed when nothing refers to it any more
+    """
+    __slots__ = ("address", "__weakref__")
+
+    def __init__(self, address: int) -> None:
+        self.address = address  # NOQA (initialization)
+        _weakref.finalize(self, _library().sem_close, _ctypes.c_void_p(address))
+
+
+def _failed(path: str?) -> OSError =
+    """The error that C's library notes."""
+    (OSError(code, _os.strerror(code), *(() if path is None else (path,)))) where:
+        code = _ctypes.get_errno()
+
+
+def _call(name: str, sem: Semaphore, *args: T.Any) -> None:
+    if getattr(_library(), name)(_ctypes.c_void_p(sem.address), *args):
+        raise _failed(None)
+
+
+def _open(name: str, flags: OpenSemFlags, mode: int, value: int) -> Semaphore:
+    address = _library().sem_open(
+        _os.fsencode(name),
+        (_os.O_CREAT if flags.semCreate else 0)
+        | (_os.O_EXCL if flags.semExclusive else 0),
+        _ctypes.c_uint(mode),
+        _ctypes.c_uint(value),
+    )
+    if address in (None, _ctypes.c_void_p(-1).value):
+        raise _failed(name)
+    return Semaphore(address)
+
+
+def semOpen(name: str, flags: OpenSemFlags, mode: int, value: int) -> IO[Semaphore] =
+    """
+    semOpen :: String -> OpenSemFlags -> FileMode -> Int -> IO Semaphore
+    -- the mode and value are for a new one
+    """
+    system_call("semOpen", () => _open(name, flags, mode, value))
+
+
+def _unlink(name: str) -> None:
+    if _library().sem_unlink(_os.fsencode(name)):
+        raise _failed(name)
+
+
+def semUnlink(name: str) -> IO[Unit] =
+    """
+    semUnlink :: String -> IO ()
+    -- its name can be used for another one, but it's there as long as it's open
+    """
+    system_call_("semUnlink", () => _unlink(name))
+
+
+def _try_wait(sem: Semaphore) -> bool:
+    try:
+        _call("sem_trywait", sem)
+        return True
+    except (BlockingIOError, InterruptedError):
+        return False
+
+
+def _wait(sem: Semaphore) -> None:
+    while not _try_wait(sem):
+        _interruptible_point()
+        _time.sleep(0.005)
+
+
+def semWait(sem: Semaphore) -> IO[Unit] =
+    """
+    semWait :: Semaphore -> IO ()
+    -- waits until its value isn't 0, and makes it less by 1; exceptions from
+    --  other threads can interrupt it, as they can all of these
+    """
+    system_call_("semWait", () => _wait(sem))
+
+
+def semWaitInterruptible(sem: Semaphore) -> IO[bool] =
+    """
+    semWaitInterruptible :: Semaphore -> IO Bool
+    """
+    semWait(sem).__fmap__(const(True))
+
+
+def semTryWait(sem: Semaphore) -> IO[bool] =
+    """
+    semTryWait :: Semaphore -> IO Bool
+    -- False if it would have to wait
+    """
+    system_call("semTryWait", () => _try_wait(sem))
+
+
+def semThreadWait(sem: Semaphore) -> IO[Unit] =
+    """
+    semThreadWait :: Semaphore -> IO ()
+    """
+    semWait(sem)
+
+
+def semPost(sem: Semaphore) -> IO[Unit] =
+    """
+    semPost :: Semaphore -> IO ()
+    """
+    system_call_("semPost", () => _call("sem_post", sem))
+
+
+def _value(sem: Semaphore) -> int:
+    value = _ctypes.c_int()
+    _call("sem_getvalue", sem, _ctypes.byref(value))
+    return value.value
+
+
+def semGetValue(sem: Semaphore) -> IO[int] =
+    """
+    semGetValue :: Semaphore -> IO Int
+    -- macOS can't say, which is an IOError
+    """
+    system_call("semGetValue", () => _value(sem))
+
+
+__all__ = [
+    "OpenSemFlags",
+    "Semaphore",
+    "semGetValue",
+    "semOpen",
+    "semPost",
+    "semThreadWait",
+    "semTryWait",
+    "semUnlink",
+    "semWait",
+    "semWaitInterruptible",
+]

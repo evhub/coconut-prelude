@@ -1,0 +1,135 @@
+"""
+Distribution.Types.Component: any component of a package.
+"""
+
+import typing as T
+
+from prelude.Distribution.Types.Benchmark import Benchmark
+from prelude.Distribution.Types.BuildInfo import BuildInfo
+from prelude.Distribution.Types.ComponentName import (
+    CBenchName,
+    CExeName,
+    CFLibName,
+    CLibName,
+    CTestName,
+    ComponentName,
+)
+from prelude.Distribution.Types.Executable import Executable
+from prelude.Distribution.Types.ForeignLib import ForeignLib
+from prelude.Distribution.Types.Library import Library
+from prelude.Distribution.Types.TestSuite import TestSuite
+from prelude.base.classes import mappend
+from prelude.base.types import error
+
+
+union Component:
+    """
+    data Component = CLib Library | CFLib ForeignLib | CExe Executable
+        | CTest TestSuite | CBench Benchmark
+        deriving (Eq, Show)
+    """
+
+    data CLib(library: Library)
+    data CFLib(library: ForeignLib)
+    data CExe(executable: Executable)
+    data CTest(test: TestSuite)
+    data CBench(benchmark: Benchmark)
+
+    with:
+        case def __mappend__:
+            type(self, other: Component) -> Component
+            case(CLib(a), CLib(b)) = CLib(mappend(a, b))
+            case(CFLib(a), CFLib(b)) = CFLib(mappend(a, b))
+            case(CExe(a), CExe(b)) = CExe(mappend(a, b))
+            case(CTest(a), CTest(b)) = CTest(mappend(a, b))
+            case(CBench(a), CBench(b)) = CBench(mappend(a, b))
+            case(_, _) = error("Cannot merge Component")
+
+
+case def foldComponent[A]:
+    """
+    foldComponent :: (Library -> a) -> (ForeignLib -> a) -> (Executable -> a)
+        -> (TestSuite -> a) -> (Benchmark -> a) -> Component -> a
+    """
+
+    type(
+        library: Library -> A,
+        foreign: ForeignLib -> A,
+        executable: Executable -> A,
+        test: TestSuite -> A,
+        benchmark: Benchmark -> A,
+        component: Component,
+    ) -> A
+
+    case(f, _, _, _, _, CLib(x)) = f(x)
+    case(_, f, _, _, _, CFLib(x)) = f(x)
+    case(_, _, f, _, _, CExe(x)) = f(x)
+    case(_, _, _, f, _, CTest(x)) = f(x)
+    case(_, _, _, _, f, CBench(x)) = f(x)
+
+
+def componentBuildInfo(component: Component) -> BuildInfo =
+    """
+    componentBuildInfo :: Component -> BuildInfo
+    """
+    foldComponent(
+        .libBuildInfo,
+        .foreignLibBuildInfo,
+        .buildInfo,
+        .testBuildInfo,
+        .benchmarkBuildInfo,
+        component,
+    )
+
+
+def componentBuildable(component: Component) -> bool =
+    """
+    componentBuildable :: Component -> Bool
+    """
+    componentBuildInfo(component).buildable
+
+
+case def componentName:
+    """
+    componentName :: Component -> ComponentName
+    """
+
+    type(component: Component) -> ComponentName
+
+    case(CLib(x)) = CLibName(x.libName)
+    case(CFLib(x)) = CFLibName(x.foreignLibName)
+    case(CExe(x)) = CExeName(x.exeName)
+    case(CTest(x)) = CTestName(x.testName)
+    case(CBench(x)) = CBenchName(x.benchmarkName)
+
+
+def partitionComponents(
+    components: Component$[],
+) -> (Library[]; ForeignLib[]; Executable[]; TestSuite[]; Benchmark[]) =
+    """
+    partitionComponents :: [Component]
+        -> ([Library], [ForeignLib], [Executable], [TestSuite], [Benchmark])
+    """
+    T.cast(
+        T.Any,
+        tuple(
+            [T.cast(T.Any, c)[0] for c in found if c `isinstance` kind]
+            for kind in (CLib, CFLib, CExe, CTest, CBench)
+        ),
+    ) where:
+        found = list(components)
+
+
+__all__ = [
+    "CBench",
+    "CExe",
+    "CFLib",
+    "CLib",
+    "Component",
+    "componentBuildable",
+    "componentBuildInfo",
+    "componentName",
+    "CTest",
+    "foldComponent",
+    "partitionComponents",
+]

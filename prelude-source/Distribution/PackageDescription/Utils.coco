@@ -1,0 +1,27 @@
+"""
+Distribution.PackageDescription.Utils: errors about .cabal files.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+
+
+def userBug(message: str) -> T.NoReturn:
+    """
+    userBug :: String -> a
+    """
+    error(f"{message}. This is a bug in your .cabal file.")
+
+
+def cabalBug(message: str) -> T.NoReturn:
+    """
+    cabalBug :: String -> a
+    """
+    error(f"{message}. This is possibly a bug in the package's reader.")
+
+
+__all__ = [
+    "cabalBug",
+    "userBug",
+]

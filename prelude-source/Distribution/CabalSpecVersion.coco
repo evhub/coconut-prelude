@@ -1,0 +1,145 @@
+"""
+Distribution.CabalSpecVersion: the versions of the format of .cabal files,
+which a file's cabal-version field chooses from.
+"""
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, constructors_of, deriving
+from prelude.base.enum import pred
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union CabalSpecVersion:
+    """
+    data CabalSpecVersion = CabalSpecV1_0 | CabalSpecV1_2 | ... | CabalSpecV3_18
+        deriving (Eq, Ord, Show, Read, Enum, Bounded)
+    -- versions that changed nothing, such as 3.2, aren't there
+    """
+
+    data CabalSpecV1_0
+    data CabalSpecV1_2
+    data CabalSpecV1_4
+    data CabalSpecV1_6
+    data CabalSpecV1_8
+    data CabalSpecV1_10
+    data CabalSpecV1_12
+    data CabalSpecV1_18
+    data CabalSpecV1_20
+    data CabalSpecV1_22
+    data CabalSpecV1_24
+    data CabalSpecV2_0
+    data CabalSpecV2_2
+    data CabalSpecV2_4
+    data CabalSpecV3_0
+    data CabalSpecV3_4
+    data CabalSpecV3_6
+    data CabalSpecV3_8
+    data CabalSpecV3_12
+    data CabalSpecV3_14
+    data CabalSpecV3_16
+    data CabalSpecV3_18
+
+
+# (each version's digits are in its name)
+_DIGITS = {
+    tp: tuple(map(int, tp.__name__.removeprefix("CabalSpecV").split("_")))
+    for tp in constructors_of(CabalSpecVersion)
+}
+
+_BY_DIGITS = fd{**{digits: tp() for tp, digits in _DIGITS.items()}}
+
+#: cabalSpecLatest :: CabalSpecVersion
+cabalSpecLatest: CabalSpecVersion = CabalSpecV3_18()
+
+
+def cabalSpecToVersionDigits(version: CabalSpecVersion) -> int[] =
+    """
+    cabalSpecToVersionDigits :: CabalSpecVersion -> [Int]
+    """
+    list(_DIGITS[type(version)])
+
+
+def showCabalSpecVersion(version: CabalSpecVersion) -> str =
+    """
+    showCabalSpecVersion :: CabalSpecVersion -> String
+    """
+    ".".join(map(str, _DIGITS[type(version)]))
+
+
+case def cabalSpecFromVersionDigits:
+    """
+    cabalSpecFromVersionDigits :: [Int] -> Maybe CabalSpecVersion
+    -- versions before 1.25 that changed nothing are like others
+    """
+
+    type(digits: int[]) -> Maybe[CabalSpecVersion]
+
+    case(digits if tuple(digits) in _BY_DIGITS) = Just(_BY_DIGITS[tuple(digits)])
+    case(digits if tuple(digits) >= (1, 25)) = nothing
+    case(digits) = Just(last) where:
+        # (each but the first from the odd version before it)
+        known = [v for (x, y), v in _BY_DIGITS.items() if tuple(digits) >= (x, y - 1)]
+        last = known[-1] if known else CabalSpecV1_0()
+
+
+case def cabalSpecMinimumLibraryVersion:
+    """
+    cabalSpecMinimumLibraryVersion :: CabalSpecVersion -> [Int]
+    -- the first version of the Cabal library that knows the format
+    """
+
+    type(version: CabalSpecVersion) -> int[]
+
+    case(CabalSpecV1_0()) = [1, 0]
+    case(version) = [x, y + 1] where:
+        x, y = cabalSpecToVersionDigits(pred(version))
+
+
+def specHasElif(version: CabalSpecVersion) -> bool =
+    """
+    specHasElif :: CabalSpecVersion -> Bool
+    -- whether there can be an elif
+    """
+    version >= CabalSpecV2_2()
+
+
+def specHasCommonStanzas(version: CabalSpecVersion) -> bool =
+    """
+    specHasCommonStanzas :: CabalSpecVersion -> Bool
+    -- whether there can be common stanzas, that others import
+    """
+    version >= CabalSpecV2_2()
+
+
+__all__ = [
+    "cabalSpecFromVersionDigits",
+    "cabalSpecLatest",
+    "cabalSpecMinimumLibraryVersion",
+    "cabalSpecToVersionDigits",
+    "CabalSpecV1_0",
+    "CabalSpecV1_10",
+    "CabalSpecV1_12",
+    "CabalSpecV1_18",
+    "CabalSpecV1_2",
+    "CabalSpecV1_20",
+    "CabalSpecV1_22",
+    "CabalSpecV1_24",
+    "CabalSpecV1_4",
+    "CabalSpecV1_6",
+    "CabalSpecV1_8",
+    "CabalSpecV2_0",
+    "CabalSpecV2_2",
+    "CabalSpecV2_4",
+    "CabalSpecV3_0",
+    "CabalSpecV3_12",
+    "CabalSpecV3_14",
+    "CabalSpecV3_16",
+    "CabalSpecV3_18",
+    "CabalSpecV3_4",
+    "CabalSpecV3_6",
+    "CabalSpecV3_8",
+    "CabalSpecVersion",
+    "showCabalSpecVersion",
+    "specHasCommonStanzas",
+    "specHasElif",
+]

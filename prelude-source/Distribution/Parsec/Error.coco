@@ -1,0 +1,50 @@
+"""
+Distribution.Parsec.Error: errors of a .cabal file.
+"""
+
+from prelude.Distribution.Parsec.Position import Position, showPos
+from prelude.Distribution.Parsec.Source import PSource, showPSourceAsFilePath
+from prelude.System.FilePath import normalise
+
+
+data PError(perrorPosition: Position, perrorMessage: str):
+    """
+    data PError = PError {perrorPosition :: Position, perrorMessage :: String}
+    """
+
+    __record_syntax__ = True
+
+
+data PErrorWithSource[A](perrorSource: PSource[A], perror: PError):
+    """
+    data PErrorWithSource src = PErrorWithSource
+        {perrorSource :: PSource src, perror :: PError}
+        deriving (Show, Functor)
+    """
+
+    __record_syntax__ = True
+
+    def __fmap__[B](self, func: A -> B) -> PErrorWithSource[B] =
+        PErrorWithSource(self.perrorSource.__fmap__(func), self.perror)
+
+
+def showPError(path: str, err: PError) -> str =
+    """
+    showPError :: FilePath -> PError -> String
+    """
+    f"{normalise(path)}:{showPos(err.perrorPosition)}: {err.perrorMessage}"
+
+
+def showPErrorWithSource(err: PErrorWithSource[str]) -> str =
+    """
+    showPErrorWithSource :: PErrorWithSource String -> String
+    """
+    showPError(showPSourceAsFilePath(err.perrorSource), err.perror)
+
+
+__all__ = [
+    "PError",
+    "PErrorWithSource",
+    "showPError",
+    "showPErrorWithSource",
+]

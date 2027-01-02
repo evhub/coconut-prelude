@@ -1,0 +1,29 @@
+"""
+Distribution.Types.MissingDependencyReason: why a dependency isn't there.
+"""
+
+from prelude.Distribution.Types.LibraryName import LibraryName
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.Version import Version
+
+
+union MissingDependencyReason:
+    """
+    data MissingDependencyReason = MissingLibrary (NonEmpty LibraryName) | MissingPackage
+        | WrongVersion [Version] | MissingComponent PackageName
+        deriving Show
+    """
+
+    data MissingLibrary(libraries: LibraryName[])
+    data MissingPackage  # which isn't installed
+    data WrongVersion(versions: Version[])  # the ones that are installed
+    data MissingComponent(name: PackageName)
+
+
+__all__ = [
+    "MissingComponent",
+    "MissingDependencyReason",
+    "MissingLibrary",
+    "MissingPackage",
+    "WrongVersion",
+]

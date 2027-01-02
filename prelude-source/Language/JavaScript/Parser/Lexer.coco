@@ -1,0 +1,376 @@
+"""
+Language.JavaScript.Parser.Lexer: finds the tokens of a source. Whether a /
+divides or starts a regular expression depends on what's before it, which this
+decides better than Haskell's does: after if (x), and after the end of a block,
+it's a regular expression, and after x++ it divides.
+"""
+
+import re
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.Language.JavaScript.Parser.SrcLocation import (
+    TokenPn,
+    TokenPosn,
+    moved,
+    tokenPosnEmpty,
+)
+from prelude.Language.JavaScript.Parser.Token import *  # NOQA (most of them are used)
+
+
+keywords: T.Mapping[str, T.Any] = {
+    "async": AsyncToken, "await": AwaitToken, "break": BreakToken, "case": CaseToken,
+    "catch": CatchToken,
+    "class": ClassToken,
+    "const": ConstToken,
+    "continue": ContinueToken,
+    "debugger": DebuggerToken,
+    "default": DefaultToken,
+    "delete": DeleteToken,
+    "do": DoToken,
+    "else": ElseToken, "enum": EnumToken, "export": ExportToken, "extends": ExtendsToken,
+    "false": FalseToken,
+    "finally": FinallyToken,
+    "for": ForToken,
+    "function": FunctionToken,
+    "from": FromToken, "if": IfToken, "import": ImportToken, "in": InToken,
+    "instanceof": InstanceofToken, "let": LetToken, "new": NewToken, "null": NullToken,
+    "of": OfToken, "return": ReturnToken, "static": StaticToken, "super": SuperToken,
+    "switch": SwitchToken, "this": ThisToken, "throw": ThrowToken, "true": TrueToken,
+    "try": TryToken, "typeof": TypeofToken, "var": VarToken, "void": VoidToken,
+    "while": WhileToken, "with": WithToken, "yield": YieldToken, "as": AsToken,
+    "get": GetToken,
+    "set": SetToken,
+    "implements": FutureToken,
+    "interface": FutureToken,
+    "package": FutureToken,
+    "private": FutureToken,
+    "protected": FutureToken,
+    "public": FutureToken,
+}
+
+symbols: T.Mapping[str, T.Any] = {
+    ";": SemiColonToken, ",": CommaToken, "?": HookToken, ":": ColonToken, "||": OrToken,
+    "&&": AndToken, "|": BitwiseOrToken, "^": BitwiseXorToken, "&": BitwiseAndToken,
+    "=>": ArrowToken, "===": StrictEqToken, "==": EqToken, "*=": TimesAssignToken,
+    "/=": DivideAssignToken,
+    "%=": ModAssignToken,
+    "+=": PlusAssignToken,
+    "-=": MinusAssignToken,
+    "<<=": LshAssignToken,
+    ">>=": RshAssignToken,
+    ">>>=": UrshAssignToken,
+    "&=": AndAssignToken,
+    "^=": XorAssignToken,
+    "|=": OrAssignToken,
+    "=": SimpleAssignToken,
+    "!==": StrictNeToken,
+    "!=": NeToken,
+    "<<": LshToken,
+    "<=": LeToken,
+    "<": LtToken,
+    ">>>": UrshToken,
+    ">>": RshToken,
+    ">=": GeToken,
+    ">": GtToken,
+    "++": IncrementToken,
+    "--": DecrementToken,
+    "+": PlusToken,
+    "-": MinusToken, "*": MulToken, "/": DivToken, "%": ModToken, "!": NotToken,
+    "~": BitwiseNotToken, "...": SpreadToken, ".": DotToken, "[": LeftBracketToken,
+    "]": RightBracketToken,
+    "{": LeftCurlyToken,
+    "}": RightCurlyToken,
+    "(": LeftParenToken,
+    ")": RightParenToken,
+}
+
+_SPACE = "[\\t-\\r \\xa0\\u1680\\u180e\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+"
+_STRINGS = (
+    r"""'(?:[^'\\\n\r]|\\(?:\r\n|[\s\S]))*'?|"(?:[^"\\\n\r]|\\(?:\r\n|[\s\S]))*"?"""
+)
+_TEMPLATE = r"(?:\$(?!\{)|\\[\s\S]|[^\\`$])*"
+
+_SYMBOL = "|".join(re.escape(s) for s in sorted(symbols, key=len, reverse=True))
+
+_REGEX = (
+    r"/(?![*/])(?:\\[^\n\r]|\[(?:\\[^\n\r]|[^\]\\\n\r])*\]|[^\\/\[\n\r])+/[A-Za-z]*"
+)
+
+#: What can come after something that can be divided, and after anything else.
+_DIVIDE, _REG = (
+    re.compile("|".join([
+        f"(?P<space>{_SPACE})",
+        r"(?P<comment>//[^\n\r\u2028\u2029]*|/\*[\s\S]*?\*/)",
+        r"(?P<word>(?:[^\W\d]|\$|\\u[0-9a-fA-F]{4})(?:[\w$\u200c\u200d]|\\u[0-9a-fA-F]{4})*)",
+        f"(?P<string>{_STRINGS})",
+        r"(?P<hex>0[xX][0-9a-fA-F]+)",
+        r"(?P<octal>0[0-7]+)",
+        r"(?P<decimal>0[bB][01]+|0[oO][0-7]+|(?:(?:0|[1-9][0-9]*)(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)",
+        *regex,
+        f"(?P<whole>`{_TEMPLATE}`)",
+        f"(?P<head>`{_TEMPLATE}\\$\\{{)",
+        f"(?P<symbol>{_SYMBOL})",
+    ]))
+    for regex in ((), (f"(?P<regex>{_REGEX})",))
+)
+
+#: What can come after the } of an expression in a template.
+_IN_TEMPLATE = re.compile(f"(?P<middle>{_TEMPLATE}\\$\\{{)|(?P<tail>{_TEMPLATE}`)")
+
+_MAKERS: T.Mapping[str, T.Any] = {
+    "space": WsToken,
+    "comment": CommentToken,
+    "string": StringToken,
+    "hex": HexIntegerToken,
+    "octal": OctalToken, "decimal": DecimalToken, "regex": RegExToken,
+    "whole": NoSubstitutionTemplateToken, "head": TemplateHeadToken,
+    "middle": TemplateMiddleToken, "tail": TemplateTailToken,
+}
+
+
+data _State(
+    at: int,
+    place: (int; int),
+    last: T.Any,
+    value: bool?,
+    brackets: T.Any,
+    objects: bool,
+):
+    """
+    Where the lexer is: the last token's type, whether a / divides what's
+    before it, and for each bracket that's open, whether it will after that
+    bracket's end, or None for one of a template, after whose } there's
+    more of the template, for which that whether is None too. A ? is there too, as "?",
+    until its : comes. For a { that's an object's, objects is True.
+    """
+
+
+#: Words whose ( ) isn't an expression.
+_CONDITIONS = (IfToken, WhileToken, ForToken, WithToken)
+
+#: What a { that starts an object can be after. Others start a block.
+_BEFORE_OBJECT = (
+    LeftParenToken, LeftBracketToken, CommaToken, HookToken, ReturnToken, ThrowToken,
+    InToken,
+    InstanceofToken,
+    OfToken,
+    TypeofToken,
+    VoidToken,
+    DeleteToken,
+    NewToken,
+    CaseToken,
+    YieldToken,
+    AwaitToken,
+    VarToken,
+    LetToken,
+    ConstToken,
+    SpreadToken,
+    TemplateHeadToken,
+    TemplateMiddleToken,
+    OrToken,
+    AndToken,
+    *(
+        symbols[s]
+        for s in symbols
+        if s.endswith("=")
+        or s in ("|", "^", "&", "+", "-", "*", "/", "%", "<", ">", "!", "~")
+    ),
+)
+
+#: What can be divided, besides what's in brackets.
+_VALUES = (
+    IdentifierToken, DecimalToken, HexIntegerToken, OctalToken, StringToken, RegExToken,
+    NoSubstitutionTemplateToken,
+    TemplateTailToken,
+    NullToken,
+    TrueToken,
+    FalseToken,
+    ThisToken,
+    SuperToken,
+    AsToken,
+    GetToken,
+    SetToken,
+    FromToken,
+    AsyncToken,
+    StaticToken,
+    FutureToken,
+)
+
+
+def _next_token(source: str, state: _State?) -> ((Token | str; bool); _State?)?:
+    """
+    The next token, or what's wrong, after which there's nothing more, and
+    whether it's in an expression: if so, a { starts an object, rather than a
+    block, and a function or class isn't a declaration.
+    """
+    if state is None or state.at >= len(source):
+        return None
+    pattern = (
+        _IN_TEMPLATE if state.value is None
+        else _DIVIDE if state.value
+        else _REG
+    )
+    found = pattern.match(source, state.at)
+    if found is None or found.lastgroup == "string" and not _closed(found.group()):
+        return (
+            (
+                _lexical_error(
+                    moved(state.place, "" if found is None else found.group())
+                ),
+                False,
+            ),
+            None,
+        )
+    text = found.group()
+    token = _token(T.cast(str, found.lastgroup), TokenPn(state.at, *state.place), text)
+    place = moved(state.place, text)
+    if token `isinstance` (WsToken, CommentToken):
+        return ((token, False), state._replace(at=found.end(), place=place))
+    value, brackets = _after(type(token), state)
+    return (
+        (token, state.objects or (
+            state.last in (ArrowToken, ExtendsToken)
+            and token `isinstance` (FunctionToken, ClassToken)
+        )),
+        _State(
+            found.end(),
+            place,
+            type(token),
+            value,
+            brackets,
+            _objects(type(token), state),
+        ),
+    )
+
+
+def _closed(text: str) -> bool = len(text) > 1 and text[-1] == text[0]
+
+
+def _lexical_error(place: (int; int)) -> str =
+    f"lexical error @ line {place[0]} and column {place[1]}"
+
+
+case def _token:
+    type(kind: str, position: TokenPosn, text: str) -> Token
+    case("word", position, text) = (
+        keywords.get(text, IdentifierToken)(position, text, ())
+    )
+    case("symbol", position, text) = symbols[text](position, ())
+    case(kind, position, text) = _MAKERS[kind](position, text, ())
+
+
+case def _objects:
+    """Whether a { after a token would start an object."""
+    type(tp: T.Any, state: _State) -> bool
+    case(==ColonToken, state) = state.brackets[:1] in (("?",), ("{",))
+    case(tp, _) = tp in _BEFORE_OBJECT
+
+
+case def _after:
+    """Whether a / would divide a token, and the brackets that are still open."""
+    type(tp: T.Any, state: _State) -> (bool?; T.Any)
+    case(tp, _State(_, _, ==DotToken, _, brackets, _)) = (True, brackets)
+    case(==LeftParenToken, _State(_, _, last, _, brackets, _)) = (
+        False, (last not in _CONDITIONS, brackets)
+    )
+    case(==LeftCurlyToken, state) = (
+        False,
+        ("{" if state.objects else "", state.brackets),
+    )
+    case(==HookToken, state) = (False, ("?", state.brackets))
+    case(==ColonToken, _State(_, _, _, _, ("?", brackets), _)) = (False, brackets)
+    case(==TemplateHeadToken, state) = (False, (None, state.brackets))
+    case(==TemplateMiddleToken, state) = (False, state.brackets)
+    case(==TemplateTailToken, state) = (True, state.brackets[1])
+    case(tp, _State(_, _, _, _, (None, _) as brackets, _) if tp is RightCurlyToken) = (
+        None,
+        brackets,
+    )
+    case(
+        tp,
+        _State(_, _, _, _, (value, brackets), _),
+        if tp in (RightParenToken, RightCurlyToken)
+    ) = (
+        bool(value), brackets
+    )
+    case(tp, state if tp in (IncrementToken, DecrementToken)) = (
+        state.value,
+        state.brackets,
+    )
+    case(tp, state) = (
+        tp in _VALUES or tp in (RightBracketToken, RightParenToken, RightCurlyToken),
+        state.brackets,
+    )
+
+
+def _raw(source: str, expression: bool) -> (Token | str; bool)$[] =
+    """A source's tokens, and its space and comments as tokens of their own."""
+    unfold(_next_token$(source), _State(0, (1, 1), None, False, (), expression))
+
+
+def alexTestTokeniser(source: str) -> Either[str, Token[]] =
+    """
+    alexTestTokeniser :: String -> Either String [Token]
+    -- a source's tokens, and its space and comments as tokens of their own
+    """
+    (
+        Left(found[-1])
+        if found and found[-1] `isinstance` str
+        else Right(T.cast(T.Any, found))
+    ) where:
+        found = [*map(.[0], _raw(source, False))]
+
+
+def lexemes(source: str, expression: bool = False) -> T.List[(Token | str; bool)] =
+    """
+    -- a source's tokens, each with the space and comments before it, until
+    --  one that's wrong, whose error is last, or else a TailToken. An
+    --  AutoSemiToken is for a new line after break, continue, or return. With
+    --  each is whether it's in an expression, where a { starts an object, and
+    --  functions and classes aren't declarations
+    """
+    [
+        (token, objects)
+        for _, token, _, objects in scan(
+            _joined,
+            _raw(source, expression) :: ((TailToken(tokenPosnEmpty, ()), False),),
+            ((), None, None, False),
+        )
+        if token is not None
+    ]
+
+
+type _Joining = (CommentAnnotation[]; (Token | str)?; T.Any; bool)
+
+
+case def _joined:
+    """What's before the next token, a token if there is one now, and its type."""
+    type(state: _Joining, item: (Token | str; bool)) -> _Joining
+    case((before, _, last, _), (CommentToken(position, text, _), _)) = (
+        (*before, CommentA(position, text)), None, last, False
+    )
+    case(
+        (before, _, last, _),
+        (WsToken(position, text, _), _),
+        if "\n" in text and last in (BreakToken, ContinueToken, ReturnToken)
+    ) = ((*before, WhiteSpace(position, text)), AutoSemiToken(position, text, ()), None, False)
+    case((before, _, last, _), (WsToken(position, text, _), _)) = (
+        (*before, WhiteSpace(position, text)), None, last, False
+    )
+    case((before, _, last, _), (token, objects)) = (
+        (),
+        token if token `isinstance` str else T.cast(T.Any, token)._replace(
+            tokenComment=[*before]
+        ),
+        None if last is DotToken else type(token),
+        objects,
+    )
+
+
+__all__ = [
+    "alexTestTokeniser",
+    "keywords",
+    "lexemes",
+    "symbols",
+]

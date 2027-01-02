@@ -1,0 +1,40 @@
+"""
+System.Posix.Temp.ByteString: System.Posix.Temp, with paths as bytes.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO
+import prelude.System.Posix.Temp as _Temp
+
+
+def _encoded(made: (str; T.Any)) -> (bytes; T.Any) = (_os.fsencode(made[0]), made[1])
+
+
+def mkstemp(prefix: bytes) -> IO[(bytes; T.Any)] =
+    """
+    mkstemp :: ByteString -> IO (RawFilePath, Handle)
+    """
+    _Temp.mkstemp(_os.fsdecode(prefix)).__fmap__(_encoded)
+
+
+def mkstemps(prefix: bytes, suffix: bytes) -> IO[(bytes; T.Any)] =
+    """
+    mkstemps :: ByteString -> ByteString -> IO (RawFilePath, Handle)
+    """
+    _Temp.mkstemps(_os.fsdecode(prefix), _os.fsdecode(suffix)).__fmap__(_encoded)
+
+
+def mkdtemp(prefix: bytes) -> IO[bytes] =
+    """
+    mkdtemp :: ByteString -> IO RawFilePath
+    """
+    _Temp.mkdtemp(_os.fsdecode(prefix)).__fmap__(_os.fsencode)
+
+
+__all__ = [
+    "mkdtemp",
+    "mkstemp",
+    "mkstemps",
+]

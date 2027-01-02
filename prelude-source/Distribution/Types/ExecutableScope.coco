@@ -1,0 +1,47 @@
+"""
+Distribution.Types.ExecutableScope: whether an executable is installed for
+people, or only for the package itself.
+"""
+
+import typing as T
+
+from prelude.Distribution.Parsec import ParsecParser
+from prelude.Text.Parsec import string
+from prelude.Text.Parsec import try_ as attempt
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <|>
+
+
+@deriving(Ord, Read)
+union ExecutableScope:
+    """
+    data ExecutableScope = ExecutablePublic | ExecutablePrivate
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ExecutablePublic
+    data ExecutablePrivate
+
+    with:
+        def __pretty__(self) -> Doc =
+            text("public" if self == ExecutablePublic() else "private")
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[ExecutableScope] = (
+            attempt(string("public")).__fmap__(const(ExecutablePublic()))
+            <|> string("private").__fmap__(const(ExecutablePrivate()))
+        )
+
+        def __mappend__(self, other: ExecutableScope) -> ExecutableScope =
+            other if self == ExecutablePublic() else T.cast(T.Any, self)
+
+        @staticmethod
+        def __mempty__() -> ExecutableScope = ExecutablePublic()
+
+
+__all__ = [
+    "ExecutablePrivate",
+    "ExecutablePublic",
+    "ExecutableScope",
+]

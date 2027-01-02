@@ -1,0 +1,200 @@
+"""
+Distribution.License: licenses, as .cabal files had them before SPDX's.
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Data.Maybe import fromMaybeNone
+from prelude.Distribution.Parsec import ParsecParser, bind, munch1, parsec, simpleParsec
+from prelude.Distribution.Pretty import prettyShow
+from prelude.Distribution.SPDX.License import (
+    AnyLicense,
+    ELicense,
+    ELicenseRef,
+    NONE,
+    mkLicenseRef_,
+    simpleLicenseExpression,
+)
+from prelude.Distribution.SPDX.License import License as SPDXLicense
+from prelude.Distribution.SPDX.LicenseId import LicenseId
+from prelude.Distribution.Types.Version import Version, mkVersion
+from prelude.Text.Parsec import char, optionMaybe
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+
+
+@deriving(Ord, Read)
+union License:
+    """
+    data License = GPL (Maybe Version) | AGPL (Maybe Version)
+        | LGPL (Maybe Version) | BSD2 | BSD3 | BSD4 | MIT | ISC | MPL Version
+        | Apache (Maybe Version) | PublicDomain | AllRightsReserved
+        | UnspecifiedLicense | OtherLicense | UnknownLicense String
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data GPL(version: Maybe[Version])
+    data AGPL(version: Maybe[Version])
+    data LGPL(version: Maybe[Version])
+    data BSD2
+    data BSD3
+    data BSD4
+    data MIT
+    data ISC
+    data MPL(version: Version)
+    data Apache(version: Maybe[Version])
+    data PublicDomain
+    data AllRightsReserved
+    data UnspecifiedLicense
+    data OtherLicense
+    data UnknownLicense(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(GPL(version)) = _versioned("GPL", version)
+            case(LGPL(version)) = _versioned("LGPL", version)
+            case(AGPL(version)) = _versioned("AGPL", version)
+            case(MPL(version)) = _versioned("MPL", Just(version))
+            case(Apache(version)) = _versioned("Apache", version)
+            case(UnknownLicense(name)) = text(name)
+            case(self) = text(show(self))
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[License] =
+            munch1(isAlphaNum) `bind` (
+                name => optionMaybe(char("-") *> parsec(Version)).__fmap__(_named$(name))
+            )
+
+
+def _versioned(name: str, version: Maybe[Version]) -> Doc =
+    text(name + maybe("", v => f"-{prettyShow(v)}", version))
+
+
+_WITH_VERSION = {"GPL": GPL, "LGPL": LGPL, "AGPL": AGPL, "Apache": Apache}
+
+_PLAIN: T.Dict[str, License] = {
+    "BSD2": BSD2(),
+    "BSD3": BSD3(),
+    "BSD4": BSD4(),
+    "ISC": ISC(),
+    "MIT": MIT(),
+    "PublicDomain": PublicDomain(),
+    "AllRightsReserved": AllRightsReserved(),
+    "OtherLicense": OtherLicense(),
+}
+
+
+case def _named:
+    type(name: str, version: Maybe[Version]) -> License
+    case(name, version if name in _WITH_VERSION) = _WITH_VERSION[name](version)
+    case("MPL", Just(version)) = MPL(version)
+    case(name, Nothing() if name in _PLAIN) = _PLAIN[name]
+    case(name, version) = (
+        UnknownLicense(name + maybe("", v => f"-{prettyShow(v)}", version))
+    )
+
+
+_V2 = Just(mkVersion([2]))
+_V3 = Just(mkVersion([3]))
+
+#: knownLicenses :: [License]
+knownLicenses: License[] = [
+    GPL(nothing),
+    GPL(_V2),
+    GPL(_V3),
+    LGPL(nothing),
+    LGPL(Just(mkVersion([2, 1]))),
+    LGPL(_V3),
+    AGPL(nothing),
+    AGPL(_V3),
+    BSD2(),
+    BSD3(),
+    MIT(),
+    ISC(),
+    MPL(mkVersion([2, 0])),
+    Apache(nothing),
+    Apache(Just(mkVersion([2, 0]))),
+    PublicDomain(),
+    AllRightsReserved(),
+    OtherLicense(),
+]
+
+_SPDX: T.Dict[License, str] = {
+    GPL(_V2): "GPL-2.0-only",
+    GPL(_V3): "GPL-3.0-only",
+    LGPL(Just(mkVersion([2, 1]))): "LGPL-2.1-only",
+    LGPL(_V3): "LGPL-3.0-only",
+    AGPL(_V3): "AGPL-3.0-only",
+    BSD2(): "BSD-2-Clause",
+    BSD3(): "BSD-3-Clause",
+    BSD4(): "BSD-4-Clause",
+    MIT(): "MIT",
+    ISC(): "ISC",
+    MPL(mkVersion([2, 0])): "MPL-2.0",
+    Apache(Just(mkVersion([2, 0]))): "Apache-2.0",
+}
+
+
+case def licenseToSPDX:
+    """
+    licenseToSPDX :: License -> SPDX.License
+    """
+
+    type(license_: License) -> AnyLicense
+
+    case(AllRightsReserved() or UnspecifiedLicense()) = NONE()
+    case(license_ if license_ in _SPDX) = (
+        SPDXLicense(simpleLicenseExpression(LicenseId(_SPDX[license_])))
+    )
+    case(license_) = SPDXLicense(
+        ELicense(ELicenseRef(mkLicenseRef_(nothing, prettyShow(license_))), nothing)
+    )
+
+
+_FROM_SPDX: T.Dict[AnyLicense, License] = {
+    licenseToSPDX(known): known for known in knownLicenses if known in _SPDX
+}
+
+
+case def licenseFromSPDX:
+    """
+    licenseFromSPDX :: SPDX.License -> License
+    """
+
+    type(license_: AnyLicense) -> License
+
+    case(NONE()) = AllRightsReserved()
+    case(license_ if license_ in _FROM_SPDX) = _FROM_SPDX[license_]
+    case(license_) = (
+        fromMaybeNone(simpleParsec(License, name))
+        ?? UnknownLicense("".join(filter(isAlphaNum, name)))
+    ) where:
+        name = prettyShow(license_)
+
+
+__all__ = [
+    "AGPL",
+    "AllRightsReserved",
+    "Apache",
+    "BSD2",
+    "BSD3",
+    "BSD4",
+    "GPL",
+    "ISC",
+    "knownLicenses",
+    "LGPL",
+    "License",
+    "licenseFromSPDX",
+    "licenseToSPDX",
+    "MIT",
+    "MPL",
+    "OtherLicense",
+    "PublicDomain",
+    "UnknownLicense",
+    "UnspecifiedLicense",
+]

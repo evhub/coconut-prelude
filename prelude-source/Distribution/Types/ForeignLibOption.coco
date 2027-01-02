@@ -1,0 +1,38 @@
+"""
+Distribution.Types.ForeignLibOption: what a foreign library can have as its
+options.
+"""
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.Parsec import ParsecParser, bind, munch1
+from prelude.Text.Parsec import unexpected
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import pure
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+union ForeignLibOption:
+    """
+    data ForeignLibOption = ForeignLibStandalone
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    data ForeignLibStandalone  # with all the libraries that it depends on
+
+    with:
+        def __pretty__(self) -> Doc = text("standalone")
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[ForeignLibOption] =
+            munch1(c => isAlphaNum(c) or c == "-") `bind` (
+                name => pure(ForeignLibStandalone())
+                if name == "standalone"
+                else unexpected("unrecognized foreign-library option")
+            )
+
+
+__all__ = [
+    "ForeignLibOption",
+    "ForeignLibStandalone",
+]

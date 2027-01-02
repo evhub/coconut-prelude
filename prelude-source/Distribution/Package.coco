@@ -1,0 +1,65 @@
+"""
+Distribution.Package: packages, by their names and versions.
+"""
+
+import typing as T
+
+from prelude.Distribution.Types import ComponentId as _ComponentId
+from prelude.Distribution.Types import Dependency as _Dependency
+from prelude.Distribution.Types import PackageId as _PackageId
+from prelude.Distribution.Types import PackageName as _PackageName
+from prelude.Distribution.Types import PkgconfigName as _PkgconfigName
+from prelude.Distribution.Types import UnitId as _UnitId
+from prelude.Distribution.Types.ComponentId import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Dependency import *  # NOQA (re-exported)
+from prelude.Distribution.Types.GenericPackageDescription import (
+    GenericPackageDescription,
+)
+from prelude.Distribution.Types.PackageDescription import PackageDescription
+from prelude.Distribution.Types.PackageId import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PackageId import PackageIdentifier
+from prelude.Distribution.Types.PackageName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.PackageName import PackageName
+from prelude.Distribution.Types.PkgconfigName import *  # NOQA (re-exported)
+from prelude.Distribution.Types.UnitId import *  # NOQA (re-exported)
+from prelude.Distribution.Types.Version import Version
+from prelude.base.instances import method
+
+
+case def packageId:
+    """
+    class Package pkg where packageId :: pkg -> PackageIdentifier
+    -- of a description, or anything with a __packageId__
+    """
+
+    type(package: T.Any) -> PackageIdentifier
+
+    case(package `isinstance` PackageIdentifier) = package
+    case(package `isinstance` PackageDescription) = package.package
+    case(package `isinstance` GenericPackageDescription) = (
+        package.packageDescription.package
+    )
+    case(package) = method(package, "__packageId__")()
+
+
+def packageName(package: T.Any) -> PackageName =
+    """
+    packageName :: Package pkg => pkg -> PackageName
+    """
+    packageId(package).pkgName
+
+
+def packageVersion(package: T.Any) -> Version =
+    """
+    packageVersion :: Package pkg => pkg -> Version
+    """
+    packageId(package).pkgVersion
+
+
+__all__ = ["packageId", "packageName", "packageVersion"]
+__all__.extend(_ComponentId.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Dependency.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PackageId.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PackageName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PkgconfigName.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_UnitId.__all__)  # NOQA (re-exported; pyright reads this form)

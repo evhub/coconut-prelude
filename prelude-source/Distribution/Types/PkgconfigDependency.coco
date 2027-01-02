@@ -1,0 +1,43 @@
+"""
+Distribution.Types.PkgconfigDependency: which of pkg-config's packages are
+needed.
+"""
+
+from prelude.Distribution.Parsec import ParsecParser, bind, parsec
+from prelude.Distribution.Pretty import pretty
+from prelude.Distribution.Types.PkgconfigName import PkgconfigName
+from prelude.Distribution.Types.PkgconfigVersionRange import (
+    PkgconfigVersionRange,
+    anyPkgconfigVersion,
+)
+from prelude.Text.Parsec import option, spaces
+from prelude.Text.PrettyPrint import Doc, operator <+>
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <*
+
+
+@deriving(Ord, Read)
+data PkgconfigDependency(name: PkgconfigName, range: PkgconfigVersionRange):
+    """
+    data PkgconfigDependency = PkgconfigDependency PkgconfigName PkgconfigVersionRange
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = (
+        pretty(self.name)
+        if self.range == anyPkgconfigVersion
+        else pretty(self.name) <+> pretty(self.range)
+    )
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PkgconfigDependency] =
+        (parsec(PkgconfigName) <* spaces) `bind` (
+            name => option(anyPkgconfigVersion, parsec(PkgconfigVersionRange)).__fmap__(
+                PkgconfigDependency$(name)
+            )
+        )
+
+
+__all__ = [
+    "PkgconfigDependency",
+]

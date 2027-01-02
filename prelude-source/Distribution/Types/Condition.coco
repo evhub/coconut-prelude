@@ -1,0 +1,153 @@
+"""
+Distribution.Types.Condition: conditions with variables.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.deriving import Foldable, Traversable, deriving
+from prelude.base.types import Either, either
+
+
+@deriving(Foldable, Traversable)
+union Condition[A] from Monadic[A]:
+    """
+    data Condition c = Var c | Lit Bool | CNot (Condition c)
+        | COr (Condition c) (Condition c) | CAnd (Condition c) (Condition c)
+        deriving (Eq, Show, Functor, Foldable, Traversable)
+    """
+
+    data Var(var: A)
+    data Lit(value: bool)
+    data CNot(condition: Condition[A])
+    data COr(left: Condition[A], right: Condition[A])
+    data CAnd(left: Condition[A], right: Condition[A])
+
+    with:
+        def __fmap__[B](self, func: A -> B) -> Condition[B] = self.__bind__(
+            x => Var(func(x))
+        )
+
+        @staticmethod
+        def __pure__[B](x: B) -> Condition[B] = Var(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Condition[B]) -> Condition[B]
+            case(Var(x), func) = func(x)
+            case(Lit(x), _) = Lit(x)
+            case(CNot(c), func) = CNot(c.__bind__(func))
+            case(COr(a, b), func) = COr(a.__bind__(func), b.__bind__(func))
+            case(CAnd(a, b), func) = CAnd(a.__bind__(func), b.__bind__(func))
+
+        def __mappend__[B](self, other: Condition[B]) -> Condition[A | B] =
+            COr(T.cast(T.Any, self), other)
+
+        @staticmethod
+        def __mempty__() -> Condition[T.Any] = Lit(False)
+
+        def __alt__[B](self, other: Condition[B]) -> Condition[A | B] =
+            self.__mappend__(other)
+
+        @staticmethod
+        def __empty__() -> Condition[T.Any] = Lit(False)
+
+
+case def cNot[A]:
+    """
+    cNot :: Condition a -> Condition a
+    -- the opposite, as simple as it can be
+    """
+
+    type(c: Condition[A]) -> Condition[A]
+
+    case(Lit(x)) = Lit(not x)
+    case(CNot(c)) = c
+    case(c) = CNot(c)
+
+
+case def cAnd[A]:
+    """
+    cAnd :: Condition a -> Condition a -> Condition a
+    """
+
+    type(a: Condition[A], b: Condition[A]) -> Condition[A]
+
+    case(Lit(==False), _) = Lit(False)
+    case(_, Lit(==False)) = Lit(False)
+    case(Lit(_), b) = b
+    case(a, Lit(_)) = a
+    case(a, b) = CAnd(a, b)
+
+
+case def cOr[A]:
+    """
+    cOr :: Eq v => Condition v -> Condition v -> Condition v
+    """
+
+    type(a: Condition[A], b: Condition[A]) -> Condition[A]
+
+    case(Lit(==True), _) = Lit(True)
+    case(_, Lit(==True)) = Lit(True)
+    case(Lit(_), b) = b
+    case(a, Lit(_)) = a
+    case(a, CNot(b) if a == b) = Lit(True)
+    case(CNot(a), b if a == b) = Lit(True)
+    case(a, b) = COr(a, b)
+
+
+def simplifyCondition[A, B](
+    condition: Condition[A],
+    known: A -> Either[B, bool],
+) -> (Condition[B]; B[]) =
+    """
+    simplifyCondition :: Condition c -> (c -> Either d Bool) -> (Condition d, [d])
+    -- with what's known about the variables, and those that aren't known
+    """
+    (simplified, _variables(simplified)) where:
+        simplified = _simplified(condition, known)
+
+
+case def _simplified[A, B]:
+    type(condition: Condition[A], known: A -> Either[B, bool]) -> Condition[B]
+    case(Var(x), known) = either(Var, Lit, known(x))
+    case(Lit(x), _) = Lit(x)
+    case(CNot(c), known) = _negated(_simplified(c, known))
+    case(COr(a, b), known) = _join(False, _simplified(a, known), _simplified(b, known))
+    case(CAnd(a, b), known) = _join(True, _simplified(a, known), _simplified(b, known))
+
+
+case def _negated[A]:
+    type(condition: Condition[A]) -> Condition[A]
+    case(Lit(x)) = Lit(not x)
+    case(c) = CNot(c)
+
+
+case def _join[A]:
+    type(unit: bool, a: Condition[A], b: Condition[A]) -> Condition[A]
+    case(unit, Lit(x), b) = b if x == unit else Lit(x)
+    case(unit, a, Lit(x)) = a if x == unit else Lit(x)
+    case(==True, a, b) = CAnd(a, b)
+    case(_, a, b) = COr(a, b)
+
+
+case def _variables[A]:
+    type(condition: Condition[A]) -> A[]
+    case(Var(x)) = [x]
+    case(Lit(_)) = []
+    case(CNot(c)) = _variables(c)
+    case(COr(a, b)) = [*_variables(a), *_variables(b)]
+    case(CAnd(a, b)) = [*_variables(a), *_variables(b)]
+
+
+__all__ = [
+    "cAnd",
+    "CAnd",
+    "CNot",
+    "cNot",
+    "Condition",
+    "cOr",
+    "COr",
+    "Lit",
+    "simplifyCondition",
+    "Var",
+]

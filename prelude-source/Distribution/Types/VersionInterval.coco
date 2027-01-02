@@ -1,0 +1,260 @@
+"""
+Distribution.Types.VersionInterval: ranges of versions as intervals, in
+order, which don't touch each other.
+"""
+
+import typing as T
+
+from prelude.Distribution.Types.Version import Version, validVersion, version0
+from prelude.Distribution.Types.VersionRange import (
+    EarlierVersion,
+    IntersectVersionRanges,
+    LaterVersion,
+    MajorBoundVersion,
+    OrEarlierVersion,
+    OrLaterVersion,
+    ThisVersion,
+    UnionVersionRanges,
+    VersionRange,
+    intersectVersionRanges,
+    majorUpperBound,
+    noVersion,
+    thisVersion,
+    unionVersionRanges,
+)
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Maybe, nothing
+
+
+@deriving(Ord)
+union Bound:
+    """
+    data Bound = ExclusiveBound | InclusiveBound deriving (Eq, Show)
+    """
+
+    data ExclusiveBound
+    data InclusiveBound
+
+
+data LowerBound(version: Version, bound: Bound):
+    """
+    data LowerBound = LowerBound !Version !Bound deriving (Eq, Show)
+    """
+
+
+union AnyUpperBound:
+    """
+    data UpperBound = NoUpperBound | UpperBound !Version !Bound deriving (Eq, Show)
+    """
+
+    data NoUpperBound
+    data UpperBound(version: Version, bound: Bound)
+
+
+data VersionInterval(lower: LowerBound, upper: AnyUpperBound):
+    """
+    data VersionInterval = VersionInterval !LowerBound !UpperBound deriving (Eq, Show)
+    """
+
+
+data VersionIntervals(unVersionIntervals: VersionInterval[]):
+    """
+    newtype VersionIntervals = VersionIntervals [VersionInterval] deriving (Eq, Show)
+    """
+
+
+_zero = LowerBound(version0, InclusiveBound())
+
+#: everything up to a bound: lower bounds are sorted by this, and upper ones
+#: by _upper, both of which are the same place for <v and >=v
+_lower: LowerBound -> T.Any = b => (b.version, b.bound == ExclusiveBound())
+
+
+case def _upper:
+    type(upper: AnyUpperBound) -> T.Any
+    case(NoUpperBound()) = (1,)
+    case(UpperBound(v, bound)) = (0, v, bound == InclusiveBound())
+
+
+case def doesNotTouch:
+    """
+    doesNotTouch :: UpperBound -> LowerBound -> Bool
+    -- whether there's something between them
+    """
+
+    type(upper: AnyUpperBound, lower: LowerBound) -> bool
+
+    case(NoUpperBound(), _) = False
+    case(UpperBound(u, ub), LowerBound(l, lb)) = (
+        u < l or (u == l and ub == ExclusiveBound() and lb == ExclusiveBound())
+    )
+
+
+case def _nonempty:
+    type(interval: VersionInterval) -> bool
+    case(VersionInterval(_, NoUpperBound())) = True
+    case(VersionInterval(LowerBound(l, lb), UpperBound(u, ub))) = (
+        l < u or (l == u and lb == InclusiveBound() and ub == InclusiveBound())
+    )
+
+
+def _joined(acc: VersionInterval[], new: VersionInterval) -> VersionInterval[] = (
+    [*acc, new]
+    if not acc or doesNotTouch(acc[-1].upper, new.lower)
+    else [
+        *acc[:-1],
+        VersionInterval(acc[-1].lower, max(acc[-1].upper, new.upper, key=_upper)),
+    ]
+)
+
+
+def _in_order(intervals: VersionInterval[]) -> VersionInterval[] =
+    reduce(_joined, sorted(intervals, key=.lower ..> _lower), ())
+
+
+case def _intervals:
+    type(vr: VersionRange) -> VersionInterval[]
+    case(ThisVersion(v)) = [
+        VersionInterval(LowerBound(v, InclusiveBound()), UpperBound(v, InclusiveBound()))
+    ]
+    case(LaterVersion(v)) = [
+        VersionInterval(LowerBound(v, ExclusiveBound()), NoUpperBound())
+    ]
+    case(OrLaterVersion(v)) = [
+        VersionInterval(LowerBound(v, InclusiveBound()), NoUpperBound())
+    ]
+    case(EarlierVersion(v) if v == version0) = []
+    case(EarlierVersion(v)) = [VersionInterval(_zero, UpperBound(v, ExclusiveBound()))]
+    case(OrEarlierVersion(v)) = [VersionInterval(_zero, UpperBound(v, InclusiveBound()))]
+    case(MajorBoundVersion(v)) = [
+        VersionInterval(
+            LowerBound(v, InclusiveBound()),
+            UpperBound(majorUpperBound(v), ExclusiveBound()),
+        )
+    ]
+    case(UnionVersionRanges(a, b)) = [*_intervals(a), *_intervals(b)]
+    case(IntersectVersionRanges(a, b)) = [
+        both
+        for x in _in_order(_intervals(a))
+        for y in _in_order(_intervals(b))
+        for both in [
+            VersionInterval(
+                max(x.lower, y.lower, key=_lower), min(x.upper, y.upper, key=_upper)
+            )
+        ]
+        if _nonempty(both)
+    ]
+
+
+def toVersionIntervals(vr: VersionRange) -> VersionIntervals =
+    """
+    toVersionIntervals :: VersionRange -> VersionIntervals
+    """
+    VersionIntervals(list(_in_order(_intervals(vr))))
+
+
+def asVersionIntervals(vr: VersionRange) -> VersionInterval[] =
+    """
+    asVersionIntervals :: VersionRange -> [VersionInterval]
+    """
+    toVersionIntervals(vr).unVersionIntervals
+
+
+def invariantVersionIntervals(intervals: VersionIntervals) -> bool =
+    """
+    invariantVersionIntervals :: VersionIntervals -> Bool
+    -- whether they're in order, and none is empty or touches the next
+    """
+    all(
+        validVersion(i.lower.version)
+        and (i.upper == NoUpperBound() or validVersion(T.cast(T.Any, i.upper).version))
+        and _nonempty(i)
+        for i in xs
+    ) and all(doesNotTouch(i.upper, j.lower) for i, j in zip(xs, xs[1:])) where:
+        xs = intervals.unVersionIntervals
+
+
+def mkVersionIntervals(xs: VersionInterval[]) -> Maybe[VersionIntervals] =
+    """
+    mkVersionIntervals :: [VersionInterval] -> Maybe VersionIntervals
+    """
+    Just(intervals) if invariantVersionIntervals(intervals) else nothing where:
+        intervals = VersionIntervals(xs)
+
+
+case def _range:
+    type(interval: VersionInterval) -> VersionRange
+    case(VersionInterval(lower, NoUpperBound())) = _from(lower)
+    case(VersionInterval(LowerBound(v, lb), UpperBound(u, ub)) if (
+        v == u and lb == InclusiveBound() and ub == InclusiveBound()
+    )) = thisVersion(v)
+    case(VersionInterval(lower, UpperBound(u, ub))) = (
+        upto if lower == _zero else intersectVersionRanges(_from(lower), upto)
+    ) where:
+        upto = OrEarlierVersion(u) if ub == InclusiveBound() else EarlierVersion(u)
+
+
+def _from(lower: LowerBound) -> VersionRange =
+    (OrLaterVersion if lower.bound == InclusiveBound() else LaterVersion)(lower.version)
+
+
+def fromVersionIntervals(intervals: VersionIntervals) -> VersionRange =
+    """
+    fromVersionIntervals :: VersionIntervals -> VersionRange
+    """
+    (
+        reduce((acc, vr) => unionVersionRanges(vr, acc), ranges)
+        if ranges
+        else noVersion
+    ) where:
+        ranges = [_range(i) for i in reversed(intervals.unVersionIntervals)]
+
+
+def normaliseVersionRange2(vr: VersionRange) -> VersionRange =
+    """
+    normaliseVersionRange2 :: VersionRange -> VersionRange
+    -- the same versions, by way of their intervals
+    """
+    fromVersionIntervals(toVersionIntervals(vr))
+
+
+def relaxLastInterval(intervals: VersionIntervals) -> VersionIntervals =
+    """
+    relaxLastInterval :: VersionIntervals -> VersionIntervals
+    -- without the last upper bound
+    """
+    VersionIntervals(
+        [*xs[:-1], *(i._replace(upper=NoUpperBound()) for i in xs[-1:])]
+    ) where:
+        xs = intervals.unVersionIntervals
+
+
+def relaxHeadInterval(intervals: VersionIntervals) -> VersionIntervals =
+    """
+    relaxHeadInterval :: VersionIntervals -> VersionIntervals
+    -- without the first lower bound
+    """
+    VersionIntervals([*(i._replace(lower=_zero) for i in xs[:1]), *xs[1:]]) where:
+        xs = intervals.unVersionIntervals
+
+
+__all__ = [
+    "AnyUpperBound",
+    "asVersionIntervals",
+    "Bound",
+    "doesNotTouch",
+    "ExclusiveBound",
+    "fromVersionIntervals",
+    "InclusiveBound",
+    "invariantVersionIntervals",
+    "LowerBound",
+    "mkVersionIntervals",
+    "normaliseVersionRange2",
+    "NoUpperBound",
+    "relaxHeadInterval",
+    "relaxLastInterval",
+    "toVersionIntervals",
+    "UpperBound",
+    "VersionInterval",
+    "VersionIntervals",
+]

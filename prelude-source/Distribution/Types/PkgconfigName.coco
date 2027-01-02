@@ -1,0 +1,26 @@
+"""
+Distribution.Types.PkgconfigName: names of pkg-config's packages.
+"""
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.Parsec import ParsecParser, munch1
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+
+
+@deriving(Ord, Read)
+data PkgconfigName(unPkgconfigName: str):
+    """
+    newtype PkgconfigName deriving (Eq, Ord, Show, Read)
+    """
+
+    def __pretty__(self) -> Doc = text(self.unPkgconfigName)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[PkgconfigName] =
+        munch1(c => isAlphaNum(c) or c in "-_.+").__fmap__(PkgconfigName)
+
+
+__all__ = [
+    "PkgconfigName",
+]

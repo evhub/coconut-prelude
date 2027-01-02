@@ -1,0 +1,75 @@
+"""
+Distribution.FieldGrammar: descriptions of the fields that records have in
+files, by which they're read and written.
+"""
+
+import typing as T
+from itertools import groupby
+
+from prelude.Distribution.FieldGrammar import Class as _Class
+from prelude.Distribution.FieldGrammar import Newtypes as _Newtypes
+from prelude.Distribution.FieldGrammar.Class import *  # NOQA (re-exported)
+from prelude.Distribution.FieldGrammar.Newtypes import *  # NOQA (re-exported)
+from prelude.Distribution.FieldGrammar.Parsec import (
+    Fields,
+    MkSection,
+    NamelessField,
+    parseFieldGrammar,
+    parseFieldGrammarCheckingStanzas,
+    runFieldParser,
+    runFieldParser_,
+)
+from prelude.Distribution.FieldGrammar.Pretty import prettyFieldGrammar
+from prelude.Distribution.Fields.Field import AnyField, Field, Section
+
+
+def _grouped(pairs: (str; NamelessField[T.Any])$[]) -> Fields[T.Any] =
+    collectby(.[0], pairs, .[1])
+
+
+def partitionFields[A](
+    fields: AnyField[A][],
+) -> (Fields[A]; MkSection[A][][]) =
+    """
+    partitionFields :: [Field ann] -> (Fields ann, [[Section ann]])
+    -- the fields by name, and the sections that have no fields between them
+    """
+    (
+        takeFields([f for f in fields if f `isinstance` Field])[0],
+        [
+            [T.cast(T.Any, MkSection)(*section) for section in run]
+            for is_section, run in groupby(fields, (. `isinstance` Section))
+            if is_section
+        ],
+    )
+
+
+def takeFields[A](fields: AnyField[A][]) -> (Fields[A]; AnyField[A][]) =
+    """
+    takeFields :: [Field ann] -> (Fields ann, [Field ann])
+    -- the fields before the first section, and everything from there on
+    """
+    (
+        _grouped(
+            (field.name.name, NamelessField(field.name.ann, T.cast(T.Any, field).lines))
+            for field in first
+        ),
+        fields[len(first) :],
+    ) where:
+        first = list(takewhile((. `isinstance` Field), fields))
+
+
+__all__ = [
+    "Fields",
+    "MkSection",
+    "NamelessField",
+    "parseFieldGrammar",
+    "parseFieldGrammarCheckingStanzas",
+    "partitionFields",
+    "prettyFieldGrammar",
+    "runFieldParser",
+    "runFieldParser_",
+    "takeFields",
+]
+__all__.extend(_Class.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Newtypes.__all__)  # NOQA (re-exported; pyright reads this form)

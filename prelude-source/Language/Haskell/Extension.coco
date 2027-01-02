@@ -1,0 +1,135 @@
+"""
+Language.Haskell.Extension: Haskell's dialects and extensions, by their names.
+"""
+
+from prelude.Data.Char import isAlphaNum
+from prelude.Distribution.Parsec import ParsecParser, munch1
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Just, Maybe
+
+
+@deriving(Ord, Read)
+data Language(name: str):
+    """
+    data Language = Haskell98 | Haskell2010 | GHC2021 | GHC2024
+        | UnknownLanguage String
+        deriving (Eq, Ord, Show, Read)
+    -- each by its name
+    """
+
+    def __pretty__(self) -> Doc = text(self.name)
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[Language] = munch1(isAlphaNum).__fmap__(Language)
+
+
+#: knownLanguages :: [Language]
+knownLanguages: Language[] = [
+    Language("Haskell98"),
+    Language("Haskell2010"),
+    Language("GHC2021"),
+    Language("GHC2024"),
+]
+
+
+@deriving(Ord, Read)
+union Extension:
+    """
+    data Extension = EnableExtension KnownExtension | DisableExtension KnownExtension
+        | UnknownExtension String
+        deriving (Eq, Ord, Show, Read)
+    -- a KnownExtension is a str, one of knownExtensions
+    """
+
+    data EnableExtension(name: str)
+    data DisableExtension(name: str)
+    data UnknownExtension(name: str)
+
+    with:
+        case def __pretty__:
+            type(self) -> Doc
+            case(DisableExtension(name)) = text(f"No{name}")
+            case(EnableExtension(name) or UnknownExtension(name)) = text(name)
+
+        @staticmethod
+        def __parsec__() -> ParsecParser[Extension] =
+            munch1(isAlphaNum).__fmap__(classifyExtension)
+
+
+#: knownExtensions :: [KnownExtension]
+knownExtensions: str[] = """
+OverlappingInstances UndecidableInstances IncoherentInstances DoRec
+RecursiveDo ParallelListComp MultiParamTypeClasses MonomorphismRestriction
+DeepSubsumption FunctionalDependencies Rank2Types RankNTypes
+PolymorphicComponents ExistentialQuantification ScopedTypeVariables
+PatternSignatures ImplicitParams FlexibleContexts FlexibleInstances
+EmptyDataDecls CPP KindSignatures BangPatterns TypeSynonymInstances
+TemplateHaskell ForeignFunctionInterface Arrows Generics ImplicitPrelude
+NamedFieldPuns PatternGuards GeneralizedNewtypeDeriving
+GeneralisedNewtypeDeriving ExtensibleRecords RestrictedTypeSynonyms
+HereDocuments MagicHash TypeFamilies StandaloneDeriving UnicodeSyntax
+UnliftedFFITypes InterruptibleFFI CApiFFI LiberalTypeSynonyms TypeOperators
+RecordWildCards RecordPuns DisambiguateRecordFields TraditionalRecordSyntax
+OverloadedStrings GADTs GADTSyntax MonoPatBinds RelaxedPolyRec
+ExtendedDefaultRules NamedDefaults UnboxedTuples DeriveDataTypeable
+DeriveGeneric DefaultSignatures InstanceSigs ConstrainedClassMethods
+PackageImports ImpredicativeTypes NewQualifiedOperators PostfixOperators
+QuasiQuotes TransformListComp MonadComprehensions ViewPatterns XmlSyntax
+RegularPatterns TupleSections GHCForeignImportPrim NPlusKPatterns
+DoAndIfThenElse MultiWayIf LambdaCase RebindableSyntax ExplicitForAll
+DatatypeContexts MonoLocalBinds DeriveFunctor DeriveTraversable
+DeriveFoldable NondecreasingIndentation SafeImports Safe Trustworthy Unsafe
+ConstraintKinds PolyKinds DataKinds TypeData ParallelArrays RoleAnnotations
+OverloadedLists EmptyCase AutoDeriveTypeable NegativeLiterals BinaryLiterals
+NumDecimals NullaryTypeClasses ExplicitNamespaces AllowAmbiguousTypes
+JavaScriptFFI PatternSynonyms PartialTypeSignatures NamedWildCards
+DeriveAnyClass DeriveLift StaticPointers StrictData Strict ApplicativeDo
+DuplicateRecordFields TypeApplications TypeInType UndecidableSuperClasses
+MonadFailDesugaring TemplateHaskellQuotes OverloadedLabels
+TypeFamilyDependencies DerivingStrategies DerivingVia UnboxedSums
+HexFloatLiterals BlockArguments NumericUnderscores QuantifiedConstraints
+StarIsType EmptyDataDeriving CUSKs ImportQualifiedPost
+StandaloneKindSignatures UnliftedNewtypes LexicalNegation QualifiedDo
+LinearTypes RequiredTypeArguments FieldSelectors OverloadedRecordDot
+OverloadedRecordUpdate UnliftedDatatypes ExtendedLiterals
+AlternativeLayoutRule AlternativeLayoutRuleTransitional RelaxedLayout
+TypeAbstractions ListTuplePuns MultilineStrings OrPatterns
+ExplicitLevelImports ImplicitStagePersistence QualifiedStrings Modifiers
+""".split()
+
+_KNOWN = frozenset(knownExtensions)
+
+
+case def classifyExtension:
+    """
+    classifyExtension :: String -> Extension
+    -- an extension by its name, or what turns it off by the name after a No
+    """
+
+    type(name: str) -> Extension
+
+    case(name if name in _KNOWN) = EnableExtension(name)
+    case("No" + name if name in _KNOWN) = DisableExtension(name)
+    case(name) = UnknownExtension(name)
+
+
+#: deprecatedExtensions :: [(Extension, Maybe Extension)]
+#: -- extensions that are called something else now
+deprecatedExtensions: (Extension; Maybe[Extension])[] = [
+    (EnableExtension("RecordPuns"), Just(EnableExtension("NamedFieldPuns"))),
+    (EnableExtension("PatternSignatures"), Just(EnableExtension("ScopedTypeVariables"))),
+]
+
+
+__all__ = [
+    "classifyExtension",
+    "deprecatedExtensions",
+    "DisableExtension",
+    "EnableExtension",
+    "Extension",
+    "knownExtensions",
+    "knownLanguages",
+    "Language",
+    "UnknownExtension",
+]

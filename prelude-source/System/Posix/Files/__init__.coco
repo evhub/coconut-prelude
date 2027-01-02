@@ -1,0 +1,1118 @@
+"""
+System.Posix.Files: files' modes, owners, times, links, and everything else
+that's known about them. Paths may be strs or bytes.
+    from prelude.System.Posix.Files import fileMode, getFileStatus
+    getFileStatus("/etc/passwd").__fmap__(fileMode)
+"""
+
+import ctypes as _ctypes
+import errno as _errno
+import os as _os
+import stat as _stat
+import struct as _struct
+import sys as _sys
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.Time.Clock import NominalDiffTime, _to_pico
+from prelude.System.Posix.Internal import maybe_fd, system_call, system_call_
+
+type _Path = str | bytes
+
+
+# Modes:
+
+#: nullFileMode :: FileMode
+nullFileMode: int = 0
+
+#: ownerReadMode :: FileMode
+ownerReadMode: int = _stat.S_IRUSR
+
+#: ownerWriteMode :: FileMode
+ownerWriteMode: int = _stat.S_IWUSR
+
+#: ownerExecuteMode :: FileMode
+ownerExecuteMode: int = _stat.S_IXUSR
+
+#: groupReadMode :: FileMode
+groupReadMode: int = _stat.S_IRGRP
+
+#: groupWriteMode :: FileMode
+groupWriteMode: int = _stat.S_IWGRP
+
+#: groupExecuteMode :: FileMode
+groupExecuteMode: int = _stat.S_IXGRP
+
+#: otherReadMode :: FileMode
+otherReadMode: int = _stat.S_IROTH
+
+#: otherWriteMode :: FileMode
+otherWriteMode: int = _stat.S_IWOTH
+
+#: otherExecuteMode :: FileMode
+otherExecuteMode: int = _stat.S_IXOTH
+
+#: setUserIDMode :: FileMode
+setUserIDMode: int = _stat.S_ISUID
+
+#: setGroupIDMode :: FileMode
+setGroupIDMode: int = _stat.S_ISGID
+
+#: stdFileMode :: FileMode
+#: -- everyone may read and write, which setFileCreationMask takes away from
+stdFileMode: int = 0o666
+
+#: ownerModes :: FileMode
+ownerModes: int = _stat.S_IRWXU
+
+#: groupModes :: FileMode
+groupModes: int = _stat.S_IRWXG
+
+#: otherModes :: FileMode
+otherModes: int = _stat.S_IRWXO
+
+#: accessModes :: FileMode
+accessModes: int = ownerModes | groupModes | otherModes
+
+#: fileTypeModes :: FileMode
+#: -- the part of a mode that says what kind of file it is
+fileTypeModes: int = 0o170000
+
+#: blockSpecialMode :: FileMode
+blockSpecialMode: int = _stat.S_IFBLK
+
+#: characterSpecialMode :: FileMode
+characterSpecialMode: int = _stat.S_IFCHR
+
+#: namedPipeMode :: FileMode
+namedPipeMode: int = _stat.S_IFIFO
+
+#: regularFileMode :: FileMode
+regularFileMode: int = _stat.S_IFREG
+
+#: directoryMode :: FileMode
+directoryMode: int = _stat.S_IFDIR
+
+#: symbolicLinkMode :: FileMode
+symbolicLinkMode: int = _stat.S_IFLNK
+
+#: socketMode :: FileMode
+socketMode: int = _stat.S_IFSOCK
+
+
+def unionFileModes(a: int, b: int) -> int =
+    """
+    unionFileModes :: FileMode -> FileMode -> FileMode
+    """
+    a | b
+
+
+def intersectFileModes(a: int, b: int) -> int =
+    """
+    intersectFileModes :: FileMode -> FileMode -> FileMode
+    """
+    a & b
+
+
+def setFileMode(path: _Path, mode: int) -> IO[Unit] =
+    """
+    setFileMode :: FilePath -> FileMode -> IO ()
+    """
+    system_call_("setFileMode", () => _os.chmod(path, mode))
+
+
+def setFdMode(fd: int, mode: int) -> IO[Unit] =
+    """
+    setFdMode :: Fd -> FileMode -> IO ()
+    """
+    system_call_("setFdMode", () => _os.fchmod(fd, mode))
+
+
+def setFileCreationMask(mask: int) -> IO[int] =
+    """
+    setFileCreationMask :: FileMode -> IO FileMode
+    -- what new files' modes don't have; returns what it was
+    """
+    system_call("setFileCreationMask", () => _os.umask(mask))
+
+
+# Whether a file is there:
+
+
+def _accessible(path: _Path, mode: int) -> bool:
+    """Whether a file can be accessed; if there's no such file, that's an error."""
+    if _os.access(path, mode):
+        return True
+    _os.stat(path)
+    return False
+
+
+def fileAccess(path: _Path, read: bool, write: bool, execute: bool) -> IO[bool] =
+    """
+    fileAccess :: FilePath -> Bool -> Bool -> Bool -> IO Bool
+    -- whether the real user may read, write, and execute a file
+    """
+    system_call(
+        "fileAccess",
+        () => _accessible(
+            path, _os.R_OK * read | _os.W_OK * write | _os.X_OK * execute
+        ),
+    )
+
+
+def _exists(path: _Path) -> bool:
+    try:
+        _os.stat(path)
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def fileExist(path: _Path) -> IO[bool] =
+    """
+    fileExist :: FilePath -> IO Bool
+    """
+    system_call("fileExist", () => _exists(path))
+
+
+# What's known about files:
+
+
+data FileStatus(stat: T.Any):
+    """
+    data FileStatus
+    -- what stat says about a file: Python's os.stat_result
+    """
+
+
+def _maybe(x: T.Any) -> Maybe[T.Any] = nothing if x is None else Just(x)
+
+
+def _posix_time(ns: int) -> NominalDiffTime = NominalDiffTime(ns * 1000)
+
+
+def getFileStatus(path: _Path) -> IO[FileStatus] =
+    """
+    getFileStatus :: FilePath -> IO FileStatus
+    """
+    system_call("getFileStatus", () => FileStatus(_os.stat(path)))
+
+
+def getFdStatus(fd: int) -> IO[FileStatus] =
+    """
+    getFdStatus :: Fd -> IO FileStatus
+    """
+    system_call("getFdStatus", () => FileStatus(_os.fstat(fd)))
+
+
+def getSymbolicLinkStatus(path: _Path) -> IO[FileStatus] =
+    """
+    getSymbolicLinkStatus :: FilePath -> IO FileStatus
+    -- of a symbolic link itself, rather than of where it goes
+    """
+    system_call("getSymbolicLinkStatus", () => FileStatus(_os.lstat(path)))
+
+
+def deviceID(status: FileStatus) -> int =
+    """
+    deviceID :: FileStatus -> DeviceID
+    """
+    status.stat.st_dev
+
+
+def fileID(status: FileStatus) -> int =
+    """
+    fileID :: FileStatus -> FileID
+    """
+    status.stat.st_ino
+
+
+def fileMode(status: FileStatus) -> int =
+    """
+    fileMode :: FileStatus -> FileMode
+    """
+    status.stat.st_mode
+
+
+def linkCount(status: FileStatus) -> int =
+    """
+    linkCount :: FileStatus -> LinkCount
+    """
+    status.stat.st_nlink
+
+
+def fileOwner(status: FileStatus) -> int =
+    """
+    fileOwner :: FileStatus -> UserID
+    """
+    status.stat.st_uid
+
+
+def fileGroup(status: FileStatus) -> int =
+    """
+    fileGroup :: FileStatus -> GroupID
+    """
+    status.stat.st_gid
+
+
+def specialDeviceID(status: FileStatus) -> int =
+    """
+    specialDeviceID :: FileStatus -> DeviceID
+    """
+    getattr(status.stat, "st_rdev", 0)
+
+
+def fileSize(status: FileStatus) -> int =
+    """
+    fileSize :: FileStatus -> FileOffset
+    """
+    status.stat.st_size
+
+
+def fileBlocks(status: FileStatus) -> Maybe[int] =
+    """
+    fileBlocks :: FileStatus -> Maybe CBlkCnt
+    -- of 512 bytes each
+    """
+    _maybe(getattr(status.stat, "st_blocks", None))
+
+
+def fileBlockSize(status: FileStatus) -> Maybe[int] =
+    """
+    fileBlockSize :: FileStatus -> Maybe CBlkSize
+    """
+    _maybe(getattr(status.stat, "st_blksize", None))
+
+
+def accessTime(status: FileStatus) -> int =
+    """
+    accessTime :: FileStatus -> EpochTime
+    """
+    status.stat.st_atime_ns // 1_000_000_000
+
+
+def accessTimeHiRes(status: FileStatus) -> NominalDiffTime =
+    """
+    accessTimeHiRes :: FileStatus -> POSIXTime
+    """
+    _posix_time(status.stat.st_atime_ns)
+
+
+def modificationTime(status: FileStatus) -> int =
+    """
+    modificationTime :: FileStatus -> EpochTime
+    """
+    status.stat.st_mtime_ns // 1_000_000_000
+
+
+def modificationTimeHiRes(status: FileStatus) -> NominalDiffTime =
+    """
+    modificationTimeHiRes :: FileStatus -> POSIXTime
+    """
+    _posix_time(status.stat.st_mtime_ns)
+
+
+def statusChangeTime(status: FileStatus) -> int =
+    """
+    statusChangeTime :: FileStatus -> EpochTime
+    """
+    status.stat.st_ctime_ns // 1_000_000_000
+
+
+def statusChangeTimeHiRes(status: FileStatus) -> NominalDiffTime =
+    """
+    statusChangeTimeHiRes :: FileStatus -> POSIXTime
+    """
+    _posix_time(status.stat.st_ctime_ns)
+
+
+def isBlockDevice(status: FileStatus) -> bool =
+    """
+    isBlockDevice :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == blockSpecialMode
+
+
+def isCharacterDevice(status: FileStatus) -> bool =
+    """
+    isCharacterDevice :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == characterSpecialMode
+
+
+def isNamedPipe(status: FileStatus) -> bool =
+    """
+    isNamedPipe :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == namedPipeMode
+
+
+def isRegularFile(status: FileStatus) -> bool =
+    """
+    isRegularFile :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == regularFileMode
+
+
+def isDirectory(status: FileStatus) -> bool =
+    """
+    isDirectory :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == directoryMode
+
+
+def isSymbolicLink(status: FileStatus) -> bool =
+    """
+    isSymbolicLink :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == symbolicLinkMode
+
+
+def isSocket(status: FileStatus) -> bool =
+    """
+    isSocket :: FileStatus -> Bool
+    """
+    fileMode(status) `intersectFileModes` fileTypeModes == socketMode
+
+
+# What Linux knows besides that:
+
+
+class _Flags:
+    """Sets of bits, which are joined with |, or as the monoid that they are."""
+    __slots__ = ()
+
+    def __or__(self, other: T.Any) -> T.Any = self.__mappend__(other)
+
+    def __mappend__(self, other: T.Any) -> T.Any = type(self)(self[0] | other[0])  # type: ignore
+
+    @classmethod
+    def __mempty__(cls) -> T.Any = cls(0)  # type: ignore
+
+
+@deriving(Ord, Read)
+data StatxFlags(flags: int) from _Flags:
+    """
+    newtype StatxFlags = StatxFlags CInt
+    """
+
+
+@deriving(Ord, Read)
+data StatxMask(mask: int) from _Flags:
+    """
+    newtype StatxMask = StatxMask CInt
+    -- what statx should find out
+    """
+
+
+EmptyPath: StatxFlags = StatxFlags(0x1000)
+NoAutoMount: StatxFlags = StatxFlags(0x800)
+SymlinkNoFollow: StatxFlags = StatxFlags(0x100)
+SyncAsStat: StatxFlags = StatxFlags(0)
+ForceSync: StatxFlags = StatxFlags(0x2000)
+DontSync: StatxFlags = StatxFlags(0x4000)
+
+#: defaultStatxFlags :: StatxFlags
+defaultStatxFlags: StatxFlags = StatxFlags(0)
+
+StatxType: StatxMask = StatxMask(1)
+StatxMode: StatxMask = StatxMask(2)
+StatxNlink: StatxMask = StatxMask(4)
+StatxUid: StatxMask = StatxMask(8)
+StatxGid: StatxMask = StatxMask(0x10)
+StatxAtime: StatxMask = StatxMask(0x20)
+StatxMtime: StatxMask = StatxMask(0x40)
+StatxCtime: StatxMask = StatxMask(0x80)
+StatxIno: StatxMask = StatxMask(0x100)
+StatxSize: StatxMask = StatxMask(0x200)
+StatxBlocks: StatxMask = StatxMask(0x400)
+StatxBasicStats: StatxMask = StatxMask(0x7FF)
+StatxBtime: StatxMask = StatxMask(0x800)
+StatxMntId: StatxMask = StatxMask(0x1000)
+StatxAll: StatxMask = StatxMask(0xFFF)
+
+#: defaultStatxMask :: StatxMask
+defaultStatxMask: StatxMask = StatxMask(0)
+
+
+data ExtendedFileStatus(
+    mask: int,
+    blksize: int,
+    attributes: int,
+    nlink: int,
+    uid: int,
+    gid: int,
+    mode: int,
+    ino: int,
+    size: int,
+    blocks: int,
+    attributes_mask: int,
+    atime: NominalDiffTime,
+    btime: NominalDiffTime,
+    ctime: NominalDiffTime,
+    mtime: NominalDiffTime,
+    rdev: int,
+    dev: int,
+    mnt_id: int,
+):
+    """
+    data ExtendedFileStatus
+    -- what statx says about a file, which also knows when it was created
+    """
+
+
+#: C's struct statx: numbers, four times, devices, and the mount
+_STATX = _struct.Struct("=IIQIIIHHQQQQ" + "qIi" * 4 + "IIIIQ")
+
+
+def _extended(data: bytes) -> ExtendedFileStatus = (
+    T.cast(T.Any, ExtendedFileStatus)(
+        *fields[:7],
+        *fields[8:12],
+        *(
+            _posix_time(seconds * 1_000_000_000 + ns)
+            for seconds, ns, _ in groupsof(3, fields[12:24])
+        ),
+        _os.makedev(fields[24], fields[25]),
+        _os.makedev(fields[26], fields[27]),
+        fields[28],
+    )
+) where:
+    fields: T.Any = _STATX.unpack_from(data)
+
+
+#: haveStatx :: Bool
+haveStatx: bool = (
+    _sys.platform.startswith("linux") and hasattr(_ctypes.CDLL(None), "statx")
+)
+
+#: Linux's AT_FDCWD: paths start from the current directory
+_AT_FDCWD = -100
+
+
+def _statx(dirfd: int?, path: _Path, flags: int, mask: int) -> ExtendedFileStatus:
+    buffer = _ctypes.create_string_buffer(256)
+    statx: T.Any = _ctypes.CDLL(None, use_errno=True).statx
+    if statx(
+        dirfd ?? _AT_FDCWD, _os.fsencode(path), flags, _ctypes.c_uint(mask), buffer
+    ):
+        code = _ctypes.get_errno()
+        raise OSError(code, _os.strerror(code), path)
+    return _extended(buffer.raw)
+
+
+def getExtendedFileStatus(
+    dirfd: Maybe[int],
+    path: _Path,
+    flags: StatxFlags,
+    mask: StatxMask,
+) -> IO[ExtendedFileStatus] =
+    """
+    getExtendedFileStatus :: Maybe Fd -> FilePath -> StatxFlags -> StatxMask
+                          -> IO ExtendedFileStatus
+    -- a path that isn't absolute starts from the directory, if there's one;
+    --  only for Linux (haveStatx)
+    """
+    system_call(
+        "getExtendedFileStatus",
+        () => _statx(maybe_fd(dirfd), path, flags.flags, mask.mask),
+    )
+
+
+def fileBlockSizeX(status: ExtendedFileStatus) -> int =
+    """
+    fileBlockSizeX :: ExtendedFileStatus -> CBlkSize
+    """
+    status.blksize
+
+
+def linkCountX(status: ExtendedFileStatus) -> int =
+    """
+    linkCountX :: ExtendedFileStatus -> CNlink
+    """
+    status.nlink
+
+
+def fileOwnerX(status: ExtendedFileStatus) -> int =
+    """
+    fileOwnerX :: ExtendedFileStatus -> UserID
+    """
+    status.uid
+
+
+def fileGroupX(status: ExtendedFileStatus) -> int =
+    """
+    fileGroupX :: ExtendedFileStatus -> GroupID
+    """
+    status.gid
+
+
+def fileModeX(status: ExtendedFileStatus) -> int =
+    """
+    fileModeX :: ExtendedFileStatus -> FileMode
+    """
+    status.mode
+
+
+def fileIDX(status: ExtendedFileStatus) -> int =
+    """
+    fileIDX :: ExtendedFileStatus -> FileID
+    """
+    status.ino
+
+
+def fileSizeX(status: ExtendedFileStatus) -> int =
+    """
+    fileSizeX :: ExtendedFileStatus -> Word64
+    """
+    status.size
+
+
+def fileBlocksX(status: ExtendedFileStatus) -> int =
+    """
+    fileBlocksX :: ExtendedFileStatus -> Word64
+    """
+    status.blocks
+
+
+def deviceIDX(status: ExtendedFileStatus) -> int =
+    """
+    deviceIDX :: ExtendedFileStatus -> DeviceID
+    """
+    status.dev
+
+
+def specialDeviceIDX(status: ExtendedFileStatus) -> int =
+    """
+    specialDeviceIDX :: ExtendedFileStatus -> DeviceID
+    """
+    status.rdev
+
+
+def mountIDX(status: ExtendedFileStatus) -> int =
+    """
+    mountIDX :: ExtendedFileStatus -> Word64
+    """
+    status.mnt_id
+
+
+def accessTimeHiResX(status: ExtendedFileStatus) -> NominalDiffTime =
+    """
+    accessTimeHiResX :: ExtendedFileStatus -> POSIXTime
+    """
+    status.atime
+
+
+def creationTimeHiResX(status: ExtendedFileStatus) -> NominalDiffTime =
+    """
+    creationTimeHiResX :: ExtendedFileStatus -> POSIXTime
+    """
+    status.btime
+
+
+def modificationTimeHiResX(status: ExtendedFileStatus) -> NominalDiffTime =
+    """
+    modificationTimeHiResX :: ExtendedFileStatus -> POSIXTime
+    """
+    status.mtime
+
+
+def statusChangeTimeHiResX(status: ExtendedFileStatus) -> NominalDiffTime =
+    """
+    statusChangeTimeHiResX :: ExtendedFileStatus -> POSIXTime
+    """
+    status.ctime
+
+
+def fileCompressedX(status: ExtendedFileStatus) -> bool =
+    """
+    fileCompressedX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x4)
+
+
+def fileImmutableX(status: ExtendedFileStatus) -> bool =
+    """
+    fileImmutableX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x10)
+
+
+def fileAppendX(status: ExtendedFileStatus) -> bool =
+    """
+    fileAppendX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x20)
+
+
+def fileNoDumpX(status: ExtendedFileStatus) -> bool =
+    """
+    fileNoDumpX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x40)
+
+
+def fileEncryptedX(status: ExtendedFileStatus) -> bool =
+    """
+    fileEncryptedX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x800)
+
+
+def fileVerityX(status: ExtendedFileStatus) -> bool =
+    """
+    fileVerityX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x100000)
+
+
+def fileDaxX(status: ExtendedFileStatus) -> bool =
+    """
+    fileDaxX :: ExtendedFileStatus -> Bool
+    """
+    bool(status.attributes & 0x200000)
+
+
+def isBlockDeviceX(status: ExtendedFileStatus) -> bool =
+    """
+    isBlockDeviceX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == blockSpecialMode
+
+
+def isCharacterDeviceX(status: ExtendedFileStatus) -> bool =
+    """
+    isCharacterDeviceX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == characterSpecialMode
+
+
+def isNamedPipeX(status: ExtendedFileStatus) -> bool =
+    """
+    isNamedPipeX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == namedPipeMode
+
+
+def isRegularFileX(status: ExtendedFileStatus) -> bool =
+    """
+    isRegularFileX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == regularFileMode
+
+
+def isDirectoryX(status: ExtendedFileStatus) -> bool =
+    """
+    isDirectoryX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == directoryMode
+
+
+def isSymbolicLinkX(status: ExtendedFileStatus) -> bool =
+    """
+    isSymbolicLinkX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == symbolicLinkMode
+
+
+def isSocketX(status: ExtendedFileStatus) -> bool =
+    """
+    isSocketX :: ExtendedFileStatus -> Bool
+    """
+    status.mode `intersectFileModes` fileTypeModes == socketMode
+
+
+# Making files, and links to them:
+
+
+def createNamedPipe(path: _Path, mode: int) -> IO[Unit] =
+    """
+    createNamedPipe :: FilePath -> FileMode -> IO ()
+    """
+    system_call_("createNamedPipe", () => _os.mkfifo(path, mode))
+
+
+def createDevice(path: _Path, mode: int, device: int) -> IO[Unit] =
+    """
+    createDevice :: FilePath -> FileMode -> DeviceID -> IO ()
+    -- the mode says what kind of file to make, such as regularFileMode
+    """
+    system_call_("createDevice", () => _os.mknod(path, mode, device))
+
+
+def createLink(path: _Path, new: _Path) -> IO[Unit] =
+    """
+    createLink :: FilePath -> FilePath -> IO ()
+    -- new is another name for the same file
+    """
+    system_call_("createLink", () => _os.link(path, new))
+
+
+def removeLink(path: _Path) -> IO[Unit] =
+    """
+    removeLink :: FilePath -> IO ()
+    -- removes a file's name, and the file if it has no other
+    """
+    system_call_("removeLink", () => _os.unlink(path))
+
+
+def createSymbolicLink(path: _Path, new: _Path) -> IO[Unit] =
+    """
+    createSymbolicLink :: FilePath -> FilePath -> IO ()
+    -- new goes to path, whether there's a file or not
+    """
+    system_call_("createSymbolicLink", () => _os.symlink(path, new))
+
+
+def readSymbolicLink[P: (str, bytes)](path: P) -> IO[P] =
+    """
+    readSymbolicLink :: FilePath -> IO FilePath
+    """
+    system_call("readSymbolicLink", () => _os.readlink(path))
+
+
+def rename(old: _Path, new: _Path) -> IO[Unit] =
+    """
+    rename :: FilePath -> FilePath -> IO ()
+    -- replaces new, if there is one, in one step
+    """
+    system_call_("rename", () => _os.rename(old, new))
+
+
+# Changing what belongs to files:
+
+
+def setOwnerAndGroup(path: _Path, uid: int, gid: int) -> IO[Unit] =
+    """
+    setOwnerAndGroup :: FilePath -> UserID -> GroupID -> IO ()
+    -- -1 leaves one as it is
+    """
+    system_call_("setOwnerAndGroup", () => _os.chown(path, uid, gid))
+
+
+def setFdOwnerAndGroup(fd: int, uid: int, gid: int) -> IO[Unit] =
+    """
+    setFdOwnerAndGroup :: Fd -> UserID -> GroupID -> IO ()
+    """
+    system_call_("setFdOwnerAndGroup", () => _os.fchown(fd, uid, gid))
+
+
+def setSymbolicLinkOwnerAndGroup(path: _Path, uid: int, gid: int) -> IO[Unit] =
+    """
+    setSymbolicLinkOwnerAndGroup :: FilePath -> UserID -> GroupID -> IO ()
+    """
+    system_call_("setSymbolicLinkOwnerAndGroup", () => _os.lchown(path, uid, gid))
+
+
+def _nanoseconds(*times: NominalDiffTime) -> T.Any = tuple(
+    _to_pico(t) // 1000 for t in times
+)
+
+
+def setFileTimes(path: _Path, access: int, modification: int) -> IO[Unit] =
+    """
+    setFileTimes :: FilePath -> EpochTime -> EpochTime -> IO ()
+    """
+    system_call_("setFileTimes", () => _os.utime(path, (access, modification)))
+
+
+def setFileTimesHiRes(
+    path: _Path,
+    access: NominalDiffTime,
+    modification: NominalDiffTime,
+) -> IO[Unit] =
+    """
+    setFileTimesHiRes :: FilePath -> POSIXTime -> POSIXTime -> IO ()
+    """
+    system_call_(
+        "setFileTimesHiRes", () => _os.utime(path, ns=_nanoseconds(access, modification))
+    )
+
+
+def setFdTimesHiRes(
+    fd: int,
+    access: NominalDiffTime,
+    modification: NominalDiffTime,
+) -> IO[Unit] =
+    """
+    setFdTimesHiRes :: Fd -> POSIXTime -> POSIXTime -> IO ()
+    """
+    system_call_(
+        "setFdTimesHiRes", () => _os.utime(fd, ns=_nanoseconds(access, modification))
+    )
+
+
+def setSymbolicLinkTimesHiRes(
+    path: _Path,
+    access: NominalDiffTime,
+    modification: NominalDiffTime,
+) -> IO[Unit] =
+    """
+    setSymbolicLinkTimesHiRes :: FilePath -> POSIXTime -> POSIXTime -> IO ()
+    """
+    system_call_(
+        "setSymbolicLinkTimesHiRes",
+        () => _os.utime(
+            path, ns=_nanoseconds(access, modification), follow_symlinks=False
+        ),
+    )
+
+
+def touchFile(path: _Path) -> IO[Unit] =
+    """
+    touchFile :: FilePath -> IO ()
+    -- sets both times to now
+    """
+    system_call_("touchFile", () => _os.utime(path))
+
+
+def touchFd(fd: int) -> IO[Unit] =
+    """
+    touchFd :: Fd -> IO ()
+    """
+    system_call_("touchFd", () => _os.utime(fd))
+
+
+def touchSymbolicLink(path: _Path) -> IO[Unit] =
+    """
+    touchSymbolicLink :: FilePath -> IO ()
+    """
+    system_call_("touchSymbolicLink", () => _os.utime(path, follow_symlinks=False))
+
+
+def setFileSize(path: _Path, size: int) -> IO[Unit] =
+    """
+    setFileSize :: FilePath -> FileOffset -> IO ()
+    """
+    system_call_("setFileSize", () => _os.truncate(path, size))
+
+
+def setFdSize(fd: int, size: int) -> IO[Unit] =
+    """
+    setFdSize :: Fd -> FileOffset -> IO ()
+    """
+    system_call_("setFdSize", () => _os.ftruncate(fd, size))
+
+
+# The limits of file systems:
+
+
+union PathVar:
+    """
+    data PathVar = FileSizeBits | LinkLimit | InputLineLimit | ...
+    """
+    data FileSizeBits()
+    data LinkLimit()
+    data InputLineLimit()
+    data InputQueueLimit()
+    data FileNameLimit()
+    data PathNameLimit()
+    data PipeBufferLimit()
+    data SymbolicLinkLimit()
+    data SetOwnerAndGroupIsRestricted()
+    data FileNamesAreNotTruncated()
+    data VDisableChar()
+    data AsyncIOAvailable()
+    data PrioIOAvailable()
+    data SyncIOAvailable()
+
+
+case def _pathconf_name:
+    type(var: PathVar) -> str
+    case(FileSizeBits()) = "PC_FILESIZEBITS"
+    case(LinkLimit()) = "PC_LINK_MAX"
+    case(InputLineLimit()) = "PC_MAX_CANON"
+    case(InputQueueLimit()) = "PC_MAX_INPUT"
+    case(FileNameLimit()) = "PC_NAME_MAX"
+    case(PathNameLimit()) = "PC_PATH_MAX"
+    case(PipeBufferLimit()) = "PC_PIPE_BUF"
+    case(SymbolicLinkLimit()) = "PC_SYMLINK_MAX"
+    case(SetOwnerAndGroupIsRestricted()) = "PC_CHOWN_RESTRICTED"
+    case(FileNamesAreNotTruncated()) = "PC_NO_TRUNC"
+    case(VDisableChar()) = "PC_VDISABLE"
+    case(AsyncIOAvailable()) = "PC_ASYNC_IO"
+    case(PrioIOAvailable()) = "PC_PRIO_IO"
+    case(SyncIOAvailable()) = "PC_SYNC_IO"
+
+
+def _path_limit(limit: int) -> int:
+    """A limit, where there is one."""
+    if limit < 0:
+        raise OSError(_errno.EINVAL, "no limit")
+    return limit
+
+
+def getPathVar(path: _Path, var: PathVar) -> IO[int] =
+    """
+    getPathVar :: FilePath -> PathVar -> IO Limit
+    """
+    system_call(
+        "getPathVar", () => _path_limit(_os.pathconf(path, _pathconf_name(var)))
+    )
+
+
+def getFdPathVar(fd: int, var: PathVar) -> IO[int] =
+    """
+    getFdPathVar :: Fd -> PathVar -> IO Limit
+    """
+    system_call(
+        "getFdPathVar", () => _path_limit(_os.fpathconf(fd, _pathconf_name(var)))
+    )
+
+
+__all__ = [
+    "accessModes",
+    "accessTime",
+    "accessTimeHiRes",
+    "accessTimeHiResX",
+    "AsyncIOAvailable",
+    "blockSpecialMode",
+    "characterSpecialMode",
+    "createDevice",
+    "createLink",
+    "createNamedPipe",
+    "createSymbolicLink",
+    "creationTimeHiResX",
+    "defaultStatxFlags",
+    "defaultStatxMask",
+    "deviceID",
+    "deviceIDX",
+    "directoryMode",
+    "DontSync",
+    "EmptyPath",
+    "ExtendedFileStatus",
+    "fileAccess",
+    "fileAppendX",
+    "fileBlocks",
+    "fileBlockSize",
+    "fileBlockSizeX",
+    "fileBlocksX",
+    "fileCompressedX",
+    "fileDaxX",
+    "fileEncryptedX",
+    "fileExist",
+    "fileGroup",
+    "fileGroupX",
+    "fileID",
+    "fileIDX",
+    "fileImmutableX",
+    "fileMode",
+    "fileModeX",
+    "FileNameLimit",
+    "FileNamesAreNotTruncated",
+    "fileNoDumpX",
+    "fileOwner",
+    "fileOwnerX",
+    "fileSize",
+    "FileSizeBits",
+    "fileSizeX",
+    "FileStatus",
+    "fileTypeModes",
+    "fileVerityX",
+    "ForceSync",
+    "getExtendedFileStatus",
+    "getFdPathVar",
+    "getFdStatus",
+    "getFileStatus",
+    "getPathVar",
+    "getSymbolicLinkStatus",
+    "groupExecuteMode",
+    "groupModes",
+    "groupReadMode",
+    "groupWriteMode",
+    "haveStatx",
+    "InputLineLimit",
+    "InputQueueLimit",
+    "intersectFileModes",
+    "isBlockDevice",
+    "isBlockDeviceX",
+    "isCharacterDevice",
+    "isCharacterDeviceX",
+    "isDirectory",
+    "isDirectoryX",
+    "isNamedPipe",
+    "isNamedPipeX",
+    "isRegularFile",
+    "isRegularFileX",
+    "isSocket",
+    "isSocketX",
+    "isSymbolicLink",
+    "isSymbolicLinkX",
+    "linkCount",
+    "linkCountX",
+    "LinkLimit",
+    "modificationTime",
+    "modificationTimeHiRes",
+    "modificationTimeHiResX",
+    "mountIDX",
+    "namedPipeMode",
+    "NoAutoMount",
+    "nullFileMode",
+    "otherExecuteMode",
+    "otherModes",
+    "otherReadMode",
+    "otherWriteMode",
+    "ownerExecuteMode",
+    "ownerModes",
+    "ownerReadMode",
+    "ownerWriteMode",
+    "PathNameLimit",
+    "PathVar",
+    "PipeBufferLimit",
+    "PrioIOAvailable",
+    "readSymbolicLink",
+    "regularFileMode",
+    "removeLink",
+    "rename",
+    "setFdMode",
+    "setFdOwnerAndGroup",
+    "setFdSize",
+    "setFdTimesHiRes",
+    "setFileCreationMask",
+    "setFileMode",
+    "setFileSize",
+    "setFileTimes",
+    "setFileTimesHiRes",
+    "setGroupIDMode",
+    "setOwnerAndGroup",
+    "SetOwnerAndGroupIsRestricted",
+    "setSymbolicLinkOwnerAndGroup",
+    "setSymbolicLinkTimesHiRes",
+    "setUserIDMode",
+    "socketMode",
+    "specialDeviceID",
+    "specialDeviceIDX",
+    "statusChangeTime",
+    "statusChangeTimeHiRes",
+    "statusChangeTimeHiResX",
+    "StatxAll",
+    "StatxAtime",
+    "StatxBasicStats",
+    "StatxBlocks",
+    "StatxBtime",
+    "StatxCtime",
+    "StatxFlags",
+    "StatxGid",
+    "StatxIno",
+    "StatxMask",
+    "StatxMntId",
+    "StatxMode",
+    "StatxMtime",
+    "StatxNlink",
+    "StatxSize",
+    "StatxType",
+    "StatxUid",
+    "stdFileMode",
+    "SymbolicLinkLimit",
+    "symbolicLinkMode",
+    "SymlinkNoFollow",
+    "SyncAsStat",
+    "SyncIOAvailable",
+    "touchFd",
+    "touchFile",
+    "touchSymbolicLink",
+    "unionFileModes",
+    "VDisableChar",
+]

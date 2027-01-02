@@ -1,0 +1,184 @@
+"""
+Distribution.Types.ForeignLib: a library of a package for programs in other
+languages.
+"""
+
+import typing as T
+
+from prelude.Distribution.ModuleName import ModuleName
+from prelude.Distribution.Parsec import ParsecParser, bind
+from prelude.Distribution.System import Linux, OS
+from prelude.Distribution.Types.BuildInfo import BuildInfo, emptyBuildInfo
+from prelude.Distribution.Types.ForeignLibOption import ForeignLibOption
+from prelude.Distribution.Types.ForeignLibType import (
+    ForeignLibType,
+    ForeignLibTypeUnknown,
+    foreignLibTypeIsShared,
+)
+from prelude.Distribution.Types.UnqualComponentName import (
+    UnqualComponentName,
+    combineNames,
+)
+from prelude.Distribution.Types.Version import Version, versionNumbers
+from prelude.Distribution.Utils.Path import RelativePath
+from prelude.Text.Parsec import _matching, char, option
+from prelude.Text.PrettyPrint import Doc, text
+from prelude.base.classes import mappend
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator *>
+from prelude.base.types import Maybe, maybe, nothing
+
+_NONE: T.Any = []
+_UNNAMED = UnqualComponentName("")
+
+
+@deriving(Ord, Read)
+data LibVersionInfo(current: int, revision: int = 0, age: int = 0):
+    """
+    data LibVersionInfo deriving (Eq, Ord, Show, Read)
+    mkLibVersionInfo :: (Int, Int, Int) -> LibVersionInfo
+    -- a version as Libtool has them
+    """
+
+    def __pretty__(self) -> Doc = text(f"{self.current}:{self.revision}:{self.age}")
+
+    @staticmethod
+    def __parsec__() -> ParsecParser[LibVersionInfo] =
+        _int `bind` (
+            c => _after(0) `bind` (r => _after(0).__fmap__(LibVersionInfo$(c, r)))
+        )
+
+
+_int: ParsecParser[int] = _matching(r"[0-9]+").__fmap__(int)
+
+
+def _after(default: int) -> ParsecParser[int] = option(default, char(":") *> _int)
+
+
+def mkLibVersionInfo(numbers: (int; int; int)) -> LibVersionInfo =
+    """
+    mkLibVersionInfo :: (Int, Int, Int) -> LibVersionInfo
+    """
+    LibVersionInfo(*numbers)
+
+
+def libVersionInfoCRA(version: LibVersionInfo) -> (int; int; int) =
+    """
+    libVersionInfoCRA :: LibVersionInfo -> (Int, Int, Int)
+    """
+    (version.current, version.revision, version.age)
+
+
+def libVersionNumber(version: LibVersionInfo) -> (int; int; int) =
+    """
+    libVersionNumber :: LibVersionInfo -> (Int, Int, Int)
+    -- as the numbers after .so.
+    """
+    (libVersionMajor(version), version.age, version.revision)
+
+
+def libVersionNumberShow(version: LibVersionInfo) -> str =
+    """
+    libVersionNumberShow :: LibVersionInfo -> String
+    """
+    (
+        version
+        |> libVersionNumber
+        |> map$(str)
+        |> ".".join
+    )
+
+
+def libVersionMajor(version: LibVersionInfo) -> int =
+    """
+    libVersionMajor :: LibVersionInfo -> Int
+    """
+    version.current - version.age
+
+
+@deriving(Ord, Read)
+data ForeignLib(
+    foreignLibName: UnqualComponentName = _UNNAMED,
+    foreignLibType: ForeignLibType = ForeignLibTypeUnknown(),
+    foreignLibOptions: ForeignLibOption[] = _NONE,
+    foreignLibBuildInfo: BuildInfo = emptyBuildInfo,
+    foreignLibVersionInfo: Maybe[LibVersionInfo] = nothing,
+    foreignLibVersionLinux: Maybe[Version] = nothing,
+    foreignLibModDefFile: RelativePath[] = _NONE,
+):
+    """
+    data ForeignLib = ForeignLib
+        { foreignLibName :: UnqualComponentName, foreignLibType :: ForeignLibType
+        , foreignLibOptions :: [ForeignLibOption], foreignLibBuildInfo :: BuildInfo
+        , foreignLibVersionInfo :: Maybe LibVersionInfo
+        , foreignLibVersionLinux :: Maybe Version
+        , foreignLibModDefFile :: [RelativePath Source File] }
+        deriving (Eq, Ord, Show, Read)
+    """
+
+    __record_syntax__ = True
+
+    def __mappend__(self, other: ForeignLib) -> ForeignLib =
+        ForeignLib(
+            combineNames(
+                self.foreignLibName, other.foreignLibName, _UNNAMED, "foreign library"
+            ),
+            mappend(self.foreignLibType, other.foreignLibType),
+            [*self.foreignLibOptions, *other.foreignLibOptions],
+            mappend(self.foreignLibBuildInfo, other.foreignLibBuildInfo),
+            other.foreignLibVersionInfo or self.foreignLibVersionInfo,
+            other.foreignLibVersionLinux or self.foreignLibVersionLinux,
+            [*self.foreignLibModDefFile, *other.foreignLibModDefFile],
+        )
+
+    @staticmethod
+    def __mempty__() -> ForeignLib = ForeignLib()
+
+
+#: emptyForeignLib :: ForeignLib
+emptyForeignLib = ForeignLib()
+
+
+def foreignLibModules(library: ForeignLib) -> ModuleName[] =
+    """
+    foreignLibModules :: ForeignLib -> [ModuleName]
+    """
+    library.foreignLibBuildInfo.otherModules
+
+
+def foreignLibIsShared(library: ForeignLib) -> bool =
+    """
+    foreignLibIsShared :: ForeignLib -> Bool
+    """
+    foreignLibTypeIsShared(library.foreignLibType)
+
+
+case def foreignLibVersion:
+    """
+    foreignLibVersion :: ForeignLib -> OS -> [Int]
+    -- the numbers after .so., on Linux
+    """
+
+    type(library: ForeignLib, system: OS) -> int[]
+
+    case(library, Linux()) = maybe(
+        maybe([], info => list(libVersionNumber(info)), library.foreignLibVersionInfo),
+        versionNumbers,
+        library.foreignLibVersionLinux,
+    )
+    case(_, _) = []
+
+
+__all__ = [
+    "emptyForeignLib",
+    "ForeignLib",
+    "foreignLibIsShared",
+    "foreignLibModules",
+    "foreignLibVersion",
+    "LibVersionInfo",
+    "libVersionInfoCRA",
+    "libVersionMajor",
+    "libVersionNumber",
+    "libVersionNumberShow",
+    "mkLibVersionInfo",
+]

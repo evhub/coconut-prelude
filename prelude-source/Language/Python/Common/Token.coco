@@ -1,0 +1,549 @@
+"""
+Language.Python.Common.Token: the words and symbols of Python.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Nothing
+from prelude.Language.Python.Common.Pretty import (
+    Doc, Pretty, pretty, prettyPrefix, render, text, operator <+>,
+)
+from prelude.Language.Python.Common.SrcLocation import SrcSpan
+
+
+@deriving(Ord)
+union Token from Pretty:
+    """
+    data Token = IndentToken {...} | DedentToken {...} | ...
+    -- where each one is, and for those that can be different, what they look
+    --  like in the source, and a number's value. WalrusToken (:=) isn't in
+    --  Haskell's
+    """
+    data IndentToken(token_span: SrcSpan)
+    data DedentToken(token_span: SrcSpan)
+    data NewlineToken(token_span: SrcSpan)
+    data LineJoinToken(token_span: SrcSpan)
+    data CommentToken(token_span: SrcSpan, token_literal: str)
+    data IdentifierToken(token_span: SrcSpan, token_literal: str)
+    data StringToken(token_span: SrcSpan, token_literal: str)
+    data ByteStringToken(token_span: SrcSpan, token_literal: str)
+    data UnicodeStringToken(token_span: SrcSpan, token_literal: str)
+    data IntegerToken(token_span: SrcSpan, token_literal: str, token_integer: int)
+    data LongIntegerToken(token_span: SrcSpan, token_literal: str, token_integer: int)
+    data FloatToken(token_span: SrcSpan, token_literal: str, token_double: float)
+    data ImaginaryToken(token_span: SrcSpan, token_literal: str, token_double: float)
+    data DefToken(token_span: SrcSpan)
+    data WhileToken(token_span: SrcSpan)
+    data IfToken(token_span: SrcSpan)
+    data TrueToken(token_span: SrcSpan)
+    data FalseToken(token_span: SrcSpan)
+    data ReturnToken(token_span: SrcSpan)
+    data TryToken(token_span: SrcSpan)
+    data ExceptToken(token_span: SrcSpan)
+    data RaiseToken(token_span: SrcSpan)
+    data InToken(token_span: SrcSpan)
+    data IsToken(token_span: SrcSpan)
+    data LambdaToken(token_span: SrcSpan)
+    data ClassToken(token_span: SrcSpan)
+    data FinallyToken(token_span: SrcSpan)
+    data NoneToken(token_span: SrcSpan)
+    data ForToken(token_span: SrcSpan)
+    data FromToken(token_span: SrcSpan)
+    data GlobalToken(token_span: SrcSpan)
+    data WithToken(token_span: SrcSpan)
+    data AsToken(token_span: SrcSpan)
+    data ElifToken(token_span: SrcSpan)
+    data YieldToken(token_span: SrcSpan)
+    data AssertToken(token_span: SrcSpan)
+    data ImportToken(token_span: SrcSpan)
+    data PassToken(token_span: SrcSpan)
+    data BreakToken(token_span: SrcSpan)
+    data ContinueToken(token_span: SrcSpan)
+    data DeleteToken(token_span: SrcSpan)
+    data ElseToken(token_span: SrcSpan)
+    data NotToken(token_span: SrcSpan)
+    data AndToken(token_span: SrcSpan)
+    data OrToken(token_span: SrcSpan)
+    data NonLocalToken(token_span: SrcSpan)
+    data AsyncToken(token_span: SrcSpan)
+    data AwaitToken(token_span: SrcSpan)
+    data PrintToken(token_span: SrcSpan)
+    data ExecToken(token_span: SrcSpan)
+    data AtToken(token_span: SrcSpan)
+    data LeftRoundBracketToken(token_span: SrcSpan)
+    data RightRoundBracketToken(token_span: SrcSpan)
+    data LeftSquareBracketToken(token_span: SrcSpan)
+    data RightSquareBracketToken(token_span: SrcSpan)
+    data LeftBraceToken(token_span: SrcSpan)
+    data RightBraceToken(token_span: SrcSpan)
+    data DotToken(token_span: SrcSpan)
+    data CommaToken(token_span: SrcSpan)
+    data SemiColonToken(token_span: SrcSpan)
+    data ColonToken(token_span: SrcSpan)
+    data EllipsisToken(token_span: SrcSpan)
+    data RightArrowToken(token_span: SrcSpan)
+    data AssignToken(token_span: SrcSpan)
+    data PlusAssignToken(token_span: SrcSpan)
+    data MinusAssignToken(token_span: SrcSpan)
+    data MultAssignToken(token_span: SrcSpan)
+    data DivAssignToken(token_span: SrcSpan)
+    data ModAssignToken(token_span: SrcSpan)
+    data PowAssignToken(token_span: SrcSpan)
+    data BinAndAssignToken(token_span: SrcSpan)
+    data BinOrAssignToken(token_span: SrcSpan)
+    data BinXorAssignToken(token_span: SrcSpan)
+    data LeftShiftAssignToken(token_span: SrcSpan)
+    data RightShiftAssignToken(token_span: SrcSpan)
+    data FloorDivAssignToken(token_span: SrcSpan)
+    data MatrixMultAssignToken(token_span: SrcSpan)
+    data WalrusToken(token_span: SrcSpan)
+    data BackQuoteToken(token_span: SrcSpan)
+    data PlusToken(token_span: SrcSpan)
+    data MinusToken(token_span: SrcSpan)
+    data MultToken(token_span: SrcSpan)
+    data DivToken(token_span: SrcSpan)
+    data GreaterThanToken(token_span: SrcSpan)
+    data LessThanToken(token_span: SrcSpan)
+    data EqualityToken(token_span: SrcSpan)
+    data GreaterThanEqualsToken(token_span: SrcSpan)
+    data LessThanEqualsToken(token_span: SrcSpan)
+    data ExponentToken(token_span: SrcSpan)
+    data BinaryOrToken(token_span: SrcSpan)
+    data XorToken(token_span: SrcSpan)
+    data BinaryAndToken(token_span: SrcSpan)
+    data ShiftLeftToken(token_span: SrcSpan)
+    data ShiftRightToken(token_span: SrcSpan)
+    data ModuloToken(token_span: SrcSpan)
+    data FloorDivToken(token_span: SrcSpan)
+    data TildeToken(token_span: SrcSpan)
+    data NotEqualsToken(token_span: SrcSpan)
+    data NotEqualsV2Token(token_span: SrcSpan)
+    data EOFToken(token_span: SrcSpan)
+
+    with:
+        __record_syntax__ = True
+
+        def __getSpan__(self) -> SrcSpan = self.token_span
+
+        case def __pretty__:
+            type(self) -> Doc
+            case(CommentToken(_, literal)) = (
+                text("comment:") <+> prettyPrefix(10, literal)
+            )
+            case(IdentifierToken(_, literal)) = text("identifier:") <+> text(literal)
+            case(StringToken(_, literal)) = text("string:") <+> prettyPrefix(10, literal)
+            case(ByteStringToken(_, literal)) = (
+                text("byte string:") <+> prettyPrefix(10, literal)
+            )
+            case(UnicodeStringToken(_, literal)) = (
+                text("unicode string:") <+> prettyPrefix(10, literal)
+            )
+            case(IntegerToken(_, literal, _)) = text("integer:") <+> text(literal)
+            case(LongIntegerToken(_, literal, _)) = (
+                text("long integer:") <+> text(literal)
+            )
+            case(FloatToken(_, literal, _)) = (
+                text("floating point number:") <+> text(literal)
+            )
+            case(ImaginaryToken(_, literal, _)) = (
+                text("imaginary number:") <+> text(literal)
+            )
+            case(token) = text(_DESCRIPTIONS.get(type(token), tokenString(token)))
+
+
+#: How tokens are described, if it isn't by what they look like.
+_DESCRIPTIONS: T.Mapping[type, str] = {
+    IndentToken: "indentation",
+    DedentToken: "dedentation",
+    NewlineToken: "end of line",
+    LineJoinToken: "line join",
+    BackQuoteToken: "` (back quote)",
+    EOFToken: "end of input",
+}
+
+
+#: What tokens look like that always look the same.
+_STRINGS: T.Mapping[type, str] = {
+    IndentToken: "",
+    DedentToken: "",
+    NewlineToken: "",
+    DefToken: "def",
+    WhileToken: "while",
+    IfToken: "if",
+    TrueToken: "True",
+    FalseToken: "False",
+    ReturnToken: "return",
+    TryToken: "try",
+    ExceptToken: "except",
+    RaiseToken: "raise",
+    InToken: "in",
+    IsToken: "is",
+    LambdaToken: "lambda",
+    ClassToken: "class",
+    FinallyToken: "finally",
+    NoneToken: "None",
+    ForToken: "for",
+    FromToken: "from",
+    GlobalToken: "global",
+    WithToken: "with",
+    AsToken: "as",
+    ElifToken: "elif",
+    YieldToken: "yield",
+    AsyncToken: "async",
+    AwaitToken: "await",
+    AssertToken: "assert",
+    ImportToken: "import",
+    PassToken: "pass",
+    BreakToken: "break",
+    ContinueToken: "continue",
+    DeleteToken: "del",
+    ElseToken: "else",
+    NotToken: "not",
+    AndToken: "and",
+    OrToken: "or",
+    NonLocalToken: "nonlocal",
+    PrintToken: "print",
+    ExecToken: "exec",
+    AtToken: "@",
+    LeftRoundBracketToken: "(",
+    RightRoundBracketToken: ")",
+    LeftSquareBracketToken: "[",
+    RightSquareBracketToken: "]",
+    LeftBraceToken: "{",
+    RightBraceToken: "}",
+    DotToken: ".",
+    CommaToken: ",",
+    SemiColonToken: ";",
+    ColonToken: ":",
+    EllipsisToken: "...",
+    RightArrowToken: "->",
+    AssignToken: "=",
+    PlusAssignToken: "+=",
+    MinusAssignToken: "-=",
+    MultAssignToken: "*=",
+    DivAssignToken: "/=",
+    ModAssignToken: "%=",
+    PowAssignToken: "**=",
+    BinAndAssignToken: "&=",
+    BinOrAssignToken: "|=",
+    BinXorAssignToken: "^=",
+    LeftShiftAssignToken: "<<=",
+    RightShiftAssignToken: ">>=",
+    FloorDivAssignToken: "//=",
+    MatrixMultAssignToken: "@=",
+    WalrusToken: ":=",
+    BackQuoteToken: "`",
+    PlusToken: "+",
+    MinusToken: "-",
+    MultToken: "*",
+    DivToken: "/",
+    GreaterThanToken: ">",
+    LessThanToken: "<",
+    EqualityToken: "==",
+    GreaterThanEqualsToken: ">=",
+    LessThanEqualsToken: "<=",
+    ExponentToken: "**",
+    BinaryOrToken: "|",
+    XorToken: "^",
+    BinaryAndToken: "&",
+    ShiftLeftToken: "<<",
+    ShiftRightToken: ">>",
+    ModuloToken: "%",
+    FloorDivToken: "//",
+    TildeToken: "~",
+    NotEqualsToken: "!=",
+    NotEqualsV2Token: "<>",
+    LineJoinToken: "\\",
+    EOFToken: "",
+}
+
+
+def tokenString(token: Token) -> str =
+    """
+    tokenString :: Token -> String
+    -- what's in the source, or "" for what isn't really there
+    """
+    _STRINGS.get(type(token)) ?? T.cast(T.Any, token)[1]
+
+
+def hasLiteral(token: Token) -> bool =
+    """
+    hasLiteral :: Token -> Bool
+    -- can tokens like it look different from each other?
+    """
+    type(token) not in _STRINGS
+
+
+def debugTokenString(token: Token) -> str =
+    """
+    debugTokenString :: Token -> String
+    -- what it's called, where it is, and what's in it
+    """
+    render(
+        text(type(token).__name__) <+> pretty(token.token_span)
+        <+> pretty(Just(T.cast(T.Any, token)[1]) if hasLiteral(token) else Nothing())
+    )
+
+
+@deriving(Ord)
+union TokenClass:
+    """
+    data TokenClass = Comment | Number | Identifier | Punctuation | ...
+    -- kinds of tokens, for showing them in different colors, for example
+    """
+    data Comment
+    data Number
+    data Identifier
+    data Punctuation
+    data Bracket
+    data Layout
+    data Keyword
+    data String
+    data Operator
+    data Assignment
+
+
+_CLASSES: T.Mapping[type, TokenClass] = {
+    tp: kind
+    for kind, types in [
+        (Layout(), [IndentToken, DedentToken, NewlineToken, LineJoinToken, EOFToken]),
+        (Comment(), [CommentToken]),
+        (Identifier(), [IdentifierToken]),
+        (String(), [StringToken, ByteStringToken, UnicodeStringToken]),
+        (Number(), [IntegerToken, LongIntegerToken, FloatToken, ImaginaryToken]),
+        (
+            Keyword(),
+            [
+                DefToken,
+                WhileToken,
+                IfToken,
+                TrueToken,
+                FalseToken,
+                ReturnToken,
+                TryToken,
+                ExceptToken,
+                RaiseToken,
+                InToken,
+                IsToken,
+                LambdaToken,
+                ClassToken,
+                FinallyToken,
+                NoneToken,
+                ForToken,
+                FromToken,
+                GlobalToken,
+                WithToken,
+                AsToken,
+                ElifToken,
+                YieldToken,
+                AsyncToken,
+                AwaitToken,
+                AssertToken,
+                ImportToken,
+                PassToken,
+                BreakToken,
+                ContinueToken,
+                DeleteToken,
+                ElseToken,
+                NotToken,
+                AndToken,
+                OrToken,
+                NonLocalToken,
+                PrintToken,
+                ExecToken,
+                AtToken,
+                EllipsisToken,
+            ],
+        ),
+        (
+            Bracket(),
+            [
+                LeftRoundBracketToken,
+                RightRoundBracketToken,
+                LeftSquareBracketToken,
+                RightSquareBracketToken,
+                LeftBraceToken,
+                RightBraceToken,
+            ],
+        ),
+        (
+            Operator(),
+            [
+                DotToken,
+                PlusToken,
+                MinusToken,
+                MultToken,
+                DivToken,
+                GreaterThanToken,
+                LessThanToken,
+                EqualityToken,
+                GreaterThanEqualsToken,
+                LessThanEqualsToken,
+                ExponentToken,
+                BinaryOrToken,
+                XorToken,
+                BinaryAndToken,
+                ShiftLeftToken,
+                ShiftRightToken,
+                ModuloToken,
+                FloorDivToken,
+                TildeToken,
+                NotEqualsToken,
+                NotEqualsV2Token,
+            ],
+        ),
+        (
+            Punctuation(),
+            [CommaToken, SemiColonToken, ColonToken, RightArrowToken, BackQuoteToken],
+        ),
+        (
+            Assignment(),
+            [
+                AssignToken,
+                PlusAssignToken,
+                MinusAssignToken,
+                MultAssignToken,
+                DivAssignToken,
+                ModAssignToken,
+                PowAssignToken,
+                BinAndAssignToken,
+                BinOrAssignToken,
+                BinXorAssignToken,
+                LeftShiftAssignToken,
+                RightShiftAssignToken,
+                FloorDivAssignToken,
+                MatrixMultAssignToken,
+                WalrusToken,
+            ],
+        ),
+    ]
+    for tp in types
+}
+
+
+def classifyToken(token: Token) -> TokenClass =
+    """
+    classifyToken :: Token -> TokenClass
+    """
+    _CLASSES[type(token)]
+
+
+__all__ = [
+    "Assignment",
+    "Operator",
+    "String",
+    "Keyword",
+    "Layout",
+    "Bracket",
+    "Punctuation",
+    "Identifier",
+    "Number",
+    "Comment",
+    "AndToken",
+    "AssertToken",
+    "AssignToken",
+    "AsToken",
+    "AsyncToken",
+    "AtToken",
+    "AwaitToken",
+    "BackQuoteToken",
+    "BinAndAssignToken",
+    "BinaryAndToken",
+    "BinaryOrToken",
+    "BinOrAssignToken",
+    "BinXorAssignToken",
+    "BreakToken",
+    "ByteStringToken",
+    "classifyToken",
+    "ClassToken",
+    "ColonToken",
+    "CommaToken",
+    "CommentToken",
+    "ContinueToken",
+    "debugTokenString",
+    "DedentToken",
+    "DefToken",
+    "DeleteToken",
+    "DivAssignToken",
+    "DivToken",
+    "DotToken",
+    "ElifToken",
+    "EllipsisToken",
+    "ElseToken",
+    "EOFToken",
+    "EqualityToken",
+    "ExceptToken",
+    "ExecToken",
+    "ExponentToken",
+    "FalseToken",
+    "FinallyToken",
+    "FloatToken",
+    "FloorDivAssignToken",
+    "FloorDivToken",
+    "ForToken",
+    "FromToken",
+    "GlobalToken",
+    "GreaterThanEqualsToken",
+    "GreaterThanToken",
+    "hasLiteral",
+    "IdentifierToken",
+    "IfToken",
+    "ImaginaryToken",
+    "ImportToken",
+    "IndentToken",
+    "IntegerToken",
+    "InToken",
+    "IsToken",
+    "LambdaToken",
+    "LeftBraceToken",
+    "LeftRoundBracketToken",
+    "LeftShiftAssignToken",
+    "LeftSquareBracketToken",
+    "LessThanEqualsToken",
+    "LessThanToken",
+    "LineJoinToken",
+    "LongIntegerToken",
+    "MatrixMultAssignToken",
+    "MinusAssignToken",
+    "MinusToken",
+    "ModAssignToken",
+    "ModuloToken",
+    "MultAssignToken",
+    "MultToken",
+    "NewlineToken",
+    "NoneToken",
+    "NonLocalToken",
+    "NotEqualsToken",
+    "NotEqualsV2Token",
+    "NotToken",
+    "OrToken",
+    "PassToken",
+    "PlusAssignToken",
+    "PlusToken",
+    "PowAssignToken",
+    "PrintToken",
+    "RaiseToken",
+    "ReturnToken",
+    "RightArrowToken",
+    "RightBraceToken",
+    "RightRoundBracketToken",
+    "RightShiftAssignToken",
+    "RightSquareBracketToken",
+    "SemiColonToken",
+    "ShiftLeftToken",
+    "ShiftRightToken",
+    "StringToken",
+    "TildeToken",
+    "Token",
+    "TokenClass",
+    "tokenString",
+    "TrueToken",
+    "TryToken",
+    "UnicodeStringToken",
+    "WalrusToken",
+    "WhileToken",
+    "WithToken",
+    "XorToken",
+    "YieldToken",
+]

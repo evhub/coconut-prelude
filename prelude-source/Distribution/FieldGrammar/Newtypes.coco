@@ -1,0 +1,345 @@
+"""
+Distribution.FieldGrammar.Newtypes: how the values of fields are read and
+written, where it isn't the only way that their types have.
+
+In Haskell, each of these is a newtype around what it reads. Here they're
+Codecs, values with a parser and a printer:
+
+    alaList(CommaVCat, Dependency)        # each on a line, with commas
+    alaList(FSep, MQuoted(Extension))     # which can have quotes around them
+"""
+
+import typing as T
+
+from prelude.Distribution.CabalSpecVersion import (
+    CabalSpecV1_12,
+    CabalSpecV2_2,
+    CabalSpecV3_0,
+    CabalSpecVersion,
+    cabalSpecFromVersionDigits,
+    showCabalSpecVersion,
+)
+from prelude.Distribution.Compiler import CompilerFlavor
+from prelude.Distribution.License import License
+from prelude.Distribution.Parsec import (
+    ParsecParser,
+    askCabalSpecVersion,
+    bind,
+    lexemeParsec,
+    parsec,
+    parsecCommaList,
+    parsecCommaNonEmpty,
+    parsecLeadingCommaList,
+    parsecLeadingCommaNonEmpty,
+    parsecLeadingOptCommaList,
+    parsecMaybeQuoted,
+    parsecOptCommaList,
+    parsecToken,
+    parsecToken_,
+    parsecWarning,
+)
+from prelude.Distribution.Parsec.Warning import PWTSpecVersion
+from prelude.Distribution.Pretty import (
+    prettyShow,
+    prettyVersioned,
+    showFilePath,
+    showToken,
+)
+from prelude.Distribution.SPDX import AnyLicense
+from prelude.Distribution.Types.Version import Version, mkVersion, versionNumbers
+from prelude.Distribution.Types.VersionInterval import asVersionIntervals
+from prelude.Distribution.Types.VersionRange import (
+    OrLaterVersion,
+    VersionRange,
+    anyVersion,
+)
+from prelude.Text.Parsec import many, many1, spaces, unexpected
+from prelude.Text.PrettyPrint import (
+    Doc,
+    comma,
+    fsep,
+    operator <+>,
+    punctuate,
+    text,
+    vcat,
+)
+from prelude.base.classes import pure
+from prelude.base.operators import operator <*, operator <|>
+from prelude.base.types import Either, Just, Left, Nothing, Right, either
+
+_NONE: T.Any = []
+
+
+data Codec[A](
+    parser: ParsecParser[A],
+    printer: (CabalSpecVersion, A) -> Doc,
+    empty: T.Any = _NONE,
+):
+    """
+    How a field's value is read and written. The printer is told the version
+    of the format, and empty is the value of a field that isn't there, if it
+    can be there several times.
+    """
+
+
+def codecOf(tp: T.Any) -> Codec[T.Any] =
+    """
+    A codec, or what a type with __parsec__ and __pretty__ methods has.
+    """
+    tp if tp `isinstance` Codec else Codec(parsec(tp), prettyVersioned)
+
+
+# Lists:
+
+
+data Sep(
+    prettySep: Doc[] -> Doc,
+    parseSep: ParsecParser[T.Any] -> ParsecParser[T.List[T.Any]],
+    parseSepNE: ParsecParser[T.Any] -> ParsecParser[T.List[T.Any]],
+):
+    """
+    class Sep sep where
+        prettySep :: Proxy sep -> [Doc] -> Doc
+        parseSep :: CabalParsing m => Proxy sep -> m a -> m [a]
+        parseSepNE :: CabalParsing m => Proxy sep -> m a -> m (NonEmpty a)
+    """
+
+
+def _since(
+    version: CabalSpecVersion,
+    new: T.Any,
+    old: T.Any,
+    p: ParsecParser[T.Any],
+) -> ParsecParser[T.List[T.Any]] =
+    askCabalSpecVersion `bind` (v => new(p) if v >= version else old(p))
+
+
+_commas: T.Any = _since$(CabalSpecV2_2(), parsecLeadingCommaList, parsecCommaList)
+_commas_1: T.Any = _since$(
+    CabalSpecV2_2(), parsecLeadingCommaNonEmpty, parsecCommaNonEmpty
+)
+_optional_commas: T.Any = _since$(
+    CabalSpecV3_0(), parsecLeadingOptCommaList, parsecOptCommaList
+)
+
+
+def _spaced(p: ParsecParser[T.Any]) -> ParsecParser[T.Any] = many(p <* spaces)
+
+
+def _spaced_1(p: ParsecParser[T.Any]) -> ParsecParser[T.Any] = many1(p <* spaces)
+
+
+#: data CommaVCat = CommaVCat
+#: -- each on a line of its own, with commas
+CommaVCat = Sep(docs => vcat(punctuate(comma, docs)), _commas, _commas_1)
+
+#: data CommaFSep = CommaFSep
+#: -- as many on a line as there's room for, with commas
+CommaFSep = Sep(docs => fsep(punctuate(comma, docs)), _commas, _commas_1)
+
+#: data VCat = VCat
+#: -- each on a line of its own; there can be commas
+VCat = Sep(vcat, _optional_commas, _spaced_1)
+
+#: data FSep = FSep
+#: -- as many on a line as there's room for; there can be commas
+FSep = Sep(fsep, _optional_commas, _spaced_1)
+
+#: data NoCommaFSep = NoCommaFSep
+NoCommaFSep = Sep(fsep, _spaced, _spaced_1)
+
+
+def _ala(
+    sep: Sep,
+    item: Codec[T.Any],
+    parser: ParsecParser[T.Any],
+    make: T.Any,
+    order: T.Any,
+    empty: T.Any,
+) -> Codec[T.Any] =
+    Codec(
+        parser.__fmap__(make),
+        (version, xs) => sep.prettySep([item.printer(version, x) for x in order(xs)]),
+        empty,
+    )
+
+
+def alaList(sep: Sep, item: T.Any) -> Codec[T.Any] =
+    """
+    alaList :: sep -> [a] -> List sep (Identity a) a
+    alaList' :: sep -> (a -> b) -> [a] -> List sep b a
+    -- lists of a type's values, or of another codec's
+    """
+    _ala(sep, codec, sep.parseSep(codec.parser), list, list, _NONE) where:
+        codec = codecOf(item)
+
+
+def alaSet(sep: Sep, item: T.Any) -> Codec[T.Any] =
+    """
+    alaSet :: sep -> Set a -> Set' sep (Identity a) a
+    alaSet' :: sep -> (a -> b) -> Set a -> Set' sep b a
+    """
+    _ala(sep, codec, sep.parseSep(codec.parser), frozenset, sorted, fs{}) where:
+        codec = codecOf(item)
+
+
+def alaNonEmpty(sep: Sep, item: T.Any) -> Codec[T.Any] =
+    """
+    alaNonEmpty :: sep -> NonEmpty a -> NonEmpty' sep (Identity a) a
+    alaNonEmpty' :: sep -> (a -> b) -> NonEmpty a -> NonEmpty' sep b a
+    -- lists that aren't empty
+    """
+    _ala(sep, codec, sep.parseSepNE(codec.parser), list, list, _NONE) where:
+        codec = codecOf(item)
+
+
+# Text and paths:
+
+#: newtype Token = Token { getToken :: String }
+#: -- a word, or anything in quotes
+Token: Codec[str] = Codec(parsecToken, (_version, s) => showToken(s))
+
+#: newtype Token' = Token' { getToken' :: String }
+#: -- a word that can have commas in it, or anything in quotes
+Token_: Codec[str] = Codec(parsecToken_, (_version, s) => showToken(s))
+
+
+def MQuoted(item: T.Any) -> Codec[T.Any] =
+    """
+    newtype MQuoted a = MQuoted { getMQuoted :: a }
+    -- something that can have quotes around it
+    """
+    codec._replace(parser=parsecMaybeQuoted(codec.parser)) where:
+        codec = codecOf(item)
+
+
+#: newtype FilePathNT = FilePathNT { getFilePathNT :: String }
+FilePathNT: Codec[str] = Codec(
+    parsecToken `bind` (token => pure(token) if token else unexpected("empty FilePath")),
+    (_version, path) => showFilePath(path),
+)
+
+#: newtype SymbolicPathNT from to
+SymbolicPathNT = FilePathNT
+
+#: newtype RelativePathNT from to
+RelativePathNT = FilePathNT
+
+# The version of the format, and licenses:
+
+
+def _from_range(versions: VersionRange) -> Version =
+    intervals[0].lower.version if intervals else mkVersion([0]) where:
+        intervals: T.Any = asVersionIntervals(versions)
+
+
+_range: ParsecParser[VersionRange] = parsec(VersionRange) `bind` (
+    versions => unexpected(
+        "cabal-version higher than 2.2 cannot be specified as a range. "
+        + "See https://github.com/haskell/cabal/issues/4899"
+    )
+    if _from_range(versions) >= mkVersion([2, 1])
+    else pure(versions)
+)
+
+
+case def _advice:
+    """
+    What's wrong with how the version is written, if anything is.
+    """
+
+    type(
+        written: Either[Version, VersionRange],
+        version: CabalSpecVersion,
+        shown: str,
+    ) -> str?
+
+    case(Left(_), version, shown if version < CabalSpecV1_12()) = (
+        "With 1.10 or earlier, the 'cabal-version' field must use "
+        + "range syntax rather than a simple version number. Use "
+        + f"'cabal-version: >= {shown}'."
+    )
+    case(Left(_), _, _) = None
+    case(Right(_), version, shown if version >= CabalSpecV1_12()) = (
+        "Packages with 'cabal-version: 1.12' or later should specify a "
+        + "specific version of the Cabal spec of the form "
+        + f"'cabal-version: x.y'. Use 'cabal-version: {shown}'."
+    )
+    case(Right(versions), _, _ if versions `isinstance` OrLaterVersion) = None
+    case(Right(_), _, shown) = (
+        "It is recommended that the 'cabal-version' field only specify a "
+        + "version range of the form '>= x.y' for older cabal versions. Use "
+        + f"'cabal-version: >= {shown}'. "
+        + "Tools based on Cabal 1.10 and later will ignore upper bounds."
+    )
+
+
+def _spec_version(
+    written: Either[Version, VersionRange],
+) -> ParsecParser[CabalSpecVersion]:
+    version: Version = either(ident, _from_range, written)
+    match cabalSpecFromVersionDigits(versionNumbers(version)):
+        case Nothing():
+            return unexpected(
+                f"Unknown cabal spec version specified: {prettyShow(version)}"
+            )
+        case Just(known):
+            advice = _advice(written, known, prettyShow(version))
+            return (
+                parsecWarning(PWTSpecVersion(), advice).__fmap__(const(known))
+                if advice is not None
+                else pure(known)
+            )
+
+
+#: newtype SpecVersion = SpecVersion { getSpecVersion :: CabalSpecVersion }
+SpecVersion: Codec[CabalSpecVersion] = Codec(
+    (parsec(Version).__fmap__(Left) <|> _range.__fmap__(Right)) `bind` _spec_version,
+    (_version, x) => text(
+        ("" if x >= CabalSpecV1_12() else ">=") + showCabalSpecVersion(x)
+    ),
+)
+
+#: newtype SpecLicense = SpecLicense { getSpecLicense :: Either SPDX.License License }
+SpecLicense: Codec[Either[AnyLicense, License]] = Codec(
+    askCabalSpecVersion `bind` (
+        version => parsec(AnyLicense).__fmap__(Left)
+        if version >= CabalSpecV2_2()
+        else parsec(License).__fmap__(Right)
+    ),
+    (version, x) => prettyVersioned(version, x.x),
+)
+
+#: newtype TestedWith = TestedWith { getTestedWith :: (CompilerFlavor, VersionRange) }
+TestedWith: Codec[(CompilerFlavor; VersionRange)] = Codec(
+    lexemeParsec(CompilerFlavor) `bind` (
+        flavor => (parsec(VersionRange) <|> pure(anyVersion)).__fmap__(
+            versions => (flavor, versions)
+        )
+    ),
+    (version, x) => prettyVersioned(version, x[0]) <+> prettyVersioned(version, x[1]),
+)
+
+
+__all__ = [
+    "alaList",
+    "alaNonEmpty",
+    "alaSet",
+    "Codec",
+    "codecOf",
+    "CommaFSep",
+    "CommaVCat",
+    "FilePathNT",
+    "FSep",
+    "MQuoted",
+    "NoCommaFSep",
+    "RelativePathNT",
+    "Sep",
+    "SpecLicense",
+    "SpecVersion",
+    "SymbolicPathNT",
+    "TestedWith",
+    "Token",
+    "Token_",
+    "VCat",
+]
